@@ -118,75 +118,127 @@ def analyze_request(
     context_tokens : int
         Approximate token count of the context window.
     """
-    # 1. Explicit tier override
+    # 1. Explicit overrides — short-circuit
     if explicit_tier:
-        try:
-            tier = TaskTier(explicit_tier.lower())
-        except ValueError:
-            tier = TaskTier.STANDARD
-        return AnalysisResult(
-            tier=tier,
-            capabilities=frozenset(),
-            confidence=1.0,
-            reasoning=f"Explicit tier override: {explicit_tier}",
-        )
-
-    # 2. Explicit model passthrough (analyzed for caps only)
+        return _handle_explicit_tier(explicit_tier)
     if explicit_model:
-        return AnalysisResult(
-            tier=TaskTier.STANDARD,
-            capabilities=frozenset(),
-            confidence=1.0,
-            reasoning=f"Explicit model requested: {explicit_model}",
-        )
+        return _handle_explicit_model(explicit_model)
 
-    # 3. Content-based analysis
+    # 2. Content-based analysis — compose helpers
     user_text = _extract_user_text(messages)
     system_text = _extract_system_text(messages)
     all_text = f"{system_text}\n{user_text}"
-    text_len = len(user_text)
 
     signals: list[str] = []
     tier_scores: dict[TaskTier, float] = {t: 0.0 for t in TaskTier}
     caps: set[Capability] = set()
 
-    # -- Pattern matching --
-    for pat in _COMPLEX_PATTERNS:
-        if pat.search(user_text):
-            tier_scores[TaskTier.COMPLEX] += 2.0
-            signals.append(f"complex_pattern: {pat.pattern[:40]}")
+    _match_patterns(user_text, all_text, tier_scores, caps, signals)
+    _detect_image_blocks(messages, caps, signals)
+    _apply_heuristics(user_text, all_text, file_count, context_tokens,
+                      tier_scores, caps, signals)
 
-    for pat in _STANDARD_PATTERNS:
-        if pat.search(user_text):
-            tier_scores[TaskTier.STANDARD] += 1.5
-            signals.append(f"standard_pattern: {pat.pattern[:40]}")
+    tier = _select_tier(tier_scores, signals, len(user_text))
 
-    for pat in _TRIVIAL_PATTERNS:
-        if pat.search(user_text):
-            tier_scores[TaskTier.TRIVIAL] += 1.5
-            signals.append(f"trivial_pattern: {pat.pattern[:40]}")
+    return AnalysisResult(
+        tier=tier,
+        capabilities=frozenset(caps),
+        confidence=min(0.95, 0.5 + tier_scores.get(tier, 0) * 0.1),
+        reasoning=f"tier={tier.value}, top_signals={signals[:3]}",
+        estimated_output_tokens=_estimate_output_tokens(tier),
+        signals=signals,
+    )
 
-    for pat in _THINKING_PATTERNS:
-        if pat.search(user_text):
-            tier_scores[TaskTier.DEEP_REASONING] += 2.5
-            caps.add(Capability.THINKING)
-            signals.append(f"thinking_pattern: {pat.pattern[:40]}")
+
+# ── Explicit override handlers ───────────────────────────────
+
+def _handle_explicit_tier(explicit_tier: str) -> AnalysisResult:
+    """Handle X-Task-Tier header override."""
+    try:
+        tier = TaskTier(explicit_tier.lower())
+    except ValueError:
+        tier = TaskTier.STANDARD
+    return AnalysisResult(
+        tier=tier,
+        capabilities=frozenset(),
+        confidence=1.0,
+        reasoning=f"Explicit tier override: {explicit_tier}",
+    )
+
+
+def _handle_explicit_model(explicit_model: str) -> AnalysisResult:
+    """Handle explicit model passthrough (skip content analysis)."""
+    return AnalysisResult(
+        tier=TaskTier.STANDARD,
+        capabilities=frozenset(),
+        confidence=1.0,
+        reasoning=f"Explicit model requested: {explicit_model}",
+    )
+
+
+# ── Pattern matching ─────────────────────────────────────────
+
+_PATTERN_GROUPS: list[tuple[list[re.Pattern], TaskTier, float, str | None]] = [
+    (_COMPLEX_PATTERNS,  TaskTier.COMPLEX,        2.0, None),
+    (_STANDARD_PATTERNS, TaskTier.STANDARD,        1.5, None),
+    (_TRIVIAL_PATTERNS,  TaskTier.TRIVIAL,         1.5, None),
+    (_THINKING_PATTERNS, TaskTier.DEEP_REASONING,  2.5, "THINKING"),
+]
+
+
+def _match_patterns(
+    user_text: str,
+    all_text: str,
+    tier_scores: dict[TaskTier, float],
+    caps: set[Capability],
+    signals: list[str],
+) -> None:
+    """Score tier patterns and detect vision/thinking capabilities."""
+    for patterns, tier, weight, cap_name in _PATTERN_GROUPS:
+        for pat in patterns:
+            if pat.search(user_text):
+                tier_scores[tier] += weight
+                signals.append(f"{tier.value}_pattern: {pat.pattern[:40]}")
+                if cap_name:
+                    caps.add(Capability[cap_name])
 
     for pat in _VISION_PATTERNS:
         if pat.search(all_text):
             caps.add(Capability.VISION)
             signals.append("vision_detected")
 
-    # Check for image content blocks
+
+def _detect_image_blocks(
+    messages: list[dict],
+    caps: set[Capability],
+    signals: list[str],
+) -> None:
+    """Check for image_url content blocks in messages."""
     for msg in messages:
         content = msg.get("content", "")
-        if isinstance(content, list):
-            for block in content:
-                if isinstance(block, dict) and block.get("type") == "image_url":
-                    caps.add(Capability.VISION)
-                    signals.append("image_content_block")
+        if not isinstance(content, list):
+            continue
+        for block in content:
+            if isinstance(block, dict) and block.get("type") == "image_url":
+                caps.add(Capability.VISION)
+                signals.append("image_content_block")
 
-    # -- Length / complexity heuristics --
+
+# ── Heuristics ───────────────────────────────────────────────
+
+def _apply_heuristics(
+    user_text: str,
+    all_text: str,
+    file_count: int,
+    context_tokens: int,
+    tier_scores: dict[TaskTier, float],
+    caps: set[Capability],
+    signals: list[str],
+) -> None:
+    """Apply length, file-count, code-block, and keyword heuristics."""
+    text_len = len(user_text)
+
+    # Length signals
     if text_len > 3000:
         tier_scores[TaskTier.STANDARD] += 1.0
         signals.append(f"long_prompt: {text_len} chars")
@@ -194,18 +246,20 @@ def analyze_request(
         tier_scores[TaskTier.COMPLEX] += 1.5
         signals.append(f"very_long_prompt: {text_len} chars")
 
+    # File count signals
     if file_count > 5:
         tier_scores[TaskTier.COMPLEX] += 1.5
         signals.append(f"multi_file_context: {file_count}")
     elif file_count > 1:
         tier_scores[TaskTier.STANDARD] += 0.5
 
+    # Context size
     if context_tokens > 100_000:
         caps.add(Capability.LONG_CONTEXT)
         tier_scores[TaskTier.COMPLEX] += 1.0
         signals.append(f"large_context: {context_tokens} tokens")
 
-    # -- Code block detection --
+    # Code blocks
     code_blocks = len(re.findall(r"```", user_text))
     if code_blocks >= 4:
         tier_scores[TaskTier.STANDARD] += 1.0
@@ -217,39 +271,38 @@ def analyze_request(
         caps.add(Capability.TOOL_USE)
         signals.append("tool_use_detected")
 
-    # Always add CODE capability for programming-related requests
+    # CODE capability for programming-related requests
     code_keywords = ["code", "function", "class", "module", "api", "endpoint", "test",
                      "bug", "error", "refactor", "implement", "variable", "method"]
     if any(kw in all_text.lower() for kw in code_keywords):
         caps.add(Capability.CODE)
 
-    # -- Pick winning tier --
+
+# ── Tier selection ───────────────────────────────────────────
+
+def _select_tier(
+    tier_scores: dict[TaskTier, float],
+    signals: list[str],
+    text_len: int,
+) -> TaskTier:
+    """Pick winning tier from accumulated scores."""
     if not signals:
-        # Default: standard for non-trivial, operational otherwise
-        tier = TaskTier.OPERATIONAL if text_len < 500 else TaskTier.STANDARD
-    else:
-        tier = max(tier_scores, key=lambda t: tier_scores[t])
-        # If scores are close, prefer cheaper tier
-        max_score = tier_scores[tier]
-        if max_score < 1.0:
-            tier = TaskTier.OPERATIONAL
+        return TaskTier.OPERATIONAL if text_len < 500 else TaskTier.STANDARD
 
-    # Estimate output tokens
+    tier = max(tier_scores, key=lambda t: tier_scores[t])
+    # If scores are close, prefer cheaper tier
+    if tier_scores[tier] < 1.0:
+        return TaskTier.OPERATIONAL
+    return tier
+
+
+def _estimate_output_tokens(tier: TaskTier) -> int:
+    """Estimate expected output tokens based on task tier."""
     if tier in (TaskTier.COMPLEX, TaskTier.DEEP_REASONING):
-        estimated_output = 6000
-    elif tier == TaskTier.STANDARD:
-        estimated_output = 3000
-    else:
-        estimated_output = 1000
-
-    return AnalysisResult(
-        tier=tier,
-        capabilities=frozenset(caps),
-        confidence=min(0.95, 0.5 + tier_scores.get(tier, 0) * 0.1),
-        reasoning=f"tier={tier.value}, top_signals={signals[:3]}",
-        estimated_output_tokens=estimated_output,
-        signals=signals,
-    )
+        return 6000
+    if tier == TaskTier.STANDARD:
+        return 3000
+    return 1000
 
 
 def _extract_user_text(messages: list[dict]) -> str:

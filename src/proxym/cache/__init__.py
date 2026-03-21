@@ -165,31 +165,80 @@ class DeltaBuffer:
         self._version += 1
 
         if not self._initialized:
-            # First call: send full context
             self._initialized = True
             self._snapshots = current
-            full_text = self._build_full_context(current)
-            return DeltaPayload(
-                version=self._version,
-                files_changed=0,
-                files_added=len(current),
-                files_removed=0,
-                files_total=len(current),
-                diff_text="",
-                full_context=full_text,
-                token_estimate=self._estimate_tokens(full_text),
-                is_full_refresh=True,
-            )
+            return self._make_full_payload(current, 0, len(current), 0)
 
-        previous = self._snapshots
+        added, removed, modified = self._classify_changes(self._snapshots, current)
+        total_changes = len(added) + len(removed) + len(modified)
+        all_count = max(len(set(self._snapshots) | set(current)), 1)
 
-        # Compute changes
-        added: list[str] = []
-        removed: list[str] = []
-        modified: list[str] = []
+        # Too many changes or no changes → full refresh
+        if total_changes / all_count > self.delta_threshold or total_changes == 0:
+            self._snapshots = current
+            return self._make_full_payload(current, len(modified), len(added), len(removed))
 
-        all_paths = set(previous.keys()) | set(current.keys())
-        for path in sorted(all_paths):
+        # Build compact diff
+        diff_output = self._build_diff_text(added, removed, modified,
+                                            self._snapshots, current)
+
+        # Token overflow → fall back to full refresh
+        diff_tokens = self._estimate_tokens(diff_output)
+        if diff_tokens > self.max_context_tokens:
+            self._snapshots = current
+            return self._make_full_payload(current, len(modified), len(added), len(removed))
+
+        self._snapshots = current
+
+        logger.info(
+            "delta_computed",
+            version=self._version,
+            added=len(added),
+            removed=len(removed),
+            modified=len(modified),
+            diff_tokens=diff_tokens,
+        )
+
+        return DeltaPayload(
+            version=self._version,
+            files_changed=len(modified),
+            files_added=len(added),
+            files_removed=len(removed),
+            files_total=len(current),
+            diff_text=diff_output,
+            full_context=self._build_full_context(current),
+            token_estimate=diff_tokens,
+        )
+
+    def _make_full_payload(
+        self,
+        current: dict[str, FileSnapshot],
+        modified: int,
+        added: int,
+        removed: int,
+    ) -> DeltaPayload:
+        """Build a full-refresh DeltaPayload."""
+        full_text = self._build_full_context(current)
+        return DeltaPayload(
+            version=self._version,
+            files_changed=modified,
+            files_added=added,
+            files_removed=removed,
+            files_total=len(current),
+            diff_text="",
+            full_context=full_text,
+            token_estimate=self._estimate_tokens(full_text),
+            is_full_refresh=True,
+        )
+
+    @staticmethod
+    def _classify_changes(
+        previous: dict[str, FileSnapshot],
+        current: dict[str, FileSnapshot],
+    ) -> tuple[list[str], list[str], list[str]]:
+        """Classify paths into added, removed, modified."""
+        added, removed, modified = [], [], []
+        for path in sorted(set(previous) | set(current)):
             prev = previous.get(path)
             curr = current.get(path)
             if prev is None and curr is not None:
@@ -198,27 +247,17 @@ class DeltaBuffer:
                 removed.append(path)
             elif prev is not None and curr is not None and prev.hash != curr.hash:
                 modified.append(path)
+        return added, removed, modified
 
-        total_changes = len(added) + len(removed) + len(modified)
-
-        # If too many changes, send full context
-        change_ratio = total_changes / max(len(all_paths), 1)
-        if change_ratio > self.delta_threshold or total_changes == 0:
-            self._snapshots = current
-            full_text = self._build_full_context(current)
-            return DeltaPayload(
-                version=self._version,
-                files_changed=len(modified),
-                files_added=len(added),
-                files_removed=len(removed),
-                files_total=len(current),
-                diff_text="",
-                full_context=full_text,
-                token_estimate=self._estimate_tokens(full_text),
-                is_full_refresh=True,
-            )
-
-        # Build compact diff
+    @staticmethod
+    def _build_diff_text(
+        added: list[str],
+        removed: list[str],
+        modified: list[str],
+        previous: dict[str, FileSnapshot],
+        current: dict[str, FileSnapshot],
+    ) -> str:
+        """Build unified diff output from classified changes."""
         diff_parts: list[str] = []
 
         for path in removed:
@@ -242,53 +281,11 @@ class DeltaBuffer:
             ))
             if diff:
                 diff_text = "".join(diff)
-                # Truncate very large diffs
                 if len(diff_text) > 5000:
                     diff_text = diff_text[:5000] + "\n... (diff truncated)"
                 diff_parts.append(diff_text)
 
-        diff_output = "\n".join(diff_parts)
-
-        # Ensure within token budget
-        diff_tokens = self._estimate_tokens(diff_output)
-        if diff_tokens > self.max_context_tokens:
-            # Fall back to full context (truncated)
-            self._snapshots = current
-            full_text = self._build_full_context(current)
-            return DeltaPayload(
-                version=self._version,
-                files_changed=len(modified),
-                files_added=len(added),
-                files_removed=len(removed),
-                files_total=len(current),
-                diff_text="",
-                full_context=full_text,
-                token_estimate=self._estimate_tokens(full_text),
-                is_full_refresh=True,
-            )
-
-        # Update snapshots
-        self._snapshots = current
-
-        logger.info(
-            "delta_computed",
-            version=self._version,
-            added=len(added),
-            removed=len(removed),
-            modified=len(modified),
-            diff_tokens=diff_tokens,
-        )
-
-        return DeltaPayload(
-            version=self._version,
-            files_changed=len(modified),
-            files_added=len(added),
-            files_removed=len(removed),
-            files_total=len(current),
-            diff_text=diff_output,
-            full_context=self._build_full_context(current),
-            token_estimate=diff_tokens,
-        )
+        return "\n".join(diff_parts)
 
     def _build_full_context(self, snapshots: dict[str, FileSnapshot]) -> str:
         """Build full context string, truncated to fit token budget."""

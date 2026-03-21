@@ -50,6 +50,16 @@ class Settings(BaseSettings):
     projects_root: str = Field("~/github", alias="PROJECTS_ROOT")
     profiles_dir: str = Field("~/.config/proxym/profiles", alias="PROFILES_DIR")
 
+    # --- Dashboard & Client Configuration ---
+    dashboard_api_url: str = Field("http://localhost:4000", alias="DASHBOARD_API_URL")
+    default_proxy_url: str = Field("http://localhost:4000", alias="DEFAULT_PROXY_URL")
+    default_api_key: str = Field("sk-proxy-local-dev", alias="DEFAULT_API_KEY")
+
+    # --- Development ---
+    dev_port: int = Field(4001, alias="DEV_PORT")
+    debug: bool = Field(False, alias="DEBUG")
+    hot_reload: bool = Field(False, alias="HOT_RELOAD")
+
     def available_providers(self) -> dict[str, str]:
         """Return mapping of provider name → api key for configured providers."""
         providers = {}

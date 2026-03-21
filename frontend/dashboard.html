@@ -7,10 +7,11 @@
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script>
-        // Fix Babel exports issue
-        if (typeof exports === 'undefined') {
-            window.exports = {};
-        }
+        // Configure Babel
+        window.Babel = {
+            presets: ['react', 'env'],
+            plugins: []
+        };
     </script>
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
@@ -33,6 +34,24 @@
 <body>
     <div id="root"></div>
     
+    <script>
+        // Load configuration from server
+        let APP_CONFIG = {
+            api_url: "http://localhost:4000",
+            api_key: "sk-proxy-local-dev",
+            debug: false
+        };
+        
+        // Fetch config from server
+        fetch("/config")
+            .then(response => response.json())
+            .then(config => {
+                APP_CONFIG = config;
+            })
+            .catch(error => {
+                console.warn("Failed to load config, using defaults:", error);
+            });
+    </script>
     <script type="text/babel" src="/proxym-dashboard.jsx"></script>
     <script>
         // Handle loading complete

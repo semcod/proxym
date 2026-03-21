@@ -1,7 +1,9 @@
-import { useState, useEffect, useCallback } from "react";
+// React is available globally from UMD build
+const { useState, useEffect, useCallback } = React;
 
-const API = "http://localhost:4000";
-const KEY = "sk-proxy-local-dev"; // Will be configurable
+// Configuration from server (loaded in HTML)
+const API = window.APP_CONFIG?.api_url || "http://localhost:4000";
+const KEY = window.APP_CONFIG?.api_key || "sk-proxy-local-dev";
 
 const headers = { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 const get = (path) => fetch(`${API}${path}`, { headers }).then(r => r.json()).catch(() => null);

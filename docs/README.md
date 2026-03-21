@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-146-green)
-> **146** functions | **30** classes | **19** files | CC̄ = 4.0
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-207-green)
+> **207** functions | **36** classes | **28** files | CC̄ = 3.7
 
 > Auto-generated project documentation from source code analysis.
 
@@ -30,6 +30,7 @@ pip install -e .
 ```bash
 pip install proxy[gpu]    # gpu features
 pip install proxy[jetson]    # jetson features
+pip install proxy[vm]    # vm features
 pip install proxy[test]    # testing tools
 pip install proxy[dev]    # development tools
 ```
@@ -149,7 +150,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-    ├── proxym/        ├── ctl        ├── cache/        ├── middleware/        ├── virt/        ├── providers/        ├── accounts/        ├── router/            ├── strategy        ├── watch/            ├── client    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
+        ├── quickstart    ├── proxym/        ├── advanced_usage        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator        ├── providers/        ├── accounts/        ├── router/            ├── strategy        ├── watch/            ├── client            ├── profiles/    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
 
 ## API Overview
 
@@ -160,10 +161,16 @@ proxy/
 - **`DeltaBuffer`** — Maintains file snapshots and computes minimal diffs.
 - **`AuthMiddleware`** — Simple bearer token auth (matches LiteLLM master_key pattern).
 - **`CostTrackingMiddleware`** — Log request timing and attach cost headers to responses.
+- **`BrowserProfile`** — Detected browser profile on the host.
+- **`AppDataSync`** — Configuration for syncing browser data into a VM.
+- **`VMBackend`** — —
 - **`VMState`** — —
+- **`CloneBoxResult`** — Result of a clonebox CLI invocation.
+- **`CloneBoxAdapter`** — Adapter wrapping the clonebox CLI for VM operations.
+- **`ProjectsConfig`** — Configuration for shared project mounts from the host.
 - **`VMConfig`** — Configuration for a development VM.
 - **`VMStatus`** — Runtime status of a VM.
-- **`VMOrchestrator`** — Manages libvirt VMs for isolated dev environments.
+- **`VMOrchestrator`** — Manages VMs for isolated dev environments.
 - **`TaskTier`** — Complexity tier that determines which model class is needed.
 - **`Capability`** — —
 - **`ModelSpec`** — Immutable specification for a single model deployment.
@@ -188,6 +195,7 @@ proxy/
 
 ### Functions
 
+- `cmd_serve(args)` — Start the proxy server (delegates to proxym.main:cli).
 - `cmd_status(args)` — —
 - `cmd_accounts_list(args)` — —
 - `cmd_accounts_add(args)` — —
@@ -196,13 +204,29 @@ proxy/
 - `cmd_vm_create(args)` — —
 - `cmd_vm_action(args)` — —
 - `cmd_vm_switch(args)` — —
+- `cmd_vm_open(args)` — Open SPICE viewer for a VM (virt-viewer).
+- `cmd_vm_ssh(args)` — SSH into a VM (auto-detect IP via dashboard).
+- `cmd_vm_logs(args)` — Show cloud-init logs and tool logs from a VM.
+- `cmd_browser_list(args)` — List detected browser profiles on the host.
+- `cmd_browser_assign(args)` — Assign a browser profile to an account.
+- `cmd_browser_sync(args)` — Sync browser profile host ↔ VM.
+- `cmd_browser_snapshot(args)` — Save browser state from VM as snapshot.
 - `cmd_models(args)` — —
 - `main()` — —
+- `detect_firefox_profiles()` — Detect Firefox profiles by parsing profiles.ini.
+- `detect_chrome_profiles()` — Detect Google Chrome profiles by parsing Local State.
+- `detect_chromium_profiles()` — Detect Chromium profiles by parsing Local State.
+- `detect_all_profiles()` — Detect all browser profiles on the host.
+- `generate_app_data_sync(profile, with_passwords)` — Generate an AppDataSync config for copying a profile into a VM.
 - `models_for_tier(tier, required_caps, available_providers)` — Return models suitable for a tier, sorted by effective cost ascending.
 - `cheapest_model(tier, available_providers, required_caps)` — Return the single cheapest model that satisfies constraints.
 - `get_model(model_id)` — —
 - `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
-- `cli()` — CLI entry point for proxym-watch.
+- `cli()` — CLI entry point for proxym-client.
+- `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
+- `list_builtin_profiles()` — List all available built-in profile names.
+- `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
+- `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
 - `get()` — —
 - `post()` — —
 - `StatusBadge()` — —
@@ -251,6 +275,7 @@ proxy/
 - `dashboard_root()` — Dashboard root - redirects to system status.
 - `system_status()` — Full system overview: accounts + VMs + costs + libvirt status.
 - `lifespan(app)` — —
+- `favicon()` — Return empty favicon to prevent 401 errors.
 - `health()` — —
 - `dashboard_ui()` — Serve the React dashboard UI.
 - `dashboard_jsx()` — Serve the React dashboard JSX file.
@@ -266,21 +291,30 @@ proxy/
 
 📄 `frontend.proxym-dashboard` (14 functions)
 📄 `project`
+📄 `project.examples.advanced_usage`
+📄 `project.examples.quickstart`
 📄 `scripts.jetson-entrypoint`
 📄 `scripts.setup`
 📦 `src.proxym`
 📦 `src.proxym.accounts` (19 functions, 8 classes)
 📦 `src.proxym.cache` (7 functions, 3 classes)
 📄 `src.proxym.config` (2 functions, 1 classes)
-📄 `src.proxym.ctl` (13 functions)
+📄 `src.proxym.ctl` (21 functions)
 📦 `src.proxym.dashboard` (20 functions, 4 classes)
 📄 `src.proxym.dashboard.panel` (14 functions)
-📄 `src.proxym.main` (15 functions)
+📄 `src.proxym.main` (16 functions)
 📦 `src.proxym.middleware` (3 functions, 2 classes)
 📦 `src.proxym.providers` (4 functions, 3 classes)
-📦 `src.proxym.router` (3 functions, 1 classes)
+📦 `src.proxym.router` (10 functions, 1 classes)
 📄 `src.proxym.router.strategy` (10 functions, 3 classes)
-📦 `src.proxym.virt` (17 functions, 4 classes)
+📦 `src.proxym.virt`
+📄 `src.proxym.virt._check` (1 functions)
+📄 `src.proxym.virt._config` (1 functions, 3 classes)
+📄 `src.proxym.virt._enums` (2 classes)
+📄 `src.proxym.virt._orchestrator` (28 functions, 1 classes)
+📄 `src.proxym.virt.browser_profiles` (11 functions, 2 classes)
+📄 `src.proxym.virt.clonebox_adapter` (17 functions, 2 classes)
+📦 `src.proxym.virt.profiles` (4 functions)
 📦 `src.proxym.watch` (5 functions, 1 classes)
 📄 `src.proxym.watch.client`
 

@@ -115,64 +115,64 @@ class Router:
 
         # 1. Explicit model passthrough
         if explicit_model:
-            spec = _resolve_explicit(explicit_model)
-            if spec and spec.provider in self.available_providers:
-                return RoutingDecision(
-                    model=spec,
-                    reason=f"explicit: {explicit_model}",
-                    analysis=analysis,
-                    routing_time_ms=(time.monotonic() - t0) * 1000,
-                )
+            decision = self._try_explicit(explicit_model, analysis, t0)
+            if decision:
+                return decision
 
-        # 2. Get candidates for the tier
-        candidates = models_for_tier(
-            analysis.tier,
-            required_caps=analysis.capabilities if analysis.capabilities else None,
-            available_providers=self.available_providers,
-        )
+        # 2. Find candidate models → filter by budget → sort → build decision
+        candidates = _find_candidates(analysis, self.available_providers)
+        affordable = self._filter_by_budget(candidates, analysis.estimated_output_tokens)
+        affordable.sort(key=lambda x: (x[1], self._latency_ema.get(x[0].id, 999)))
 
-        if not candidates:
-            # Fallback: relax tier constraints
-            for fallback_tier in [TaskTier.STANDARD, TaskTier.OPERATIONAL, TaskTier.TRIVIAL]:
-                candidates = models_for_tier(
-                    fallback_tier, available_providers=self.available_providers
-                )
-                if candidates:
-                    break
+        return self._build_decision(affordable, analysis, t0)
 
-        if not candidates:
-            # Last resort: any local model
-            from proxym.providers import MODELS
-            local = [m for m in MODELS.values() if m.provider == "ollama"]
-            if local:
-                candidates = local
-            else:
-                raise RuntimeError("No models available — check provider API keys")
+    def _try_explicit(
+        self, model_str: str, analysis: AnalysisResult, t0: float,
+    ) -> RoutingDecision | None:
+        """Try to resolve an explicit model request."""
+        spec = _resolve_explicit(model_str)
+        if spec and spec.provider in self.available_providers:
+            return RoutingDecision(
+                model=spec,
+                reason=f"explicit: {model_str}",
+                analysis=analysis,
+                routing_time_ms=(time.monotonic() - t0) * 1000,
+            )
+        return None
 
-        # 3. Estimate cost and filter by budget
+    def _filter_by_budget(
+        self, candidates: list[ModelSpec], estimated_output_tokens: int,
+    ) -> list[tuple[ModelSpec, float]]:
+        """Filter candidates by request cost cap and budget, with fallbacks."""
         affordable = []
         for m in candidates:
-            est_cost = _estimate_cost(m, analysis.estimated_output_tokens)
+            est_cost = _estimate_cost(m, estimated_output_tokens)
             if est_cost <= self.max_request_cost and self.ledger.can_spend(est_cost):
                 affordable.append((m, est_cost))
 
-        if not affordable:
-            # Budget exceeded — fall back to cheapest/free
-            free_models = [m for m in candidates if m.effective_cost == 0]
-            if free_models:
-                affordable = [(free_models[0], 0.0)]
-            else:
-                # Use cheapest available anyway but warn
-                m = candidates[0]
-                est = _estimate_cost(m, analysis.estimated_output_tokens)
-                affordable = [(m, est)]
-                logger.warning("budget_exceeded", model=m.id, estimated_cost=est)
+        if affordable:
+            return affordable
 
-        # 4. Sort by cost, break ties by latency
-        affordable.sort(key=lambda x: (x[1], self._latency_ema.get(x[0].id, 999)))
+        # Budget exceeded — fall back to free models
+        free_models = [m for m in candidates if m.effective_cost == 0]
+        if free_models:
+            return [(free_models[0], 0.0)]
 
+        # Last resort: cheapest anyway, but warn
+        m = candidates[0]
+        est = _estimate_cost(m, estimated_output_tokens)
+        logger.warning("budget_exceeded", model=m.id, estimated_cost=est)
+        return [(m, est)]
+
+    def _build_decision(
+        self,
+        affordable: list[tuple[ModelSpec, float]],
+        analysis: AnalysisResult,
+        t0: float,
+    ) -> RoutingDecision:
+        """Build final RoutingDecision from sorted affordable list."""
         primary = affordable[0]
-        fallbacks = [m for m, _ in affordable[1:4]]  # up to 3 fallbacks
+        fallbacks = [m for m, _ in affordable[1:4]]
 
         decision = RoutingDecision(
             model=primary[0],
@@ -202,6 +202,32 @@ class Router:
 
     def record_cost(self, cost_usd: float) -> None:
         self.ledger.record(cost_usd)
+
+
+def _find_candidates(analysis: AnalysisResult, available_providers: set[str]) -> list[ModelSpec]:
+    """Find candidate models for the analysis tier, with fallbacks."""
+    candidates = models_for_tier(
+        analysis.tier,
+        required_caps=analysis.capabilities if analysis.capabilities else None,
+        available_providers=available_providers,
+    )
+
+    if not candidates:
+        for fallback_tier in [TaskTier.STANDARD, TaskTier.OPERATIONAL, TaskTier.TRIVIAL]:
+            candidates = models_for_tier(
+                fallback_tier, available_providers=available_providers
+            )
+            if candidates:
+                break
+
+    if not candidates:
+        from proxym.providers import MODELS
+        local = [m for m in MODELS.values() if m.provider == "ollama"]
+        if local:
+            return local
+        raise RuntimeError("No models available — check provider API keys")
+
+    return candidates
 
 
 def _resolve_explicit(model_str: str) -> ModelSpec | None:
