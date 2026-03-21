@@ -1,42 +1,98 @@
-// Custom hook: useDashboardData
-// Encapsulates all dashboard data fetching + state management.
+// Custom hooks: specialized data fetchers + useDashboardData aggregator.
 // Loaded as a <script type="text/babel"> before panel.jsx.
-// Depends on: React (useState, useEffect, useCallback), get() from api.js
+// Depends on: React (useState, useCallback), get() from api.js
 
-function useDashboardData() {
-  const [tab, setTab] = useState("overview");
+function useHealth() {
   const [health, setHealth] = useState(null);
-  const [budget, setBudget] = useState(null);
-  const [models, setModels] = useState([]);
-  const [accounts, setAccounts] = useState([]);
-  const [vms, setVMs] = useState([]);
-  const [costs, setCosts] = useState(null);
-  const [context, setContext] = useState(null);
   const [connected, setConnected] = useState(false);
-  const [lastRefresh, setLastRefresh] = useState(null);
-
   const refresh = useCallback(async () => {
     const h = await get("/health");
     setConnected(!!h);
     setHealth(h);
-    if (h) {
-      const [b, m, a, v, c, ctx] = await Promise.all([
-        get("/v1/budget"),
-        get("/v1/models"),
-        get("/dashboard/accounts"),
-        get("/dashboard/vms"),
-        get("/dashboard/costs"),
-        get("/v1/context/stats"),
-      ]);
-      setBudget(b);
-      setModels(m?.data || []);
-      setAccounts(a?.accounts || []);
-      setVMs(v?.vms || []);
-      setCosts(c);
-      setContext(ctx);
+    return !!h;
+  }, []);
+  return { health, connected, refresh };
+}
+
+function useBudget() {
+  const [budget, setBudget] = useState(null);
+  const [costs, setCosts] = useState(null);
+  const refresh = useCallback(async () => {
+    const [b, c] = await Promise.all([get("/v1/budget"), get("/dashboard/costs")]);
+    setBudget(b);
+    setCosts(c);
+  }, []);
+  return { budget, costs, refresh };
+}
+
+function useModels() {
+  const [models, setModels] = useState([]);
+  const refresh = useCallback(async () => {
+    const m = await get("/v1/models");
+    setModels(m?.data || []);
+  }, []);
+  return { models, refresh };
+}
+
+function useResources() {
+  const [accounts, setAccounts] = useState([]);
+  const [vms, setVMs] = useState([]);
+  const [context, setContext] = useState(null);
+  const refresh = useCallback(async () => {
+    const [a, v, ctx] = await Promise.all([
+      get("/dashboard/accounts"),
+      get("/dashboard/vms"),
+      get("/v1/context/stats"),
+    ]);
+    setAccounts(a?.accounts || []);
+    setVMs(v?.vms || []);
+    setContext(ctx);
+  }, []);
+  return { accounts, vms, context, refresh };
+}
+
+function useDashboardData() {
+  // Read initial tab from URL hash
+  const getInitialTab = () => {
+    const hash = window.location.hash.replace("#", "");
+    const validTabs = ["overview", "accounts", "models", "vms"];
+    return validTabs.includes(hash) ? hash : "overview";
+  };
+
+  const [tab, setTabState] = useState(getInitialTab);
+  const [lastRefresh, setLastRefresh] = useState(null);
+
+  // Sync tab changes to URL
+  const setTab = useCallback((newTab) => {
+    setTabState(newTab);
+    window.location.hash = newTab;
+  }, []);
+
+  // Listen to browser back/forward
+  useEffect(() => {
+    const handleHashChange = () => {
+      const newTab = window.location.hash.replace("#", "") || "overview";
+      const validTabs = ["overview", "accounts", "models", "vms"];
+      if (validTabs.includes(newTab)) {
+        setTabState(newTab);
+      }
+    };
+    window.addEventListener("hashchange", handleHashChange);
+    return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  const healthHook = useHealth();
+  const budgetHook = useBudget();
+  const modelsHook = useModels();
+  const resourcesHook = useResources();
+
+  const refresh = useCallback(async () => {
+    const isUp = await healthHook.refresh();
+    if (isUp) {
+      await Promise.all([budgetHook.refresh(), modelsHook.refresh(), resourcesHook.refresh()]);
     }
     setLastRefresh(new Date());
-  }, []);
+  }, [healthHook.refresh, budgetHook.refresh, modelsHook.refresh, resourcesHook.refresh]);
 
   useEffect(() => {
     refresh();
@@ -46,7 +102,14 @@ function useDashboardData() {
 
   return {
     tab, setTab,
-    health, budget, models, accounts, vms, costs, context,
-    connected, lastRefresh, refresh,
+    health: healthHook.health,
+    connected: healthHook.connected,
+    budget: budgetHook.budget,
+    costs: budgetHook.costs,
+    models: modelsHook.models,
+    accounts: resourcesHook.accounts,
+    vms: resourcesHook.vms,
+    context: resourcesHook.context,
+    lastRefresh, refresh,
   };
 }

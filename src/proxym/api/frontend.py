@@ -104,7 +104,7 @@ async def get_frontend_config(request: Request):
     
     return {
         "api_url": api_url,
-        "api_key": settings.default_api_key,
+        "api_key": settings.master_key,
         "debug": settings.debug,
         "dashboard_api_url": settings.dashboard_api_url,
         "default_proxy_url": settings.default_proxy_url,
