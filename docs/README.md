@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-207-green)
-> **207** functions | **36** classes | **28** files | CC̄ = 3.7
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-272-green)
+> **272** functions | **45** classes | **37** files | CC̄ = 3.5
 
 > Auto-generated project documentation from source code analysis.
 
@@ -150,7 +150,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── quickstart    ├── proxym/        ├── advanced_usage        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator        ├── providers/        ├── accounts/        ├── router/            ├── strategy        ├── watch/            ├── client            ├── profiles/    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
+        ├── quickstart    ├── proxym/        ├── advanced_usage        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy        ├── watch/            ├── client            ├── profiles/    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
 
 ## API Overview
 
@@ -182,6 +182,15 @@ proxy/
 - **`ToolBinding`** — Binds an account to a specific tool/IDE instance.
 - **`Account`** — Single provider account with all associated data.
 - **`AccountManager`** — Central account registry.
+- **`MCPTransport`** — Transport protocol for MCP communication.
+- **`MCPServerSpec`** — Specification of a registered MCP server.
+- **`MCPRegistry`** — Registry of available MCP servers.
+- **`MCPToolResult`** — Result of an MCP tool invocation.
+- **`MCPClient`** — HTTP client for MCP server communication.
+- **`MCPRouter`** — Routes tool requests to appropriate MCP servers.
+- **`AgentSession`** — Stateful session for an agent working on a project.
+- **`SessionStore`** — In-memory session store with TTL-based expiry.
+- **`ProjectContext`** — Detected project context for a request.
 - **`AnalysisResult`** — Result of content analysis.
 - **`RoutingDecision`** — Complete routing decision with audit trail.
 - **`CostLedger`** — In-memory cost ledger with Redis persistence.
@@ -221,12 +230,20 @@ proxy/
 - `models_for_tier(tier, required_caps, available_providers)` — Return models suitable for a tier, sorted by effective cost ascending.
 - `cheapest_model(tier, available_providers, required_caps)` — Return the single cheapest model that satisfies constraints.
 - `get_model(model_id)` — —
+- `detect_project(messages, headers)` — Detect project context from request data.
+- `select_tools(context, analysis, available_servers)` — Select MCP servers for a given project and task analysis.
 - `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
 - `cli()` — CLI entry point for proxym-client.
 - `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
 - `list_builtin_profiles()` — List all available built-in profile names.
 - `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
 - `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
+- `useState()` — —
+- `useEffect()` — —
+- `useCallback()` — —
+- `API()` — —
+- `KEY()` — —
+- `DEBUG()` — —
 - `get()` — —
 - `post()` — —
 - `StatusBadge()` — —
@@ -239,8 +256,12 @@ proxy/
 - `handleCreate()` — —
 - `VMsPanel()` — —
 - `handleAction()` — —
+- `Dashboard()` — —
 - `refresh()` — —
 - `h()` — —
+- `root()` — —
+- `API()` — —
+- `KEY()` — —
 - `get()` — —
 - `post()` — —
 - `StatusBadge()` — —
@@ -279,17 +300,21 @@ proxy/
 - `health()` — —
 - `dashboard_ui()` — Serve the React dashboard UI.
 - `dashboard_jsx()` — Serve the React dashboard JSX file.
+- `get_frontend_config()` — Return configuration for frontend.
 - `list_models()` — List available models (OpenAI-compatible).
 - `budget_status()` — Return current budget usage.
 - `context_stats()` — Return delta buffer statistics.
 - `receive_delta(request)` — Receive context delta from the file watcher client.
+- `detect_context(request)` — Detect project context from request body (messages + headers).
+- `list_sessions()` — List active agent sessions.
+- `list_mcp_servers()` — List registered MCP servers.
 - `chat_completions(request, x_task_tier)` — OpenAI-compatible chat completions with intelligent routing.
 - `cli()` — —
 
 
 ## Project Structure
 
-📄 `frontend.proxym-dashboard` (14 functions)
+📄 `frontend.proxym-dashboard` (22 functions)
 📄 `project`
 📄 `project.examples.advanced_usage`
 📄 `project.examples.quickstart`
@@ -297,16 +322,25 @@ proxy/
 📄 `scripts.setup`
 📦 `src.proxym`
 📦 `src.proxym.accounts` (19 functions, 8 classes)
-📦 `src.proxym.cache` (7 functions, 3 classes)
+📦 `src.proxym.cache` (10 functions, 3 classes)
 📄 `src.proxym.config` (2 functions, 1 classes)
+📦 `src.proxym.context`
+📄 `src.proxym.context._context` (1 functions, 1 classes)
+📄 `src.proxym.context.detector` (9 functions)
+📄 `src.proxym.context.session` (8 functions, 2 classes)
+📄 `src.proxym.context.tool_selector` (2 functions)
 📄 `src.proxym.ctl` (21 functions)
 📦 `src.proxym.dashboard` (20 functions, 4 classes)
-📄 `src.proxym.dashboard.panel` (14 functions)
-📄 `src.proxym.main` (16 functions)
+📄 `src.proxym.dashboard.panel` (16 functions)
+📄 `src.proxym.main` (28 functions)
+📦 `src.proxym.mcp`
+📄 `src.proxym.mcp.client` (4 functions, 2 classes)
+📄 `src.proxym.mcp.registry` (8 functions, 3 classes)
+📄 `src.proxym.mcp.router` (4 functions, 1 classes)
 📦 `src.proxym.middleware` (3 functions, 2 classes)
 📦 `src.proxym.providers` (4 functions, 3 classes)
 📦 `src.proxym.router` (10 functions, 1 classes)
-📄 `src.proxym.router.strategy` (10 functions, 3 classes)
+📄 `src.proxym.router.strategy` (14 functions, 3 classes)
 📦 `src.proxym.virt`
 📄 `src.proxym.virt._check` (1 functions)
 📄 `src.proxym.virt._config` (1 functions, 3 classes)

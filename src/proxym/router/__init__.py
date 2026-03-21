@@ -226,6 +226,54 @@ def _detect_image_blocks(
 
 # ── Heuristics ───────────────────────────────────────────────
 
+def _length_signals(text_len: int, tier_scores: dict, signals: list) -> None:
+    """Score based on prompt length."""
+    if text_len > 3000:
+        tier_scores[TaskTier.STANDARD] += 1.0
+        signals.append(f"long_prompt: {text_len} chars")
+    if text_len > 8000:
+        tier_scores[TaskTier.COMPLEX] += 1.5
+        signals.append(f"very_long_prompt: {text_len} chars")
+
+
+def _file_signals(file_count: int, tier_scores: dict, signals: list) -> None:
+    """Score based on number of files in context."""
+    if file_count > 5:
+        tier_scores[TaskTier.COMPLEX] += 1.5
+        signals.append(f"multi_file_context: {file_count}")
+    elif file_count > 1:
+        tier_scores[TaskTier.STANDARD] += 0.5
+
+
+def _context_signals(context_tokens: int, tier_scores: dict, caps: set, signals: list) -> None:
+    """Score based on context window size and detect code blocks."""
+    if context_tokens > 100_000:
+        caps.add(Capability.LONG_CONTEXT)
+        tier_scores[TaskTier.COMPLEX] += 1.0
+        signals.append(f"large_context: {context_tokens} tokens")
+
+
+_TOOL_KEYWORDS = ("function call", "tool_use", "tool_call", "mcp")
+_CODE_KEYWORDS = ("code", "function", "class", "module", "api", "endpoint", "test",
+                  "bug", "error", "refactor", "implement", "variable", "method")
+
+
+def _keyword_signals(user_text: str, all_text: str, tier_scores: dict, caps: set, signals: list) -> None:
+    """Detect code blocks, tool-use, and programming keywords."""
+    code_blocks = len(re.findall(r"```", user_text))
+    if code_blocks >= 4:
+        tier_scores[TaskTier.STANDARD] += 1.0
+        caps.add(Capability.CODE)
+        signals.append(f"code_blocks: {code_blocks // 2}")
+
+    lower = all_text.lower()
+    if any(kw in lower for kw in _TOOL_KEYWORDS):
+        caps.add(Capability.TOOL_USE)
+        signals.append("tool_use_detected")
+    if any(kw in lower for kw in _CODE_KEYWORDS):
+        caps.add(Capability.CODE)
+
+
 def _apply_heuristics(
     user_text: str,
     all_text: str,
@@ -236,46 +284,10 @@ def _apply_heuristics(
     signals: list[str],
 ) -> None:
     """Apply length, file-count, code-block, and keyword heuristics."""
-    text_len = len(user_text)
-
-    # Length signals
-    if text_len > 3000:
-        tier_scores[TaskTier.STANDARD] += 1.0
-        signals.append(f"long_prompt: {text_len} chars")
-    if text_len > 8000:
-        tier_scores[TaskTier.COMPLEX] += 1.5
-        signals.append(f"very_long_prompt: {text_len} chars")
-
-    # File count signals
-    if file_count > 5:
-        tier_scores[TaskTier.COMPLEX] += 1.5
-        signals.append(f"multi_file_context: {file_count}")
-    elif file_count > 1:
-        tier_scores[TaskTier.STANDARD] += 0.5
-
-    # Context size
-    if context_tokens > 100_000:
-        caps.add(Capability.LONG_CONTEXT)
-        tier_scores[TaskTier.COMPLEX] += 1.0
-        signals.append(f"large_context: {context_tokens} tokens")
-
-    # Code blocks
-    code_blocks = len(re.findall(r"```", user_text))
-    if code_blocks >= 4:
-        tier_scores[TaskTier.STANDARD] += 1.0
-        caps.add(Capability.CODE)
-        signals.append(f"code_blocks: {code_blocks // 2}")
-
-    # Tool use signals
-    if any(kw in all_text.lower() for kw in ["function call", "tool_use", "tool_call", "mcp"]):
-        caps.add(Capability.TOOL_USE)
-        signals.append("tool_use_detected")
-
-    # CODE capability for programming-related requests
-    code_keywords = ["code", "function", "class", "module", "api", "endpoint", "test",
-                     "bug", "error", "refactor", "implement", "variable", "method"]
-    if any(kw in all_text.lower() for kw in code_keywords):
-        caps.add(Capability.CODE)
+    _length_signals(len(user_text), tier_scores, signals)
+    _file_signals(file_count, tier_scores, signals)
+    _context_signals(context_tokens, tier_scores, caps, signals)
+    _keyword_signals(user_text, all_text, tier_scores, caps, signals)
 
 
 # ── Tier selection ───────────────────────────────────────────

@@ -42,8 +42,8 @@ class TestDashboardGUI:
         
         assert response.status_code == 200
         assert "text/javascript" in response.headers["content-type"]
-        assert "import { useState" in response.text
-        assert "const API = " in response.text
+        assert "const useState = React.useState" in response.text
+        assert "// API client (API, KEY, DEBUG, get, post) loaded from /dashboard-api.js" in response.text
 
     def test_dashboard_api_no_auth_required(self):
         """Test that dashboard API endpoints don't require authentication."""
@@ -111,10 +111,8 @@ class TestDashboardGUI:
         response = self.client.get("/proxym-dashboard.jsx")
         jsx_content = response.text
         
-        # Check for API call patterns
-        assert "fetch(" in jsx_content
-        assert "/dashboard/" in jsx_content
-        assert "Authorization" in jsx_content
+        # Check for API client patterns (API is now loaded from /dashboard-api.js)
+        assert "// API client (API, KEY, DEBUG, get, post) loaded from /dashboard-api.js" in jsx_content
 
     def test_dashboard_ui_loads_react_dependencies(self):
         """Test that dashboard UI loads React dependencies."""

@@ -21,7 +21,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         # Skip auth for health/docs/dashboard/favicon/config
-        if request.url.path in ("/health", "/docs", "/openapi.json", "/metrics", "/proxym-dashboard.jsx", "/favicon.ico", "/config") or request.url.path.startswith("/dashboard"):
+        if request.url.path in ("/health", "/docs", "/openapi.json", "/metrics", "/proxym-dashboard.jsx", "/dashboard-api.js", "/dashboard-hook.js", "/favicon.ico", "/config") or request.url.path.startswith("/dashboard"):
             return await call_next(request)
 
         auth = request.headers.get("authorization", "")

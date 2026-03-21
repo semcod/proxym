@@ -15,354 +15,73 @@ Usage:
   proxym browser assign {profile} --account {id}
   proxym browser sync {vm_id}
   proxym models                    # list available models
+
+Command handlers live in proxym.cli/ sub-modules:
+  - system.py   — serve, status, models
+  - accounts.py — accounts list/add/costs
+  - vms.py      — vm list/create/action/switch/open/ssh/logs
+  - browser.py  — browser list/assign/sync/snapshot
 """
 
 from __future__ import annotations
 
 import argparse
-import json
-import os
-import subprocess
-import sys
 
-import httpx
 from proxym.config import get_settings
+from proxym.cli.system import cmd_serve, cmd_status, cmd_models
+from proxym.cli.accounts import cmd_accounts_list, cmd_accounts_add, cmd_accounts_costs
+from proxym.cli.vms import (
+    cmd_vm_list, cmd_vm_create, cmd_vm_action, cmd_vm_switch,
+    cmd_vm_open, cmd_vm_ssh, cmd_vm_logs,
+)
+from proxym.cli.browser import (
+    cmd_browser_list, cmd_browser_assign, cmd_browser_sync, cmd_browser_snapshot,
+)
 
 
-def _client(base: str = None, key: str = None):
-    """Create HTTP client with configuration from settings."""
-    settings = get_settings()
-    base_url = base or settings.default_proxy_url
-    api_key = key or settings.default_api_key
-    
-    return httpx.Client(
-        base_url=base_url,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
-        timeout=10,
-    )
+_VM_LIFECYCLE_ACTIONS = frozenset(("start", "stop", "pause", "resume", "snapshot"))
+
+_TOP_DISPATCH = {"serve": cmd_serve, "status": cmd_status, "models": cmd_models}
+_ACCT_DISPATCH = {"list": cmd_accounts_list, "add": cmd_accounts_add, "costs": cmd_accounts_costs}
+_VM_DISPATCH = {
+    "list": cmd_vm_list, "create": cmd_vm_create, "switch": cmd_vm_switch,
+    "open": cmd_vm_open, "ssh": cmd_vm_ssh, "logs": cmd_vm_logs,
+}
+_BR_DISPATCH = {
+    "list": cmd_browser_list, "assign": cmd_browser_assign,
+    "sync": cmd_browser_sync, "snapshot": cmd_browser_snapshot,
+}
 
 
-def _print_json(data):
-    print(json.dumps(data, indent=2, ensure_ascii=False))
-
-
-def _print_table(rows: list[dict], columns: list[str], widths: list[int] | None = None):
-    if not rows:
-        print("  (empty)")
+def _dispatch(args, sub_parsers: dict):
+    """Route parsed args to the correct command handler."""
+    if args.command in _TOP_DISPATCH:
+        _TOP_DISPATCH[args.command](args)
         return
-    if not widths:
-        widths = [max(len(c), max(len(str(r.get(c, ""))[:40]) for r in rows)) for c in columns]
-    header = "  ".join(c.ljust(w) for c, w in zip(columns, widths))
-    print(f"\033[1m{header}\033[0m")
-    print("  ".join("─" * w for w in widths))
-    for r in rows:
-        line = "  ".join(str(r.get(c, ""))[:w].ljust(w) for c, w in zip(columns, widths))
-        print(line)
 
+    sub_cmd_attr = {"accounts": "acct_cmd", "vm": "vm_cmd", "browser": "br_cmd"}
+    dispatch_map = {"accounts": _ACCT_DISPATCH, "vm": _VM_DISPATCH, "browser": _BR_DISPATCH}
 
-# ── Serve ────────────────────────────────────────────────────
-
-def cmd_serve(args):
-    """Start the proxy server (delegates to proxym.main:cli)."""
-    from proxym.main import cli as server_cli
-    # Re-parse remaining args for the server
-    sys.argv = ["proxym-server"]
-    if args.host:
-        sys.argv += ["--host", args.host]
-    if args.port:
-        sys.argv += ["--port", str(args.port)]
-    if args.reload:
-        sys.argv.append("--reload")
-    server_cli()
-
-
-# ── Status ───────────────────────────────────────────────────
-
-def cmd_status(args):
-    c = _client(args.proxy, args.key)
-    try:
-        health = c.get("/health").json()
-        budget = c.get("/v1/budget").json()
-        costs = c.get("/dashboard/costs").json()
-        system = c.get("/dashboard/system").json()
-    except httpx.ConnectError:
-        print(f"\033[31mCannot connect to proxy at {args.proxy}\033[0m")
-        sys.exit(1)
-
-    print(f"\033[1m=== Proxym Status ===\033[0m")
-    print(f"  Version:  {health.get('version', '?')}")
-    print(f"  Budget:   ${budget.get('daily_remaining_usd', 0):.2f}/day remaining, "
-          f"${budget.get('monthly_remaining_usd', 0):.2f}/month remaining")
-    print(f"  Accounts: {costs.get('accounts_active', 0)}/{costs.get('accounts_count', 0)} active")
-    print(f"  Costs:    ${costs.get('daily_total_usd', 0):.4f} today, "
-          f"${costs.get('monthly_total_usd', 0):.4f} this month")
-    print(f"  Requests: {costs.get('total_requests', 0)} total")
-    by = costs.get("by_provider", {})
-    if by:
-        print(f"  By provider: {', '.join(f'{k}=${v:.4f}' for k, v in by.items())}")
-    libvirt = system.get("libvirt", {})
-    if any(libvirt.values()):
-        print(f"  Libvirt:  {'✓' if libvirt.get('libvirt') else '✗'} libvirt, "
-              f"{'✓' if libvirt.get('qemu') else '✗'} qemu")
-
-
-# ── Accounts ─────────────────────────────────────────────────
-
-def cmd_accounts_list(args):
-    c = _client(args.proxy, args.key)
-    data = c.get("/dashboard/accounts").json()
-    accounts = data.get("accounts", [])
-    if not accounts:
-        print("No accounts configured. Use: proxym accounts add ...")
+    attr = sub_cmd_attr.get(args.command)
+    table = dispatch_map.get(args.command)
+    if not attr or not table:
         return
-    rows = []
-    for a in accounts:
-        rows.append({
-            "id": a["id"],
-            "name": a["name"],
-            "provider": a["provider"],
-            "plan": a.get("plan", ""),
-            "active": "✓" if a["active"] else "✗",
-            "budget": a.get("over_budget", False) and "OVER" or "ok",
-            "daily$": f"${a['usage']['daily_cost']:.4f}",
-            "total$": f"${a['usage']['total_cost']:.4f}",
-            "reqs": str(a["usage"]["total_requests"]),
-            "tools": str(len(a.get("tools", []))),
-        })
-    _print_table(rows, ["id", "name", "provider", "plan", "active", "budget", "daily$", "total$", "reqs", "tools"])
 
-
-def cmd_accounts_add(args):
-    c = _client(args.proxy, args.key)
-    body = {
-        "name": args.name,
-        "provider": args.provider,
-        "api_key": args.api_key or "",
-        "email": args.email or "",
-        "daily_budget_usd": args.daily_budget,
-        "monthly_budget_usd": args.monthly_budget,
-        "tags": args.tags.split(",") if args.tags else [],
-    }
-    result = c.post("/dashboard/accounts", json=body).json()
-    print(f"\033[32mAccount created: {result.get('id')} ({result.get('name')})\033[0m")
-
-
-def cmd_accounts_costs(args):
-    c = _client(args.proxy, args.key)
-    data = c.get("/dashboard/costs/detailed").json()
-    summary = data.get("summary", {})
-    print(f"\033[1m=== Cost Summary ===\033[0m")
-    print(f"  Today:    ${summary.get('daily_total_usd', 0):.4f}")
-    print(f"  Month:    ${summary.get('monthly_total_usd', 0):.4f}")
-    print(f"  Requests: {summary.get('total_requests', 0)}")
-    print()
-    accounts = data.get("accounts", [])
-    if accounts:
-        rows = []
-        for a in accounts:
-            budget = a.get("budget", {})
-            rows.append({
-                "name": a["name"],
-                "provider": a["provider"],
-                "daily": f"${a['daily_cost']:.4f}",
-                "monthly": f"${a['monthly_cost']:.4f}",
-                "reqs": str(a["daily_requests"]),
-                "remaining": f"${budget.get('daily_remaining_usd', 0):.2f}/d" if budget else "-",
-                "status": "⚠ OVER" if a.get("over_budget") else "✓",
-            })
-        _print_table(rows, ["name", "provider", "daily", "monthly", "reqs", "remaining", "status"])
-
-
-# ── VMs ──────────────────────────────────────────────────────
-
-def cmd_vm_list(args):
-    c = _client(args.proxy, args.key)
-    data = c.get("/dashboard/vms").json()
-    vms = data.get("vms", [])
-    if not vms:
-        print("No VMs configured. Use: proxym vm create ...")
-        return
-    rows = []
-    for v in vms:
-        rows.append({
-            "id": v["id"],
-            "name": v["name"],
-            "state": v["state"],
-            "tool": v.get("tool", ""),
-            "ip": v.get("ip", ""),
-            "mount": v.get("code_mount", ""),
-        })
-    _print_table(rows, ["id", "name", "state", "tool", "ip", "mount"])
-
-
-def cmd_vm_create(args):
-    c = _client(args.proxy, args.key)
-    body = {
-        "name": args.name,
-        "tool": args.tool or "",
-        "account_id": args.account or "",
-        "vcpus": args.cpus,
-        "memory_mb": args.memory,
-        "code_mount_host": args.mount or "",
-        "base_image": args.image,
-        "project": args.project or "",
-    }
-    result = c.post("/dashboard/vms", json=body).json()
-    print(f"\033[32mVM created: {result.get('id')} ({result.get('name')})\033[0m")
-
-
-def cmd_vm_action(args):
-    c = _client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/{args.action}").json()
-    if result.get("ok"):
-        print(f"\033[32mVM {args.vm_id}: {args.action} OK\033[0m")
+    sub_cmd = getattr(args, attr, None)
+    if sub_cmd in table:
+        table[sub_cmd](args)
+    elif args.command == "vm" and sub_cmd in _VM_LIFECYCLE_ACTIONS:
+        args.action = sub_cmd
+        cmd_vm_action(args)
     else:
-        print(f"\033[31mVM {args.vm_id}: {args.action} FAILED\033[0m")
-
-
-def cmd_vm_switch(args):
-    c = _client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/switch-project",
-                    json={"project_path": args.project}).json()
-    if result.get("ok"):
-        print(f"\033[32mVM {args.vm_id}: switched to {args.project}\033[0m")
-    else:
-        print(f"\033[31mFailed to switch project\033[0m")
-
-
-def cmd_vm_open(args):
-    """Open SPICE viewer for a VM (virt-viewer)."""
-    vm_id = args.vm_id
-    print(f"Opening SPICE viewer for {vm_id}...")
-    try:
-        subprocess.Popen(["virt-viewer", "--connect", "qemu:///session", vm_id],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-    except FileNotFoundError:
-        print("\033[31mvirt-viewer not found. Install: sudo apt install virt-viewer\033[0m")
-        sys.exit(1)
-
-
-def cmd_vm_ssh(args):
-    """SSH into a VM (auto-detect IP via dashboard)."""
-    c = _client(args.proxy, args.key)
-    data = c.get("/dashboard/vms").json()
-    vms = data.get("vms", [])
-    target = next((v for v in vms if v["id"] == args.vm_id or v["name"] == args.vm_id), None)
-    if not target:
-        print(f"\033[31mVM '{args.vm_id}' not found\033[0m")
-        sys.exit(1)
-    ip = target.get("ip", "")
-    if not ip:
-        print(f"\033[31mVM '{args.vm_id}' has no IP address (not running?)\033[0m")
-        sys.exit(1)
-    user = args.user or "dev"
-    os.execvp("ssh", ["ssh", "-o", "StrictHostKeyChecking=no", f"{user}@{ip}"])
-
-
-def cmd_vm_logs(args):
-    """Show cloud-init logs and tool logs from a VM."""
-    c = _client(args.proxy, args.key)
-    data = c.get("/dashboard/vms").json()
-    vms = data.get("vms", [])
-    target = next((v for v in vms if v["id"] == args.vm_id or v["name"] == args.vm_id), None)
-    if not target:
-        print(f"\033[31mVM '{args.vm_id}' not found\033[0m")
-        sys.exit(1)
-    ip = target.get("ip", "")
-    if not ip:
-        print(f"\033[31mVM '{args.vm_id}' has no IP — not running?\033[0m")
-        sys.exit(1)
-    user = "dev"
-    cmd = "tail -n 100 /var/log/cloud-init-output.log 2>/dev/null || echo 'No cloud-init log'"
-    os.execvp("ssh", ["ssh", "-o", "StrictHostKeyChecking=no", f"{user}@{ip}", cmd])
-
-
-# ── Browser ──────────────────────────────────────────────────
-
-def cmd_browser_list(args):
-    """List detected browser profiles on the host."""
-    try:
-        from proxym.virt.browser_profiles import detect_all_profiles
-    except ImportError:
-        print("\033[31mBrowser profiles module not available.\033[0m")
-        sys.exit(1)
-    profiles = detect_all_profiles()
-    if not profiles:
-        print("No browser profiles detected.")
-        return
-    rows = []
-    for p in profiles:
-        rows.append({
-            "browser": p.browser,
-            "name": p.name,
-            "path": str(p.path)[:50],
-            "size": f"{p.size_mb:.1f}MB",
-            "sessions": "✓" if p.has_sessions else "✗",
-            "accounts": ", ".join(p.accounts_detected[:3]) or "-",
-        })
-    _print_table(rows, ["browser", "name", "path", "size", "sessions", "accounts"])
-
-
-def cmd_browser_assign(args):
-    """Assign a browser profile to an account."""
-    c = _client(args.proxy, args.key)
-    result = c.post(f"/dashboard/accounts/{args.account}/bind-tool", json={
-        "tool_type": "browser",
-        "tool_name": f"browser-{args.profile}",
-        "browser_profile": args.profile,
-    }).json()
-    if result.get("ok"):
-        print(f"\033[32mProfile '{args.profile}' assigned to account {args.account}\033[0m")
-    else:
-        print(f"\033[31mFailed to assign profile\033[0m")
-
-
-def cmd_browser_sync(args):
-    """Sync browser profile host ↔ VM."""
-    c = _client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/browser-sync").json()
-    if result.get("ok"):
-        print(f"\033[32mBrowser profile synced for VM {args.vm_id}\033[0m")
-    else:
-        print(f"\033[31mFailed to sync browser profile\033[0m")
-
-
-def cmd_browser_snapshot(args):
-    """Save browser state from VM as snapshot."""
-    c = _client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/browser-snapshot").json()
-    if result.get("ok"):
-        print(f"\033[32mBrowser snapshot saved for VM {args.vm_id}\033[0m")
-    else:
-        print(f"\033[31mFailed to snapshot browser\033[0m")
-
-
-# ── Models ───────────────────────────────────────────────────
-
-def cmd_models(args):
-    c = _client(args.proxy, args.key)
-    data = c.get("/v1/models").json()
-    models = data.get("data", [])
-    rows = []
-    for m in models:
-        in_cost = m["input_cost_per_1m"]
-        out_cost = m["output_cost_per_1m"]
-        rows.append({
-            "model": m["id"],
-            "provider": m["owned_by"],
-            "in$/1M": "FREE" if in_cost == 0 else f"${in_cost:.2f}",
-            "out$/1M": "FREE" if out_cost == 0 else f"${out_cost:.2f}",
-            "ctx": f"{m['context_window'] // 1000}K",
-            "tiers": m["tier_range"],
-        })
-    _print_table(rows, ["model", "provider", "in$/1M", "out$/1M", "ctx", "tiers"])
+        sub_parsers[args.command].print_help()
 
 
 # ── Main ─────────────────────────────────────────────────────
 
 def main():
     settings = get_settings()
-    
+
     parser = argparse.ArgumentParser(
         prog="proxym",
         description="Proxym — intelligent AI proxy with VM isolation",
@@ -453,54 +172,7 @@ def main():
         return
 
     # ── Dispatch ──────────────────────────────────────────────
-    top_dispatch = {
-        "serve": cmd_serve,
-        "status": cmd_status,
-        "models": cmd_models,
-    }
-
-    if args.command in top_dispatch:
-        top_dispatch[args.command](args)
-
-    elif args.command == "accounts":
-        acct_dispatch = {
-            "list": cmd_accounts_list,
-            "add": cmd_accounts_add,
-            "costs": cmd_accounts_costs,
-        }
-        if args.acct_cmd in acct_dispatch:
-            acct_dispatch[args.acct_cmd](args)
-        else:
-            acct.print_help()
-
-    elif args.command == "vm":
-        vm_dispatch = {
-            "list": cmd_vm_list,
-            "create": cmd_vm_create,
-            "switch": cmd_vm_switch,
-            "open": cmd_vm_open,
-            "ssh": cmd_vm_ssh,
-            "logs": cmd_vm_logs,
-        }
-        if args.vm_cmd in vm_dispatch:
-            vm_dispatch[args.vm_cmd](args)
-        elif args.vm_cmd in ("start", "stop", "pause", "resume", "snapshot"):
-            args.action = args.vm_cmd
-            cmd_vm_action(args)
-        else:
-            vm.print_help()
-
-    elif args.command == "browser":
-        br_dispatch = {
-            "list": cmd_browser_list,
-            "assign": cmd_browser_assign,
-            "sync": cmd_browser_sync,
-            "snapshot": cmd_browser_snapshot,
-        }
-        if args.br_cmd in br_dispatch:
-            br_dispatch[args.br_cmd](args)
-        else:
-            br.print_help()
+    _dispatch(args, sub_parsers={"accounts": acct, "vm": vm, "browser": br})
 
 
 if __name__ == "__main__":
