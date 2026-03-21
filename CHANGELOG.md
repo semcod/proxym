@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-03-21
+
+### Docs
+- Update README.md
+- Update docs/README.md
+
+### Test
+- Update tests/test_dashboard_gui.py
+- Update tests/test_dashboard_integration.py
+- Update tests/test_dashboard_live.py
+- Update tests/test_dashboard_new.py
+- Update tests/test_dashboard_performance.py
+
+### Other
+- Update dashboard.html
+- Update proxym-dashboard.jsx
+
 ## [0.1.4] - 2026-03-21
 
 ### Docs

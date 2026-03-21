@@ -7,6 +7,11 @@ const headers = { Authorization: `Bearer ${KEY}`, "Content-Type": "application/j
 const get = (path) => fetch(`${API}${path}`, { headers }).then(r => r.json()).catch(() => null);
 const post = (path, body) => fetch(`${API}${path}`, { method: "POST", headers, body: JSON.stringify(body) }).then(r => r.json()).catch(() => null);
 
+// Export for browser environment
+if (typeof window !== 'undefined') {
+  window.Dashboard = window.Dashboard || {};
+}
+
 function StatusBadge({ ok, label }) {
   return (
     <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${ok ? "bg-emerald-100 text-emerald-800" : "bg-red-100 text-red-800"}`}>

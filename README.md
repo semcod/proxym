@@ -6,14 +6,14 @@
 ```
 ┌─────────────────────────────────────────────────┐
 │  IDE (Roo Code / Cline / Continue.dev / Aider)  │
-│           ↓ localhost:4000                       │
+│           ↓ localhost:4000                      │
 ├─────────────────────────────────────────────────┤
-│              Proxym (FastAPI)                  │
-│  ┌─────────┐ ┌────────────┐ ┌───────────────┐  │
-│  │Analyzer │→│  Router    │→│  LiteLLM      │  │
-│  │(tier+   │ │(cost+      │ │(10 providers  │  │
-│  │ caps)   │ │ fallbacks) │ │ 15 models)    │  │
-│  └─────────┘ └────────────┘ └───────────────┘  │
+│              Proxym (FastAPI)                   │
+│  ┌─────────┐ ┌────────────┐ ┌───────────────┐   │
+│  │Analyzer │→│  Router    │→│  LiteLLM      │   │
+│  │(tier+   │ │(cost+      │ │(10 providers  │   │
+│  │ caps)   │ │ fallbacks) │ │ 15 models)    │   │
+│  └─────────┘ └────────────┘ └───────────────┘   │
 │       ↑            ↑              ↑             │
 │  Delta Buffer  Redis Cache  Budget Ledger       │
 ├─────────────────────────────────────────────────┤
