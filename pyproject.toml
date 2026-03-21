@@ -3,14 +3,13 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "ai-proxy"
-version = "0.1.1"
+name = "proxym"
+version = "0.1.2"
 description = "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers"
 readme = "README.md"
 license = "Apache-2.0"
 requires-python = ">=3.11"
 authors = [
-    { name = "WronAI" },
     {name = "Tom Sapletta", email = "tom@sapletta.com"},
 ]
 
