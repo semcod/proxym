@@ -28,9 +28,8 @@ RUN pip install --no-cache-dir /tmp/*.whl && rm -rf /tmp/*.whl
 
 # Copy config
 COPY .env.example .env.example
-COPY proxym-dashboard.jsx /app/proxym-dashboard.jsx
-COPY dashboard.html /app/dashboard.html
-RUN chown proxy:proxy /app/proxym-dashboard.jsx /app/dashboard.html
+COPY frontend/ /app/frontend/
+RUN chown -R proxy:proxy /app/frontend/
 
 # Non-root user
 RUN id "proxy" &>/dev/null || useradd -m -s /bin/bash proxy
