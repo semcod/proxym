@@ -1,7 +1,8 @@
-# code2llm | 50f 6944L | python:42,javascript:5,shell:3 | 2026-03-21
-# CC̄=3.5 | critical:14/346 | dups:0 | cycles:1
+# code2llm | 51f 7143L | python:43,javascript:5,shell:3 | 2026-03-21
+# CC̄=3.3 | critical:12/381 | dups:0 | cycles:1
 
-HEALTH[6]:
+HEALTH[7]:
+  🔴 GOD   src/proxym/virt/_orchestrator.py = 542L, 6 classes, 28m, max CC=7
   🟡 CC    table CC=21 (limit:15)
   🟡 CC    table_body_rows CC=21 (limit:15)
   🟡 CC    no_rows CC=21 (limit:15)
@@ -9,9 +10,10 @@ HEALTH[6]:
   🟡 CC    ratio_columns CC=21 (limit:15)
   🟡 CC    filter_handler CC=21 (limit:15)
 
-REFACTOR[2]:
-  1. split 6 high-CC methods  (CC>15)
-  2. break 1 circular dependencies
+REFACTOR[3]:
+  1. split src/proxym/virt/_orchestrator.py  (god module)
+  2. split 6 high-CC methods  (CC>15)
+  3. break 1 circular dependencies
 
 COUPLING: no cross-package imports detected
 
@@ -19,30 +21,31 @@ LAYERS:
   htmlcov/                        CC̄=4.6    ←in:0  →out:0
   │ !! coverage_html_cb_dd2e7eb5.js   735L  0C   65m  CC=21     ←0
   │
-  src/                            CC̄=3.2    ←in:0  →out:0
-  │ !! _orchestrator              510L  1C   28m  CC=7      ←1
-  │ !  panel.jsx                  347L  0C   26m  CC=13     ←0
+  src/                            CC̄=3.1    ←in:0  →out:0
+  │ !! _orchestrator              542L  6C   28m  CC=7      ←0
+  │ !  panel.jsx                  355L  0C   30m  CC=11     ←0
   │ !  __init__                   346L  8C   20m  CC=10     ←0
   │ __init__                   340L  1C   14m  CC=8      ←1
   │ __init__                   333L  3C   10m  CC=9      ←0
   │ __init__                   330L  3C    4m  CC=8      ←1
   │ browser_profiles           325L  2C   11m  CC=9      ←1
-  │ !  completions                293L  0C   10m  CC=12     ←0
-  │ __init__                   265L  4C   20m  CC=3      ←0
+  │ _pipeline                  299L  1C   16m  CC=7      ←0
+  │ __init__                   292L  4C   21m  CC=5      ←0
   │ strategy                   253L  3C   14m  CC=9      ←0
   │ clonebox_adapter           209L  2C   17m  CC=5      ←0
   │ detector                   208L  0C    9m  CC=9      ←2
-  │ ctl                        179L  0C    2m  CC=7      ←0
+  │ ctl                        187L  0C    6m  CC=7      ←0
   │ client                     148L  2C    4m  CC=6      ←0
   │ __init__                   146L  1C    5m  CC=5      ←0
   │ session                    144L  2C    8m  CC=6      ←0
   │ main                       136L  0C    2m  CC=3      ←0
+  │ useDashboardData.js        126L  0C   22m  CC=5      ←0
+  │ frontend                   120L  0C    6m  CC=5      ←0
   │ registry                   113L  3C    8m  CC=4      ←0
-  │ frontend                   108L  0C    6m  CC=5      ←0
   │ vms                        107L  0C    8m  CC=6      ←1
   │ tool_selector              101L  0C    2m  CC=5      ←1
   │ router                      95L  1C    4m  CC=5      ←0
-  │ config                      93L  1C    2m  CC=3      ←8
+  │ config                      93L  1C    2m  CC=3      ←9
   │ _config                     87L  3C    1m  CC=9      ←0
   │ context_api                 86L  0C    4m  CC=2      ←0
   │ accounts                    70L  0C    3m  CC=6      ←0
@@ -52,16 +55,16 @@ LAYERS:
   │ system                      67L  0C    5m  CC=4      ←0
   │ browser                     65L  0C    4m  CC=6      ←0
   │ __init__                    60L  2C    3m  CC=5      ←0
-  │ useDashboardData.js         52L  0C    4m  CC=8      ←0
   │ __init__                    41L  0C    0m  CC=0.0    ←0
   │ _client                     39L  0C    3m  CC=9      ←4
   │ _context                    33L  1C    1m  CC=3      ←1
+  │ completions                 31L  0C    1m  CC=1      ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ _enums                      18L  2C    0m  CC=0.0    ←0
   │ _check                      17L  0C    1m  CC=3      ←1
   │ __init__                    16L  0C    0m  CC=0.0    ←0
-  │ api.js                      10L  0C    5m  CC=2      ←0
+  │ api.js                      11L  0C    6m  CC=3      ←0
   │ client                       4L  0C    0m  CC=0.0    ←0
   │ __init__                     3L  0C    0m  CC=0.0    ←0
   │ __init__                     1L  0C    0m  CC=0.0    ←0
@@ -79,15 +82,13 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 14 of 346):
+FUNCTIONS (CC≥10, 12 of 381):
    21.0  table                                       0n            !! split
    21.0  table_body_rows                             0n            !! split
    21.0  no_rows                                     0n            !! split
    21.0  footer                                      0n            !! split
    21.0  ratio_columns                               0n            !! split
    21.0  filter_handler                              0n            !! split
-   13.0  OverviewTab                                 0n          
-   12.0  chat_completions                           13n   2exit  cond+ret
    12.0  text                                        0n          
    12.0  casefold                                    0n          
    12.0  hide100                                     0n          
@@ -96,45 +97,51 @@ FUNCTIONS (CC≥10, 14 of 346):
    10.0  AccountManager.get_cost_summary             4n   2exit  loops+ret
 
   summary:
-    critical(≥10): 14 | high(5-10): 66 | medium(2-5): 186 | low(<2): 80
-    4% CC≥10  23% CC≥5
+    critical(≥10): 12 | high(5-10): 70 | medium(2-5): 207 | low(<2): 92
+    3% CC≥10  22% CC≥5
 
 HOTSPOTS:
-  #1  main                                 fan=26   "calls 26 functions"
-  #2  chat_completions                     fan=22   "calls 22 functions"
-  #3  useDashboardData                     fan=18   "calls 18 functions"
-  #4  detect_firefox_profiles              fan=17   "calls 17 functions"
-  #5  _detect_chromium_family              fan=17   "calls 17 functions"
-  #6  analyze_request                      fan=15   "analysis pipeline, 15 stages"
-  #7  sortColumn                           fan=15   "calls 15 functions"
-  #8  table                                fan=15   "calls 15 functions"
-  #9  table_body_rows                      fan=15   "calls 15 functions"
-  #10 no_rows                              fan=15   "calls 15 functions"
+  #1  useDashboardData                     fan=19   "calls 19 functions"
+  #2  detect_firefox_profiles              fan=17   "calls 17 functions"
+  #3  _detect_chromium_family              fan=17   "calls 17 functions"
+  #4  analyze_request                      fan=15   "analysis pipeline, 15 stages"
+  #5  sortColumn                           fan=15   "calls 15 functions"
+  #6  table                                fan=15   "calls 15 functions"
+  #7  table_body_rows                      fan=15   "calls 15 functions"
+  #8  no_rows                              fan=15   "calls 15 functions"
+  #9  footer                               fan=15   "calls 15 functions"
+  #10 ratio_columns                        fan=15   "calls 15 functions"
 
 CLASSES:
-  VMOrchestrator                 ████████████████████████  28m  CC̄=3.8   max=7   
-  CloneBoxAdapter                ██████████████            17m  CC̄=1.9   max=5   
-  AccountManager                 ████████████              15m  CC̄=3.2   max=10  
-  DeltaBuffer                    ███████                    9m  CC̄=4.7   max=9   
-  MCPRegistry                    ██████                     8m  CC̄=2.2   max=4   
-  Router                         ██████                     7m  CC̄=3.0   max=8   
-  SessionStore                   █████                      6m  CC̄=2.8   max=6   
-  MCPClient                      ███                        4m  CC̄=4.0   max=6   
-  MCPRouter                      ███                        4m  CC̄=3.0   max=5   
-  CostLedger                     ███                        4m  CC̄=2.5   max=5   
-  DeltaWatchClient               ███                        4m  CC̄=3.2   max=5   
-  AuthMiddleware                 █                          2m  CC̄=3.0   max=5   
-  AccountLimits                  █                          2m  CC̄=4.5   max=5   
-  AgentSession                   █                          2m  CC̄=1.5   max=2   
-  FileSnapshot                                              1m  CC̄=2.0   max=2   
-  CostTrackingMiddleware                                    1m  CC̄=2.0   max=2   
-  BrowserProfile                                            1m  CC̄=1.0   max=1   
-  ProjectsConfig                                            1m  CC̄=9.0   max=9   
-  AccountCredentials                                        1m  CC̄=5.0   max=5   
-  UsageMetrics                                              1m  CC̄=2.0   max=2   
-  Account                                                   1m  CC̄=3.0   max=3   
-  ProjectContext                                            1m  CC̄=3.0   max=3   
-  Settings                                                  1m  CC̄=3.0   max=3   
+  CloneBoxAdapter                ████████████████████████  17m  CC̄=1.9   max=5   
+  AccountManager                 █████████████████████     15m  CC̄=3.2   max=10  
+  CompletionPipeline             ████████████████          12m  CC̄=3.2   max=7   
+  DeltaBuffer                    ████████████               9m  CC̄=4.7   max=9   
+  _LifecycleMixin                ████████████               9m  CC̄=3.7   max=6   
+  MCPRegistry                    ███████████                8m  CC̄=2.2   max=4   
+  Router                         █████████                  7m  CC̄=3.0   max=8   
+  SessionStore                   ████████                   6m  CC̄=2.8   max=6   
+  _StateMixin                    ███████                    5m  CC̄=5.0   max=7   
+  VMOrchestrator                 ███████                    5m  CC̄=2.8   max=5   
+  _SnapshotMixin                 █████                      4m  CC̄=5.0   max=6   
+  MCPClient                      █████                      4m  CC̄=4.0   max=6   
+  MCPRouter                      █████                      4m  CC̄=3.0   max=5   
+  CostLedger                     █████                      4m  CC̄=2.5   max=5   
+  DeltaWatchClient               █████                      4m  CC̄=3.2   max=5   
+  _InfraMixin                    ████                       3m  CC̄=2.3   max=3   
+  AuthMiddleware                 ██                         2m  CC̄=3.0   max=5   
+  _ProjectMixin                  ██                         2m  CC̄=3.0   max=3   
+  AccountLimits                  ██                         2m  CC̄=4.5   max=5   
+  AgentSession                   ██                         2m  CC̄=1.5   max=2   
+  FileSnapshot                   █                          1m  CC̄=2.0   max=2   
+  CostTrackingMiddleware         █                          1m  CC̄=2.0   max=2   
+  BrowserProfile                 █                          1m  CC̄=1.0   max=1   
+  ProjectsConfig                 █                          1m  CC̄=9.0   max=9   
+  AccountCredentials             █                          1m  CC̄=5.0   max=5   
+  UsageMetrics                   █                          1m  CC̄=2.0   max=2   
+  Account                        █                          1m  CC̄=3.0   max=3   
+  ProjectContext                 █                          1m  CC̄=3.0   max=3   
+  Settings                       █                          1m  CC̄=3.0   max=3   
   DeltaPayload                                              0m  CC̄=0.0   max=0.0 
   AppDataSync                                               0m  CC̄=0.0   max=0.0 
   VMBackend                                                 0m  CC̄=0.0   max=0.0 
@@ -239,7 +246,7 @@ D:
     ctxs_text()
     width()
   src/proxym/dashboard/panel.jsx:
-    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,VMCard,actions,VMsPanel,handleAction,DashboardHeader,TabNav,CostSummary,OverviewTab,Dashboard,data,root
+    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,VMCard,actions,VMsPanel,handleAction,DashboardHeader,TabNav,CostSummary,BudgetCards,dailyUsed,monthlyUsed,SystemCard,OverviewTab,Dashboard,data,root
     useState()
     useEffect()
     useCallback()
@@ -262,22 +269,14 @@ D:
     DashboardHeader()
     TabNav()
     CostSummary()
+    BudgetCards()
+    dailyUsed()
+    monthlyUsed()
+    SystemCard()
     OverviewTab()
     Dashboard()
     data()
     root()
-  src/proxym/api/completions.py:
-    e: chat_completions,_inject_context,_resolve_model_alias,_build_litellm_kwargs,_execute_with_fallbacks,_handle_stream,_handle_non_stream,_stream_wrapper,_calculate_cost,_set_provider_keys
-    chat_completions(request,x_task_tier)
-    _inject_context(messages)
-    _resolve_model_alias(requested_model)
-    _build_litellm_kwargs(body,messages,stream,decision)
-    _execute_with_fallbacks(litellm_kwargs,decision,analysis,rtr,stream)
-    _handle_stream(litellm_kwargs,model_spec,analysis,rtr,t0,decision)
-    _handle_non_stream(litellm_kwargs,model_spec,analysis,rtr,t0,decision,fallback_index)
-    _stream_wrapper(response,model_spec,rtr,t0,decision)
-    _calculate_cost(model,prompt_tokens,completion_tokens)
-    _set_provider_keys(kwargs,model)
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType
@@ -382,18 +381,34 @@ Tracks spend ...
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
     _extract_system_text(messages)
-  src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useDashboardData,refresh,h,i
-    useDashboardData()
-    refresh()
-    h()
-    i()
   src/proxym/ctl.py:
-    e: _dispatch,main
+    e: _dispatch,_build_serve_parser,_build_accounts_parser,_build_vm_parser,_build_browser_parser,main
     _dispatch(args,sub_parsers)
+    _build_serve_parser(sub)
+    _build_accounts_parser(sub)
+    _build_vm_parser(sub)
+    _build_browser_parser(sub)
     main()
   src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
+    e: _InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,VMOrchestrator
+    _InfraMixin  # Low-level helpers: shell commands and libvirt XML generation...
+      _run(1)  CC=3.0
+    _LifecycleMixin  # VM creation, start, stop, pause, resume....
+      create_vm(1)  CC=4.0
+        → _create_vm_clonebox(1)  CC=6.0
+        → create_vm(1)  CC=4.0
+        → _create_vm_virsh(1)  CC=2.0
+    _SnapshotMixin  # VM snapshots: create, restore, delete VM....
+      snapshot_vm(2)  CC=5.0
+        → _snapshot_clonebox(2)  CC=3.0
+    _StateMixin  # VM status queries and state refresh....
+      get_status(1)  CC=6.0
+        → _refresh_state_clonebox(1)  CC=7.0
+        → _refresh_state_virsh(1)  CC=2.0
+        → _get_vm_ip(1)  CC=7.0
+    _ProjectMixin  # Project switching (hot-swap code mounts)....
+      switch_project(2)  CC=3.0
+        → _remount_project(2)  CC=3.0
     VMOrchestrator  # Manages VMs for isolated dev environments.
 
 Backend selectio...
@@ -404,6 +419,14 @@ Backend selectio...
     cmd_serve(args)
     cmd_status(args)
     cmd_models(args)
+  src/proxym/api/_pipeline.py:
+    e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
+    CompletionPipeline  # Structured pipeline for processing a chat completion request...
+      __init__(3)  CC=2.0
+    _set_provider_keys(kwargs,model)
+    _calculate_cost(model,prompt_tokens,completion_tokens)
+    _inject_context(messages)
+    _resolve_model_alias(requested_model)
   src/proxym/cli/browser.py:
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
     cmd_browser_list(args)
@@ -485,6 +508,62 @@ Parameters...
     list_builtin_profiles()
     merge_profiles(base,override)
     load_profile_yaml(path)
+  src/proxym/dashboard/hooks/useDashboardData.js:
+    e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useDashboardData,getInitialTab,hash,setTab,handleHashChange,newTab,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,refresh,isUp,i
+    useHealth()
+    refresh()
+    h()
+    useBudget()
+    refresh()
+    useModels()
+    refresh()
+    m()
+    useProviders()
+    refresh()
+    p()
+    useResources()
+    refresh()
+    useDashboardData()
+    getInitialTab()
+    hash()
+    setTab()
+    handleHashChange()
+    newTab()
+    healthHook()
+    budgetHook()
+    modelsHook()
+    providersHook()
+    resourcesHook()
+    refresh()
+    isUp()
+    i()
+  src/proxym/dashboard/__init__.py:
+    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,dashboard_root,system_status,list_providers
+    CreateAccountReq
+    BindToolReq
+    CreateVMReq
+    SwitchProjectReq
+    _accounts()
+    _vms()
+    list_accounts(provider,tag)
+    create_account(req)
+    get_account(account_id)
+    delete_account(account_id)
+    bind_tool(account_id,req)
+    cost_summary()
+    cost_detailed()
+    list_vms()
+    create_vm(req)
+    start_vm(vm_id)
+    stop_vm(vm_id,force)
+    pause_vm(vm_id)
+    resume_vm(vm_id)
+    snapshot_vm(vm_id,name)
+    switch_project(vm_id,req)
+    delete_vm(vm_id)
+    dashboard_root()
+    system_status()
+    list_providers()
   src/proxym/mcp/registry.py:
     e: MCPTransport,MCPServerSpec,MCPRegistry
     MCPTransport  # Transport protocol for MCP communication....
@@ -512,37 +591,19 @@ Servers can be registere...
 
 Populated by ``dete...
       make_project_id(1)  CC=3.0
+  src/proxym/dashboard/api.js:
+    e: _api,_key,_debug,_headers,get,post
+    _api()
+    _key()
+    _debug()
+    _headers()
+    get()
+    post()
   src/proxym/config.py:
     e: Settings,get_settings
     Settings  # All settings with sensible defaults. Override via env vars o...
       available_providers(0)  CC=3.0
     get_settings()
-  src/proxym/dashboard/__init__.py:
-    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,dashboard_root,system_status
-    CreateAccountReq
-    BindToolReq
-    CreateVMReq
-    SwitchProjectReq
-    _accounts()
-    _vms()
-    list_accounts(provider,tag)
-    create_account(req)
-    get_account(account_id)
-    delete_account(account_id)
-    bind_tool(account_id,req)
-    cost_summary()
-    cost_detailed()
-    list_vms()
-    create_vm(req)
-    start_vm(vm_id)
-    stop_vm(vm_id,force)
-    pause_vm(vm_id)
-    resume_vm(vm_id)
-    snapshot_vm(vm_id,name)
-    switch_project(vm_id,req)
-    delete_vm(vm_id)
-    dashboard_root()
-    system_status()
   src/proxym/main.py:
     e: lifespan,cli
     lifespan(app)
@@ -561,16 +622,12 @@ Populated by ``dete...
     get_session_store()
     get_context_payload()
     set_context_payload(payload)
-  src/proxym/dashboard/api.js:
-    e: API,KEY,DEBUG,get,post
-    API()
-    KEY()
-    DEBUG()
-    get()
-    post()
-  project/examples/advanced_usage.py:
-  src/proxym/__init__.py:
+  src/proxym/api/completions.py:
+    e: chat_completions
+    chat_completions(request,x_task_tier)
   project/examples/quickstart.py:
+  src/proxym/__init__.py:
+  project/examples/advanced_usage.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend

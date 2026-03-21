@@ -34,6 +34,15 @@ function useModels() {
   return { models, refresh };
 }
 
+function useProviders() {
+  const [providers, setProviders] = useState([]);
+  const refresh = useCallback(async () => {
+    const p = await get("/dashboard/providers");
+    setProviders(p?.providers || []);
+  }, []);
+  return { providers, refresh };
+}
+
 function useResources() {
   const [accounts, setAccounts] = useState([]);
   const [vms, setVMs] = useState([]);
@@ -84,15 +93,16 @@ function useDashboardData() {
   const healthHook = useHealth();
   const budgetHook = useBudget();
   const modelsHook = useModels();
+  const providersHook = useProviders();
   const resourcesHook = useResources();
 
   const refresh = useCallback(async () => {
     const isUp = await healthHook.refresh();
     if (isUp) {
-      await Promise.all([budgetHook.refresh(), modelsHook.refresh(), resourcesHook.refresh()]);
+      await Promise.all([budgetHook.refresh(), modelsHook.refresh(), providersHook.refresh(), resourcesHook.refresh()]);
     }
     setLastRefresh(new Date());
-  }, [healthHook.refresh, budgetHook.refresh, modelsHook.refresh, resourcesHook.refresh]);
+  }, [healthHook.refresh, budgetHook.refresh, modelsHook.refresh, providersHook.refresh, resourcesHook.refresh]);
 
   useEffect(() => {
     refresh();
@@ -107,6 +117,7 @@ function useDashboardData() {
     budget: budgetHook.budget,
     costs: budgetHook.costs,
     models: modelsHook.models,
+    providers: providersHook.providers,
     accounts: resourcesHook.accounts,
     vms: resourcesHook.vms,
     context: resourcesHook.context,

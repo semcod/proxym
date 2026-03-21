@@ -1,9 +1,9 @@
-# code2llm/evolution | 346 func | 38f | 2026-03-21
+# code2llm/evolution | 381 func | 39f | 2026-03-21
 
 NEXT[8] (ranked by impact):
   [1] !! SPLIT           src/proxym/virt/_orchestrator.py
-      WHY: 510L, 1 classes, max CC=7
-      EFFORT: ~4h  IMPACT: 3570
+      WHY: 542L, 6 classes, max CC=7
+      EFFORT: ~4h  IMPACT: 3794
 
   [2] !  SPLIT-FUNC      table  CC=21  fan=15
       WHY: CC=21 exceeds 15
@@ -39,11 +39,11 @@ RISKS[2]:
   ⚠ Splitting src/proxym/virt/_orchestrator.py may break 28 import paths
 
 METRICS-TARGET:
-  CC̄:          3.5 → ≤2.4
+  CC̄:          3.3 → ≤2.3
   max-CC:      21 → ≤10
   god-modules: 2 → 0
   high-CC(≥15): 6 → ≤3
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.5 → now CC̄=3.5
+  prev CC̄=3.5 → now CC̄=3.3

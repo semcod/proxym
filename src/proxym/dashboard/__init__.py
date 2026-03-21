@@ -255,8 +255,10 @@ async def dashboard_root():
 
 @router.get("/system")
 async def system_status():
-    """Full system overview: accounts + VMs + costs + libvirt status."""
+    """Full system overview: accounts + VMs + costs + libvirt + providers."""
+    settings = get_settings()
     libvirt = VMOrchestrator.check_libvirt_available()
+    configured = settings.available_providers()
     return {
         "accounts": _accounts().get_cost_summary(),
         "vms": {
@@ -264,4 +266,27 @@ async def system_status():
             "running": sum(1 for v in _vms().vms.values() if v.state.value == "running"),
         },
         "libvirt": libvirt,
+        "providers": {
+            "configured": list(configured.keys()),
+            "total_models": sum(
+                1 for m in MODELS.values() if m.provider in configured
+            ),
+        },
     }
+
+
+@router.get("/providers")
+async def list_providers():
+    """Show configured providers from .env and their model counts."""
+    settings = get_settings()
+    configured = settings.available_providers()
+    providers = []
+    for name, key in configured.items():
+        model_count = sum(1 for m in MODELS.values() if m.provider == name)
+        providers.append({
+            "name": name,
+            "configured": True,
+            "has_key": name != "ollama" and bool(key),
+            "model_count": model_count,
+        })
+    return {"providers": providers}
