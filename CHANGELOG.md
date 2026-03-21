@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.7] - 2026-03-21
+
+### Docs
+- Update README.md
+- Update docs/README.md
+
+### Test
+- Update tests/test_browser_profiles.py
+- Update tests/test_clonebox_adapter.py
+- Update tests/test_dashboard_live.py
+
+### Other
+- Update src/proxym/virt/profiles/browser.clonebox.yaml
+- Update src/proxym/virt/profiles/cursor.clonebox.yaml
+- Update src/proxym/virt/profiles/jetbrains.clonebox.yaml
+- Update src/proxym/virt/profiles/vscode.clonebox.yaml
+- Update src/proxym/virt/profiles/windsurf.clonebox.yaml
+
 ## [0.1.6] - 2026-03-21
 
 ### Test

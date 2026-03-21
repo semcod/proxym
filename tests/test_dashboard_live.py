@@ -10,7 +10,7 @@ class TestDashboardLive:
 
     def setup_method(self):
         """Setup HTTP client for live server."""
-        self.client = httpx.Client(base_url="http://localhost:4000", timeout=10.0)
+        self.client = httpx.Client(base_url="http://localhost:4001", timeout=10.0)
 
     def teardown_method(self):
         """Cleanup HTTP client."""

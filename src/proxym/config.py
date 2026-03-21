@@ -46,6 +46,10 @@ class Settings(BaseSettings):
     daily_budget_usd: float = Field(5.0, alias="DAILY_BUDGET_USD")
     max_request_cost_usd: float = Field(2.0, alias="MAX_REQUEST_COST_USD")
 
+    # --- VM / CloneBox ---
+    projects_root: str = Field("~/github", alias="PROJECTS_ROOT")
+    profiles_dir: str = Field("~/.config/proxym/profiles", alias="PROFILES_DIR")
+
     def available_providers(self) -> dict[str, str]:
         """Return mapping of provider name → api key for configured providers."""
         providers = {}

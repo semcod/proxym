@@ -149,7 +149,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-    ├── proxym/        ├── ctl        ├── cache/        ├── middleware/        ├── virt/        ├── providers/        ├── accounts/        ├── router/            ├── strategy        ├── watch/            ├── client├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
+    ├── proxym/        ├── ctl        ├── cache/        ├── middleware/        ├── virt/        ├── providers/        ├── accounts/        ├── router/            ├── strategy        ├── watch/            ├── client    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
 
 ## API Overview
 
@@ -202,7 +202,7 @@ proxy/
 - `cheapest_model(tier, available_providers, required_caps)` — Return the single cheapest model that satisfies constraints.
 - `get_model(model_id)` — —
 - `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
-- `cli()` — CLI entry point for proxym-client.
+- `cli()` — CLI entry point for proxym-watch.
 - `get()` — —
 - `post()` — —
 - `StatusBadge()` — —
@@ -264,8 +264,8 @@ proxy/
 
 ## Project Structure
 
+📄 `frontend.proxym-dashboard` (14 functions)
 📄 `project`
-📄 `proxym-dashboard` (14 functions)
 📄 `scripts.jetson-entrypoint`
 📄 `scripts.setup`
 📦 `src.proxym`
