@@ -1,7 +1,12 @@
-import { useState, useEffect, useCallback } from "react";
+// React is available globally from UMD build
+const useState = React.useState;
+const useEffect = React.useEffect;
+const useCallback = React.useCallback;
 
-const API = "http://localhost:4000";
-const KEY = "sk-proxy-local-dev"; // Will be configurable
+// Configuration from server (loaded in HTML)
+const API = window.APP_CONFIG?.api_url || "http://localhost:4000";
+const KEY = window.APP_CONFIG?.api_key || "sk-proxy-local-dev";
+const DEBUG = window.APP_CONFIG?.debug || false;
 
 const headers = { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" };
 const get = (path) => fetch(`${API}${path}`, { headers }).then(r => r.json()).catch(() => null);
@@ -175,7 +180,7 @@ function VMsPanel({ vms, onRefresh }) {
   );
 }
 
-export default function Dashboard() {
+function Dashboard() {
   const [tab, setTab] = useState("overview");
   const [health, setHealth] = useState(null);
   const [budget, setBudget] = useState(null);
@@ -333,3 +338,7 @@ export default function Dashboard() {
     </div>
   );
 }
+
+// Render the app
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<Dashboard />);

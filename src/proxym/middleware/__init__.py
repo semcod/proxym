@@ -20,8 +20,8 @@ class AuthMiddleware(BaseHTTPMiddleware):
         self.master_key = master_key
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
-        # Skip auth for health/docs/dashboard
-        if request.url.path in ("/health", "/docs", "/openapi.json", "/metrics", "/proxym-dashboard.jsx") or request.url.path.startswith("/dashboard"):
+        # Skip auth for health/docs/dashboard/favicon/config
+        if request.url.path in ("/health", "/docs", "/openapi.json", "/metrics", "/proxym-dashboard.jsx", "/favicon.ico", "/config") or request.url.path.startswith("/dashboard"):
             return await call_next(request)
 
         auth = request.headers.get("authorization", "")

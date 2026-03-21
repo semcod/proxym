@@ -1,0 +1,57 @@
+# code2llm/evolution | 265 func | 20f | 2026-03-21
+
+NEXT[10] (ranked by impact):
+  [1] !! SPLIT           src/proxym/virt/_orchestrator.py
+      WHY: 510L, 1 classes, max CC=7
+      EFFORT: ~4h  IMPACT: 3570
+
+  [2] !! SPLIT-FUNC      analyze_request  CC=35  fan=20
+      WHY: CC=35 exceeds 15
+      EFFORT: ~1h  IMPACT: 700
+
+  [3] !  SPLIT-FUNC      chat_completions  CC=17  fan=31
+      WHY: CC=17 exceeds 15
+      EFFORT: ~1h  IMPACT: 527
+
+  [4] !  SPLIT-FUNC      DeltaBuffer.compute_delta  CC=20  fan=22
+      WHY: CC=20 exceeds 15
+      EFFORT: ~1h  IMPACT: 440
+
+  [5] !  SPLIT-FUNC      table  CC=21  fan=15
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 315
+
+  [6] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 315
+
+  [7] !  SPLIT-FUNC      no_rows  CC=21  fan=15
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 315
+
+  [8] !  SPLIT-FUNC      footer  CC=21  fan=15
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 315
+
+  [9] !  SPLIT-FUNC      ratio_columns  CC=21  fan=15
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 315
+
+  [10] !  SPLIT-FUNC      filter_handler  CC=21  fan=15
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 315
+
+
+RISKS[2]:
+  ⚠ Splitting tests/test_dashboard_gui.py may break 0 import paths
+  ⚠ Splitting src/proxym/virt/_orchestrator.py may break 28 import paths
+
+METRICS-TARGET:
+  CC̄:          4.0 → ≤2.8
+  max-CC:      35 → ≤17
+  god-modules: 2 → 0
+  high-CC(≥15): 12 → ≤6
+  hub-types:   0 → ≤0
+
+HISTORY:
+  prev CC̄=3.9 → now CC̄=4.0

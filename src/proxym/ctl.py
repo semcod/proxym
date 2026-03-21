@@ -26,12 +26,18 @@ import subprocess
 import sys
 
 import httpx
+from proxym.config import get_settings
 
 
-def _client(base: str = "http://localhost:4000", key: str = "sk-proxy-local-dev"):
+def _client(base: str = None, key: str = None):
+    """Create HTTP client with configuration from settings."""
+    settings = get_settings()
+    base_url = base or settings.default_proxy_url
+    api_key = key or settings.default_api_key
+    
     return httpx.Client(
-        base_url=base,
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        base_url=base_url,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         timeout=10,
     )
 
@@ -355,12 +361,14 @@ def cmd_models(args):
 # ── Main ─────────────────────────────────────────────────────
 
 def main():
+    settings = get_settings()
+    
     parser = argparse.ArgumentParser(
         prog="proxym",
         description="Proxym — intelligent AI proxy with VM isolation",
     )
-    parser.add_argument("--proxy", default="http://localhost:4000", help="Proxy URL")
-    parser.add_argument("--key", default="sk-proxy-local-dev", help="API key")
+    parser.add_argument("--proxy", default=settings.default_proxy_url, help="Proxy URL")
+    parser.add_argument("--key", default=settings.default_api_key, help="API key")
 
     sub = parser.add_subparsers(dest="command")
 

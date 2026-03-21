@@ -37,7 +37,7 @@ class TestDashboardLive:
         
         assert response.status_code == 200
         assert "text/javascript" in response.headers["content-type"]
-        assert "import { useState" in response.text
+        assert "const useState = React.useState;" in response.text
 
     def test_dashboard_api_live(self):
         """Test dashboard API on live server."""
