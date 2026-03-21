@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-03-21
+
+### Docs
+- Update README.md
+
+### Test
+- Update tests/conftest.py
+- Update tests/test_accounts.py
+- Update tests/test_analyzer.py
+- Update tests/test_dashboard.py
+- Update tests/test_delta_buffer.py
+- Update tests/test_e2e.py
+- Update tests/test_router.py
+
 ## [0.1.3] - 2026-03-21
 
 ### Docs

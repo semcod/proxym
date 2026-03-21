@@ -12,7 +12,7 @@ RUN pip install --no-cache-dir build && \
 FROM python:3.12-slim
 
 LABEL maintainer="wronai" \
-      description="AI Proxy — multi-provider LLM gateway" \
+      description="Proxym — multi-provider LLM gateway" \
       version="0.1.0"
 
 WORKDIR /app
@@ -30,7 +30,7 @@ RUN pip install --no-cache-dir /tmp/*.whl && rm -rf /tmp/*.whl
 COPY .env.example .env.example
 
 # Non-root user
-RUN useradd -m -s /bin/bash proxy
+RUN id "proxy" &>/dev/null || useradd -m -s /bin/bash proxy
 USER proxy
 
 EXPOSE 4000

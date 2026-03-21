@@ -2,7 +2,7 @@
 
 import pytest
 
-from ai_proxy.cache import DeltaBuffer, DeltaPayload, FileSnapshot
+from proxym.cache import DeltaBuffer, DeltaPayload, FileSnapshot
 
 
 class TestFileSnapshot:

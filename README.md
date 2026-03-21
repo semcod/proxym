@@ -1,4 +1,4 @@
-# AI Proxy — Intelligent Multi-Provider LLM Gateway
+# Proxym — Intelligent Multi-Provider LLM Gateway
 
 > Lokalne proxy łączące 10 providerów, 15 modeli, NVIDIA Jetson Orin, i delta context buffer
 > w jednym OpenAI-compatible API. Budżet $20–60/mies. zamiast $150+.
@@ -8,7 +8,7 @@
 │  IDE (Roo Code / Cline / Continue.dev / Aider)  │
 │           ↓ localhost:4000                       │
 ├─────────────────────────────────────────────────┤
-│              AI Proxy (FastAPI)                  │
+│              Proxym (FastAPI)                  │
 │  ┌─────────┐ ┌────────────┐ ┌───────────────┐  │
 │  │Analyzer │→│  Router    │→│  LiteLLM      │  │
 │  │(tier+   │ │(cost+      │ │(10 providers  │  │
@@ -207,7 +207,7 @@ systemctl --user status proxym
 
 ### Jetson Orin
 
-The Jetson Dockerfile bundles Ollama + AI Proxy in a single container:
+The Jetson Dockerfile bundles Ollama + Proxym in a single container:
 
 ```bash
 docker build -f Dockerfile.jetson -t proxym:jetson .
