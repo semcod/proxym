@@ -1,14 +1,14 @@
 """CLI for managing accounts, VMs, and projects.
 
 Usage:
-  proxym-ctl accounts list
-  proxym-ctl accounts add --name "Work" --provider anthropic --key sk-ant-...
-  proxym-ctl accounts costs
-  proxym-ctl vm list
-  proxym-ctl vm create --name windsurf-work --tool windsurf --mount ~/projects
-  proxym-ctl vm start windsurf-work
-  proxym-ctl vm switch windsurf-work --project ~/other-project
-  proxym-ctl status
+  proxym accounts list
+  proxym accounts add --name "Work" --provider anthropic --key sk-ant-...
+  proxym accounts costs
+  proxym vm list
+  proxym vm create --name windsurf-work --tool windsurf --mount ~/projects
+  proxym vm start windsurf-work
+  proxym vm switch windsurf-work --project ~/other-project
+  proxym status
 """
 
 from __future__ import annotations
@@ -59,7 +59,7 @@ def cmd_status(args):
         print(f"\033[31mCannot connect to proxy at {args.proxy}\033[0m")
         sys.exit(1)
 
-    print(f"\033[1m=== AI Proxy Status ===\033[0m")
+    print(f"\033[1m=== Proxym Status ===\033[0m")
     print(f"  Version:  {health.get('version', '?')}")
     print(f"  Budget:   ${budget.get('daily_remaining_usd', 0):.2f}/day remaining, "
           f"${budget.get('monthly_remaining_usd', 0):.2f}/month remaining")
@@ -81,7 +81,7 @@ def cmd_accounts_list(args):
     data = c.get("/dashboard/accounts").json()
     accounts = data.get("accounts", [])
     if not accounts:
-        print("No accounts configured. Use: proxym-ctl accounts add ...")
+        print("No accounts configured. Use: proxym accounts add ...")
         return
     rows = []
     for a in accounts:
@@ -217,7 +217,7 @@ def cmd_models(args):
 # ── Main ─────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(prog="proxym-ctl", description="AI Proxy Control CLI")
+    parser = argparse.ArgumentParser(prog="proxym", description="Proxym Control CLI")
     parser.add_argument("--proxy", default="http://localhost:4000", help="Proxy URL")
     parser.add_argument("--key", default="sk-proxy-local-dev", help="API key")
 

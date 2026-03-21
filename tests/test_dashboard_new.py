@@ -41,7 +41,7 @@ class TestDashboardGUI:
         response = self.client.get("/proxym-dashboard.jsx")
         
         assert response.status_code == 200
-        assert "application/javascript" in response.headers["content-type"]
+        assert "text/javascript" in response.headers["content-type"]
         assert "import { useState" in response.text
         assert "const API = " in response.text
 
@@ -206,7 +206,7 @@ class TestDashboardGUI:
         assert "text/html" in html_response.headers["content-type"]
         
         jsx_response = self.client.get("/proxym-dashboard.jsx")
-        assert "application/javascript" in jsx_response.headers["content-type"]
+        assert "text/javascript" in jsx_response.headers["content-type"]
         
         api_response = self.client.get("/dashboard/system")
         assert "application/json" in api_response.headers["content-type"]

@@ -140,10 +140,10 @@ async def health():
 async def dashboard_ui():
     """Serve the React dashboard UI."""
     try:
-        # Try to read from project root first (development)
+        # Try to read from frontend directory first (development)
         import os
         project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-        dashboard_path = os.path.join(project_root, "dashboard.html")
+        dashboard_path = os.path.join(project_root, "frontend", "dashboard.html")
         
         if os.path.exists(dashboard_path):
             with open(dashboard_path, "r") as f:
@@ -186,10 +186,10 @@ async def dashboard_ui():
 async def dashboard_jsx():
     """Serve the React dashboard JSX file."""
     try:
-        # Try to read from project root first (development)
+        # Try to read from frontend directory first (development)
         import os
         project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-        jsx_path = os.path.join(project_root, "proxym-dashboard.jsx")
+        jsx_path = os.path.join(project_root, "frontend", "proxym-dashboard.jsx")
         
         if os.path.exists(jsx_path):
             with open(jsx_path, "r") as f:
@@ -198,11 +198,11 @@ async def dashboard_jsx():
             # Fallback to error message
             content = """
 // Dashboard JSX file not found
-console.error('Dashboard JSX file not found. Please ensure proxym-dashboard.jsx exists in the project root.');
+console.error('Dashboard JSX file not found. Please ensure proxym-dashboard.jsx exists in the frontend directory.');
 """
         return Response(
             content=content,
-            media_type="application/javascript",
+            media_type="text/javascript",
             headers={"Content-Type": "text/javascript; charset=utf-8"}
         )
     except Exception as e:
