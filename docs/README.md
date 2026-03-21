@@ -56,18 +56,65 @@ proxy check ./my-project
 proxy sync ./my-project
 ```
 
-### Python API
+### Dashboard Web UI
 
-```python
-from proxy import generate_readme, generate_docs, Code2DocsConfig
+Proxym includes a built-in React dashboard for monitoring and managing your AI proxy:
 
-# Quick: generate README
-generate_readme("./my-project")
+```bash
+# Start the proxy server
+proxym serve
 
-# Full: generate all documentation
-config = Code2DocsConfig(project_name="mylib", verbose=True)
-docs = generate_docs("./my-project", config=config)
+# Open dashboard in browser
+open http://localhost:4000/dashboard-ui
 ```
+
+#### What You'll See in the Dashboard
+
+**Overview Tab:**
+- **Budget Cards** — Daily and monthly spending with progress bars
+- **System Status** — Proxy health, configured providers, models, accounts, context buffer
+- **Configured Providers** — Shows which providers are set up in your `.env` file (e.g., OpenRouter, OpenAI)
+- **Cost Summary** — Today's spend, monthly spend, total requests, active accounts
+- **Accounts Panel** — List of manually created accounts (via CLI or dashboard)
+
+**Models Tab:**
+- Lists all available models from configured providers
+- Models are filtered based on your `.env` API keys
+
+**Accounts Tab:**
+- Shows accounts created via CLI (`proxym accounts add`) or dashboard
+- Each account has its own budget tracking
+
+**VMs Tab:**
+- Lists virtual machines for isolated development environments
+
+#### Important: .env vs Accounts
+
+There are **two different concepts** in Proxym:
+
+1. **Configured Providers** (from `.env`) — API keys set via environment variables like `OPENROUTER_API_KEY`. These appear in the dashboard as "Configured Providers" and determine which models are available for routing.
+
+2. **Accounts** (manual) — Created via CLI or dashboard for fine-grained budget tracking. Each account has its own daily/monthly limits.
+
+**Example:**
+```bash
+# In .env — this makes OpenRouter models available
+OPENROUTER_API_KEY=sk-or-v1-...
+
+# CLI — create an account with its own budget
+proxym accounts add --name "Work" --provider openrouter --api-key sk-or-v1-...
+```
+
+The dashboard shows both:
+- **Configured Providers** = what's in `.env` (automatic)
+- **Accounts** = what you manually created (for budget tracking)
+
+#### Dashboard Fixes (v0.1.11)
+
+- **Fixed auth race condition** — Config now loads synchronously before API calls
+- **Fixed API key mismatch** — Dashboard now uses correct `master_key` for auth
+- **Added provider discovery** — Shows configured providers from `.env` in Overview
+- **Added ProvidersCard** — Visual list of configured providers with model counts
 
 ## Generated Output
 

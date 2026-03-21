@@ -392,3 +392,99 @@ class TestDashboardIntegration:
         await page.wait_for_timeout(1000)
         bad_auth_result = await page.locator("#bad-auth-result").inner_text()
         assert "Correctly rejected" in bad_auth_result
+
+
+class TestDashboardRealEndpoints:
+    """Tests that verify real endpoints work correctly (not mocked HTML)."""
+
+    @pytest.fixture
+    def client(self):
+        return TestClient(app)
+
+    def test_config_returns_master_key_not_default(self, client):
+        """Critical fix: /config must return master_key for auth to work."""
+        response = client.get("/config")
+        assert response.status_code == 200
+        data = response.json()
+        # Must return the master key, not default_api_key
+        assert data["api_key"] == "sk-test-master-key"
+        assert data["api_key"] != "sk-proxy-local-dev"
+
+    def test_config_returns_only_configured_providers(self, client):
+        """/config should only include providers with API keys set."""
+        response = client.get("/config")
+        assert response.status_code == 200
+        data = response.json()
+        providers = data.get("available_providers", [])
+        # openrouter and openai are configured, anthropic/deepseek are not
+        assert "openrouter" in providers
+        assert "openai" in providers
+        assert "anthropic" not in providers
+        assert "deepseek" not in providers
+        # ollama is always available (local)
+        assert "ollama" in providers
+
+    def test_dashboard_providers_endpoint(self, client):
+        """/dashboard/providers shows detailed provider info."""
+        response = client.get("/dashboard/providers")
+        assert response.status_code == 200
+        data = response.json()
+        providers = {p["name"]: p for p in data["providers"]}
+        # Configured providers have has_key=True
+        assert providers["openrouter"]["has_key"] is True
+        assert providers["openai"]["has_key"] is True
+        assert providers.get("anthropic", {}).get("has_key", False) is False
+        # ollama has no key (local)
+        assert providers["ollama"]["has_key"] is False
+
+    def test_dashboard_system_includes_providers(self, client):
+        """/dashboard/system now includes provider configuration."""
+        response = client.get("/dashboard/system")
+        assert response.status_code == 200
+        data = response.json()
+        assert "providers" in data
+        assert "configured" in data["providers"]
+        assert "total_models" in data["providers"]
+        # Should list configured providers
+        configured = data["providers"]["configured"]
+        assert "openrouter" in configured or "openai" in configured
+
+    def test_v1_models_requires_auth(self, client):
+        """/v1/models should reject requests without auth."""
+        response = client.get("/v1/models")
+        assert response.status_code == 401
+
+    def test_v1_models_works_with_correct_key(self, client):
+        """/v1/models should work with the master key."""
+        response = client.get("/v1/models", headers=AUTH)
+        assert response.status_code == 200
+        data = response.json()
+        assert "data" in data
+        # Only models for configured providers should appear
+        for model in data["data"]:
+            assert model["owned_by"] in ["openrouter", "openai", "ollama"]
+
+    def test_dashboard_jsx_loadable(self, client):
+        """/proxym-dashboard.jsx should load with ProvidersCard."""
+        response = client.get("/proxym-dashboard.jsx")
+        assert response.status_code == 200
+        content = response.text
+        assert "ProvidersCard" in content
+        assert "SystemCard" in content
+        assert "BudgetCards" in content
+
+    def test_dashboard_hook_js_loadable(self, client):
+        """/dashboard-hook.js should contain useProviders."""
+        response = client.get("/dashboard-hook.js")
+        assert response.status_code == 200
+        content = response.text
+        assert "useProviders" in content
+
+    def test_dashboard_api_js_uses_lazy_config(self, client):
+        """/dashboard-api.js should use lazy getters (not constants)."""
+        response = client.get("/dashboard-api.js")
+        assert response.status_code == 200
+        content = response.text
+        # Should use functions, not const assignments for config
+        assert "function _api()" in content or "const _api =" in content
+        assert "APP_CONFIG" in content
