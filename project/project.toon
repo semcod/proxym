@@ -1,29 +1,43 @@
-# proxy | 50f 10456L | javascript:2/python:48
+# proxy | 64f 10359L | javascript:4/python:60
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[50]:
-  frontend/proxym-dashboard.jsx,317
+M[64]:
+  frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
   project/examples/quickstart.py,7
   src/proxym/__init__.py,2
-  src/proxym/accounts/__init__.py,291
+  src/proxym/accounts/__init__.py,292
+  src/proxym/api/__init__.py,13
+  src/proxym/api/_state.py,54
+  src/proxym/api/completions.py,232
+  src/proxym/api/context_api.py,72
+  src/proxym/api/frontend.py,77
+  src/proxym/api/system.py,51
   src/proxym/cache/__init__.py,279
+  src/proxym/cli/__init__.py,1
+  src/proxym/cli/_client.py,29
+  src/proxym/cli/accounts.py,62
+  src/proxym/cli/browser.py,54
+  src/proxym/cli/system.py,58
+  src/proxym/cli/vms.py,88
   src/proxym/config.py,64
   src/proxym/context/__init__.py,19
   src/proxym/context/_context.py,26
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,111
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,411
+  src/proxym/ctl.py,133
   src/proxym/dashboard/__init__.py,201
-  src/proxym/dashboard/panel.jsx,309
-  src/proxym/main.py,504
+  src/proxym/dashboard/api.js,6
+  src/proxym/dashboard/hooks/useDashboardData.js,44
+  src/proxym/dashboard/panel.jsx,311
+  src/proxym/main.py,93
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/client.py,126
   src/proxym/mcp/registry.py,91
   src/proxym/mcp/router.py,74
   src/proxym/middleware/__init__.py,41
   src/proxym/providers/__init__.py,270
-  src/proxym/router/__init__.py,255
+  src/proxym/router/__init__.py,268
   src/proxym/router/strategy.py,199
   src/proxym/virt/__init__.py,32
   src/proxym/virt/_check.py,13
@@ -45,23 +59,13 @@ M[50]:
   tests/test_dashboard_gui.py,553
   tests/test_dashboard_integration.py,312
   tests/test_dashboard_live.py,63
-  tests/test_dashboard_new.py,180
+  tests/test_dashboard_new.py,178
   tests/test_dashboard_performance.py,338
   tests/test_delta_buffer.py,138
   tests/test_e2e.py,308
   tests/test_mcp.py,182
   tests/test_router.py,174
 D:
-  frontend/proxym-dashboard.jsx:
-    e: Dashboard,AccountsPanel,VMsPanel,Card,ModelsTable,CostBar,StatusBadge
-    get(path)
-    post(path;body)
-    StatusBadge()
-    CostBar()
-    Card()
-    ModelsTable()
-    AccountsPanel()
-    VMsPanel()
   src/proxym/accounts/__init__.py:
     i: json,time,uuid,structlog,dataclasses.{asdict,dataclass,field},enum.Enum,pathlib.Path,typing.Any
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
@@ -70,12 +74,92 @@ D:
     AccountCredentials: to_safe_dict(0)  # Credentials for a single provider acc...
     UsageMetrics: record(3)  # Tracked usage for a single account.
     AccountLimits: is_over_budget(1),budget_remaining(1)  # Provider-imposed and user-defined lim...
+  src/proxym/api/_state.py:
+    i: proxym.cache.DeltaBuffer,proxym.config.get_settings,proxym.context.SessionStore,proxym.mcp.{MCPRegistry,MCPRouter},proxym.router.strategy.{CostLedger,Router}
+    e: get_router,get_delta_buffer,get_mcp_router,get_session_store,get_context_payload,set_context_payload
+    get_router()->Router
+    get_delta_buffer()->DeltaBuffer
+    get_mcp_router()->MCPRouter
+    get_session_store()->SessionStore
+    get_context_payload()->str
+    set_context_payload(payload:str)->None
+  src/proxym/api/completions.py:
+    i: json,time,litellm,structlog,fastapi.{APIRouter,HTTPException,Header,Request},fastapi.responses.{JSONResponse,StreamingResponse}
+    e: chat_completions,_TIER_ALIASES,_PASSTHROUGH_PARAMS
+    chat_completions(request:Request;x_task_tier:Any=Header(None; alias='X-Task-Tier'))
+    _inject_context(messages:list[dict])->None
+    _resolve_model_alias(requested_model:Any)->str | None
+    _build_litellm_kwargs(body:dict;messages:list[dict];stream:bool;decision:RoutingDecision)->dict
+    _execute_with_fallbacks(litellm_kwargs:dict;decision:RoutingDecision;analysis:AnalysisResult;rtr;stream:bool)->StreamingResponse | JSONResponse
+    _handle_stream(litellm_kwargs;model_spec;analysis;rtr;t0;decision)->StreamingResponse
+    _handle_non_stream(litellm_kwargs;model_spec;analysis;rtr;t0;decision;...+1)->JSONResponse
+    _stream_wrapper(response;model_spec;rtr;t0;decision)
+  src/proxym/api/context_api.py:
+    i: structlog,fastapi.{APIRouter,Request},proxym.api._state.{get_mcp_router,get_session_store,set_context_payload},proxym.context.detect_project
+    e: receive_delta,detect_context,list_sessions,list_mcp_servers
+    receive_delta(request:Request)
+    detect_context(request:Request)
+    list_sessions()
+    list_mcp_servers()
+  src/proxym/api/frontend.py:
+    i: os,structlog,fastapi.APIRouter,fastapi.responses.Response,proxym.config.get_settings
+    e: _HERE,_SRC_ROOT,_MIME_JS,_MIME_JS_UTF8,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_jsx
+    _serve_file(paths:list[str];media_type:str;charset_header:Any=None)->Response
+    dashboard_ui()
+    dashboard_hook_js()
+    dashboard_api_js()
+    dashboard_jsx()
+    get_frontend_config()
+  src/proxym/api/system.py:
+    i: structlog,fastapi.APIRouter,fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
+    e: favicon,health,list_models,budget_status,context_stats
+    favicon()
+    health()
+    list_models()
+    budget_status()
+    context_stats()
   src/proxym/cache/__init__.py:
     i: hashlib,os,time,structlog,xxhash,dataclasses.{dataclass,field},difflib.unified_diff,pathlib.Path
     e: FileSnapshot,DeltaPayload,DeltaBuffer
     FileSnapshot: from_path(1)  # Immutable snapshot of a single file.
     DeltaPayload: payload(0)  # Computed delta between two context sn...
     DeltaBuffer: __init__(4),scan(0),compute_delta(0),_make_full_payload(4),_classify_changes(2)  # Maintains file snapshots and computes...
+  src/proxym/cli/_client.py:
+    i: json,httpx,proxym.config.get_settings
+    e: make_client,print_json,print_table
+    make_client(base:str=None;key:str=None)->httpx.Client
+    print_json(data)
+    print_table(rows:list[dict];columns:list[str];widths:Any=None)
+  src/proxym/cli/accounts.py:
+    i: proxym.cli._client.{make_client,print_table}
+    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs
+    cmd_accounts_list(args)
+    cmd_accounts_add(args)
+    cmd_accounts_costs(args)
+  src/proxym/cli/browser.py:
+    i: sys,proxym.cli._client.{make_client,print_table}
+    e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
+    cmd_browser_list(args)
+    cmd_browser_assign(args)
+    cmd_browser_sync(args)
+    cmd_browser_snapshot(args)
+  src/proxym/cli/system.py:
+    i: sys,httpx,proxym.cli._client.{make_client,print_table}
+    e: cmd_serve,cmd_status,cmd_models
+    cmd_serve(args)
+    cmd_status(args)
+    cmd_models(args)
+  src/proxym/cli/vms.py:
+    i: os,subprocess,sys,proxym.cli._client.{make_client,print_table}
+    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,cmd_vm_ssh,cmd_vm_logs
+    cmd_vm_list(args)
+    cmd_vm_create(args)
+    cmd_vm_action(args)
+    cmd_vm_switch(args)
+    cmd_vm_open(args)
+    _find_vm(args)
+    cmd_vm_ssh(args)
+    cmd_vm_logs(args)
   src/proxym/config.py:
     i: pydantic.Field,pydantic_settings.BaseSettings
     e: Settings,get_settings
@@ -107,16 +191,10 @@ D:
     select_tools(context:ProjectContext;analysis:Any=None;available_servers:Any=None)->list[str]
     _detect_intent(analysis:AnalysisResult)->list[str]
   src/proxym/ctl.py:
-    i: argparse,json,os,subprocess,sys,httpx,proxym.config.get_settings
-    e: cmd_serve,cmd_status,cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_vm_list,cmd_vm_create,cmd_vm_action
-    _client(base:str=None;key:str=None)
-    _print_json(data)
-    _print_table(rows:list[dict];columns:list[str];widths:Any=None)
-    cmd_serve(args)
-    cmd_status(args)
-    cmd_accounts_list(args)
-    cmd_accounts_add(args)
-    cmd_accounts_costs(args)
+    i: argparse,proxym.cli.accounts.{cmd_accounts_add,cmd_accounts_costs,cmd_accounts_list},proxym.cli.system.{cmd_models,cmd_serve,cmd_status},proxym.cli.vms.{cmd_vm_create,cmd_vm_list},proxym.config.get_settings
+    e: _VM_LIFECYCLE_ACTIONS,_TOP_DISPATCH,_ACCT_DISPATCH,_VM_DISPATCH,_BR_DISPATCH,main
+    _dispatch(args;sub_parsers:dict)
+    main()
   src/proxym/dashboard/__init__.py:
     i: fastapi.{APIRouter,HTTPException},proxym.accounts,pydantic.BaseModel
     e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,list_accounts,create_account,get_account,delete_account
@@ -132,27 +210,27 @@ D:
     delete_account(account_id:str)
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
-  src/proxym/dashboard/panel.jsx:
-    e: Dashboard,AccountsPanel,VMsPanel,Card,ModelsTable,CostBar,StatusBadge
+  src/proxym/dashboard/api.js:
     get(path)
     post(path;body)
+  src/proxym/dashboard/hooks/useDashboardData.js:
+    e: useDashboardData
+    useDashboardData()
+  src/proxym/dashboard/panel.jsx:
+    e: StatusBadge,TabNav,Card,AccountRow,OverviewTab,ModelsTable,VMCard,VMsPanel
     StatusBadge()
     CostBar()
     Card()
     ModelsTable()
+    AccountRow()
+    NewAccountForm()
     AccountsPanel()
-    VMsPanel()
+    VMCard()
   src/proxym/main.py:
-    i: argparse,json,time,litellm,structlog,uvicorn,contextlib.asynccontextmanager,fastapi.{FastAPI,HTTPException,Header}
-    e: lifespan,favicon,health,dashboard_ui,dashboard_jsx,get_frontend_config,list_models,budget_status
-    _get_router()->Router
-    _get_delta_buffer()->DeltaBuffer
-    _get_mcp_router()->MCPRouter
-    _get_session_store()->SessionStore
+    i: argparse,litellm,structlog,uvicorn,contextlib.asynccontextmanager,fastapi.FastAPI,proxym.api.{completions_router,context_router,frontend_router,system_router}
+    e: lifespan,cli
     lifespan(app:FastAPI)
-    favicon()
-    health()
-    dashboard_ui()
+    cli()
   src/proxym/mcp/client.py:
     i: httpx,structlog,dataclasses.{dataclass,field},proxym.mcp.registry.{MCPServerSpec,MCPTransport}
     e: MCPToolResult,MCPClient
@@ -192,9 +270,9 @@ D:
     _handle_explicit_model(explicit_model:str)->AnalysisResult
     _match_patterns(user_text:str;all_text:str;tier_scores:dict[TaskTier;float];caps:set[Capability];signals:list[str])->None
     _detect_image_blocks(messages:list[dict];caps:set[Capability];signals:list[str])->None
-    _apply_heuristics(user_text:str;all_text:str;file_count:int;context_tokens:int;tier_scores:dict[TaskTier;float];caps:set[Capability];...+1)->None
-    _select_tier(tier_scores:dict[TaskTier;float];signals:list[str];text_len:int)->TaskTier
-    _estimate_output_tokens(tier:TaskTier)->int
+    _length_signals(text_len:int;tier_scores:dict;signals:list)->None
+    _file_signals(file_count:int;tier_scores:dict;signals:list)->None
+    _context_signals(context_tokens:int;tier_scores:dict;caps:set;signals:list)->None
   src/proxym/router/strategy.py:
     i: time,structlog,dataclasses.{dataclass,field},proxym.providers
     e: RoutingDecision,CostLedger,Router

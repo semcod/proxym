@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 
 import structlog
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 from fastapi.responses import Response
 
 from proxym.config import get_settings
@@ -86,11 +86,23 @@ async def dashboard_jsx():
 
 
 @router.get("/config")
-async def get_frontend_config():
+async def get_frontend_config(request):
     """Return configuration for frontend."""
     settings = get_settings()
+    
+    # Use the current request's scheme and host to build API URL
+    scheme = request.url.scheme
+    host = request.url.hostname
+    port = request.url.port
+    
+    # If port is None, use default port from settings
+    if port is None:
+        port = settings.port
+    
+    api_url = f"{scheme}://{host}:{port}"
+    
     return {
-        "api_url": settings.dashboard_api_url,
+        "api_url": api_url,
         "api_key": settings.default_api_key,
         "debug": settings.debug,
     }

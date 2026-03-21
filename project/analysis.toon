@@ -1,19 +1,16 @@
-# code2llm | 36f 7030L | python:30,javascript:3,shell:3 | 2026-03-21
-# CC̄=3.7 | critical:20/337 | dups:0 | cycles:1
+# code2llm | 50f 6921L | python:42,javascript:5,shell:3 | 2026-03-21
+# CC̄=3.5 | critical:14/346 | dups:0 | cycles:1
 
-HEALTH[9]:
+HEALTH[6]:
   🟡 CC    table CC=21 (limit:15)
   🟡 CC    table_body_rows CC=21 (limit:15)
   🟡 CC    no_rows CC=21 (limit:15)
   🟡 CC    footer CC=21 (limit:15)
   🟡 CC    ratio_columns CC=21 (limit:15)
   🟡 CC    filter_handler CC=21 (limit:15)
-  🟡 CC    AccountsPanel CC=15 (limit:15)
-  🟡 CC    Dashboard CC=28 (limit:15)
-  🟡 CC    AccountsPanel CC=15 (limit:15)
 
 REFACTOR[2]:
-  1. split 9 high-CC methods  (CC>15)
+  1. split 6 high-CC methods  (CC>15)
   2. break 1 circular dependencies
 
 COUPLING: no cross-package imports detected
@@ -22,41 +19,55 @@ LAYERS:
   htmlcov/                        CC̄=4.6    ←in:0  →out:0
   │ !! coverage_html_cb_dd2e7eb5.js   735L  0C   65m  CC=21     ←0
   │
-  frontend/                       CC̄=4.5    ←in:0  →out:0
-  │ !! proxym-dashboard.jsx       344L  0C   22m  CC=28     ←0
-  │
-  src/                            CC̄=3.4    ←in:0  →out:0
-  │ !! main                       638L  0C   28m  CC=12     ←0
+  src/                            CC̄=3.2    ←in:0  →out:0
   │ !! _orchestrator              510L  1C   28m  CC=7      ←1
-  │ !! ctl                        507L  0C   21m  CC=11     ←0
-  │ !  __init__                   343L  8C   19m  CC=12     ←0
+  │ !  panel.jsx                  347L  0C   26m  CC=13     ←0
+  │ !  __init__                   346L  8C   20m  CC=10     ←0
+  │ __init__                   340L  1C   14m  CC=8      ←1
   │ __init__                   333L  3C   10m  CC=9      ←0
-  │ !! panel.jsx                  332L  0C   16m  CC=15     ←0
   │ __init__                   330L  3C    4m  CC=8      ←1
-  │ !  __init__                   328L  1C   10m  CC=11     ←1
   │ browser_profiles           325L  2C   11m  CC=9      ←1
+  │ !  completions                293L  0C   10m  CC=12     ←0
   │ __init__                   265L  4C   20m  CC=3      ←0
   │ strategy                   253L  3C   14m  CC=9      ←0
   │ clonebox_adapter           209L  2C   17m  CC=5      ←0
-  │ detector                   208L  0C    9m  CC=9      ←1
+  │ detector                   208L  0C    9m  CC=9      ←2
+  │ ctl                        179L  0C    2m  CC=7      ←0
   │ client                     148L  2C    4m  CC=6      ←0
   │ __init__                   146L  1C    5m  CC=5      ←0
   │ session                    144L  2C    8m  CC=6      ←0
+  │ main                       125L  0C    2m  CC=3      ←0
   │ registry                   113L  3C    8m  CC=4      ←0
+  │ vms                        107L  0C    8m  CC=6      ←1
   │ tool_selector              101L  0C    2m  CC=5      ←1
+  │ frontend                    96L  0C    6m  CC=5      ←0
   │ router                      95L  1C    4m  CC=5      ←0
-  │ config                      93L  1C    2m  CC=3      ←3
+  │ config                      93L  1C    2m  CC=3      ←8
   │ _config                     87L  3C    1m  CC=9      ←0
+  │ context_api                 86L  0C    4m  CC=2      ←0
+  │ accounts                    70L  0C    3m  CC=6      ←0
+  │ system                      69L  0C    3m  CC=7      ←0
+  │ _state                      69L  0C    6m  CC=2      ←3
   │ __init__                    69L  0C    4m  CC=5      ←0
+  │ system                      67L  0C    5m  CC=4      ←0
+  │ browser                     65L  0C    4m  CC=6      ←0
   │ __init__                    60L  2C    3m  CC=5      ←0
+  │ useDashboardData.js         52L  0C    4m  CC=8      ←0
   │ __init__                    41L  0C    0m  CC=0.0    ←0
+  │ _client                     39L  0C    3m  CC=9      ←4
   │ _context                    33L  1C    1m  CC=3      ←1
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ _enums                      18L  2C    0m  CC=0.0    ←0
   │ _check                      17L  0C    1m  CC=3      ←1
+  │ __init__                    16L  0C    0m  CC=0.0    ←0
+  │ api.js                      10L  0C    5m  CC=2      ←0
   │ client                       4L  0C    0m  CC=0.0    ←0
   │ __init__                     3L  0C    0m  CC=0.0    ←0
+  │ __init__                     1L  0C    0m  CC=0.0    ←0
+  │
+  frontend/                       CC̄=0.0    ←in:0  →out:0
+  │ proxym-dashboard.jsx         6L  0C    0m  CC=0.0    ←0
   │
   ./                              CC̄=0.0    ←in:0  →out:0
   │ project.sh                  14L  0C    0m  CC=0.0    ←0
@@ -68,48 +79,42 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 20 of 337):
-   28.0  Dashboard                                   0n            !! split
+FUNCTIONS (CC≥10, 14 of 346):
    21.0  table                                       0n            !! split
    21.0  table_body_rows                             0n            !! split
    21.0  no_rows                                     0n            !! split
    21.0  footer                                      0n            !! split
    21.0  ratio_columns                               0n            !! split
    21.0  filter_handler                              0n            !! split
-   15.0  AccountsPanel                               0n            !! split
-   15.0  AccountsPanel                               0n            !! split
-   12.0  AccountManager._dict_to_account             4n   2exit  loops+ret
+   13.0  OverviewTab                                 0n          
+   12.0  chat_completions                           13n   2exit  cond+ret
    12.0  text                                        0n          
    12.0  casefold                                    0n          
    12.0  hide100                                     0n          
-   12.0  VMsPanel                                    0n          
-   12.0  VMsPanel                                    0n          
-   12.0  chat_completions                           13n   2exit  cond+ret
-   11.0  main                                       22n   2exit  loops+cond+ret
-   11.0  _apply_heuristics                          18n   1exit  cond
    11.0  sortColumn                                  0n          
+   11.0  AccountRow                                  0n          
    10.0  AccountManager.get_cost_summary             4n   2exit  loops+ret
 
   summary:
-    critical(≥10): 20 | high(5-10): 62 | medium(2-5): 178 | low(<2): 77
-    6% CC≥10  24% CC≥5
+    critical(≥10): 14 | high(5-10): 66 | medium(2-5): 185 | low(<2): 81
+    4% CC≥10  23% CC≥5
 
 HOTSPOTS:
-  #1  main                                 fan=29   "calls 29 functions"
-  #2  Dashboard                            fan=25   "calls 25 functions"
-  #3  chat_completions                     fan=22   "calls 22 functions"
+  #1  main                                 fan=26   "calls 26 functions"
+  #2  chat_completions                     fan=22   "calls 22 functions"
+  #3  useDashboardData                     fan=18   "calls 18 functions"
   #4  detect_firefox_profiles              fan=17   "calls 17 functions"
   #5  _detect_chromium_family              fan=17   "calls 17 functions"
-  #6  AccountManager._dict_to_account      fan=16   "AccountManager method, fan-out=16"
-  #7  analyze_request                      fan=15   "analysis pipeline, 15 stages"
-  #8  sortColumn                           fan=15   "calls 15 functions"
-  #9  table                                fan=15   "calls 15 functions"
-  #10 table_body_rows                      fan=15   "calls 15 functions"
+  #6  analyze_request                      fan=15   "analysis pipeline, 15 stages"
+  #7  sortColumn                           fan=15   "calls 15 functions"
+  #8  table                                fan=15   "calls 15 functions"
+  #9  table_body_rows                      fan=15   "calls 15 functions"
+  #10 no_rows                              fan=15   "calls 15 functions"
 
 CLASSES:
   VMOrchestrator                 ████████████████████████  28m  CC̄=3.8   max=7   
   CloneBoxAdapter                ██████████████            17m  CC̄=1.9   max=5   
-  AccountManager                 ████████████              14m  CC̄=3.9   max=12  
+  AccountManager                 ████████████              15m  CC̄=3.2   max=10  
   DeltaBuffer                    ███████                    9m  CC̄=4.7   max=9   
   MCPRegistry                    ██████                     8m  CC̄=2.2   max=4   
   Router                         ██████                     7m  CC̄=3.0   max=8   
@@ -154,30 +159,6 @@ CLASSES:
   SwitchProjectReq                                          0m  CC̄=0.0   max=0.0 
 
 D:
-  frontend/proxym-dashboard.jsx:
-    e: useState,useEffect,useCallback,API,KEY,DEBUG,get,post,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountsPanel,handleCreate,VMsPanel,handleAction,Dashboard,refresh,h,root
-    useState()
-    useEffect()
-    useCallback()
-    API()
-    KEY()
-    DEBUG()
-    get()
-    post()
-    StatusBadge()
-    CostBar()
-    pct()
-    color()
-    Card()
-    ModelsTable()
-    AccountsPanel()
-    handleCreate()
-    VMsPanel()
-    handleAction()
-    Dashboard()
-    refresh()
-    h()
-    root()
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -258,23 +239,45 @@ D:
     ctxs_text()
     width()
   src/proxym/dashboard/panel.jsx:
-    e: API,KEY,get,post,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountsPanel,handleCreate,VMsPanel,handleAction,refresh,h
-    API()
-    KEY()
-    get()
-    post()
+    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,VMCard,actions,VMsPanel,handleAction,DashboardHeader,TabNav,CostSummary,OverviewTab,Dashboard,data,root
+    useState()
+    useEffect()
+    useCallback()
     StatusBadge()
     CostBar()
     pct()
     color()
     Card()
     ModelsTable()
+    AccountRow()
+    a()
+    NewAccountForm()
+    handleSubmit()
     AccountsPanel()
     handleCreate()
+    VMCard()
+    actions()
     VMsPanel()
     handleAction()
-    refresh()
-    h()
+    DashboardHeader()
+    TabNav()
+    CostSummary()
+    OverviewTab()
+    Dashboard()
+    data()
+    root()
+  src/proxym/api/completions.py:
+    e: chat_completions,_inject_context,_resolve_model_alias,_build_litellm_kwargs,_execute_with_fallbacks,_handle_stream,_handle_non_stream,_stream_wrapper,_calculate_cost,_set_provider_keys
+    chat_completions(request,x_task_tier)
+    _inject_context(messages)
+    _resolve_model_alias(requested_model)
+    _build_litellm_kwargs(body,messages,stream,decision)
+    _execute_with_fallbacks(litellm_kwargs,decision,analysis,rtr,stream)
+    _handle_stream(litellm_kwargs,model_spec,analysis,rtr,t0,decision)
+    _handle_non_stream(litellm_kwargs,model_spec,analysis,rtr,t0,decision,fallback_index)
+    _stream_wrapper(response,model_spec,rtr,t0,decision)
+    _calculate_cost(model,prompt_tokens,completion_tokens)
+    _set_provider_keys(kwargs,model)
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType
@@ -293,73 +296,7 @@ D:
 Persists to a JSON file, with liv...
       __init__(1)  CC=1.0
         → _load(0)  CC=4.0
-        → _dict_to_account(0)  CC=12.0
-  src/proxym/main.py:
-    e: _get_router,_get_delta_buffer,_get_mcp_router,_get_session_store,lifespan,favicon,health,dashboard_ui,dashboard_jsx,get_frontend_config,list_models,budget_status,context_stats,receive_delta,detect_context,list_sessions,list_mcp_servers,chat_completions,_inject_context,_resolve_model_alias,_build_litellm_kwargs,_execute_with_fallbacks,_handle_stream,_handle_non_stream,_stream_wrapper,_calculate_cost,_set_provider_keys,cli
-    _get_router()
-    _get_delta_buffer()
-    _get_mcp_router()
-    _get_session_store()
-    lifespan(app)
-    favicon()
-    health()
-    dashboard_ui()
-    dashboard_jsx()
-    get_frontend_config()
-    list_models()
-    budget_status()
-    context_stats()
-    receive_delta(request)
-    detect_context(request)
-    list_sessions()
-    list_mcp_servers()
-    chat_completions(request,x_task_tier)
-    _inject_context(messages)
-    _resolve_model_alias(requested_model)
-    _build_litellm_kwargs(body,messages,stream,decision)
-    _execute_with_fallbacks(litellm_kwargs,decision,analysis,router,stream)
-    _handle_stream(litellm_kwargs,model_spec,analysis,router,t0,decision)
-    _handle_non_stream(litellm_kwargs,model_spec,analysis,router,t0,decision,fallback_index)
-    _stream_wrapper(response,model_spec,router,t0,decision)
-    _calculate_cost(model,prompt_tokens,completion_tokens)
-    _set_provider_keys(kwargs,model)
-    cli()
-  src/proxym/ctl.py:
-    e: _client,_print_json,_print_table,cmd_serve,cmd_status,cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,cmd_vm_ssh,cmd_vm_logs,cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot,cmd_models,main
-    _client(base,key)
-    _print_json(data)
-    _print_table(rows,columns,widths)
-    cmd_serve(args)
-    cmd_status(args)
-    cmd_accounts_list(args)
-    cmd_accounts_add(args)
-    cmd_accounts_costs(args)
-    cmd_vm_list(args)
-    cmd_vm_create(args)
-    cmd_vm_action(args)
-    cmd_vm_switch(args)
-    cmd_vm_open(args)
-    cmd_vm_ssh(args)
-    cmd_vm_logs(args)
-    cmd_browser_list(args)
-    cmd_browser_assign(args)
-    cmd_browser_sync(args)
-    cmd_browser_snapshot(args)
-    cmd_models(args)
-    main()
-  src/proxym/router/__init__.py:
-    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text,_extract_system_text
-    AnalysisResult  # Result of content analysis....
-    analyze_request(messages)
-    _handle_explicit_tier(explicit_tier)
-    _handle_explicit_model(explicit_model)
-    _match_patterns(user_text,all_text,tier_scores,caps,signals)
-    _detect_image_blocks(messages,caps,signals)
-    _apply_heuristics(user_text,all_text,file_count,context_tokens,tier_scores,caps,signals)
-    _select_tier(tier_scores,signals,text_len)
-    _estimate_output_tokens(tier)
-    _extract_user_text(messages)
-    _extract_system_text(messages)
+        → _dict_to_account(0)  CC=2.0
   src/proxym/cache/__init__.py:
     e: FileSnapshot,DeltaPayload,DeltaBuffer
     FileSnapshot  # Immutable snapshot of a single file....
@@ -390,6 +327,11 @@ Parame...
       filter_projects(1)  CC=9.0
     VMConfig  # Configuration for a development VM....
     VMStatus  # Runtime status of a VM....
+  src/proxym/cli/_client.py:
+    e: make_client,print_json,print_table
+    make_client(base,key)
+    print_json(data)
+    print_table(rows,columns,widths)
   src/proxym/context/detector.py:
     e: detect_project,_from_directory,_get_git_remote,_detect_stack,_detect_frameworks,_extract_paths,_find_common_root,_extract_system_text,_from_system_prompt
     detect_project(messages,headers)
@@ -423,6 +365,33 @@ Tracks spend ...
     models_for_tier(tier,required_caps,available_providers)
     cheapest_model(tier,available_providers,required_caps)
     get_model(model_id)
+  src/proxym/router/__init__.py:
+    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text,_extract_system_text
+    AnalysisResult  # Result of content analysis....
+    analyze_request(messages)
+    _handle_explicit_tier(explicit_tier)
+    _handle_explicit_model(explicit_model)
+    _match_patterns(user_text,all_text,tier_scores,caps,signals)
+    _detect_image_blocks(messages,caps,signals)
+    _length_signals(text_len,tier_scores,signals)
+    _file_signals(file_count,tier_scores,signals)
+    _context_signals(context_tokens,tier_scores,caps,signals)
+    _keyword_signals(user_text,all_text,tier_scores,caps,signals)
+    _apply_heuristics(user_text,all_text,file_count,context_tokens,tier_scores,caps,signals)
+    _select_tier(tier_scores,signals,text_len)
+    _estimate_output_tokens(tier)
+    _extract_user_text(messages)
+    _extract_system_text(messages)
+  src/proxym/dashboard/hooks/useDashboardData.js:
+    e: useDashboardData,refresh,h,i
+    useDashboardData()
+    refresh()
+    h()
+    i()
+  src/proxym/ctl.py:
+    e: _dispatch,main
+    _dispatch(args,sub_parsers)
+    main()
   src/proxym/virt/_orchestrator.py:
     e: VMOrchestrator
     VMOrchestrator  # Manages VMs for isolated dev environments.
@@ -430,6 +399,32 @@ Tracks spend ...
 Backend selectio...
       __init__(5)  CC=1.0
         → _load_configs(0)  CC=5.0
+  src/proxym/cli/system.py:
+    e: cmd_serve,cmd_status,cmd_models
+    cmd_serve(args)
+    cmd_status(args)
+    cmd_models(args)
+  src/proxym/cli/browser.py:
+    e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
+    cmd_browser_list(args)
+    cmd_browser_assign(args)
+    cmd_browser_sync(args)
+    cmd_browser_snapshot(args)
+  src/proxym/cli/vms.py:
+    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs
+    cmd_vm_list(args)
+    cmd_vm_create(args)
+    cmd_vm_action(args)
+    cmd_vm_switch(args)
+    cmd_vm_open(args)
+    _find_vm(args)
+    cmd_vm_ssh(args)
+    cmd_vm_logs(args)
+  src/proxym/cli/accounts.py:
+    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs
+    cmd_accounts_list(args)
+    cmd_accounts_add(args)
+    cmd_accounts_costs(args)
   src/proxym/mcp/client.py:
     e: MCPToolResult,MCPClient
     MCPToolResult  # Result of an MCP tool invocation....
@@ -471,6 +466,14 @@ Parameters...
     e: select_tools,_detect_intent
     select_tools(context,analysis,available_servers)
     _detect_intent(analysis)
+  src/proxym/api/frontend.py:
+    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_jsx,get_frontend_config
+    _serve_file(paths,media_type,charset_header)
+    dashboard_ui()
+    dashboard_hook_js()
+    dashboard_api_js()
+    dashboard_jsx()
+    get_frontend_config()
   src/proxym/watch/__init__.py:
     e: DeltaWatchClient,cli
     DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
@@ -493,6 +496,13 @@ Attributes
 
 Servers can be registere...
       __init__(0)  CC=1.0
+  src/proxym/api/system.py:
+    e: favicon,health,list_models,budget_status,context_stats
+    favicon()
+    health()
+    list_models()
+    budget_status()
+    context_stats()
   src/proxym/virt/_check.py:
     e: _check_clonebox
     _check_clonebox()
@@ -533,17 +543,45 @@ Populated by ``dete...
     delete_vm(vm_id)
     dashboard_root()
     system_status()
-  project/examples/advanced_usage.py:
-  src/proxym/__init__.py:
+  src/proxym/main.py:
+    e: lifespan,cli
+    lifespan(app)
+    cli()
+  src/proxym/api/context_api.py:
+    e: receive_delta,detect_context,list_sessions,list_mcp_servers
+    receive_delta(request)
+    detect_context(request)
+    list_sessions()
+    list_mcp_servers()
+  src/proxym/api/_state.py:
+    e: get_router,get_delta_buffer,get_mcp_router,get_session_store,get_context_payload,set_context_payload
+    get_router()
+    get_delta_buffer()
+    get_mcp_router()
+    get_session_store()
+    get_context_payload()
+    set_context_payload(payload)
+  src/proxym/dashboard/api.js:
+    e: API,KEY,DEBUG,get,post
+    API()
+    KEY()
+    DEBUG()
+    get()
+    post()
   project/examples/quickstart.py:
+  src/proxym/__init__.py:
+  project/examples/advanced_usage.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend
     VMState
   src/proxym/virt/__init__.py:
+  src/proxym/cli/__init__.py:
   src/proxym/mcp/__init__.py:
   src/proxym/context/__init__.py:
+  src/proxym/api/__init__.py:
   src/proxym/watch/client.py:
+  frontend/proxym-dashboard.jsx:
   project.sh:
   scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
