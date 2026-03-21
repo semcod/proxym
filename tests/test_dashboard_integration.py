@@ -1,4 +1,12 @@
-"""Integration tests for dashboard with real server."""
+"""Integration tests for Dashboard — tests real endpoints and data flow.
+
+These tests verify:
+  - /config returns correct master_key (not default_api_key)
+  - /dashboard/providers shows configured providers from .env
+  - /dashboard/system includes provider info
+  - /v1/models is accessible with the key from /config
+  - JSX files are loadable and contain expected functions
+"""
 
 import pytest
 import asyncio
@@ -8,18 +16,19 @@ from playwright.async_api import async_playwright
 
 # Patch settings before importing app
 with patch.dict("os.environ", {
-    "AI_PROXY_MASTER_KEY": "sk-test-e2e",
-    "ANTHROPIC_API_KEY": "sk-ant-test",
-    "OPENAI_API_KEY": "sk-test",
-    "DEEPSEEK_API_KEY": "sk-ds-test",
-    "GOOGLE_AI_KEY": "AI-test",
-    "OPENROUTER_API_KEY": "sk-or-test",
-    "GROQ_API_KEY": "gsk-test",
+    "AI_PROXY_MASTER_KEY": "sk-test-master-key",
+    "ANTHROPIC_API_KEY": "",  # Empty = not configured
+    "OPENAI_API_KEY": "sk-openai-test",  # Configured
+    "OPENROUTER_API_KEY": "sk-or-test",  # This should appear in providers
+    "DEEPSEEK_API_KEY": "",
+    "GOOGLE_AI_KEY": "",
+    "GROQ_API_KEY": "",
+    "OLLAMA_BASE_URL": "http://localhost:11434",
     "REDIS_URL": "redis://localhost:6379/0",
 }):
     from proxym.main import app
 
-AUTH = {"Authorization": "Bearer sk-test-e2e"}
+AUTH = {"Authorization": "Bearer sk-test-master-key"}
 
 
 @pytest.fixture(scope="session")

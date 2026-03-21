@@ -1,4 +1,4 @@
-# code2llm/evolution | 381 func | 39f | 2026-03-21
+# code2llm/evolution | 382 func | 39f | 2026-03-21
 
 NEXT[8] (ranked by impact):
   [1] !! SPLIT           src/proxym/virt/_orchestrator.py
@@ -46,4 +46,4 @@ METRICS-TARGET:
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.5 → now CC̄=3.3
+  prev CC̄=3.3 → now CC̄=3.3
