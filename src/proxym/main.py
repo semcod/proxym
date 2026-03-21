@@ -8,8 +8,8 @@ The server wraps LiteLLM with:
   - Fallback chains across providers
 
 Start:
-  ai-proxy                    # uses .env defaults
-  uvicorn ai_proxy.main:app   # manual
+  proxym                    # uses .env defaults
+  uvicorn proxym.main:app   # manual
 """
 
 from __future__ import annotations

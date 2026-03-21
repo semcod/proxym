@@ -5,9 +5,9 @@ After=network-online.target
 
 [Container]
 Image=docker.io/ollama/ollama:latest
-ContainerName=ai-proxy-ollama
+ContainerName=proxym-ollama
 Volume=ollama-data:/root/.ollama
-Network=ai-proxy.network
+Network=proxym.network
 PublishPort=11434:11434
 # Uncomment for NVIDIA GPU passthrough:
 # AddDevice=/dev/nvidia0

@@ -7,6 +7,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-03-21
+
+### Docs
+- Update CHANGELOG.md
+- Update README.md
+
+### Other
+- Update Dockerfile.jetson
+- Update docker-compose.prod.yml
+- Update proxym-dashboard.jsx
+- Update quadlet/ollama.container
+- Update quadlet/proxym.container
+- Update quadlet/proxym.network
+- Update quadlet/redis.container
+- Update scripts/jetson-entrypoint.sh
+- Update scripts/setup.sh
+- Update src/proxym/dashboard/panel.jsx
+- ... and 1 more files
+
 ## [0.1.2] - 2026-03-21
 
 ## [0.1.1] - 2026-03-21
@@ -27,11 +46,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update .env.example
 - Update .gitignore
 - Update Dockerfile.jetson
-- Update ai-proxy-dashboard.jsx
+- Update proxym-dashboard.jsx
 - Update docker-compose.prod.yml
 - Update project.sh
-- Update quadlet/ai-proxy.container
-- Update quadlet/ai-proxy.network
+- Update quadlet/proxym.container
+- Update quadlet/proxym.network
 - Update quadlet/ollama.container
 - Update quadlet/redis.container
 - ... and 4 more files

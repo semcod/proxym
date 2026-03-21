@@ -40,4 +40,4 @@ echo "Starting AI Proxy on :4000..."
 export OLLAMA_BASE_URL=http://localhost:11434
 
 # Start proxy (foreground)
-exec ai-proxy --host 0.0.0.0 --port 4000
+exec proxym --host 0.0.0.0 --port 4000

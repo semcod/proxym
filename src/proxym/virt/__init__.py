@@ -7,7 +7,7 @@ Each tool/account combo gets an isolated VM with:
   - Snapshot/restore for quick switching between projects
 
 Architecture:
-  Host (code + ai-proxy)
+  Host (code + proxym)
     └── libvirt VMs
         ├── vm-windsurf-work   (Windsurf + Chrome profile A)
         ├── vm-windsurf-oss    (Windsurf + Chrome profile B)
@@ -98,9 +98,9 @@ class VMOrchestrator:
     libvirt Python bindings while keeping full functionality.
     """
 
-    def __init__(self, config_dir: str = "~/.config/ai-proxy/vms",
-                 images_dir: str = "~/.local/share/ai-proxy/images",
-                 overlays_dir: str = "~/.local/share/ai-proxy/overlays"):
+    def __init__(self, config_dir: str = "~/.config/proxym/vms",
+                 images_dir: str = "~/.local/share/proxym/images",
+                 overlays_dir: str = "~/.local/share/proxym/overlays"):
         self.config_dir = Path(config_dir).expanduser()
         self.images_dir = Path(images_dir).expanduser()
         self.overlays_dir = Path(overlays_dir).expanduser()

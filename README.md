@@ -36,10 +36,10 @@
 ### Option A: Local Python
 
 ```bash
-git clone https://github.com/wronai/ai-proxy && cd ai-proxy
+git clone https://github.com/wronai/proxym && cd proxym
 bash scripts/setup.sh
 # Edit .env with your API keys
-ai-proxy
+proxym
 ```
 
 ### Option B: Docker Compose
@@ -53,11 +53,11 @@ docker compose up -d
 ### Option C: Jetson Orin
 
 ```bash
-docker build -f Dockerfile.jetson -t ai-proxy:jetson .
+docker build -f Dockerfile.jetson -t proxym:jetson .
 docker run --runtime nvidia --gpus all \
   -p 4000:4000 -p 11434:11434 \
   --env-file .env \
-  ai-proxy:jetson
+  proxym:jetson
 ```
 
 ### Test it
@@ -132,7 +132,7 @@ pip install code2llm
 code2llm ./ -f all -o ./project --no-chunk
 
 # Terminal 2: Start the watcher
-ai-proxy-client --watch ./project --proxy http://localhost:4000
+proxym-client --watch ./project --proxy http://localhost:4000
 
 # Terminal 3: Query with context injection
 curl -X POST localhost:4000/v1/chat/completions \
@@ -144,7 +144,7 @@ curl -X POST localhost:4000/v1/chat/completions \
 ### How It Works
 
 1. `code2llm` generates project analysis files in `./project/`
-2. `ai-proxy-client` watches the directory with `watchfiles`
+2. `proxym-client` watches the directory with `watchfiles`
 3. On change, it computes a unified diff against the last-sent snapshot
 4. Only changed portions are sent to the proxy as a `<context_delta>` block
 5. When you add `X-Inject-Context: true`, the delta is injected into the system prompt
@@ -182,7 +182,7 @@ docker compose logs -f proxy  # watch logs
 
 ```bash
 docker compose -f docker-compose.prod.yml up -d
-# Access via https://ai-proxy.local
+# Access via https://proxym.local
 ```
 
 ### Podman Quadlet (Systemd-native)
@@ -193,16 +193,16 @@ mkdir -p ~/.config/containers/systemd
 cp quadlet/*.container quadlet/*.network ~/.config/containers/systemd/
 
 # Build and tag image
-podman build -t localhost/ai-proxy:latest .
+podman build -t localhost/proxym:latest .
 
 # Create config dir
-mkdir -p ~/.config/ai-proxy
-cp .env ~/.config/ai-proxy/.env
+mkdir -p ~/.config/proxym
+cp .env ~/.config/proxym/.env
 
 # Enable and start
 systemctl --user daemon-reload
-systemctl --user start ai-proxy
-systemctl --user status ai-proxy
+systemctl --user start proxym
+systemctl --user status proxym
 ```
 
 ### Jetson Orin
@@ -210,12 +210,12 @@ systemctl --user status ai-proxy
 The Jetson Dockerfile bundles Ollama + AI Proxy in a single container:
 
 ```bash
-docker build -f Dockerfile.jetson -t ai-proxy:jetson .
+docker build -f Dockerfile.jetson -t proxym:jetson .
 docker run --runtime nvidia --gpus all \
   -p 4000:4000 -p 11434:11434 \
   -v ~/ollama:/root/.ollama \
   --env-file .env \
-  ai-proxy:jetson
+  proxym:jetson
 ```
 
 Models available on Jetson Orin 8GB:
@@ -301,8 +301,8 @@ Full model spectrum with Opus 4.6 for 2–3 complex tasks/week.
 ## Project Structure
 
 ```
-ai-proxy/
-├── src/ai_proxy/
+proxym/
+├── src/proxym/
 │   ├── main.py              # FastAPI app + OpenAI-compatible endpoint
 │   ├── config.py             # Pydantic settings from .env
 │   ├── providers/__init__.py # Model registry (15 models, 10 providers)

@@ -27,7 +27,7 @@ fi
 source .venv/bin/activate
 
 # 3. Install
-echo "Installing ai-proxy..."
+echo "Installing proxym..."
 pip install -e ".[test,dev]" -q
 
 # 4. Create .env from template
@@ -51,10 +51,10 @@ fi
 echo ""
 echo "Starting Redis..."
 if command -v docker &>/dev/null; then
-    docker run -d --name ai-proxy-redis -p 6379:6379 redis/redis-stack:latest 2>/dev/null || \
+    docker run -d --name proxym-redis -p 6379:6379 redis/redis-stack:latest 2>/dev/null || \
         echo "Redis already running or port in use"
 elif command -v podman &>/dev/null; then
-    podman run -d --name ai-proxy-redis -p 6379:6379 docker.io/redis/redis-stack:latest 2>/dev/null || \
+    podman run -d --name proxym-redis -p 6379:6379 docker.io/redis/redis-stack:latest 2>/dev/null || \
         echo "Redis already running or port in use"
 else
     echo -e "${YELLOW}Skipping Redis (no container runtime). Install redis-server natively or use Docker.${NC}"
@@ -84,7 +84,7 @@ echo -e "${GREEN}=== Setup Complete ===${NC}"
 echo ""
 echo "Next steps:"
 echo "  1. Edit .env with your API keys (at minimum ANTHROPIC_API_KEY)"
-echo "  2. Start the proxy:  ai-proxy"
+echo "  2. Start the proxy:  proxym"
 echo "  3. Test it:          curl http://localhost:4000/health"
 echo "  4. Use from IDE:     Set API Base = http://localhost:4000"
 echo ""

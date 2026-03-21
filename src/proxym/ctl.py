@@ -1,14 +1,14 @@
 """CLI for managing accounts, VMs, and projects.
 
 Usage:
-  ai-proxy-ctl accounts list
-  ai-proxy-ctl accounts add --name "Work" --provider anthropic --key sk-ant-...
-  ai-proxy-ctl accounts costs
-  ai-proxy-ctl vm list
-  ai-proxy-ctl vm create --name windsurf-work --tool windsurf --mount ~/projects
-  ai-proxy-ctl vm start windsurf-work
-  ai-proxy-ctl vm switch windsurf-work --project ~/other-project
-  ai-proxy-ctl status
+  proxym-ctl accounts list
+  proxym-ctl accounts add --name "Work" --provider anthropic --key sk-ant-...
+  proxym-ctl accounts costs
+  proxym-ctl vm list
+  proxym-ctl vm create --name windsurf-work --tool windsurf --mount ~/projects
+  proxym-ctl vm start windsurf-work
+  proxym-ctl vm switch windsurf-work --project ~/other-project
+  proxym-ctl status
 """
 
 from __future__ import annotations
@@ -81,7 +81,7 @@ def cmd_accounts_list(args):
     data = c.get("/dashboard/accounts").json()
     accounts = data.get("accounts", [])
     if not accounts:
-        print("No accounts configured. Use: ai-proxy-ctl accounts add ...")
+        print("No accounts configured. Use: proxym-ctl accounts add ...")
         return
     rows = []
     for a in accounts:
@@ -146,7 +146,7 @@ def cmd_vm_list(args):
     data = c.get("/dashboard/vms").json()
     vms = data.get("vms", [])
     if not vms:
-        print("No VMs configured. Use: ai-proxy-ctl vm create ...")
+        print("No VMs configured. Use: proxym-ctl vm create ...")
         return
     rows = []
     for v in vms:
@@ -217,7 +217,7 @@ def cmd_models(args):
 # ── Main ─────────────────────────────────────────────────────
 
 def main():
-    parser = argparse.ArgumentParser(prog="ai-proxy-ctl", description="AI Proxy Control CLI")
+    parser = argparse.ArgumentParser(prog="proxym-ctl", description="AI Proxy Control CLI")
     parser.add_argument("--proxy", default="http://localhost:4000", help="Proxy URL")
     parser.add_argument("--key", default="sk-proxy-local-dev", help="API key")
 

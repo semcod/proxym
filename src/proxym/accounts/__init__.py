@@ -213,7 +213,7 @@ class AccountManager:
     Persists to a JSON file, with live metrics in memory (optionally Redis).
     """
 
-    def __init__(self, config_path: str = "~/.config/ai-proxy/accounts.json"):
+    def __init__(self, config_path: str = "~/.config/proxym/accounts.json"):
         self.config_path = Path(config_path).expanduser()
         self.accounts: dict[str, Account] = {}
         self._load()

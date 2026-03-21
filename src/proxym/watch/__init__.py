@@ -1,10 +1,10 @@
 """File watcher client: monitors code2llm output and pushes deltas to the proxy.
 
 Usage:
-  ai-proxy-client --watch ./project --proxy http://localhost:4000
+  proxym-client --watch ./project --proxy http://localhost:4000
 
 Or programmatically:
-  from ai_proxy.watch.client import DeltaWatchClient
+  from proxym.watch.client import DeltaWatchClient
   client = DeltaWatchClient("./project", "http://localhost:4000")
   await client.run()
 """
@@ -111,7 +111,7 @@ class DeltaWatchClient:
 
 
 def cli():
-    """CLI entry point for ai-proxy-client."""
+    """CLI entry point for proxym-client."""
     parser = argparse.ArgumentParser(description="Watch code2llm output and push deltas")
     parser.add_argument("--watch", "-w", default="./project", help="Directory to watch")
     parser.add_argument("--proxy", "-p", default="http://localhost:4000", help="Proxy URL")

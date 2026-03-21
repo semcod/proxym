@@ -8,7 +8,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ai-proxy
+    container_name: proxym
     ports:
       - "4000:4000"
     env_file: .env
@@ -30,7 +30,7 @@ services:
   # ── Redis (cache + semantic search) ─────────────────────────
   redis:
     image: redis/redis-stack:latest
-    container_name: ai-proxy-redis
+    container_name: proxym-redis
     ports:
       - "6379:6379"
       - "8001:8001"   # RedisInsight UI
@@ -43,45 +43,6 @@ services:
       retries: 5
     restart: unless-stopped
 
-  # ── Ollama (local models) ───────────────────────────────────
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ai-proxy-ollama
-    ports:
-      - "11434:11434"
-    volumes:
-      - ollama-data:/root/.ollama
-    # Uncomment for GPU support:
-    # deploy:
-    #   resources:
-    #     reservations:
-    #       devices:
-    #         - driver: nvidia
-    #           count: all
-    #           capabilities: [gpu]
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:11434/api/version"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
-
-  # ── Model pull (one-shot init) ──────────────────────────────
-  ollama-init:
-    image: curlimages/curl:latest
-    container_name: ai-proxy-ollama-init
-    depends_on:
-      ollama:
-        condition: service_healthy
-    entrypoint: >
-      sh -c '
-        echo "Pulling local models..."
-        curl -s http://ollama:11434/api/pull -d "{\"name\": \"qwen2.5-coder:1.5b\"}" &&
-        curl -s http://ollama:11434/api/pull -d "{\"name\": \"qwen2.5-coder:3b\"}" &&
-        echo "Models ready."
-      '
-    restart: "no"
 
 volumes:
   redis-data:
-  ollama-data:
