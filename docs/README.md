@@ -150,7 +150,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── advanced_usage        ├── ctl        ├── quickstart    ├── proxym/        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── system            ├── browser            ├── vms        ├── cli/            ├── _client            ├── accounts        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── frontend            ├── context_api            ├── _state        ├── watch/            ├── client            ├── profiles/            ├── api                ├── useDashboardData    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
+        ├── advanced_usage    ├── proxym/        ├── ctl        ├── quickstart        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── system            ├── browser            ├── vms        ├── cli/            ├── _client            ├── accounts        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── frontend            ├── context_api            ├── _state        ├── watch/            ├── client            ├── profiles/            ├── api                ├── useDashboardData    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
 
 ## API Overview
 
@@ -246,7 +246,7 @@ proxy/
 - `dashboard_hook_js()` — Serve the useDashboardData hook (plain JS, no Babel needed).
 - `dashboard_api_js()` — Serve the dashboard API client (plain JS, no Babel needed).
 - `dashboard_jsx()` — Serve the React dashboard JSX file.
-- `get_frontend_config()` — Return configuration for frontend.
+- `get_frontend_config(request)` — Return configuration for frontend.
 - `receive_delta(request)` — Receive context delta from the file watcher client.
 - `detect_context(request)` — Detect project context from request body (messages + headers).
 - `list_sessions()` — List active agent sessions.

@@ -1,4 +1,4 @@
-# proxy | 64f 10359L | javascript:4/python:60
+# proxy | 64f 10382L | javascript:4/python:60
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[64]:
   frontend/proxym-dashboard.jsx,1
@@ -10,7 +10,7 @@ M[64]:
   src/proxym/api/_state.py,54
   src/proxym/api/completions.py,232
   src/proxym/api/context_api.py,72
-  src/proxym/api/frontend.py,77
+  src/proxym/api/frontend.py,83
   src/proxym/api/system.py,51
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
@@ -30,7 +30,7 @@ M[64]:
   src/proxym/dashboard/api.js,6
   src/proxym/dashboard/hooks/useDashboardData.js,44
   src/proxym/dashboard/panel.jsx,311
-  src/proxym/main.py,93
+  src/proxym/main.py,101
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/client.py,126
   src/proxym/mcp/registry.py,91
@@ -102,14 +102,14 @@ D:
     list_sessions()
     list_mcp_servers()
   src/proxym/api/frontend.py:
-    i: os,structlog,fastapi.APIRouter,fastapi.responses.Response,proxym.config.get_settings
+    i: os,structlog,fastapi.{APIRouter,Request},fastapi.responses.Response,proxym.config.get_settings
     e: _HERE,_SRC_ROOT,_MIME_JS,_MIME_JS_UTF8,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_jsx
     _serve_file(paths:list[str];media_type:str;charset_header:Any=None)->Response
     dashboard_ui()
     dashboard_hook_js()
     dashboard_api_js()
     dashboard_jsx()
-    get_frontend_config()
+    get_frontend_config(request)
   src/proxym/api/system.py:
     i: structlog,fastapi.APIRouter,fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
     e: favicon,health,list_models,budget_status,context_stats
@@ -217,7 +217,7 @@ D:
     e: useDashboardData
     useDashboardData()
   src/proxym/dashboard/panel.jsx:
-    e: StatusBadge,TabNav,Card,AccountRow,OverviewTab,ModelsTable,VMCard,VMsPanel
+    e: VMCard,StatusBadge,DashboardHeader,TabNav,Dashboard,AccountRow,Card,CostSummary
     StatusBadge()
     CostBar()
     Card()
@@ -227,7 +227,7 @@ D:
     AccountsPanel()
     VMCard()
   src/proxym/main.py:
-    i: argparse,litellm,structlog,uvicorn,contextlib.asynccontextmanager,fastapi.FastAPI,proxym.api.{completions_router,context_router,frontend_router,system_router}
+    i: argparse,litellm,structlog,uvicorn,contextlib.asynccontextmanager,fastapi.FastAPI,fastapi.middleware.cors.CORSMiddleware,proxym.api.{completions_router,context_router,frontend_router}
     e: lifespan,cli
     lifespan(app:FastAPI)
     cli()

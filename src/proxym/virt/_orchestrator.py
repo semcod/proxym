@@ -1,4 +1,12 @@
-"""VMOrchestrator: manage isolated dev environments via CloneBox or libvirt."""
+"""VMOrchestrator: manage isolated dev environments via CloneBox or libvirt.
+
+The class is composed from mixins, each grouping related methods:
+  _InfraMixin      — _run, check_libvirt_available, _generate_domain_xml
+  _LifecycleMixin  — create_vm, start_vm, stop_vm, pause_vm, resume_vm + backend helpers
+  _SnapshotMixin   — snapshot_vm, restore_snapshot, delete_vm
+  _StateMixin      — get_status, list_vms, _refresh_state_*, _get_vm_ip
+  _ProjectMixin    — switch_project, _remount_project
+"""
 
 from __future__ import annotations
 
@@ -18,68 +26,110 @@ from proxym.virt._enums import VMBackend, VMState
 logger = structlog.get_logger()
 
 
-class VMOrchestrator:
-    """Manages VMs for isolated dev environments.
+# ── Infra mixin ──────────────────────────────────────────────
 
-    Backend selection:
-      - CloneBox (preferred): uses clonebox CLI with YAML profiles
-      - virsh (fallback): direct libvirt virsh commands
+class _InfraMixin:
+    """Low-level helpers: shell commands and libvirt XML generation."""
 
-    Set backend="auto" (default) to auto-detect.
-    """
-
-    def __init__(self, config_dir: str = "~/.config/proxym/vms",
-                 images_dir: str = "~/.local/share/proxym/images",
-                 overlays_dir: str = "~/.local/share/proxym/overlays",
-                 profiles_dir: str = "~/.config/proxym/profiles",
-                 projects_root: str = "~/github"):
-        self.config_dir = Path(config_dir).expanduser()
-        self.images_dir = Path(images_dir).expanduser()
-        self.overlays_dir = Path(overlays_dir).expanduser()
-        self.profiles_dir = Path(profiles_dir).expanduser()
-        self.projects_root = Path(projects_root).expanduser()
-        self.config_dir.mkdir(parents=True, exist_ok=True)
-        self.overlays_dir.mkdir(parents=True, exist_ok=True)
-        self.vms: dict[str, VMConfig] = {}
-        self._clonebox = None
-        self._load_configs()
-
-    def _load_configs(self) -> None:
-        for f in self.config_dir.glob("*.json"):
-            try:
-                data = json.loads(f.read_text())
-                vm = VMConfig(**{k: v for k, v in data.items()
-                                if k in VMConfig.__dataclass_fields__})
-                vm.state = VMState(data.get("state", "stopped"))
-                self.vms[vm.id] = vm
-            except Exception as e:
-                logger.warning("vm_config_load_failed", file=f.name, error=str(e))
-
-    def _save_config(self, vm: VMConfig) -> None:
-        path = self.config_dir / f"{vm.id}.json"
-        path.write_text(json.dumps(asdict(vm), indent=2, default=str))
-
-    def _get_clonebox(self):
-        """Get or create the CloneBox adapter (lazy init)."""
-        if self._clonebox is None and _check_clonebox():
-            from proxym.virt.clonebox_adapter import CloneBoxAdapter
-            self._clonebox = CloneBoxAdapter(
-                profiles_dir=str(self.profiles_dir),
+    @staticmethod
+    def _run(cmd: str, check: bool = True) -> subprocess.CompletedProcess:
+        try:
+            return subprocess.run(
+                cmd, shell=True, capture_output=True, text=True,
+                timeout=30,
             )
-        return self._clonebox
+        except subprocess.TimeoutExpired:
+            return subprocess.CompletedProcess(cmd, 1, "", "timeout")
+        except Exception as e:
+            return subprocess.CompletedProcess(cmd, 1, "", str(e))
 
-    def _resolve_backend(self, config: VMConfig) -> VMBackend:
-        """Determine which backend to use for a VM."""
-        if config.backend == "clonebox":
-            return VMBackend.CLONEBOX
-        if config.backend == "virsh":
-            return VMBackend.VIRSH
-        # auto: prefer clonebox if available
-        if self._get_clonebox() is not None:
-            return VMBackend.CLONEBOX
-        return VMBackend.VIRSH
+    @staticmethod
+    def check_libvirt_available() -> dict:
+        """Check if libvirt is available on this system."""
+        checks = {}
+        for cmd, label in [
+            ("virsh version", "libvirt"),
+            ("qemu-img --version", "qemu"),
+            ("virt-install --version", "virt-install"),
+        ]:
+            try:
+                result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=5)
+                checks[label] = result.returncode == 0
+            except Exception:
+                checks[label] = False
+        return checks
 
-    # ── VM Lifecycle ─────────────────────────────────────────
+    def _generate_domain_xml(self, vm: VMConfig) -> str:
+        """Generate libvirt domain XML for the VM."""
+        xml = f"""<domain type='kvm'>
+  <name>{vm.id}</name>
+  <memory unit='MiB'>{vm.memory_mb}</memory>
+  <vcpu>{vm.vcpus}</vcpu>
+
+  <os>
+    <type arch='x86_64' machine='q35'>hvm</type>
+    <boot dev='hd'/>
+  </os>
+
+  <features>
+    <acpi/><apic/>
+  </features>
+
+  <cpu mode='host-passthrough'/>
+
+  <devices>
+    <!-- Overlay disk -->
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2'/>
+      <source file='{vm.overlay_path}'/>
+      <target dev='vda' bus='virtio'/>
+    </disk>
+
+    <!-- Network (NAT with port forwards) -->
+    <interface type='network'>
+      <source network='default'/>
+      <model type='virtio'/>
+    </interface>
+
+    <!-- Shared filesystem: host code → VM /code -->
+    <filesystem type='mount' accessmode='passthrough'>
+      <driver type='virtiofs'/>
+      <source dir='{vm.code_mount_host}'/>
+      <target dir='code_share'/>
+    </filesystem>
+
+    <!-- Console -->
+    <serial type='pty'><target port='0'/></serial>
+    <console type='pty'><target type='serial' port='0'/></console>
+
+    <!-- VGA for GUI tools -->
+    <graphics type='spice' autoport='yes'>
+      <listen type='address' address='127.0.0.1'/>
+    </graphics>
+    <video><model type='virtio' heads='1' primary='yes'/></video>
+
+    <!-- Shared memory for virtiofs -->
+    <memballoon model='virtio'/>
+  </devices>
+
+  <memoryBacking>
+    <source type='memfd'/>
+    <access mode='shared'/>
+  </memoryBacking>
+</domain>"""
+
+        xml_path = self.config_dir / f"{vm.id}.xml"
+        xml_path.write_text(xml)
+
+        # Define in libvirt
+        self._run(f"virsh define {xml_path}", check=False)
+        return xml
+
+
+# ── Lifecycle mixin ──────────────────────────────────────────
+
+class _LifecycleMixin:
+    """VM creation, start, stop, pause, resume."""
 
     def create_vm(self, config: VMConfig) -> VMConfig:
         """Create a new VM with overlay disk and virtiofs mount.
@@ -228,6 +278,12 @@ class VMOrchestrator:
             return True
         return False
 
+
+# ── Snapshot mixin ───────────────────────────────────────────
+
+class _SnapshotMixin:
+    """VM snapshots: create, restore, delete VM."""
+
     def snapshot_vm(self, vm_id: str, name: str = "") -> bool:
         """Create a snapshot for quick restore."""
         vm = self.vms.get(vm_id)
@@ -301,7 +357,11 @@ class VMOrchestrator:
         logger.info("vm_deleted", id=vm_id)
         return True
 
-    # ── Status & Listing ─────────────────────────────────────
+
+# ── State mixin ──────────────────────────────────────────────
+
+class _StateMixin:
+    """VM status queries and state refresh."""
 
     def get_status(self, vm_id: str) -> VMStatus | None:
         """Get current status of a VM, querying the backend for live state."""
@@ -378,7 +438,11 @@ class VMOrchestrator:
     def list_vms(self) -> list[VMStatus]:
         return [s for vm_id in self.vms if (s := self.get_status(vm_id))]
 
-    # ── Project Switching ────────────────────────────────────
+
+# ── Project mixin ────────────────────────────────────────────
+
+class _ProjectMixin:
+    """Project switching (hot-swap code mounts)."""
 
     def switch_project(self, vm_id: str, new_project_path: str) -> bool:
         """Hot-swap the code mount to a different project directory.
@@ -411,100 +475,68 @@ class VMOrchestrator:
             check=False,
         )
 
-    # ── Libvirt XML Generation ───────────────────────────────
 
-    def _generate_domain_xml(self, vm: VMConfig) -> str:
-        """Generate libvirt domain XML for the VM."""
-        xml = f"""<domain type='kvm'>
-  <name>{vm.id}</name>
-  <memory unit='MiB'>{vm.memory_mb}</memory>
-  <vcpu>{vm.vcpus}</vcpu>
+# ── VMOrchestrator (composition) ─────────────────────────────
 
-  <os>
-    <type arch='x86_64' machine='q35'>hvm</type>
-    <boot dev='hd'/>
-  </os>
+class VMOrchestrator(
+    _InfraMixin, _LifecycleMixin, _SnapshotMixin, _StateMixin, _ProjectMixin,
+):
+    """Manages VMs for isolated dev environments.
 
-  <features>
-    <acpi/><apic/>
-  </features>
+    Backend selection:
+      - CloneBox (preferred): uses clonebox CLI with YAML profiles
+      - virsh (fallback): direct libvirt virsh commands
 
-  <cpu mode='host-passthrough'/>
+    Set backend="auto" (default) to auto-detect.
+    """
 
-  <devices>
-    <!-- Overlay disk -->
-    <disk type='file' device='disk'>
-      <driver name='qemu' type='qcow2'/>
-      <source file='{vm.overlay_path}'/>
-      <target dev='vda' bus='virtio'/>
-    </disk>
+    def __init__(self, config_dir: str = "~/.config/proxym/vms",
+                 images_dir: str = "~/.local/share/proxym/images",
+                 overlays_dir: str = "~/.local/share/proxym/overlays",
+                 profiles_dir: str = "~/.config/proxym/profiles",
+                 projects_root: str = "~/github"):
+        self.config_dir = Path(config_dir).expanduser()
+        self.images_dir = Path(images_dir).expanduser()
+        self.overlays_dir = Path(overlays_dir).expanduser()
+        self.profiles_dir = Path(profiles_dir).expanduser()
+        self.projects_root = Path(projects_root).expanduser()
+        self.config_dir.mkdir(parents=True, exist_ok=True)
+        self.overlays_dir.mkdir(parents=True, exist_ok=True)
+        self.vms: dict[str, VMConfig] = {}
+        self._clonebox = None
+        self._load_configs()
 
-    <!-- Network (NAT with port forwards) -->
-    <interface type='network'>
-      <source network='default'/>
-      <model type='virtio'/>
-    </interface>
-
-    <!-- Shared filesystem: host code → VM /code -->
-    <filesystem type='mount' accessmode='passthrough'>
-      <driver type='virtiofs'/>
-      <source dir='{vm.code_mount_host}'/>
-      <target dir='code_share'/>
-    </filesystem>
-
-    <!-- Console -->
-    <serial type='pty'><target port='0'/></serial>
-    <console type='pty'><target type='serial' port='0'/></console>
-
-    <!-- VGA for GUI tools -->
-    <graphics type='spice' autoport='yes'>
-      <listen type='address' address='127.0.0.1'/>
-    </graphics>
-    <video><model type='virtio' heads='1' primary='yes'/></video>
-
-    <!-- Shared memory for virtiofs -->
-    <memballoon model='virtio'/>
-  </devices>
-
-  <memoryBacking>
-    <source type='memfd'/>
-    <access mode='shared'/>
-  </memoryBacking>
-</domain>"""
-
-        xml_path = self.config_dir / f"{vm.id}.xml"
-        xml_path.write_text(xml)
-
-        # Define in libvirt
-        self._run(f"virsh define {xml_path}", check=False)
-        return xml
-
-    # ── Helpers ───────────────────────────────────────────────
-
-    @staticmethod
-    def _run(cmd: str, check: bool = True) -> subprocess.CompletedProcess:
-        try:
-            return subprocess.run(
-                cmd, shell=True, capture_output=True, text=True,
-                timeout=30,
-            )
-        except subprocess.TimeoutExpired:
-            return subprocess.CompletedProcess(cmd, 1, "", "timeout")
-        except Exception as e:
-            return subprocess.CompletedProcess(cmd, 1, "", str(e))
-
-    @staticmethod
-    def check_libvirt_available() -> dict:
-        """Check if libvirt is available on this system."""
-        checks = {}
-        for cmd, label in [
-            ("virsh version", "libvirt"),
-            ("qemu-img --version", "qemu"),
-            ("virt-install --version", "virt-install"),
-        ]:
+    def _load_configs(self) -> None:
+        for f in self.config_dir.glob("*.json"):
             try:
-                result = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=5)
-                checks[label] = result.returncode == 0
-            except Exception:
-                checks[label] = False
-        return checks
+                data = json.loads(f.read_text())
+                vm = VMConfig(**{k: v for k, v in data.items()
+                                if k in VMConfig.__dataclass_fields__})
+                vm.state = VMState(data.get("state", "stopped"))
+                self.vms[vm.id] = vm
+            except Exception as e:
+                logger.warning("vm_config_load_failed", file=f.name, error=str(e))
+
+    def _save_config(self, vm: VMConfig) -> None:
+        path = self.config_dir / f"{vm.id}.json"
+        path.write_text(json.dumps(asdict(vm), indent=2, default=str))
+
+    def _get_clonebox(self):
+        """Get or create the CloneBox adapter (lazy init)."""
+        if self._clonebox is None and _check_clonebox():
+            from proxym.virt.clonebox_adapter import CloneBoxAdapter
+            self._clonebox = CloneBoxAdapter(
+                profiles_dir=str(self.profiles_dir),
+            )
+        return self._clonebox
+
+    def _resolve_backend(self, config: VMConfig) -> VMBackend:
+        """Determine which backend to use for a VM."""
+        if config.backend == "clonebox":
+            return VMBackend.CLONEBOX
+        if config.backend == "virsh":
+            return VMBackend.VIRSH
+        # auto: prefer clonebox if available
+        if self._get_clonebox() is not None:
+            return VMBackend.CLONEBOX
+        return VMBackend.VIRSH

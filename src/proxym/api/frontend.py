@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 
 import structlog
-from fastapi import APIRouter, Request
+from fastapi import APIRouter
 from fastapi.responses import Response
 
 from proxym.config import get_settings
@@ -86,23 +86,26 @@ async def dashboard_jsx():
 
 
 @router.get("/config")
-async def get_frontend_config(request):
+async def get_frontend_config():
     """Return configuration for frontend."""
     settings = get_settings()
     
-    # Use the current request's scheme and host to build API URL
-    scheme = request.url.scheme
-    host = request.url.hostname
-    port = request.url.port
-    
-    # If port is None, use default port from settings
-    if port is None:
-        port = settings.port
-    
-    api_url = f"{scheme}://{host}:{port}"
+    # Use default values for API URL
+    api_url = f"http://{settings.host}:{settings.port}"
     
     return {
         "api_url": api_url,
         "api_key": settings.default_api_key,
         "debug": settings.debug,
+        "dashboard_api_url": settings.dashboard_api_url,
+        "default_proxy_url": settings.default_proxy_url,
+        "monthly_budget_usd": settings.monthly_budget_usd,
+        "daily_budget_usd": settings.daily_budget_usd,
+        "max_request_cost_usd": settings.max_request_cost_usd,
+        "available_providers": list(settings.available_providers().keys()),
+        "redis_url": settings.redis_url,
+        "ollama_base_url": settings.ollama_base_url,
+        "watch_dir": settings.watch_dir,
+        "max_context_tokens": settings.max_context_tokens,
+        "delta_threshold": settings.delta_threshold,
     }

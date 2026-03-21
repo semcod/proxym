@@ -1,4 +1,4 @@
-# code2llm | 50f 6921L | python:42,javascript:5,shell:3 | 2026-03-21
+# code2llm | 50f 6944L | python:42,javascript:5,shell:3 | 2026-03-21
 # CC̄=3.5 | critical:14/346 | dups:0 | cycles:1
 
 HEALTH[6]:
@@ -36,11 +36,11 @@ LAYERS:
   │ client                     148L  2C    4m  CC=6      ←0
   │ __init__                   146L  1C    5m  CC=5      ←0
   │ session                    144L  2C    8m  CC=6      ←0
-  │ main                       125L  0C    2m  CC=3      ←0
+  │ main                       136L  0C    2m  CC=3      ←0
   │ registry                   113L  3C    8m  CC=4      ←0
+  │ frontend                   108L  0C    6m  CC=5      ←0
   │ vms                        107L  0C    8m  CC=6      ←1
   │ tool_selector              101L  0C    2m  CC=5      ←1
-  │ frontend                    96L  0C    6m  CC=5      ←0
   │ router                      95L  1C    4m  CC=5      ←0
   │ config                      93L  1C    2m  CC=3      ←8
   │ _config                     87L  3C    1m  CC=9      ←0
@@ -96,7 +96,7 @@ FUNCTIONS (CC≥10, 14 of 346):
    10.0  AccountManager.get_cost_summary             4n   2exit  loops+ret
 
   summary:
-    critical(≥10): 14 | high(5-10): 66 | medium(2-5): 185 | low(<2): 81
+    critical(≥10): 14 | high(5-10): 66 | medium(2-5): 186 | low(<2): 80
     4% CC≥10  23% CC≥5
 
 HOTSPOTS:
@@ -473,7 +473,7 @@ Parameters...
     dashboard_hook_js()
     dashboard_api_js()
     dashboard_jsx()
-    get_frontend_config()
+    get_frontend_config(request)
   src/proxym/watch/__init__.py:
     e: DeltaWatchClient,cli
     DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
@@ -568,9 +568,9 @@ Populated by ``dete...
     DEBUG()
     get()
     post()
-  project/examples/quickstart.py:
-  src/proxym/__init__.py:
   project/examples/advanced_usage.py:
+  src/proxym/__init__.py:
+  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend

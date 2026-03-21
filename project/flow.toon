@@ -385,8 +385,8 @@ DATA_TYPES (by cross-function usage) [205 annotated, 0 inferred / 346 functions]
   list[str]            consumed:12  produced:9    !! HUB-TYPE → split interface
   dict                 consumed:12  produced:7    !! HUB-TYPE → split interface
   float                consumed:15  produced:3    !! HUB-TYPE → split interface
-  list[dict]           consumed:11  produced:2    !! HUB-TYPE → split interface
   VMConfig             consumed:12  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:11  produced:2    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
   str | None           consumed:7   produced:3  
   Path                 consumed:9   produced:0    input-heavy (read-only flow)
@@ -397,8 +397,8 @@ DATA_TYPES (by cross-function usage) [205 annotated, 0 inferred / 346 functions]
   Request              consumed:5   produced:0    input-heavy (read-only flow)
   dict[str, Any]       consumed:2   produced:3  
   Account              consumed:2   produced:2    narrow scope
-  set[str] | None      consumed:4   produced:0    narrow scope
-  RoutingDecision      consumed:2   produced:2    narrow scope
+  TaskTier             consumed:3   produced:1    narrow scope
+  list                 consumed:4   produced:0    narrow scope
 
   HUB TYPES (consumed ≥10):
     str → 96 consumers → split into:
@@ -411,9 +411,9 @@ DATA_TYPES (by cross-function usage) [205 annotated, 0 inferred / 346 functions]
       - replace with typed alternatives (dataclass/TypedDict)
     float → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list[dict] → 11 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     VMConfig → 12 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list[dict] → 11 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:

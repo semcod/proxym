@@ -47,6 +47,7 @@
             .then(response => response.json())
             .then(config => {
                 APP_CONFIG = config;
+                console.log("Loaded config:", config);
             })
             .catch(error => {
                 console.warn("Failed to load config, using defaults:", error);
