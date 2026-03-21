@@ -1,0 +1,7 @@
+# quadlet/ai-proxy.network
+[Unit]
+Description=AI Proxy internal network
+
+[Network]
+Subnet=10.89.1.0/24
+Gateway=10.89.1.1
