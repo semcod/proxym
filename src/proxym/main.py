@@ -139,78 +139,66 @@ async def health():
 @app.get("/dashboard-ui")
 async def dashboard_ui():
     """Serve the React dashboard UI."""
-    try:
-        # Try to read from frontend directory first (development)
-        import os
-        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-        dashboard_path = os.path.join(project_root, "frontend", "dashboard.html")
-        
-        if os.path.exists(dashboard_path):
-            with open(dashboard_path, "r") as f:
+    # Try local development path first, then Docker container path
+    paths_to_try = [
+        "frontend/dashboard.html",  # Local development
+        "/app/frontend/dashboard.html",  # Docker container
+    ]
+    
+    for file_path in paths_to_try:
+        try:
+            with open(file_path, "r") as f:
                 content = f.read()
-        else:
-            # Fallback to embedded HTML (production)
-            content = """
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Proxym Dashboard</title>
-    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
-    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <script src="https://cdn.tailwindcss.com"></script>
-</head>
-<body>
-    <div id="root"></div>
-    <script type="text/babel" src="/proxym-dashboard.jsx"></script>
-</body>
-</html>
-"""
-        return Response(
-            content=content,
-            media_type="text/html",
-            headers={"Content-Type": "text/html; charset=utf-8"}
-        )
-    except Exception as e:
-        logger.error("dashboard_ui_error", error=str(e))
-        return Response(
-            content=f"<h1>Dashboard Error</h1><p>Could not load dashboard: {str(e)}</p>",
-            status_code=500,
-            media_type="text/html"
-        )
+            return Response(
+                content=content,
+                media_type="text/html",
+                headers={"Content-Type": "text/html; charset=utf-8"}
+            )
+        except FileNotFoundError:
+            continue
+        except Exception as e:
+            logger.error("dashboard_ui_error", error=str(e), path=file_path)
+            continue
+    
+    # If neither path works, return an error message
+    logger.error("dashboard_ui_not_found", paths=paths_to_try)
+    return Response(
+        content="<h1>Dashboard Error</h1><p>Could not load dashboard: HTML file not found</p>",
+        status_code=500,
+        media_type="text/html"
+    )
 
 
 @app.get("/proxym-dashboard.jsx")
 async def dashboard_jsx():
     """Serve the React dashboard JSX file."""
-    try:
-        # Try to read from frontend directory first (development)
-        import os
-        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
-        jsx_path = os.path.join(project_root, "frontend", "proxym-dashboard.jsx")
-        
-        if os.path.exists(jsx_path):
-            with open(jsx_path, "r") as f:
+    # Try local development path first, then Docker container path
+    paths_to_try = [
+        "frontend/proxym-dashboard.jsx",  # Local development
+        "/app/frontend/proxym-dashboard.jsx",  # Docker container
+    ]
+    
+    for file_path in paths_to_try:
+        try:
+            with open(file_path, "r") as f:
                 content = f.read()
-        else:
-            # Fallback to error message
-            content = """
-// Dashboard JSX file not found
-console.error('Dashboard JSX file not found. Please ensure proxym-dashboard.jsx exists in the frontend directory.');
-"""
-        return Response(
-            content=content,
-            media_type="text/javascript",
-            headers={"Content-Type": "text/javascript; charset=utf-8"}
-        )
-    except Exception as e:
-        logger.error("dashboard_jsx_error", error=str(e))
-        return Response(
-            content="console.error('Could not load dashboard JSX');",
-            media_type="text/javascript"
-        )
+            return Response(
+                content=content,
+                media_type="text/javascript",
+                headers={"Content-Type": "text/javascript; charset=utf-8"}
+            )
+        except FileNotFoundError:
+            continue
+        except Exception as e:
+            logger.error("dashboard_jsx_error", error=str(e), path=file_path)
+            continue
+    
+    # If neither path works, return a helpful error message
+    logger.error("dashboard_jsx_not_found", paths=paths_to_try)
+    return Response(
+        content="// Dashboard JSX file not found\nconsole.error('Dashboard JSX file not found. Please ensure proxym-dashboard.jsx exists in the project root.');\n",
+        media_type="text/javascript"
+    )
 
 
 @app.get("/v1/models")
