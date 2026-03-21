@@ -37,7 +37,7 @@ class TestDashboardLive:
         
         assert response.status_code == 200
         assert "text/javascript" in response.headers["content-type"]
-        assert "const useState = React.useState;" in response.text
+        assert "// DEPRECATED: This file is kept for backward compatibility only." in response.text
 
     def test_dashboard_api_live(self):
         """Test dashboard API on live server."""

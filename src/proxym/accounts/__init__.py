@@ -323,21 +323,24 @@ class AccountManager:
         return d
 
     @staticmethod
+    def _from_dict(cls, d: dict):
+        """Create a dataclass instance from a dict, ignoring unknown keys."""
+        return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
+
+    @staticmethod
     def _dict_to_account(d: dict) -> Account:
         tools_data = d.pop("tools", [])
         creds = d.pop("credentials", {})
         usage = d.pop("usage", {})
         limits = d.pop("limits", {})
         d["provider"] = ProviderType(d.get("provider", "custom"))
-        acct = Account(**{k: v for k, v in d.items() if k in Account.__dataclass_fields__})
-        acct.credentials = AccountCredentials(**{k: v for k, v in creds.items()
-                                                  if k in AccountCredentials.__dataclass_fields__})
-        acct.usage = UsageMetrics(**{k: v for k, v in usage.items()
-                                     if k in UsageMetrics.__dataclass_fields__})
-        acct.limits = AccountLimits(**{k: v for k, v in limits.items()
-                                       if k in AccountLimits.__dataclass_fields__})
+
+        fd = AccountManager._from_dict
+        acct = fd(Account, d)
+        acct.credentials = fd(AccountCredentials, creds)
+        acct.usage = fd(UsageMetrics, usage)
+        acct.limits = fd(AccountLimits, limits)
         for td in tools_data:
             td["tool_type"] = ToolType(td.get("tool_type", "custom"))
-            acct.tools.append(ToolBinding(**{k: v for k, v in td.items()
-                                             if k in ToolBinding.__dataclass_fields__}))
+            acct.tools.append(fd(ToolBinding, td))
         return acct
