@@ -26,7 +26,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: ai-proxy
+    container_name: proxym
     env_file: .env
     environment:
       - REDIS_URL=redis://redis:6379/0
@@ -38,7 +38,7 @@ services:
       - ./project:/app/project:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.proxy.rule=Host(`ai-proxy.local`)"
+      - "traefik.http.routers.proxy.rule=Host(`proxym.local`)"
       - "traefik.http.routers.proxy.tls=true"
       - "traefik.http.services.proxy.loadbalancer.server.port=4000"
       - "traefik.http.routers.proxy.middlewares=ratelimit@docker"
@@ -54,7 +54,7 @@ services:
   # ── Redis ───────────────────────────────────────────────────
   redis:
     image: redis/redis-stack:latest
-    container_name: ai-proxy-redis
+    container_name: proxym-redis
     volumes:
       - redis-data:/data
     healthcheck:
@@ -68,22 +68,6 @@ services:
         limits:
           memory: 512M
 
-  # ── Ollama ──────────────────────────────────────────────────
-  ollama:
-    image: ollama/ollama:latest
-    container_name: ai-proxy-ollama
-    volumes:
-      - ollama-data:/root/.ollama
-    deploy:
-      resources:
-        reservations:
-          devices:
-            - driver: nvidia
-              count: all
-              capabilities: [gpu]
-    restart: unless-stopped
-
 volumes:
   redis-data:
-  ollama-data:
   traefik-certs:

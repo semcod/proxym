@@ -1,4 +1,4 @@
-# quadlet/ai-proxy.network
+# quadlet/proxym.network
 [Unit]
 Description=AI Proxy internal network
 

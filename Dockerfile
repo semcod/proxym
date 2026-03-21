@@ -2,7 +2,7 @@
 FROM python:3.12-slim AS builder
 
 WORKDIR /build
-COPY pyproject.toml .
+COPY pyproject.toml README.md ./
 COPY src/ src/
 
 RUN pip install --no-cache-dir build && \
@@ -38,5 +38,5 @@ EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=5s --retries=3 \
     CMD curl -f http://localhost:4000/health || exit 1
 
-ENTRYPOINT ["ai-proxy"]
+ENTRYPOINT ["proxym"]
 CMD ["--host", "0.0.0.0", "--port", "4000"]

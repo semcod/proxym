@@ -26,7 +26,7 @@ tls:
       defaultGeneratedCert:
         resolver: default
         domain:
-          main: "ai-proxy.local"
+          main: "proxym.local"
 
 log:
   level: WARN

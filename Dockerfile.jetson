@@ -2,8 +2,8 @@
 # Build on Jetson or with buildx for linux/arm64
 #
 # Usage:
-#   docker build -f Dockerfile.jetson -t ai-proxy:jetson .
-#   docker run --runtime nvidia --gpus all -p 4000:4000 ai-proxy:jetson
+#   docker build -f Dockerfile.jetson -t proxym:jetson .
+#   docker run --runtime nvidia --gpus all -p 4000:4000 proxym:jetson
 
 FROM dustynv/ollama:r36.4.0 AS ollama-base
 

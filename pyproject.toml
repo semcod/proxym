@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxym"
-version = "0.1.2"
+version = "0.1.3"
 description = "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers"
 readme = "README.md"
 license = "Apache-2.0"
@@ -44,12 +44,12 @@ test = [
 dev = ["ruff>=0.7.0", "mypy>=1.12.0", "pre-commit>=4.0.0"]
 
 [project.scripts]
-ai-proxy = "ai_proxy.main:cli"
-ai-proxy-client = "ai_proxy.watch.client:cli"
-ai-proxy-ctl = "ai_proxy.ctl:main"
+proxym = "proxym.main:cli"
+proxym-client = "proxym.watch.client:cli"
+proxym-ctl = "proxym.ctl:main"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/ai_proxy"]
+packages = ["src/proxym"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
