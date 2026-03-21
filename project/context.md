@@ -5,7 +5,7 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 38
-- **Lines**: 11155
+- **Lines**: 11178
 - **Functions**: 346
 - **Classes**: 45
 - **Avg CC**: 3.5
@@ -30,21 +30,21 @@
 - `jetson-entrypoint.sh` — 43L, 0 methods, CC↑0
 - `setup.sh` — 93L, 0 methods, CC↑0
 
-### src/proxym/ (4 files, 400L, 6 functions)
+### src/proxym/ (4 files, 411L, 6 functions)
 
 - `ctl.py` — 179L, 2 methods, CC↑7
 - `config.py` — 93L, 2 methods, CC↑3
-- `main.py` — 125L, 2 methods, CC↑3
+- `main.py` — 136L, 2 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
 ### src/proxym/accounts/ (1 files, 346L, 20 functions)
 
 - `__init__.py` — 346L, 20 methods, CC↑10
 
-### src/proxym/api/ (6 files, 627L, 31 functions)
+### src/proxym/api/ (6 files, 639L, 31 functions)
 
 - `completions.py` — 293L, 10 methods, CC↑12
-- `frontend.py` — 96L, 6 methods, CC↑5
+- `frontend.py` — 108L, 6 methods, CC↑5
 - `system.py` — 67L, 5 methods, CC↑4
 - `_state.py` — 69L, 6 methods, CC↑2
 - `context_api.py` — 86L, 4 methods, CC↑2

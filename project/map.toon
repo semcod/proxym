@@ -1,4 +1,4 @@
-# proxy | 52f 6946L | python:44,javascript:5,shell:3
+# proxy | 52f 6969L | python:44,javascript:5,shell:3
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[52]:
   frontend/proxym-dashboard.jsx,6
@@ -14,7 +14,7 @@ M[52]:
   src/proxym/api/_state.py,69
   src/proxym/api/completions.py,293
   src/proxym/api/context_api.py,86
-  src/proxym/api/frontend.py,96
+  src/proxym/api/frontend.py,108
   src/proxym/api/system.py,67
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
@@ -34,7 +34,7 @@ M[52]:
   src/proxym/dashboard/api.js,10
   src/proxym/dashboard/hooks/useDashboardData.js,52
   src/proxym/dashboard/panel.jsx,347
-  src/proxym/main.py,125
+  src/proxym/main.py,136
   src/proxym/mcp/__init__.py,24
   src/proxym/mcp/client.py,148
   src/proxym/mcp/registry.py,113
@@ -344,7 +344,7 @@ Parameters...
     dashboard_hook_js()
     dashboard_api_js()
     dashboard_jsx()
-    get_frontend_config()
+    get_frontend_config(request)
   src/proxym/watch/__init__.py:
     e: DeltaWatchClient,cli
     DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
@@ -435,9 +435,9 @@ Populated by ``dete...
     DEBUG()
     get()
     post()
-  project/examples/quickstart.py:
-  src/proxym/__init__.py:
   project/examples/advanced_usage.py:
+  src/proxym/__init__.py:
+  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):
