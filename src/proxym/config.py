@@ -13,7 +13,9 @@ class Settings(BaseSettings):
 
     # --- Server ---
     host: str = Field("0.0.0.0", alias="AI_PROXY_HOST")
-    port: int = Field(4000, alias="AI_PROXY_PORT")
+    port: int = Field(5001, alias="AI_PROXY_PORT")
+    default_proxy_url: str = Field("http://localhost:5001", alias="DEFAULT_PROXY_URL")
+    default_api_key: str = Field("sk-proxy-local-dev", alias="DEFAULT_API_KEY")
     master_key: str = Field("sk-proxy-local-dev", alias="AI_PROXY_MASTER_KEY")
     log_level: str = Field("info", alias="AI_PROXY_LOG_LEVEL")
 

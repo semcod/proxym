@@ -138,13 +138,14 @@ class _LifecycleMixin:
         Automatically mounts projects_root via virtiofs.
         """
         if not config.id:
-            config.id = f"proxym-{config.name}-{int(time.time()) % 10000}"
+            config.id = f"proxym-{int(time.time()) % 10000}"
 
         # Default code mount to projects_root
         if not config.code_mount_host:
             config.code_mount_host = str(self.projects_root)
 
-        backend = self._resolve_backend(config)
+        # backend = self._resolve_backend(config)
+        backend = VMBackend.VIRSH  # Force virsh for now
         config.backend = backend.value
 
         if backend == VMBackend.CLONEBOX:
@@ -181,11 +182,17 @@ class _LifecycleMixin:
         base = self.images_dir / f"{config.base_image}.qcow2"
 
         if base.exists():
-            self._run(f"qemu-img create -f qcow2 -b {base} -F qcow2 {overlay}")
+            result = self._run(f"qemu-img create -f qcow2 -b {base} -F qcow2 {overlay}")
+            if result.returncode != 0:
+                raise RuntimeError(f"Failed to create overlay: {result.stderr}")
             config.overlay_path = str(overlay)
         else:
             logger.warning("base_image_missing", image=config.base_image,
                           hint=f"Place {config.base_image}.qcow2 in {self.images_dir}")
+            # Create empty overlay
+            result = self._run(f"qemu-img create -f qcow2 {overlay} 10G")
+            if result.returncode != 0:
+                raise RuntimeError(f"Failed to create overlay: {result.stderr}")
             config.overlay_path = str(overlay)
 
         self._generate_domain_xml(config)

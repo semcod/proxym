@@ -84,8 +84,12 @@ def _build_serve_parser(sub) -> None:
     serve_p.add_argument("--host", default=None)
     serve_p.add_argument("--port", type=int, default=None)
     serve_p.add_argument("--reload", action="store_true")
-    sub.add_parser("status", help="Show system status")
-    sub.add_parser("models", help="List available models")
+    
+    status_p = sub.add_parser("status", help="Show system status")
+    status_p.add_argument("--format", default="table", choices=["table", "yaml"], help="Output format")
+    
+    models_p = sub.add_parser("models", help="List available models")
+    models_p.add_argument("--format", default="table", choices=["table", "yaml"], help="Output format")
 
 
 def _build_accounts_parser(sub):
@@ -167,6 +171,7 @@ def main():
     )
     parser.add_argument("--proxy", default=settings.default_proxy_url, help="Proxy URL")
     parser.add_argument("--key", default=settings.default_api_key, help="API key")
+    parser.add_argument("--format", default="table", choices=["table", "yaml"], help="Output format (table, yaml)")
 
     sub = parser.add_subparsers(dest="command")
     _build_serve_parser(sub)

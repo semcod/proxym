@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.12] - 2026-03-21
+
+### Docs
+- Update docs/README.md
+
+### Test
+- Update tests/conftest.py
+- Update tests/test_dashboard_integration.py
+
 ## [0.1.11] - 2026-03-21
 
 ### Other
