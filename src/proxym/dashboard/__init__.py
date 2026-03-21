@@ -17,6 +17,8 @@ from proxym.accounts import (
     ToolBinding,
     ToolType,
 )
+from proxym.config import get_settings
+from proxym.providers import MODELS
 from proxym.virt import VMConfig, VMOrchestrator
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])

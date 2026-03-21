@@ -290,32 +290,40 @@ function CostSummary({ costs }) {
   );
 }
 
+function BudgetCards({ budget }) {
+  const dailyUsed = budget ? budget.daily_limit_usd - budget.daily_remaining_usd : 0;
+  const monthlyUsed = budget ? budget.monthly_limit_usd - budget.monthly_remaining_usd : 0;
+  return (
+    <>
+      <Card title="Today's Budget">
+        <CostBar used={dailyUsed} limit={budget?.daily_limit_usd || 5} label="Daily spend" />
+      </Card>
+      <Card title="Monthly Budget">
+        <CostBar used={monthlyUsed} limit={budget?.monthly_limit_usd || 60} label="Monthly spend" />
+      </Card>
+    </>
+  );
+}
+
+function SystemCard({ connected, health, modelCount, accountCount, context }) {
+  return (
+    <Card title="System">
+      <div className="space-y-1 text-xs">
+        <div className="flex justify-between"><span className="text-gray-500">Proxy</span><StatusBadge ok={connected} label={health?.version || "?"} /></div>
+        <div className="flex justify-between"><span className="text-gray-500">Models</span><span className="font-mono">{modelCount}</span></div>
+        <div className="flex justify-between"><span className="text-gray-500">Accounts</span><span className="font-mono">{accountCount}</span></div>
+        <div className="flex justify-between"><span className="text-gray-500">Context buffer</span><span className="font-mono">{context?.files_tracked || 0} files, v{context?.version || 0}</span></div>
+      </div>
+    </Card>
+  );
+}
+
 function OverviewTab({ budget, connected, health, models, accounts, context, costs, refresh }) {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card title="Today's Budget">
-          <CostBar
-            used={budget ? budget.daily_limit_usd - budget.daily_remaining_usd : 0}
-            limit={budget?.daily_limit_usd || 5}
-            label="Daily spend"
-          />
-        </Card>
-        <Card title="Monthly Budget">
-          <CostBar
-            used={budget ? budget.monthly_limit_usd - budget.monthly_remaining_usd : 0}
-            limit={budget?.monthly_limit_usd || 60}
-            label="Monthly spend"
-          />
-        </Card>
-        <Card title="System">
-          <div className="space-y-1 text-xs">
-            <div className="flex justify-between"><span className="text-gray-500">Proxy</span><StatusBadge ok={connected} label={health?.version || "?"} /></div>
-            <div className="flex justify-between"><span className="text-gray-500">Models</span><span className="font-mono">{models.length}</span></div>
-            <div className="flex justify-between"><span className="text-gray-500">Accounts</span><span className="font-mono">{accounts.length}</span></div>
-            <div className="flex justify-between"><span className="text-gray-500">Context buffer</span><span className="font-mono">{context?.files_tracked || 0} files, v{context?.version || 0}</span></div>
-          </div>
-        </Card>
+        <BudgetCards budget={budget} />
+        <SystemCard connected={connected} health={health} modelCount={models.length} accountCount={accounts.length} context={context} />
       </div>
       <CostSummary costs={costs} />
       <AccountsPanel accounts={accounts} onRefresh={refresh} />
