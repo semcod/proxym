@@ -1,7 +1,7 @@
 """File watcher client: monitors code2llm output and pushes deltas to the proxy.
 
 Usage:
-  proxym-client --watch ./project --proxy http://localhost:4000
+  proxym-watch --watch ./project --proxy http://localhost:4000
 
 Or programmatically:
   from proxym.watch.client import DeltaWatchClient

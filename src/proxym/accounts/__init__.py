@@ -169,6 +169,7 @@ class Account:
     limits: AccountLimits = field(default_factory=AccountLimits)
     tools: list[ToolBinding] = field(default_factory=list)
 
+    browser_profile_id: str = ""    # maps to a specific host browser profile
     tags: list[str] = field(default_factory=list)   # e.g., ["work", "personal"]
     created_at: float = field(default_factory=time.time)
     notes: str = ""

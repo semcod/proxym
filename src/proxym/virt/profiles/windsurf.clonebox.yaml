@@ -1,0 +1,47 @@
+name: "windsurf-{account_name}"
+base_image: "ubuntu-24.04"
+memory: 6144
+vcpus: 4
+packages:
+  - curl
+  - wget
+  - git
+  - fonts-noto
+  - ca-certificates
+  - gnupg
+apps:
+  - windsurf
+services: []
+paths:
+  shared:
+    - host: "~/github"
+      guest: "/home/dev/github"
+      mode: "rw"
+  clone:
+    - "~/.config/Windsurf/User/settings.json"
+    - "~/.config/Windsurf/User/keybindings.json"
+gui: true
+spice: true
+cloud_init:
+  write_files:
+    - path: /home/dev/.env
+      content: |
+        # Injected by proxym — AI proxy endpoint
+        AI_PROXY_URL=http://10.0.0.1:4000
+      permissions: "0600"
+      owner: "dev:dev"
+  runcmd:
+    # Install Windsurf from official .deb repo
+    - curl -fsSL https://windsurf.ai/gpg | gpg --dearmor -o /usr/share/keyrings/windsurf.gpg
+    - echo "deb [signed-by=/usr/share/keyrings/windsurf.gpg] https://apt.windsurf.ai stable main" > /etc/apt/sources.list.d/windsurf.list
+    - apt-get update && apt-get install -y windsurf
+    # Configure BYOK to use host proxy
+    - |
+      mkdir -p /home/dev/.config/Windsurf/User
+      cat > /home/dev/.config/Windsurf/User/settings.json <<'EOF'
+      {
+        "windsurf.apiBase": "http://10.0.0.1:4000/v1",
+        "windsurf.byok.enabled": true
+      }
+      EOF
+      chown -R dev:dev /home/dev/.config/Windsurf

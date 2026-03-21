@@ -39,7 +39,7 @@
 git clone https://github.com/wronai/proxym && cd proxym
 bash scripts/setup.sh
 # Edit .env with your API keys
-proxym
+proxym serve
 ```
 
 ### Option B: Docker Compose
@@ -132,7 +132,7 @@ pip install code2llm
 code2llm ./ -f all -o ./project --no-chunk
 
 # Terminal 2: Start the watcher
-proxym-client --watch ./project --proxy http://localhost:4000
+proxym-watch --watch ./project --proxy http://localhost:4000
 
 # Terminal 3: Query with context injection
 curl -X POST localhost:4000/v1/chat/completions \
@@ -144,7 +144,7 @@ curl -X POST localhost:4000/v1/chat/completions \
 ### How It Works
 
 1. `code2llm` generates project analysis files in `./project/`
-2. `proxym-client` watches the directory with `watchfiles`
+2. `proxym-watch` watches the directory with `watchfiles`
 3. On change, it computes a unified diff against the last-sent snapshot
 4. Only changed portions are sent to the proxy as a `<context_delta>` block
 5. When you add `X-Inject-Context: true`, the delta is injected into the system prompt
@@ -265,6 +265,39 @@ Receive context delta from the watcher client.
 
 Delta buffer statistics.
 
+## CLI Reference
+
+```bash
+# Server
+proxym serve                    # start the proxy server
+proxym serve --port 4001        # custom port
+
+# Status & models
+proxym status                   # system overview (costs, budget, VMs)
+proxym models                   # list all available models with pricing
+
+# Accounts
+proxym accounts list            # list all accounts
+proxym accounts add --name Work --provider anthropic --api-key sk-ant-...
+proxym accounts costs           # cost breakdown per account
+
+# VMs (requires pip install proxym[vm])
+proxym vm list                  # list VMs
+proxym vm create --tool windsurf --account work-anthropic
+proxym vm start windsurf-work   # start a VM
+proxym vm open windsurf-work    # open SPICE viewer
+proxym vm ssh windsurf-work     # SSH into VM
+proxym vm switch windsurf-work --project other-project
+proxym vm stop windsurf-work
+proxym vm snapshot windsurf-work
+
+# Browser profiles
+proxym browser list             # detect Firefox/Chrome profiles on host
+proxym browser assign default-release --account abc123
+proxym browser sync windsurf-work
+proxym browser snapshot windsurf-work
+```
+
 ## Testing
 
 ```bash
@@ -275,7 +308,7 @@ pytest tests/ --ignore=tests/test_e2e.py -v
 pytest tests/test_e2e.py -v -m e2e
 
 # All tests with coverage
-pytest tests/ -v --cov=ai_proxy --cov-report=html
+pytest tests/ -v --cov=proxym --cov-report=html
 ```
 
 ## Budget Examples
@@ -304,28 +337,45 @@ Full model spectrum with Opus 4.6 for 2–3 complex tasks/week.
 proxym/
 ├── src/proxym/
 │   ├── main.py              # FastAPI app + OpenAI-compatible endpoint
-│   ├── config.py             # Pydantic settings from .env
+│   ├── ctl.py               # Unified CLI (proxym command)
+│   ├── config.py            # Pydantic settings from .env
 │   ├── providers/__init__.py # Model registry (15 models, 10 providers)
 │   ├── router/
-│   │   ├── __init__.py       # Content analyzer (tier classification)
-│   │   └── strategy.py       # Router + cost ledger + fallbacks
-│   ├── cache/__init__.py     # Delta context buffer
+│   │   ├── __init__.py      # Content analyzer (tier classification)
+│   │   └── strategy.py      # Router + cost ledger + fallbacks
+│   ├── cache/__init__.py    # Delta context buffer
 │   ├── middleware/__init__.py # Auth + cost tracking
-│   └── watch/__init__.py     # File watcher client
+│   ├── watch/__init__.py    # File watcher client
+│   ├── accounts/__init__.py # Account manager (multi-provider vault)
+│   ├── dashboard/__init__.py # REST API for dashboard + CLI
+│   └── virt/
+│       ├── __init__.py      # VMOrchestrator (CloneBox + virsh)
+│       ├── clonebox_adapter.py # CloneBox CLI wrapper
+│       ├── browser_profiles.py # Firefox/Chrome profile detection
+│       └── profiles/        # CloneBox YAML templates per tool
+│           ├── windsurf.clonebox.yaml
+│           ├── cursor.clonebox.yaml
+│           ├── vscode.clonebox.yaml
+│           ├── jetbrains.clonebox.yaml
+│           └── browser.clonebox.yaml
 ├── tests/
-│   ├── test_analyzer.py      # 20+ tier classification tests
-│   ├── test_router.py        # Router strategy + budget tests
-│   ├── test_delta_buffer.py  # Delta computation tests
-│   └── test_e2e.py           # Full HTTP API tests
-├── docker-compose.yml        # Development (proxy + redis + ollama)
-├── docker-compose.prod.yml   # Production (+ traefik)
-├── Dockerfile                # Standard build
-├── Dockerfile.jetson         # Jetson Orin (ARM64 + CUDA)
-├── quadlet/                  # Podman systemd integration
-├── traefik/                  # Reverse proxy config
+│   ├── test_analyzer.py         # Tier classification tests
+│   ├── test_router.py           # Router strategy + budget tests
+│   ├── test_delta_buffer.py     # Delta computation tests
+│   ├── test_clonebox_adapter.py # CloneBox adapter tests
+│   ├── test_browser_profiles.py # Browser detection tests
+│   ├── test_accounts.py         # Account management tests
+│   ├── test_dashboard*.py       # Dashboard API tests
+│   └── test_e2e.py              # Full HTTP API tests
+├── docker-compose.yml       # Development (proxy + redis + ollama)
+├── docker-compose.prod.yml  # Production (+ traefik)
+├── Dockerfile               # Standard build
+├── Dockerfile.jetson        # Jetson Orin (ARM64 + CUDA)
+├── quadlet/                 # Podman systemd integration
+├── traefik/                 # Reverse proxy config
 └── scripts/
-    ├── setup.sh              # First-time setup
-    └── jetson-entrypoint.sh  # Jetson startup script
+    ├── setup.sh             # First-time setup
+    └── jetson-entrypoint.sh # Jetson startup script
 ```
 
 ## License

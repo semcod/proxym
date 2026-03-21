@@ -1,0 +1,30 @@
+name: "browser-{account_name}"
+base_image: "ubuntu-24.04"
+memory: 4096
+vcpus: 2
+packages:
+  - curl
+  - wget
+  - git
+  - fonts-noto
+  - ca-certificates
+  - firefox
+apps: []
+services: []
+paths:
+  shared:
+    - host: "~/github"
+      guest: "/home/dev/github"
+      mode: "ro"
+  clone: []
+gui: true
+spice: true
+cloud_init:
+  write_files:
+    - path: /home/dev/.env
+      content: |
+        AI_PROXY_URL=http://10.0.0.1:4000
+      permissions: "0600"
+      owner: "dev:dev"
+  runcmd:
+    - apt-get update && apt-get install -y firefox
