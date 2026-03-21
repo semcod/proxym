@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 import structlog
 
-from ai_proxy.providers import (
+from proxym.providers import (
     Capability,
     ModelSpec,
     TaskTier,
@@ -20,7 +20,7 @@ from ai_proxy.providers import (
     get_model,
     models_for_tier,
 )
-from ai_proxy.router import AnalysisResult
+from proxym.router import AnalysisResult
 
 logger = structlog.get_logger()
 
@@ -142,7 +142,7 @@ class Router:
 
         if not candidates:
             # Last resort: any local model
-            from ai_proxy.providers import MODELS
+            from proxym.providers import MODELS
             local = [m for m in MODELS.values() if m.provider == "ollama"]
             if local:
                 candidates = local
@@ -211,7 +211,7 @@ def _resolve_explicit(model_str: str) -> ModelSpec | None:
     if spec:
         return spec
     # Try partial match (e.g., "opus-4.6" → "anthropic/opus-4.6")
-    from ai_proxy.providers import MODELS
+    from proxym.providers import MODELS
     for mid, m in MODELS.items():
         if model_str.lower() in mid.lower() or model_str.lower() in m.display_name.lower():
             return m

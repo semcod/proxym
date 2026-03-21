@@ -15,7 +15,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from ai_proxy.providers import Capability, TaskTier
+from proxym.providers import Capability, TaskTier
 
 # ── Signal patterns ──────────────────────────────────────────
 

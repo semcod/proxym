@@ -24,7 +24,7 @@ with patch.dict("os.environ", {
     "GROQ_API_KEY": "gsk-test",
     "REDIS_URL": "redis://localhost:6379/0",
 }):
-    from ai_proxy.main import app
+    from proxym.main import app
 
 AUTH = {"Authorization": "Bearer sk-test-e2e"}
 
@@ -32,7 +32,7 @@ AUTH = {"Authorization": "Bearer sk-test-e2e"}
 @pytest.fixture(autouse=True)
 def _reset_global_state():
     """Reset proxy global state between tests."""
-    import ai_proxy.main as main_mod
+    import proxym.main as main_mod
     main_mod._router = None
     main_mod._delta_buffer = None
     main_mod._context_payload = ""
@@ -145,7 +145,7 @@ class TestChatCompletions:
         }
         return mock
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_simple_completion(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -160,7 +160,7 @@ class TestChatCompletions:
         assert "_proxy" in data
         assert data["_proxy"]["cost_usd"] >= 0
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_tier_header_routing(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -172,7 +172,7 @@ class TestChatCompletions:
         # Should route to a cheap model
         assert r.headers.get("X-Task-Tier") == "trivial"
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_complex_task_routing(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -186,7 +186,7 @@ class TestChatCompletions:
         tier = r.headers.get("X-Task-Tier")
         assert tier in ("complex", "deep")
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_model_alias_cheap(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -199,7 +199,7 @@ class TestChatCompletions:
         model_id = r.headers.get("X-Model-Id")
         assert model_id == "anthropic/haiku-4.5"
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_model_alias_premium(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -212,7 +212,7 @@ class TestChatCompletions:
         model_id = r.headers.get("X-Model-Id")
         assert model_id == "anthropic/opus-4.6"
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_cost_header_present(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -225,7 +225,7 @@ class TestChatCompletions:
         cost = float(r.headers["X-Cost-Usd"])
         assert cost >= 0
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_routing_reason_header(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -235,7 +235,7 @@ class TestChatCompletions:
 
         assert "X-Routing-Reason" in r.headers
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_context_injection(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -260,7 +260,7 @@ class TestChatCompletions:
         system_content = messages[0]["content"]
         assert "def hello(): pass" in system_content
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_fallback_on_error(self, mock_completion, client):
         # First call fails, second succeeds
         mock_completion.side_effect = [
@@ -282,7 +282,7 @@ class TestChatCompletions:
             # If only 1 model matched the tier+caps, fallback chain is empty
             assert r.status_code == 502
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_all_models_fail_returns_502(self, mock_completion, client):
         mock_completion.side_effect = Exception("all dead")
 
@@ -293,7 +293,7 @@ class TestChatCompletions:
 
         assert r.status_code == 502
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_passthrough_params(self, mock_completion, client):
         mock_completion.return_value = self._mock_response()
 
@@ -315,7 +315,7 @@ class TestChatCompletions:
 class TestEndToEndFlow:
     """Full workflow tests simulating real usage patterns."""
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_full_workflow_push_context_then_query(self, mock_completion, client):
         """Simulate: code2llm watcher pushes context → user queries with context."""
         mock_completion.return_value = MagicMock(
@@ -360,7 +360,7 @@ class TestEndToEndFlow:
         r = client.get("/v1/budget", headers=AUTH)
         assert r.status_code == 200
 
-    @patch("ai_proxy.main.litellm.acompletion", new_callable=AsyncMock)
+    @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_multiple_tiers_in_session(self, mock_completion, client):
         """Simulate a real session with different task types."""
         mock_completion.return_value = MagicMock(

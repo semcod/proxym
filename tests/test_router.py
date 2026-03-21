@@ -2,7 +2,7 @@
 
 import pytest
 
-from ai_proxy.providers import (
+from proxym.providers import (
     MODELS,
     Capability,
     ModelSpec,
@@ -11,8 +11,8 @@ from ai_proxy.providers import (
     get_model,
     models_for_tier,
 )
-from ai_proxy.router import AnalysisResult, analyze_request
-from ai_proxy.router.strategy import CostLedger, Router
+from proxym.router import AnalysisResult, analyze_request
+from proxym.router.strategy import CostLedger, Router
 
 
 class TestModelRegistry:

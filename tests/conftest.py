@@ -2,9 +2,9 @@
 
 import pytest
 
-from ai_proxy.config import Settings
-from ai_proxy.providers import MODELS
-from ai_proxy.router.strategy import CostLedger, Router
+from proxym.config import Settings
+from proxym.providers import MODELS
+from proxym.router.strategy import CostLedger, Router
 
 
 @pytest.fixture

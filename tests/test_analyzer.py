@@ -2,8 +2,8 @@
 
 import pytest
 
-from ai_proxy.providers import Capability, TaskTier
-from ai_proxy.router import analyze_request
+from proxym.providers import Capability, TaskTier
+from proxym.router import analyze_request
 
 
 class TestTierClassification:

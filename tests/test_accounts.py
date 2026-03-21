@@ -3,7 +3,7 @@
 import json
 import pytest
 
-from ai_proxy.accounts import (
+from proxym.accounts import (
     Account,
     AccountCredentials,
     AccountLimits,

@@ -9,7 +9,7 @@ with patch.dict("os.environ", {
     "ANTHROPIC_API_KEY": "sk-ant-test",
     "REDIS_URL": "redis://localhost:6379/0",
 }):
-    from ai_proxy.main import app
+    from proxym.main import app
 
 AUTH = {"Authorization": "Bearer sk-test-e2e"}
 
@@ -17,9 +17,9 @@ AUTH = {"Authorization": "Bearer sk-test-e2e"}
 @pytest.fixture
 def client(tmp_path):
     """Client with isolated account storage."""
-    import ai_proxy.dashboard as dash
-    from ai_proxy.accounts import AccountManager
-    from ai_proxy.virt import VMOrchestrator
+    import proxym.dashboard as dash
+    from proxym.accounts import AccountManager
+    from proxym.virt import VMOrchestrator
     dash._acct_mgr = AccountManager(config_path=str(tmp_path / "accounts.json"))
     dash._vm_orch = VMOrchestrator(
         config_dir=str(tmp_path / "vms"),

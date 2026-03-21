@@ -20,7 +20,7 @@ import httpx
 import structlog
 from watchfiles import awatch, Change
 
-from ai_proxy.cache import DeltaBuffer
+from proxym.cache import DeltaBuffer
 
 logger = structlog.get_logger()
 

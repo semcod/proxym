@@ -25,12 +25,12 @@ import uvicorn
 from fastapi import FastAPI, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
-from ai_proxy.cache import DeltaBuffer
-from ai_proxy.config import get_settings
-from ai_proxy.middleware import AuthMiddleware, CostTrackingMiddleware
-from ai_proxy.providers import MODELS, get_model
-from ai_proxy.router import AnalysisResult, analyze_request
-from ai_proxy.router.strategy import CostLedger, Router, RoutingDecision
+from proxym.cache import DeltaBuffer
+from proxym.config import get_settings
+from proxym.middleware import AuthMiddleware, CostTrackingMiddleware
+from proxym.providers import MODELS, get_model
+from proxym.router import AnalysisResult, analyze_request
+from proxym.router.strategy import CostLedger, Router, RoutingDecision
 
 structlog.configure(
     processors=[
@@ -111,14 +111,14 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="AI Proxy",
+    title="Proxym",
     description="Intelligent multi-provider LLM gateway",
     version="0.1.0",
     lifespan=lifespan,
 )
 
 # Mount dashboard
-from ai_proxy.dashboard import router as dashboard_router
+from proxym.dashboard import router as dashboard_router
 app.include_router(dashboard_router)
 
 # Add middleware
@@ -399,7 +399,7 @@ def cli():
 
     s = get_settings()
     uvicorn.run(
-        "ai_proxy.main:app",
+        "proxym.main:app",
         host=args.host or s.host,
         port=args.port or s.port,
         reload=args.reload,

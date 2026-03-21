@@ -8,7 +8,7 @@ from __future__ import annotations
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from ai_proxy.accounts import (
+from proxym.accounts import (
     Account,
     AccountCredentials,
     AccountLimits,
@@ -17,7 +17,7 @@ from ai_proxy.accounts import (
     ToolBinding,
     ToolType,
 )
-from ai_proxy.virt import VMConfig, VMOrchestrator
+from proxym.virt import VMConfig, VMOrchestrator
 
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
