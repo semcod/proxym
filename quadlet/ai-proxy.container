@@ -1,0 +1,35 @@
+# quadlet/ai-proxy.container
+# Podman Quadlet — AI Proxy as systemd service
+# Install: cp *.container ~/.config/containers/systemd/
+# Enable:  systemctl --user daemon-reload && systemctl --user start ai-proxy
+
+[Unit]
+Description=AI Proxy — Multi-provider LLM Gateway
+After=redis.service ollama.service
+Requires=redis.service
+
+[Container]
+Image=localhost/ai-proxy:latest
+ContainerName=ai-proxy
+PublishPort=4000:4000
+EnvironmentFile=%h/.config/ai-proxy/.env
+Volume=%h/projects:/app/project:ro
+Network=ai-proxy.network
+
+# Health check
+HealthCmd=curl -f http://localhost:4000/health || exit 1
+HealthInterval=15s
+HealthTimeout=5s
+HealthRetries=3
+
+# Resource limits
+Memory=1G
+CPUQuota=200%
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=30
+
+[Install]
+WantedBy=default.target

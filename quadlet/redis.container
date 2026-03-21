@@ -1,0 +1,18 @@
+# quadlet/redis.container
+[Unit]
+Description=Redis for AI Proxy cache
+
+[Container]
+Image=docker.io/redis/redis-stack:latest
+ContainerName=ai-proxy-redis
+Volume=redis-data:/data
+Network=ai-proxy.network
+HealthCmd=redis-cli ping
+HealthInterval=10s
+Memory=512M
+
+[Service]
+Restart=always
+
+[Install]
+WantedBy=default.target
