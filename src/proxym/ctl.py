@@ -77,33 +77,18 @@ def _dispatch(args, sub_parsers: dict):
         sub_parsers[args.command].print_help()
 
 
-# ── Main ─────────────────────────────────────────────────────
+# ── Argparse builders (one per command group) ────────────────
 
-def main():
-    settings = get_settings()
-
-    parser = argparse.ArgumentParser(
-        prog="proxym",
-        description="Proxym — intelligent AI proxy with VM isolation",
-    )
-    parser.add_argument("--proxy", default=settings.default_proxy_url, help="Proxy URL")
-    parser.add_argument("--key", default=settings.default_api_key, help="API key")
-
-    sub = parser.add_subparsers(dest="command")
-
-    # serve
+def _build_serve_parser(sub) -> None:
     serve_p = sub.add_parser("serve", help="Start the proxy server")
     serve_p.add_argument("--host", default=None)
     serve_p.add_argument("--port", type=int, default=None)
     serve_p.add_argument("--reload", action="store_true")
-
-    # status
     sub.add_parser("status", help="Show system status")
-
-    # models
     sub.add_parser("models", help="List available models")
 
-    # accounts
+
+def _build_accounts_parser(sub):
     acct = sub.add_parser("accounts", help="Manage accounts")
     acct_sub = acct.add_subparsers(dest="acct_cmd")
     acct_sub.add_parser("list", help="List accounts")
@@ -116,8 +101,10 @@ def main():
     add_p.add_argument("--daily-budget", type=float, default=5.0)
     add_p.add_argument("--monthly-budget", type=float, default=60.0)
     add_p.add_argument("--tags", default="")
+    return acct
 
-    # vm
+
+def _build_vm_parser(sub):
     vm = sub.add_parser("vm", help="Manage VMs")
     vm_sub = vm.add_subparsers(dest="vm_cmd")
     vm_sub.add_parser("list", help="List VMs")
@@ -149,8 +136,10 @@ def main():
 
     logs_p = vm_sub.add_parser("logs", help="Show VM logs")
     logs_p.add_argument("vm_id")
+    return vm
 
-    # browser
+
+def _build_browser_parser(sub):
     br = sub.add_parser("browser", help="Manage browser profiles")
     br_sub = br.add_subparsers(dest="br_cmd")
     br_sub.add_parser("list", help="List host browser profiles")
@@ -164,6 +153,26 @@ def main():
 
     snap_p = br_sub.add_parser("snapshot", help="Save browser state from VM")
     snap_p.add_argument("vm_id")
+    return br
+
+
+# ── Main ─────────────────────────────────────────────────────
+
+def main():
+    settings = get_settings()
+
+    parser = argparse.ArgumentParser(
+        prog="proxym",
+        description="Proxym — intelligent AI proxy with VM isolation",
+    )
+    parser.add_argument("--proxy", default=settings.default_proxy_url, help="Proxy URL")
+    parser.add_argument("--key", default=settings.default_api_key, help="API key")
+
+    sub = parser.add_subparsers(dest="command")
+    _build_serve_parser(sub)
+    acct = _build_accounts_parser(sub)
+    vm = _build_vm_parser(sub)
+    br = _build_browser_parser(sub)
 
     args = parser.parse_args()
 
@@ -171,7 +180,6 @@ def main():
         parser.print_help()
         return
 
-    # ── Dispatch ──────────────────────────────────────────────
     _dispatch(args, sub_parsers={"accounts": acct, "vm": vm, "browser": br})
 
 
