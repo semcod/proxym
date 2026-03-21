@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-272-green)
-> **272** functions | **45** classes | **37** files | CC̄ = 3.5
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-281-green)
+> **281** functions | **45** classes | **51** files | CC̄ = 3.2
 
 > Auto-generated project documentation from source code analysis.
 
@@ -150,7 +150,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── quickstart    ├── proxym/        ├── advanced_usage        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy        ├── watch/            ├── client            ├── profiles/    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
+        ├── advanced_usage        ├── ctl        ├── quickstart    ├── proxym/        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── system            ├── browser            ├── vms        ├── cli/            ├── _client            ├── accounts        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── frontend            ├── context_api            ├── _state        ├── watch/            ├── client            ├── profiles/            ├── api                ├── useDashboardData    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
 
 ## API Overview
 
@@ -204,11 +204,19 @@ proxy/
 
 ### Functions
 
+- `main()` — —
+- `detect_firefox_profiles()` — Detect Firefox profiles by parsing profiles.ini.
+- `detect_chrome_profiles()` — Detect Google Chrome profiles by parsing Local State.
+- `detect_chromium_profiles()` — Detect Chromium profiles by parsing Local State.
+- `detect_all_profiles()` — Detect all browser profiles on the host.
+- `generate_app_data_sync(profile, with_passwords)` — Generate an AppDataSync config for copying a profile into a VM.
 - `cmd_serve(args)` — Start the proxy server (delegates to proxym.main:cli).
 - `cmd_status(args)` — —
-- `cmd_accounts_list(args)` — —
-- `cmd_accounts_add(args)` — —
-- `cmd_accounts_costs(args)` — —
+- `cmd_models(args)` — —
+- `cmd_browser_list(args)` — List detected browser profiles on the host.
+- `cmd_browser_assign(args)` — Assign a browser profile to an account.
+- `cmd_browser_sync(args)` — Sync browser profile host ↔ VM.
+- `cmd_browser_snapshot(args)` — Save browser state from VM as snapshot.
 - `cmd_vm_list(args)` — —
 - `cmd_vm_create(args)` — —
 - `cmd_vm_action(args)` — —
@@ -216,66 +224,79 @@ proxy/
 - `cmd_vm_open(args)` — Open SPICE viewer for a VM (virt-viewer).
 - `cmd_vm_ssh(args)` — SSH into a VM (auto-detect IP via dashboard).
 - `cmd_vm_logs(args)` — Show cloud-init logs and tool logs from a VM.
-- `cmd_browser_list(args)` — List detected browser profiles on the host.
-- `cmd_browser_assign(args)` — Assign a browser profile to an account.
-- `cmd_browser_sync(args)` — Sync browser profile host ↔ VM.
-- `cmd_browser_snapshot(args)` — Save browser state from VM as snapshot.
-- `cmd_models(args)` — —
-- `main()` — —
-- `detect_firefox_profiles()` — Detect Firefox profiles by parsing profiles.ini.
-- `detect_chrome_profiles()` — Detect Google Chrome profiles by parsing Local State.
-- `detect_chromium_profiles()` — Detect Chromium profiles by parsing Local State.
-- `detect_all_profiles()` — Detect all browser profiles on the host.
-- `generate_app_data_sync(profile, with_passwords)` — Generate an AppDataSync config for copying a profile into a VM.
+- `make_client(base, key)` — Create HTTP client with configuration from settings.
+- `print_json(data)` — —
+- `print_table(rows, columns, widths)` — —
+- `cmd_accounts_list(args)` — —
+- `cmd_accounts_add(args)` — —
+- `cmd_accounts_costs(args)` — —
 - `models_for_tier(tier, required_caps, available_providers)` — Return models suitable for a tier, sorted by effective cost ascending.
 - `cheapest_model(tier, available_providers, required_caps)` — Return the single cheapest model that satisfies constraints.
 - `get_model(model_id)` — —
 - `detect_project(messages, headers)` — Detect project context from request data.
 - `select_tools(context, analysis, available_servers)` — Select MCP servers for a given project and task analysis.
 - `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
+- `chat_completions(request, x_task_tier)` — OpenAI-compatible chat completions with intelligent routing.
+- `favicon()` — Return empty favicon to prevent 401 errors.
+- `health()` — —
+- `list_models()` — List available models (OpenAI-compatible).
+- `budget_status()` — Return current budget usage.
+- `context_stats()` — Return delta buffer statistics.
+- `dashboard_ui()` — Serve the React dashboard UI.
+- `dashboard_hook_js()` — Serve the useDashboardData hook (plain JS, no Babel needed).
+- `dashboard_api_js()` — Serve the dashboard API client (plain JS, no Babel needed).
+- `dashboard_jsx()` — Serve the React dashboard JSX file.
+- `get_frontend_config()` — Return configuration for frontend.
+- `receive_delta(request)` — Receive context delta from the file watcher client.
+- `detect_context(request)` — Detect project context from request body (messages + headers).
+- `list_sessions()` — List active agent sessions.
+- `list_mcp_servers()` — List registered MCP servers.
+- `get_router()` — —
+- `get_delta_buffer()` — —
+- `get_mcp_router()` — —
+- `get_session_store()` — —
+- `get_context_payload()` — —
+- `set_context_payload(payload)` — —
 - `cli()` — CLI entry point for proxym-client.
 - `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
 - `list_builtin_profiles()` — List all available built-in profile names.
 - `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
 - `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
-- `useState()` — —
-- `useEffect()` — —
-- `useCallback()` — —
 - `API()` — —
 - `KEY()` — —
 - `DEBUG()` — —
 - `get()` — —
 - `post()` — —
+- `useDashboardData()` — —
+- `refresh()` — —
+- `h()` — —
+- `i()` — —
+- `useState()` — —
+- `useEffect()` — —
+- `useCallback()` — —
 - `StatusBadge()` — —
 - `CostBar()` — —
 - `pct()` — —
 - `color()` — —
 - `Card()` — —
 - `ModelsTable()` — —
+- `AccountRow()` — —
+- `a()` — —
+- `NewAccountForm()` — —
+- `handleSubmit()` — —
 - `AccountsPanel()` — —
 - `handleCreate()` — —
+- `VMCard()` — —
+- `actions()` — —
 - `VMsPanel()` — —
 - `handleAction()` — —
+- `DashboardHeader()` — —
+- `TabNav()` — —
+- `CostSummary()` — —
+- `OverviewTab()` — —
 - `Dashboard()` — —
-- `refresh()` — —
-- `h()` — —
+- `data()` — —
 - `root()` — —
-- `API()` — —
-- `KEY()` — —
-- `get()` — —
-- `post()` — —
-- `StatusBadge()` — —
-- `CostBar()` — —
-- `pct()` — —
-- `color()` — —
-- `Card()` — —
-- `ModelsTable()` — —
-- `AccountsPanel()` — —
-- `handleCreate()` — —
-- `VMsPanel()` — —
-- `handleAction()` — —
-- `refresh()` — —
-- `h()` — —
 - `get_settings()` — —
 - `list_accounts(provider, tag)` — —
 - `create_account(req)` — —
@@ -296,50 +317,51 @@ proxy/
 - `dashboard_root()` — Dashboard root - redirects to system status.
 - `system_status()` — Full system overview: accounts + VMs + costs + libvirt status.
 - `lifespan(app)` — —
-- `favicon()` — Return empty favicon to prevent 401 errors.
-- `health()` — —
-- `dashboard_ui()` — Serve the React dashboard UI.
-- `dashboard_jsx()` — Serve the React dashboard JSX file.
-- `get_frontend_config()` — Return configuration for frontend.
-- `list_models()` — List available models (OpenAI-compatible).
-- `budget_status()` — Return current budget usage.
-- `context_stats()` — Return delta buffer statistics.
-- `receive_delta(request)` — Receive context delta from the file watcher client.
-- `detect_context(request)` — Detect project context from request body (messages + headers).
-- `list_sessions()` — List active agent sessions.
-- `list_mcp_servers()` — List registered MCP servers.
-- `chat_completions(request, x_task_tier)` — OpenAI-compatible chat completions with intelligent routing.
 - `cli()` — —
 
 
 ## Project Structure
 
-📄 `frontend.proxym-dashboard` (22 functions)
+📄 `frontend.proxym-dashboard`
 📄 `project`
 📄 `project.examples.advanced_usage`
 📄 `project.examples.quickstart`
 📄 `scripts.jetson-entrypoint`
 📄 `scripts.setup`
 📦 `src.proxym`
-📦 `src.proxym.accounts` (19 functions, 8 classes)
+📦 `src.proxym.accounts` (20 functions, 8 classes)
+📦 `src.proxym.api`
+📄 `src.proxym.api._state` (6 functions)
+📄 `src.proxym.api.completions` (10 functions)
+📄 `src.proxym.api.context_api` (4 functions)
+📄 `src.proxym.api.frontend` (6 functions)
+📄 `src.proxym.api.system` (5 functions)
 📦 `src.proxym.cache` (10 functions, 3 classes)
+📦 `src.proxym.cli`
+📄 `src.proxym.cli._client` (3 functions)
+📄 `src.proxym.cli.accounts` (3 functions)
+📄 `src.proxym.cli.browser` (4 functions)
+📄 `src.proxym.cli.system` (3 functions)
+📄 `src.proxym.cli.vms` (8 functions)
 📄 `src.proxym.config` (2 functions, 1 classes)
 📦 `src.proxym.context`
 📄 `src.proxym.context._context` (1 functions, 1 classes)
 📄 `src.proxym.context.detector` (9 functions)
 📄 `src.proxym.context.session` (8 functions, 2 classes)
 📄 `src.proxym.context.tool_selector` (2 functions)
-📄 `src.proxym.ctl` (21 functions)
+📄 `src.proxym.ctl` (2 functions)
 📦 `src.proxym.dashboard` (20 functions, 4 classes)
-📄 `src.proxym.dashboard.panel` (16 functions)
-📄 `src.proxym.main` (28 functions)
+📄 `src.proxym.dashboard.api` (5 functions)
+📄 `src.proxym.dashboard.hooks.useDashboardData` (4 functions)
+📄 `src.proxym.dashboard.panel` (26 functions)
+📄 `src.proxym.main` (2 functions)
 📦 `src.proxym.mcp`
 📄 `src.proxym.mcp.client` (4 functions, 2 classes)
 📄 `src.proxym.mcp.registry` (8 functions, 3 classes)
 📄 `src.proxym.mcp.router` (4 functions, 1 classes)
 📦 `src.proxym.middleware` (3 functions, 2 classes)
 📦 `src.proxym.providers` (4 functions, 3 classes)
-📦 `src.proxym.router` (10 functions, 1 classes)
+📦 `src.proxym.router` (14 functions, 1 classes)
 📄 `src.proxym.router.strategy` (14 functions, 3 classes)
 📦 `src.proxym.virt`
 📄 `src.proxym.virt._check` (1 functions)

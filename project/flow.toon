@@ -1,6 +1,6 @@
-# proxy/flow | 337 func | 12 pipelines | 6 hub-types | 2026-03-21
+# proxy/flow | 346 func | 12 pipelines | 7 hub-types | 2026-03-21
 
-PIPELINES[12] (Core:2, IO:3, Unknown:7):
+PIPELINES[12] (Core:2, IO:2, Refactor:1, Unknown:7):
   Src [Unknown]: str → bool
               → switch_project(vm_id:str, new_project_path:str) → bool CC=3    pure ▶
               → _remount_project(vm:VMConfig, vm_id:str) → None CC=3    pure
@@ -10,13 +10,13 @@ PIPELINES[12] (Core:2, IO:3, Unknown:7):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 4/6 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
-  Src [IO]: args → float
-              → cmd_browser_list(args)                  CC=6    IO ▶
-              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
-              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
-              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
-              → _dir_size_mb(path:Path) → float         CC=4    pure ■
-              PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
+  Src [Refactor]: ? → Settings
+              → main()                                  CC=3    pure ▶
+              → _dispatch(args, sub_parsers:dict)       CC=7    pure
+              → cmd_vm_action(args)                     CC=2    IO
+              → make_client(base:str, key:str) → httpx.Client CC=3    pure
+              → get_settings() → Settings               CC=2    mutation ■
+              PURITY: 3/5 pure  BOTTLENECK: _dispatch(CC=7)
 
   Src [Unknown]: str → bool
               → delete_vm(vm_id:str) → bool             CC=6    IO ▶
@@ -34,6 +34,22 @@ PIPELINES[12] (Core:2, IO:3, Unknown:7):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
+  Src [IO]: args → float
+              → cmd_browser_list(args)                  CC=6    IO ▶
+              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
+              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
+              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
+              → _dir_size_mb(path:Path) → float         CC=4    pure ■
+              PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
+
+  Src [IO]: Request → float
+              → chat_completions(request:Request, x_task_tier:str | None) CC=12   pure ▶
+              → _execute_with_fallbacks(litellm_kwargs:dict, decision:RoutingDecision, analysis:AnalysisResult, rtr, stream:bool) → StreamingResponse | JSONResponse CC=4    pure
+              → _handle_stream(litellm_kwargs, model_spec, analysis, rtr, t0, decision) → StreamingResponse CC=1    pure
+              → _stream_wrapper(response, model_spec, rtr, t0, decision) CC=7    IO
+              → _calculate_cost(model, prompt_tokens:int, completion_tokens:int) → float CC=1    pure ■
+              PURITY: 4/5 pure  BOTTLENECK: chat_completions(CC=12)
+
   Src [Unknown]: Request → list[str]
               → detect_context(request:Request)         CC=2    pure ▶
               → detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext CC=8    pure
@@ -41,21 +57,6 @@ PIPELINES[12] (Core:2, IO:3, Unknown:7):
               → _detect_stack(root:Path) → list[str]    CC=4    mutation
               → _detect_frameworks(root:Path) → list[str] CC=7    IO ■
               PURITY: 3/5 pure  BOTTLENECK: detect_project(CC=8)
-
-  Src [IO]: Request → float
-              → chat_completions(request:Request, x_task_tier:str | None) CC=12   pure ▶
-              → _execute_with_fallbacks(litellm_kwargs:dict, decision:RoutingDecision, analysis:AnalysisResult, router:Router, stream:bool) → StreamingResponse | JSONResponse CC=4    pure
-              → _handle_stream(litellm_kwargs, model_spec, analysis, router, t0, decision) → StreamingResponse CC=1    pure
-              → _stream_wrapper(response, model_spec, router, t0, decision) CC=7    IO
-              → _calculate_cost(model:ModelSpec, prompt_tokens:int, completion_tokens:int) → float CC=1    pure ■
-              PURITY: 4/5 pure  BOTTLENECK: chat_completions(CC=12)
-
-  Src [IO]: ? → Settings
-              → main()                                  CC=11   pure ▶
-              → cmd_vm_action(args)                     CC=2    IO
-              → _client(base:str, key:str)              CC=3    pure
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 2/4 pure  BOTTLENECK: main(CC=11)
 
   Src [Unknown]: VMConfig → subprocess.CompletedProcess
               → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
@@ -78,27 +79,27 @@ PIPELINES[12] (Core:2, IO:3, Unknown:7):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 2/4 pure  BOTTLENECK: snapshot_vm(CC=5)
 
-  Src [Core]: AnalysisResult → ModelSpec | None
-              → route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision CC=3    mutation ▶
-              → _try_explicit(model_str:str, analysis:AnalysisResult, t0:float) → RoutingDecision | None CC=3    pure
-              → _resolve_explicit(model_str:str) → ModelSpec | None CC=5    pure
-              → get_model(model_id:str) → ModelSpec | None CC=1    pure ■
-              PURITY: 3/4 pure  BOTTLENECK: _resolve_explicit(CC=5)
+  Src [Core]: args → Settings
+              → cmd_vm_ssh(args)                        CC=2    pure ▶
+              → _find_vm(args)                          CC=6    IO
+              → make_client(base:str, key:str) → httpx.Client CC=3    pure
+              → get_settings() → Settings               CC=2    mutation ■
+              PURITY: 2/4 pure  BOTTLENECK: _find_vm(CC=6)
 
   Src [Core]: args → Settings
-              → cmd_status(args)                        CC=7    IO ▶
-              → _client(base:str, key:str)              CC=3    pure
+              → cmd_vm_logs(args)                       CC=1    pure ▶
+              → _find_vm(args)                          CC=6    IO
+              → make_client(base:str, key:str) → httpx.Client CC=3    pure
               → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 1/3 pure  BOTTLENECK: cmd_status(CC=7)
+              PURITY: 2/4 pure  BOTTLENECK: _find_vm(CC=6)
 
 
 TRANSFORMS (fan-out ≥10):
-  main()                                                  fan=29   !! script-in-disguise
-  Dashboard()                                             fan=25   !! side-effects
+  main()                                                  fan=26   !! script-in-disguise
   chat_completions(request:Request, x_task_tier:str | None) fan=22   !! side-effects
+  useDashboardData()                                      fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
-  _dict_to_account(d:dict) → Account                      fan=16   PIPELINE:AccountManager.entry
   analyze_request(messages:list[dict]) → AnalysisResult   fan=15   fan=15
   sortColumn()                                            fan=15   fan=15
   table()                                                 fan=15   fan=15
@@ -108,6 +109,7 @@ TRANSFORMS (fan-out ≥10):
   ratio_columns()                                         fan=15   fan=15
   filter_handler()                                        fan=15   fan=15
   cmd_status(args)                                        fan=14   fan=14
+  refresh()                                               fan=13   fan=13
 
 CONTRACTS:
   Pipeline: Src
@@ -139,28 +141,27 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
   Pipeline: Src
-    cmd_browser_list(args)
+    main()
+      IN:  ()
+      OUT: None
+
+    _dispatch(args, sub_parsers:dict)
+      IN:  args, sub_parsers:dict
+      OUT: None
+
+    cmd_vm_action(args)
       IN:  args
       OUT: None
       SIDE-EFFECT: IO(print, print)
 
-    detect_all_profiles() → list[BrowserProfile]
+    make_client(base:str, key:str) → httpx.Client
+      IN:  base:str, key:str
+      OUT: httpx.Client
+
+    get_settings() → Settings
       IN:  ()
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: pure
-
-    detect_chromium_profiles() → list[BrowserProfile]
-      IN:  ()
-      OUT: list[BrowserProfile]
-
-    _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile]
-      IN:  base_dir:Path, browser:str
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: IO(loads, read_text)
-
-    _dir_size_mb(path:Path) → float
-      IN:  path:Path
-      OUT: float
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
 
   Pipeline: Src
     delete_vm(vm_id:str) → bool
@@ -212,6 +213,52 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
   Pipeline: Src
+    cmd_browser_list(args)
+      IN:  args
+      OUT: None
+      SIDE-EFFECT: IO(print, print)
+
+    detect_all_profiles() → list[BrowserProfile]
+      IN:  ()
+      OUT: list[BrowserProfile]
+      SIDE-EFFECT: pure
+
+    detect_chromium_profiles() → list[BrowserProfile]
+      IN:  ()
+      OUT: list[BrowserProfile]
+
+    _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile]
+      IN:  base_dir:Path, browser:str
+      OUT: list[BrowserProfile]
+      SIDE-EFFECT: IO(loads, read_text)
+
+    _dir_size_mb(path:Path) → float
+      IN:  path:Path
+      OUT: float
+
+  Pipeline: Src
+    chat_completions(request:Request, x_task_tier:str | None)
+      IN:  request:Request, x_task_tier:str | None
+      OUT: None
+
+    _execute_with_fallbacks(litellm_kwargs:dict, decision:RoutingDecision, analysis:AnalysisResult, rtr, stream:bool) → StreamingResponse | JSONResponse
+      IN:  litellm_kwargs:dict, decision:RoutingDecision, analysis:AnalysisResult, rtr, stream:bool
+      OUT: StreamingResponse | JSONResponse
+
+    _handle_stream(litellm_kwargs, model_spec, analysis, rtr, t0, decision) → StreamingResponse
+      IN:  litellm_kwargs, model_spec, analysis, rtr, t0, decision
+      OUT: StreamingResponse
+
+    _stream_wrapper(response, model_spec, rtr, t0, decision)
+      IN:  response, model_spec, rtr, t0, decision
+      OUT: None
+      SIDE-EFFECT: IO(dumps); generator
+
+    _calculate_cost(model, prompt_tokens:int, completion_tokens:int) → float
+      IN:  model, prompt_tokens:int, completion_tokens:int
+      OUT: float
+
+  Pipeline: Src
     detect_context(request:Request)
       IN:  request:Request
       OUT: None
@@ -233,47 +280,6 @@ CONTRACTS:
       IN:  root:Path
       OUT: list[str]
       SIDE-EFFECT: IO(read_text)
-
-  Pipeline: Src
-    chat_completions(request:Request, x_task_tier:str | None)
-      IN:  request:Request, x_task_tier:str | None
-      OUT: None
-
-    _execute_with_fallbacks(litellm_kwargs:dict, decision:RoutingDecision, analysis:AnalysisResult, router:Router, stream:bool) → StreamingResponse | JSONResponse
-      IN:  litellm_kwargs:dict, decision:RoutingDecision, analysis:AnalysisResult, router:Router, stream:bool
-      OUT: StreamingResponse | JSONResponse
-
-    _handle_stream(litellm_kwargs, model_spec, analysis, router, t0, decision) → StreamingResponse
-      IN:  litellm_kwargs, model_spec, analysis, router, t0, decision
-      OUT: StreamingResponse
-
-    _stream_wrapper(response, model_spec, router, t0, decision)
-      IN:  response, model_spec, router, t0, decision
-      OUT: None
-      SIDE-EFFECT: IO(dumps); generator
-
-    _calculate_cost(model:ModelSpec, prompt_tokens:int, completion_tokens:int) → float
-      IN:  model:ModelSpec, prompt_tokens:int, completion_tokens:int
-      OUT: float
-
-  Pipeline: Src
-    main()
-      IN:  ()
-      OUT: None
-
-    cmd_vm_action(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print, print)
-
-    _client(base:str, key:str)
-      IN:  base:str, key:str
-      OUT: None
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
 
   Pipeline: Src
     create_vm(config:VMConfig) → VMConfig
@@ -334,33 +340,37 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
   Pipeline: Src
-    route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision
-      IN:  analysis:AnalysisResult, explicit_model:str | None
-      OUT: RoutingDecision
-      SIDE-EFFECT: pure
-
-    _try_explicit(model_str:str, analysis:AnalysisResult, t0:float) → RoutingDecision | None
-      IN:  model_str:str, analysis:AnalysisResult, t0:float
-      OUT: RoutingDecision | None
-
-    _resolve_explicit(model_str:str) → ModelSpec | None
-      IN:  model_str:str
-      OUT: ModelSpec | None
-      INVARIANT: all entities exist in analysis
-
-    get_model(model_id:str) → ModelSpec | None
-      IN:  model_id:str
-      OUT: ModelSpec | None
-
-  Pipeline: Src
-    cmd_status(args)
+    cmd_vm_ssh(args)
       IN:  args
       OUT: None
-      SIDE-EFFECT: IO(print, print, print)
 
-    _client(base:str, key:str)
-      IN:  base:str, key:str
+    _find_vm(args)
+      IN:  args
       OUT: None
+      SIDE-EFFECT: IO(print, print)
+
+    make_client(base:str, key:str) → httpx.Client
+      IN:  base:str, key:str
+      OUT: httpx.Client
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+  Pipeline: Src
+    cmd_vm_logs(args)
+      IN:  args
+      OUT: None
+
+    _find_vm(args)
+      IN:  args
+      OUT: None
+      SIDE-EFFECT: IO(print, print)
+
+    make_client(base:str, key:str) → httpx.Client
+      IN:  base:str, key:str
+      OUT: httpx.Client
 
     get_settings() → Settings
       IN:  ()
@@ -368,35 +378,37 @@ CONTRACTS:
       SIDE-EFFECT: global(_settings)
 
 
-DATA_TYPES (by cross-function usage) [196 annotated, 0 inferred / 337 functions]:
-  str                  consumed:92  produced:12   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [205 annotated, 0 inferred / 346 functions]:
+  str                  consumed:96  produced:13   !! HUB-TYPE → split interface
   bool                 consumed:7   produced:19 
-  int                  consumed:21  produced:2    !! HUB-TYPE → split interface
-  list[str]            consumed:11  produced:9    !! HUB-TYPE → split interface
+  int                  consumed:24  produced:2    !! HUB-TYPE → split interface
+  list[str]            consumed:12  produced:9    !! HUB-TYPE → split interface
+  dict                 consumed:12  produced:7    !! HUB-TYPE → split interface
   float                consumed:15  produced:3    !! HUB-TYPE → split interface
   list[dict]           consumed:11  produced:2    !! HUB-TYPE → split interface
-  dict                 consumed:6   produced:7  
   VMConfig             consumed:12  produced:1    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
+  str | None           consumed:7   produced:3  
   Path                 consumed:9   produced:0    input-heavy (read-only flow)
   AnalysisResult       consumed:6   produced:3  
-  str | None           consumed:6   produced:3  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  dict[str, Any]       consumed:2   produced:3  
-  ProjectContext       consumed:2   produced:3  
-  ModelSpec            consumed:4   produced:1  
-  Request              consumed:5   produced:0    input-heavy (read-only flow)
   list[BrowserProfile] consumed:0   produced:5    output-heavy
+  ProjectContext       consumed:2   produced:3  
+  Request              consumed:5   produced:0    input-heavy (read-only flow)
+  dict[str, Any]       consumed:2   produced:3  
+  Account              consumed:2   produced:2    narrow scope
+  set[str] | None      consumed:4   produced:0    narrow scope
   RoutingDecision      consumed:2   produced:2    narrow scope
-  TaskTier             consumed:3   produced:1    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 92 consumers → split into:
+    str → 96 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    int → 21 consumers → split into:
+    int → 24 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list[str] → 11 consumers → split into:
+    list[str] → 12 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
+    dict → 12 consumers → split into:
+      - replace with typed alternatives (dataclass/TypedDict)
     float → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[dict] → 11 consumers → split into:
@@ -405,21 +417,21 @@ DATA_TYPES (by cross-function usage) [196 annotated, 0 inferred / 337 functions]
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        _print_json, _print_table, cmd_status, cmd_accounts_list, cmd_accounts_add, cmd_accounts_costs, cmd_vm_list, cmd_vm_create, cmd_vm_action, cmd_vm_switch
-  Cache:     stored_list, get, post, get, post
-  Mutation:  cmd_serve, cmd_models, DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox
-  Pure:      _client, main, DeltaBuffer.scan, DeltaBuffer._make_full_payload, DeltaBuffer._estimate_tokens, DeltaBuffer.get_stats, AuthMiddleware.dispatch, CostTrackingMiddleware.dispatch, BrowserProfile.to_dict, detect_chrome_profiles
+  IO:        FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, VMOrchestrator.__init__, VMOrchestrator._load_configs, VMOrchestrator._save_config, VMOrchestrator.delete_vm, VMOrchestrator._generate_domain_xml
+  Cache:     stored_list, get, post
+  Mutation:  DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox, CloneBoxAdapter.__init__, CloneBoxAdapter._find_bin
+  Pure:      _dispatch, main, DeltaBuffer.scan, DeltaBuffer._make_full_payload, DeltaBuffer._estimate_tokens, DeltaBuffer.get_stats, AuthMiddleware.dispatch, CostTrackingMiddleware.dispatch, BrowserProfile.to_dict, detect_chrome_profiles
 
   PIPELINE PURITY:
     Src             ██░░ 66% pure
-    Src             █░░░ 40% pure
+    Src             ██░░ 60% pure
     Src             █░░░ 40% pure
     Src             ██░░ 60% pure
-    Src             ██░░ 60% pure
+    Src             █░░░ 40% pure
     Src             ███░ 80% pure
-    Src             ██░░ 50% pure
+    Src             ██░░ 60% pure
     Src             ███░ 75% pure
     Src             ██░░ 50% pure
     Src             ██░░ 50% pure
-    Src             ███░ 75% pure
-    Src             █░░░ 33% pure
+    Src             ██░░ 50% pure
+    Src             ██░░ 50% pure

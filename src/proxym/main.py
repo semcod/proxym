@@ -27,6 +27,7 @@ import litellm
 import structlog
 import uvicorn
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from proxym.api import (
     completions_router,
@@ -98,6 +99,16 @@ app.include_router(completions_router)
 
 # Add middleware
 settings = get_settings()
+
+# CORS middleware - allow frontend on different port
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:4000", "http://localhost:4001", "http://127.0.0.1:4000", "http://127.0.0.1:4001"],
+    allow_credentials=True,
+    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_headers=["*"],
+)
+
 app.add_middleware(CostTrackingMiddleware)
 app.add_middleware(AuthMiddleware, master_key=settings.master_key)
 
