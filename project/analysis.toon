@@ -1,5 +1,5 @@
-# code2llm | 51f 7143L | python:43,javascript:5,shell:3 | 2026-03-21
-# CC̄=3.3 | critical:12/381 | dups:0 | cycles:1
+# code2llm | 51f 7162L | python:43,javascript:5,shell:3 | 2026-03-21
+# CC̄=3.3 | critical:12/382 | dups:0 | cycles:1
 
 HEALTH[7]:
   🔴 GOD   src/proxym/virt/_orchestrator.py = 542L, 6 classes, 28m, max CC=7
@@ -23,7 +23,7 @@ LAYERS:
   │
   src/                            CC̄=3.1    ←in:0  →out:0
   │ !! _orchestrator              542L  6C   28m  CC=7      ←0
-  │ !  panel.jsx                  355L  0C   30m  CC=11     ←0
+  │ !  panel.jsx                  374L  0C   31m  CC=11     ←0
   │ !  __init__                   346L  8C   20m  CC=10     ←0
   │ __init__                   340L  1C   14m  CC=8      ←1
   │ __init__                   333L  3C   10m  CC=9      ←0
@@ -82,7 +82,7 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 12 of 381):
+FUNCTIONS (CC≥10, 12 of 382):
    21.0  table                                       0n            !! split
    21.0  table_body_rows                             0n            !! split
    21.0  no_rows                                     0n            !! split
@@ -97,8 +97,8 @@ FUNCTIONS (CC≥10, 12 of 381):
    10.0  AccountManager.get_cost_summary             4n   2exit  loops+ret
 
   summary:
-    critical(≥10): 12 | high(5-10): 70 | medium(2-5): 207 | low(<2): 92
-    3% CC≥10  22% CC≥5
+    critical(≥10): 12 | high(5-10): 70 | medium(2-5): 208 | low(<2): 92
+    3% CC≥10  21% CC≥5
 
 HOTSPOTS:
   #1  useDashboardData                     fan=19   "calls 19 functions"
@@ -246,7 +246,7 @@ D:
     ctxs_text()
     width()
   src/proxym/dashboard/panel.jsx:
-    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,VMCard,actions,VMsPanel,handleAction,DashboardHeader,TabNav,CostSummary,BudgetCards,dailyUsed,monthlyUsed,SystemCard,OverviewTab,Dashboard,data,root
+    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,VMCard,actions,VMsPanel,handleAction,DashboardHeader,TabNav,CostSummary,BudgetCards,dailyUsed,monthlyUsed,SystemCard,ProvidersCard,OverviewTab,Dashboard,data,root
     useState()
     useEffect()
     useCallback()
@@ -273,6 +273,7 @@ D:
     dailyUsed()
     monthlyUsed()
     SystemCard()
+    ProvidersCard()
     OverviewTab()
     Dashboard()
     data()
@@ -625,9 +626,9 @@ Populated by ``dete...
   src/proxym/api/completions.py:
     e: chat_completions
     chat_completions(request,x_task_tier)
-  project/examples/quickstart.py:
-  src/proxym/__init__.py:
   project/examples/advanced_usage.py:
+  src/proxym/__init__.py:
+  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend

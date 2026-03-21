@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-21T20:31:01Z'
+  analyzed_at: '2026-03-21T20:41:00Z'
   tool: code2llm
   stats:
     files: 39
-    lines: 11377
-    functions: 381
+    lines: 11396
+    functions: 382
     classes: 51
 health:
   cc_avg: 3.3
@@ -334,9 +334,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/panel.jsx
-  lines: 355
+  lines: 374
   classes: 0
-  methods: 30
+  methods: 31
   cc_max: 11
   inbound_deps: 0
   exports:
@@ -418,6 +418,9 @@ modules:
   - name: SystemCard
     type: function
     cc: 7
+  - name: ProvidersCard
+    type: function
+    cc: 4
   - name: OverviewTab
     type: function
     cc: 1
@@ -1328,5 +1331,5 @@ evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
   critical: 12
-  lines: 11377
+  lines: 11396
   note: Automated analysis

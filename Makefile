@@ -27,7 +27,12 @@ serve-port:
 # Development server with reload
 dev:
 	@echo "Starting development server with reload..."
-	.venv/bin/proxym serve --reload --port $$(.venv/bin/python -c "from proxym.config import get_settings; print(get_settings().dev_port)")
+	@DEV_PORT=$$(.venv/bin/python -c "from proxym.config import get_settings; print(get_settings().dev_port)"); \
+	echo "Stopping server on port $$DEV_PORT..."; \
+	fuser -k $$DEV_PORT/tcp 2>/dev/null || true; \
+	lsof -ti:$$DEV_PORT | xargs kill -9 2>/dev/null || true; \
+	echo "Port $$DEV_PORT cleared"; \
+	.venv/bin/proxym serve --reload --port $$DEV_PORT
 
 # Development server (alias)
 dev-serve: dev

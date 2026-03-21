@@ -5,8 +5,8 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 39
-- **Lines**: 11377
-- **Functions**: 381
+- **Lines**: 11396
+- **Functions**: 382
 - **Classes**: 51
 - **Avg CC**: 3.3
 - **Critical (CC≥10)**: 12
@@ -71,9 +71,9 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (3 files, 658L, 57 functions)
+### src/proxym/dashboard/ (3 files, 677L, 58 functions)
 
-- `panel.jsx` — 355L, 30 methods, CC↑11
+- `panel.jsx` — 374L, 31 methods, CC↑11
 - `__init__.py` — 292L, 21 methods, CC↑5
 - `api.js` — 11L, 6 methods, CC↑3
 
