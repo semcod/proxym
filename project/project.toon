@@ -1,16 +1,17 @@
-# proxy | 64f 10382L | javascript:4/python:60
+# proxy | 65f 10582L | javascript:4/python:61
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[64]:
+M[65]:
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
   project/examples/quickstart.py,7
   src/proxym/__init__.py,2
   src/proxym/accounts/__init__.py,292
   src/proxym/api/__init__.py,13
+  src/proxym/api/_pipeline.py,245
   src/proxym/api/_state.py,54
-  src/proxym/api/completions.py,232
+  src/proxym/api/completions.py,23
   src/proxym/api/context_api.py,72
-  src/proxym/api/frontend.py,83
+  src/proxym/api/frontend.py,97
   src/proxym/api/system.py,51
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
@@ -25,11 +26,11 @@ M[64]:
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,111
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,133
-  src/proxym/dashboard/__init__.py,201
+  src/proxym/ctl.py,144
+  src/proxym/dashboard/__init__.py,226
   src/proxym/dashboard/api.js,6
-  src/proxym/dashboard/hooks/useDashboardData.js,44
-  src/proxym/dashboard/panel.jsx,311
+  src/proxym/dashboard/hooks/useDashboardData.js,107
+  src/proxym/dashboard/panel.jsx,317
   src/proxym/main.py,101
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/client.py,126
@@ -43,7 +44,7 @@ M[64]:
   src/proxym/virt/_check.py,13
   src/proxym/virt/_config.py,63
   src/proxym/virt/_enums.py,12
-  src/proxym/virt/_orchestrator.py,420
+  src/proxym/virt/_orchestrator.py,439
   src/proxym/virt/browser_profiles.py,260
   src/proxym/virt/clonebox_adapter.py,165
   src/proxym/virt/profiles/__init__.py,53
@@ -74,6 +75,14 @@ D:
     AccountCredentials: to_safe_dict(0)  # Credentials for a single provider acc...
     UsageMetrics: record(3)  # Tracked usage for a single account.
     AccountLimits: is_over_budget(1),budget_remaining(1)  # Provider-imposed and user-defined lim...
+  src/proxym/api/_pipeline.py:
+    i: json,time,litellm,structlog,dataclasses.{dataclass,field},fastapi.HTTPException,fastapi.responses.{JSONResponse,StreamingResponse},typing.Any
+    e: _TIER_ALIASES,_PASSTHROUGH_PARAMS,CompletionPipeline
+    CompletionPipeline: __init__(3),execute(0),_build_context(0),_route(0),_inject_tools(0)  # Structured pipeline for processing a...
+    _set_provider_keys(kwargs:dict;model)->None
+    _calculate_cost(model;prompt_tokens:int;completion_tokens:int)->float
+    _inject_context(messages:list[dict])->None
+    _resolve_model_alias(requested_model:Any)->str | None
   src/proxym/api/_state.py:
     i: proxym.cache.DeltaBuffer,proxym.config.get_settings,proxym.context.SessionStore,proxym.mcp.{MCPRegistry,MCPRouter},proxym.router.strategy.{CostLedger,Router}
     e: get_router,get_delta_buffer,get_mcp_router,get_session_store,get_context_payload,set_context_payload
@@ -84,16 +93,9 @@ D:
     get_context_payload()->str
     set_context_payload(payload:str)->None
   src/proxym/api/completions.py:
-    i: json,time,litellm,structlog,fastapi.{APIRouter,HTTPException,Header,Request},fastapi.responses.{JSONResponse,StreamingResponse}
-    e: chat_completions,_TIER_ALIASES,_PASSTHROUGH_PARAMS
+    i: fastapi.{APIRouter,Header,Request},proxym.api._pipeline.CompletionPipeline
+    e: chat_completions
     chat_completions(request:Request;x_task_tier:Any=Header(None; alias='X-Task-Tier'))
-    _inject_context(messages:list[dict])->None
-    _resolve_model_alias(requested_model:Any)->str | None
-    _build_litellm_kwargs(body:dict;messages:list[dict];stream:bool;decision:RoutingDecision)->dict
-    _execute_with_fallbacks(litellm_kwargs:dict;decision:RoutingDecision;analysis:AnalysisResult;rtr;stream:bool)->StreamingResponse | JSONResponse
-    _handle_stream(litellm_kwargs;model_spec;analysis;rtr;t0;decision)->StreamingResponse
-    _handle_non_stream(litellm_kwargs;model_spec;analysis;rtr;t0;decision;...+1)->JSONResponse
-    _stream_wrapper(response;model_spec;rtr;t0;decision)
   src/proxym/api/context_api.py:
     i: structlog,fastapi.{APIRouter,Request},proxym.api._state.{get_mcp_router,get_session_store,set_context_payload},proxym.context.detect_project
     e: receive_delta,detect_context,list_sessions,list_mcp_servers
@@ -109,7 +111,7 @@ D:
     dashboard_hook_js()
     dashboard_api_js()
     dashboard_jsx()
-    get_frontend_config(request)
+    get_frontend_config(request:Request)
   src/proxym/api/system.py:
     i: structlog,fastapi.APIRouter,fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
     e: favicon,health,list_models,budget_status,context_stats
@@ -194,6 +196,10 @@ D:
     i: argparse,proxym.cli.accounts.{cmd_accounts_add,cmd_accounts_costs,cmd_accounts_list},proxym.cli.system.{cmd_models,cmd_serve,cmd_status},proxym.cli.vms.{cmd_vm_create,cmd_vm_list},proxym.config.get_settings
     e: _VM_LIFECYCLE_ACTIONS,_TOP_DISPATCH,_ACCT_DISPATCH,_VM_DISPATCH,_BR_DISPATCH,main
     _dispatch(args;sub_parsers:dict)
+    _build_serve_parser(sub)->None
+    _build_accounts_parser(sub)
+    _build_vm_parser(sub)
+    _build_browser_parser(sub)
     main()
   src/proxym/dashboard/__init__.py:
     i: fastapi.{APIRouter,HTTPException},proxym.accounts,pydantic.BaseModel
@@ -211,13 +217,23 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
+    e: _key,_headers,_debug,_api
+    _api()
+    _key()
+    _debug()
+    _headers()
     get(path)
     post(path;body)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useDashboardData
+    e: useProviders,useHealth,useDashboardData,useResources,useBudget,useModels
+    useHealth()
+    useBudget()
+    useModels()
+    useProviders()
+    useResources()
     useDashboardData()
   src/proxym/dashboard/panel.jsx:
-    e: VMCard,StatusBadge,DashboardHeader,TabNav,Dashboard,AccountRow,Card,CostSummary
+    e: VMsPanel,SystemCard,AccountRow,StatusBadge,Card,CostSummary,CostBar,AccountsPanel
     StatusBadge()
     CostBar()
     Card()
@@ -299,7 +315,11 @@ D:
   src/proxym/virt/_orchestrator.py:
     i: json,subprocess,time,structlog,dataclasses.asdict,pathlib.Path,proxym.virt._check._check_clonebox,proxym.virt._config.{VMConfig,VMStatus},typing.Any
     e: VMOrchestrator
-    VMOrchestrator: __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environm...
+    _InfraMixin: _run(2),check_libvirt_available(0),_generate_domain_xml(1)  # Low-level helpers: shell commands and...
+    _LifecycleMixin: create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2)  # VM creation, start, stop, pause, resume.
+    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete...
+    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh.
+    _ProjectMixin: switch_project(2),_remount_project(2)  # Project switching (hot-swap code moun...
   src/proxym/virt/browser_profiles.py:
     i: configparser,json,sqlite3,structlog,dataclasses.{dataclass,field},pathlib.Path,typing.Any
     e: ACCOUNT_DOMAINS,FIREFOX_INCLUDE,FIREFOX_EXCLUDE,CHROME_INCLUDE,CHROME_EXCLUDE,BrowserProfile,AppDataSync,detect_firefox_profiles

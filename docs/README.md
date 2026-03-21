@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-281-green)
-> **281** functions | **45** classes | **51** files | CC̄ = 3.2
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-317-green)
+> **317** functions | **51** classes | **52** files | CC̄ = 3.1
 
 > Auto-generated project documentation from source code analysis.
 
@@ -150,7 +150,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── advanced_usage    ├── proxym/        ├── ctl        ├── quickstart        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── system            ├── browser            ├── vms        ├── cli/            ├── _client            ├── accounts        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── frontend            ├── context_api            ├── _state        ├── watch/            ├── client            ├── profiles/            ├── api                ├── useDashboardData    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
+        ├── advanced_usage    ├── proxym/        ├── quickstart        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── system            ├── browser            ├── vms        ├── cli/            ├── _client            ├── accounts        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── _pipeline            ├── frontend            ├── context_api            ├── _state        ├── watch/            ├── client            ├── profiles/            ├── api                ├── useDashboardData    ├── proxym-dashboard            ├── panel├── project    ├── jetson-entrypoint    ├── setup        ├── config        ├── dashboard/        ├── main```
 
 ## API Overview
 
@@ -195,6 +195,7 @@ proxy/
 - **`RoutingDecision`** — Complete routing decision with audit trail.
 - **`CostLedger`** — In-memory cost ledger with Redis persistence.
 - **`Router`** — Stateful router that selects the optimal model per request.
+- **`CompletionPipeline`** — Structured pipeline for processing a chat completion request.
 - **`DeltaWatchClient`** — Watches a directory and pushes context deltas to the proxy server.
 - **`Settings`** — All settings with sensible defaults. Override via env vars or .env file.
 - **`CreateAccountReq`** — —
@@ -262,14 +263,29 @@ proxy/
 - `list_builtin_profiles()` — List all available built-in profile names.
 - `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
 - `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
-- `API()` — —
-- `KEY()` — —
-- `DEBUG()` — —
 - `get()` — —
 - `post()` — —
-- `useDashboardData()` — —
+- `useHealth()` — —
 - `refresh()` — —
 - `h()` — —
+- `useBudget()` — —
+- `useModels()` — —
+- `m()` — —
+- `useProviders()` — —
+- `p()` — —
+- `useResources()` — —
+- `useDashboardData()` — —
+- `getInitialTab()` — —
+- `hash()` — —
+- `setTab()` — —
+- `handleHashChange()` — —
+- `newTab()` — —
+- `healthHook()` — —
+- `budgetHook()` — —
+- `modelsHook()` — —
+- `providersHook()` — —
+- `resourcesHook()` — —
+- `isUp()` — —
 - `i()` — —
 - `useState()` — —
 - `useEffect()` — —
@@ -293,6 +309,11 @@ proxy/
 - `DashboardHeader()` — —
 - `TabNav()` — —
 - `CostSummary()` — —
+- `BudgetCards()` — —
+- `dailyUsed()` — —
+- `monthlyUsed()` — —
+- `SystemCard()` — —
+- `ProvidersCard()` — —
 - `OverviewTab()` — —
 - `Dashboard()` — —
 - `data()` — —
@@ -315,7 +336,8 @@ proxy/
 - `switch_project(vm_id, req)` — —
 - `delete_vm(vm_id)` — —
 - `dashboard_root()` — Dashboard root - redirects to system status.
-- `system_status()` — Full system overview: accounts + VMs + costs + libvirt status.
+- `system_status()` — Full system overview: accounts + VMs + costs + libvirt + providers.
+- `list_providers()` — Show configured providers from .env and their model counts.
 - `lifespan(app)` — —
 - `cli()` — —
 
@@ -331,8 +353,9 @@ proxy/
 📦 `src.proxym`
 📦 `src.proxym.accounts` (20 functions, 8 classes)
 📦 `src.proxym.api`
+📄 `src.proxym.api._pipeline` (16 functions, 1 classes)
 📄 `src.proxym.api._state` (6 functions)
-📄 `src.proxym.api.completions` (10 functions)
+📄 `src.proxym.api.completions` (1 functions)
 📄 `src.proxym.api.context_api` (4 functions)
 📄 `src.proxym.api.frontend` (6 functions)
 📄 `src.proxym.api.system` (5 functions)
@@ -349,11 +372,11 @@ proxy/
 📄 `src.proxym.context.detector` (9 functions)
 📄 `src.proxym.context.session` (8 functions, 2 classes)
 📄 `src.proxym.context.tool_selector` (2 functions)
-📄 `src.proxym.ctl` (2 functions)
-📦 `src.proxym.dashboard` (20 functions, 4 classes)
-📄 `src.proxym.dashboard.api` (5 functions)
-📄 `src.proxym.dashboard.hooks.useDashboardData` (4 functions)
-📄 `src.proxym.dashboard.panel` (26 functions)
+📄 `src.proxym.ctl` (6 functions)
+📦 `src.proxym.dashboard` (21 functions, 4 classes)
+📄 `src.proxym.dashboard.api` (6 functions)
+📄 `src.proxym.dashboard.hooks.useDashboardData` (27 functions)
+📄 `src.proxym.dashboard.panel` (31 functions)
 📄 `src.proxym.main` (2 functions)
 📦 `src.proxym.mcp`
 📄 `src.proxym.mcp.client` (4 functions, 2 classes)
@@ -367,7 +390,7 @@ proxy/
 📄 `src.proxym.virt._check` (1 functions)
 📄 `src.proxym.virt._config` (1 functions, 3 classes)
 📄 `src.proxym.virt._enums` (2 classes)
-📄 `src.proxym.virt._orchestrator` (28 functions, 1 classes)
+📄 `src.proxym.virt._orchestrator` (28 functions, 6 classes)
 📄 `src.proxym.virt.browser_profiles` (11 functions, 2 classes)
 📄 `src.proxym.virt.clonebox_adapter` (17 functions, 2 classes)
 📦 `src.proxym.virt.profiles` (4 functions)

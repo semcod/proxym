@@ -1,6 +1,6 @@
-# proxy | 52f 6969L | python:44,javascript:5,shell:3
+# proxy | 53f 7168L | python:45,javascript:5,shell:3
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[52]:
+M[53]:
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
   project.sh,14
@@ -11,10 +11,11 @@ M[52]:
   src/proxym/__init__.py,3
   src/proxym/accounts/__init__.py,346
   src/proxym/api/__init__.py,16
+  src/proxym/api/_pipeline.py,299
   src/proxym/api/_state.py,69
-  src/proxym/api/completions.py,293
+  src/proxym/api/completions.py,31
   src/proxym/api/context_api.py,86
-  src/proxym/api/frontend.py,108
+  src/proxym/api/frontend.py,120
   src/proxym/api/system.py,67
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
@@ -29,11 +30,11 @@ M[52]:
   src/proxym/context/detector.py,208
   src/proxym/context/session.py,144
   src/proxym/context/tool_selector.py,101
-  src/proxym/ctl.py,179
-  src/proxym/dashboard/__init__.py,265
-  src/proxym/dashboard/api.js,10
-  src/proxym/dashboard/hooks/useDashboardData.js,52
-  src/proxym/dashboard/panel.jsx,347
+  src/proxym/ctl.py,187
+  src/proxym/dashboard/__init__.py,292
+  src/proxym/dashboard/api.js,11
+  src/proxym/dashboard/hooks/useDashboardData.js,126
+  src/proxym/dashboard/panel.jsx,355
   src/proxym/main.py,136
   src/proxym/mcp/__init__.py,24
   src/proxym/mcp/client.py,148
@@ -47,7 +48,7 @@ M[52]:
   src/proxym/virt/_check.py,17
   src/proxym/virt/_config.py,87
   src/proxym/virt/_enums.py,18
-  src/proxym/virt/_orchestrator.py,510
+  src/proxym/virt/_orchestrator.py,542
   src/proxym/virt/browser_profiles.py,325
   src/proxym/virt/clonebox_adapter.py,209
   src/proxym/virt/profiles/__init__.py,69
@@ -134,7 +135,7 @@ D:
     ctxs_text()
     width()
   src/proxym/dashboard/panel.jsx:
-    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,VMCard,actions,VMsPanel,handleAction,DashboardHeader,TabNav,CostSummary,OverviewTab,Dashboard,data,root
+    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,VMCard,actions,VMsPanel,handleAction,DashboardHeader,TabNav,CostSummary,BudgetCards,dailyUsed,monthlyUsed,SystemCard,OverviewTab,Dashboard,data,root
     useState()
     useEffect()
     useCallback()
@@ -157,22 +158,14 @@ D:
     DashboardHeader()
     TabNav()
     CostSummary()
+    BudgetCards()
+    dailyUsed()
+    monthlyUsed()
+    SystemCard()
     OverviewTab()
     Dashboard()
     data()
     root()
-  src/proxym/api/completions.py:
-    e: chat_completions,_inject_context,_resolve_model_alias,_build_litellm_kwargs,_execute_with_fallbacks,_handle_stream,_handle_non_stream,_stream_wrapper,_calculate_cost,_set_provider_keys
-    chat_completions(request;x_task_tier)
-    _inject_context(messages)
-    _resolve_model_alias(requested_model)
-    _build_litellm_kwargs(body;messages;stream;decision)
-    _execute_with_fallbacks(litellm_kwargs;decision;analysis;rtr;stream)
-    _handle_stream(litellm_kwargs;model_spec;analysis;rtr;t0;decision)
-    _handle_non_stream(litellm_kwargs;model_spec;analysis;rtr;t0;decision;fallback_index)
-    _stream_wrapper(response;model_spec;rtr;t0;decision)
-    _calculate_cost(model;prompt_tokens;completion_tokens)
-    _set_provider_keys(kwargs;model)
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType(str,Enum):
@@ -263,19 +256,22 @@ Tracks spend ...
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
     _extract_system_text(messages)
-  src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useDashboardData,refresh,h,i
-    useDashboardData()
-    refresh()
-    h()
-    i()
   src/proxym/ctl.py:
-    e: _dispatch,main
+    e: _dispatch,_build_serve_parser,_build_accounts_parser,_build_vm_parser,_build_browser_parser,main
     _dispatch(args;sub_parsers)
+    _build_serve_parser(sub)
+    _build_accounts_parser(sub)
+    _build_vm_parser(sub)
+    _build_browser_parser(sub)
     main()
   src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
-    VMOrchestrator: __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1),create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1),snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1),get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0),switch_project(2),_remount_project(2),_generate_domain_xml(1),_run(1),check_libvirt_available(-1)  # Manages VMs for isolated dev environments.
+    e: _InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,VMOrchestrator
+    _InfraMixin: _run(1),check_libvirt_available(-1),_generate_domain_xml(1)  # Low-level helpers: shell commands and libvirt XML generation...
+    _LifecycleMixin: create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
+    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
+    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
+    _ProjectMixin: switch_project(2),_remount_project(2)  # Project switching (hot-swap code mounts)...
+    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
 
 Backend selectio...
   src/proxym/cli/system.py:
@@ -283,6 +279,13 @@ Backend selectio...
     cmd_serve(args)
     cmd_status(args)
     cmd_models(args)
+  src/proxym/api/_pipeline.py:
+    e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
+    CompletionPipeline: __init__(3),execute(0),_build_context(0),_route(0),_inject_tools(0),_touch_session(0),_run(0),_build_kwargs(0),_execute_with_fallbacks(1),_make_stream_response(3),_make_non_stream_response(4),_stream_wrapper(3)  # Structured pipeline for processing a chat completion request...
+    _set_provider_keys(kwargs;model)
+    _calculate_cost(model;prompt_tokens;completion_tokens)
+    _inject_context(messages)
+    _resolve_model_alias(requested_model)
   src/proxym/cli/browser.py:
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
     cmd_browser_list(args)
@@ -355,6 +358,62 @@ Parameters...
     list_builtin_profiles()
     merge_profiles(base;override)
     load_profile_yaml(path)
+  src/proxym/dashboard/hooks/useDashboardData.js:
+    e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useDashboardData,getInitialTab,hash,setTab,handleHashChange,newTab,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,refresh,isUp,i
+    useHealth()
+    refresh()
+    h()
+    useBudget()
+    refresh()
+    useModels()
+    refresh()
+    m()
+    useProviders()
+    refresh()
+    p()
+    useResources()
+    refresh()
+    useDashboardData()
+    getInitialTab()
+    hash()
+    setTab()
+    handleHashChange()
+    newTab()
+    healthHook()
+    budgetHook()
+    modelsHook()
+    providersHook()
+    resourcesHook()
+    refresh()
+    isUp()
+    i()
+  src/proxym/dashboard/__init__.py:
+    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,dashboard_root,system_status,list_providers
+    CreateAccountReq(BaseModel):
+    BindToolReq(BaseModel):
+    CreateVMReq(BaseModel):
+    SwitchProjectReq(BaseModel):
+    _accounts()
+    _vms()
+    list_accounts(provider;tag)
+    create_account(req)
+    get_account(account_id)
+    delete_account(account_id)
+    bind_tool(account_id;req)
+    cost_summary()
+    cost_detailed()
+    list_vms()
+    create_vm(req)
+    start_vm(vm_id)
+    stop_vm(vm_id;force)
+    pause_vm(vm_id)
+    resume_vm(vm_id)
+    snapshot_vm(vm_id;name)
+    switch_project(vm_id;req)
+    delete_vm(vm_id)
+    dashboard_root()
+    system_status()
+    list_providers()
   src/proxym/mcp/registry.py:
     e: MCPTransport,MCPServerSpec,MCPRegistry
     MCPTransport(str,Enum):  # Transport protocol for MCP communication...
@@ -380,36 +439,18 @@ Servers can be registere...
     ProjectContext: make_project_id(1)  # Detected project context for a request.
 
 Populated by ``dete...
+  src/proxym/dashboard/api.js:
+    e: _api,_key,_debug,_headers,get,post
+    _api()
+    _key()
+    _debug()
+    _headers()
+    get()
+    post()
   src/proxym/config.py:
     e: Settings,get_settings
     Settings(BaseSettings): available_providers(0)  # All settings with sensible defaults. Override via env vars o...
     get_settings()
-  src/proxym/dashboard/__init__.py:
-    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,dashboard_root,system_status
-    CreateAccountReq(BaseModel):
-    BindToolReq(BaseModel):
-    CreateVMReq(BaseModel):
-    SwitchProjectReq(BaseModel):
-    _accounts()
-    _vms()
-    list_accounts(provider;tag)
-    create_account(req)
-    get_account(account_id)
-    delete_account(account_id)
-    bind_tool(account_id;req)
-    cost_summary()
-    cost_detailed()
-    list_vms()
-    create_vm(req)
-    start_vm(vm_id)
-    stop_vm(vm_id;force)
-    pause_vm(vm_id)
-    resume_vm(vm_id)
-    snapshot_vm(vm_id;name)
-    switch_project(vm_id;req)
-    delete_vm(vm_id)
-    dashboard_root()
-    system_status()
   src/proxym/main.py:
     e: lifespan,cli
     lifespan(app)
@@ -428,16 +469,12 @@ Populated by ``dete...
     get_session_store()
     get_context_payload()
     set_context_payload(payload)
-  src/proxym/dashboard/api.js:
-    e: API,KEY,DEBUG,get,post
-    API()
-    KEY()
-    DEBUG()
-    get()
-    post()
-  project/examples/advanced_usage.py:
-  src/proxym/__init__.py:
+  src/proxym/api/completions.py:
+    e: chat_completions
+    chat_completions(request;x_task_tier)
   project/examples/quickstart.py:
+  src/proxym/__init__.py:
+  project/examples/advanced_usage.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):

@@ -63,6 +63,10 @@ flowchart TD
     end
     subgraph src_proxym
         src__proxym__ctl___dispatch["_dispatch"]
+        src__proxym__ctl___build_serve_parser["_build_serve_parser"]
+        src__proxym__ctl___build_accounts_parser["_build_accounts_parser"]
+        src__proxym__ctl___build_vm_parser["_build_vm_parser"]
+        src__proxym__ctl___build_browser_parser["_build_browser_parser"]
         src__proxym__ctl__main["main"]
         src__proxym__cache__FileSnapshot__from_path["from_path"]
         src__proxym__cache__DeltaBuffer____init__["__init__"]
@@ -107,11 +111,9 @@ flowchart TD
         src___find_bin["_find_bin"]
         src___run["_run"]
         src__filter_projects("filter_projects CC=9")
-        src____init__["__init__"]
-        src___load_configs["_load_configs"]
-        src___save_config["_save_config"]
-        src___get_clonebox["_get_clonebox"]
-        src___resolve_backend["_resolve_backend"]
+        src___run["_run"]
+        src__check_libvirt_available["check_libvirt_available"]
+        src___generate_domain_xml["_generate_domain_xml"]
         src__create_vm["create_vm"]
         src___create_vm_clonebox["_create_vm_clonebox"]
         src___create_vm_virsh["_create_vm_virsh"]
@@ -120,11 +122,14 @@ flowchart TD
         src__stop_vm["stop_vm"]
         src___stop_vm_clonebox["_stop_vm_clonebox"]
         src__pause_vm["pause_vm"]
-        src__resume_vm["resume_vm"]
-        src__snapshot_vm["snapshot_vm"]
     end
     src__proxym__ctl___dispatch --> src__proxym__cli__vms__cmd_vm_action
     src__proxym__ctl__main --> src__proxym__config__get_settings
+    src__proxym__ctl__main --> src__proxym__ctl___build_serve_parser
+    src__proxym__ctl__main --> src__proxym__ctl___build_accounts_parser
+    src__proxym__ctl__main --> src__proxym__ctl___build_vm_parser
+    src__proxym__ctl__main --> src__proxym__ctl___build_browser_parser
+    src__proxym__ctl__main --> src__proxym__ctl___dispatch
     src__proxym__cache__DeltaBuffer__scan --> src__proxym__cache__FileSnapshot__from_path
     src__detect_chrome_profiles --> src___detect_chromium_family
     src__detect_chromium_profiles --> src___detect_chromium_family
@@ -187,24 +192,22 @@ flowchart TD
     src___filter_by_budget --> src__proxym__router__strategy___estimate_cost
     src__proxym__router__strategy___find_candidates --> src__proxym__providers__models_for_tier
     src__proxym__router__strategy___resolve_explicit --> src__proxym__providers__get_model
-    src__proxym__api__completions__chat_completions --> src__proxym__context__detector__detect_project
-    src__proxym__api__completions__chat_completions --> src__proxym__router__analyze_request
-    src__proxym__api__completions__chat_completions --> src__proxym__api___state__get_router
-    src__proxym__api__completions__chat_completions --> src___resolve_model_alias
-    src__proxym__api__completions__chat_completions --> src___build_litellm_kwargs
-    src__proxym__api__completions__chat_completions --> src__proxym__api__completions___inject_context
-    src__proxym__api__completions___inject_context --> src__proxym__api___state__get_context_payload
-    src___build_litellm_kwargs --> src__proxym__api__completions___set_provider_keys
-    src___execute_with_fallbacks --> src__proxym__api__completions___set_provider_keys
-    src___execute_with_fallbacks --> src__proxym__api__completions___handle_stream
-    src___execute_with_fallbacks --> src__proxym__api__completions___handle_non_stream
-    src__proxym__api__completions___handle_stream --> src__proxym__api__completions___stream_wrapper
-    src__proxym__api__completions___handle_non_stream --> src__proxym__api__completions___calculate_cost
-    src__proxym__api__completions___stream_wrapper --> src__proxym__api__completions___calculate_cost
-    src__proxym__api__completions___set_provider_keys --> src__proxym__config__get_settings
     src__proxym__api__system__list_models --> src__proxym__config__get_settings
     src__proxym__api__system__budget_status --> src__proxym__api___state__get_router
     src__proxym__api__system__context_stats --> src__proxym__api___state__get_delta_buffer
+    src__proxym__api___pipeline___set_provider_keys --> src__proxym__config__get_settings
+    src___build_context --> src__proxym__context__detector__detect_project
+    src___build_context --> src__proxym__api___pipeline___inject_context
+    src___route --> src__proxym__router__analyze_request
+    src___route --> src__proxym__api___state__get_router
+    src___route --> src__proxym__api___pipeline___resolve_model_alias
+    src___inject_tools --> src__proxym__api___state__get_mcp_router
+    src___touch_session --> src__proxym__api___state__get_session_store
+    src___build_kwargs --> src__proxym__api___pipeline___set_provider_keys
+    src___execute_with_fallbacks --> src__proxym__api___pipeline___set_provider_keys
+    src___make_non_stream_response --> src__proxym__api___pipeline___calculate_cost
+    src___stream_wrapper --> src__proxym__api___pipeline___calculate_cost
+    src__proxym__api___pipeline___inject_context --> src__proxym__api___state__get_context_payload
     src__proxym__api__frontend__dashboard_ui --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_hook_js --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_api_js --> src__proxym__api__frontend___serve_file
@@ -226,6 +229,23 @@ flowchart TD
     htmlcov__coverage_html_cb_dd2e7eb5__prev_indicator --> htmlcov__chunk_indicator
     htmlcov__coverage_html_cb_dd2e7eb5__the_indicator --> htmlcov__chunk_indicator
     htmlcov__coverage_html_cb_dd2e7eb5__indicator --> htmlcov__chunk_indicator
+    src__proxym__dashboard__api___headers --> src__proxym__dashboard__api___key
+    src__proxym__dashboard__api__get --> src__proxym__dashboard__api___api
+    src__proxym__dashboard__api__get --> src__proxym__dashboard__api___headers
+    src__proxym__dashboard__api__post --> src__proxym__dashboard__api___api
+    src__proxym__dashboard__api__post --> src__proxym__dashboard__api___headers
+    src__useDashboardData --> src__useHealth
+    src__useDashboardData --> src__useBudget
+    src__useDashboardData --> src__useModels
+    src__useDashboardData --> src__useProviders
+    src__useDashboardData --> src__useResources
+    src__useDashboardData --> src__refresh
+    src__healthHook --> src__refresh
+    src__budgetHook --> src__refresh
+    src__modelsHook --> src__refresh
+    src__providersHook --> src__refresh
+    src__resourcesHook --> src__refresh
+    src__isUp --> src__refresh
     src__proxym__dashboard__panel__NewAccountForm --> src__proxym__dashboard__panel__useState
     src__proxym__dashboard__panel__AccountsPanel --> src__proxym__dashboard__panel__useState
     src__proxym__dashboard__list_accounts --> src__proxym__dashboard___accounts
@@ -245,13 +265,14 @@ flowchart TD
     src__proxym__dashboard__switch_project --> src__proxym__dashboard___vms
     src__proxym__dashboard__delete_vm --> src__proxym__dashboard___vms
     src__proxym__dashboard__dashboard_root --> src__proxym__dashboard__system_status
-    src__proxym__dashboard__system_status --> src__check_libvirt_available
+    src__proxym__dashboard__system_status --> src__proxym__config__get_settings
     src__proxym__dashboard__system_status --> src__proxym__dashboard___accounts
     src__proxym__dashboard__system_status --> src__proxym__dashboard___vms
+    src__proxym__dashboard__list_providers --> src__proxym__config__get_settings
     src__proxym__main__lifespan --> src__proxym__config__get_settings
     src__proxym__main__cli --> src__proxym__config__get_settings
 
     classDef highCC fill:#ff6b6b,stroke:#c92a2a,color:#fff
     classDef medCC fill:#ffd43b,stroke:#f08c00,color:#000
     class htmlcov__coverage_html_cb_dd2e7eb5__table,htmlcov__table_body_rows,htmlcov__coverage_html_cb_dd2e7eb5__no_rows,htmlcov__coverage_html_cb_dd2e7eb5__footer,htmlcov__coverage_html_cb_dd2e7eb5__ratio_columns,htmlcov__coverage_html_cb_dd2e7eb5__filter_handler highCC
-    class src__proxym__cache__DeltaBuffer__scan,src__proxym__cache__DeltaBuffer___classify_changes,src__proxym__cache__DeltaBuffer___build_diff_text,src__detect_firefox_profiles,src__generate_app_data_sync,src___detect_chromium_family,src__filter_projects,src__proxym__cli___client__print_table,src__proxym__providers__models_for_tier,src__get_cost_summary,src__proxym__context__detector__detect_project,src__proxym__context__detector___find_common_root,src__proxym__router___extract_user_text,src___filter_by_budget,src__proxym__router__strategy___find_candidates,src__proxym__api__completions__chat_completions,htmlcov__coverage_html_cb_dd2e7eb5__sortColumn,htmlcov__coverage_html_cb_dd2e7eb5__text,htmlcov__coverage_html_cb_dd2e7eb5__casefold,htmlcov__coverage_html_cb_dd2e7eb5__hide100,htmlcov__coverage_html_cb_dd2e7eb5__the_indicator,src__useDashboardData,src__refresh,src__proxym__dashboard__hooks__useDashboardData__h,src__proxym__dashboard__panel__AccountRow,src__proxym__dashboard__panel__OverviewTab medCC
+    class src__proxym__cache__DeltaBuffer__scan,src__proxym__cache__DeltaBuffer___classify_changes,src__proxym__cache__DeltaBuffer___build_diff_text,src__detect_firefox_profiles,src__generate_app_data_sync,src___detect_chromium_family,src__filter_projects,src__proxym__cli___client__print_table,src__proxym__providers__models_for_tier,src__get_cost_summary,src__proxym__context__detector__detect_project,src__proxym__context__detector___find_common_root,src__proxym__router___extract_user_text,src___filter_by_budget,src__proxym__router__strategy___find_candidates,htmlcov__coverage_html_cb_dd2e7eb5__sortColumn,htmlcov__coverage_html_cb_dd2e7eb5__text,htmlcov__coverage_html_cb_dd2e7eb5__casefold,htmlcov__coverage_html_cb_dd2e7eb5__hide100,htmlcov__coverage_html_cb_dd2e7eb5__the_indicator,src__proxym__dashboard__panel__AccountRow medCC
