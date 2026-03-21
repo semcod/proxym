@@ -15,12 +15,33 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        body { font-family: system-ui, -apple-system, sans-serif; }
+        body { 
+            font-family: system-ui, -apple-system, sans-serif; 
+            margin: 0;
+            padding: 0;
+        }
+        /* Prevent flash of unstyled content */
+        #root {
+            opacity: 0;
+            transition: opacity 0.1s ease-in;
+        }
+        #root.loaded {
+            opacity: 1;
+        }
     </style>
 </head>
 <body>
     <div id="root"></div>
     
-    <script type="text/babel" data-type="module" src="/proxym-dashboard.jsx"></script>
+    <script type="text/babel" src="/proxym-dashboard.jsx"></script>
+    <script>
+        // Handle loading complete
+        window.addEventListener('load', function() {
+            const root = document.getElementById('root');
+            if (root) {
+                root.classList.add('loaded');
+            }
+        });
+    </script>
 </body>
 </html>

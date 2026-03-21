@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxym"
-version = "0.1.5"
+version = "0.1.6"
 description = "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers"
 readme = "README.md"
 license = "Apache-2.0"
@@ -48,6 +48,8 @@ dev = ["ruff>=0.7.0", "mypy>=1.12.0", "pre-commit>=4.0.0"]
 proxym = "proxym.main:cli"
 proxym-client = "proxym.watch.client:cli"
 proxym-ctl = "proxym.ctl:main"
+proxym-accounts = "proxym.ctl:main"
+proxym-vm = "proxym.ctl:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/proxym"]
