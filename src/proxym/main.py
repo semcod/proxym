@@ -23,7 +23,9 @@ import litellm
 import structlog
 import uvicorn
 from fastapi import FastAPI, Header, HTTPException, Request
-from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse, Response
+from fastapi.staticfiles import StaticFiles
+from fastapi.middleware.cors import CORSMiddleware
 
 from proxym.cache import DeltaBuffer
 from proxym.config import get_settings
@@ -132,6 +134,83 @@ app.add_middleware(AuthMiddleware, master_key=settings.master_key)
 @app.get("/health")
 async def health():
     return {"status": "ok", "version": "0.1.0"}
+
+
+@app.get("/dashboard-ui")
+async def dashboard_ui():
+    """Serve the React dashboard UI."""
+    try:
+        # Try to read from project root first (development)
+        import os
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        dashboard_path = os.path.join(project_root, "dashboard.html")
+        
+        if os.path.exists(dashboard_path):
+            with open(dashboard_path, "r") as f:
+                content = f.read()
+        else:
+            # Fallback to embedded HTML (production)
+            content = """
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Proxym Dashboard</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body>
+    <div id="root"></div>
+    <script type="text/babel" src="/proxym-dashboard.jsx"></script>
+</body>
+</html>
+"""
+        return Response(
+            content=content,
+            media_type="text/html",
+            headers={"Content-Type": "text/html; charset=utf-8"}
+        )
+    except Exception as e:
+        logger.error("dashboard_ui_error", error=str(e))
+        return Response(
+            content=f"<h1>Dashboard Error</h1><p>Could not load dashboard: {str(e)}</p>",
+            status_code=500,
+            media_type="text/html"
+        )
+
+
+@app.get("/proxym-dashboard.jsx")
+async def dashboard_jsx():
+    """Serve the React dashboard JSX file."""
+    try:
+        # Try to read from project root first (development)
+        import os
+        project_root = os.path.dirname(os.path.dirname(os.path.dirname(__file__)))
+        jsx_path = os.path.join(project_root, "proxym-dashboard.jsx")
+        
+        if os.path.exists(jsx_path):
+            with open(jsx_path, "r") as f:
+                content = f.read()
+        else:
+            # Fallback to error message
+            content = """
+// Dashboard JSX file not found
+console.error('Dashboard JSX file not found. Please ensure proxym-dashboard.jsx exists in the project root.');
+"""
+        return Response(
+            content=content,
+            media_type="application/javascript",
+            headers={"Content-Type": "text/javascript; charset=utf-8"}
+        )
+    except Exception as e:
+        logger.error("dashboard_jsx_error", error=str(e))
+        return Response(
+            content="console.error('Could not load dashboard JSX');",
+            media_type="text/javascript"
+        )
 
 
 @app.get("/v1/models")

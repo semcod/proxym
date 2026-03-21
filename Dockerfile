@@ -28,9 +28,15 @@ RUN pip install --no-cache-dir /tmp/*.whl && rm -rf /tmp/*.whl
 
 # Copy config
 COPY .env.example .env.example
+COPY proxym-dashboard.jsx /app/proxym-dashboard.jsx
+COPY dashboard.html /app/dashboard.html
+RUN chown proxy:proxy /app/proxym-dashboard.jsx /app/dashboard.html
 
 # Non-root user
 RUN id "proxy" &>/dev/null || useradd -m -s /bin/bash proxy
+RUN mkdir -p /home/proxy/.config/proxym/vms /home/proxy/.local/share/proxym/images /home/proxy/.local/share/proxym/overlays && \
+    chown -R proxy:proxy /home/proxy
+ENV HOME=/home/proxy
 USER proxy
 
 EXPOSE 4000

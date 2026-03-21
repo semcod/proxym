@@ -246,6 +246,11 @@ async def delete_vm(vm_id: str):
 
 # ── System status ────────────────────────────────────────────
 
+@router.get("/")
+async def dashboard_root():
+    """Dashboard root - redirects to system status."""
+    return await system_status()
+
 @router.get("/system")
 async def system_status():
     """Full system overview: accounts + VMs + costs + libvirt status."""
