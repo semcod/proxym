@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T15:12:35Z'
+  analyzed_at: '2026-03-22T15:22:11Z'
   tool: code2llm
   stats:
-    files: 63
-    lines: 20246
-    functions: 555
+    files: 69
+    lines: 19373
+    functions: 579
     classes: 62
 health:
   cc_avg: 3.4
-  critical_count: 25
+  critical_count: 29
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -68,6 +68,11 @@ health:
     limit: 15
     severity: error
   - type: high_fan_out
+    target: run_all_tests
+    value: 18
+    limit: 10
+    severity: error
+  - type: high_fan_out
     target: detect_firefox_profiles
     value: 17
     limit: 10
@@ -112,68 +117,27 @@ health:
     value: 15
     limit: 10
     severity: error
-  - type: high_fan_out
-    target: filter_handler
-    value: 15
-    limit: 10
-    severity: error
 modules:
-- path: src/proxym/dashboard/components/diagnostics.jsx
-  lines: 319
+- path: src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
+  lines: 59
   classes: 0
-  methods: 18
+  methods: 4
   cc_max: 29
-  inbound_deps: 1
+  inbound_deps: 0
   exports:
-  - name: cls
-    type: function
-    cc: 3
-  - name: DiagVSCode
-    type: function
-    cc: 10
-  - name: DiagProxy
-    type: function
-    cc: 7
   - name: DiagRooConfig
     type: function
     cc: 29
     flag: split
   - name: ok
     type: function
-    cc: 2
-  - name: DiagExtensions
+    cc: 1
+  - name: badge
     type: function
-    cc: 20
-    flag: split
+    cc: 1
   - name: DiagProviders
     type: function
     cc: 10
-  - name: DiagCopilot
-    type: function
-    cc: 5
-  - name: DiagAgentSetup
-    type: function
-    cc: 6
-  - name: DiagAgentTest
-    type: function
-    cc: 11
-  - name: skipped
-    type: function
-    cc: 2
-  - name: DiagnosticsPanel
-    type: function
-    cc: 15
-    flag: split
-    fan_out: 13
-  - name: runTests
-    type: function
-    cc: 3
-  - name: r
-    type: function
-    cc: 1
-  - name: find
-    type: function
-    cc: 1
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
   lines: 735
   classes: 0
@@ -415,6 +379,23 @@ modules:
     type: function
     cc: 21
     flag: split
+- path: src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx
+  lines: 51
+  classes: 0
+  methods: 3
+  cc_max: 20
+  inbound_deps: 0
+  exports:
+  - name: DiagExtensions
+    type: function
+    cc: 20
+    flag: split
+  - name: ok
+    type: function
+    cc: 2
+  - name: DiagCopilot
+    type: function
+    cc: 5
 - path: src/proxym/dashboard/components/vms.jsx
   lines: 252
   classes: 0
@@ -478,6 +459,62 @@ modules:
   - name: pausedCount
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/diagnostics.jsx
+  lines: 117
+  classes: 0
+  methods: 4
+  cc_max: 15
+  inbound_deps: 0
+  exports:
+  - name: DiagnosticsPanel
+    type: function
+    cc: 15
+    flag: split
+    fan_out: 13
+  - name: runTests
+    type: function
+    cc: 3
+  - name: r
+    type: function
+    cc: 1
+  - name: find
+    type: function
+    cc: 1
+- path: src/proxym/api/diagnostics.py
+  lines: 588
+  classes: 0
+  methods: 17
+  cc_max: 14
+  inbound_deps: 0
+  exports:
+  - name: run_all_tests
+    type: function
+    cc: 6
+    fan_out: 18
+  - name: test_vscode
+    type: function
+    cc: 1
+  - name: test_proxy
+    type: function
+    cc: 1
+  - name: test_roo
+    type: function
+    cc: 1
+  - name: test_extensions
+    type: function
+    cc: 1
+  - name: test_providers
+    type: function
+    cc: 1
+  - name: test_copilot
+    type: function
+    cc: 1
+  - name: test_agent_setup
+    type: function
+    cc: 1
+  - name: test_agent
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/__init__.py
   lines: 401
   classes: 4
@@ -590,6 +627,22 @@ modules:
   - name: handleCreate
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/diagnostics/DiagAgent.jsx
+  lines: 51
+  classes: 0
+  methods: 3
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: DiagAgentSetup
+    type: function
+    cc: 6
+  - name: DiagAgentTest
+    type: function
+    cc: 11
+  - name: skipped
+    type: function
+    cc: 2
 - path: src/proxym/accounts/__init__.py
   lines: 346
   classes: 8
@@ -624,6 +677,19 @@ modules:
     methods:
     - name: get_cost_summary
       cc: 10
+- path: src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx
+  lines: 28
+  classes: 0
+  methods: 2
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: DiagVSCode
+    type: function
+    cc: 10
+  - name: DiagProxy
+    type: function
+    cc: 7
 - path: src/proxym/cache/__init__.py
   lines: 333
   classes: 3
@@ -1207,9 +1273,9 @@ modules:
     cc: 5
     fan_out: 10
 - path: src/proxym/api/frontend.py
-  lines: 201
+  lines: 246
   classes: 0
-  methods: 15
+  methods: 20
   cc_max: 5
   inbound_deps: 0
   exports:
@@ -1244,6 +1310,21 @@ modules:
     type: function
     cc: 1
   - name: dashboard_logs_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_helpers_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_infrastructure_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_config_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_extensions_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_agent_jsx
     type: function
     cc: 1
   - name: dashboard_diagnostics_jsx
@@ -1449,6 +1530,16 @@ modules:
   - name: vscode_build
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/diagnostics/helpers.jsx
+  lines: 22
+  classes: 0
+  methods: 4
+  cc_max: 4
+  inbound_deps: 1
+  exports:
+  - name: cls
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/components/ui.jsx
   lines: 57
   classes: 0
@@ -1601,7 +1692,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 13
+  inbound_deps: 14
   exports:
   - name: Settings
     type: class
@@ -1837,6 +1928,9 @@ hotspots:
 - name: useDashboardData
   fan_out: 20
   note: Orchestrates 20 calls
+- name: run_all_tests
+  fan_out: 18
+  note: Run all diagnostic tests and return comprehensive status.
 - name: detect_firefox_profiles
   fan_out: 17
   note: Detect Firefox profiles by parsing profiles.ini.
@@ -1861,22 +1955,18 @@ hotspots:
 - name: footer
   fan_out: 15
   note: Orchestrates 15 calls
-- name: ratio_columns
-  fan_out: 15
-  note: Orchestrates 15 calls
 refactoring:
   priorities:
   - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
-    module: diagnostics.jsx
+    module: DiagConfig.jsx
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
-  - action: Split DiagExtensions (CC=20 → target CC<10)
-    impact: medium
-    effort: low
-    module: diagnostics.jsx
+  - action: Split god module src/proxym/api/diagnostics.py (588L, 0 classes)
+    impact: high
+    effort: high
   - action: Split DiagnosticsPanel (CC=15 → target CC<10)
     impact: medium
     effort: low
@@ -1921,9 +2011,10 @@ refactoring:
     impact: medium
     effort: low
     module: vms.jsx
-  - action: Reduce useDashboardData fan-out (currently 20)
+  - action: Split DiagExtensions (CC=20 → target CC<10)
     impact: medium
-    effort: medium
+    effort: low
+    module: DiagExtensions.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -1932,6 +2023,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-22'
   cc_avg: 3.4
-  critical: 25
-  lines: 20246
+  critical: 29
+  lines: 19373
   note: Automated analysis

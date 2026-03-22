@@ -37,6 +37,28 @@ def _serve_file(paths: list[str], media_type: str, charset_header: str | None = 
     return Response(content="// file not found", media_type=media_type, status_code=404)
 
 
+def _serve_concat_files(paths: list[str], media_type: str, charset_header: str | None = None) -> Response:
+    parts: list[str] = []
+    missing: list[str] = []
+    for file_path in paths:
+        try:
+            with open(file_path, "r") as f:
+                parts.append(f.read())
+        except FileNotFoundError:
+            missing.append(file_path)
+        except Exception as e:
+            logger.error("serve_file_error", error=str(e), path=file_path)
+            missing.append(file_path)
+
+    if missing:
+        logger.error("serve_concat_files_not_found", paths=missing)
+        return Response(content="// file not found", media_type=media_type, status_code=404)
+
+    content = "\n\n".join(parts) + "\n"
+    headers = {"Content-Type": charset_header} if charset_header else {}
+    return Response(content=content, media_type=media_type, headers=headers)
+
+
 @router.get("/dashboard-ui")
 async def dashboard_ui():
     """Serve the React dashboard UI."""
@@ -144,6 +166,15 @@ async def dashboard_logs_jsx():
     )
 
 
+@router.get("/dashboard-voice.jsx")
+async def dashboard_voice_jsx():
+    """Serve VoiceChat component (Web Speech API STT/TTS + LLM chat)."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "voice.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/dashboard-diag-helpers.jsx")
 async def dashboard_diag_helpers_jsx():
     """Serve diagnostics shared helpers: _diagBadge, _diagWarnBadge, _diagRow."""
@@ -191,10 +222,19 @@ async def dashboard_diag_agent_jsx():
 
 @router.get("/dashboard-diagnostics.jsx")
 async def dashboard_diagnostics_jsx():
-    """Serve DiagnosticsPanel orchestrator."""
-    return _serve_file(
-        [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics.jsx")],
-        _MIME_JS, _MIME_JS_UTF8,
+    """Serve DiagnosticsPanel for testing VS Code, proxy, and agent."""
+    base = os.path.join(_SRC_ROOT, "dashboard", "components")
+    return _serve_concat_files(
+        [
+            os.path.join(base, "diagnostics", "helpers.jsx"),
+            os.path.join(base, "diagnostics", "DiagInfrastructure.jsx"),
+            os.path.join(base, "diagnostics", "DiagConfig.jsx"),
+            os.path.join(base, "diagnostics", "DiagExtensions.jsx"),
+            os.path.join(base, "diagnostics", "DiagAgent.jsx"),
+            os.path.join(base, "diagnostics.jsx"),
+        ],
+        _MIME_JS,
+        _MIME_JS_UTF8,
     )
 
 

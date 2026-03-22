@@ -18,6 +18,33 @@ const VM_ACTIONS = {
   ],
 };
 
+// ── Sort comparators ────────────────────────────────────────
+const _VM_STATE_ORDER = { running: 0, paused: 1, stopped: 2 };
+
+function _compareByState(a, b) {
+  return (_VM_STATE_ORDER[a.state] ?? 3) - (_VM_STATE_ORDER[b.state] ?? 3);
+}
+function _compareByName(a, b) {
+  return a.name.localeCompare(b.name);
+}
+function _compareByCreated(a, b) {
+  return (a.created_at || 0) - (b.created_at || 0);
+}
+function _compareByLastStarted(a, b) {
+  return (a.last_started_at || 0) - (b.last_started_at || 0);
+}
+function _compareBySize(a, b) {
+  return ((a.memory_mb || 0) * (a.vcpus || 1)) - ((b.memory_mb || 0) * (b.vcpus || 1));
+}
+
+const _VM_COMPARATORS = {
+  state: _compareByState,
+  name: _compareByName,
+  created: _compareByCreated,
+  last_started: _compareByLastStarted,
+  size: _compareBySize,
+};
+
 // ── Hook: useVMSort ─────────────────────────────────────────
 function useVMSort(vms) {
   const [sortBy, setSortBy] = useState("state");
@@ -25,29 +52,10 @@ function useVMSort(vms) {
 
   const sorted = React.useMemo(() => {
     if (!vms) return [];
-    const arr = [...vms];
-    arr.sort((a, b) => {
-      let cmp = 0;
-      switch (sortBy) {
-        case "state": {
-          const order = { running: 0, paused: 1, stopped: 2 };
-          cmp = (order[a.state] ?? 3) - (order[b.state] ?? 3);
-          break;
-        }
-        case "name":
-          cmp = a.name.localeCompare(b.name);
-          break;
-        case "created":
-          cmp = (a.created_at || 0) - (b.created_at || 0);
-          break;
-        case "last_started":
-          cmp = (a.last_started_at || 0) - (b.last_started_at || 0);
-          break;
-        case "size":
-          cmp = ((a.memory_mb || 0) * (a.vcpus || 1)) - ((b.memory_mb || 0) * (b.vcpus || 1));
-          break;
-      }
-      return sortDesc ? -cmp : cmp;
+    const cmp = _VM_COMPARATORS[sortBy] ?? _compareByState;
+    const arr = [...vms].sort((a, b) => {
+      const r = cmp(a, b);
+      return sortDesc ? -r : r;
     });
     return arr;
   }, [vms, sortBy, sortDesc]);
