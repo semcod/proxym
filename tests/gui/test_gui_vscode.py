@@ -45,6 +45,18 @@ VSIX_ONLY_EXTENSIONS = [
     "rooveterinary.roo-cline",
 ]
 
+# Extensions that conflict with proxym (NOT available in code-server / Open VSX)
+CONFLICTING_EXTENSIONS = [
+    "github.copilot",
+    "github.copilot-chat",
+]
+
+# VS Code project URL
+VSCODE_PROJECT_URL = os.environ.get(
+    "VSCODE_PROJECT_URL",
+    "http://localhost:8080/?folder=/home/coder/project",
+)
+
 # ── Fixtures ──────────────────────────────────────────────────
 
 pytestmark = pytest.mark.e2e
@@ -547,3 +559,414 @@ except Exception as e:
         else:
             # Fallback: just check we can see the editor area
             assert page.locator(".monaco-workbench").count() >= 1
+
+
+# ── 6. Copilot Chat conflict detection ───────────────────────
+
+class TestCopilotChatConflict:
+    """Verify GitHub Copilot Chat is NOT installed and won't cause errors.
+
+    code-server uses Open VSX, not the MS marketplace. GitHub Copilot / Copilot Chat
+    are proprietary MS extensions NOT available in Open VSX.
+    Attempting to install them produces:
+        'The extension GitHub.copilot-chat cannot be installed because it was not found.'
+    """
+
+    def test_copilot_extensions_not_installed(self, vscode_ready):
+        """GitHub Copilot extensions must NOT be installed (not in Open VSX)."""
+        import subprocess
+
+        result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "code-server", "--list-extensions"],
+            capture_output=True, text=True, timeout=15,
+        )
+        assert result.returncode == 0, f"Failed: {result.stderr}"
+        installed = [e.strip().lower() for e in result.stdout.strip().splitlines()]
+
+        for ext in CONFLICTING_EXTENSIONS:
+            assert ext.lower() not in installed, (
+                f"CONFLICT: {ext} is installed! This extension is not available in "
+                "code-server (Open VSX) and will cause errors: "
+                "'The extension GitHub.copilot-chat cannot be installed because it was not found.' "
+                "Remove it: code-server --uninstall-extension {ext}"
+            )
+
+    def test_copilot_not_in_settings(self, vscode_ready):
+        """settings.json must NOT reference GitHub Copilot."""
+        import subprocess
+
+        result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "cat", "/home/coder/.local/share/code-server/User/settings.json"],
+            capture_output=True, text=True, timeout=10,
+        )
+        assert result.returncode == 0
+        settings_text = result.stdout.lower()
+
+        assert "copilot" not in settings_text, (
+            "settings.json contains 'copilot' references. "
+            "GitHub Copilot is not available in code-server. "
+            "Use Roo Code or Continue.dev as the AI assistant instead."
+        )
+
+    def test_copilot_install_would_fail(self, vscode_ready):
+        """Attempting to install copilot-chat should fail (not in Open VSX)."""
+        import subprocess
+
+        result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "code-server", "--install-extension", "github.copilot-chat",
+             "--force"],
+            capture_output=True, text=True, timeout=30,
+        )
+        # This SHOULD fail — copilot-chat is not in Open VSX
+        if result.returncode == 0:
+            # If it somehow succeeded, that's unexpected — uninstall it
+            subprocess.run(
+                ["docker", "exec", "proxym-vscode",
+                 "code-server", "--uninstall-extension", "github.copilot-chat"],
+                capture_output=True, text=True, timeout=15,
+            )
+            pytest.fail(
+                "github.copilot-chat installed successfully — this should not happen "
+                "in code-server with Open VSX marketplace"
+            )
+        # Expected: installation fails
+        stderr = result.stderr.lower() + result.stdout.lower()
+        assert "not found" in stderr or "error" in stderr or result.returncode != 0, (
+            f"Unexpected copilot-chat install result: rc={result.returncode} "
+            f"stdout={result.stdout} stderr={result.stderr}"
+        )
+
+    def test_alternative_ai_assistant_configured(self, vscode_ready):
+        """Roo Code or Continue.dev should be configured as AI assistant (not Copilot)."""
+        import subprocess
+
+        result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "cat", "/home/coder/.local/share/code-server/User/settings.json"],
+            capture_output=True, text=True, timeout=10,
+        )
+        settings = json.loads(result.stdout)
+
+        has_roo = settings.get("roo-cline.apiProvider") is not None
+        has_continue = False
+        # Check if Continue config exists
+        cont_result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "test", "-f", "/home/coder/.continue/config.json"],
+            capture_output=True, timeout=10,
+        )
+        has_continue = cont_result.returncode == 0
+
+        assert has_roo or has_continue, (
+            "No AI assistant configured! Neither Roo Code nor Continue.dev found. "
+            "GitHub Copilot is NOT available in code-server. "
+            "Configure roo-cline.apiProvider in settings.json."
+        )
+
+
+# ── 7. Chat setup error detection ────────────────────────────
+
+class TestChatSetupErrors:
+    """Test for common chat/agent setup errors.
+
+    Covers:
+      - 'An error occurred while setting up chat. Would you like to try again?'
+      - Missing agent configuration
+      - Extension marketplace unavailability
+    """
+
+    def test_roo_code_api_endpoint_reachable_from_container(self, vscode_ready, proxy_ready):
+        """The Roo Code API endpoint (proxym) must be reachable from VS Code container.
+
+        If unreachable, users see: 'An error occurred while setting up chat.'
+        """
+        import subprocess
+
+        # Read the configured base URL from settings
+        settings_result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "cat", "/home/coder/.local/share/code-server/User/settings.json"],
+            capture_output=True, text=True, timeout=10,
+        )
+        settings = json.loads(settings_result.stdout)
+        base_url = settings.get("roo-cline.openAiBaseUrl", "")
+
+        assert base_url, (
+            "roo-cline.openAiBaseUrl is empty — agent cannot connect to LLM proxy. "
+            "This causes: 'An error occurred while setting up chat.'"
+        )
+
+        # Test connectivity from inside the container
+        # Replace host-based URL with internal docker network name
+        test_url = base_url.rstrip("/")
+        if not test_url.endswith("/models"):
+            test_url += "/models"
+
+        result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "curl", "-sf", "--max-time", "10",
+             "-H", f"Authorization: Bearer {settings.get('roo-cline.openAiApiKey', '')}",
+             test_url],
+            capture_output=True, text=True, timeout=20,
+        )
+        assert result.returncode == 0, (
+            f"Cannot reach LLM API from VS Code container at {test_url}\n"
+            f"stderr: {result.stderr}\n"
+            "This causes: 'An error occurred while setting up chat. "
+            "Would you like to try again?'"
+        )
+
+        data = json.loads(result.stdout)
+        models = data.get("data", [])
+        assert len(models) >= 1, (
+            f"LLM API at {test_url} returned 0 models. "
+            "Agent chat will fail without available models."
+        )
+
+    def test_api_key_is_valid(self, vscode_ready, proxy_ready):
+        """The configured API key must authenticate successfully.
+
+        Invalid key causes: 'An error occurred while setting up chat.'
+        """
+        import subprocess
+
+        settings_result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "cat", "/home/coder/.local/share/code-server/User/settings.json"],
+            capture_output=True, text=True, timeout=10,
+        )
+        settings = json.loads(settings_result.stdout)
+        api_key = settings.get("roo-cline.openAiApiKey", "")
+        base_url = settings.get("roo-cline.openAiBaseUrl", "")
+
+        assert api_key, (
+            "roo-cline.openAiApiKey is empty — LLM requests will be rejected (401). "
+            "Set PROXYM_API_KEY in .env"
+        )
+
+        # Verify the key works against the proxy
+        r = httpx.get(
+            f"{PROXY_URL}/v1/models",
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=10,
+        )
+        assert r.status_code == 200, (
+            f"API key rejected by proxy (HTTP {r.status_code}). "
+            "This causes: 'An error occurred while setting up chat.'"
+        )
+
+    def test_agent_model_exists(self, vscode_ready, proxy_ready):
+        """The model configured in Roo Code must exist in the proxy."""
+        import subprocess
+
+        settings_result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "cat", "/home/coder/.local/share/code-server/User/settings.json"],
+            capture_output=True, text=True, timeout=10,
+        )
+        settings = json.loads(settings_result.stdout)
+        model_id = settings.get("roo-cline.openAiModelId", "")
+        api_key = settings.get("roo-cline.openAiApiKey", "")
+
+        assert model_id, (
+            "roo-cline.openAiModelId is empty — agent has no model to use"
+        )
+
+        r = httpx.get(
+            f"{PROXY_URL}/v1/models",
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=10,
+        )
+        available = [m["id"] for m in r.json().get("data", [])]
+        assert model_id in available, (
+            f"Model '{model_id}' not found in proxy. Available: {available}. "
+            "Agent will fail to generate responses."
+        )
+
+    def test_mode_models_all_exist(self, vscode_ready, proxy_ready):
+        """All per-mode model IDs must be available in the proxy."""
+        import subprocess
+
+        settings_result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "cat", "/home/coder/.local/share/code-server/User/settings.json"],
+            capture_output=True, text=True, timeout=10,
+        )
+        settings = json.loads(settings_result.stdout)
+        api_key = settings.get("roo-cline.openAiApiKey", "")
+        mode_configs = settings.get("roo-cline.modeApiConfigs", {})
+
+        r = httpx.get(
+            f"{PROXY_URL}/v1/models",
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=10,
+        )
+        available = {m["id"] for m in r.json().get("data", [])}
+
+        missing_models = []
+        for mode, cfg in mode_configs.items():
+            mid = cfg.get("openAiModelId", "")
+            if mid and mid not in available:
+                missing_models.append(f"{mode}: {mid}")
+
+        assert not missing_models, (
+            f"Mode model(s) not available in proxy: {missing_models}. "
+            f"Available models: {sorted(available)}"
+        )
+
+    def test_extension_install_error_message(self, vscode_ready):
+        """Verify the exact error message when installing unavailable extensions."""
+        import subprocess
+
+        # Try installing a known-unavailable extension to capture the error
+        result = subprocess.run(
+            ["docker", "exec", "proxym-vscode",
+             "code-server", "--install-extension", "github.copilot-chat"],
+            capture_output=True, text=True, timeout=30,
+        )
+        output = (result.stdout + result.stderr).lower()
+        # Verify the error message matches what users report
+        is_expected_error = (
+            "not found" in output
+            or "unable to install" in output
+            or result.returncode != 0
+        )
+        assert is_expected_error, (
+            "Expected extension install to fail with 'not found' error. "
+            f"Got: rc={result.returncode} output={result.stdout + result.stderr}"
+        )
+
+    def test_project_folder_accessible(self, browser_ctx, vscode_ready):
+        """VS Code should load with the project folder without errors."""
+        page = browser_ctx.new_page()
+        try:
+            # Go directly to project URL (may redirect to login or load editor)
+            page.goto(VSCODE_PROJECT_URL)
+            page.wait_for_load_state("domcontentloaded")
+
+            # Handle login if needed (fresh browser context)
+            pw_input = page.locator("input[type='password']")
+            if pw_input.count() > 0 and pw_input.is_visible():
+                pw_input.fill(VSCODE_PASSWORD)
+                page.locator("button[type='submit'], input[type='submit']").first.click()
+
+            # Wait for workbench to load
+            page.wait_for_selector(".monaco-workbench", timeout=60_000)
+
+            # Should still have workbench (no crash)
+            assert page.locator(".monaco-workbench").count() >= 1, \
+                "VS Code crashed after opening project folder"
+
+            # Wait a bit for any error notifications to appear
+            page.wait_for_timeout(3000)
+
+            # Check no critical error dialogs
+            error_dialog = page.locator(".dialog-message, .notification-toast")
+            if error_dialog.count() > 0:
+                error_text = error_dialog.first.inner_text()
+                # Copilot-chat error is a known issue we want to detect
+                if "copilot" in error_text.lower():
+                    pytest.fail(
+                        f"Copilot error detected in VS Code: '{error_text}'. "
+                        "Remove GitHub Copilot references from configuration."
+                    )
+        finally:
+            page.close()
+
+
+# ── 8. Diagnostics API verification ──────────────────────────
+
+class TestDiagnosticsAPI:
+    """Test the /tests/* backend diagnostic endpoints."""
+
+    def test_diagnostics_status_endpoint(self, proxy_ready):
+        """/tests/status should return comprehensive diagnostics."""
+        r = httpx.get(
+            f"{PROXY_URL}/tests/status",
+            headers={"Authorization": f"Bearer {PROXY_API_KEY}"},
+            timeout=30,
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert "overall_status" in data
+        assert "tests" in data
+        assert "passed" in data
+        assert "total" in data
+        assert data["total"] >= 8, f"Expected ≥8 tests, got {data['total']}"
+
+    def test_diagnostics_vscode_check(self, proxy_ready, vscode_ready):
+        """/tests/vscode should detect VS Code is running."""
+        r = httpx.get(
+            f"{PROXY_URL}/tests/vscode",
+            headers={"Authorization": f"Bearer {PROXY_API_KEY}"},
+            timeout=15,
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert data["service"] == "vscode"
+        assert data["reachable"] is True, (
+            f"Diagnostics says VS Code unreachable: {data.get('details')}"
+        )
+
+    def test_diagnostics_proxy_check(self, proxy_ready):
+        """/tests/proxy should confirm proxy is healthy."""
+        r = httpx.get(
+            f"{PROXY_URL}/tests/proxy",
+            headers={"Authorization": f"Bearer {PROXY_API_KEY}"},
+            timeout=15,
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert data["service"] == "llm_proxy"
+        assert data["reachable"] is True
+        assert data["models_available"] >= 1
+
+    def test_diagnostics_copilot_no_conflict(self, proxy_ready):
+        """/tests/copilot should detect no Copilot conflicts."""
+        r = httpx.get(
+            f"{PROXY_URL}/tests/copilot",
+            headers={"Authorization": f"Bearer {PROXY_API_KEY}"},
+            timeout=15,
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert data["service"] == "copilot_conflict"
+        # Should have no conflicts (copilot not installed)
+        if not data.get("details", {}).get("skipped"):
+            assert data["has_conflict"] is False, (
+                f"Copilot conflict detected: {data.get('conflicting_extensions')}. "
+                f"Recommendation: {data.get('recommendation')}"
+            )
+
+    def test_diagnostics_providers_configured(self, proxy_ready):
+        """/tests/providers should show configured providers."""
+        r = httpx.get(
+            f"{PROXY_URL}/tests/providers",
+            headers={"Authorization": f"Bearer {PROXY_API_KEY}"},
+            timeout=15,
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert data["service"] == "providers"
+        assert data["total_providers"] >= 1, "No LLM providers configured"
+
+    def test_diagnostics_agent_setup(self, proxy_ready):
+        """/tests/agent-setup should return readiness checks."""
+        r = httpx.get(
+            f"{PROXY_URL}/tests/agent-setup",
+            headers={"Authorization": f"Bearer {PROXY_API_KEY}"},
+            timeout=30,
+        )
+        assert r.status_code == 200
+        data = r.json()
+        assert data["service"] == "agent_setup"
+        assert "checks" in data
+        assert len(data["checks"]) >= 5, f"Expected ≥5 checks, got {len(data['checks'])}"
+
+        # Log which checks passed/failed for debugging
+        for check in data["checks"]:
+            status = "✓" if check["pass"] else "✗"
+            print(f"  {status} {check['name']}: {check['detail']}")

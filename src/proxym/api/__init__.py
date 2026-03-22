@@ -7,7 +7,7 @@ from proxym.api.completions import router as completions_router
 from proxym.api.context_api import router as context_router
 from proxym.api.frontend import router as frontend_router
 from proxym.api.system import router as system_router
-from proxym.api.tests import router as tests_router
+from proxym.api.diagnostics import router as tests_router
 
 __all__ = [
     "completions_router",

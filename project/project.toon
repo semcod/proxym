@@ -1,6 +1,8 @@
-# proxy | 102f 16274L | python:90/javascript:12
+# proxy | 107f 19106L | python:94/javascript:13
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[102]:
+M[107]:
+  TODO/conftest.py,57
+  TODO/test_vscode_gui.py,647
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -8,13 +10,14 @@ M[102]:
   scripts/proxym-voice-chat.py,57
   src/proxym/__init__.py,2
   src/proxym/accounts/__init__.py,292
-  src/proxym/api/__init__.py,13
+  src/proxym/api/__init__.py,15
   src/proxym/api/_pipeline.py,245
   src/proxym/api/_state.py,68
   src/proxym/api/completions.py,23
   src/proxym/api/context_api.py,72
-  src/proxym/api/frontend.py,153
+  src/proxym/api/frontend.py,160
   src/proxym/api/system.py,106
+  src/proxym/api/tests.py,463
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,29
@@ -27,7 +30,7 @@ M[102]:
   src/proxym/cli/vms.py,88
   src/proxym/cli/voice.py,64
   src/proxym/cli/vscode.py,59
-  src/proxym/config.py,88
+  src/proxym/config.py,89
   src/proxym/context/__init__.py,19
   src/proxym/context/_context.py,26
   src/proxym/context/detector.py,164
@@ -37,16 +40,17 @@ M[102]:
   src/proxym/dashboard/__init__.py,312
   src/proxym/dashboard/api.js,6
   src/proxym/dashboard/components/accounts.jsx,66
-  src/proxym/dashboard/components/layout.jsx,44
+  src/proxym/dashboard/components/diagnostics.jsx,287
+  src/proxym/dashboard/components/layout.jsx,45
   src/proxym/dashboard/components/logs.jsx,101
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
-  src/proxym/dashboard/components/ui.jsx,45
+  src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,227
   src/proxym/dashboard/hooks/useDashboardData.js,128
-  src/proxym/dashboard/panel.jsx,21
+  src/proxym/dashboard/panel.jsx,22
   src/proxym/dashboard/utils/formatters.js,28
-  src/proxym/main.py,103
+  src/proxym/main.py,105
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/client.py,126
   src/proxym/mcp/registry.py,91
@@ -77,6 +81,7 @@ M[102]:
   tests/gui/test_gui_base.py,173
   tests/gui/test_gui_components.py,273
   tests/gui/test_gui_navigation.py,150
+  tests/gui/test_gui_vscode.py,756
   tests/test_accounts.py,178
   tests/test_analyzer.py,130
   tests/test_api_completions.py,307
@@ -104,6 +109,28 @@ M[102]:
   tests/test_vm_config.py,90
   tests/test_vscode.py,93
 D:
+  TODO/conftest.py:
+    i: os,subprocess,time,httpx,pytest
+    e: PROXYM_URL,PROXYM_KEY,VSCODE_URL,START_SERVICES,pytest_configure,ensure_services
+    _wait_for_service(url:str;timeout:int=60;name:str='service')->bool
+    pytest_configure(config)
+    ensure_services()
+  TODO/test_vscode_gui.py:
+    i: asyncio,json,os,time,httpx,pytest,playwright.async_api.{Browser,Page,async_playwright},typing.Generator
+    e: VSCODE_URL,VSCODE_PASSWORD,PROXYM_URL,PROXYM_KEY,TIMEOUT_MS,HEADED,REQUIRED_EXTENSIONS,EXPECTED_MODEL_ALIASES
+    TestVSCodeLogin: test_vscode_reachable(1),test_login_with_password(1),test_wrong_password_rejected(1),test_workspace_loads_project(1),test_explorer_panel_shows_files(1)  # Testy logowania do VS Code Web.
+    TestVSCodeExtensions: test_extensions_panel_accessible(1),test_roo_code_extension_installed(1),test_roo_code_icon_in_sidebar(1),test_python_extension_installed(1),test_all_required_extensions_via_terminal(1)  # Weryfikacja zainstalowanych rozszerzeń.
+    TestRooCodeConfiguration: test_settings_json_has_proxym_url(1),test_settings_json_has_api_key(1),test_mode_configs_have_model_aliases(1),test_custom_opus_mode_exists(1),test_roo_code_panel_opens(1)  # Weryfikacja konfiguracji Roo Code do...
+    TestProxyLLM: test_proxym_health(1),test_proxym_lists_models(1),test_proxym_cheap_completion(1),test_proxym_balanced_completion(1),test_proxym_cost_header_present(1)  # Testy proxy LLM – weryfikacja że prox...
+    TestRooCodeAgent: test_roo_code_panel_renders(1),test_agent_simple_task_via_terminal(1),test_agent_can_read_project_files(1),test_agent_proxym_env_vars_set(1),test_roo_code_mode_switching(1)  # Testy agenta Roo Code – sprawdzenie c...
+    event_loop()
+    browser()
+    page(browser:Browser)
+    proxym_client()->Generator[httpx.Client, None, None]
+    login_to_vscode(page:Page)->None
+    open_vscode_terminal(page:Page)->None
+    run_terminal_command(page:Page;command:str)->str
+    open_command_palette(page:Page;command:str)->None
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
@@ -172,6 +199,17 @@ D:
     list_models()
     budget_status()
     context_stats()
+  src/proxym/api/tests.py:
+    i: asyncio,json,shutil,subprocess,structlog,httpx,fastapi.{APIRouter,HTTPException},pathlib.Path,typing.Any
+    e: _INTERNAL_PORT,_REQUIRED_EXTENSIONS,_OPEN_VSX_EXTENSIONS,_VSIX_ONLY,_CONFLICTING_EXTENSIONS,run_all_tests,test_vscode,test_proxy
+    _check_vscode_status()->dict[str, Any]
+    _check_llm_proxy()->dict[str, Any]
+    _check_roo_cline_config()->dict[str, Any]
+    _check_extensions()->dict[str, Any]
+    _check_providers_config()->dict[str, Any]
+    _check_copilot_conflict()->dict[str, Any]
+    _check_agent_setup()->dict[str, Any]
+    _test_agent_completion()->dict[str, Any]
   src/proxym/cache/__init__.py:
     i: hashlib,os,time,structlog,xxhash,dataclasses.{dataclass,field},difflib.unified_diff,pathlib.Path
     e: FileSnapshot,DeltaPayload,DeltaBuffer
@@ -309,7 +347,7 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
-    e: _debug,_api,_headers,_key
+    e: _debug,_key,_api,_headers
     _api()
     _key()
     _debug()
@@ -317,16 +355,26 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountsPanel,AccountRow,NewAccountForm
+    e: AccountRow,NewAccountForm,AccountsPanel
     AccountRow()
     NewAccountForm()
     AccountsPanel()
+  src/proxym/dashboard/components/diagnostics.jsx:
+    e: DiagRooConfig,DiagAgentTest,DiagAgentSetup,_diagRow,DiagCopilot,_diagWarnBadge,DiagVSCode,DiagProviders
+    _diagBadge(ok;label)
+    _diagWarnBadge(label)
+    _diagRow(label;value;mono)
+    DiagVSCode()
+    DiagProxy()
+    DiagRooConfig()
+    DiagExtensions()
+    DiagProviders()
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,LogPanel,LogRow
+    e: LogRow,useLogFilter,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -334,26 +382,26 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,ProvidersCard,CostSummary,OverviewTab,SystemCard
+    e: CostSummary,SystemCard,OverviewTab,BudgetCards,ProvidersCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/ui.jsx:
-    e: StateBadge,Card,StatusBadge,CostBar
+    e: StatusBadge,StateBadge,Card,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: VMsPanel,VMCard,useVMSelection,useVMSort
+    e: useVMSort,VMsPanel,VMCard,useVMSelection
     useVMSort(vms)
     useVMSelection(vms)
     VMCard()
     VMsPanel()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useLogs,useHealth,useProviders,useDashboardData,useModels,useResources
+    e: useProviders,useBudget,useModels,useResources,useDashboardData,useLogs,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -365,7 +413,7 @@ D:
     e: Dashboard
     Dashboard()
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDate,formatDuration
+    e: formatDuration,formatSize,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -543,6 +591,19 @@ D:
     browser()
     page(browser)
     server()
+  tests/gui/test_gui_vscode.py:
+    i: json,os,time,httpx,pytest,playwright.sync_api.{Page,expect,sync_playwright}
+    e: VSCODE_URL,VSCODE_PASSWORD,PROXY_URL,PROXY_API_KEY,REQUIRED_EXTENSIONS,VSIX_ONLY_EXTENSIONS,CONFLICTING_EXTENSIONS,VSCODE_PROJECT_URL
+    TestVSCodeLogin: test_login_page_loads(2),test_login_page_shows_branding(2),test_wrong_password_rejected(2),test_correct_password_opens_editor(1)  # Test VS Code Web login flow.
+    TestVSCodeExtensions: test_extensions_installed_via_docker(1),test_roo_code_extension_status(1)  # Verify all required extensions are in...
+    TestLLMConfig: test_settings_json_has_roo_code_config(1),test_settings_has_mode_configs(1),test_settings_has_mcp_server(1),test_settings_has_trust_disabled(1),test_settings_has_dark_theme(1)  # Verify VS Code settings have correct...
+    TestProxyLLM: test_proxy_health(1),test_proxy_models_available(1),test_proxy_chat_completion(1),test_proxy_reachable_from_vscode_container(2)  # Test that the proxy actually routes L...
+    TestRooCodeAgent: test_roo_code_sidebar_loads(2),test_roo_code_api_connectivity(2),test_roo_code_keybindings_configured(1),test_workspace_project_mounted(1)  # Test that Roo Code agent can interact...
+    _wait_for_service(url:str;timeout:int=30)->bool
+    browser_ctx()
+    vscode_ready()
+    proxy_ready()
+    logged_in_page(browser_ctx;vscode_ready)
   tests/test_accounts.py:
     i: json,pytest,proxym.accounts
     e: acct_mgr,sample_account,TestAccountCRUD,TestUsageTracking,TestBudgetEnforcement,TestSerialization
