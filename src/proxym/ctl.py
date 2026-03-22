@@ -40,6 +40,10 @@ from proxym.cli.vms import (
 from proxym.cli.browser import (
     cmd_browser_list, cmd_browser_assign, cmd_browser_sync, cmd_browser_snapshot,
 )
+from proxym.cli.vscode import (
+    cmd_vscode_start, cmd_vscode_stop, cmd_vscode_open,
+    cmd_vscode_logs, cmd_vscode_status, cmd_vscode_build,
+)
 
 
 def _make_args(ctx: click.Context, **kwargs) -> SimpleNamespace:
@@ -300,6 +304,60 @@ def browser_snapshot(ctx: click.Context, vm_id: str):
     """Save browser state from VM."""
     args = _make_args(ctx, vm_id=vm_id)
     cmd_browser_snapshot(args)
+
+
+@cli.group(name="vscode")
+def vscode():
+    """Manage VS Code Web service."""
+    pass
+
+
+@vscode.command(name="start")
+@click.pass_context
+def vscode_start(ctx: click.Context):
+    """Start VS Code Web (docker compose up vscode)."""
+    args = _make_args(ctx)
+    cmd_vscode_start(args)
+
+
+@vscode.command(name="stop")
+@click.pass_context
+def vscode_stop(ctx: click.Context):
+    """Stop VS Code Web."""
+    args = _make_args(ctx)
+    cmd_vscode_stop(args)
+
+
+@vscode.command(name="open")
+@click.pass_context
+def vscode_open(ctx: click.Context):
+    """Open VS Code Web in browser."""
+    args = _make_args(ctx)
+    cmd_vscode_open(args)
+
+
+@vscode.command(name="logs")
+@click.pass_context
+def vscode_logs(ctx: click.Context):
+    """Show VS Code Web logs."""
+    args = _make_args(ctx)
+    cmd_vscode_logs(args)
+
+
+@vscode.command(name="status")
+@click.pass_context
+def vscode_status_cmd(ctx: click.Context):
+    """Show VS Code Web container status."""
+    args = _make_args(ctx)
+    cmd_vscode_status(args)
+
+
+@vscode.command(name="build")
+@click.pass_context
+def vscode_build(ctx: click.Context):
+    """Rebuild VS Code Web image."""
+    args = _make_args(ctx)
+    cmd_vscode_build(args)
 
 
 # CLI entry point

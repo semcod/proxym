@@ -3,18 +3,18 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T10:39:53Z'
+  analyzed_at: '2026-03-22T12:44:26Z'
   tool: code2llm
   stats:
-    files: 47
-    lines: 16646
-    functions: 510
-    classes: 63
+    files: 55
+    lines: 17072
+    functions: 525
+    classes: 62
 health:
-  cc_avg: 3.4
+  cc_avg: 3.3
   critical_count: 19
   critical_limit: 10
-  duplicates: 1
+  duplicates: 0
   cycles: 0
   alerts:
   - type: cc_exceeded
@@ -627,16 +627,13 @@ modules:
     type: function
     cc: 13
     fan_out: 14
-- path: src/proxym/virt/_orchestrator.py
-  lines: 808
-  classes: 7
-  methods: 36
+- path: src/proxym/virt/_lifecycle.py
+  lines: 207
+  classes: 1
+  methods: 9
   cc_max: 11
   inbound_deps: 0
   exports:
-  - name: _InfraMixin
-    type: class
-    cc_avg: 3.2
   - name: _LifecycleMixin
     type: class
     cc_avg: 4.4
@@ -644,29 +641,6 @@ modules:
     - name: _create_vm_clonebox
       cc: 11
       fan_out: 16
-  - name: _SnapshotMixin
-    type: class
-    cc_avg: 5.0
-    methods:
-    - name: delete_vm
-      cc: 6
-      fan_out: 11
-  - name: _StateMixin
-    type: class
-    cc_avg: 5.0
-  - name: _ProjectMixin
-    type: class
-    cc_avg: 3.0
-  - name: _ConfigMixin
-    type: class
-    cc_avg: 4.0
-    methods:
-    - name: _inject_vm_config
-      cc: 9
-      fan_out: 11
-  - name: VMOrchestrator
-    type: class
-    cc_avg: 2.8
 - path: src/proxym/accounts/__init__.py
   lines: 346
   classes: 8
@@ -808,6 +782,20 @@ modules:
   - name: VMStatus
     type: class
     cc_avg: 0.0
+- path: src/proxym/virt/_vm_config.py
+  lines: 220
+  classes: 1
+  methods: 7
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: _ConfigMixin
+    type: class
+    cc_avg: 4.0
+    methods:
+    - name: _inject_vm_config
+      cc: 9
+      fan_out: 11
 - path: src/proxym/virt/browser_profiles.py
   lines: 325
   classes: 2
@@ -973,6 +961,16 @@ modules:
     - name: _make_non_stream_response
       cc: 5
       fan_out: 12
+- path: src/proxym/virt/_state.py
+  lines: 94
+  classes: 1
+  methods: 5
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: _StateMixin
+    type: class
+    cc_avg: 5.0
 - path: src/proxym/api/system.py
   lines: 138
   classes: 0
@@ -1109,6 +1107,37 @@ modules:
   - name: CostTrackingMiddleware
     type: class
     cc_avg: 2.0
+- path: src/proxym/virt/_snapshot.py
+  lines: 90
+  classes: 1
+  methods: 4
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: _SnapshotMixin
+    type: class
+    cc_avg: 5.0
+    methods:
+    - name: delete_vm
+      cc: 6
+      fan_out: 11
+- path: scripts/proxym-voice-chat.py
+  lines: 73
+  classes: 0
+  methods: 3
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: check_voice_deps
+    type: function
+    cc: 2
+  - name: install_voice_deps
+    type: function
+    cc: 1
+  - name: main
+    type: function
+    cc: 5
+    fan_out: 10
 - path: src/proxym/api/frontend.py
   lines: 120
   classes: 0
@@ -1164,6 +1193,16 @@ modules:
   - name: MCPRouter
     type: class
     cc_avg: 3.0
+- path: src/proxym/virt/_orchestrator.py
+  lines: 94
+  classes: 1
+  methods: 5
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: VMOrchestrator
+    type: class
+    cc_avg: 2.8
 - path: src/proxym/virt/clonebox_adapter.py
   lines: 209
   classes: 2
@@ -1210,9 +1249,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/ctl.py
-  lines: 306
+  lines: 364
   classes: 0
-  methods: 27
+  methods: 34
   cc_max: 4
   inbound_deps: 0
   exports:
@@ -1292,6 +1331,27 @@ modules:
     type: function
     cc: 1
   - name: browser_snapshot
+    type: function
+    cc: 1
+  - name: vscode
+    type: function
+    cc: 1
+  - name: vscode_start
+    type: function
+    cc: 1
+  - name: vscode_stop
+    type: function
+    cc: 1
+  - name: vscode_open
+    type: function
+    cc: 1
+  - name: vscode_logs
+    type: function
+    cc: 1
+  - name: vscode_status_cmd
+    type: function
+    cc: 1
+  - name: vscode_build
     type: function
     cc: 1
 - path: src/proxym/mcp/registry.py
@@ -1388,12 +1448,37 @@ modules:
   - name: VoiceListener
     type: class
     cc_avg: 2.3
+- path: src/proxym/cli/vscode.py
+  lines: 81
+  classes: 0
+  methods: 8
+  cc_max: 3
+  inbound_deps: 1
+  exports:
+  - name: cmd_vscode_start
+    type: function
+    cc: 2
+  - name: cmd_vscode_stop
+    type: function
+    cc: 2
+  - name: cmd_vscode_open
+    type: function
+    cc: 1
+  - name: cmd_vscode_logs
+    type: function
+    cc: 1
+  - name: cmd_vscode_status
+    type: function
+    cc: 1
+  - name: cmd_vscode_build
+    type: function
+    cc: 2
 - path: src/proxym/config.py
-  lines: 118
+  lines: 124
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 12
+  inbound_deps: 13
   exports:
   - name: Settings
     type: class
@@ -1443,6 +1528,16 @@ modules:
   methods: 1
   cc_max: 3
   inbound_deps: 1
+- path: src/proxym/virt/_project.py
+  lines: 45
+  classes: 1
+  methods: 2
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: _ProjectMixin
+    type: class
+    cc_avg: 3.0
 - path: src/proxym/api/_state.py
   lines: 84
   classes: 0
@@ -1512,7 +1607,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 7
+  inbound_deps: 9
   exports:
   - name: print
     type: function
@@ -1547,6 +1642,16 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: services/vscode/entrypoint.sh
+  lines: 266
+  classes: 0
+  methods: 1
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: print
+    type: function
+    cc: 0
 - path: src/proxym/__init__.py
   lines: 3
   classes: 0
@@ -1649,9 +1754,6 @@ refactoring:
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/virt/_orchestrator.py (808L, 7 classes)
-    impact: high
-    effort: high
   - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
@@ -1690,6 +1792,9 @@ refactoring:
   - action: Reduce useDashboardData fan-out (currently 20)
     impact: medium
     effort: medium
+  - action: Reduce VMsPanel fan-out (currently 18)
+    impact: medium
+    effort: medium
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -1697,7 +1802,7 @@ evolution:
   lines: 11396
   note: Automated analysis
 - date: '2026-03-22'
-  cc_avg: 3.4
+  cc_avg: 3.3
   critical: 19
-  lines: 16646
+  lines: 17072
   note: Automated analysis
