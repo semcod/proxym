@@ -72,6 +72,7 @@ class Settings(BaseSettings):
     # --- VS Code Web ---
     vscode_enabled: bool = Field(False, alias="VSCODE_ENABLED")
     vscode_port: int = Field(8080, alias="VSCODE_PORT")
+    vscode_password: str = Field("proxym-vscode", alias="VSCODE_PASSWORD")
     vscode_project_path: str = Field("./", alias="VSCODE_PROJECT_PATH")
     vscode_workspace_name: str = Field("proxym", alias="VSCODE_WORKSPACE_NAME")
 

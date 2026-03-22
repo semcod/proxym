@@ -1,47 +1,43 @@
-# code2llm/evolution | 525 func | 55f | 2026-03-22
+# code2llm/evolution | 537 func | 63f | 2026-03-22
 
-NEXT[8] (ranked by impact):
-  [1] !! SPLIT-FUNC      VMsPanel  CC=34  fan=18
-      WHY: CC=34 exceeds 15
-      EFFORT: ~1h  IMPACT: 612
-
-  [2] !  SPLIT-FUNC      table  CC=21  fan=15
+NEXT[7] (ranked by impact):
+  [1] !  SPLIT-FUNC      table  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [3] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
+  [2] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [4] !  SPLIT-FUNC      no_rows  CC=21  fan=15
+  [3] !  SPLIT-FUNC      no_rows  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [5] !  SPLIT-FUNC      footer  CC=21  fan=15
+  [4] !  SPLIT-FUNC      footer  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [6] !  SPLIT-FUNC      ratio_columns  CC=21  fan=15
+  [5] !  SPLIT-FUNC      ratio_columns  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [7] !  SPLIT-FUNC      filter_handler  CC=21  fan=15
+  [6] !  SPLIT-FUNC      filter_handler  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [8] !! SPLIT-FUNC      LogPanel  CC=29  fan=8
-      WHY: CC=29 exceeds 15
-      EFFORT: ~1h  IMPACT: 232
+  [7] !  SPLIT-FUNC      LogPanel  CC=21  fan=8
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 168
 
 
 RISKS[0]: none
 
 METRICS-TARGET:
   CC̄:          3.3 → ≤2.3
-  max-CC:      34 → ≤17
+  max-CC:      21 → ≤10
   god-modules: 0 → 0
   high-CC(≥15): 10 → ≤5
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.4 → now CC̄=3.3
+  prev CC̄=3.3 → now CC̄=3.3

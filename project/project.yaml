@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T12:44:26Z'
+  analyzed_at: '2026-03-22T13:09:33Z'
   tool: code2llm
   stats:
-    files: 55
-    lines: 17072
-    functions: 525
+    files: 63
+    lines: 17685
+    functions: 537
     classes: 62
 health:
   cc_avg: 3.3
@@ -17,26 +17,16 @@ health:
   duplicates: 0
   cycles: 0
   alerts:
-  - type: cc_exceeded
-    target: VMsPanel
-    value: 34
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: LogPanel
-    value: 29
-    limit: 15
-    severity: critical
-  - type: high_fan_out
-    target: cmd_status
-    value: 21
-    limit: 10
-    severity: critical
   - type: high_fan_out
     target: useDashboardData
     value: 20
     limit: 10
     severity: critical
+  - type: cc_exceeded
+    target: LogPanel
+    value: 21
+    limit: 15
+    severity: error
   - type: cc_exceeded
     target: table
     value: 21
@@ -68,11 +58,6 @@ health:
     limit: 15
     severity: error
   - type: high_fan_out
-    target: VMsPanel
-    value: 18
-    limit: 10
-    severity: error
-  - type: high_fan_out
     target: detect_firefox_profiles
     value: 17
     limit: 10
@@ -80,11 +65,6 @@ health:
   - type: high_fan_out
     target: _detect_chromium_family
     value: 17
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: _LifecycleMixin._create_vm_clonebox
-    value: 16
     limit: 10
     severity: error
   - type: high_fan_out
@@ -117,214 +97,27 @@ health:
     value: 15
     limit: 10
     severity: error
+  - type: high_fan_out
+    target: ratio_columns
+    value: 15
+    limit: 10
+    severity: error
+  - type: high_fan_out
+    target: filter_handler
+    value: 15
+    limit: 10
+    severity: error
+  - type: cc_exceeded
+    target: useVMSort
+    value: 19
+    limit: 15
+    severity: warning
+  - type: cc_exceeded
+    target: sorted
+    value: 19
+    limit: 15
+    severity: warning
 modules:
-- path: src/proxym/dashboard/panel.jsx
-  lines: 744
-  classes: 0
-  methods: 65
-  cc_max: 34
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 2
-  - name: useEffect
-    type: function
-    cc: 2
-  - name: useCallback
-    type: function
-    cc: 2
-  - name: StatusBadge
-    type: function
-    cc: 2
-  - name: CostBar
-    type: function
-    cc: 4
-  - name: pct
-    type: function
-    cc: 1
-  - name: color
-    type: function
-    cc: 1
-  - name: Card
-    type: function
-    cc: 2
-  - name: ModelsTable
-    type: function
-    cc: 6
-  - name: AccountRow
-    type: function
-    cc: 11
-  - name: a
-    type: function
-    cc: 1
-  - name: NewAccountForm
-    type: function
-    cc: 1
-  - name: handleSubmit
-    type: function
-    cc: 1
-  - name: AccountsPanel
-    type: function
-    cc: 5
-  - name: handleCreate
-    type: function
-    cc: 1
-  - name: formatDate
-    type: function
-    cc: 7
-  - name: date
-    type: function
-    cc: 2
-  - name: now
-    type: function
-    cc: 2
-  - name: diffMs
-    type: function
-    cc: 2
-  - name: diffMins
-    type: function
-    cc: 2
-  - name: diffHours
-    type: function
-    cc: 2
-  - name: diffDays
-    type: function
-    cc: 2
-  - name: formatDuration
-    type: function
-    cc: 5
-  - name: mins
-    type: function
-    cc: 2
-  - name: hours
-    type: function
-    cc: 2
-  - name: days
-    type: function
-    cc: 2
-  - name: formatSize
-    type: function
-    cc: 4
-  - name: StateBadge
-    type: function
-    cc: 3
-  - name: colors
-    type: function
-    cc: 1
-  - name: VMCard
-    type: function
-    cc: 9
-  - name: actions
-    type: function
-    cc: 1
-  - name: VMsPanel
-    type: function
-    cc: 34
-    flag: split
-    fan_out: 18
-  - name: sortedVms
-    type: function
-    cc: 19
-    flag: split
-  - name: comparison
-    type: function
-    cc: 17
-    flag: split
-  - name: aOrder
-    type: function
-    cc: 1
-  - name: bOrder
-    type: function
-    cc: 1
-  - name: aSize
-    type: function
-    cc: 1
-  - name: bSize
-    type: function
-    cc: 1
-  - name: handleSelect
-    type: function
-    cc: 2
-  - name: newSelected
-    type: function
-    cc: 2
-  - name: handleSelectAll
-    type: function
-    cc: 5
-  - name: handleBulkAction
-    type: function
-    cc: 8
-  - name: vmIds
-    type: function
-    cc: 8
-  - name: handleAction
-    type: function
-    cc: 3
-  - name: hasSelected
-    type: function
-    cc: 3
-  - name: allSelected
-    type: function
-    cc: 3
-  - name: runningCount
-    type: function
-    cc: 3
-  - name: stoppedCount
-    type: function
-    cc: 3
-  - name: pausedCount
-    type: function
-    cc: 3
-  - name: DashboardHeader
-    type: function
-    cc: 3
-  - name: TabNav
-    type: function
-    cc: 2
-  - name: CostSummary
-    type: function
-    cc: 6
-  - name: BudgetCards
-    type: function
-    cc: 7
-  - name: dailyUsed
-    type: function
-    cc: 3
-  - name: monthlyUsed
-    type: function
-    cc: 3
-  - name: SystemCard
-    type: function
-    cc: 7
-  - name: ProvidersCard
-    type: function
-    cc: 4
-  - name: OverviewTab
-    type: function
-    cc: 1
-  - name: LogPanel
-    type: function
-    cc: 29
-    flag: split
-  - name: filteredLogs
-    type: function
-    cc: 1
-  - name: errorCount
-    type: function
-    cc: 1
-  - name: warnCount
-    type: function
-    cc: 1
-  - name: Dashboard
-    type: function
-    cc: 7
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
   lines: 735
   classes: 0
@@ -540,6 +333,95 @@ modules:
   - name: width
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/logs.jsx
+  lines: 118
+  classes: 0
+  methods: 6
+  cc_max: 21
+  inbound_deps: 0
+  exports:
+  - name: useLogFilter
+    type: function
+    cc: 8
+  - name: filtered
+    type: function
+    cc: 1
+  - name: errorCount
+    type: function
+    cc: 1
+  - name: warnCount
+    type: function
+    cc: 1
+  - name: LogRow
+    type: function
+    cc: 2
+  - name: LogPanel
+    type: function
+    cc: 21
+    flag: split
+- path: src/proxym/dashboard/components/vms.jsx
+  lines: 252
+  classes: 0
+  methods: 17
+  cc_max: 19
+  inbound_deps: 10
+  exports:
+  - name: useVMSort
+    type: function
+    cc: 19
+    flag: split
+  - name: sorted
+    type: function
+    cc: 19
+    flag: split
+  - name: cmp
+    type: function
+    cc: 17
+    flag: split
+  - name: useVMSelection
+    type: function
+    cc: 12
+    fan_out: 11
+  - name: handleSelect
+    type: function
+    cc: 2
+  - name: next
+    type: function
+    cc: 1
+  - name: handleSelectAll
+    type: function
+    cc: 5
+  - name: handleBulkAction
+    type: function
+    cc: 5
+  - name: vmIds
+    type: function
+    cc: 5
+  - name: VMCard
+    type: function
+    cc: 9
+  - name: actions
+    type: function
+    cc: 1
+  - name: VMsPanel
+    type: function
+    cc: 10
+    fan_out: 12
+  - name: sel
+    type: function
+    cc: 3
+  - name: handleAction
+    type: function
+    cc: 3
+  - name: runningCount
+    type: function
+    cc: 3
+  - name: stoppedCount
+    type: function
+    cc: 3
+  - name: pausedCount
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/__init__.py
   lines: 401
   classes: 4
@@ -627,20 +509,31 @@ modules:
     type: function
     cc: 13
     fan_out: 14
-- path: src/proxym/virt/_lifecycle.py
-  lines: 207
-  classes: 1
-  methods: 9
+- path: src/proxym/dashboard/components/accounts.jsx
+  lines: 76
+  classes: 0
+  methods: 6
   cc_max: 11
   inbound_deps: 0
   exports:
-  - name: _LifecycleMixin
-    type: class
-    cc_avg: 4.4
-    methods:
-    - name: _create_vm_clonebox
-      cc: 11
-      fan_out: 16
+  - name: AccountRow
+    type: function
+    cc: 11
+  - name: a
+    type: function
+    cc: 1
+  - name: NewAccountForm
+    type: function
+    cc: 1
+  - name: handleSubmit
+    type: function
+    cc: 1
+  - name: AccountsPanel
+    type: function
+    cc: 5
+  - name: handleCreate
+    type: function
+    cc: 1
 - path: src/proxym/accounts/__init__.py
   lines: 346
   classes: 8
@@ -675,24 +568,6 @@ modules:
     methods:
     - name: get_cost_summary
       cc: 10
-- path: src/proxym/cli/system.py
-  lines: 159
-  classes: 0
-  methods: 3
-  cc_max: 10
-  inbound_deps: 1
-  exports:
-  - name: cmd_serve
-    type: function
-    cc: 4
-  - name: cmd_status
-    type: function
-    cc: 10
-    fan_out: 21
-  - name: cmd_models
-    type: function
-    cc: 6
-    fan_out: 10
 - path: src/proxym/cache/__init__.py
   lines: 333
   classes: 3
@@ -961,6 +836,116 @@ modules:
     - name: _make_non_stream_response
       cc: 5
       fan_out: 12
+- path: src/proxym/dashboard/components/overview.jsx
+  lines: 100
+  classes: 0
+  methods: 7
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: CostSummary
+    type: function
+    cc: 6
+  - name: BudgetCards
+    type: function
+    cc: 7
+  - name: dailyUsed
+    type: function
+    cc: 3
+  - name: monthlyUsed
+    type: function
+    cc: 3
+  - name: SystemCard
+    type: function
+    cc: 7
+  - name: ProvidersCard
+    type: function
+    cc: 4
+  - name: OverviewTab
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/panel.jsx
+  lines: 33
+  classes: 0
+  methods: 6
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 7
+  - name: useEffect
+    type: function
+    cc: 7
+  - name: useCallback
+    type: function
+    cc: 7
+  - name: Dashboard
+    type: function
+    cc: 7
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/utils/formatters.js
+  lines: 34
+  classes: 0
+  methods: 12
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: formatDate
+    type: function
+    cc: 7
+  - name: date
+    type: function
+    cc: 2
+  - name: now
+    type: function
+    cc: 2
+  - name: diffMs
+    type: function
+    cc: 2
+  - name: diffMins
+    type: function
+    cc: 2
+  - name: diffHours
+    type: function
+    cc: 2
+  - name: diffDays
+    type: function
+    cc: 2
+  - name: formatDuration
+    type: function
+    cc: 5
+  - name: mins
+    type: function
+    cc: 2
+  - name: hours
+    type: function
+    cc: 2
+  - name: days
+    type: function
+    cc: 2
+  - name: formatSize
+    type: function
+    cc: 4
+- path: src/proxym/virt/_lifecycle.py
+  lines: 209
+  classes: 1
+  methods: 11
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: _LifecycleMixin
+    type: class
+    cc_avg: 3.9
+    methods:
+    - name: _create_vm_clonebox
+      cc: 7
+      fan_out: 11
 - path: src/proxym/virt/_state.py
   lines: 94
   classes: 1
@@ -1030,6 +1015,23 @@ modules:
   - name: cmd_browser_snapshot
     type: function
     cc: 2
+- path: src/proxym/cli/system.py
+  lines: 179
+  classes: 0
+  methods: 6
+  cc_max: 6
+  inbound_deps: 1
+  exports:
+  - name: cmd_serve
+    type: function
+    cc: 4
+  - name: cmd_status
+    type: function
+    cc: 3
+  - name: cmd_models
+    type: function
+    cc: 6
+    fan_out: 10
 - path: src/proxym/cli/tts.py
   lines: 85
   classes: 1
@@ -1081,6 +1083,16 @@ modules:
   - name: SessionStore
     type: class
     cc_avg: 2.8
+- path: src/proxym/dashboard/components/models.jsx
+  lines: 40
+  classes: 0
+  methods: 1
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: ModelsTable
+    type: function
+    cc: 6
 - path: src/proxym/mcp/client.py
   lines: 148
   classes: 2
@@ -1139,9 +1151,9 @@ modules:
     cc: 5
     fan_out: 10
 - path: src/proxym/api/frontend.py
-  lines: 120
+  lines: 192
   classes: 0
-  methods: 6
+  methods: 14
   cc_max: 5
   inbound_deps: 0
   exports:
@@ -1152,6 +1164,30 @@ modules:
     type: function
     cc: 1
   - name: dashboard_api_js
+    type: function
+    cc: 1
+  - name: dashboard_formatters_js
+    type: function
+    cc: 1
+  - name: dashboard_ui_jsx
+    type: function
+    cc: 1
+  - name: dashboard_models_jsx
+    type: function
+    cc: 1
+  - name: dashboard_accounts_jsx
+    type: function
+    cc: 1
+  - name: dashboard_layout_jsx
+    type: function
+    cc: 1
+  - name: dashboard_overview_jsx
+    type: function
+    cc: 1
+  - name: dashboard_vms_jsx
+    type: function
+    cc: 1
+  - name: dashboard_logs_jsx
     type: function
     cc: 1
   - name: dashboard_jsx
@@ -1354,6 +1390,34 @@ modules:
   - name: vscode_build
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/ui.jsx
+  lines: 52
+  classes: 0
+  methods: 7
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: StatusBadge
+    type: function
+    cc: 2
+  - name: CostBar
+    type: function
+    cc: 4
+  - name: pct
+    type: function
+    cc: 1
+  - name: color
+    type: function
+    cc: 1
+  - name: Card
+    type: function
+    cc: 2
+  - name: StateBadge
+    type: function
+    cc: 3
+  - name: colors
+    type: function
+    cc: 1
 - path: src/proxym/mcp/registry.py
   lines: 113
   classes: 3
@@ -1509,6 +1573,19 @@ modules:
   - name: post
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/layout.jsx
+  lines: 49
+  classes: 0
+  methods: 2
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: DashboardHeader
+    type: function
+    cc: 3
+  - name: TabNav
+    type: function
+    cc: 2
 - path: src/proxym/main.py
   lines: 138
   classes: 0
@@ -1643,7 +1720,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: services/vscode/entrypoint.sh
-  lines: 266
+  lines: 323
   classes: 0
   methods: 1
   cc_max: 0
@@ -1708,24 +1785,15 @@ modules:
   cc_max: 0
   inbound_deps: 0
 hotspots:
-- name: cmd_status
-  fan_out: 21
-  note: Orchestrates 21 calls
 - name: useDashboardData
   fan_out: 20
   note: Orchestrates 20 calls
-- name: VMsPanel
-  fan_out: 18
-  note: Orchestrates 18 calls
 - name: detect_firefox_profiles
   fan_out: 17
   note: Detect Firefox profiles by parsing profiles.ini.
 - name: _detect_chromium_family
   fan_out: 17
   note: Detect profiles for Chrome/Chromium from Local State file.
-- name: _LifecycleMixin._create_vm_clonebox
-  fan_out: 16
-  note: Create VM via clonebox CLI with injected cloud-init config.
 - name: analyze_request
   fan_out: 15
   note: Analysis pipeline, 15 stages
@@ -1738,22 +1806,36 @@ hotspots:
 - name: table_body_rows
   fan_out: 15
   note: Orchestrates 15 calls
+- name: no_rows
+  fan_out: 15
+  note: Orchestrates 15 calls
+- name: footer
+  fan_out: 15
+  note: Orchestrates 15 calls
+- name: ratio_columns
+  fan_out: 15
+  note: Orchestrates 15 calls
 refactoring:
   priorities:
-  - action: Split VMsPanel (CC=34 → target CC<10)
-    impact: high
-    effort: low
-    module: panel.jsx
-  - action: Split LogPanel (CC=29 → target CC<10)
-    impact: high
-    effort: low
-    module: panel.jsx
-  - action: Split god module src/proxym/dashboard/panel.jsx (744L, 0 classes)
-    impact: high
-    effort: high
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
+  - action: Split LogPanel (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: logs.jsx
+  - action: Split useVMSort (CC=19 → target CC<10)
+    impact: medium
+    effort: low
+    module: vms.jsx
+  - action: Split sorted (CC=19 → target CC<10)
+    impact: medium
+    effort: low
+    module: vms.jsx
+  - action: Split cmp (CC=17 → target CC<10)
+    impact: medium
+    effort: low
+    module: vms.jsx
   - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
@@ -1778,21 +1860,13 @@ refactoring:
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
-  - action: Split sortedVms (CC=19 → target CC<10)
-    impact: medium
-    effort: low
-    module: panel.jsx
-  - action: Split comparison (CC=17 → target CC<10)
-    impact: medium
-    effort: low
-    module: panel.jsx
-  - action: Reduce cmd_status fan-out (currently 21)
-    impact: medium
-    effort: medium
   - action: Reduce useDashboardData fan-out (currently 20)
     impact: medium
     effort: medium
-  - action: Reduce VMsPanel fan-out (currently 18)
+  - action: Reduce detect_firefox_profiles fan-out (currently 17)
+    impact: medium
+    effort: medium
+  - action: Reduce _detect_chromium_family fan-out (currently 17)
     impact: medium
     effort: medium
 evolution:
@@ -1804,5 +1878,5 @@ evolution:
 - date: '2026-03-22'
   cc_avg: 3.3
   critical: 19
-  lines: 17072
+  lines: 17685
   note: Automated analysis

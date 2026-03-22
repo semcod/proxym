@@ -60,14 +60,14 @@
 <p style="color:var(--muted);font-size:.85rem;">
   Analyzed 2026-03-22 by code2llm
   &nbsp;·&nbsp; Primary language: <strong>python</strong>
-  &nbsp;·&nbsp; Python: 57, Shell: 6, JavaScript: 5
+  &nbsp;·&nbsp; Python: 57, JavaScript: 13, Shell: 6
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">525</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">537</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">62</div><div class="label">Classes</div></div>
-  <div class="card"><div class="value">55</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">17,072</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">63</div><div class="label">Files</div></div>
+  <div class="card"><div class="value">17,685</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">3.3</div><div class="label">Avg CC</div></div>
   <div class="card"><div class="value">19</div><div class="label">Critical (CC≥10)</div></div>
@@ -96,24 +96,16 @@
     <div class="evo-cards">
       <div class="card"><div class="value">3.3</div><div class="label">CC̄ →</div></div>
       <div class="card"><div class="value">19</div><div class="label">Critical ↑</div></div>
-      <div class="card"><div class="value">17072</div><div class="label">Lines</div></div>
+      <div class="card"><div class="value">17685</div><div class="label">Lines</div></div>
     </div>
     <p class="trend" style="margin-top:.5rem;">Run analysis multiple times to build a trend chart (≥3 data points needed).</p>
   </div>
   <div>
-    <h2>Top Modules (68)</h2>
+    <h2>Top Modules (76)</h2>
     <div class="card"><div class="table-wrap">
     <table>
       <thead><tr><th>Module</th><th>Path</th><th style="text-align:right">Lines</th><th style="text-align:right">Funcs</th><th style="text-align:right">Classes</th><th style="text-align:right">CC max</th></tr></thead>
       <tbody>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>panel.jsx</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard</td>
-                <td style="text-align:right">744</td>
-                <td style="text-align:right">65</td>
-                <td style="text-align:right">0</td>
-                <td style="text-align:right">34</td>
-            </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>coverage_html_cb_dd2e7eb5.js</td>
                 <td style="color:var(--muted);font-size:.75rem">htmlcov</td>
@@ -187,6 +179,14 @@
                 <td style="text-align:right">9</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#89e051;margin-right:6px"></span>entrypoint.sh</td>
+                <td style="color:var(--muted);font-size:.75rem">services/vscode</td>
+                <td style="text-align:right">323</td>
+                <td style="text-align:right">1</td>
+                <td style="text-align:right">0</td>
+                <td style="text-align:right">0</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_pipeline.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
                 <td style="text-align:right">299</td>
@@ -197,14 +197,6 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#89e051;margin-right:6px"></span>entrypoint.sh</td>
                 <td style="color:var(--muted);font-size:.75rem">TODO</td>
-                <td style="text-align:right">266</td>
-                <td style="text-align:right">1</td>
-                <td style="text-align:right">0</td>
-                <td style="text-align:right">0</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#89e051;margin-right:6px"></span>entrypoint.sh</td>
-                <td style="color:var(--muted);font-size:.75rem">services/vscode</td>
                 <td style="text-align:right">266</td>
                 <td style="text-align:right">1</td>
                 <td style="text-align:right">0</td>
@@ -227,6 +219,14 @@
                 <td style="text-align:right">5</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>vms.jsx</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard/components</td>
+                <td style="text-align:right">252</td>
+                <td style="text-align:right">17</td>
+                <td style="text-align:right">0</td>
+                <td style="text-align:right">19</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_vm_config.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/virt</td>
                 <td style="text-align:right">220</td>
@@ -243,6 +243,14 @@
                 <td style="text-align:right">9</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_lifecycle.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/virt</td>
+                <td style="text-align:right">209</td>
+                <td style="text-align:right">11</td>
+                <td style="text-align:right">1</td>
+                <td style="text-align:right">7</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>clonebox_adapter.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/virt</td>
                 <td style="text-align:right">209</td>
@@ -257,14 +265,6 @@
                 <td style="text-align:right">9</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">9</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_lifecycle.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/virt</td>
-                <td style="text-align:right">207</td>
-                <td style="text-align:right">9</td>
-                <td style="text-align:right">1</td>
-                <td style="text-align:right">11</td>
             </tr></tbody>
     </table>
     </div></div>
@@ -278,31 +278,17 @@
   <tbody>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
-                <td>VMsPanel</td>
-                <td>cc_exceeded</td>
-                <td>34</td>
-                <td>15</td>
-            </tr>
-            <tr class="critical">
-                <td><span class="badge critical">critical</span></td>
-                <td>LogPanel</td>
-                <td>cc_exceeded</td>
-                <td>29</td>
-                <td>15</td>
-            </tr>
-            <tr class="critical">
-                <td><span class="badge critical">critical</span></td>
-                <td>cmd_status</td>
-                <td>high_fan_out</td>
-                <td>21</td>
-                <td>10</td>
-            </tr>
-            <tr class="critical">
-                <td><span class="badge critical">critical</span></td>
                 <td>useDashboardData</td>
                 <td>high_fan_out</td>
                 <td>20</td>
                 <td>10</td>
+            </tr>
+            <tr class="error">
+                <td><span class="badge error">error</span></td>
+                <td>LogPanel</td>
+                <td>cc_exceeded</td>
+                <td>21</td>
+                <td>15</td>
             </tr>
             <tr class="error">
                 <td><span class="badge error">error</span></td>
@@ -348,13 +334,6 @@
             </tr>
             <tr class="error">
                 <td><span class="badge error">error</span></td>
-                <td>VMsPanel</td>
-                <td>high_fan_out</td>
-                <td>18</td>
-                <td>10</td>
-            </tr>
-            <tr class="error">
-                <td><span class="badge error">error</span></td>
                 <td>detect_firefox_profiles</td>
                 <td>high_fan_out</td>
                 <td>17</td>
@@ -369,14 +348,35 @@
             </tr>
             <tr class="error">
                 <td><span class="badge error">error</span></td>
-                <td>_LifecycleMixin._create_vm_clonebox</td>
+                <td>analyze_request</td>
                 <td>high_fan_out</td>
-                <td>16</td>
+                <td>15</td>
                 <td>10</td>
             </tr>
             <tr class="error">
                 <td><span class="badge error">error</span></td>
-                <td>analyze_request</td>
+                <td>sortColumn</td>
+                <td>high_fan_out</td>
+                <td>15</td>
+                <td>10</td>
+            </tr>
+            <tr class="error">
+                <td><span class="badge error">error</span></td>
+                <td>table</td>
+                <td>high_fan_out</td>
+                <td>15</td>
+                <td>10</td>
+            </tr>
+            <tr class="error">
+                <td><span class="badge error">error</span></td>
+                <td>table_body_rows</td>
+                <td>high_fan_out</td>
+                <td>15</td>
+                <td>10</td>
+            </tr>
+            <tr class="error">
+                <td><span class="badge error">error</span></td>
+                <td>no_rows</td>
                 <td>high_fan_out</td>
                 <td>15</td>
                 <td>10</td>
@@ -392,19 +392,9 @@
   <thead><tr><th>Function</th><th>Fan-out</th><th>Note</th></tr></thead>
   <tbody>
             <tr>
-                <td><strong>cmd_status</strong></td>
-                <td>21</td>
-                <td>Orchestrates 21 calls</td>
-            </tr>
-            <tr>
                 <td><strong>useDashboardData</strong></td>
                 <td>20</td>
                 <td>Orchestrates 20 calls</td>
-            </tr>
-            <tr>
-                <td><strong>VMsPanel</strong></td>
-                <td>18</td>
-                <td>Orchestrates 18 calls</td>
             </tr>
             <tr>
                 <td><strong>detect_firefox_profiles</strong></td>
@@ -415,11 +405,6 @@
                 <td><strong>_detect_chromium_family</strong></td>
                 <td>17</td>
                 <td>Detect profiles for Chrome/Chromium from Local State file.</td>
-            </tr>
-            <tr>
-                <td><strong>_LifecycleMixin._create_vm_clonebox</strong></td>
-                <td>16</td>
-                <td>Create VM via clonebox CLI with injected cloud-init config.</td>
             </tr>
             <tr>
                 <td><strong>analyze_request</strong></td>
@@ -440,104 +425,113 @@
                 <td><strong>table_body_rows</strong></td>
                 <td>15</td>
                 <td>Orchestrates 15 calls</td>
+            </tr>
+            <tr>
+                <td><strong>no_rows</strong></td>
+                <td>15</td>
+                <td>Orchestrates 15 calls</td>
+            </tr>
+            <tr>
+                <td><strong>footer</strong></td>
+                <td>15</td>
+                <td>Orchestrates 15 calls</td>
+            </tr>
+            <tr>
+                <td><strong>ratio_columns</strong></td>
+                <td>15</td>
+                <td>Orchestrates 15 calls</td>
             </tr></tbody>
 </table>
 </div></div>
 </div>
 
 <div>
-<h2>Refactoring Priorities (15)</h2>
+<h2>Refactoring Priorities (14)</h2>
 <div class="card"><div class="table-wrap">
 <table>
   <thead><tr><th>#</th><th>Action</th><th>Impact</th><th>Effort</th></tr></thead>
   <tbody>
             <tr>
                 <td>1</td>
-                <td>Split VMsPanel (CC=34 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>2</td>
-                <td>Split LogPanel (CC=29 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>3</td>
-                <td>Split god module src/proxym/dashboard/panel.jsx (744L, 0 classes)</td>
-                <td><span class="badge high">high</span></td>
-                <td>high</td>
-            </tr>
-            <tr>
-                <td>4</td>
                 <td>Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)</td>
                 <td><span class="badge high">high</span></td>
                 <td>high</td>
             </tr>
             <tr>
+                <td>2</td>
+                <td>Split LogPanel (CC=21 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>3</td>
+                <td>Split useVMSort (CC=19 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>4</td>
+                <td>Split sorted (CC=19 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
                 <td>5</td>
-                <td>Split table (CC=21 → target CC<10)</td>
+                <td>Split cmp (CC=17 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>6</td>
-                <td>Split table_body_rows (CC=21 → target CC<10)</td>
+                <td>Split table (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>7</td>
-                <td>Split no_rows (CC=21 → target CC<10)</td>
+                <td>Split table_body_rows (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>8</td>
-                <td>Split footer (CC=21 → target CC<10)</td>
+                <td>Split no_rows (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>9</td>
-                <td>Split ratio_columns (CC=21 → target CC<10)</td>
+                <td>Split footer (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>10</td>
-                <td>Split filter_handler (CC=21 → target CC<10)</td>
+                <td>Split ratio_columns (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>11</td>
-                <td>Split sortedVms (CC=19 → target CC<10)</td>
+                <td>Split filter_handler (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>12</td>
-                <td>Split comparison (CC=17 → target CC<10)</td>
-                <td><span class="badge medium">medium</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>13</td>
-                <td>Reduce cmd_status fan-out (currently 21)</td>
-                <td><span class="badge medium">medium</span></td>
-                <td>medium</td>
-            </tr>
-            <tr>
-                <td>14</td>
                 <td>Reduce useDashboardData fan-out (currently 20)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>medium</td>
             </tr>
             <tr>
-                <td>15</td>
-                <td>Reduce VMsPanel fan-out (currently 18)</td>
+                <td>13</td>
+                <td>Reduce detect_firefox_profiles fan-out (currently 17)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>medium</td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>Reduce _detect_chromium_family fan-out (currently 17)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>medium</td>
             </tr></tbody>
@@ -546,7 +540,7 @@
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-22 12:44</footer>
+<footer>Generated by code2llm on 2026-03-22 13:09</footer>
 
 <script>
 // Evolution chart disabled — fewer than 3 data points
@@ -556,10 +550,10 @@ const langCtx = document.getElementById('langChart').getContext('2d');
 new Chart(langCtx, {
   type: 'doughnut',
   data: {
-    labels: ['Python', 'Shell', 'JavaScript'],
+    labels: ['Python', 'JavaScript', 'Shell'],
     datasets: [{
-      data: [57, 6, 5],
-      backgroundColor: ['#3572A5', '#89e051', '#f7df1e'],
+      data: [57, 13, 6],
+      backgroundColor: ['#3572A5', '#f7df1e', '#89e051'],
       borderColor: 'var(--border)', borderWidth: 1
     }]
   },
@@ -576,8 +570,8 @@ const modLinesCtx = document.getElementById('modLinesChart').getContext('2d');
 new Chart(modLinesCtx, {
   type: 'bar',
   data: {
-    labels: ['panel.jsx', 'coverage_html_cb_dd2e7eb5.js', '__init__.py', 'ctl.py', 'self_server.py', '__init__.py', '__init__.py', '__init__.py', '__init__.py', 'browser_profiles.py', '_pipeline.py', 'entrypoint.sh', 'entrypoint.sh', 'strategy.py', 'dsl.py'],
-    datasets: [{ label: 'Lines', data: [744, 735, 401, 364, 349, 346, 340, 333, 330, 325, 299, 266, 266, 263, 254],
+    labels: ['coverage_html_cb_dd2e7eb5.js', '__init__.py', 'ctl.py', 'self_server.py', '__init__.py', '__init__.py', '__init__.py', '__init__.py', 'browser_profiles.py', 'entrypoint.sh', '_pipeline.py', 'entrypoint.sh', 'strategy.py', 'dsl.py', 'vms.jsx'],
+    datasets: [{ label: 'Lines', data: [735, 401, 364, 349, 346, 340, 333, 330, 325, 323, 299, 266, 263, 254, 252],
       backgroundColor: '#3b82f6'
     }]
   },
@@ -596,8 +590,8 @@ const modFuncsCtx = document.getElementById('modFuncsChart').getContext('2d');
 new Chart(modFuncsCtx, {
   type: 'bar',
   data: {
-    labels: ['panel.jsx', 'coverage_html_cb_dd2e7eb5.js', 'ctl.py', 'useDashboardData.js', '__init__.py', '__init__.py', 'clonebox_adapter.py', '_pipeline.py', 'strategy.py', '__init__.py', 'self_server.py', 'chat.py', 'browser_profiles.py', '__init__.py', '_lifecycle.py'],
-    datasets: [{ label: 'Functions', data: [65, 65, 34, 25, 24, 20, 17, 16, 14, 14, 14, 12, 11, 10, 9],
+    labels: ['coverage_html_cb_dd2e7eb5.js', 'ctl.py', 'useDashboardData.js', '__init__.py', '__init__.py', 'vms.jsx', 'clonebox_adapter.py', '_pipeline.py', 'strategy.py', '__init__.py', 'frontend.py', 'self_server.py', 'chat.py', 'formatters.js', 'browser_profiles.py'],
+    datasets: [{ label: 'Functions', data: [65, 34, 25, 24, 20, 17, 17, 16, 14, 14, 14, 14, 12, 12, 11],
       backgroundColor: '#22c55e'
     }]
   },

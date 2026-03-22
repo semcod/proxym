@@ -1,6 +1,6 @@
-# proxy/flow | 525 func | 12 pipelines | 9 hub-types | 2026-03-22
+# proxy/flow | 537 func | 12 pipelines | 9 hub-types | 2026-03-22
 
-PIPELINES[12] (Core:5, IO:2, Unknown:5):
+PIPELINES[12] (Core:4, IO:2, Unknown:6):
   Src [IO]: click.Context → float
               → browser_list(ctx:click.Context)         CC=1    pure ▶
               → cmd_browser_list(args)                  CC=6    IO
@@ -37,11 +37,11 @@ PIPELINES[12] (Core:5, IO:2, Unknown:5):
 
   Src [IO]: VMConfig → Path | None
               → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
-              → _create_vm_clonebox(config:VMConfig) → None CC=11   IO
+              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
               → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
               → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
               → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: _create_vm_clonebox(CC=11)
+              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
 
   Src [Unknown]: ? → bool
               → list_vms() → list[VMStatus]             CC=3    pure ▶
@@ -59,12 +59,12 @@ PIPELINES[12] (Core:5, IO:2, Unknown:5):
               → _detect_frameworks(root:Path) → list[str] CC=7    IO ■
               PURITY: 3/5 pure  BOTTLENECK: detect_project(CC=8)
 
-  Src [Core]: click.Context → Settings
+  Src [Unknown]: click.Context → ?
               → status(ctx:click.Context, fmt:str)      CC=1    pure ▶
-              → cmd_status(args)                        CC=10   IO
-              → make_client(base:str, key:str) → httpx.Client CC=3    pure
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 2/4 pure  BOTTLENECK: cmd_status(CC=10)
+              → cmd_status(args)                        CC=3    IO
+              → _print_status_human(output:dict) → None CC=5    IO
+              → print()                                 CC=0    IO ■
+              PURITY: 1/4 pure  BOTTLENECK: _print_status_human(CC=5)
 
   Src [Core]: click.Context → ?
               → models(ctx:click.Context, fmt:str)      CC=1    pure ▶
@@ -96,12 +96,9 @@ PIPELINES[12] (Core:5, IO:2, Unknown:5):
 
 
 TRANSFORMS (fan-out ≥10):
-  cmd_status(args)                                        fan=21   !! side-effects
   useDashboardData()                                      fan=20   !! side-effects
-  VMsPanel()                                              fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
-  _create_vm_clonebox(config:VMConfig) → None             fan=16   PIPELINE:_LifecycleMixin.entry
   analyze_request(messages:list[dict]) → AnalysisResult   fan=15   fan=15
   sortColumn()                                            fan=15   fan=15
   table()                                                 fan=15   fan=15
@@ -111,6 +108,9 @@ TRANSFORMS (fan-out ≥10):
   ratio_columns()                                         fan=15   fan=15
   filter_handler()                                        fan=15   fan=15
   get_logs(lines:int, level:str | None)                   fan=14   fan=14
+  system_status()                                         fan=13   fan=13
+  _format_status_data(raw:dict, proxy_url:str) → dict     fan=12   fan=12
+  cmd_chat(args) → None                                   fan=12   fan=12
 
 CONTRACTS:
   Pipeline: Src
@@ -221,7 +221,7 @@ CONTRACTS:
     _create_vm_clonebox(config:VMConfig) → None
       IN:  config:VMConfig
       OUT: None
-      SIDE-EFFECT: IO(write_text, unlink)
+      SIDE-EFFECT: IO(unlink)
 
     _inject_vm_config(config:VMConfig) → dict[str, Any]
       IN:  config:VMConfig
@@ -291,16 +291,17 @@ CONTRACTS:
     cmd_status(args)
       IN:  args
       OUT: None
+      SIDE-EFFECT: IO(print, print, dump)
+
+    _print_status_human(output:dict) → None
+      IN:  output:dict
+      OUT: None
       SIDE-EFFECT: IO(print, print, print)
 
-    make_client(base:str, key:str) → httpx.Client
-      IN:  base:str, key:str
-      OUT: httpx.Client
-
-    get_settings() → Settings
+    print()
       IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
+      OUT: None
+      SIDE-EFFECT: IO(name:print)
 
   Pipeline: Src
     models(ctx:click.Context, fmt:str)
@@ -382,44 +383,44 @@ CONTRACTS:
       SIDE-EFFECT: global(_settings)
 
 
-DATA_TYPES (by cross-function usage) [306 annotated, 3 inferred / 525 functions]:
-  str                  consumed:159 produced:36   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [311 annotated, 3 inferred / 537 functions]:
+  str                  consumed:160 produced:37   !! HUB-TYPE → split interface
   int                  consumed:29  produced:3    !! HUB-TYPE → split interface
-  click.Context        consumed:29  produced:0    !! HUB-TYPE → split interface
+  dict                 consumed:19  produced:12   !! HUB-TYPE → split interface
   bool                 consumed:9   produced:20 
-  dict                 consumed:17  produced:10   !! HUB-TYPE → split interface
+  click.Context        consumed:29  produced:0    !! HUB-TYPE → split interface
   str | None           consumed:17  produced:6    !! HUB-TYPE → split interface
   list[str]            consumed:13  produced:9    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:3   produced:17 
-  VMConfig             consumed:14  produced:1    !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:4   produced:17 
+  VMConfig             consumed:15  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:10  produced:2    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Path                 consumed:9   produced:0    input-heavy (read-only flow)
   AnalysisResult       consumed:5   produced:3  
-  Request              consumed:7   produced:0    input-heavy (read-only flow)
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  ProjectContext       consumed:2   produced:3  
+  Request              consumed:7   produced:0    input-heavy (read-only flow)
+  Path | None          consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
-  list[MCPServerSpec]  consumed:1   produced:3    narrow scope
-  list                 consumed:4   produced:0    narrow scope
+  ProjectContext       consumed:2   produced:3  
+  TaskTier             consumed:3   produced:1    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 159 consumers → split into:
+    str → 160 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 29 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
+    dict → 19 consumers → split into:
+      - replace with typed alternatives (dataclass/TypedDict)
     click.Context → 29 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict → 17 consumers → split into:
-      - replace with typed alternatives (dataclass/TypedDict)
     str | None → 17 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[str] → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     float → 19 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    VMConfig → 14 consumers → split into:
+    VMConfig → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[dict] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -438,7 +439,7 @@ SIDE_EFFECTS:
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
-    Src             ██░░ 50% pure
+    Src             █░░░ 25% pure
     Src             █░░░ 25% pure
     Src             █░░░ 25% pure
     Src             █░░░ 25% pure

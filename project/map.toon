@@ -1,6 +1,6 @@
-# proxy | 70f 10241L | python:59,javascript:5,shell:6
+# proxy | 78f 10402L | python:59,javascript:13,shell:6
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[70]:
+M[78]:
   TODO/entrypoint.sh,266
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
@@ -12,7 +12,7 @@ M[70]:
   scripts/proxym-voice-chat.py,73
   scripts/proxym-voice-server.sh,64
   scripts/setup.sh,93
-  services/vscode/entrypoint.sh,266
+  services/vscode/entrypoint.sh,323
   src/proxym/__init__.py,3
   src/proxym/accounts/__init__.py,346
   src/proxym/api/__init__.py,16
@@ -20,7 +20,7 @@ M[70]:
   src/proxym/api/_state.py,84
   src/proxym/api/completions.py,31
   src/proxym/api/context_api.py,86
-  src/proxym/api/frontend.py,120
+  src/proxym/api/frontend.py,192
   src/proxym/api/system.py,138
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
@@ -29,7 +29,7 @@ M[70]:
   src/proxym/cli/browser.py,65
   src/proxym/cli/chat.py,215
   src/proxym/cli/dsl.py,254
-  src/proxym/cli/system.py,159
+  src/proxym/cli/system.py,179
   src/proxym/cli/tts.py,85
   src/proxym/cli/vms.py,107
   src/proxym/cli/voice.py,81
@@ -43,8 +43,16 @@ M[70]:
   src/proxym/ctl.py,364
   src/proxym/dashboard/__init__.py,401
   src/proxym/dashboard/api.js,11
+  src/proxym/dashboard/components/accounts.jsx,76
+  src/proxym/dashboard/components/layout.jsx,49
+  src/proxym/dashboard/components/logs.jsx,118
+  src/proxym/dashboard/components/models.jsx,40
+  src/proxym/dashboard/components/overview.jsx,100
+  src/proxym/dashboard/components/ui.jsx,52
+  src/proxym/dashboard/components/vms.jsx,252
   src/proxym/dashboard/hooks/useDashboardData.js,148
-  src/proxym/dashboard/panel.jsx,744
+  src/proxym/dashboard/panel.jsx,33
+  src/proxym/dashboard/utils/formatters.js,34
   src/proxym/main.py,138
   src/proxym/mcp/__init__.py,24
   src/proxym/mcp/client.py,148
@@ -60,7 +68,7 @@ M[70]:
   src/proxym/virt/_config.py,94
   src/proxym/virt/_enums.py,18
   src/proxym/virt/_infra.py,118
-  src/proxym/virt/_lifecycle.py,207
+  src/proxym/virt/_lifecycle.py,209
   src/proxym/virt/_orchestrator.py,94
   src/proxym/virt/_project.py,45
   src/proxym/virt/_snapshot.py,90
@@ -72,73 +80,14 @@ M[70]:
   src/proxym/watch/__init__.py,146
   src/proxym/watch/client.py,4
 D:
-  src/proxym/dashboard/panel.jsx:
-    e: useState,useEffect,useCallback,StatusBadge,CostBar,pct,color,Card,ModelsTable,AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate,formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize,StateBadge,colors,VMCard,actions,VMsPanel,sortedVms,comparison,aOrder,bOrder,aSize,bSize,handleSelect,newSelected,handleSelectAll,handleBulkAction,vmIds,handleAction,hasSelected,allSelected,runningCount,stoppedCount,pausedCount,DashboardHeader,TabNav,CostSummary,BudgetCards,dailyUsed,monthlyUsed,SystemCard,ProvidersCard,OverviewTab,LogPanel,filteredLogs,errorCount,warnCount,Dashboard,data,root
-    useState()
-    useEffect()
-    useCallback()
-    StatusBadge()
-    CostBar()
-    pct()
-    color()
-    Card()
-    ModelsTable()
-    AccountRow()
-    a()
-    NewAccountForm()
-    handleSubmit()
-    AccountsPanel()
-    handleCreate()
-    formatDate()
-    date()
-    now()
-    diffMs()
-    diffMins()
-    diffHours()
-    diffDays()
-    formatDuration()
-    mins()
-    hours()
-    days()
-    formatSize()
-    StateBadge()
-    colors()
-    VMCard()
-    actions()
-    VMsPanel()
-    sortedVms()
-    comparison()
-    aOrder()
-    bOrder()
-    aSize()
-    bSize()
-    handleSelect()
-    newSelected()
-    handleSelectAll()
-    handleBulkAction()
-    vmIds()
-    handleAction()
-    hasSelected()
-    allSelected()
-    runningCount()
-    stoppedCount()
-    pausedCount()
-    DashboardHeader()
-    TabNav()
-    CostSummary()
-    BudgetCards()
-    dailyUsed()
-    monthlyUsed()
-    SystemCard()
-    ProvidersCard()
-    OverviewTab()
-    LogPanel()
-    filteredLogs()
+  src/proxym/dashboard/components/logs.jsx:
+    e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel
+    useLogFilter()
+    filtered()
     errorCount()
     warnCount()
-    Dashboard()
-    data()
-    root()
+    LogRow()
+    LogPanel()
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -218,6 +167,25 @@ D:
     ctxs()
     ctxs_text()
     width()
+  src/proxym/dashboard/components/vms.jsx:
+    e: useVMSort,sorted,cmp,useVMSelection,handleSelect,next,handleSelectAll,handleBulkAction,vmIds,VMCard,actions,VMsPanel,sel,handleAction,runningCount,stoppedCount,pausedCount
+    useVMSort()
+    sorted()
+    cmp()
+    useVMSelection()
+    handleSelect()
+    next()
+    handleSelectAll()
+    handleBulkAction()
+    vmIds()
+    VMCard()
+    actions()
+    VMsPanel()
+    sel()
+    handleAction()
+    runningCount()
+    stoppedCount()
+    pausedCount()
   src/proxym/dashboard/__init__.py:
     e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms,dashboard_root,system_status,list_providers,get_logs
     CreateAccountReq(BaseModel):
@@ -248,14 +216,14 @@ D:
     system_status()
     list_providers()
     get_logs(lines;level)
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin
-    _LifecycleMixin: create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-  src/proxym/cli/system.py:
-    e: cmd_serve,cmd_status,cmd_models
-    cmd_serve(args)
-    cmd_status(args)
-    cmd_models(args)
+  src/proxym/dashboard/components/accounts.jsx:
+    e: AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate
+    AccountRow()
+    a()
+    NewAccountForm()
+    handleSubmit()
+    AccountsPanel()
+    handleCreate()
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType(str,Enum):
@@ -396,6 +364,9 @@ Tracks spend ...
     refresh()
     isUp()
     i()
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin
+    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
   src/proxym/virt/_state.py:
     e: _StateMixin
     _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
@@ -406,6 +377,37 @@ Tracks spend ...
     _calculate_cost(model;prompt_tokens;completion_tokens)
     _inject_context(messages)
     _resolve_model_alias(requested_model)
+  src/proxym/dashboard/utils/formatters.js:
+    e: formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize
+    formatDate()
+    date()
+    now()
+    diffMs()
+    diffMins()
+    diffHours()
+    diffDays()
+    formatDuration()
+    mins()
+    hours()
+    days()
+    formatSize()
+  src/proxym/dashboard/panel.jsx:
+    e: useState,useEffect,useCallback,Dashboard,data,root
+    useState()
+    useEffect()
+    useCallback()
+    Dashboard()
+    data()
+    root()
+  src/proxym/dashboard/components/overview.jsx:
+    e: CostSummary,BudgetCards,dailyUsed,monthlyUsed,SystemCard,ProvidersCard,OverviewTab
+    CostSummary()
+    BudgetCards()
+    dailyUsed()
+    monthlyUsed()
+    SystemCard()
+    ProvidersCard()
+    OverviewTab()
   src/proxym/middleware/__init__.py:
     e: AuthMiddleware,CostTrackingMiddleware
     AuthMiddleware(BaseHTTPMiddleware): __init__(2),dispatch(2)  # Simple bearer token auth (matches LiteLLM master_key pattern...
@@ -413,6 +415,14 @@ Tracks spend ...
   src/proxym/virt/_snapshot.py:
     e: _SnapshotMixin
     _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
+  src/proxym/cli/system.py:
+    e: cmd_serve,_fetch_all_status,_format_status_data,_print_status_human,cmd_status,cmd_models
+    cmd_serve(args)
+    _fetch_all_status(client)
+    _format_status_data(raw;proxy_url)
+    _print_status_human(output)
+    cmd_status(args)
+    cmd_models(args)
   src/proxym/cli/browser.py:
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
     cmd_browser_list(args)
@@ -463,6 +473,9 @@ Parameters
     list_models()
     budget_status()
     context_stats()
+  src/proxym/dashboard/components/models.jsx:
+    e: ModelsTable
+    ModelsTable()
   scripts/proxym-voice-chat.py:
     e: check_voice_deps,install_voice_deps,main
     check_voice_deps()
@@ -495,11 +508,19 @@ Parameters...
     select_tools(context;analysis;available_servers)
     _detect_intent(analysis)
   src/proxym/api/frontend.py:
-    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_jsx,get_frontend_config
+    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_jsx,get_frontend_config
     _serve_file(paths;media_type;charset_header)
     dashboard_ui()
     dashboard_hook_js()
     dashboard_api_js()
+    dashboard_formatters_js()
+    dashboard_ui_jsx()
+    dashboard_models_jsx()
+    dashboard_accounts_jsx()
+    dashboard_layout_jsx()
+    dashboard_overview_jsx()
+    dashboard_vms_jsx()
+    dashboard_logs_jsx()
     dashboard_jsx()
     get_frontend_config(request)
   src/proxym/virt/profiles/__init__.py:
@@ -561,6 +582,15 @@ Attributes
     MCPRegistry: __init__(0),register(1),unregister(1),get(1),list_servers(1),available_names(0),servers_for_tool(1),load_from_config(1)  # Registry of available MCP servers.
 
 Servers can be registere...
+  src/proxym/dashboard/components/ui.jsx:
+    e: StatusBadge,CostBar,pct,color,Card,StateBadge,colors
+    StatusBadge()
+    CostBar()
+    pct()
+    color()
+    Card()
+    StateBadge()
+    colors()
   src/proxym/mcp/self_server.py:
     e: VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,_get_dashboard,_get_orchestrator,tool_vm_list,tool_vm_create,tool_vm_start,tool_vm_stop,tool_vm_snapshot,tool_vm_switch_project,tool_account_list,tool_account_costs,tool_account_add,tool_status,tool_logs,tool_models
     VMCreateRequest(BaseModel):
@@ -620,6 +650,10 @@ Populated by ``dete...
     _headers()
     get()
     post()
+  src/proxym/dashboard/components/layout.jsx:
+    e: DashboardHeader,TabNav
+    DashboardHeader()
+    TabNav()
   src/proxym/main.py:
     e: lifespan,cli
     lifespan(app)
@@ -645,9 +679,9 @@ Populated by ``dete...
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
-  project/examples/quickstart.py:
   project/examples/advanced_usage.py:
   src/proxym/__init__.py:
+  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):
@@ -668,6 +702,7 @@ Populated by ``dete...
   scripts/setup.sh:
   scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
-    e: print,print
+    e: print,print,print
+    print()
     print()
     print()

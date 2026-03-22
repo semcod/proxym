@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-460-green)
-> **460** functions | **62** classes | **69** files | CC̄ = 3.1
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-472-green)
+> **472** functions | **62** classes | **77** files | CC̄ = 3.1
 
 > Auto-generated project documentation from source code analysis.
 
@@ -152,7 +152,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── quickstart        ├── advanced_usage    ├── proxym/    ├── proxym-voice-chat        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── _lifecycle            ├── _project            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── _state            ├── system            ├── browser            ├── vms        ├── cli/            ├── chat            ├── _client            ├── voice            ├── dsl            ├── tts            ├── accounts            ├── vscode        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router        ├── config            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── _pipeline            ├── frontend            ├── context_api            ├── _state        ├── dashboard/        ├── watch/            ├── client            ├── profiles/        ├── proxym_tools            ├── api    ├── proxym-dashboard                ├── useDashboardData├── project    ├── entrypoint    ├── jetson-entrypoint    ├── setup    ├── proxym-voice-server        ├── entrypoint            ├── panel            ├── self_server        ├── main```
+        ├── advanced_usage        ├── quickstart    ├── proxym/    ├── proxym-voice-chat        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── _lifecycle            ├── _project            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── _state            ├── system            ├── browser            ├── vms        ├── cli/            ├── chat            ├── _client            ├── voice            ├── dsl            ├── tts            ├── accounts            ├── vscode        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router        ├── config            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── _pipeline            ├── frontend            ├── context_api            ├── _state        ├── watch/            ├── client            ├── profiles/        ├── proxym_tools            ├── api                ├── useDashboardData                ├── formatters    ├── proxym-dashboard            ├── panel        ├── dashboard/                ├── logs                ├── ui                ├── overview                ├── models                ├── layout                ├── vms├── project                ├── accounts    ├── entrypoint    ├── setup    ├── proxym-voice-server    ├── jetson-entrypoint        ├── entrypoint            ├── self_server        ├── main```
 
 ## API Overview
 
@@ -203,12 +203,12 @@ proxy/
 - **`CostLedger`** — In-memory cost ledger with Redis persistence.
 - **`Router`** — Stateful router that selects the optimal model per request.
 - **`CompletionPipeline`** — Structured pipeline for processing a chat completion request.
+- **`DeltaWatchClient`** — Watches a directory and pushes context deltas to the proxy server.
+- **`ProxymTools`** — Tools for managing proxym AI proxy from Open WebUI.
 - **`CreateAccountReq`** — —
 - **`BindToolReq`** — —
 - **`CreateVMReq`** — —
 - **`SwitchProjectReq`** — —
-- **`DeltaWatchClient`** — Watches a directory and pushes context deltas to the proxy server.
-- **`ProxymTools`** — Tools for managing proxym AI proxy from Open WebUI.
 - **`VMCreateRequest`** — —
 - **`VMActionRequest`** — —
 - **`VMSnapshotRequest`** — —
@@ -259,7 +259,7 @@ proxy/
 - `detect_all_profiles()` — Detect all browser profiles on the host.
 - `generate_app_data_sync(profile, with_passwords)` — Generate an AppDataSync config for copying a profile into a VM.
 - `cmd_serve(args)` — Start the proxy server (delegates to proxym.main:cli).
-- `cmd_status(args)` — —
+- `cmd_status(args)` — Show system status (YAML or human-readable).
 - `cmd_models(args)` — —
 - `cmd_browser_list(args)` — List detected browser profiles on the host.
 - `cmd_browser_assign(args)` — Assign a browser profile to an account.
@@ -301,7 +301,15 @@ proxy/
 - `dashboard_ui()` — Serve the React dashboard UI.
 - `dashboard_hook_js()` — Serve the useDashboardData hook (plain JS, no Babel needed).
 - `dashboard_api_js()` — Serve the dashboard API client (plain JS, no Babel needed).
-- `dashboard_jsx()` — Serve the React dashboard JSX file.
+- `dashboard_formatters_js()` — Serve formatters utility (plain JS, no Babel needed).
+- `dashboard_ui_jsx()` — Serve UI primitives: StatusBadge, CostBar, Card, StateBadge.
+- `dashboard_models_jsx()` — Serve ModelsTable component.
+- `dashboard_accounts_jsx()` — Serve Accounts components.
+- `dashboard_layout_jsx()` — Serve layout components: DashboardHeader, TabNav.
+- `dashboard_overview_jsx()` — Serve overview components: CostSummary, BudgetCards, SystemCard, ProvidersCard, OverviewTab.
+- `dashboard_vms_jsx()` — Serve VMs components with sort/selection hooks.
+- `dashboard_logs_jsx()` — Serve LogPanel with useLogFilter hook.
+- `dashboard_jsx()` — Serve the React dashboard JSX entry point.
 - `get_frontend_config(request)` — Return configuration for frontend.
 - `receive_delta(request)` — Receive context delta from the file watcher client.
 - `detect_context(request)` — Detect project context from request body (messages + headers).
@@ -313,28 +321,6 @@ proxy/
 - `get_session_store()` — —
 - `get_context_payload()` — —
 - `set_context_payload(payload)` — —
-- `list_accounts(provider, tag)` — —
-- `create_account(req)` — —
-- `get_account(account_id)` — —
-- `delete_account(account_id)` — —
-- `bind_tool(account_id, req)` — —
-- `cost_summary()` — Aggregate cost dashboard across all accounts.
-- `cost_detailed()` — Per-account cost breakdown.
-- `list_vms()` — —
-- `create_vm(req)` — —
-- `start_vm(vm_id)` — —
-- `stop_vm(vm_id, force)` — —
-- `pause_vm(vm_id)` — —
-- `resume_vm(vm_id)` — —
-- `snapshot_vm(vm_id, name)` — —
-- `switch_project(vm_id, req)` — —
-- `delete_vm(vm_id)` — —
-- `delete_vm_post(vm_id)` — POST variant for single VM deletion (matches frontend convention).
-- `bulk_delete_vms(req)` — Delete multiple VMs by their IDs. Returns list of successfully deleted VM IDs.
-- `dashboard_root()` — Dashboard root - redirects to system status.
-- `system_status()` — Full system overview: accounts + VMs + costs + libvirt + providers.
-- `list_providers()` — Show configured providers from .env and their model counts.
-- `get_logs(lines, level)` — Get recent log entries from proxym log file.
 - `cli()` — CLI entry point for proxym-client.
 - `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
 - `list_builtin_profiles()` — List all available built-in profile names.
@@ -367,23 +353,6 @@ proxy/
 - `logsHook()` — —
 - `isUp()` — —
 - `i()` — —
-- `print()` — —
-- `print()` — —
-- `useState()` — —
-- `useEffect()` — —
-- `useCallback()` — —
-- `StatusBadge()` — —
-- `CostBar()` — —
-- `pct()` — —
-- `color()` — —
-- `Card()` — —
-- `ModelsTable()` — —
-- `AccountRow()` — —
-- `a()` — —
-- `NewAccountForm()` — —
-- `handleSubmit()` — —
-- `AccountsPanel()` — —
-- `handleCreate()` — —
 - `formatDate()` — —
 - `date()` — —
 - `now()` — —
@@ -396,30 +365,47 @@ proxy/
 - `hours()` — —
 - `days()` — —
 - `formatSize()` — —
+- `useState()` — —
+- `useEffect()` — —
+- `useCallback()` — —
+- `Dashboard()` — —
+- `data()` — —
+- `root()` — —
+- `list_accounts(provider, tag)` — —
+- `create_account(req)` — —
+- `get_account(account_id)` — —
+- `delete_account(account_id)` — —
+- `bind_tool(account_id, req)` — —
+- `cost_summary()` — Aggregate cost dashboard across all accounts.
+- `cost_detailed()` — Per-account cost breakdown.
+- `list_vms()` — —
+- `create_vm(req)` — —
+- `start_vm(vm_id)` — —
+- `stop_vm(vm_id, force)` — —
+- `pause_vm(vm_id)` — —
+- `resume_vm(vm_id)` — —
+- `snapshot_vm(vm_id, name)` — —
+- `switch_project(vm_id, req)` — —
+- `delete_vm(vm_id)` — —
+- `delete_vm_post(vm_id)` — POST variant for single VM deletion (matches frontend convention).
+- `bulk_delete_vms(req)` — Delete multiple VMs by their IDs. Returns list of successfully deleted VM IDs.
+- `dashboard_root()` — Dashboard root - redirects to system status.
+- `system_status()` — Full system overview: accounts + VMs + costs + libvirt + providers.
+- `list_providers()` — Show configured providers from .env and their model counts.
+- `get_logs(lines, level)` — Get recent log entries from proxym log file.
+- `useLogFilter()` — —
+- `filtered()` — —
+- `errorCount()` — —
+- `warnCount()` — —
+- `LogRow()` — —
+- `LogPanel()` — —
+- `StatusBadge()` — —
+- `CostBar()` — —
+- `pct()` — —
+- `color()` — —
+- `Card()` — —
 - `StateBadge()` — —
 - `colors()` — —
-- `VMCard()` — —
-- `actions()` — —
-- `VMsPanel()` — —
-- `sortedVms()` — —
-- `comparison()` — —
-- `aOrder()` — —
-- `bOrder()` — —
-- `aSize()` — —
-- `bSize()` — —
-- `handleSelect()` — —
-- `newSelected()` — —
-- `handleSelectAll()` — —
-- `handleBulkAction()` — —
-- `vmIds()` — —
-- `handleAction()` — —
-- `hasSelected()` — —
-- `allSelected()` — —
-- `runningCount()` — —
-- `stoppedCount()` — —
-- `pausedCount()` — —
-- `DashboardHeader()` — —
-- `TabNav()` — —
 - `CostSummary()` — —
 - `BudgetCards()` — —
 - `dailyUsed()` — —
@@ -427,13 +413,34 @@ proxy/
 - `SystemCard()` — —
 - `ProvidersCard()` — —
 - `OverviewTab()` — —
-- `LogPanel()` — —
-- `filteredLogs()` — —
-- `errorCount()` — —
-- `warnCount()` — —
-- `Dashboard()` — —
-- `data()` — —
-- `root()` — —
+- `ModelsTable()` — —
+- `DashboardHeader()` — —
+- `TabNav()` — —
+- `useVMSort()` — —
+- `sorted()` — —
+- `cmp()` — —
+- `useVMSelection()` — —
+- `handleSelect()` — —
+- `next()` — —
+- `handleSelectAll()` — —
+- `handleBulkAction()` — —
+- `vmIds()` — —
+- `VMCard()` — —
+- `actions()` — —
+- `VMsPanel()` — —
+- `sel()` — —
+- `handleAction()` — —
+- `runningCount()` — —
+- `stoppedCount()` — —
+- `pausedCount()` — —
+- `AccountRow()` — —
+- `a()` — —
+- `NewAccountForm()` — —
+- `handleSubmit()` — —
+- `AccountsPanel()` — —
+- `handleCreate()` — —
+- `print()` — —
+- `print()` — —
 - `tool_vm_list()` — List all VMs with their status.
 - `tool_vm_create(req)` — Create a new VM with an AI tool.
 - `tool_vm_start(req)` — Start a stopped VM.
@@ -462,7 +469,7 @@ proxy/
 📄 `scripts.proxym-voice-chat` (3 functions)
 📄 `scripts.proxym-voice-server`
 📄 `scripts.setup`
-📄 `services.vscode.entrypoint` (2 functions)
+📄 `services.vscode.entrypoint` (3 functions)
 📦 `src.proxym`
 📦 `src.proxym.accounts` (20 functions, 8 classes)
 📦 `src.proxym.api`
@@ -470,7 +477,7 @@ proxy/
 📄 `src.proxym.api._state` (6 functions)
 📄 `src.proxym.api.completions` (1 functions)
 📄 `src.proxym.api.context_api` (4 functions)
-📄 `src.proxym.api.frontend` (6 functions)
+📄 `src.proxym.api.frontend` (14 functions)
 📄 `src.proxym.api.system` (7 functions)
 📦 `src.proxym.cache` (10 functions, 3 classes)
 📦 `src.proxym.cli`
@@ -479,7 +486,7 @@ proxy/
 📄 `src.proxym.cli.browser` (4 functions)
 📄 `src.proxym.cli.chat` (12 functions)
 📄 `src.proxym.cli.dsl` (8 functions, 2 classes)
-📄 `src.proxym.cli.system` (3 functions)
+📄 `src.proxym.cli.system` (6 functions)
 📄 `src.proxym.cli.tts` (5 functions, 1 classes)
 📄 `src.proxym.cli.vms` (8 functions)
 📄 `src.proxym.cli.voice` (3 functions, 1 classes)
@@ -493,8 +500,16 @@ proxy/
 📄 `src.proxym.ctl` (34 functions)
 📦 `src.proxym.dashboard` (24 functions, 4 classes)
 📄 `src.proxym.dashboard.api` (6 functions)
+📄 `src.proxym.dashboard.components.accounts` (6 functions)
+📄 `src.proxym.dashboard.components.layout` (2 functions)
+📄 `src.proxym.dashboard.components.logs` (6 functions)
+📄 `src.proxym.dashboard.components.models` (1 functions)
+📄 `src.proxym.dashboard.components.overview` (7 functions)
+📄 `src.proxym.dashboard.components.ui` (7 functions)
+📄 `src.proxym.dashboard.components.vms` (17 functions)
 📄 `src.proxym.dashboard.hooks.useDashboardData` (31 functions)
-📄 `src.proxym.dashboard.panel` (65 functions)
+📄 `src.proxym.dashboard.panel` (6 functions)
+📄 `src.proxym.dashboard.utils.formatters` (12 functions)
 📄 `src.proxym.main` (2 functions)
 📦 `src.proxym.mcp`
 📄 `src.proxym.mcp.client` (4 functions, 2 classes)
@@ -510,7 +525,7 @@ proxy/
 📄 `src.proxym.virt._config` (1 functions, 3 classes)
 📄 `src.proxym.virt._enums` (2 classes)
 📄 `src.proxym.virt._infra` (4 functions, 1 classes)
-📄 `src.proxym.virt._lifecycle` (9 functions, 1 classes)
+📄 `src.proxym.virt._lifecycle` (11 functions, 1 classes)
 📄 `src.proxym.virt._orchestrator` (5 functions, 1 classes)
 📄 `src.proxym.virt._project` (2 functions, 1 classes)
 📄 `src.proxym.virt._snapshot` (4 functions, 1 classes)

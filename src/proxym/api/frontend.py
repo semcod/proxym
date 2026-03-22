@@ -144,6 +144,15 @@ async def dashboard_logs_jsx():
     )
 
 
+@router.get("/dashboard-diagnostics.jsx")
+async def dashboard_diagnostics_jsx():
+    """Serve DiagnosticsPanel for testing VS Code, proxy, and agent."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/proxym-dashboard.jsx")
 async def dashboard_jsx():
     """Serve the React dashboard JSX entry point."""
