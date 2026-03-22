@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-544-green)
-> **544** functions | **62** classes | **85** files | CC̄ = 3.4
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-549-green)
+> **549** functions | **62** classes | **85** files | CC̄ = 3.5
 
 > Auto-generated project documentation from source code analysis.
 
@@ -152,7 +152,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── advanced_usage        ├── quickstart    ├── proxym/    ├── proxym-voice-chat        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── _lifecycle            ├── _project            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── _state            ├── system            ├── browser            ├── vms        ├── cli/            ├── chat            ├── _client            ├── voice            ├── dsl            ├── tts            ├── accounts            ├── vscode        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router        ├── config            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system            ├── diagnostics        ├── api/        ├── dashboard/            ├── console            ├── _pipeline            ├── context_api            ├── _state            ├── frontend            ├── client        ├── watch/            ├── profiles/            ├── api        ├── proxym_tools                ├── useDashboardData    ├── proxym-dashboard                ├── formatters            ├── panel                ├── diagnostics                ├── logs                ├── voice                ├── vms                ├── ui                ├── models                ├── overview                ├── layout                ├── accounts                    ├── DiagConfig                    ├── helpers                    ├── DiagExtensions                    ├── DiagInfrastructure                    ├── DiagAgent├── project    ├── setup    ├── proxym-voice-server    ├── jetson-entrypoint        ├── entrypoint            ├── self_server        ├── main```
+        ├── quickstart        ├── advanced_usage    ├── proxym/    ├── proxym-voice-chat        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── _lifecycle            ├── _project            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── _state            ├── system            ├── browser            ├── vms        ├── cli/            ├── chat            ├── _client            ├── voice            ├── dsl            ├── tts            ├── accounts            ├── vscode        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router        ├── config            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system            ├── diagnostics        ├── api/        ├── dashboard/            ├── console            ├── _pipeline            ├── context_api            ├── frontend            ├── _state            ├── client            ├── profiles/        ├── watch/        ├── proxym_tools            ├── api                ├── formatters    ├── proxym-dashboard            ├── panel                ├── useDashboardData                ├── diagnostics                ├── logs                ├── voice                ├── ui                ├── overview                ├── vms                ├── models                ├── layout                ├── accounts                    ├── DiagConfig                    ├── DiagExtensions                    ├── helpers                    ├── DiagInfrastructure├── project                    ├── DiagAgent    ├── jetson-entrypoint    ├── proxym-voice-server    ├── setup        ├── entrypoint            ├── self_server        ├── main```
 
 ## API Overview
 
@@ -298,14 +298,14 @@ proxy/
 - `list_models()` — List available models (OpenAI-compatible) including model aliases.
 - `budget_status()` — Return current budget usage.
 - `context_stats()` — Return delta buffer statistics.
-- `run_all_tests()` — Run all diagnostic tests and return comprehensive status.
+- `run_all_tests(request)` — Run all diagnostic tests and return comprehensive status.
 - `test_vscode()` — Test VS Code Web connectivity.
-- `test_proxy()` — Test LLM proxy connectivity.
+- `test_proxy(request)` — Test LLM proxy connectivity.
 - `test_roo()` — Test Roo Code configuration.
 - `test_extensions()` — Check installed VS Code extensions.
 - `test_providers()` — Check configured LLM providers and model aliases.
 - `test_copilot()` — Detect GitHub Copilot extension conflicts.
-- `test_agent_setup()` — Comprehensive agent readiness check.
+- `test_agent_setup(request)` — Comprehensive agent readiness check.
 - `test_agent()` — Test agent with a simple completion.
 - `list_accounts(provider, tag)` — —
 - `create_account(req)` — —
@@ -336,12 +336,7 @@ proxy/
 - `detect_context(request)` — Detect project context from request body (messages + headers).
 - `list_sessions()` — List active agent sessions.
 - `list_mcp_servers()` — List registered MCP servers.
-- `get_router()` — —
-- `get_delta_buffer()` — —
-- `get_mcp_router()` — —
-- `get_session_store()` — —
-- `get_context_payload()` — —
-- `set_context_payload(payload)` — —
+- `root_redirect()` — Redirect root to dashboard.
 - `dashboard_ui()` — Serve the React dashboard UI.
 - `dashboard_hook_js()` — Serve the useDashboardData hook (plain JS, no Babel needed).
 - `dashboard_api_js()` — Serve the dashboard API client (plain JS, no Babel needed).
@@ -362,13 +357,37 @@ proxy/
 - `dashboard_diagnostics_jsx()` — Serve DiagnosticsPanel for testing VS Code, proxy, and agent.
 - `dashboard_jsx()` — Serve the React dashboard JSX entry point.
 - `get_frontend_config(request)` — Return configuration for frontend.
-- `cli()` — CLI entry point for proxym-client.
+- `get_router()` — —
+- `get_delta_buffer()` — —
+- `get_mcp_router()` — —
+- `get_session_store()` — —
+- `get_context_payload()` — —
+- `set_context_payload(payload)` — —
 - `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
 - `list_builtin_profiles()` — List all available built-in profile names.
 - `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
 - `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
+- `cli()` — CLI entry point for proxym-client.
 - `get()` — —
 - `post()` — —
+- `formatDate()` — —
+- `date()` — —
+- `now()` — —
+- `diffMs()` — —
+- `diffMins()` — —
+- `diffHours()` — —
+- `diffDays()` — —
+- `formatDuration()` — —
+- `mins()` — —
+- `hours()` — —
+- `days()` — —
+- `formatSize()` — —
+- `useState()` — —
+- `useEffect()` — —
+- `useCallback()` — —
+- `Dashboard()` — —
+- `data()` — —
+- `root()` — —
 - `useHealth()` — —
 - `refresh()` — —
 - `h()` — —
@@ -394,24 +413,6 @@ proxy/
 - `logsHook()` — —
 - `isUp()` — —
 - `i()` — —
-- `formatDate()` — —
-- `date()` — —
-- `now()` — —
-- `diffMs()` — —
-- `diffMins()` — —
-- `diffHours()` — —
-- `diffDays()` — —
-- `formatDuration()` — —
-- `mins()` — —
-- `hours()` — —
-- `days()` — —
-- `formatSize()` — —
-- `useState()` — —
-- `useEffect()` — —
-- `useCallback()` — —
-- `Dashboard()` — —
-- `data()` — —
-- `root()` — —
 - `DiagnosticsPanel()` — —
 - `runTests()` — —
 - `r()` — —
@@ -422,6 +423,9 @@ proxy/
 - `warnCount()` — —
 - `LogRow()` — —
 - `LogPanel()` — —
+- `handleCopy()` — —
+- `text()` — —
+- `ta()` — —
 - `VoiceChat()` — —
 - `recognitionRef()` — —
 - `messagesEndRef()` — —
@@ -439,6 +443,20 @@ proxy/
 - `content()` — —
 - `handler()` — —
 - `clearChat()` — —
+- `StatusBadge()` — —
+- `CostBar()` — —
+- `pct()` — —
+- `color()` — —
+- `Card()` — —
+- `StateBadge()` — —
+- `colors()` — —
+- `CostSummary()` — —
+- `BudgetCards()` — —
+- `dailyUsed()` — —
+- `monthlyUsed()` — —
+- `SystemCard()` — —
+- `ProvidersCard()` — —
+- `OverviewTab()` — —
 - `useVMSort()` — —
 - `sorted()` — —
 - `cmp()` — —
@@ -457,21 +475,7 @@ proxy/
 - `runningCount()` — —
 - `stoppedCount()` — —
 - `pausedCount()` — —
-- `StatusBadge()` — —
-- `CostBar()` — —
-- `pct()` — —
-- `color()` — —
-- `Card()` — —
-- `StateBadge()` — —
-- `colors()` — —
 - `ModelsTable()` — —
-- `CostSummary()` — —
-- `BudgetCards()` — —
-- `dailyUsed()` — —
-- `monthlyUsed()` — —
-- `SystemCard()` — —
-- `ProvidersCard()` — —
-- `OverviewTab()` — —
 - `DashboardHeader()` — —
 - `TabNav()` — —
 - `AccountRow()` — —
@@ -484,10 +488,10 @@ proxy/
 - `ok()` — —
 - `badge()` — —
 - `DiagProviders()` — —
-- `cls()` — —
 - `DiagExtensions()` — —
 - `ok()` — —
 - `DiagCopilot()` — —
+- `cls()` — —
 - `DiagVSCode()` — —
 - `DiagProxy()` — —
 - `DiagAgentSetup()` — —
@@ -530,8 +534,8 @@ proxy/
 📄 `src.proxym.api.completions` (1 functions)
 📄 `src.proxym.api.console` (4 functions)
 📄 `src.proxym.api.context_api` (4 functions)
-📄 `src.proxym.api.diagnostics` (17 functions)
-📄 `src.proxym.api.frontend` (22 functions)
+📄 `src.proxym.api.diagnostics` (18 functions)
+📄 `src.proxym.api.frontend` (23 functions)
 📄 `src.proxym.api.system` (7 functions)
 📦 `src.proxym.cache` (10 functions, 3 classes)
 📦 `src.proxym.cli`
@@ -562,7 +566,7 @@ proxy/
 📄 `src.proxym.dashboard.components.diagnostics.DiagInfrastructure` (2 functions)
 📄 `src.proxym.dashboard.components.diagnostics.helpers` (4 functions)
 📄 `src.proxym.dashboard.components.layout` (2 functions)
-📄 `src.proxym.dashboard.components.logs` (6 functions)
+📄 `src.proxym.dashboard.components.logs` (9 functions)
 📄 `src.proxym.dashboard.components.models` (1 functions)
 📄 `src.proxym.dashboard.components.overview` (7 functions)
 📄 `src.proxym.dashboard.components.ui` (7 functions)

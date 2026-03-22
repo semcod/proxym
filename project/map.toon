@@ -1,4 +1,4 @@
-# proxy | 86f 11730L | python:61,javascript:20,shell:5
+# proxy | 86f 11817L | python:61,javascript:20,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[86]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -20,8 +20,8 @@ M[86]:
   src/proxym/api/completions.py,31
   src/proxym/api/console.py,232
   src/proxym/api/context_api.py,86
-  src/proxym/api/diagnostics.py,588
-  src/proxym/api/frontend.py,286
+  src/proxym/api/diagnostics.py,628
+  src/proxym/api/frontend.py,293
   src/proxym/api/system.py,138
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
@@ -52,7 +52,7 @@ M[86]:
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,28
   src/proxym/dashboard/components/diagnostics/helpers.jsx,22
   src/proxym/dashboard/components/layout.jsx,51
-  src/proxym/dashboard/components/logs.jsx,118
+  src/proxym/dashboard/components/logs.jsx,158
   src/proxym/dashboard/components/models.jsx,40
   src/proxym/dashboard/components/overview.jsx,100
   src/proxym/dashboard/components/ui.jsx,57
@@ -114,14 +114,6 @@ D:
     ok()
     badge()
     DiagProviders()
-  src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel
-    useLogFilter()
-    filtered()
-    errorCount()
-    warnCount()
-    LogRow()
-    LogPanel()
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -201,6 +193,14 @@ D:
     ctxs()
     ctxs_text()
     width()
+  src/proxym/dashboard/components/logs.jsx:
+    e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel
+    useLogFilter()
+    filtered()
+    errorCount()
+    warnCount()
+    LogRow()
+    LogPanel()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
     e: DiagExtensions,ok,DiagCopilot
     DiagExtensions()
@@ -213,23 +213,24 @@ D:
     r()
     find()
   src/proxym/api/diagnostics.py:
-    e: _check_vscode_status,_check_llm_proxy,_check_roo_cline_config,_check_extensions,_check_providers_config,_check_copilot_conflict,_check_agent_setup,_test_agent_completion,run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
+    e: _probe_first_ok,_check_vscode_status,_check_llm_proxy,_check_roo_cline_config,_check_extensions,_check_providers_config,_check_copilot_conflict,_check_agent_setup,_test_agent_completion,run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
+    _probe_first_ok(urls)
     _check_vscode_status()
-    _check_llm_proxy()
+    _check_llm_proxy(base_url)
     _check_roo_cline_config()
     _check_extensions()
     _check_providers_config()
     _check_copilot_conflict()
-    _check_agent_setup()
+    _check_agent_setup(base_url)
     _test_agent_completion()
-    run_all_tests()
+    run_all_tests(request)
     test_vscode()
-    test_proxy()
+    test_proxy(request)
     test_roo()
     test_extensions()
     test_providers()
     test_copilot()
-    test_agent_setup()
+    test_agent_setup(request)
     test_agent()
   src/proxym/dashboard/__init__.py:
     e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms,dashboard_root,system_status,list_providers,get_logs
@@ -559,9 +560,10 @@ Parameters
     budget_status()
     context_stats()
   src/proxym/api/frontend.py:
-    e: _serve_file,_serve_concat_files,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_voice_jsx,dashboard_diag_helpers_jsx,dashboard_diag_infrastructure_jsx,dashboard_diag_config_jsx,dashboard_diag_extensions_jsx,dashboard_diag_agent_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
+    e: _serve_file,_serve_concat_files,root_redirect,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_voice_jsx,dashboard_diag_helpers_jsx,dashboard_diag_infrastructure_jsx,dashboard_diag_config_jsx,dashboard_diag_extensions_jsx,dashboard_diag_agent_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
     _serve_file(paths;media_type;charset_header)
     _serve_concat_files(paths;media_type;charset_header)
+    root_redirect()
     dashboard_ui()
     dashboard_hook_js()
     dashboard_api_js()
@@ -779,8 +781,8 @@ Populated by ``dete...
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
   project/examples/advanced_usage.py:
-  project/examples/quickstart.py:
   src/proxym/__init__.py:
+  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):
@@ -794,8 +796,8 @@ Populated by ``dete...
   frontend/proxym-dashboard.jsx:
   project.sh:
   scripts/jetson-entrypoint.sh:
-  scripts/proxym-voice-server.sh:
   scripts/setup.sh:
+  scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()

@@ -1,9 +1,9 @@
-# code2llm/evolution | 609 func | 71f | 2026-03-22
+# code2llm/evolution | 611 func | 71f | 2026-03-22
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/api/diagnostics.py
-      WHY: 588L, 0 classes, max CC=14
-      EFFORT: ~4h  IMPACT: 8232
+      WHY: 628L, 0 classes, max CC=14
+      EFFORT: ~4h  IMPACT: 8792
 
   [2] !! SPLIT-FUNC      VoiceChat  CC=55  fan=47
       WHY: CC=55 exceeds 15
@@ -37,21 +37,21 @@ NEXT[10] (ranked by impact):
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [10] !  SPLIT-FUNC      DiagnosticsPanel  CC=15  fan=13
-      WHY: CC=15 exceeds 15
-      EFFORT: ~1h  IMPACT: 195
+  [10] !  SPLIT-FUNC      DiagnosticsPanel  CC=16  fan=14
+      WHY: CC=16 exceeds 15
+      EFFORT: ~1h  IMPACT: 224
 
 
 RISKS[2]:
   ⚠ Splitting tests/gui/test_gui_vscode.py may break 0 import paths
-  ⚠ Splitting src/proxym/api/diagnostics.py may break 17 import paths
+  ⚠ Splitting src/proxym/api/diagnostics.py may break 18 import paths
 
 METRICS-TARGET:
-  CC̄:          3.5 → ≤2.4
+  CC̄:          3.6 → ≤2.5
   max-CC:      55 → ≤20
   god-modules: 2 → 0
   high-CC(≥15): 12 → ≤6
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.5 → now CC̄=3.5
+  prev CC̄=3.5 → now CC̄=3.6

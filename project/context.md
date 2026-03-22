@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 71
-- **Lines**: 19985
-- **Functions**: 609
+- **Lines**: 20389
+- **Functions**: 611
 - **Classes**: 62
-- **Avg CC**: 3.5
-- **Critical (CC≥10)**: 30
+- **Avg CC**: 3.6
+- **Critical (CC≥10)**: 31
 
 ## Architecture
 
@@ -51,12 +51,12 @@
 
 - `__init__.py` — 346L, 20 methods, CC↑10
 
-### src/proxym/api/ (9 files, 1764L, 77 functions)
+### src/proxym/api/ (9 files, 1811L, 79 functions)
 
-- `diagnostics.py` — 588L, 17 methods, CC↑14
+- `diagnostics.py` — 628L, 18 methods, CC↑14
 - `console.py` — 232L, 4 methods, CC↑12
 - `_pipeline.py` — 299L, 16 methods, CC↑7
-- `frontend.py` — 286L, 22 methods, CC↑6
+- `frontend.py` — 293L, 23 methods, CC↑6
 - `system.py` — 138L, 7 methods, CC↑6
 - _4 more files_
 
@@ -87,11 +87,11 @@
 - `panel.jsx` — 35L, 6 methods, CC↑9
 - `api.js` — 11L, 6 methods, CC↑3
 
-### src/proxym/dashboard/components/ (9 files, 1145L, 74 functions)
+### src/proxym/dashboard/components/ (9 files, 1185L, 74 functions)
 
 - `voice.jsx` — 326L, 18 methods, CC↑55
-- `logs.jsx` — 118L, 6 methods, CC↑21
-- `diagnostics.jsx` — 117L, 4 methods, CC↑15
+- `logs.jsx` — 158L, 6 methods, CC↑21
+- `diagnostics.jsx` — 117L, 4 methods, CC↑16
 - `vms.jsx` — 260L, 23 methods, CC↑12
 - `accounts.jsx` — 76L, 6 methods, CC↑11
 - _4 more files_
@@ -163,7 +163,7 @@
 - **filter_handler** (function, CC=21) ⚠ split
 - **LogPanel** (function, CC=21) ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
-- **DiagnosticsPanel** (function, CC=15) ⚠ split
+- **DiagnosticsPanel** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
 - **_StateMixin** (class, CC̄=5.0)
@@ -174,7 +174,7 @@
 - **VoiceChat** — fan-out=47: Orchestrates 47 calls
 - **_SpeechRecognition** — fan-out=46: Orchestrates 46 calls
 - **useDashboardData** — fan-out=20: Orchestrates 20 calls
-- **run_all_tests** — fan-out=18: Run all diagnostic tests and return comprehensive status.
+- **run_all_tests** — fan-out=19: Run all diagnostic tests and return comprehensive status.
 - **detect_firefox_profiles** — fan-out=17: Detect Firefox profiles by parsing profiles.ini.
 - **_detect_chromium_family** — fan-out=17: Detect profiles for Chrome/Chromium from Local State file.
 - **ollama_status** — fan-out=17: Check Ollama connectivity and list available local models.
@@ -187,12 +187,12 @@
 | 2 | Split VoiceChat (CC=55 → target CC<10) | high | low |
 | 3 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
 | 4 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 5 | Split god module src/proxym/api/diagnostics.py (588L, 0 classes) | high | high |
-| 6 | Split DiagnosticsPanel (CC=15 → target CC<10) | medium | low |
-| 7 | Split LogPanel (CC=21 → target CC<10) | medium | low |
-| 8 | Split table (CC=21 → target CC<10) | medium | low |
-| 9 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
-| 10 | Split no_rows (CC=21 → target CC<10) | medium | low |
+| 5 | Split god module src/proxym/api/diagnostics.py (628L, 0 classes) | high | high |
+| 6 | Split table (CC=21 → target CC<10) | medium | low |
+| 7 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
+| 8 | Split no_rows (CC=21 → target CC<10) | medium | low |
+| 9 | Split footer (CC=21 → target CC<10) | medium | low |
+| 10 | Split ratio_columns (CC=21 → target CC<10) | medium | low |
 
 ## Context for LLM
 

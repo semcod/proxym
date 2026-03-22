@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T21:33:15Z'
+  analyzed_at: '2026-03-22T21:44:56Z'
   tool: code2llm
   stats:
     files: 71
-    lines: 19985
-    functions: 609
+    lines: 20389
+    functions: 611
     classes: 62
 health:
-  cc_avg: 3.5
-  critical_count: 30
+  cc_avg: 3.6
+  critical_count: 31
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -48,11 +48,6 @@ health:
     limit: 10
     severity: critical
   - type: cc_exceeded
-    target: LogPanel
-    value: 21
-    limit: 15
-    severity: error
-  - type: cc_exceeded
     target: table
     value: 21
     limit: 15
@@ -83,13 +78,18 @@ health:
     limit: 15
     severity: error
   - type: cc_exceeded
+    target: LogPanel
+    value: 21
+    limit: 15
+    severity: error
+  - type: cc_exceeded
     target: DiagExtensions
     value: 20
     limit: 15
     severity: error
   - type: high_fan_out
     target: run_all_tests
-    value: 18
+    value: 19
     limit: 10
     severity: error
   - type: high_fan_out
@@ -113,8 +113,8 @@ health:
     limit: 10
     severity: error
   - type: high_fan_out
-    target: analyze_request
-    value: 15
+    target: _check_roo_cline_config
+    value: 16
     limit: 10
     severity: error
 modules:
@@ -416,7 +416,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/logs.jsx
-  lines: 118
+  lines: 158
   classes: 0
   methods: 6
   cc_max: 21
@@ -462,14 +462,14 @@ modules:
   lines: 117
   classes: 0
   methods: 4
-  cc_max: 15
+  cc_max: 16
   inbound_deps: 0
   exports:
   - name: DiagnosticsPanel
     type: function
-    cc: 15
+    cc: 16
     flag: split
-    fan_out: 13
+    fan_out: 14
   - name: runTests
     type: function
     cc: 3
@@ -480,16 +480,16 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/api/diagnostics.py
-  lines: 588
+  lines: 628
   classes: 0
-  methods: 17
+  methods: 18
   cc_max: 14
   inbound_deps: 0
   exports:
   - name: run_all_tests
     type: function
     cc: 6
-    fan_out: 18
+    fan_out: 19
   - name: test_vscode
     type: function
     cc: 1
@@ -1159,12 +1159,15 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 286
+  lines: 293
   classes: 0
-  methods: 22
+  methods: 23
   cc_max: 6
   inbound_deps: 0
   exports:
+  - name: root_redirect
+    type: function
+    cc: 1
   - name: dashboard_ui
     type: function
     cc: 2
@@ -2018,7 +2021,7 @@ hotspots:
   fan_out: 20
   note: Orchestrates 20 calls
 - name: run_all_tests
-  fan_out: 18
+  fan_out: 19
   note: Run all diagnostic tests and return comprehensive status.
 - name: detect_firefox_profiles
   fan_out: 17
@@ -2032,12 +2035,12 @@ hotspots:
 - name: sendMessage
   fan_out: 17
   note: Orchestrates 17 calls
+- name: _check_roo_cline_config
+  fan_out: 16
+  note: Check if Roo Code is configured in VS Code settings.
 - name: analyze_request
   fan_out: 15
   note: Analysis pipeline, 15 stages
-- name: sortColumn
-  fan_out: 15
-  note: Orchestrates 15 calls
 refactoring:
   priorities:
   - action: Split _SpeechRecognition (CC=55 → target CC<10)
@@ -2055,17 +2058,9 @@ refactoring:
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/api/diagnostics.py (588L, 0 classes)
+  - action: Split god module src/proxym/api/diagnostics.py (628L, 0 classes)
     impact: high
     effort: high
-  - action: Split DiagnosticsPanel (CC=15 → target CC<10)
-    impact: medium
-    effort: low
-    module: diagnostics.jsx
-  - action: Split LogPanel (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: logs.jsx
   - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
@@ -2090,6 +2085,14 @@ refactoring:
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
+  - action: Split DiagnosticsPanel (CC=16 → target CC<10)
+    impact: medium
+    effort: low
+    module: diagnostics.jsx
+  - action: Split LogPanel (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: logs.jsx
   - action: Split DiagExtensions (CC=20 → target CC<10)
     impact: medium
     effort: low
@@ -2104,7 +2107,7 @@ evolution:
   lines: 11396
   note: Automated analysis
 - date: '2026-03-22'
-  cc_avg: 3.5
-  critical: 30
-  lines: 19985
+  cc_avg: 3.6
+  critical: 31
+  lines: 20389
   note: Automated analysis
