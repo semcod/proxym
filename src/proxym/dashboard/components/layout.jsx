@@ -6,6 +6,7 @@ const TABS = [
   { id: "accounts", label: "Accounts" },
   { id: "models", label: "Models" },
   { id: "vms", label: "VMs" },
+  { id: "diagnostics", label: "Tests" },
 ];
 
 function DashboardHeader({ connected, lastRefresh, health, onRefresh }) {

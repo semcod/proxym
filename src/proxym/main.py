@@ -34,6 +34,7 @@ from proxym.api import (
     context_router,
     frontend_router,
     system_router,
+    tests_router,
 )
 from proxym.config import get_settings
 from proxym.middleware import AuthMiddleware, CostTrackingMiddleware
@@ -98,6 +99,7 @@ app.include_router(system_router)
 app.include_router(frontend_router)
 app.include_router(context_router)
 app.include_router(completions_router)
+app.include_router(tests_router)
 
 # Add middleware
 settings = get_settings()
