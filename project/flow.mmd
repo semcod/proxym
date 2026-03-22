@@ -1,4 +1,7 @@
 flowchart TD
+    subgraph TODO_entrypoint
+        TODO__entrypoint__print["print"]
+    end
     subgraph docs_open_webui_tools
         docs__open_webui_tools__proxym_tools___call["_call"]
         docs__get_status["get_status"]
@@ -78,6 +81,7 @@ flowchart TD
         src__proxym__ctl__serve["serve"]
         src__proxym__ctl__status["status"]
         src__proxym__ctl__models["models"]
+        src__proxym__ctl__chat["chat"]
         src__proxym__ctl__accounts["accounts"]
         src__proxym__ctl__accounts_list["accounts_list"]
         src__proxym__ctl__accounts_add["accounts_add"]
@@ -123,16 +127,15 @@ flowchart TD
         src___scan_chrome_cookies["_scan_chrome_cookies"]
         src__proxym__virt__browser_profiles___dir_size_mb["_dir_size_mb"]
         src___chrome_config_dir["_chrome_config_dir"]
+        src__proxym__virt___infra___InfraMixin___run["_run"]
+        src__check_libvirt_available["check_libvirt_available"]
+        src___is_virtiofs_available["_is_virtiofs_available"]
+        src___generate_domain_xml["_generate_domain_xml"]
         src__proxym__virt___check___check_clonebox["_check_clonebox"]
         src____init__["__init__"]
         src__is_available["is_available"]
         src__version["version"]
         src__create_vm["create_vm"]
-        src__start_vm["start_vm"]
-        src__stop_vm["stop_vm"]
-        src__snapshot["snapshot"]
-        src__restore_snapshot["restore_snapshot"]
-        src__health["health"]
     end
     src__proxym__ctl__cli --> src__proxym__config__get_settings
     src__proxym__ctl__serve --> src__proxym__cli__system__cmd_serve
@@ -140,6 +143,8 @@ flowchart TD
     src__proxym__ctl__status --> src__proxym__cli__system__cmd_status
     src__proxym__ctl__models --> src__proxym__ctl___make_args
     src__proxym__ctl__models --> src__proxym__cli__system__cmd_models
+    src__proxym__ctl__chat --> src__proxym__ctl___make_args
+    src__proxym__ctl__chat --> src__proxym__cli__chat__cmd_chat
     src__proxym__ctl__accounts_list --> src__proxym__ctl___make_args
     src__proxym__ctl__accounts_list --> src__proxym__cli__accounts__cmd_accounts_list
     src__proxym__ctl__accounts_add --> src__proxym__ctl___make_args
@@ -188,35 +193,57 @@ flowchart TD
     src___load_profile_cloud_init --> src__proxym__virt__profiles__get_builtin_profile
     src___get_clonebox --> src__proxym__virt___check___check_clonebox
     src__proxym__cli__system__cmd_status --> src__proxym__cli___client__make_client
+    src__proxym__cli__system__cmd_status --> TODO__entrypoint__print
     src__proxym__cli__system__cmd_models --> src__proxym__cli___client__make_client
+    src__proxym__cli__system__cmd_models --> TODO__entrypoint__print
     src__proxym__cli__system__cmd_models --> src__proxym__cli___client__print_table
     src__proxym__cli__browser__cmd_browser_list --> src__detect_all_profiles
     src__proxym__cli__browser__cmd_browser_list --> src__proxym__cli___client__print_table
+    src__proxym__cli__browser__cmd_browser_list --> TODO__entrypoint__print
     src__proxym__cli__browser__cmd_browser_assign --> src__proxym__cli___client__make_client
+    src__proxym__cli__browser__cmd_browser_assign --> TODO__entrypoint__print
     src__proxym__cli__browser__cmd_browser_sync --> src__proxym__cli___client__make_client
+    src__proxym__cli__browser__cmd_browser_sync --> TODO__entrypoint__print
     src__proxym__cli__browser__cmd_browser_snapshot --> src__proxym__cli___client__make_client
+    src__proxym__cli__browser__cmd_browser_snapshot --> TODO__entrypoint__print
     src__proxym__cli__vms__cmd_vm_list --> src__proxym__cli___client__make_client
     src__proxym__cli__vms__cmd_vm_list --> src__proxym__cli___client__print_table
+    src__proxym__cli__vms__cmd_vm_list --> TODO__entrypoint__print
     src__proxym__cli__vms__cmd_vm_create --> src__proxym__cli___client__make_client
+    src__proxym__cli__vms__cmd_vm_create --> TODO__entrypoint__print
     src__proxym__cli__vms__cmd_vm_action --> src__proxym__cli___client__make_client
+    src__proxym__cli__vms__cmd_vm_action --> TODO__entrypoint__print
     src__proxym__cli__vms__cmd_vm_switch --> src__proxym__cli___client__make_client
+    src__proxym__cli__vms__cmd_vm_switch --> TODO__entrypoint__print
+    src__proxym__cli__vms__cmd_vm_open --> TODO__entrypoint__print
     src__proxym__cli__vms___find_vm --> src__proxym__cli___client__make_client
+    src__proxym__cli__vms___find_vm --> TODO__entrypoint__print
     src__proxym__cli__vms__cmd_vm_ssh --> src__proxym__cli__vms___find_vm
     src__proxym__cli__vms__cmd_vm_logs --> src__proxym__cli__vms___find_vm
+    src__proxym__cli__chat___get_input --> TODO__entrypoint__print
     src__proxym__cli__chat___process_input --> src__proxym__cli__chat___ask_proxym_llm
     src__proxym__cli__chat___process_input --> src__proxym__cli__chat___format_result
+    src__proxym__cli__chat___init_voice --> TODO__entrypoint__print
     src__proxym__cli__chat__cmd_chat --> src__proxym__config__get_settings
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___init_voice
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___init_tts
+    src__proxym__cli__chat__cmd_chat --> TODO__entrypoint__print
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___get_input
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___process_input
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___print_help
+    src__proxym__cli__chat___print_help --> TODO__entrypoint__print
     src__proxym__cli___client__make_client --> src__proxym__config__get_settings
+    src__proxym__cli___client__print_json --> TODO__entrypoint__print
+    src__proxym__cli___client__print_table --> TODO__entrypoint__print
+    src__listen_once --> TODO__entrypoint__print
     src__proxym__cli__dsl__DSLParser__execute --> src__proxym__config__get_settings
     src__proxym__cli__accounts__cmd_accounts_list --> src__proxym__cli___client__make_client
     src__proxym__cli__accounts__cmd_accounts_list --> src__proxym__cli___client__print_table
+    src__proxym__cli__accounts__cmd_accounts_list --> TODO__entrypoint__print
     src__proxym__cli__accounts__cmd_accounts_add --> src__proxym__cli___client__make_client
+    src__proxym__cli__accounts__cmd_accounts_add --> TODO__entrypoint__print
     src__proxym__cli__accounts__cmd_accounts_costs --> src__proxym__cli___client__make_client
+    src__proxym__cli__accounts__cmd_accounts_costs --> TODO__entrypoint__print
     src__proxym__cli__accounts__cmd_accounts_costs --> src__proxym__cli___client__print_table
     src__proxym__providers__cheapest_model --> src__proxym__providers__models_for_tier
     src__select_servers --> src__proxym__context__tool_selector__select_tools
@@ -268,18 +295,6 @@ flowchart TD
     src___make_non_stream_response --> src__proxym__api___pipeline___calculate_cost
     src___stream_wrapper --> src__proxym__api___pipeline___calculate_cost
     src__proxym__api___pipeline___inject_context --> src__proxym__api___state__get_context_payload
-    src__proxym__api__frontend__dashboard_ui --> src__proxym__api__frontend___serve_file
-    src__proxym__api__frontend__dashboard_hook_js --> src__proxym__api__frontend___serve_file
-    src__proxym__api__frontend__dashboard_api_js --> src__proxym__api__frontend___serve_file
-    src__proxym__api__frontend__dashboard_jsx --> src__proxym__api__frontend___serve_file
-    src__proxym__api__frontend__get_frontend_config --> src__proxym__config__get_settings
-    src__proxym__api__context_api__receive_delta --> src__proxym__api___state__set_context_payload
-    src__proxym__api__context_api__detect_context --> src__proxym__context__detector__detect_project
-    src__proxym__api__context_api__list_sessions --> src__proxym__api___state__get_session_store
-    src__proxym__api__context_api__list_mcp_servers --> src__proxym__api___state__get_mcp_router
-    src__proxym__api___state__get_router --> src__proxym__config__get_settings
-    src__proxym__api___state__get_delta_buffer --> src__proxym__config__get_settings
-    src__proxym__api___state__get_mcp_router --> src__proxym__config__get_settings
     src__proxym__dashboard__list_accounts --> src__proxym__dashboard___accounts
     src__proxym__dashboard__create_account --> src__proxym__dashboard___accounts
     src__proxym__dashboard__get_account --> src__proxym__dashboard___accounts
@@ -303,6 +318,18 @@ flowchart TD
     src__proxym__dashboard__system_status --> src__proxym__dashboard___accounts
     src__proxym__dashboard__system_status --> src__proxym__dashboard___vms
     src__proxym__dashboard__list_providers --> src__proxym__config__get_settings
+    src__proxym__api__context_api__receive_delta --> src__proxym__api___state__set_context_payload
+    src__proxym__api__context_api__detect_context --> src__proxym__context__detector__detect_project
+    src__proxym__api__context_api__list_sessions --> src__proxym__api___state__get_session_store
+    src__proxym__api__context_api__list_mcp_servers --> src__proxym__api___state__get_mcp_router
+    src__proxym__api__frontend__dashboard_ui --> src__proxym__api__frontend___serve_file
+    src__proxym__api__frontend__dashboard_hook_js --> src__proxym__api__frontend___serve_file
+    src__proxym__api__frontend__dashboard_api_js --> src__proxym__api__frontend___serve_file
+    src__proxym__api__frontend__dashboard_jsx --> src__proxym__api__frontend___serve_file
+    src__proxym__api__frontend__get_frontend_config --> src__proxym__config__get_settings
+    src__proxym__api___state__get_router --> src__proxym__config__get_settings
+    src__proxym__api___state__get_delta_buffer --> src__proxym__config__get_settings
+    src__proxym__api___state__get_mcp_router --> src__proxym__config__get_settings
     src__proxym__watch__DeltaWatchClient____init__ --> src__proxym__config__get_settings
     src__proxym__watch__cli --> src__proxym__config__get_settings
     docs__get_status --> docs__open_webui_tools__proxym_tools___call

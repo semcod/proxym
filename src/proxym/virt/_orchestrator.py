@@ -131,7 +131,9 @@ class _InfraMixin:
         xml_path.write_text(xml)
 
         # Define in libvirt
-        self._run(f"virsh define {xml_path}", check=False)
+        result = self._run(f"virsh define {xml_path}", check=False)
+        if result.returncode != 0:
+            raise RuntimeError(f"Failed to define domain in libvirt: {result.stderr}")
         return xml
 
 

@@ -29,6 +29,8 @@
 - **Budget enforcement** — daily/monthly USD limits with per-request caps
 - **Fallback chains** — if Anthropic is rate-limited, auto-fallback to OpenAI → DeepSeek → local
 - **OpenAI-compatible API** — drop-in replacement for any tool expecting OpenAI format
+- **Voice Chat Interface** — natural language management via DSL + LLM fallback, optional STT/TTS
+- **MCP Self-Server** — exposes proxym management as LLM tools at `/mcp/self/tools/*`
 - **Docker + Podman + Quadlet** — development, production, and systemd-native deployments
 
 ## Quick Start
@@ -296,7 +298,28 @@ proxym browser list             # detect Firefox/Chrome profiles on host
 proxym browser assign default-release --account abc123
 proxym browser sync windsurf-work
 proxym browser snapshot windsurf-work
+
+# Interactive chat (DSL first, LLM fallback)
+proxym chat                     # text mode
+proxym chat --voice              # microphone input (Whisper STT)
+proxym chat --tts                # text-to-speech responses
+proxym chat --voice --tts        # full voice loop
 ```
+
+### Chat DSL Examples
+
+The chat command first tries to match your input against a built-in DSL (zero tokens, instant).
+Unmatched phrases are forwarded to the LLM with proxym MCP tools.
+
+```
+You: status                → GET /dashboard/system (DSL)
+You: pokaż VM-y            → GET /dashboard/vms (DSL)
+You: koszty                → GET /dashboard/costs (DSL)
+You: start windsurf-work   → POST /dashboard/vms/windsurf-work/start (DSL)
+You: dlaczego proxy jest wolne? → forwarded to LLM with tools
+```
+
+Customize DSL patterns: copy `src/proxym/cli/dsl.yaml` to `~/.config/proxym/dsl.yaml`.
 
 ## Testing
 
@@ -348,6 +371,15 @@ proxym/
 │   ├── watch/__init__.py    # File watcher client
 │   ├── accounts/__init__.py # Account manager (multi-provider vault)
 │   ├── dashboard/__init__.py # REST API for dashboard + CLI
+│   ├── cli/
+│   │   ├── dsl.py           # DSL parser (regex pattern matching)
+│   │   ├── chat.py          # Interactive chat command
+│   │   ├── voice.py         # Whisper STT input
+│   │   └── tts.py           # espeak/Piper TTS output
+│   ├── mcp/
+│   │   ├── self_server.py   # MCP tool endpoints for LLM
+│   │   ├── registry.py      # MCP server registry
+│   │   └── router.py        # MCP tool routing
 │   └── virt/
 │       ├── __init__.py      # VMOrchestrator (CloneBox + virsh)
 │       ├── clonebox_adapter.py # CloneBox CLI wrapper
@@ -365,6 +397,9 @@ proxym/
 │   ├── test_clonebox_adapter.py # CloneBox adapter tests
 │   ├── test_browser_profiles.py # Browser detection tests
 │   ├── test_accounts.py         # Account management tests
+│   ├── test_dsl.py              # DSL pattern matching tests (35)
+│   ├── test_chat.py             # Chat formatter tests (8)
+│   ├── test_self_mcp.py         # MCP self-server tests (8)
 │   ├── test_dashboard*.py       # Dashboard API tests
 │   └── test_e2e.py              # Full HTTP API tests
 ├── docker-compose.yml       # Development (proxy + redis + ollama)

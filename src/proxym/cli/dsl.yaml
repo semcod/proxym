@@ -14,7 +14,7 @@ queries:
       - "co działa"
       - "pokaż stan"
       - "show status"
-    action: "GET /api/v1/system/status"
+    action: "GET /dashboard/system"
     format: table
 
   vms:
@@ -25,7 +25,7 @@ queries:
       - "vm list"
       - "list vms"
       - "show vms"
-    action: "GET /api/v1/vms"
+    action: "GET /dashboard/vms"
     format: table
     columns: [vm_id, tool, state, project, account]
 
@@ -37,7 +37,7 @@ queries:
       - "costs"
       - "show costs"
       - "budget"
-    action: "GET /api/v1/dashboard/costs/summary"
+    action: "GET /dashboard/costs"
     format: chart
 
   logs:
@@ -49,7 +49,7 @@ queries:
       - "logs"
       - "show logs"
       - "errors"
-    action: "GET /api/v1/logs?lines=50"
+    action: "GET /dashboard/logs?lines=50"
     format: text
 
   models:
@@ -70,7 +70,7 @@ commands:
       - "utwórz {tool} dla {project}"
       - "create vm {tool} for {project}"
       - "create {tool} for {project}"
-    action: "POST /api/v1/vms"
+    action: "POST /dashboard/vms"
     params_from_pattern: [tool, project]
     defaults:
       account: cheapest_active
@@ -80,14 +80,14 @@ commands:
       - "uruchom {vm_id}"
       - "start {vm_id}"
       - "włącz {vm_id}"
-    action: "POST /api/v1/vms/{vm_id}/start"
+    action: "POST /dashboard/vms/{vm_id}/start"
 
   vm_stop:
     patterns:
       - "zatrzymaj {vm_id}"
       - "stop {vm_id}"
       - "wyłącz {vm_id}"
-    action: "POST /api/v1/vms/{vm_id}/stop"
+    action: "POST /dashboard/vms/{vm_id}/stop"
 
   vm_snapshot:
     patterns:
@@ -95,7 +95,7 @@ commands:
       - "zapisz stan {vm_id}"
       - "snapshot {vm_id} jako {name}"
       - "snapshot {vm_id} as {name}"
-    action: "POST /api/v1/vms/{vm_id}/snapshot"
+    action: "POST /dashboard/vms/{vm_id}/snapshot"
     params_from_pattern: [vm_id, name]
     defaults:
       name: "auto-{timestamp}"
@@ -105,7 +105,7 @@ commands:
       - "przełącz {vm_id} na {project}"
       - "zmień projekt {vm_id} na {project}"
       - "switch {vm_id} to {project}"
-    action: "POST /api/v1/vms/{vm_id}/switch-project"
+    action: "POST /dashboard/vms/{vm_id}/switch-project"
     params_from_pattern: [vm_id, project]
 
   add_account:
@@ -113,7 +113,7 @@ commands:
       - "dodaj konto {provider} klucz {key}"
       - "nowe konto {provider}"
       - "add account {provider} key {key}"
-    action: "POST /api/v1/accounts"
+    action: "POST /dashboard/accounts"
 
 # ─── SCHEMA: data types ─────────────────────────────────
 schema:

@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
-![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-439-green)
-> **439** functions | **62** classes | **58** files | CC̄ = 3.2
+![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-454-green)
+> **454** functions | **64** classes | **62** files | CC̄ = 3.2
 
 > Auto-generated project documentation from source code analysis.
 
@@ -152,7 +152,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── quickstart    ├── proxym/        ├── advanced_usage        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _enums        ├── virt/            ├── _check            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── system            ├── browser            ├── vms        ├── cli/            ├── chat            ├── _client            ├── voice            ├── dsl            ├── tts            ├── accounts        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router        ├── config            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── _pipeline            ├── frontend            ├── context_api            ├── _state        ├── dashboard/            ├── client            ├── profiles/        ├── watch/            ├── api        ├── proxym_tools    ├── proxym-dashboard                ├── useDashboardData├── project    ├── jetson-entrypoint    ├── setup            ├── panel            ├── self_server        ├── main```
+        ├── advanced_usage    ├── proxym/        ├── quickstart        ├── ctl        ├── cache/        ├── middleware/            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _check            ├── _lifecycle            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── system            ├── browser            ├── vms        ├── cli/            ├── chat            ├── _client            ├── voice            ├── dsl            ├── tts            ├── accounts        ├── providers/        ├── accounts/            ├── registry        ├── mcp/            ├── client            ├── router        ├── config            ├── detector        ├── context/            ├── session            ├── _context            ├── tool_selector        ├── router/            ├── strategy            ├── completions            ├── system        ├── api/            ├── _pipeline            ├── frontend            ├── context_api            ├── _state        ├── watch/            ├── client            ├── profiles/        ├── proxym_tools            ├── api                ├── useDashboardData    ├── proxym-dashboard        ├── dashboard/├── project    ├── entrypoint    ├── jetson-entrypoint    ├── setup    ├── proxym-voice-server            ├── panel            ├── self_server        ├── main```
 
 ## API Overview
 
@@ -203,12 +203,12 @@ proxy/
 - **`CostLedger`** — In-memory cost ledger with Redis persistence.
 - **`Router`** — Stateful router that selects the optimal model per request.
 - **`CompletionPipeline`** — Structured pipeline for processing a chat completion request.
+- **`DeltaWatchClient`** — Watches a directory and pushes context deltas to the proxy server.
+- **`ProxymTools`** — Tools for managing proxym AI proxy from Open WebUI.
 - **`CreateAccountReq`** — —
 - **`BindToolReq`** — —
 - **`CreateVMReq`** — —
 - **`SwitchProjectReq`** — —
-- **`DeltaWatchClient`** — Watches a directory and pushes context deltas to the proxy server.
-- **`ProxymTools`** — Tools for managing proxym AI proxy from Open WebUI.
 - **`VMCreateRequest`** — —
 - **`VMActionRequest`** — —
 - **`VMSnapshotRequest`** — —
@@ -221,6 +221,7 @@ proxy/
 - `serve(host, port, reload)` — Start the proxy server.
 - `status(ctx, fmt)` — Show system status.
 - `models(ctx, fmt)` — List available models.
+- `chat(ctx, voice, tts)` — Interactive chat — DSL first, LLM fallback.
 - `accounts()` — Manage accounts.
 - `accounts_list(ctx)` — List accounts.
 - `accounts_add(ctx, name, provider, api_key)` — Add account.
@@ -296,33 +297,11 @@ proxy/
 - `get_session_store()` — —
 - `get_context_payload()` — —
 - `set_context_payload(payload)` — —
-- `list_accounts(provider, tag)` — —
-- `create_account(req)` — —
-- `get_account(account_id)` — —
-- `delete_account(account_id)` — —
-- `bind_tool(account_id, req)` — —
-- `cost_summary()` — Aggregate cost dashboard across all accounts.
-- `cost_detailed()` — Per-account cost breakdown.
-- `list_vms()` — —
-- `create_vm(req)` — —
-- `start_vm(vm_id)` — —
-- `stop_vm(vm_id, force)` — —
-- `pause_vm(vm_id)` — —
-- `resume_vm(vm_id)` — —
-- `snapshot_vm(vm_id, name)` — —
-- `switch_project(vm_id, req)` — —
-- `delete_vm(vm_id)` — —
-- `delete_vm_post(vm_id)` — POST variant for single VM deletion (matches frontend convention).
-- `bulk_delete_vms(req)` — Delete multiple VMs by their IDs. Returns list of successfully deleted VM IDs.
-- `dashboard_root()` — Dashboard root - redirects to system status.
-- `system_status()` — Full system overview: accounts + VMs + costs + libvirt + providers.
-- `list_providers()` — Show configured providers from .env and their model counts.
-- `get_logs(lines, level)` — Get recent log entries from proxym log file.
+- `cli()` — CLI entry point for proxym-client.
 - `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
 - `list_builtin_profiles()` — List all available built-in profile names.
 - `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
 - `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
-- `cli()` — CLI entry point for proxym-client.
 - `get()` — —
 - `post()` — —
 - `useHealth()` — —
@@ -350,6 +329,29 @@ proxy/
 - `logsHook()` — —
 - `isUp()` — —
 - `i()` — —
+- `list_accounts(provider, tag)` — —
+- `create_account(req)` — —
+- `get_account(account_id)` — —
+- `delete_account(account_id)` — —
+- `bind_tool(account_id, req)` — —
+- `cost_summary()` — Aggregate cost dashboard across all accounts.
+- `cost_detailed()` — Per-account cost breakdown.
+- `list_vms()` — —
+- `create_vm(req)` — —
+- `start_vm(vm_id)` — —
+- `stop_vm(vm_id, force)` — —
+- `pause_vm(vm_id)` — —
+- `resume_vm(vm_id)` — —
+- `snapshot_vm(vm_id, name)` — —
+- `switch_project(vm_id, req)` — —
+- `delete_vm(vm_id)` — —
+- `delete_vm_post(vm_id)` — POST variant for single VM deletion (matches frontend convention).
+- `bulk_delete_vms(req)` — Delete multiple VMs by their IDs. Returns list of successfully deleted VM IDs.
+- `dashboard_root()` — Dashboard root - redirects to system status.
+- `system_status()` — Full system overview: accounts + VMs + costs + libvirt + providers.
+- `list_providers()` — Show configured providers from .env and their model counts.
+- `get_logs(lines, level)` — Get recent log entries from proxym log file.
+- `print()` — —
 - `useState()` — —
 - `useEffect()` — —
 - `useCallback()` — —
@@ -433,12 +435,14 @@ proxy/
 
 ## Project Structure
 
+📄 `TODO.entrypoint` (2 functions)
 📄 `docs.open-webui-tools.proxym_tools` (9 functions, 1 classes)
 📄 `frontend.proxym-dashboard`
 📄 `project`
 📄 `project.examples.advanced_usage`
 📄 `project.examples.quickstart`
 📄 `scripts.jetson-entrypoint`
+📄 `scripts.proxym-voice-server`
 📄 `scripts.setup`
 📦 `src.proxym`
 📦 `src.proxym.accounts` (20 functions, 8 classes)
@@ -466,7 +470,7 @@ proxy/
 📄 `src.proxym.context.detector` (9 functions)
 📄 `src.proxym.context.session` (8 functions, 2 classes)
 📄 `src.proxym.context.tool_selector` (2 functions)
-📄 `src.proxym.ctl` (26 functions)
+📄 `src.proxym.ctl` (27 functions)
 📦 `src.proxym.dashboard` (24 functions, 4 classes)
 📄 `src.proxym.dashboard.api` (6 functions)
 📄 `src.proxym.dashboard.hooks.useDashboardData` (31 functions)
@@ -485,6 +489,8 @@ proxy/
 📄 `src.proxym.virt._check` (1 functions)
 📄 `src.proxym.virt._config` (1 functions, 3 classes)
 📄 `src.proxym.virt._enums` (2 classes)
+📄 `src.proxym.virt._infra` (4 functions, 1 classes)
+📄 `src.proxym.virt._lifecycle` (9 functions, 1 classes)
 📄 `src.proxym.virt._orchestrator` (36 functions, 7 classes)
 📄 `src.proxym.virt.browser_profiles` (11 functions, 2 classes)
 📄 `src.proxym.virt.clonebox_adapter` (17 functions, 2 classes)

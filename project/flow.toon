@@ -1,6 +1,6 @@
-# proxy/flow | 504 func | 12 pipelines | 9 hub-types | 2026-03-22
+# proxy/flow | 510 func | 12 pipelines | 10 hub-types | 2026-03-22
 
-PIPELINES[12] (Core:7, IO:2, Unknown:3):
+PIPELINES[12] (Core:5, IO:2, Unknown:5):
   Src [IO]: click.Context → float
               → browser_list(ctx:click.Context)         CC=1    pure ▶
               → cmd_browser_list(args)                  CC=6    IO
@@ -66,19 +66,26 @@ PIPELINES[12] (Core:7, IO:2, Unknown:3):
               → get_settings() → Settings               CC=2    mutation ■
               PURITY: 2/4 pure  BOTTLENECK: cmd_status(CC=10)
 
-  Src [Core]: click.Context → Settings
+  Src [Core]: click.Context → ?
               → models(ctx:click.Context, fmt:str)      CC=1    pure ▶
               → cmd_models(args)                        CC=6    IO
-              → make_client(base:str, key:str) → httpx.Client CC=3    pure
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 2/4 pure  BOTTLENECK: cmd_models(CC=6)
+              → print_table(rows:list[dict], columns:list[str], widths:list[int] | None) CC=9    IO
+              → print()                                 CC=0    IO ■
+              PURITY: 1/4 pure  BOTTLENECK: print_table(CC=9)
 
-  Src [Core]: click.Context → Settings
+  Src [Unknown]: click.Context → ?
+              → chat(ctx:click.Context, voice:bool, tts:bool) CC=1    pure ▶
+              → cmd_chat(args) → None                   CC=9    IO
+              → _print_help(dsl:DSLParser) → None       CC=4    IO
+              → print()                                 CC=0    IO ■
+              PURITY: 1/4 pure  BOTTLENECK: cmd_chat(CC=9)
+
+  Src [Unknown]: click.Context → ?
               → accounts_list(ctx:click.Context)        CC=1    pure ▶
               → cmd_accounts_list(args)                 CC=6    IO
-              → make_client(base:str, key:str) → httpx.Client CC=3    pure
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 2/4 pure  BOTTLENECK: cmd_accounts_list(CC=6)
+              → print_table(rows:list[dict], columns:list[str], widths:list[int] | None) CC=9    IO
+              → print()                                 CC=0    IO ■
+              PURITY: 1/4 pure  BOTTLENECK: print_table(CC=9)
 
   Src [Core]: click.Context → Settings
               → accounts_add(ctx:click.Context, name:str, provider:str, api_key:str, email:str, daily_budget:float, monthly_budget:float, tags:str) CC=1    pure ▶
@@ -86,13 +93,6 @@ PIPELINES[12] (Core:7, IO:2, Unknown:3):
               → make_client(base:str, key:str) → httpx.Client CC=3    pure
               → get_settings() → Settings               CC=2    mutation ■
               PURITY: 2/4 pure  BOTTLENECK: cmd_accounts_add(CC=4)
-
-  Src [Core]: click.Context → Settings
-              → accounts_costs(ctx:click.Context)       CC=1    pure ▶
-              → cmd_accounts_costs(args)                CC=5    IO
-              → make_client(base:str, key:str) → httpx.Client CC=3    pure
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 2/4 pure  BOTTLENECK: cmd_accounts_costs(CC=5)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -312,14 +312,35 @@ CONTRACTS:
       OUT: None
       SIDE-EFFECT: IO(print, dump)
 
-    make_client(base:str, key:str) → httpx.Client
-      IN:  base:str, key:str
-      OUT: httpx.Client
+    print_table(rows:list[dict], columns:list[str], widths:list[int] | None)
+      IN:  rows:list[dict], columns:list[str], widths:list[int] | None
+      OUT: None
+      SIDE-EFFECT: IO(print, print, print)
 
-    get_settings() → Settings
+    print()
       IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
+      OUT: None
+      SIDE-EFFECT: IO(name:print)
+
+  Pipeline: Src
+    chat(ctx:click.Context, voice:bool, tts:bool)
+      IN:  ctx:click.Context, voice:bool, tts:bool
+      OUT: None
+
+    cmd_chat(args) → None
+      IN:  args
+      OUT: None
+      SIDE-EFFECT: IO(print, print, print)
+
+    _print_help(dsl:DSLParser) → None
+      IN:  dsl:DSLParser
+      OUT: None
+      SIDE-EFFECT: IO(print, print, print)
+
+    print()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(name:print)
 
   Pipeline: Src
     accounts_list(ctx:click.Context)
@@ -331,14 +352,15 @@ CONTRACTS:
       OUT: None
       SIDE-EFFECT: IO(print)
 
-    make_client(base:str, key:str) → httpx.Client
-      IN:  base:str, key:str
-      OUT: httpx.Client
+    print_table(rows:list[dict], columns:list[str], widths:list[int] | None)
+      IN:  rows:list[dict], columns:list[str], widths:list[int] | None
+      OUT: None
+      SIDE-EFFECT: IO(print, print, print)
 
-    get_settings() → Settings
+    print()
       IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
+      OUT: None
+      SIDE-EFFECT: IO(name:print)
 
   Pipeline: Src
     accounts_add(ctx:click.Context, name:str, provider:str, api_key:str, email:str, daily_budget:float, monthly_budget:float, tags:str)
@@ -359,37 +381,18 @@ CONTRACTS:
       OUT: Settings
       SIDE-EFFECT: global(_settings)
 
-  Pipeline: Src
-    accounts_costs(ctx:click.Context)
-      IN:  ctx:click.Context
-      OUT: None
 
-    cmd_accounts_costs(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    make_client(base:str, key:str) → httpx.Client
-      IN:  base:str, key:str
-      OUT: httpx.Client
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-
-DATA_TYPES (by cross-function usage) [297 annotated, 3 inferred / 504 functions]:
-  str                  consumed:158 produced:35   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [302 annotated, 3 inferred / 510 functions]:
+  str                  consumed:159 produced:36   !! HUB-TYPE → split interface
+  bool                 consumed:10  produced:21   !! HUB-TYPE → split interface
   int                  consumed:29  produced:2    !! HUB-TYPE → split interface
-  bool                 consumed:7   produced:20 
-  dict                 consumed:17  produced:10   !! HUB-TYPE → split interface
+  dict                 consumed:17  produced:11   !! HUB-TYPE → split interface
   str | None           consumed:17  produced:6    !! HUB-TYPE → split interface
-  list[str]            consumed:13  produced:9    !! HUB-TYPE → split interface
+  click.Context        consumed:23  produced:0    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
-  click.Context        consumed:22  produced:0    !! HUB-TYPE → split interface
+  list[str]            consumed:13  produced:9    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:3   produced:17 
-  VMConfig             consumed:14  produced:1    !! HUB-TYPE → split interface
+  VMConfig             consumed:15  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:10  produced:2    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Path                 consumed:9   produced:0    input-heavy (read-only flow)
@@ -398,11 +401,13 @@ DATA_TYPES (by cross-function usage) [297 annotated, 3 inferred / 504 functions]
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   ProjectContext       consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
-  list                 consumed:4   produced:0    narrow scope
   Account              consumed:2   produced:2    narrow scope
+  dict[str, str]       consumed:2   produced:2    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 158 consumers → split into:
+    str → 159 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    bool → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 29 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -410,22 +415,22 @@ DATA_TYPES (by cross-function usage) [297 annotated, 3 inferred / 504 functions]
       - replace with typed alternatives (dataclass/TypedDict)
     str | None → 17 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list[str] → 13 consumers → split into:
+    click.Context → 23 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     float → 19 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    click.Context → 22 consumers → split into:
+    list[str] → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    VMConfig → 14 consumers → split into:
+    VMConfig → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[dict] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _LifecycleMixin._create_vm_clonebox, _SnapshotMixin.delete_vm, _ConfigMixin._inject_vm_config, _ConfigMixin._save_vm_key_mapping
+  IO:        FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _InfraMixin._generate_domain_xml, _LifecycleMixin._create_vm_clonebox, _SnapshotMixin.delete_vm, _ConfigMixin._inject_vm_config
   Cache:     get, post, stored_list
   Mutation:  _make_args, DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox, CloneBoxAdapter.__init__
-  Pure:      cli, serve, status, models, accounts, accounts_list, accounts_add, accounts_costs, vm, vm_list
+  Pure:      cli, serve, status, models, chat, accounts, accounts_list, accounts_add, accounts_costs, vm
 
   PIPELINE PURITY:
     Src             ██░░ 50% pure
@@ -436,7 +441,7 @@ SIDE_EFFECTS:
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 50% pure
-    Src             ██░░ 50% pure
-    Src             ██░░ 50% pure
-    Src             ██░░ 50% pure
+    Src             █░░░ 25% pure
+    Src             █░░░ 25% pure
+    Src             █░░░ 25% pure
     Src             ██░░ 50% pure

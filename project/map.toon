@@ -1,6 +1,7 @@
-# proxy | 59f 9358L | python:51,javascript:5,shell:3
+# proxy | 62f 9815L | python:52,javascript:5,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[59]:
+M[62]:
+  TODO/entrypoint.sh,266
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
@@ -8,6 +9,7 @@ M[59]:
   project/examples/advanced_usage.py,9
   project/examples/quickstart.py,16
   scripts/jetson-entrypoint.sh,43
+  scripts/proxym-voice-server.sh,64
   scripts/setup.sh,93
   src/proxym/__init__.py,3
   src/proxym/accounts/__init__.py,346
@@ -35,8 +37,8 @@ M[59]:
   src/proxym/context/detector.py,208
   src/proxym/context/session.py,144
   src/proxym/context/tool_selector.py,101
-  src/proxym/ctl.py,295
-  src/proxym/dashboard/__init__.py,405
+  src/proxym/ctl.py,306
+  src/proxym/dashboard/__init__.py,401
   src/proxym/dashboard/api.js,11
   src/proxym/dashboard/hooks/useDashboardData.js,148
   src/proxym/dashboard/panel.jsx,744
@@ -54,7 +56,8 @@ M[59]:
   src/proxym/virt/_check.py,17
   src/proxym/virt/_config.py,94
   src/proxym/virt/_enums.py,18
-  src/proxym/virt/_orchestrator.py,806
+  src/proxym/virt/_infra.py,118
+  src/proxym/virt/_orchestrator.py,808
   src/proxym/virt/browser_profiles.py,325
   src/proxym/virt/clonebox_adapter.py,209
   src/proxym/virt/profiles/__init__.py,69
@@ -397,6 +400,10 @@ Tracks spend ...
     _calculate_cost(model;prompt_tokens;completion_tokens)
     _inject_context(messages)
     _resolve_model_alias(requested_model)
+  src/proxym/middleware/__init__.py:
+    e: AuthMiddleware,CostTrackingMiddleware
+    AuthMiddleware(BaseHTTPMiddleware): __init__(2),dispatch(2)  # Simple bearer token auth (matches LiteLLM master_key pattern...
+    CostTrackingMiddleware(BaseHTTPMiddleware): dispatch(2)  # Log request timing and attach cost headers to responses...
   src/proxym/cli/browser.py:
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
     cmd_browser_list(args)
@@ -447,10 +454,6 @@ Parameters
     list_models()
     budget_status()
     context_stats()
-  src/proxym/middleware/__init__.py:
-    e: AuthMiddleware,CostTrackingMiddleware
-    AuthMiddleware(BaseHTTPMiddleware): __init__(2),dispatch(2)  # Simple bearer token auth (matches LiteLLM master_key pattern...
-    CostTrackingMiddleware(BaseHTTPMiddleware): dispatch(2)  # Log request timing and attach cost headers to responses...
   src/proxym/virt/clonebox_adapter.py:
     e: CloneBoxResult,CloneBoxAdapter
     CloneBoxResult:  # Result of a clonebox CLI invocation...
@@ -491,12 +494,13 @@ Parameters...
     merge_profiles(base;override)
     load_profile_yaml(path)
   src/proxym/ctl.py:
-    e: _make_args,cli,serve,status,models,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot
     _make_args(ctx)
     cli(ctx;proxy;key;fmt)
     serve(host;port;reload)
     status(ctx;fmt)
     models(ctx;fmt)
+    chat(ctx;voice;tts)
     accounts()
     accounts_list(ctx)
     accounts_add(ctx;name;provider;api_key;email;daily_budget;monthly_budget;tags)
@@ -518,6 +522,9 @@ Parameters...
     browser_assign(ctx;profile;account)
     browser_sync(ctx;vm_id)
     browser_snapshot(ctx;vm_id)
+  src/proxym/virt/_infra.py:
+    e: _InfraMixin
+    _InfraMixin: _run(1),check_libvirt_available(-1),_is_virtiofs_available(-1),_generate_domain_xml(1)  # Low-level helpers: shell commands and libvirt XML generation...
   src/proxym/mcp/registry.py:
     e: MCPTransport,MCPServerSpec,MCPRegistry
     MCPTransport(str,Enum):  # Transport protocol for MCP communication...
@@ -614,5 +621,10 @@ Populated by ``dete...
   src/proxym/watch/client.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
+  TODO/entrypoint.sh:
+    e: print,print
+    print()
+    print()
   scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
+  scripts/proxym-voice-server.sh:

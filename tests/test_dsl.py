@@ -33,7 +33,7 @@ class TestQueryMatching:
         assert cmd is not None
         assert cmd.action_type == "query"
         assert cmd.raw_pattern == "status"
-        assert "GET" in cmd.endpoint
+        assert cmd.endpoint.startswith("GET /dashboard/")
 
     @pytest.mark.parametrize("text", [
         "pokaż VM-y",
@@ -190,7 +190,7 @@ class TestParsedCommand:
     def test_endpoint_substitution(self, parser: DSLParser):
         cmd = parser.parse("start my-vm")
         assert cmd is not None
-        assert cmd.endpoint == "POST /api/v1/vms/my-vm/start"
+        assert cmd.endpoint == "POST /dashboard/vms/my-vm/start"
 
 
 # ── list_patterns ─────────────────────────────────────────
