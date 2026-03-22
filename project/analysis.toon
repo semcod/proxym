@@ -1,7 +1,9 @@
-# code2llm | 82f 11093L | python:58,javascript:19,shell:5 | 2026-03-22
-# CC̄=3.4 | critical:29/579 | dups:0 | cycles:0
+# code2llm | 84f 11705L | python:59,javascript:20,shell:5 | 2026-03-22
+# CC̄=3.5 | critical:30/609 | dups:0 | cycles:0
 
-HEALTH[13]:
+HEALTH[12]:
+  🟡 CC    _SpeechRecognition CC=55 (limit:15)
+  🟡 CC    VoiceChat CC=55 (limit:15)
   🟡 CC    DiagnosticsPanel CC=15 (limit:15)
   🟡 CC    LogPanel CC=21 (limit:15)
   🟡 CC    table CC=21 (limit:15)
@@ -10,14 +12,11 @@ HEALTH[13]:
   🟡 CC    footer CC=21 (limit:15)
   🟡 CC    ratio_columns CC=21 (limit:15)
   🟡 CC    filter_handler CC=21 (limit:15)
-  🟡 CC    useVMSort CC=19 (limit:15)
-  🟡 CC    sorted CC=19 (limit:15)
-  🟡 CC    cmp CC=17 (limit:15)
   🟡 CC    DiagRooConfig CC=29 (limit:15)
   🟡 CC    DiagExtensions CC=20 (limit:15)
 
 REFACTOR[1]:
-  1. split 13 high-CC methods  (CC>15)
+  1. split 12 high-CC methods  (CC>15)
 
 COUPLING:
                    services.vscode       src.proxym          scripts
@@ -33,21 +32,23 @@ LAYERS:
   htmlcov/                        CC̄=4.6    ←in:0  →out:0
   │ !! coverage_html_cb_dd2e7eb5.js   735L  0C   65m  CC=21     ←0
   │
-  src/                            CC̄=3.3    ←in:0  →out:0
+  src/                            CC̄=3.5    ←in:0  →out:0
   │ !! diagnostics                588L  0C   17m  CC=14     ←0
-  │ !  __init__                   401L  4C   24m  CC=13     ←1
+  │ !  __init__                   401L  4C   24m  CC=13     ←2
   │ ctl                        364L  0C   34m  CC=4      ←0
   │ self_server                349L  5C   14m  CC=4      ←0
   │ !  __init__                   346L  8C   20m  CC=10     ←0
   │ __init__                   340L  1C   14m  CC=8      ←1
   │ __init__                   333L  3C   10m  CC=9      ←0
   │ __init__                   330L  3C    4m  CC=8      ←1
+  │ !! voice.jsx                  326L  0C   18m  CC=55     ←0
   │ browser_profiles           325L  2C   11m  CC=9      ←1
   │ _pipeline                  299L  1C   16m  CC=7      ←0
+  │ frontend                   286L  0C   22m  CC=6      ←0
   │ strategy                   263L  3C   14m  CC=9      ←0
+  │ !  vms.jsx                    260L  0C   23m  CC=12     ←10
   │ dsl                        254L  2C    8m  CC=5      ←0
-  │ !! vms.jsx                    252L  0C   17m  CC=19     ←10
-  │ frontend                   246L  0C   20m  CC=5      ←0
+  │ !  console                    232L  0C    4m  CC=12     ←0
   │ _vm_config                 220L  1C    7m  CC=9      ←0
   │ chat                       215L  0C   12m  CC=9      ←1
   │ _lifecycle                 209L  1C   11m  CC=7      ←0
@@ -58,9 +59,9 @@ LAYERS:
   │ useDashboardData.js        148L  0C   25m  CC=8      ←0
   │ __init__                   146L  1C    5m  CC=5      ←0
   │ session                    144L  2C    8m  CC=6      ←0
-  │ main                       140L  0C    2m  CC=3      ←0
+  │ main                       142L  0C    2m  CC=3      ←0
   │ system                     138L  0C    7m  CC=6      ←0
-  │ config                     125L  1C    3m  CC=3      ←14
+  │ config                     125L  1C    3m  CC=3      ←15
   │ _infra                     118L  1C    4m  CC=4      ←0
   │ !! logs.jsx                   118L  0C    6m  CC=21     ←0
   │ !! diagnostics.jsx            117L  0C    4m  CC=15     ←0
@@ -85,23 +86,23 @@ LAYERS:
   │ __init__                    60L  2C    3m  CC=6      ←0
   │ !! DiagConfig.jsx              59L  0C    4m  CC=29     ←0
   │ ui.jsx                      57L  0C    7m  CC=4      ←0
+  │ layout.jsx                  51L  0C    2m  CC=3      ←0
   │ !! DiagExtensions.jsx          51L  0C    3m  CC=20     ←0
   │ !  DiagAgent.jsx               51L  0C    3m  CC=11     ←0
-  │ layout.jsx                  50L  0C    2m  CC=3      ←0
   │ _project                    45L  1C    2m  CC=3      ←0
   │ __init__                    41L  0C    0m  CC=0.0    ←0
   │ models.jsx                  40L  0C    1m  CC=6      ←0
   │ _client                     39L  0C    3m  CC=9      ←4
+  │ panel.jsx                   35L  0C    6m  CC=9      ←0
   │ formatters.js               34L  0C   12m  CC=7      ←0
-  │ panel.jsx                   34L  0C    6m  CC=8      ←0
   │ _context                    33L  1C    1m  CC=3      ←1
   │ completions                 31L  0C    1m  CC=1      ←0
   │ !  DiagInfrastructure.jsx      28L  0C    2m  CC=10     ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ helpers.jsx                 22L  0C    4m  CC=4      ←1
+  │ __init__                    20L  0C    0m  CC=0.0    ←0
   │ _enums                      18L  2C    0m  CC=0.0    ←0
-  │ __init__                    18L  0C    0m  CC=0.0    ←0
   │ _check                      17L  0C    1m  CC=3      ←1
   │ api.js                      11L  0C    6m  CC=3      ←0
   │ client                       4L  0C    0m  CC=0.0    ←0
@@ -129,7 +130,9 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 29 of 579):
+FUNCTIONS (CC≥10, 30 of 609):
+   55.0  _SpeechRecognition                          0n            !! split
+   55.0  VoiceChat                                   0n            !! split
    29.0  DiagRooConfig                               0n            !! split
    21.0  LogPanel                                    0n            !! split
    21.0  table                                       0n            !! split
@@ -139,19 +142,18 @@ FUNCTIONS (CC≥10, 29 of 579):
    21.0  ratio_columns                               0n            !! split
    21.0  filter_handler                              0n            !! split
    20.0  DiagExtensions                              0n            !! split
-   19.0  useVMSort                                   0n            !! split
-   19.0  sorted                                      0n            !! split
-   17.0  cmp                                         0n            !! split
    15.0  DiagnosticsPanel                            0n            !! split
    14.0  _check_extensions                           6n   3exit  cond+ret
    14.0  _check_agent_setup                          3n   2exit  ret
    13.0  get_logs                                    8n   2exit  loops+cond+ret
+   12.0  _test_alias                                14n   3exit  cond+ret
+   12.0  useVMSelection                              0n          
    12.0  text                                        0n          
    12.0  casefold                                    0n          
    12.0  hide100                                     0n          
-   12.0  useVMSelection                              0n          
    11.0  _check_providers_config                     9n   2exit  loops+cond+ret
    11.0  _check_copilot_conflict                     8n   3exit  cond+ret
+   11.0  sendMessage                                 0n          
    11.0  sortColumn                                  0n          
    11.0  AccountRow                                  0n          
    11.0  DiagAgentTest                               0n          
@@ -161,20 +163,20 @@ FUNCTIONS (CC≥10, 29 of 579):
    10.0  DiagVSCode                                  0n          
 
   summary:
-    critical(≥10): 29 | high(5-10): 101 | medium(2-5): 276 | low(<2): 173
+    critical(≥10): 30 | high(5-10): 107 | medium(2-5): 291 | low(<2): 181
     5% CC≥10  22% CC≥5
 
 HOTSPOTS:
-  #1  useDashboardData                     fan=20   "calls 20 functions"
-  #2  run_all_tests                        fan=18   "calls 18 functions"
-  #3  detect_firefox_profiles              fan=17   "calls 17 functions"
-  #4  _detect_chromium_family              fan=17   "calls 17 functions"
-  #5  analyze_request                      fan=15   "analysis pipeline, 15 stages"
-  #6  sortColumn                           fan=15   "calls 15 functions"
-  #7  table                                fan=15   "calls 15 functions"
-  #8  table_body_rows                      fan=15   "calls 15 functions"
-  #9  no_rows                              fan=15   "calls 15 functions"
-  #10 footer                               fan=15   "calls 15 functions"
+  #1  VoiceChat                            fan=47   "calls 47 functions"
+  #2  _SpeechRecognition                   fan=46   "calls 46 functions"
+  #3  useDashboardData                     fan=20   "calls 20 functions"
+  #4  run_all_tests                        fan=18   "calls 18 functions"
+  #5  detect_firefox_profiles              fan=17   "calls 17 functions"
+  #6  _detect_chromium_family              fan=17   "calls 17 functions"
+  #7  ollama_status                        fan=17   "calls 17 functions"
+  #8  sendMessage                          fan=17   "calls 17 functions"
+  #9  analyze_request                      fan=15   "analysis pipeline, 15 stages"
+  #10 sortColumn                           fan=15   "calls 15 functions"
 
 CLASSES:
   CloneBoxAdapter                ████████████████████████  17m  CC̄=1.9   max=5   
@@ -229,11 +231,11 @@ CLASSES:
   MCPServerSpec                                             0m  CC̄=0.0   max=0.0 
   MCPToolResult                                             0m  CC̄=0.0   max=0.0 
   AnalysisResult                                            0m  CC̄=0.0   max=0.0 
+  RoutingDecision                                           0m  CC̄=0.0   max=0.0 
   CreateAccountReq                                          0m  CC̄=0.0   max=0.0 
   BindToolReq                                               0m  CC̄=0.0   max=0.0 
   CreateVMReq                                               0m  CC̄=0.0   max=0.0 
   SwitchProjectReq                                          0m  CC̄=0.0   max=0.0 
-  RoutingDecision                                           0m  CC̄=0.0   max=0.0 
   VMCreateRequest                                           0m  CC̄=0.0   max=0.0 
   VMActionRequest                                           0m  CC̄=0.0   max=0.0 
   VMSnapshotRequest                                         0m  CC̄=0.0   max=0.0 
@@ -241,6 +243,26 @@ CLASSES:
   AccountAddRequest                                         0m  CC̄=0.0   max=0.0 
 
 D:
+  src/proxym/dashboard/components/voice.jsx:
+    e: _SpeechRecognition,VoiceChat,recognitionRef,messagesEndRef,startListening,recognition,transcript,stopListening,speak,utterance,stopSpeaking,sendMessage,r,err,data,content,handler,clearChat
+    _SpeechRecognition()
+    VoiceChat()
+    recognitionRef()
+    messagesEndRef()
+    startListening()
+    recognition()
+    transcript()
+    stopListening()
+    speak()
+    utterance()
+    stopSpeaking()
+    sendMessage()
+    r()
+    err()
+    data()
+    content()
+    handler()
+    clearChat()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
     e: DiagRooConfig,ok,badge,DiagProviders
     DiagRooConfig()
@@ -339,25 +361,6 @@ D:
     DiagExtensions()
     ok()
     DiagCopilot()
-  src/proxym/dashboard/components/vms.jsx:
-    e: useVMSort,sorted,cmp,useVMSelection,handleSelect,next,handleSelectAll,handleBulkAction,vmIds,VMCard,actions,VMsPanel,sel,handleAction,runningCount,stoppedCount,pausedCount
-    useVMSort()
-    sorted()
-    cmp()
-    useVMSelection()
-    handleSelect()
-    next()
-    handleSelectAll()
-    handleBulkAction()
-    vmIds()
-    VMCard()
-    actions()
-    VMsPanel()
-    sel()
-    handleAction()
-    runningCount()
-    stoppedCount()
-    pausedCount()
   src/proxym/dashboard/components/diagnostics.jsx:
     e: DiagnosticsPanel,runTests,r,find
     DiagnosticsPanel()
@@ -413,6 +416,37 @@ D:
     system_status()
     list_providers()
     get_logs(lines,level)
+  src/proxym/api/console.py:
+    e: _test_alias,routing_test,ollama_status,vm_console
+    _test_alias(alias,model,api_key,proxy_url)
+    routing_test()
+    ollama_status()
+    vm_console(vm_id)
+  src/proxym/dashboard/components/vms.jsx:
+    e: _compareByState,_compareByName,_compareByCreated,_compareByLastStarted,_compareBySize,useVMSort,sorted,cmp,r,useVMSelection,handleSelect,next,handleSelectAll,handleBulkAction,vmIds,VMCard,actions,VMsPanel,sel,handleAction,runningCount,stoppedCount,pausedCount
+    _compareByState()
+    _compareByName()
+    _compareByCreated()
+    _compareByLastStarted()
+    _compareBySize()
+    useVMSort()
+    sorted()
+    cmp()
+    r()
+    useVMSelection()
+    handleSelect()
+    next()
+    handleSelectAll()
+    handleBulkAction()
+    vmIds()
+    VMCard()
+    actions()
+    VMsPanel()
+    sel()
+    handleAction()
+    runningCount()
+    stoppedCount()
+    pausedCount()
   src/proxym/dashboard/components/accounts.jsx:
     e: AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate
     AccountRow()
@@ -526,6 +560,14 @@ Tracks spend ...
     _find_candidates(analysis,available_providers)
     _resolve_explicit(model_str)
     _estimate_cost(model,estimated_output_tokens)
+  src/proxym/dashboard/panel.jsx:
+    e: useState,useEffect,useCallback,Dashboard,data,root
+    useState()
+    useEffect()
+    useCallback()
+    Dashboard()
+    data()
+    root()
   src/proxym/providers/__init__.py:
     e: TaskTier,Capability,ModelSpec,_r,models_for_tier,cheapest_model,get_model
     TaskTier  # Complexity tier that determines which model class is needed....
@@ -585,14 +627,6 @@ Tracks spend ...
     refresh()
     isUp()
     i()
-  src/proxym/dashboard/panel.jsx:
-    e: useState,useEffect,useCallback,Dashboard,data,root
-    useState()
-    useEffect()
-    useCallback()
-    Dashboard()
-    data()
-    root()
   src/proxym/virt/_lifecycle.py:
     e: _LifecycleMixin
     _LifecycleMixin  # VM creation, start, stop, pause, resume....
@@ -715,6 +749,30 @@ Parameters
     list_models()
     budget_status()
     context_stats()
+  src/proxym/api/frontend.py:
+    e: _serve_file,_serve_concat_files,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_voice_jsx,dashboard_diag_helpers_jsx,dashboard_diag_infrastructure_jsx,dashboard_diag_config_jsx,dashboard_diag_extensions_jsx,dashboard_diag_agent_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
+    _serve_file(paths,media_type,charset_header)
+    _serve_concat_files(paths,media_type,charset_header)
+    dashboard_ui()
+    dashboard_hook_js()
+    dashboard_api_js()
+    dashboard_formatters_js()
+    dashboard_ui_jsx()
+    dashboard_models_jsx()
+    dashboard_accounts_jsx()
+    dashboard_layout_jsx()
+    dashboard_overview_jsx()
+    dashboard_vms_jsx()
+    dashboard_logs_jsx()
+    dashboard_voice_jsx()
+    dashboard_diag_helpers_jsx()
+    dashboard_diag_infrastructure_jsx()
+    dashboard_diag_config_jsx()
+    dashboard_diag_extensions_jsx()
+    dashboard_diag_agent_jsx()
+    dashboard_diagnostics_jsx()
+    dashboard_jsx()
+    get_frontend_config(request)
   src/proxym/dashboard/components/models.jsx:
     e: ModelsTable
     ModelsTable()
@@ -756,39 +814,17 @@ Parameters...
     e: select_tools,_detect_intent
     select_tools(context,analysis,available_servers)
     _detect_intent(analysis)
-  src/proxym/api/frontend.py:
-    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_diag_helpers_jsx,dashboard_diag_infrastructure_jsx,dashboard_diag_config_jsx,dashboard_diag_extensions_jsx,dashboard_diag_agent_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
-    _serve_file(paths,media_type,charset_header)
-    dashboard_ui()
-    dashboard_hook_js()
-    dashboard_api_js()
-    dashboard_formatters_js()
-    dashboard_ui_jsx()
-    dashboard_models_jsx()
-    dashboard_accounts_jsx()
-    dashboard_layout_jsx()
-    dashboard_overview_jsx()
-    dashboard_vms_jsx()
-    dashboard_logs_jsx()
-    dashboard_diag_helpers_jsx()
-    dashboard_diag_infrastructure_jsx()
-    dashboard_diag_config_jsx()
-    dashboard_diag_extensions_jsx()
-    dashboard_diag_agent_jsx()
-    dashboard_diagnostics_jsx()
-    dashboard_jsx()
-    get_frontend_config(request)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
-      __init__(5)  CC=5.0
-    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base,override)
     load_profile_yaml(path)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
+      __init__(5)  CC=5.0
+    cli()
   src/proxym/ctl.py:
     e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
@@ -965,10 +1001,10 @@ Populated by ``dete...
   frontend/proxym-dashboard.jsx:
   project.sh:
   scripts/jetson-entrypoint.sh:
+  scripts/proxym-voice-server.sh:
   scripts/setup.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()
     print()
     print()
-  scripts/proxym-voice-server.sh:

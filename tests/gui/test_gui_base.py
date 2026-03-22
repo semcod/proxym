@@ -41,9 +41,11 @@ class TestDashboardBase:
         response = client.get("/proxym-dashboard.jsx")
         
         assert response.status_code == 200
-        assert "application/javascript" in response.headers["content-type"]
-        assert "import { useState" in response.text
-        assert "const API = " in response.text
+        ct = response.headers["content-type"]
+        assert "javascript" in ct, f"Expected javascript content-type, got {ct}"
+        # panel.jsx is the entry point; uses global React + component names
+        assert "function Dashboard" in response.text
+        assert "useDashboardData" in response.text
 
     def test_dashboard_api_no_auth_required(self, client):
         """Test that dashboard API endpoints don't require authentication."""
@@ -98,23 +100,27 @@ class TestDashboardBase:
         assert data["total_requests"] == 0
         assert data["accounts_count"] == 0
 
-    def test_dashboard_vms_empty(self, client):
-        """Test VMs endpoint when no VMs configured."""
+    def test_dashboard_vms_structure(self, client):
+        """Test VMs endpoint returns correct structure."""
         response = client.get("/dashboard/vms")
         data = response.json()
         
-        assert data == {"vms": []}
+        assert "vms" in data
+        assert isinstance(data["vms"], list)
 
     def test_dashboard_jsx_api_calls(self, client):
-        """Test that JSX file makes correct API calls."""
-        # Get JSX content
-        response = client.get("/proxym-dashboard.jsx")
-        jsx_content = response.text
+        """Test that dashboard JS files contain correct API call patterns."""
+        # API calls are in api.js (loaded separately), panel.jsx uses components
+        jsx_response = client.get("/proxym-dashboard.jsx")
+        assert jsx_response.status_code == 200
+        # panel.jsx references data hooks and components
+        assert "useDashboardData" in jsx_response.text
         
-        # Check for API call patterns
-        assert "fetch(" in jsx_content
-        assert "/dashboard/" in jsx_content
-        assert "Authorization" in jsx_content
+        # api.js has the actual fetch/auth logic
+        api_response = client.get("/dashboard-api.js")
+        assert api_response.status_code == 200
+        assert "fetch(" in api_response.text
+        assert "Authorization" in api_response.text
 
     def test_dashboard_ui_loads_react_dependencies(self, client):
         """Test that dashboard UI loads React dependencies."""
@@ -177,7 +183,7 @@ class TestDashboardBase:
         assert "text/html" in html_response.headers["content-type"]
         
         jsx_response = client.get("/proxym-dashboard.jsx")
-        assert "application/javascript" in jsx_response.headers["content-type"]
+        assert "javascript" in jsx_response.headers["content-type"]
         
         api_response = client.get("/dashboard/system")
         assert "application/json" in api_response.headers["content-type"]

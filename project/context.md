@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 69
-- **Lines**: 19373
-- **Functions**: 579
+- **Files**: 71
+- **Lines**: 19985
+- **Functions**: 609
 - **Classes**: 62
-- **Avg CC**: 3.4
-- **Critical (CC≥10)**: 29
+- **Avg CC**: 3.5
+- **Critical (CC≥10)**: 30
 
 ## Architecture
 
@@ -40,25 +40,25 @@
 
 - `entrypoint.sh` — 323L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 632L, 39 functions)
+### src/proxym/ (4 files, 634L, 39 functions)
 
 - `ctl.py` — 364L, 34 methods, CC↑4
 - `config.py` — 125L, 3 methods, CC↑3
-- `main.py` — 140L, 2 methods, CC↑3
+- `main.py` — 142L, 2 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
 ### src/proxym/accounts/ (1 files, 346L, 20 functions)
 
 - `__init__.py` — 346L, 20 methods, CC↑10
 
-### src/proxym/api/ (8 files, 1490L, 71 functions)
+### src/proxym/api/ (9 files, 1764L, 77 functions)
 
 - `diagnostics.py` — 588L, 17 methods, CC↑14
+- `console.py` — 232L, 4 methods, CC↑12
 - `_pipeline.py` — 299L, 16 methods, CC↑7
+- `frontend.py` — 286L, 22 methods, CC↑6
 - `system.py` — 138L, 7 methods, CC↑6
-- `frontend.py` — 246L, 20 methods, CC↑5
-- `_state.py` — 84L, 6 methods, CC↑2
-- _3 more files_
+- _4 more files_
 
 ### src/proxym/cache/ (1 files, 333L, 10 functions)
 
@@ -81,20 +81,20 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (3 files, 446L, 36 functions)
+### src/proxym/dashboard/ (3 files, 447L, 36 functions)
 
 - `__init__.py` — 401L, 24 methods, CC↑13
-- `panel.jsx` — 34L, 6 methods, CC↑8
+- `panel.jsx` — 35L, 6 methods, CC↑9
 - `api.js` — 11L, 6 methods, CC↑3
 
-### src/proxym/dashboard/components/ (8 files, 810L, 50 functions)
+### src/proxym/dashboard/components/ (9 files, 1145L, 74 functions)
 
+- `voice.jsx` — 326L, 18 methods, CC↑55
 - `logs.jsx` — 118L, 6 methods, CC↑21
-- `vms.jsx` — 252L, 17 methods, CC↑19
 - `diagnostics.jsx` — 117L, 4 methods, CC↑15
+- `vms.jsx` — 260L, 23 methods, CC↑12
 - `accounts.jsx` — 76L, 6 methods, CC↑11
-- `overview.jsx` — 100L, 7 methods, CC↑7
-- _3 more files_
+- _4 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -153,6 +153,7 @@
 
 ## Key Exports
 
+- **VoiceChat** (function, CC=55) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
@@ -162,9 +163,6 @@
 - **filter_handler** (function, CC=21) ⚠ split
 - **LogPanel** (function, CC=21) ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
-- **useVMSort** (function, CC=19) ⚠ split
-- **sorted** (function, CC=19) ⚠ split
-- **cmp** (function, CC=17) ⚠ split
 - **DiagnosticsPanel** (function, CC=15) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
@@ -173,28 +171,28 @@
 
 ## Hotspots (High Fan-Out)
 
+- **VoiceChat** — fan-out=47: Orchestrates 47 calls
+- **_SpeechRecognition** — fan-out=46: Orchestrates 46 calls
 - **useDashboardData** — fan-out=20: Orchestrates 20 calls
 - **run_all_tests** — fan-out=18: Run all diagnostic tests and return comprehensive status.
 - **detect_firefox_profiles** — fan-out=17: Detect Firefox profiles by parsing profiles.ini.
 - **_detect_chromium_family** — fan-out=17: Detect profiles for Chrome/Chromium from Local State file.
-- **analyze_request** — fan-out=15: Analysis pipeline, 15 stages
-- **sortColumn** — fan-out=15: Orchestrates 15 calls
-- **table** — fan-out=15: Orchestrates 15 calls
+- **ollama_status** — fan-out=17: Check Ollama connectivity and list available local models.
 
 ## Refactoring Priorities
 
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
-| 1 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
-| 2 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 3 | Split god module src/proxym/api/diagnostics.py (588L, 0 classes) | high | high |
-| 4 | Split DiagnosticsPanel (CC=15 → target CC<10) | medium | low |
-| 5 | Split LogPanel (CC=21 → target CC<10) | medium | low |
-| 6 | Split table (CC=21 → target CC<10) | medium | low |
-| 7 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
-| 8 | Split no_rows (CC=21 → target CC<10) | medium | low |
-| 9 | Split footer (CC=21 → target CC<10) | medium | low |
-| 10 | Split ratio_columns (CC=21 → target CC<10) | medium | low |
+| 1 | Split _SpeechRecognition (CC=55 → target CC<10) | high | low |
+| 2 | Split VoiceChat (CC=55 → target CC<10) | high | low |
+| 3 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 4 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 5 | Split god module src/proxym/api/diagnostics.py (588L, 0 classes) | high | high |
+| 6 | Split DiagnosticsPanel (CC=15 → target CC<10) | medium | low |
+| 7 | Split LogPanel (CC=21 → target CC<10) | medium | low |
+| 8 | Split table (CC=21 → target CC<10) | medium | low |
+| 9 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
+| 10 | Split no_rows (CC=21 → target CC<10) | medium | low |
 
 ## Context for LLM
 

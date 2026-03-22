@@ -321,6 +321,17 @@ flowchart TD
     src__proxym__router___apply_heuristics --> src__proxym__router___file_signals
     src__proxym__router___apply_heuristics --> src__proxym__router___context_signals
     src__proxym__router___apply_heuristics --> src__proxym__router___keyword_signals
+    src__proxym__router__strategy__Router__route --> src__proxym__router__strategy___find_candidates
+    src___try_explicit --> src__proxym__router__strategy___resolve_explicit
+    src___filter_by_budget --> src__proxym__router__strategy___estimate_cost
+    src__proxym__router__strategy___find_candidates --> src__proxym__providers__models_for_tier
+    src__proxym__router__strategy___resolve_explicit --> src__proxym__config__get_settings
+    src__proxym__router__strategy___resolve_explicit --> src__proxym__providers__get_model
+    src__proxym__api__system__health --> src__proxym__api__system___resolve_vm_from_key
+    src__proxym__api__system__health --> src__proxym__api__system___extract_api_key
+    src__proxym__api__system__list_models --> src__proxym__config__get_settings
+    src__proxym__api__system__budget_status --> src__proxym__api___state__get_router
+    src__proxym__api__system__context_stats --> src__proxym__api___state__get_delta_buffer
     src__proxym__dashboard__list_accounts --> src__proxym__dashboard___accounts
     src__proxym__dashboard__create_account --> src__proxym__dashboard___accounts
     src__proxym__dashboard__get_account --> src__proxym__dashboard___accounts
@@ -344,30 +355,6 @@ flowchart TD
     src__proxym__dashboard__system_status --> src__proxym__dashboard___accounts
     src__proxym__dashboard__system_status --> src__proxym__dashboard___vms
     src__proxym__dashboard__list_providers --> src__proxym__config__get_settings
-    src__proxym__api__system__health --> src__proxym__api__system___resolve_vm_from_key
-    src__proxym__api__system__health --> src__proxym__api__system___extract_api_key
-    src__proxym__api__system__list_models --> src__proxym__config__get_settings
-    src__proxym__api__system__budget_status --> src__proxym__api___state__get_router
-    src__proxym__api__system__context_stats --> src__proxym__api___state__get_delta_buffer
-    src__proxym__router__strategy__Router__route --> src__proxym__router__strategy___find_candidates
-    src___try_explicit --> src__proxym__router__strategy___resolve_explicit
-    src___filter_by_budget --> src__proxym__router__strategy___estimate_cost
-    src__proxym__router__strategy___find_candidates --> src__proxym__providers__models_for_tier
-    src__proxym__router__strategy___resolve_explicit --> src__proxym__config__get_settings
-    src__proxym__router__strategy___resolve_explicit --> src__proxym__providers__get_model
-    src__proxym__api___pipeline___set_provider_keys --> src__proxym__config__get_settings
-    src___build_context --> src__proxym__context__detector__detect_project
-    src___build_context --> src__proxym__api___pipeline___inject_context
-    src___route --> src__proxym__router__analyze_request
-    src___route --> src__proxym__api___state__get_router
-    src___route --> src__proxym__api___pipeline___resolve_model_alias
-    src___inject_tools --> src__proxym__api___state__get_mcp_router
-    src___touch_session --> src__proxym__api___state__get_session_store
-    src___build_kwargs --> src__proxym__api___pipeline___set_provider_keys
-    src___execute_with_fallbacks --> src__proxym__api___pipeline___set_provider_keys
-    src___make_non_stream_response --> src__proxym__api___pipeline___calculate_cost
-    src___stream_wrapper --> src__proxym__api___pipeline___calculate_cost
-    src__proxym__api___pipeline___inject_context --> src__proxym__api___state__get_context_payload
     src___check_vscode_status --> src__proxym__config__get_settings
     src__proxym__api__diagnostics___check_llm_proxy --> src__proxym__config__get_settings
     src___check_roo_cline_config --> src__proxym__config__get_settings
@@ -392,6 +379,31 @@ flowchart TD
     src__proxym__api__diagnostics__test_copilot --> src___check_copilot_conflict
     src__proxym__api__diagnostics__test_agent_setup --> src__proxym__api__diagnostics___check_agent_setup
     src__proxym__api__diagnostics__test_agent --> src___test_agent_completion
+    src__proxym__api__console___test_alias --> src__proxym__config__get_settings
+    src__proxym__api__console__routing_test --> src__proxym__config__get_settings
+    src__proxym__api__console__routing_test --> src__proxym__api__console___test_alias
+    src__proxym__api__console__ollama_status --> src__proxym__config__get_settings
+    src__proxym__api__console__vm_console --> src__proxym__dashboard___vms
+    src__proxym__api___pipeline___set_provider_keys --> src__proxym__config__get_settings
+    src___build_context --> src__proxym__context__detector__detect_project
+    src___build_context --> src__proxym__api___pipeline___inject_context
+    src___route --> src__proxym__router__analyze_request
+    src___route --> src__proxym__api___state__get_router
+    src___route --> src__proxym__api___pipeline___resolve_model_alias
+    src___inject_tools --> src__proxym__api___state__get_mcp_router
+    src___touch_session --> src__proxym__api___state__get_session_store
+    src___build_kwargs --> src__proxym__api___pipeline___set_provider_keys
+    src___execute_with_fallbacks --> src__proxym__api___pipeline___set_provider_keys
+    src___make_non_stream_response --> src__proxym__api___pipeline___calculate_cost
+    src___stream_wrapper --> src__proxym__api___pipeline___calculate_cost
+    src__proxym__api___pipeline___inject_context --> src__proxym__api___state__get_context_payload
+    src__proxym__api__context_api__receive_delta --> src__proxym__api___state__set_context_payload
+    src__proxym__api__context_api__detect_context --> src__proxym__context__detector__detect_project
+    src__proxym__api__context_api__list_sessions --> src__proxym__api___state__get_session_store
+    src__proxym__api__context_api__list_mcp_servers --> src__proxym__api___state__get_mcp_router
+    src__proxym__api___state__get_router --> src__proxym__config__get_settings
+    src__proxym__api___state__get_delta_buffer --> src__proxym__config__get_settings
+    src__proxym__api___state__get_mcp_router --> src__proxym__config__get_settings
     src__proxym__api__frontend__dashboard_ui --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_hook_js --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_api_js --> src__proxym__api__frontend___serve_file
@@ -403,24 +415,18 @@ flowchart TD
     src__proxym__api__frontend__dashboard_overview_jsx --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_vms_jsx --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_logs_jsx --> src__proxym__api__frontend___serve_file
+    src__proxym__api__frontend__dashboard_voice_jsx --> src__proxym__api__frontend___serve_file
     src__dashboard_diag_helpers_jsx --> src__proxym__api__frontend___serve_file
     src__dashboard_diag_infrastructure_jsx --> src__proxym__api__frontend___serve_file
     src__dashboard_diag_config_jsx --> src__proxym__api__frontend___serve_file
     src__dashboard_diag_extensions_jsx --> src__proxym__api__frontend___serve_file
     src__dashboard_diag_agent_jsx --> src__proxym__api__frontend___serve_file
-    src__dashboard_diagnostics_jsx --> src__proxym__api__frontend___serve_file
+    src__dashboard_diagnostics_jsx --> src__proxym__api__frontend___serve_concat_files
     src__proxym__api__frontend__dashboard_jsx --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__get_frontend_config --> src__proxym__config__get_settings
-    src__proxym__api__context_api__receive_delta --> src__proxym__api___state__set_context_payload
-    src__proxym__api__context_api__detect_context --> src__proxym__context__detector__detect_project
-    src__proxym__api__context_api__list_sessions --> src__proxym__api___state__get_session_store
-    src__proxym__api__context_api__list_mcp_servers --> src__proxym__api___state__get_mcp_router
-    src__proxym__api___state__get_router --> src__proxym__config__get_settings
-    src__proxym__api___state__get_delta_buffer --> src__proxym__config__get_settings
-    src__proxym__api___state__get_mcp_router --> src__proxym__config__get_settings
+    src__proxym__virt__profiles__list_builtin_profiles --> src__proxym__dashboard__components__vms__sorted
     src__proxym__watch__DeltaWatchClient____init__ --> src__proxym__config__get_settings
     src__proxym__watch__cli --> src__proxym__config__get_settings
-    src__proxym__virt__profiles__list_builtin_profiles --> src__proxym__dashboard__components__vms__sorted
     docs__get_status --> docs__open_webui_tools__proxym_tools___call
     docs__list_vms --> docs__open_webui_tools__proxym_tools___call
     docs__create_vm --> docs__open_webui_tools__proxym_tools___call
@@ -448,9 +454,24 @@ flowchart TD
     src__resourcesHook --> src__refresh
     src__logsHook --> src__refresh
     src__isUp --> src__refresh
+    src___SpeechRecognition --> src__sendMessage
+    src__VoiceChat --> src___SpeechRecognition
+    src__VoiceChat --> src__sendMessage
+    src__startListening --> src___SpeechRecognition
+    src__startListening --> src__sendMessage
+    src__recognition --> src__sendMessage
+    src__transcript --> src__sendMessage
+    src__proxym__dashboard__components__voice__handler --> src__stopListening
+    src__proxym__dashboard__components__voice__handler --> src__startListening
+    src__clearChat --> src__stopSpeaking
     src__DiagnosticsPanel --> src__runTests
     src__DiagnosticsPanel --> src__find
     src__proxym__dashboard__components__logs__LogPanel --> src__useLogFilter
+    src__proxym__dashboard__components__vms__useVMSort --> src__proxym__dashboard__components__vms__cmp
+    src__proxym__dashboard__components__vms__sorted --> src__proxym__dashboard__components__vms__cmp
+    src__proxym__dashboard__components__vms__VMsPanel --> src__proxym__dashboard__components__vms__useVMSort
+    src__proxym__dashboard__components__vms__VMsPanel --> src__useVMSelection
+    src__proxym__dashboard__components__vms__VMsPanel --> src__handleBulkAction
     htmlcov__coverage_html_cb_dd2e7eb5__rowComparator --> htmlcov__coverage_html_cb_dd2e7eb5__getCellValue
     htmlcov__coverage_html_cb_dd2e7eb5__sortColumn --> htmlcov__coverage_html_cb_dd2e7eb5__rowComparator
     htmlcov__coverage_html_cb_dd2e7eb5__probe --> htmlcov__chunk_indicator
@@ -459,9 +480,6 @@ flowchart TD
     htmlcov__coverage_html_cb_dd2e7eb5__prev_indicator --> htmlcov__chunk_indicator
     htmlcov__coverage_html_cb_dd2e7eb5__the_indicator --> htmlcov__chunk_indicator
     htmlcov__coverage_html_cb_dd2e7eb5__indicator --> htmlcov__chunk_indicator
-    src__proxym__dashboard__components__vms__VMsPanel --> src__proxym__dashboard__components__vms__useVMSort
-    src__proxym__dashboard__components__vms__VMsPanel --> src__useVMSelection
-    src__proxym__dashboard__components__vms__VMsPanel --> src__handleBulkAction
     src__proxym__mcp__self_server__tool_vm_list --> src__proxym__mcp__self_server___get_dashboard
     src__proxym__mcp__self_server__tool_vm_list --> src__proxym__dashboard___vms
     src__proxym__mcp__self_server__tool_vm_create --> src__proxym__mcp__self_server___get_orchestrator
@@ -482,5 +500,5 @@ flowchart TD
 
     classDef highCC fill:#ff6b6b,stroke:#c92a2a,color:#fff
     classDef medCC fill:#ffd43b,stroke:#f08c00,color:#000
-    class src__DiagnosticsPanel,src__proxym__dashboard__components__logs__LogPanel,htmlcov__coverage_html_cb_dd2e7eb5__table,htmlcov__table_body_rows,htmlcov__coverage_html_cb_dd2e7eb5__no_rows,htmlcov__coverage_html_cb_dd2e7eb5__footer,htmlcov__coverage_html_cb_dd2e7eb5__ratio_columns,htmlcov__coverage_html_cb_dd2e7eb5__filter_handler,src__proxym__dashboard__components__vms__useVMSort,src__proxym__dashboard__components__vms__sorted,src__proxym__dashboard__components__vms__cmp,src__DiagRooConfig,src__DiagExtensions highCC
-    class src__proxym__cache__DeltaBuffer__scan,src__proxym__cache__DeltaBuffer___classify_changes,src__proxym__cache__DeltaBuffer___build_diff_text,src__detect_firefox_profiles,src__generate_app_data_sync,src___detect_chromium_family,src___inject_vm_config,src__filter_projects,src__proxym__cli__chat__cmd_chat,src__proxym__cli___client__print_table,src__proxym__providers__models_for_tier,src__get_cost_summary,src__proxym__context__detector__detect_project,src__proxym__context__detector___find_common_root,src__proxym__router___extract_user_text,src__proxym__dashboard__get_logs,src___filter_by_budget,src__proxym__router__strategy___find_candidates,src__proxym__api__diagnostics___check_llm_proxy,src___check_roo_cline_config,src__proxym__api__diagnostics___check_extensions,src___check_providers_config,src___check_copilot_conflict,src__proxym__api__diagnostics___check_agent_setup,src__useLogs,src__proxym__dashboard__panel__useState,src__proxym__dashboard__panel__useEffect,src__proxym__dashboard__panel__useCallback,src__proxym__dashboard__panel__Dashboard,src__useLogFilter medCC
+    class src___SpeechRecognition,src__VoiceChat,src__DiagnosticsPanel,src__proxym__dashboard__components__logs__LogPanel,htmlcov__coverage_html_cb_dd2e7eb5__table,htmlcov__table_body_rows,htmlcov__coverage_html_cb_dd2e7eb5__no_rows,htmlcov__coverage_html_cb_dd2e7eb5__footer,htmlcov__coverage_html_cb_dd2e7eb5__ratio_columns,htmlcov__coverage_html_cb_dd2e7eb5__filter_handler,src__DiagRooConfig,src__DiagExtensions highCC
+    class src__proxym__cache__DeltaBuffer__scan,src__proxym__cache__DeltaBuffer___classify_changes,src__proxym__cache__DeltaBuffer___build_diff_text,src__detect_firefox_profiles,src__generate_app_data_sync,src___detect_chromium_family,src___inject_vm_config,src__filter_projects,src__proxym__cli__chat__cmd_chat,src__proxym__cli___client__print_table,src__proxym__providers__models_for_tier,src__get_cost_summary,src__proxym__context__detector__detect_project,src__proxym__context__detector___find_common_root,src__proxym__router___extract_user_text,src___filter_by_budget,src__proxym__router__strategy___find_candidates,src__proxym__dashboard__get_logs,src__proxym__api__diagnostics___check_llm_proxy,src___check_roo_cline_config,src__proxym__api__diagnostics___check_extensions,src___check_providers_config,src___check_copilot_conflict,src__proxym__api__diagnostics___check_agent_setup,src__proxym__api__console___test_alias,src__proxym__api__console__ollama_status,src__useLogs,src__proxym__dashboard__panel__useState,src__proxym__dashboard__panel__useEffect,src__proxym__dashboard__panel__useCallback medCC

@@ -1,6 +1,6 @@
-# proxy | 110f 18244L | python:92/javascript:18
+# proxy | 112f 18850L | python:93/javascript:19
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[110]:
+M[112]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -8,13 +8,14 @@ M[110]:
   scripts/proxym-voice-chat.py,57
   src/proxym/__init__.py,2
   src/proxym/accounts/__init__.py,292
-  src/proxym/api/__init__.py,15
+  src/proxym/api/__init__.py,17
   src/proxym/api/_pipeline.py,245
   src/proxym/api/_state.py,68
   src/proxym/api/completions.py,23
+  src/proxym/api/console.py,185
   src/proxym/api/context_api.py,72
   src/proxym/api/diagnostics.py,463
-  src/proxym/api/frontend.py,195
+  src/proxym/api/frontend.py,229
   src/proxym/api/system.py,106
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
@@ -44,16 +45,17 @@ M[110]:
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,47
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
-  src/proxym/dashboard/components/layout.jsx,45
+  src/proxym/dashboard/components/layout.jsx,46
   src/proxym/dashboard/components/logs.jsx,101
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,231
+  src/proxym/dashboard/components/voice.jsx,267
   src/proxym/dashboard/hooks/useDashboardData.js,128
-  src/proxym/dashboard/panel.jsx,22
+  src/proxym/dashboard/panel.jsx,23
   src/proxym/dashboard/utils/formatters.js,28
-  src/proxym/main.py,105
+  src/proxym/main.py,107
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/client.py,126
   src/proxym/mcp/registry.py,91
@@ -152,6 +154,13 @@ D:
     i: fastapi.{APIRouter,Header,Request},proxym.api._pipeline.CompletionPipeline
     e: chat_completions
     chat_completions(request:Request;x_task_tier:Any=Header(None; alias='X-Task-Tier'))
+  src/proxym/api/console.py:
+    i: asyncio,time,httpx,structlog,fastapi.{APIRouter,HTTPException},proxym.config.get_settings,typing.Any
+    e: routing_test,ollama_status,vm_console
+    _test_alias(alias:str;model:str;api_key:str;proxy_url:str)->dict[str, Any]
+    routing_test()
+    ollama_status()
+    vm_console(vm_id:str)
   src/proxym/api/context_api.py:
     i: structlog,fastapi.{APIRouter,Request},proxym.api._state.{get_mcp_router,get_session_store,set_context_payload},proxym.context.detect_project
     e: receive_delta,detect_context,list_sessions,list_mcp_servers
@@ -174,13 +183,13 @@ D:
     i: os,structlog,fastapi.{APIRouter,Request},fastapi.responses.Response,proxym.config.get_settings
     e: _HERE,_SRC_ROOT,_MIME_JS,_MIME_JS_UTF8,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js
     _serve_file(paths:list[str];media_type:str;charset_header:Any=None)->Response
+    _serve_concat_files(paths:list[str];media_type:str;charset_header:Any=None)->Response
     dashboard_ui()
     dashboard_hook_js()
     dashboard_api_js()
     dashboard_formatters_js()
     dashboard_ui_jsx()
     dashboard_models_jsx()
-    dashboard_accounts_jsx()
   src/proxym/api/system.py:
     i: structlog,fastapi.{APIRouter,Header,Request},fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
     e: favicon,health,list_models,budget_status,context_stats
@@ -328,7 +337,7 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
-    e: _api,_headers,_debug,_key
+    e: _headers,_debug,_api,_key
     _api()
     _key()
     _debug()
@@ -344,7 +353,7 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentSetup,DiagAgentTest
+    e: DiagAgentTest,DiagAgentSetup
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
@@ -356,16 +365,16 @@ D:
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagProxy,DiagVSCode
+    e: DiagVSCode,DiagProxy
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagRow,_diagWarnBadge,_diagBadge
+    e: _diagWarnBadge,_diagBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
@@ -377,20 +386,20 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: SystemCard,CostSummary,OverviewTab,BudgetCards,ProvidersCard
+    e: BudgetCards,ProvidersCard,CostSummary,OverviewTab,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/ui.jsx:
-    e: StateBadge,Card,CostBar,StatusBadge
+    e: Card,StatusBadge,CostBar,StateBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByCreated,_compareByLastStarted,useVMSelection,VMsPanel,_compareByName,_compareBySize,_compareByState,VMCard
+    e: useVMSort,_compareByLastStarted,VMsPanel,VMCard,_compareBySize,useVMSelection,_compareByCreated,_compareByState
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -399,8 +408,11 @@ D:
     useVMSort(vms)
     useVMSelection(vms)
     VMCard()
+  src/proxym/dashboard/components/voice.jsx:
+    e: VoiceChat
+    VoiceChat()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useLogs,useDashboardData,useModels,useResources,useHealth,useBudget,useProviders
+    e: useResources,useDashboardData,useModels,useProviders,useBudget,useLogs,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -412,12 +424,12 @@ D:
     e: Dashboard
     Dashboard()
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDate,formatDuration
+    e: formatDate,formatSize,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
   src/proxym/main.py:
-    i: argparse,litellm,structlog,uvicorn,contextlib.asynccontextmanager,fastapi.FastAPI,fastapi.middleware.cors.CORSMiddleware,proxym.api.{completions_router,context_router,frontend_router}
+    i: argparse,litellm,structlog,uvicorn,contextlib.asynccontextmanager,fastapi.FastAPI,fastapi.middleware.cors.CORSMiddleware,proxym.api.{completions_router,console_router,context_router}
     e: lifespan,cli
     lifespan(app:FastAPI)
     cli()

@@ -1,6 +1,16 @@
-# proxy/flow | 579 func | 12 pipelines | 9 hub-types | 2026-03-22
+# proxy/flow | 609 func | 12 pipelines | 9 hub-types | 2026-03-22
 
-PIPELINES[12] (Core:4, IO:2, Unknown:6):
+PIPELINES[12] (Core:3, IO:5, Unknown:4):
+  Src [Unknown]: ? → ?
+              → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
+              → _build_context() → None                 CC=2    mutation
+              → detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext CC=8    pure
+              → _from_directory(directory:str) → ProjectContext CC=2    pure
+              → _detect_stack(root:Path) → list[str]    CC=4    mutation
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 5/7 pure  BOTTLENECK: detect_project(CC=8)
+
   Src [IO]: click.Context → float
               → browser_list(ctx:click.Context)         CC=1    pure ▶
               → cmd_browser_list(args)                  CC=6    IO
@@ -10,14 +20,14 @@ PIPELINES[12] (Core:4, IO:2, Unknown:6):
               → _dir_size_mb(path:Path) → float         CC=4    pure ■
               PURITY: 3/6 pure  BOTTLENECK: _detect_chromium_family(CC=9)
 
-  Src [Unknown]: ? → float
-              → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
-              → _run() → StreamingResponse | JSONResponse CC=1    pure
-              → _execute_with_fallbacks(kwargs:dict) → StreamingResponse | JSONResponse CC=4    pure
-              → _make_stream_response(kwargs, model_spec, t0) → StreamingResponse CC=1    pure
-              → _stream_wrapper(response_coro, model_spec, t0) CC=7    IO
-              → _calculate_cost(model, prompt_tokens:int, completion_tokens:int) → float CC=1    pure ■
-              PURITY: 5/6 pure  BOTTLENECK: _stream_wrapper(CC=7)
+  Src [Unknown]: Request → ?
+              → detect_context(request:Request)         CC=2    pure ▶
+              → detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext CC=8    pure
+              → _from_directory(directory:str) → ProjectContext CC=2    pure
+              → _detect_stack(root:Path) → list[str]    CC=4    mutation
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 5/6 pure  BOTTLENECK: detect_project(CC=8)
 
   Src [Core]: click.Context → Settings
               → vm_ssh(ctx:click.Context, vm_id:str, user:str) CC=1    pure ▶
@@ -35,6 +45,14 @@ PIPELINES[12] (Core:4, IO:2, Unknown:6):
               → get_settings() → Settings               CC=2    mutation ■
               PURITY: 3/5 pure  BOTTLENECK: _find_vm(CC=6)
 
+  Src [IO]: ? → ?
+              → compute_delta() → DeltaPayload          CC=5    mutation ▶
+              → _make_full_payload(current:dict[str, FileSnapshot], modified:int, added:int, removed:int) → DeltaPayload CC=1    pure
+              → _build_full_context(snapshots:dict[str, FileSnapshot]) → str CC=4    mutation
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: compute_delta(CC=5)
+
   Src [IO]: VMConfig → Path | None
               → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
               → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
@@ -51,13 +69,29 @@ PIPELINES[12] (Core:4, IO:2, Unknown:6):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
-  Src [Unknown]: Request → list[str]
-              → detect_context(request:Request)         CC=2    pure ▶
-              → detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext CC=8    pure
-              → _from_directory(directory:str) → ProjectContext CC=2    pure
-              → _detect_stack(root:Path) → list[str]    CC=4    mutation
-              → _detect_frameworks(root:Path) → list[str] CC=7    IO ■
-              PURITY: 3/5 pure  BOTTLENECK: detect_project(CC=8)
+  Src [Core]: AnalysisResult → ?
+              → route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision CC=3    mutation ▶
+              → _find_candidates(analysis:AnalysisResult, available_providers:set[str]) → list[ModelSpec] CC=9    pure
+              → models_for_tier(tier:TaskTier, required_caps:frozenset[Capability] | None, available_providers:set[str] | None) → list[ModelSpec] CC=8    mutation
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
+
+  Src [IO]: ? → ?
+              → VoiceChat()                             CC=55   IO  !! ▶
+              → startListening()                        CC=5    pure
+              → _SpeechRecognition()                    CC=55   IO  !!
+              → sendMessage()                           CC=11   IO
+              → speak()                                 CC=3    pure ■
+              PURITY: 2/5 pure  BOTTLENECK: VoiceChat(CC=55)
+
+  Src [IO]: ? → ?
+              → handler()                               CC=7    pure ▶
+              → startListening()                        CC=5    pure
+              → _SpeechRecognition()                    CC=55   IO  !!
+              → sendMessage()                           CC=11   IO
+              → speak()                                 CC=3    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: _SpeechRecognition(CC=55)
 
   Src [Unknown]: click.Context → ?
               → status(ctx:click.Context, fmt:str)      CC=1    pure ▶
@@ -66,40 +100,16 @@ PIPELINES[12] (Core:4, IO:2, Unknown:6):
               → print()                                 CC=0    IO ■
               PURITY: 1/4 pure  BOTTLENECK: _print_status_human(CC=5)
 
-  Src [Core]: click.Context → ?
-              → models(ctx:click.Context, fmt:str)      CC=1    pure ▶
-              → cmd_models(args)                        CC=6    IO
-              → print_table(rows:list[dict], columns:list[str], widths:list[int] | None) CC=9    IO
-              → print()                                 CC=0    IO ■
-              PURITY: 1/4 pure  BOTTLENECK: print_table(CC=9)
-
-  Src [Unknown]: click.Context → ?
-              → chat(ctx:click.Context, voice:bool, tts:bool) CC=1    pure ▶
-              → cmd_chat(args) → None                   CC=9    IO
-              → _print_help(dsl:DSLParser) → None       CC=4    IO
-              → print()                                 CC=0    IO ■
-              PURITY: 1/4 pure  BOTTLENECK: cmd_chat(CC=9)
-
-  Src [Unknown]: click.Context → ?
-              → accounts_list(ctx:click.Context)        CC=1    pure ▶
-              → cmd_accounts_list(args)                 CC=6    IO
-              → print_table(rows:list[dict], columns:list[str], widths:list[int] | None) CC=9    IO
-              → print()                                 CC=0    IO ■
-              PURITY: 1/4 pure  BOTTLENECK: print_table(CC=9)
-
-  Src [Core]: click.Context → Settings
-              → accounts_add(ctx:click.Context, name:str, provider:str, api_key:str, email:str, daily_budget:float, monthly_budget:float, tags:str) CC=1    pure ▶
-              → cmd_accounts_add(args)                  CC=4    IO
-              → make_client(base:str, key:str) → httpx.Client CC=3    pure
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 2/4 pure  BOTTLENECK: cmd_accounts_add(CC=4)
-
 
 TRANSFORMS (fan-out ≥10):
+  VoiceChat()                                             fan=47   !! mutation-heavy
+  _SpeechRecognition()                                    fan=46   !! mutation-heavy
   useDashboardData()                                      fan=20   !! side-effects
   run_all_tests()                                         fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
+  ollama_status()                                         fan=17   fan=17
+  sendMessage()                                           fan=17   fan=17
   analyze_request(messages:list[dict]) → AnalysisResult   fan=15   fan=15
   sortColumn()                                            fan=15   fan=15
   table()                                                 fan=15   fan=15
@@ -107,12 +117,40 @@ TRANSFORMS (fan-out ≥10):
   no_rows()                                               fan=15   fan=15
   footer()                                                fan=15   fan=15
   ratio_columns()                                         fan=15   fan=15
-  filter_handler()                                        fan=15   fan=15
-  get_logs(lines:int, level:str | None)                   fan=14   fan=14
-  _check_roo_cline_config() → dict[str, Any]              fan=14   fan=14
-  system_status()                                         fan=13   fan=13
 
 CONTRACTS:
+  Pipeline: Src
+    execute() → StreamingResponse | JSONResponse
+      IN:  ()
+      OUT: StreamingResponse | JSONResponse
+
+    _build_context() → None
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: mutates self.project_ctx
+
+    detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext
+      IN:  messages:list[dict], headers:dict[str, str] | None
+      OUT: ProjectContext
+
+    _from_directory(directory:str) → ProjectContext
+      IN:  directory:str
+      OUT: ProjectContext
+
+    _detect_stack(root:Path) → list[str]
+      IN:  root:Path
+      OUT: list[str]
+      SIDE-EFFECT: pure
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
+
   Pipeline: Src
     browser_list(ctx:click.Context)
       IN:  ctx:click.Context
@@ -142,30 +180,31 @@ CONTRACTS:
       OUT: float
 
   Pipeline: Src
-    execute() → StreamingResponse | JSONResponse
-      IN:  ()
-      OUT: StreamingResponse | JSONResponse
-
-    _run() → StreamingResponse | JSONResponse
-      IN:  ()
-      OUT: StreamingResponse | JSONResponse
-
-    _execute_with_fallbacks(kwargs:dict) → StreamingResponse | JSONResponse
-      IN:  kwargs:dict
-      OUT: StreamingResponse | JSONResponse
-
-    _make_stream_response(kwargs, model_spec, t0) → StreamingResponse
-      IN:  kwargs, model_spec, t0
-      OUT: StreamingResponse
-
-    _stream_wrapper(response_coro, model_spec, t0)
-      IN:  response_coro, model_spec, t0
+    detect_context(request:Request)
+      IN:  request:Request
       OUT: None
-      SIDE-EFFECT: IO(dumps); generator
 
-    _calculate_cost(model, prompt_tokens:int, completion_tokens:int) → float
-      IN:  model, prompt_tokens:int, completion_tokens:int
-      OUT: float
+    detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext
+      IN:  messages:list[dict], headers:dict[str, str] | None
+      OUT: ProjectContext
+
+    _from_directory(directory:str) → ProjectContext
+      IN:  directory:str
+      OUT: ProjectContext
+
+    _detect_stack(root:Path) → list[str]
+      IN:  root:Path
+      OUT: list[str]
+      SIDE-EFFECT: pure
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
 
   Pipeline: Src
     vm_ssh(ctx:click.Context, vm_id:str, user:str)
@@ -212,6 +251,30 @@ CONTRACTS:
       IN:  ()
       OUT: Settings
       SIDE-EFFECT: global(_settings)
+
+  Pipeline: Src
+    compute_delta() → DeltaPayload
+      IN:  ()
+      OUT: DeltaPayload
+      SIDE-EFFECT: mutates self._version, self._snapshots, self._initialized
+
+    _make_full_payload(current:dict[str, FileSnapshot], modified:int, added:int, removed:int) → DeltaPayload
+      IN:  current:dict[str, FileSnapshot], modified:int, added:int, removed:int
+      OUT: DeltaPayload
+
+    _build_full_context(snapshots:dict[str, FileSnapshot]) → str
+      IN:  snapshots:dict[str, FileSnapshot]
+      OUT: str
+      SIDE-EFFECT: pure
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
 
   Pipeline: Src
     create_vm(config:VMConfig) → VMConfig
@@ -261,27 +324,78 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
   Pipeline: Src
-    detect_context(request:Request)
-      IN:  request:Request
-      OUT: None
-
-    detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext
-      IN:  messages:list[dict], headers:dict[str, str] | None
-      OUT: ProjectContext
-
-    _from_directory(directory:str) → ProjectContext
-      IN:  directory:str
-      OUT: ProjectContext
-
-    _detect_stack(root:Path) → list[str]
-      IN:  root:Path
-      OUT: list[str]
+    route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision
+      IN:  analysis:AnalysisResult, explicit_model:str | None
+      OUT: RoutingDecision
       SIDE-EFFECT: pure
 
-    _detect_frameworks(root:Path) → list[str]
-      IN:  root:Path
-      OUT: list[str]
-      SIDE-EFFECT: IO(read_text)
+    _find_candidates(analysis:AnalysisResult, available_providers:set[str]) → list[ModelSpec]
+      IN:  analysis:AnalysisResult, available_providers:set[str]
+      OUT: list[ModelSpec]
+
+    models_for_tier(tier:TaskTier, required_caps:frozenset[Capability] | None, available_providers:set[str] | None) → list[ModelSpec]
+      IN:  tier:TaskTier, required_caps:frozenset[Capability] | None, available_providers:set[str] | None
+      OUT: list[ModelSpec]
+      SIDE-EFFECT: pure
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    VoiceChat()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+      SMELL: CC=55 → split
+
+    startListening()
+      IN:  ()
+      OUT: None
+
+    _SpeechRecognition()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+      SMELL: CC=55 → split
+
+    sendMessage()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+
+    speak()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    handler()
+      IN:  ()
+      OUT: None
+
+    startListening()
+      IN:  ()
+      OUT: None
+
+    _SpeechRecognition()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+      SMELL: CC=55 → split
+
+    sendMessage()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+
+    speak()
+      IN:  ()
+      OUT: None
 
   Pipeline: Src
     status(ctx:click.Context, fmt:str)
@@ -303,110 +417,31 @@ CONTRACTS:
       OUT: None
       SIDE-EFFECT: IO(name:print)
 
-  Pipeline: Src
-    models(ctx:click.Context, fmt:str)
-      IN:  ctx:click.Context, fmt:str
-      OUT: None
 
-    cmd_models(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print, dump)
-
-    print_table(rows:list[dict], columns:list[str], widths:list[int] | None)
-      IN:  rows:list[dict], columns:list[str], widths:list[int] | None
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(name:print)
-
-  Pipeline: Src
-    chat(ctx:click.Context, voice:bool, tts:bool)
-      IN:  ctx:click.Context, voice:bool, tts:bool
-      OUT: None
-
-    cmd_chat(args) → None
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    _print_help(dsl:DSLParser) → None
-      IN:  dsl:DSLParser
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(name:print)
-
-  Pipeline: Src
-    accounts_list(ctx:click.Context)
-      IN:  ctx:click.Context
-      OUT: None
-
-    cmd_accounts_list(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print)
-
-    print_table(rows:list[dict], columns:list[str], widths:list[int] | None)
-      IN:  rows:list[dict], columns:list[str], widths:list[int] | None
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(name:print)
-
-  Pipeline: Src
-    accounts_add(ctx:click.Context, name:str, provider:str, api_key:str, email:str, daily_budget:float, monthly_budget:float, tags:str)
-      IN:  ctx:click.Context, name:str, provider:str, api_key:str, email:str, daily_budget:float, monthly_budget:float, tags:str
-      OUT: None
-
-    cmd_accounts_add(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print)
-
-    make_client(base:str, key:str) → httpx.Client
-      IN:  base:str, key:str
-      OUT: httpx.Client
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-
-DATA_TYPES (by cross-function usage) [319 annotated, 3 inferred / 579 functions]:
-  str                  consumed:160 produced:37   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [322 annotated, 3 inferred / 609 functions]:
+  str                  consumed:166 produced:37   !! HUB-TYPE → split interface
   int                  consumed:29  produced:3    !! HUB-TYPE → split interface
   dict                 consumed:19  produced:12   !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:4   produced:26 
   bool                 consumed:9   produced:20 
-  dict[str, Any]       consumed:4   produced:25 
   click.Context        consumed:29  produced:0    !! HUB-TYPE → split interface
-  str | None           consumed:17  produced:6    !! HUB-TYPE → split interface
+  str | None           consumed:18  produced:6    !! HUB-TYPE → split interface
+  list[str]            consumed:14  produced:9    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
-  list[str]            consumed:13  produced:9    !! HUB-TYPE → split interface
   VMConfig             consumed:15  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:10  produced:2    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Path                 consumed:9   produced:0    input-heavy (read-only flow)
   AnalysisResult       consumed:5   produced:3  
-  dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   Request              consumed:7   produced:0    input-heavy (read-only flow)
+  dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   list[BrowserProfile] consumed:0   produced:5    output-heavy
   Path | None          consumed:2   produced:3  
   ProjectContext       consumed:2   produced:3  
-  list                 consumed:4   produced:0    narrow scope
+  set[str] | None      consumed:4   produced:0    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 160 consumers → split into:
+    str → 166 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 29 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -414,11 +449,11 @@ DATA_TYPES (by cross-function usage) [319 annotated, 3 inferred / 579 functions]
       - replace with typed alternatives (dataclass/TypedDict)
     click.Context → 29 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 17 consumers → split into:
+    str | None → 18 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list[str] → 14 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     float → 19 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
-    list[str] → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -427,11 +462,12 @@ DATA_TYPES (by cross-function usage) [319 annotated, 3 inferred / 579 functions]
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm, _ConfigMixin._inject_vm_config
-  Cache:     get, post, r, stored_list
+  Cache:     get, post, r, r, stored_list
   Mutation:  _make_args, DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox, CloneBoxAdapter.__init__
   Pure:      check_voice_deps, cli, serve, status, models, chat, accounts, accounts_list, accounts_add, accounts_costs
 
   PIPELINE PURITY:
+    Src             ██░░ 71% pure
     Src             ██░░ 50% pure
     Src             ███░ 83% pure
     Src             ██░░ 60% pure
@@ -439,8 +475,7 @@ SIDE_EFFECTS:
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
+    Src             ██░░ 60% pure
+    Src             █░░░ 40% pure
+    Src             ██░░ 60% pure
     Src             █░░░ 25% pure
-    Src             █░░░ 25% pure
-    Src             █░░░ 25% pure
-    Src             █░░░ 25% pure
-    Src             ██░░ 50% pure
