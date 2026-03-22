@@ -1,3 +1,4 @@
 htmlcov/
 *.min.js
 project/examples/
+services/vscode/

@@ -142,9 +142,12 @@ settings = {
     "terminal.integrated.fontSize": 13,
 
     # ── Workbench ─────────────────────────────────────────
-    "workbench.colorTheme": "Default Dark Modern",
+    "workbench.colorTheme": "Dark+",
     "workbench.iconTheme": "material-icon-theme",
     "workbench.startupEditor": "none",
+
+    # ── Security / Trust ────────────────────────────────────
+    "security.workspace.trust.enabled": False,
 
     # ── Git ───────────────────────────────────────────────
     "git.autofetch": True,
@@ -175,6 +178,31 @@ PYEOF
 else
     echo "  settings.json: bez zmian (API Base niezmieniony)"
 fi
+
+# ── Zawsze aktualizuj trust i theme (niezależnie od zmiany API) ───
+python3 - <<'PYEOF'
+import json
+import os
+
+settings_file = os.environ.get("USER_DATA_DIR", "/home/coder/.local/share/code-server/User") + "/settings.json"
+
+try:
+    with open(settings_file, "r") as f:
+        settings = json.load(f)
+except:
+    settings = {}
+
+# Wyłącz workspace trust (folder automatycznie trusted)
+settings["security.workspace.trust.enabled"] = False
+
+# Ustaw ciemniejszy theme (Dark+ zamiast Default Dark Modern)
+settings["workbench.colorTheme"] = "Dark+"
+
+with open(settings_file, "w") as f:
+    json.dump(settings, f, indent=2, ensure_ascii=False)
+
+print("  ✅ Trust wyłączony, Theme: Dark+")
+PYEOF
 
 # ── Generuj keybindings.json ─────────────────────────────────
 if [ ! -f "${KEYBINDINGS_FILE}" ]; then
@@ -250,12 +278,41 @@ PYEOF
 fi
 
 echo "→ proxym VSCode: konfiguracja gotowa"
+
+# ── Podmień stronę logowania na custom z widoczną ścieżką do config ───
+CUSTOM_LOGIN="/usr/local/bin/login.html"
+CODE_SERVER_LOGIN=""
+
+# Znajdź plik login.html code-server
+for path in \
+    "/usr/lib/code-server/out/browser/pages/login.html" \
+    "/usr/lib/code-server/dist/pages/login.html" \
+    "/app/code-server/out/browser/pages/login.html" \
+    "/usr/local/lib/code-server/out/browser/pages/login.html"
+do
+    if [ -f "$path" ]; then
+        CODE_SERVER_LOGIN="$path"
+        break
+    fi
+done
+
+if [ -n "$CODE_SERVER_LOGIN" ] && [ -f "$CUSTOM_LOGIN" ]; then
+    echo "  Podmieniam stronę logowania: $CODE_SERVER_LOGIN"
+    cp "$CUSTOM_LOGIN" "$CODE_SERVER_LOGIN"
+    echo "  ✅ Strona logowania zaktualizowana (widoczna ścieżka do config)"
+else
+    echo "  ℹ️ Strona logowania: nie znaleziono pliku code-server do podmiany"
+fi
+
 echo ""
-echo "  ╔══════════════════════════════════════════╗"
-echo "  ║  VS Code Web gotowy na http://...:8080   ║"
-echo "  ║  Workspace: /home/coder/project          ║"
-echo "  ║  proxym API: ${PROXYM_API_BASE}          ║"
-echo "  ╚══════════════════════════════════════════╝"
+echo "  ╔════════════════════════════════════════════════════════════╗"
+echo "  ║  VS Code Web gotowy na http://...:8080                     ║"
+echo "  ║  Workspace: /home/coder/project                            ║"
+echo "  ║  proxym API: ${PROXYM_API_BASE}                            ║"
+echo "  ║                                                            ║"
+echo "  ║  Plik konfiguracyjny code-server:                          ║"
+echo "  ║  ~/.config/code-server/config.yaml                         ║"
+echo "  ╚════════════════════════════════════════════════════════════╝"
 echo ""
 
 # Uruchom code-server
