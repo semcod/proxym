@@ -52,6 +52,18 @@ class Settings(BaseSettings):
     projects_root: str = Field("~/github", alias="PROJECTS_ROOT")
     profiles_dir: str = Field("~/.config/proxym/profiles", alias="PROFILES_DIR")
 
+    # --- Model Aliases ---
+    model_aliases: dict[str, str] = Field(
+        default_factory=lambda: {
+            "cheap": "claude-haiku-4-5-20251001",
+            "balanced": "claude-sonnet-4-6",
+            "premium": "claude-opus-4-6",
+            "free": "gemini/gemini-2.5-pro",
+            "local": "ollama/qwen2.5-coder:7b",
+        },
+        alias="MODEL_ALIASES"
+    )
+
     # --- Dashboard & Client Configuration ---
     dashboard_api_url: str = Field("http://localhost:4000", alias="DASHBOARD_API_URL")
     default_proxy_url: str = Field("http://localhost:4000", alias="DEFAULT_PROXY_URL")
@@ -83,6 +95,17 @@ class Settings(BaseSettings):
         # Ollama is always available (local)
         providers["ollama"] = "ollama"
         return providers
+
+    def resolve_model_alias(self, alias_or_model: str) -> str:
+        """Resolve a model alias to the actual model name.
+
+        Args:
+            alias_or_model: Model alias (e.g., "balanced", "cheap") or actual model name
+
+        Returns:
+            Resolved model name, or the original string if no alias found
+        """
+        return self.model_aliases.get(alias_or_model, alias_or_model)
 
 
 _settings: Settings | None = None

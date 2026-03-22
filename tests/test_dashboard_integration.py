@@ -31,6 +31,14 @@ with patch.dict("os.environ", {
 AUTH = {"Authorization": "Bearer sk-test-master-key"}
 
 
+@pytest.fixture(autouse=True)
+def _clear_settings_cache():
+    """Clear settings cache before each test."""
+    import proxym.config
+    proxym.config._settings = None
+    yield
+
+
 @pytest.fixture(scope="session")
 def event_loop():
     """Create an instance of the default event loop for the test session."""

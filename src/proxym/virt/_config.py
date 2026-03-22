@@ -85,3 +85,10 @@ class VMStatus:
     memory_used_mb: int = 0
     code_mount: str = ""
     ip_address: str = ""
+    # Resource configuration
+    memory_mb: int = 0
+    vcpus: int = 0
+    disk_gb: int = 0
+    # Timing
+    last_started_at: float = 0.0
+    created_at: float = 0.0

@@ -5,10 +5,18 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from proxym.config import Settings
+from proxym.config import Settings, get_settings, _settings
 from proxym.main import app
 from proxym.providers import MODELS
 from proxym.router.strategy import CostLedger, Router
+
+
+@pytest.fixture(autouse=True)
+def clear_settings_cache():
+    """Clear settings cache before each test to ensure fresh config."""
+    import proxym.config
+    proxym.config._settings = None
+    yield
 
 
 @pytest.fixture
@@ -79,6 +87,10 @@ def tmp_project(tmp_path):
 @pytest.fixture
 def client():
     """FastAPI TestClient with default settings."""
+    # Clear settings cache to ensure fresh config from env
+    from proxym.config import _settings
+    import proxym.config
+    proxym.config._settings = None
     with TestClient(app) as c:
         yield c
 

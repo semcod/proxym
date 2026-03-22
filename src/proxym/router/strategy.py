@@ -21,6 +21,7 @@ from proxym.providers import (
     models_for_tier,
 )
 from proxym.router import AnalysisResult
+from proxym.config import get_settings
 
 logger = structlog.get_logger()
 
@@ -231,15 +232,24 @@ def _find_candidates(analysis: AnalysisResult, available_providers: set[str]) ->
 
 
 def _resolve_explicit(model_str: str) -> ModelSpec | None:
-    """Resolve a user-provided model string to a ModelSpec."""
-    # Try direct ID match
-    spec = get_model(model_str)
+    """Resolve a user-provided model string to a ModelSpec.
+
+    First resolves model aliases (e.g., "balanced" -> "claude-sonnet-4-6"),
+    then looks up the model by ID or partial match.
+    """
+    # Resolve model aliases first
+    settings = get_settings()
+    resolved = settings.resolve_model_alias(model_str)
+
+    # Try direct ID match with resolved name
+    spec = get_model(resolved)
     if spec:
         return spec
+
     # Try partial match (e.g., "opus-4.6" → "anthropic/opus-4.6")
     from proxym.providers import MODELS
     for mid, m in MODELS.items():
-        if model_str.lower() in mid.lower() or model_str.lower() in m.display_name.lower():
+        if resolved.lower() in mid.lower() or resolved.lower() in m.display_name.lower():
             return m
     return None
 
