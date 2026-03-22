@@ -31,6 +31,7 @@ import click
 
 from proxym.config import get_settings
 from proxym.cli.system import cmd_serve, cmd_status, cmd_models
+from proxym.cli.chat import cmd_chat
 from proxym.cli.accounts import cmd_accounts_list, cmd_accounts_add, cmd_accounts_costs
 from proxym.cli.vms import (
     cmd_vm_list, cmd_vm_create, cmd_vm_action, cmd_vm_switch,
@@ -91,6 +92,16 @@ def models(ctx: click.Context, fmt: str):
     """List available models."""
     args = _make_args(ctx, format=fmt)
     cmd_models(args)
+
+
+@cli.command(name="chat")
+@click.option("--voice", is_flag=True, help="Use microphone input (Whisper STT)")
+@click.option("--tts", is_flag=True, help="Enable text-to-speech responses")
+@click.pass_context
+def chat(ctx: click.Context, voice: bool, tts: bool):
+    """Interactive chat — DSL first, LLM fallback."""
+    args = _make_args(ctx, voice=voice, tts=tts)
+    cmd_chat(args)
 
 
 @cli.group(name="accounts")

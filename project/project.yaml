@@ -3,18 +3,18 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T10:26:21Z'
+  analyzed_at: '2026-03-22T10:39:53Z'
   tool: code2llm
   stats:
-    files: 45
-    lines: 16422
-    functions: 504
-    classes: 62
+    files: 47
+    lines: 16646
+    functions: 510
+    classes: 63
 health:
   cc_avg: 3.4
   critical_count: 19
   critical_limit: 10
-  duplicates: 0
+  duplicates: 1
   cycles: 0
   alerts:
   - type: cc_exceeded
@@ -541,7 +541,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/__init__.py
-  lines: 405
+  lines: 401
   classes: 4
   methods: 24
   cc_max: 13
@@ -588,7 +588,7 @@ modules:
     cc: 1
   - name: start_vm
     type: function
-    cc: 6
+    cc: 5
   - name: stop_vm
     type: function
     cc: 2
@@ -628,7 +628,7 @@ modules:
     cc: 13
     fan_out: 14
 - path: src/proxym/virt/_orchestrator.py
-  lines: 806
+  lines: 808
   classes: 7
   methods: 36
   cc_max: 11
@@ -636,7 +636,7 @@ modules:
   exports:
   - name: _InfraMixin
     type: class
-    cc_avg: 3.0
+    cc_avg: 3.2
   - name: _LifecycleMixin
     type: class
     cc_avg: 4.4
@@ -760,7 +760,7 @@ modules:
   classes: 0
   methods: 12
   cc_max: 9
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: cmd_chat
     type: function
@@ -1096,6 +1096,19 @@ modules:
   - name: MCPClient
     type: class
     cc_avg: 4.0
+- path: src/proxym/middleware/__init__.py
+  lines: 60
+  classes: 2
+  methods: 3
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: AuthMiddleware
+    type: class
+    cc_avg: 3.5
+  - name: CostTrackingMiddleware
+    type: class
+    cc_avg: 2.0
 - path: src/proxym/api/frontend.py
   lines: 120
   classes: 0
@@ -1151,19 +1164,6 @@ modules:
   - name: MCPRouter
     type: class
     cc_avg: 3.0
-- path: src/proxym/middleware/__init__.py
-  lines: 60
-  classes: 2
-  methods: 3
-  cc_max: 5
-  inbound_deps: 0
-  exports:
-  - name: AuthMiddleware
-    type: class
-    cc_avg: 3.0
-  - name: CostTrackingMiddleware
-    type: class
-    cc_avg: 2.0
 - path: src/proxym/virt/clonebox_adapter.py
   lines: 209
   classes: 2
@@ -1210,9 +1210,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/ctl.py
-  lines: 295
+  lines: 306
   classes: 0
-  methods: 26
+  methods: 27
   cc_max: 4
   inbound_deps: 0
   exports:
@@ -1226,6 +1226,9 @@ modules:
     type: function
     cc: 1
   - name: models
+    type: function
+    cc: 1
+  - name: chat
     type: function
     cc: 1
   - name: accounts
@@ -1358,14 +1361,23 @@ modules:
     cc: 2
   - name: tool_status
     type: function
-    cc: 3
-    fan_out: 11
+    cc: 2
   - name: tool_logs
     type: function
     cc: 2
   - name: tool_models
     type: function
     cc: 3
+- path: src/proxym/virt/_infra.py
+  lines: 118
+  classes: 1
+  methods: 4
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: _InfraMixin
+    type: class
+    cc_avg: 3.2
 - path: src/proxym/cli/voice.py
   lines: 81
   classes: 1
@@ -1495,6 +1507,16 @@ modules:
   - name: chat_completions
     type: function
     cc: 1
+- path: TODO/entrypoint.sh
+  lines: 266
+  classes: 0
+  methods: 1
+  cc_max: 0
+  inbound_deps: 7
+  exports:
+  - name: print
+    type: function
+    cc: 0
 - path: frontend/proxym-dashboard.jsx
   lines: 6
   classes: 0
@@ -1509,6 +1531,12 @@ modules:
   inbound_deps: 0
 - path: scripts/jetson-entrypoint.sh
   lines: 43
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: scripts/proxym-voice-server.sh
+  lines: 64
   classes: 0
   methods: 0
   cc_max: 0
@@ -1621,7 +1649,7 @@ refactoring:
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/virt/_orchestrator.py (806L, 7 classes)
+  - action: Split god module src/proxym/virt/_orchestrator.py (808L, 7 classes)
     impact: high
     effort: high
   - action: Split table (CC=21 → target CC<10)
@@ -1671,5 +1699,5 @@ evolution:
 - date: '2026-03-22'
   cc_avg: 3.4
   critical: 19
-  lines: 16422
+  lines: 16646
   note: Automated analysis

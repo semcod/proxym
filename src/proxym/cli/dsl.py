@@ -32,7 +32,7 @@ _BUNDLED_DSL: dict[str, Any] = {
     "queries": {
         "status": {
             "patterns": ["status", "jak idzie", "co działa", "pokaż stan", "show status"],
-            "action": "GET /api/v1/system/status",
+            "action": "GET /dashboard/system",
             "format": "table",
         },
         "vms": {
@@ -40,7 +40,7 @@ _BUNDLED_DSL: dict[str, Any] = {
                 "pokaż VM-y", "lista maszyn", "które VM-y działają",
                 "vm list", "list vms", "show vms",
             ],
-            "action": "GET /api/v1/vms",
+            "action": "GET /dashboard/vms",
             "format": "table",
         },
         "costs": {
@@ -48,7 +48,7 @@ _BUNDLED_DSL: dict[str, Any] = {
                 "ile wydałem", "koszty", "podsumowanie budżetu",
                 "costs", "show costs", "budget",
             ],
-            "action": "GET /api/v1/dashboard/costs/summary",
+            "action": "GET /dashboard/costs",
             "format": "chart",
         },
         "logs": {
@@ -56,7 +56,7 @@ _BUNDLED_DSL: dict[str, Any] = {
                 "logi", "błędy", "ostatnie zdarzenia", "co się stało",
                 "logs", "show logs", "errors",
             ],
-            "action": "GET /api/v1/logs?lines=50",
+            "action": "GET /dashboard/logs?lines=50",
             "format": "text",
         },
         "models": {
@@ -74,7 +74,7 @@ _BUNDLED_DSL: dict[str, Any] = {
                 "create vm {tool} for {project}",
                 "create {tool} for {project}",
             ],
-            "action": "POST /api/v1/vms",
+            "action": "POST /dashboard/vms",
             "params_from_pattern": ["tool", "project"],
             "defaults": {"account": "cheapest_active"},
         },
@@ -82,13 +82,13 @@ _BUNDLED_DSL: dict[str, Any] = {
             "patterns": [
                 "uruchom {vm_id}", "start {vm_id}", "włącz {vm_id}",
             ],
-            "action": "POST /api/v1/vms/{vm_id}/start",
+            "action": "POST /dashboard/vms/{vm_id}/start",
         },
         "vm_stop": {
             "patterns": [
                 "zatrzymaj {vm_id}", "stop {vm_id}", "wyłącz {vm_id}",
             ],
-            "action": "POST /api/v1/vms/{vm_id}/stop",
+            "action": "POST /dashboard/vms/{vm_id}/stop",
         },
         "vm_snapshot": {
             "patterns": [
@@ -96,7 +96,7 @@ _BUNDLED_DSL: dict[str, Any] = {
                 "snapshot {vm_id} as {name}",
                 "snapshot {vm_id}", "zapisz stan {vm_id}",
             ],
-            "action": "POST /api/v1/vms/{vm_id}/snapshot",
+            "action": "POST /dashboard/vms/{vm_id}/snapshot",
             "params_from_pattern": ["vm_id", "name"],
             "defaults": {},
         },
@@ -106,7 +106,7 @@ _BUNDLED_DSL: dict[str, Any] = {
                 "zmień projekt {vm_id} na {project}",
                 "switch {vm_id} to {project}",
             ],
-            "action": "POST /api/v1/vms/{vm_id}/switch-project",
+            "action": "POST /dashboard/vms/{vm_id}/switch-project",
             "params_from_pattern": ["vm_id", "project"],
         },
         "add_account": {
@@ -115,7 +115,7 @@ _BUNDLED_DSL: dict[str, Any] = {
                 "nowe konto {provider}",
                 "add account {provider} key {key}",
             ],
-            "action": "POST /api/v1/accounts",
+            "action": "POST /dashboard/accounts",
         },
     },
 }

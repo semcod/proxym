@@ -4,14 +4,18 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 45
-- **Lines**: 16422
-- **Functions**: 504
-- **Classes**: 62
+- **Files**: 47
+- **Lines**: 16646
+- **Functions**: 510
+- **Classes**: 63
 - **Avg CC**: 3.4
 - **Critical (CC≥10)**: 19
 
 ## Architecture
+
+### TODO/ (1 files, 266L, 1 functions)
+
+- `entrypoint.sh` — 266L, 1 methods, CC↑0
 
 ### docs/open-webui-tools/ (1 files, 90L, 9 functions)
 
@@ -29,14 +33,15 @@
 
 - `project.sh` — 14L, 0 methods, CC↑0
 
-### scripts/ (2 files, 136L, 0 functions)
+### scripts/ (3 files, 200L, 0 functions)
 
 - `jetson-entrypoint.sh` — 43L, 0 methods, CC↑0
+- `proxym-voice-server.sh` — 64L, 0 methods, CC↑0
 - `setup.sh` — 93L, 0 methods, CC↑0
 
-### src/proxym/ (4 files, 554L, 31 functions)
+### src/proxym/ (4 files, 565L, 32 functions)
 
-- `ctl.py` — 295L, 26 methods, CC↑4
+- `ctl.py` — 306L, 27 methods, CC↑4
 - `config.py` — 118L, 3 methods, CC↑3
 - `main.py` — 138L, 2 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
@@ -75,10 +80,10 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (3 files, 1160L, 95 functions)
+### src/proxym/dashboard/ (3 files, 1156L, 95 functions)
 
 - `panel.jsx` — 744L, 65 methods, CC↑34
-- `__init__.py` — 405L, 24 methods, CC↑13
+- `__init__.py` — 401L, 24 methods, CC↑13
 - `api.js` — 11L, 6 methods, CC↑3
 
 ### src/proxym/dashboard/hooks/ (1 files, 148L, 25 functions)
@@ -95,7 +100,7 @@
 
 ### src/proxym/middleware/ (1 files, 60L, 3 functions)
 
-- `__init__.py` — 60L, 3 methods, CC↑5
+- `__init__.py` — 60L, 3 methods, CC↑6
 
 ### src/proxym/providers/ (1 files, 330L, 4 functions)
 
@@ -106,14 +111,14 @@
 - `strategy.py` — 263L, 14 methods, CC↑9
 - `__init__.py` — 340L, 14 methods, CC↑8
 
-### src/proxym/virt/ (7 files, 1510L, 66 functions)
+### src/proxym/virt/ (8 files, 1630L, 70 functions)
 
-- `_orchestrator.py` — 806L, 36 methods, CC↑11
+- `_orchestrator.py` — 808L, 36 methods, CC↑11
 - `_config.py` — 94L, 1 methods, CC↑9
 - `browser_profiles.py` — 325L, 11 methods, CC↑9
 - `clonebox_adapter.py` — 209L, 17 methods, CC↑5
-- `_check.py` — 17L, 1 methods, CC↑3
-- _2 more files_
+- `_infra.py` — 118L, 4 methods, CC↑4
+- _3 more files_
 
 ### src/proxym/virt/profiles/ (1 files, 69L, 4 functions)
 
@@ -159,7 +164,7 @@
 | 2 | Split LogPanel (CC=29 → target CC<10) | high | low |
 | 3 | Split god module src/proxym/dashboard/panel.jsx (744L, 0 classes) | high | high |
 | 4 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 5 | Split god module src/proxym/virt/_orchestrator.py (806L, 7 classes) | high | high |
+| 5 | Split god module src/proxym/virt/_orchestrator.py (808L, 7 classes) | high | high |
 | 6 | Split table (CC=21 → target CC<10) | medium | low |
 | 7 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
 | 8 | Split no_rows (CC=21 → target CC<10) | medium | low |
