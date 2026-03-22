@@ -1,58 +1,57 @@
-# code2llm/evolution | 555 func | 63f | 2026-03-22
+# code2llm/evolution | 579 func | 69f | 2026-03-22
 
 NEXT[10] (ranked by impact):
-  [1] !  SPLIT-FUNC      table  CC=21  fan=15
+  [1] !! SPLIT           src/proxym/api/diagnostics.py
+      WHY: 588L, 0 classes, max CC=14
+      EFFORT: ~4h  IMPACT: 8232
+
+  [2] !  SPLIT-FUNC      table  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [2] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
+  [3] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [3] !  SPLIT-FUNC      no_rows  CC=21  fan=15
+  [4] !  SPLIT-FUNC      no_rows  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [4] !  SPLIT-FUNC      footer  CC=21  fan=15
+  [5] !  SPLIT-FUNC      footer  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [5] !  SPLIT-FUNC      ratio_columns  CC=21  fan=15
+  [6] !  SPLIT-FUNC      ratio_columns  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [6] !  SPLIT-FUNC      filter_handler  CC=21  fan=15
+  [7] !  SPLIT-FUNC      filter_handler  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [7] !  SPLIT-FUNC      DiagnosticsPanel  CC=15  fan=13
+  [8] !  SPLIT-FUNC      DiagnosticsPanel  CC=15  fan=13
       WHY: CC=15 exceeds 15
       EFFORT: ~1h  IMPACT: 195
 
-  [8] !  SPLIT-FUNC      LogPanel  CC=21  fan=8
+  [9] !  SPLIT-FUNC      LogPanel  CC=21  fan=8
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 168
 
-  [9] !  SPLIT-FUNC      DiagExtensions  CC=20  fan=6
+  [10] !  SPLIT-FUNC      DiagExtensions  CC=20  fan=6
       WHY: CC=20 exceeds 15
       EFFORT: ~1h  IMPACT: 120
 
-  [10] !! SPLIT-FUNC      DiagRooConfig  CC=29  fan=4
-      WHY: CC=29 exceeds 15
-      EFFORT: ~1h  IMPACT: 116
 
-
-RISKS[3]:
+RISKS[2]:
   ⚠ Splitting tests/gui/test_gui_vscode.py may break 0 import paths
-  ⚠ Splitting TODO/test_vscode_gui.py may break 0 import paths
-  ⚠ Splitting src/proxym/api/tests.py may break 0 import paths
+  ⚠ Splitting src/proxym/api/diagnostics.py may break 17 import paths
 
 METRICS-TARGET:
   CC̄:          3.4 → ≤2.4
   max-CC:      29 → ≤14
-  god-modules: 3 → 0
+  god-modules: 2 → 0
   high-CC(≥15): 13 → ≤6
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.3 → now CC̄=3.4
+  prev CC̄=3.4 → now CC̄=3.4

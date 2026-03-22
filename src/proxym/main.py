@@ -31,6 +31,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from proxym.api import (
     completions_router,
+    console_router,
     context_router,
     frontend_router,
     system_router,
@@ -99,6 +100,7 @@ app.include_router(system_router)
 app.include_router(frontend_router)
 app.include_router(context_router)
 app.include_router(completions_router)
+app.include_router(console_router)
 app.include_router(tests_router)
 
 # Add middleware

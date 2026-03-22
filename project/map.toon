@@ -1,6 +1,6 @@
-# proxy | 78f 10476L | python:59,javascript:14,shell:5
+# proxy | 84f 11118L | python:60,javascript:19,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[78]:
+M[84]:
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
@@ -19,7 +19,8 @@ M[78]:
   src/proxym/api/_state.py,84
   src/proxym/api/completions.py,31
   src/proxym/api/context_api.py,86
-  src/proxym/api/frontend.py,201
+  src/proxym/api/diagnostics.py,588
+  src/proxym/api/frontend.py,246
   src/proxym/api/system.py,138
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
@@ -43,7 +44,12 @@ M[78]:
   src/proxym/dashboard/__init__.py,401
   src/proxym/dashboard/api.js,11
   src/proxym/dashboard/components/accounts.jsx,76
-  src/proxym/dashboard/components/diagnostics.jsx,319
+  src/proxym/dashboard/components/diagnostics.jsx,117
+  src/proxym/dashboard/components/diagnostics/DiagAgent.jsx,51
+  src/proxym/dashboard/components/diagnostics/DiagConfig.jsx,59
+  src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,51
+  src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,28
+  src/proxym/dashboard/components/diagnostics/helpers.jsx,22
   src/proxym/dashboard/components/layout.jsx,50
   src/proxym/dashboard/components/logs.jsx,118
   src/proxym/dashboard/components/models.jsx,40
@@ -80,27 +86,12 @@ M[78]:
   src/proxym/watch/__init__.py,146
   src/proxym/watch/client.py,4
 D:
-  src/proxym/dashboard/components/diagnostics.jsx:
-    e: _diagBadge,cls,_diagWarnBadge,_diagRow,DiagVSCode,DiagProxy,DiagRooConfig,ok,DiagExtensions,ok,DiagProviders,DiagCopilot,DiagAgentSetup,DiagAgentTest,skipped,DiagnosticsPanel,runTests,r,find
-    _diagBadge()
-    cls()
-    _diagWarnBadge()
-    _diagRow()
-    DiagVSCode()
-    DiagProxy()
+  src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
+    e: DiagRooConfig,ok,badge,DiagProviders
     DiagRooConfig()
     ok()
-    DiagExtensions()
-    ok()
+    badge()
     DiagProviders()
-    DiagCopilot()
-    DiagAgentSetup()
-    DiagAgentTest()
-    skipped()
-    DiagnosticsPanel()
-    runTests()
-    r()
-    find()
   src/proxym/dashboard/components/logs.jsx:
     e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel
     useLogFilter()
@@ -188,6 +179,11 @@ D:
     ctxs()
     ctxs_text()
     width()
+  src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
+    e: DiagExtensions,ok,DiagCopilot
+    DiagExtensions()
+    ok()
+    DiagCopilot()
   src/proxym/dashboard/components/vms.jsx:
     e: useVMSort,sorted,cmp,useVMSelection,handleSelect,next,handleSelectAll,handleBulkAction,vmIds,VMCard,actions,VMsPanel,sel,handleAction,runningCount,stoppedCount,pausedCount
     useVMSort()
@@ -207,6 +203,31 @@ D:
     runningCount()
     stoppedCount()
     pausedCount()
+  src/proxym/dashboard/components/diagnostics.jsx:
+    e: DiagnosticsPanel,runTests,r,find
+    DiagnosticsPanel()
+    runTests()
+    r()
+    find()
+  src/proxym/api/diagnostics.py:
+    e: _check_vscode_status,_check_llm_proxy,_check_roo_cline_config,_check_extensions,_check_providers_config,_check_copilot_conflict,_check_agent_setup,_test_agent_completion,run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
+    _check_vscode_status()
+    _check_llm_proxy()
+    _check_roo_cline_config()
+    _check_extensions()
+    _check_providers_config()
+    _check_copilot_conflict()
+    _check_agent_setup()
+    _test_agent_completion()
+    run_all_tests()
+    test_vscode()
+    test_proxy()
+    test_roo()
+    test_extensions()
+    test_providers()
+    test_copilot()
+    test_agent_setup()
+    test_agent()
   src/proxym/dashboard/__init__.py:
     e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms,dashboard_root,system_status,list_providers,get_logs
     CreateAccountReq(BaseModel):
@@ -245,6 +266,11 @@ D:
     handleSubmit()
     AccountsPanel()
     handleCreate()
+  src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
+    e: DiagAgentSetup,DiagAgentTest,skipped
+    DiagAgentSetup()
+    DiagAgentTest()
+    skipped()
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType(str,Enum):
@@ -257,6 +283,10 @@ D:
     AccountManager: __init__(1),_load(0),_save(0),add_account(1),remove_account(1),get_account(1),list_accounts(2),find_cheapest_active(1),record_usage(4),bind_tool(2),get_all_status(0),get_cost_summary(0),_account_to_dict(0),_from_dict(1),_dict_to_account(0)  # Central account registry.
 
 Persists to a JSON file, with liv...
+  src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
+    e: DiagVSCode,DiagProxy
+    DiagVSCode()
+    DiagProxy()
   src/proxym/cache/__init__.py:
     e: FileSnapshot,DeltaPayload,DeltaBuffer
     FileSnapshot: from_path(0)  # Immutable snapshot of a single file...
@@ -529,7 +559,7 @@ Parameters...
     select_tools(context;analysis;available_servers)
     _detect_intent(analysis)
   src/proxym/api/frontend.py:
-    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
+    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_diag_helpers_jsx,dashboard_diag_infrastructure_jsx,dashboard_diag_config_jsx,dashboard_diag_extensions_jsx,dashboard_diag_agent_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
     _serve_file(paths;media_type;charset_header)
     dashboard_ui()
     dashboard_hook_js()
@@ -542,6 +572,11 @@ Parameters...
     dashboard_overview_jsx()
     dashboard_vms_jsx()
     dashboard_logs_jsx()
+    dashboard_diag_helpers_jsx()
+    dashboard_diag_infrastructure_jsx()
+    dashboard_diag_config_jsx()
+    dashboard_diag_extensions_jsx()
+    dashboard_diag_agent_jsx()
     dashboard_diagnostics_jsx()
     dashboard_jsx()
     get_frontend_config(request)
@@ -613,6 +648,12 @@ Servers can be registere...
     Card()
     StateBadge()
     colors()
+  src/proxym/dashboard/components/diagnostics/helpers.jsx:
+    e: _diagBadge,cls,_diagWarnBadge,_diagRow
+    _diagBadge()
+    cls()
+    _diagWarnBadge()
+    _diagRow()
   src/proxym/mcp/self_server.py:
     e: VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,_get_dashboard,_get_orchestrator,tool_vm_list,tool_vm_create,tool_vm_start,tool_vm_stop,tool_vm_snapshot,tool_vm_switch_project,tool_account_list,tool_account_costs,tool_account_add,tool_status,tool_logs,tool_models
     VMCreateRequest(BaseModel):
@@ -701,8 +742,8 @@ Populated by ``dete...
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
-  project/examples/quickstart.py:
   project/examples/advanced_usage.py:
+  project/examples/quickstart.py:
   src/proxym/__init__.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
@@ -718,9 +759,9 @@ Populated by ``dete...
   project.sh:
   scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
-  scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()
     print()
     print()
+  scripts/proxym-voice-server.sh:

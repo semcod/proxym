@@ -1,8 +1,6 @@
-# proxy | 107f 19106L | python:94/javascript:13
+# proxy | 110f 18244L | python:92/javascript:18
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[107]:
-  TODO/conftest.py,57
-  TODO/test_vscode_gui.py,647
+M[110]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -15,9 +13,9 @@ M[107]:
   src/proxym/api/_state.py,68
   src/proxym/api/completions.py,23
   src/proxym/api/context_api.py,72
-  src/proxym/api/frontend.py,160
+  src/proxym/api/diagnostics.py,463
+  src/proxym/api/frontend.py,195
   src/proxym/api/system.py,106
-  src/proxym/api/tests.py,463
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,29
@@ -40,13 +38,18 @@ M[107]:
   src/proxym/dashboard/__init__.py,312
   src/proxym/dashboard/api.js,6
   src/proxym/dashboard/components/accounts.jsx,66
-  src/proxym/dashboard/components/diagnostics.jsx,287
+  src/proxym/dashboard/components/diagnostics.jsx,102
+  src/proxym/dashboard/components/diagnostics/DiagAgent.jsx,47
+  src/proxym/dashboard/components/diagnostics/DiagConfig.jsx,55
+  src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,47
+  src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
+  src/proxym/dashboard/components/diagnostics/helpers.jsx,17
   src/proxym/dashboard/components/layout.jsx,45
   src/proxym/dashboard/components/logs.jsx,101
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/ui.jsx,50
-  src/proxym/dashboard/components/vms.jsx,227
+  src/proxym/dashboard/components/vms.jsx,231
   src/proxym/dashboard/hooks/useDashboardData.js,128
   src/proxym/dashboard/panel.jsx,22
   src/proxym/dashboard/utils/formatters.js,28
@@ -109,28 +112,6 @@ M[107]:
   tests/test_vm_config.py,90
   tests/test_vscode.py,93
 D:
-  TODO/conftest.py:
-    i: os,subprocess,time,httpx,pytest
-    e: PROXYM_URL,PROXYM_KEY,VSCODE_URL,START_SERVICES,pytest_configure,ensure_services
-    _wait_for_service(url:str;timeout:int=60;name:str='service')->bool
-    pytest_configure(config)
-    ensure_services()
-  TODO/test_vscode_gui.py:
-    i: asyncio,json,os,time,httpx,pytest,playwright.async_api.{Browser,Page,async_playwright},typing.Generator
-    e: VSCODE_URL,VSCODE_PASSWORD,PROXYM_URL,PROXYM_KEY,TIMEOUT_MS,HEADED,REQUIRED_EXTENSIONS,EXPECTED_MODEL_ALIASES
-    TestVSCodeLogin: test_vscode_reachable(1),test_login_with_password(1),test_wrong_password_rejected(1),test_workspace_loads_project(1),test_explorer_panel_shows_files(1)  # Testy logowania do VS Code Web.
-    TestVSCodeExtensions: test_extensions_panel_accessible(1),test_roo_code_extension_installed(1),test_roo_code_icon_in_sidebar(1),test_python_extension_installed(1),test_all_required_extensions_via_terminal(1)  # Weryfikacja zainstalowanych rozszerzeń.
-    TestRooCodeConfiguration: test_settings_json_has_proxym_url(1),test_settings_json_has_api_key(1),test_mode_configs_have_model_aliases(1),test_custom_opus_mode_exists(1),test_roo_code_panel_opens(1)  # Weryfikacja konfiguracji Roo Code do...
-    TestProxyLLM: test_proxym_health(1),test_proxym_lists_models(1),test_proxym_cheap_completion(1),test_proxym_balanced_completion(1),test_proxym_cost_header_present(1)  # Testy proxy LLM – weryfikacja że prox...
-    TestRooCodeAgent: test_roo_code_panel_renders(1),test_agent_simple_task_via_terminal(1),test_agent_can_read_project_files(1),test_agent_proxym_env_vars_set(1),test_roo_code_mode_switching(1)  # Testy agenta Roo Code – sprawdzenie c...
-    event_loop()
-    browser()
-    page(browser:Browser)
-    proxym_client()->Generator[httpx.Client, None, None]
-    login_to_vscode(page:Page)->None
-    open_vscode_terminal(page:Page)->None
-    run_terminal_command(page:Page;command:str)->str
-    open_command_palette(page:Page;command:str)->None
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
@@ -178,6 +159,17 @@ D:
     detect_context(request:Request)
     list_sessions()
     list_mcp_servers()
+  src/proxym/api/diagnostics.py:
+    i: asyncio,json,shutil,subprocess,structlog,httpx,fastapi.{APIRouter,HTTPException},pathlib.Path,typing.Any
+    e: _INTERNAL_PORT,_REQUIRED_EXTENSIONS,_OPEN_VSX_EXTENSIONS,_VSIX_ONLY,_CONFLICTING_EXTENSIONS,run_all_tests,test_vscode,test_proxy
+    _check_vscode_status()->dict[str, Any]
+    _check_llm_proxy()->dict[str, Any]
+    _check_roo_cline_config()->dict[str, Any]
+    _check_extensions()->dict[str, Any]
+    _check_providers_config()->dict[str, Any]
+    _check_copilot_conflict()->dict[str, Any]
+    _check_agent_setup()->dict[str, Any]
+    _test_agent_completion()->dict[str, Any]
   src/proxym/api/frontend.py:
     i: os,structlog,fastapi.{APIRouter,Request},fastapi.responses.Response,proxym.config.get_settings
     e: _HERE,_SRC_ROOT,_MIME_JS,_MIME_JS_UTF8,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js
@@ -199,17 +191,6 @@ D:
     list_models()
     budget_status()
     context_stats()
-  src/proxym/api/tests.py:
-    i: asyncio,json,shutil,subprocess,structlog,httpx,fastapi.{APIRouter,HTTPException},pathlib.Path,typing.Any
-    e: _INTERNAL_PORT,_REQUIRED_EXTENSIONS,_OPEN_VSX_EXTENSIONS,_VSIX_ONLY,_CONFLICTING_EXTENSIONS,run_all_tests,test_vscode,test_proxy
-    _check_vscode_status()->dict[str, Any]
-    _check_llm_proxy()->dict[str, Any]
-    _check_roo_cline_config()->dict[str, Any]
-    _check_extensions()->dict[str, Any]
-    _check_providers_config()->dict[str, Any]
-    _check_copilot_conflict()->dict[str, Any]
-    _check_agent_setup()->dict[str, Any]
-    _test_agent_completion()->dict[str, Any]
   src/proxym/cache/__init__.py:
     i: hashlib,os,time,structlog,xxhash,dataclasses.{dataclass,field},difflib.unified_diff,pathlib.Path
     e: FileSnapshot,DeltaPayload,DeltaBuffer
@@ -347,7 +328,7 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
-    e: _debug,_key,_api,_headers
+    e: _api,_headers,_debug,_key
     _api()
     _key()
     _debug()
@@ -355,26 +336,40 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountRow,NewAccountForm,AccountsPanel
+    e: NewAccountForm,AccountsPanel,AccountRow
     AccountRow()
     NewAccountForm()
     AccountsPanel()
   src/proxym/dashboard/components/diagnostics.jsx:
-    e: DiagRooConfig,DiagAgentTest,DiagAgentSetup,_diagRow,DiagCopilot,_diagWarnBadge,DiagVSCode,DiagProviders
+    e: DiagnosticsPanel
+    DiagnosticsPanel()
+  src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
+    e: DiagAgentSetup,DiagAgentTest
+    DiagAgentSetup()
+    DiagAgentTest()
+  src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
+    e: DiagProviders,DiagRooConfig
+    DiagRooConfig()
+    DiagProviders()
+  src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
+    e: DiagExtensions,DiagCopilot
+    DiagExtensions()
+    DiagCopilot()
+  src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
+    e: DiagProxy,DiagVSCode
+    DiagVSCode()
+    DiagProxy()
+  src/proxym/dashboard/components/diagnostics/helpers.jsx:
+    e: _diagRow,_diagWarnBadge,_diagBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
-    DiagVSCode()
-    DiagProxy()
-    DiagRooConfig()
-    DiagExtensions()
-    DiagProviders()
   src/proxym/dashboard/components/layout.jsx:
     e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,useLogFilter,LogPanel
+    e: LogRow,LogPanel,useLogFilter
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -382,26 +377,30 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: CostSummary,SystemCard,OverviewTab,BudgetCards,ProvidersCard
+    e: SystemCard,CostSummary,OverviewTab,BudgetCards,ProvidersCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,StateBadge,Card,CostBar
+    e: StateBadge,Card,CostBar,StatusBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: useVMSort,VMsPanel,VMCard,useVMSelection
+    e: _compareByCreated,_compareByLastStarted,useVMSelection,VMsPanel,_compareByName,_compareBySize,_compareByState,VMCard
+    _compareByState(a;b)
+    _compareByName(a;b)
+    _compareByCreated(a;b)
+    _compareByLastStarted(a;b)
+    _compareBySize(a;b)
     useVMSort(vms)
     useVMSelection(vms)
     VMCard()
-    VMsPanel()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useProviders,useBudget,useModels,useResources,useDashboardData,useLogs,useHealth
+    e: useLogs,useDashboardData,useModels,useResources,useHealth,useBudget,useProviders
     useHealth()
     useBudget()
     useModels()
@@ -413,7 +412,7 @@ D:
     e: Dashboard
     Dashboard()
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDuration,formatSize,formatDate
+    e: formatSize,formatDate,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
