@@ -36,6 +36,7 @@ USER coder
 # ── Kopiuj pliki konfiguracyjne ──────────────────────────────
 COPY extensions.txt   /tmp/extensions.txt
 COPY entrypoint.sh    /usr/local/bin/entrypoint.sh
+COPY login.html       /usr/local/bin/login.html
 
 USER root
 RUN chmod +x /usr/local/bin/entrypoint.sh

@@ -72,9 +72,81 @@ async def dashboard_api_js():
     )
 
 
+@router.get("/dashboard-formatters.js")
+async def dashboard_formatters_js():
+    """Serve formatters utility (plain JS, no Babel needed)."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "utils", "formatters.js")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-ui-components.jsx")
+async def dashboard_ui_jsx():
+    """Serve UI primitives: StatusBadge, CostBar, Card, StateBadge."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "ui.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-models.jsx")
+async def dashboard_models_jsx():
+    """Serve ModelsTable component."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "models.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-accounts.jsx")
+async def dashboard_accounts_jsx():
+    """Serve Accounts components."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "accounts.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-layout.jsx")
+async def dashboard_layout_jsx():
+    """Serve layout components: DashboardHeader, TabNav."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "layout.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-overview.jsx")
+async def dashboard_overview_jsx():
+    """Serve overview components: CostSummary, BudgetCards, SystemCard, ProvidersCard, OverviewTab."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "overview.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-vms.jsx")
+async def dashboard_vms_jsx():
+    """Serve VMs components with sort/selection hooks."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "vms.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-logs.jsx")
+async def dashboard_logs_jsx():
+    """Serve LogPanel with useLogFilter hook."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "logs.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/proxym-dashboard.jsx")
 async def dashboard_jsx():
-    """Serve the React dashboard JSX file."""
+    """Serve the React dashboard JSX entry point."""
     return _serve_file(
         [
             os.path.join(_SRC_ROOT, "dashboard", "panel.jsx"),

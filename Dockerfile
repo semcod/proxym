@@ -43,5 +43,5 @@ EXPOSE 4000
 HEALTHCHECK --interval=15s --timeout=5s --retries=3 \
     CMD curl -f http://localhost:4000/health || exit 1
 
-ENTRYPOINT ["proxym"]
+ENTRYPOINT ["proxym", "serve"]
 CMD ["--host", "0.0.0.0", "--port", "4000"]

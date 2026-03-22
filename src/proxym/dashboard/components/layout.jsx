@@ -1,0 +1,49 @@
+// components/layout.jsx — DashboardHeader, TabNav.
+// Depends on: React (global), StatusBadge
+
+const TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "accounts", label: "Accounts" },
+  { id: "models", label: "Models" },
+  { id: "vms", label: "VMs" },
+];
+
+function DashboardHeader({ connected, lastRefresh, health, onRefresh }) {
+  return (
+    <header className="bg-white border-b border-gray-200 px-6 py-3">
+      <div className="flex items-center justify-between max-w-7xl mx-auto">
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-indigo-700 rounded-lg flex items-center justify-center">
+            <span className="text-white text-xs font-bold">AI</span>
+          </div>
+          <div>
+            <h1 className="text-lg font-semibold text-gray-900">AI Proxy Dashboard</h1>
+            <p className="text-xs text-gray-500">Multi-provider LLM Gateway</p>
+          </div>
+        </div>
+        <div className="flex items-center gap-4">
+          <StatusBadge ok={connected} label={connected ? "Connected" : "Disconnected"} />
+          <span className="text-xs text-gray-400">{lastRefresh?.toLocaleTimeString()}</span>
+          <button onClick={onRefresh} className="px-2 py-1 bg-gray-100 rounded text-xs hover:bg-gray-200">Refresh</button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+function TabNav({ tab, onTabChange }) {
+  return (
+    <nav className="bg-white border-b border-gray-200 px-6">
+      <div className="flex gap-1 max-w-7xl mx-auto">
+        {TABS.map(t => (
+          <button key={t.id} onClick={() => onTabChange(t.id)}
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+              tab === t.id
+                ? "border-blue-600 text-blue-600"
+                : "border-transparent text-gray-500 hover:text-gray-700"
+            }`}>{t.label}</button>
+        ))}
+      </div>
+    </nav>
+  );
+}

@@ -45,57 +45,59 @@ class _LifecycleMixin:
         logger.info("vm_created", id=config.id, name=config.name, backend=backend.value)
         return config
 
-    def _create_vm_clonebox(self, config: VMConfig) -> None:
-        """Create VM via clonebox CLI with injected cloud-init config."""
-        cb = self._get_clonebox()
-        if cb is None:
-            raise RuntimeError("CloneBox not available")
-
-        # Generate and inject VM-specific configuration (API keys, templates)
-        cloud_init_config = self._inject_vm_config(config)
-
+    def _prepare_clonebox_args(self, config: VMConfig, cb: Any) -> tuple[Path | None, dict[str, Any]]:
+        """Build profile path and extra args for clonebox create."""
         profile_path = cb.get_profile_path(config.tool) if config.tool else None
         extra: dict[str, Any] = {}
         if config.memory_mb:
             extra["memory"] = str(config.memory_mb)
         if config.vcpus:
             extra["vcpus"] = str(config.vcpus)
+        return profile_path, extra
 
-        # If cloud-init was rendered, we need to pass it to clonebox
-        # This requires the clonebox CLI to support user-data or we write it to a temp file
+    def _write_cloud_init_file(self, cloud_init_config: dict[str, Any]) -> Path | None:
+        """Write cloud-init config to a temp YAML file; return path or None on failure."""
+        import tempfile
+        user_data_path = Path(tempfile.mktemp(suffix="-cloud-init.yaml"))
+        try:
+            import yaml
+            user_data = {
+                "write_files": cloud_init_config.get("write_files", []),
+                "runcmd": cloud_init_config.get("runcmd", []),
+            }
+            user_data_path.write_text(yaml.safe_dump(user_data, default_flow_style=False))
+            return user_data_path
+        except ImportError:
+            logger.warning("pyyaml_not_installed", hint="pip install pyyaml")
+            if user_data_path.exists():
+                user_data_path.unlink()
+            return None
+
+    def _create_vm_clonebox(self, config: VMConfig) -> None:
+        """Create VM via clonebox CLI with injected cloud-init config."""
+        cb = self._get_clonebox()
+        if cb is None:
+            raise RuntimeError("CloneBox not available")
+
+        cloud_init_config = self._inject_vm_config(config)
+        profile_path, extra = self._prepare_clonebox_args(config, cb)
+
+        user_data_path: Path | None = None
         if cloud_init_config:
-            # Write cloud-init user-data to temp file
-            import tempfile
-            user_data_path = Path(tempfile.mktemp(suffix="-cloud-init.yaml"))
-            try:
-                import yaml
-                # Create proper cloud-init format
-                user_data = {
-                    "write_files": cloud_init_config.get("write_files", []),
-                    "runcmd": cloud_init_config.get("runcmd", []),
-                }
-                user_data_path.write_text(yaml.safe_dump(user_data, default_flow_style=False))
+            user_data_path = self._write_cloud_init_file(cloud_init_config)
+            if user_data_path:
                 extra["cloud-init"] = str(user_data_path)
 
-                result = cb.create_vm(config.id, profile_path=profile_path, extra_args=extra)
-                if not result.success:
-                    logger.error("clonebox_create_failed", error=result.stderr)
-                else:
-                    logger.info("clonebox_vm_created_with_config", vm_id=config.id, tool=config.tool)
-            except ImportError:
-                logger.warning("pyyaml_not_installed", hint="pip install pyyaml")
-                # Fallback: create without cloud-init injection
-                result = cb.create_vm(config.id, profile_path=profile_path, extra_args=extra)
-                if not result.success:
-                    logger.error("clonebox_create_failed", error=result.stderr)
-            finally:
-                # Clean up temp file
-                if user_data_path.exists():
-                    user_data_path.unlink()
-        else:
+        try:
             result = cb.create_vm(config.id, profile_path=profile_path, extra_args=extra)
-            if not result.success:
+            if result.success:
+                logger.info("clonebox_vm_created", vm_id=config.id, tool=config.tool,
+                            has_cloud_init=user_data_path is not None)
+            else:
                 logger.error("clonebox_create_failed", error=result.stderr)
+        finally:
+            if user_data_path and user_data_path.exists():
+                user_data_path.unlink()
 
     def _create_vm_virsh(self, config: VMConfig) -> None:
         """Create VM via direct virsh/qemu-img commands (fallback)."""

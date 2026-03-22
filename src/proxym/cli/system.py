@@ -23,25 +23,29 @@ def cmd_serve(args):
     server_cli()
 
 
-def cmd_status(args):
-    c = make_client(args.proxy, args.key)
-    try:
-        health = c.get("/health").json()
-        budget = c.get("/v1/budget").json()
-        costs = c.get("/dashboard/costs").json()
-        system = c.get("/dashboard/system").json()
-        accounts = c.get("/dashboard/accounts").json()
-        vms = c.get("/dashboard/vms").json()
-        providers = c.get("/dashboard/providers").json()
-    except httpx.ConnectError:
-        print(f"\033[31mCannot connect to proxy at {args.proxy}\033[0m")
-        sys.exit(1)
+def _fetch_all_status(client: httpx.Client) -> dict:
+    """Fetch all status endpoints and return raw API responses."""
+    return {
+        "health": client.get("/health").json(),
+        "budget": client.get("/v1/budget").json(),
+        "costs": client.get("/dashboard/costs").json(),
+        "system": client.get("/dashboard/system").json(),
+        "accounts": client.get("/dashboard/accounts").json(),
+        "vms": client.get("/dashboard/vms").json(),
+        "providers": client.get("/dashboard/providers").json(),
+    }
 
-    # Build YAML structure
-    output = {
+
+def _format_status_data(raw: dict, proxy_url: str) -> dict:
+    """Transform raw API responses into a structured status dict."""
+    health, budget, costs = raw["health"], raw["budget"], raw["costs"]
+    system, accounts, vms = raw["system"], raw["accounts"], raw["vms"]
+    providers = raw["providers"]
+
+    return {
         "version": health.get("version", "?"),
-        "proxy_url": args.proxy,
-        "timestamp": None,  # Could add timestamp here
+        "proxy_url": proxy_url,
+        "timestamp": None,
         "budget": {
             "daily_remaining_usd": round(budget.get("daily_remaining_usd", 0), 2),
             "daily_limit_usd": round(budget.get("daily_limit_usd", 0), 2),
@@ -100,24 +104,40 @@ def cmd_status(args):
         },
     }
 
+
+def _print_status_human(output: dict) -> None:
+    """Print status dict in human-readable format."""
+    print(f"\033[1m=== Proxym Status ===\033[0m")
+    print(f"  Version:  {output['version']}")
+    print(f"  Budget:   ${output['budget']['daily_remaining_usd']:.2f}/day remaining, "
+          f"${output['budget']['monthly_remaining_usd']:.2f}/month remaining")
+    print(f"  Accounts: {output['accounts']['active']}/{output['accounts']['total']} active")
+    print(f"  Costs:    ${output['costs']['today_usd']:.4f} today, "
+          f"${output['costs']['month_usd']:.4f} this month")
+    print(f"  Requests: {output['costs']['total_requests']} total")
+    if output['costs']['by_provider']:
+        print(f"  By provider: {', '.join(f'{k}=${v:.4f}' for k, v in output['costs']['by_provider'].items())}")
+    if output['system']['libvirt_available']:
+        print(f"  Libvirt:  ✓ available")
+    if output['vms']['list']:
+        print(f"  VMs:      {output['vms']['running']}/{output['vms']['total']} running")
+
+
+def cmd_status(args):
+    """Show system status (YAML or human-readable)."""
+    c = make_client(args.proxy, args.key)
+    try:
+        raw = _fetch_all_status(c)
+    except httpx.ConnectError:
+        print(f"\033[31mCannot connect to proxy at {args.proxy}\033[0m")
+        sys.exit(1)
+
+    output = _format_status_data(raw, args.proxy)
+
     if getattr(args, "format", None) == "yaml":
         print(yaml.dump(output, default_flow_style=False, sort_keys=False))
     else:
-        # Human-readable format
-        print(f"\033[1m=== Proxym Status ===\033[0m")
-        print(f"  Version:  {output['version']}")
-        print(f"  Budget:   ${output['budget']['daily_remaining_usd']:.2f}/day remaining, "
-              f"${output['budget']['monthly_remaining_usd']:.2f}/month remaining")
-        print(f"  Accounts: {output['accounts']['active']}/{output['accounts']['total']} active")
-        print(f"  Costs:    ${output['costs']['today_usd']:.4f} today, "
-              f"${output['costs']['month_usd']:.4f} this month")
-        print(f"  Requests: {output['costs']['total_requests']} total")
-        if output['costs']['by_provider']:
-            print(f"  By provider: {', '.join(f'{k}=${v:.4f}' for k, v in output['costs']['by_provider'].items())}")
-        if output['system']['libvirt_available']:
-            print(f"  Libvirt:  ✓ available")
-        if output['vms']['list']:
-            print(f"  VMs:      {output['vms']['running']}/{output['vms']['total']} running")
+        _print_status_human(output)
 
 
 def cmd_models(args):
