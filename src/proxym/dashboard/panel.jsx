@@ -58,8 +58,8 @@ function ModelsTable({ models }) {
             <tr key={m.id} className="border-b border-gray-100 hover:bg-gray-50">
               <td className="py-2 font-mono text-gray-900">{m.id}</td>
               <td className="py-2"><span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded text-xs">{m.owned_by}</span></td>
-              <td className="py-2 text-right font-mono">{m.input_cost_per_1m === 0 ? <span className="text-emerald-600">FREE</span> : `$${m.input_cost_per_1m.toFixed(2)}`}</td>
-              <td className="py-2 text-right font-mono">{m.output_cost_per_1m === 0 ? <span className="text-emerald-600">FREE</span> : `$${m.output_cost_per_1m.toFixed(2)}`}</td>
+              <td className="py-2 text-right font-mono">{!m.input_cost_per_1m ? <span className="text-emerald-600">FREE</span> : `$${m.input_cost_per_1m.toFixed(2)}`}</td>
+              <td className="py-2 text-right font-mono">{!m.output_cost_per_1m ? <span className="text-emerald-600">FREE</span> : `$${m.output_cost_per_1m.toFixed(2)}`}</td>
               <td className="py-2 text-gray-600">{m.tier_range}</td>
               <td className="py-2">
                 <div className="flex flex-wrap gap-1">
@@ -612,13 +612,120 @@ function OverviewTab({ budget, connected, health, models, providers, accounts, c
   );
 }
 
+// ── Log Panel ───────────────────────────────────────────────
+
+const LOG_COLORS = {
+  ERROR: "bg-red-100 text-red-700 border-red-200",
+  WARN: "bg-amber-100 text-amber-700 border-amber-200",
+  INFO: "bg-blue-100 text-blue-700 border-blue-200",
+  DEBUG: "bg-gray-100 text-gray-600 border-gray-200",
+};
+
+function LogPanel({ logs, error, source }) {
+  const [isExpanded, setIsExpanded] = useState(false);
+  const [filter, setFilter] = useState("ALL");
+  
+  const filteredLogs = logs?.filter(log => 
+    filter === "ALL" || log.level === filter
+  ) || [];
+  
+  const errorCount = logs?.filter(l => l.level === "ERROR").length || 0;
+  const warnCount = logs?.filter(l => l.level === "WARN").length || 0;
+
+  return (
+    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50">
+      {/* Header bar */}
+      <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-200">
+        <div className="flex items-center gap-3">
+          <button 
+            onClick={() => setIsExpanded(!isExpanded)}
+            className="flex items-center gap-1 text-sm font-medium text-gray-700 hover:text-gray-900"
+          >
+            <span>{isExpanded ? "▼" : "▲"}</span>
+            Logs {source && `(${source.split('/').pop()})`}
+          </button>
+          
+          {/* Level filters */}
+          <div className="flex items-center gap-1 text-xs">
+            <button 
+              onClick={() => setFilter("ALL")}
+              className={`px-2 py-0.5 rounded ${filter === "ALL" ? "bg-gray-800 text-white" : "bg-gray-200 text-gray-600"}`}
+            >
+              ALL
+            </button>
+            <button 
+              onClick={() => setFilter("ERROR")}
+              className={`px-2 py-0.5 rounded ${filter === "ERROR" ? "bg-red-600 text-white" : errorCount > 0 ? "bg-red-100 text-red-600" : "bg-gray-200 text-gray-600"}`}
+            >
+              ERR {errorCount > 0 && `(${errorCount})`}
+            </button>
+            <button 
+              onClick={() => setFilter("WARN")}
+              className={`px-2 py-0.5 rounded ${filter === "WARN" ? "bg-amber-600 text-white" : warnCount > 0 ? "bg-amber-100 text-amber-600" : "bg-gray-200 text-gray-600"}`}
+            >
+              WARN {warnCount > 0 && `(${warnCount})`}
+            </button>
+            <button 
+              onClick={() => setFilter("INFO")}
+              className={`px-2 py-0.5 rounded ${filter === "INFO" ? "bg-blue-600 text-white" : "bg-gray-200 text-gray-600"}`}
+            >
+              INFO
+            </button>
+          </div>
+        </div>
+        
+        {error && (
+          <span className="text-xs text-red-600">{error}</span>
+        )}
+      </div>
+      
+      {/* Log content */}
+      {isExpanded && (
+        <div className="max-h-64 overflow-y-auto px-4 py-2 space-y-1">
+          {filteredLogs.length === 0 ? (
+            <p className="text-xs text-gray-400 italic">No logs to display</p>
+          ) : (
+            filteredLogs.map((log, i) => (
+              <div 
+                key={i} 
+                className={`flex items-start gap-2 text-xs p-1.5 rounded border ${LOG_COLORS[log.level] || LOG_COLORS.INFO}`}
+              >
+                <span className="font-mono opacity-60 whitespace-nowrap">{log.timestamp}</span>
+                <span className="font-bold whitespace-nowrap">{log.level}</span>
+                <span className="break-all">{log.message}</span>
+              </div>
+            ))
+          )}
+        </div>
+      )}
+      
+      {/* Mini preview when collapsed */}
+      {!isExpanded && logs?.length > 0 && (
+        <div className="px-4 py-1 flex items-center gap-2 text-xs">
+          {errorCount > 0 && (
+            <span className="text-red-600 font-medium">⚠ {errorCount} errors</span>
+          )}
+          {warnCount > 0 && (
+            <span className="text-amber-600 font-medium">⚡ {warnCount} warnings</span>
+          )}
+          <span className="text-gray-400">{logs.length} total entries</span>
+          <span className="text-gray-300">|</span>
+          <span className="text-gray-500 italic">
+            {logs[logs.length - 1]?.message?.substring(0, 80)}...
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── Main Dashboard ───────────────────────────────────────────
 
 function Dashboard() {
   const data = useDashboardData();
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-gray-50 pb-20">
       <DashboardHeader connected={data.connected} lastRefresh={data.lastRefresh} health={data.health} onRefresh={data.refresh} />
       <TabNav tab={data.tab} onTabChange={data.setTab} />
       <main className="max-w-7xl mx-auto px-6 py-6">
@@ -627,6 +734,7 @@ function Dashboard() {
         {data.tab === "models" && <Card title={`Available Models (${data.models.length})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
       </main>
+      <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />
     </div>
   );
 }

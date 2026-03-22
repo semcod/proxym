@@ -314,10 +314,72 @@ async def list_providers():
     providers = []
     for name, key in configured.items():
         model_count = sum(1 for m in MODELS.values() if m.provider == name)
+        # Ollama doesn't require API key (local service)
+        is_active = name == "ollama" or (name != "ollama" and bool(key))
         providers.append({
             "name": name,
             "configured": True,
-            "has_key": name != "ollama" and bool(key),
+            "has_key": is_active,
             "model_count": model_count,
         })
     return {"providers": providers}
+
+
+@router.get("/logs")
+async def get_logs(lines: int = 50, level: str | None = None):
+    """Get recent log entries from proxym log file."""
+    from pathlib import Path
+    import time
+    
+    log_paths = [
+        Path.home() / ".local/share/proxym/proxym.log",
+        Path("/var/log/proxym/proxym.log"),
+        Path("./proxym.log"),
+    ]
+    
+    log_file = None
+    for p in log_paths:
+        if p.exists():
+            log_file = p
+            break
+    
+    if not log_file:
+        return {"logs": [], "error": "No log file found"}
+    
+    try:
+        with open(log_file, "r") as f:
+            all_lines = f.readlines()
+        
+        # Get last N lines
+        recent = all_lines[-lines:]
+        
+        logs = []
+        for line in recent:
+            line = line.strip()
+            if not line:
+                continue
+            
+            # Parse structured log lines (timestamp level message)
+            parts = line.split(" ", 2)
+            if len(parts) >= 2:
+                timestamp = parts[0] if len(parts) > 0 else ""
+                log_level = parts[1] if len(parts) > 1 else "INFO"
+                message = parts[2] if len(parts) > 2 else line
+            else:
+                timestamp = time.strftime("%Y-%m-%dT%H:%M:%S")
+                log_level = "INFO"
+                message = line
+            
+            # Filter by level if specified
+            if level and log_level.upper() != level.upper():
+                continue
+            
+            logs.append({
+                "timestamp": timestamp,
+                "level": log_level.upper(),
+                "message": message,
+            })
+        
+        return {"logs": logs[-lines:], "source": str(log_file)}
+    except Exception as e:
+        return {"logs": [], "error": str(e)}
