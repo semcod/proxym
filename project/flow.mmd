@@ -1,7 +1,4 @@
 flowchart TD
-    subgraph TODO_entrypoint
-        TODO__entrypoint__print["print"]
-    end
     subgraph docs_open_webui_tools
         docs__open_webui_tools__proxym_tools___call["_call"]
         docs__get_status["get_status"]
@@ -145,8 +142,8 @@ flowchart TD
         src__proxym__virt___infra___InfraMixin___run["_run"]
         src__check_libvirt_available["check_libvirt_available"]
     end
-    scripts__proxym_voice_chat__install_voice_deps --> TODO__entrypoint__print
-    scripts__proxym_voice_chat__main --> TODO__entrypoint__print
+    scripts__proxym_voice_chat__install_voice_deps --> services__vscode__entrypoint__print
+    scripts__proxym_voice_chat__main --> services__vscode__entrypoint__print
     scripts__proxym_voice_chat__main --> scripts__proxym_voice_chat__check_voice_deps
     scripts__proxym_voice_chat__main --> scripts__proxym_voice_chat__install_voice_deps
     src__proxym__ctl__cli --> src__proxym__config__get_settings
@@ -218,80 +215,81 @@ flowchart TD
     src___load_profile_cloud_init --> src__proxym__virt__profiles__load_profile_yaml
     src___load_profile_cloud_init --> src__proxym__virt__profiles__get_builtin_profile
     src___get_clonebox --> src__proxym__virt___check___check_clonebox
-    src__proxym__cli__system___print_status_human --> TODO__entrypoint__print
+    src__proxym__cli__system___print_status_human --> services__vscode__entrypoint__print
     src__proxym__cli__system__cmd_status --> src__proxym__cli___client__make_client
     src__proxym__cli__system__cmd_status --> src__proxym__cli__system___format_status_data
     src__proxym__cli__system__cmd_status --> src__proxym__cli__system___fetch_all_status
-    src__proxym__cli__system__cmd_status --> TODO__entrypoint__print
+    src__proxym__cli__system__cmd_status --> services__vscode__entrypoint__print
     src__proxym__cli__system__cmd_status --> src__proxym__cli__system___print_status_human
     src__proxym__cli__system__cmd_models --> src__proxym__cli___client__make_client
-    src__proxym__cli__system__cmd_models --> TODO__entrypoint__print
+    src__proxym__cli__system__cmd_models --> services__vscode__entrypoint__print
     src__proxym__cli__system__cmd_models --> src__proxym__cli___client__print_table
     src__proxym__cli__browser__cmd_browser_list --> src__detect_all_profiles
     src__proxym__cli__browser__cmd_browser_list --> src__proxym__cli___client__print_table
-    src__proxym__cli__browser__cmd_browser_list --> TODO__entrypoint__print
+    src__proxym__cli__browser__cmd_browser_list --> services__vscode__entrypoint__print
     src__proxym__cli__browser__cmd_browser_assign --> src__proxym__cli___client__make_client
-    src__proxym__cli__browser__cmd_browser_assign --> TODO__entrypoint__print
+    src__proxym__cli__browser__cmd_browser_assign --> services__vscode__entrypoint__print
     src__proxym__cli__browser__cmd_browser_sync --> src__proxym__cli___client__make_client
-    src__proxym__cli__browser__cmd_browser_sync --> TODO__entrypoint__print
+    src__proxym__cli__browser__cmd_browser_sync --> services__vscode__entrypoint__print
     src__proxym__cli__browser__cmd_browser_snapshot --> src__proxym__cli___client__make_client
-    src__proxym__cli__browser__cmd_browser_snapshot --> TODO__entrypoint__print
+    src__proxym__cli__browser__cmd_browser_snapshot --> services__vscode__entrypoint__print
     src__proxym__cli__vms__cmd_vm_list --> src__proxym__cli___client__make_client
     src__proxym__cli__vms__cmd_vm_list --> src__proxym__cli___client__print_table
-    src__proxym__cli__vms__cmd_vm_list --> TODO__entrypoint__print
+    src__proxym__cli__vms__cmd_vm_list --> services__vscode__entrypoint__print
     src__proxym__cli__vms__cmd_vm_create --> src__proxym__cli___client__make_client
-    src__proxym__cli__vms__cmd_vm_create --> TODO__entrypoint__print
+    src__proxym__cli__vms__cmd_vm_create --> services__vscode__entrypoint__print
     src__proxym__cli__vms__cmd_vm_action --> src__proxym__cli___client__make_client
-    src__proxym__cli__vms__cmd_vm_action --> TODO__entrypoint__print
+    src__proxym__cli__vms__cmd_vm_action --> services__vscode__entrypoint__print
     src__proxym__cli__vms__cmd_vm_switch --> src__proxym__cli___client__make_client
-    src__proxym__cli__vms__cmd_vm_switch --> TODO__entrypoint__print
-    src__proxym__cli__vms__cmd_vm_open --> TODO__entrypoint__print
+    src__proxym__cli__vms__cmd_vm_switch --> services__vscode__entrypoint__print
+    src__proxym__cli__vms__cmd_vm_open --> services__vscode__entrypoint__print
     src__proxym__cli__vms___find_vm --> src__proxym__cli___client__make_client
     src__proxym__cli__vms___find_vm --> src__proxym__dashboard__components__vms__next
-    src__proxym__cli__vms___find_vm --> TODO__entrypoint__print
+    src__proxym__cli__vms___find_vm --> services__vscode__entrypoint__print
     src__proxym__cli__vms__cmd_vm_ssh --> src__proxym__cli__vms___find_vm
     src__proxym__cli__vms__cmd_vm_logs --> src__proxym__cli__vms___find_vm
-    src__proxym__cli__chat___get_input --> TODO__entrypoint__print
+    src__proxym__cli__chat___get_input --> services__vscode__entrypoint__print
     src__proxym__cli__chat___process_input --> src__proxym__cli__chat___ask_proxym_llm
     src__proxym__cli__chat___process_input --> src__proxym__cli__chat___format_result
-    src__proxym__cli__chat___init_voice --> TODO__entrypoint__print
+    src__proxym__cli__chat___init_voice --> services__vscode__entrypoint__print
     src__proxym__cli__chat__cmd_chat --> src__proxym__config__get_settings
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___init_voice
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___init_tts
-    src__proxym__cli__chat__cmd_chat --> TODO__entrypoint__print
+    src__proxym__cli__chat__cmd_chat --> services__vscode__entrypoint__print
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___get_input
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___process_input
     src__proxym__cli__chat__cmd_chat --> src__proxym__cli__chat___print_help
-    src__proxym__cli__chat___print_help --> TODO__entrypoint__print
+    src__proxym__cli__chat___print_help --> services__vscode__entrypoint__print
     src__proxym__cli___client__make_client --> src__proxym__config__get_settings
-    src__proxym__cli___client__print_json --> TODO__entrypoint__print
-    src__proxym__cli___client__print_table --> TODO__entrypoint__print
-    src__listen_once --> TODO__entrypoint__print
+    src__proxym__cli___client__print_json --> services__vscode__entrypoint__print
+    src__proxym__cli___client__print_table --> services__vscode__entrypoint__print
+    src__listen_once --> services__vscode__entrypoint__print
     src__proxym__cli__dsl__DSLParser__execute --> src__proxym__config__get_settings
     src__proxym__cli__accounts__cmd_accounts_list --> src__proxym__cli___client__make_client
     src__proxym__cli__accounts__cmd_accounts_list --> src__proxym__cli___client__print_table
-    src__proxym__cli__accounts__cmd_accounts_list --> TODO__entrypoint__print
+    src__proxym__cli__accounts__cmd_accounts_list --> services__vscode__entrypoint__print
     src__proxym__cli__accounts__cmd_accounts_add --> src__proxym__cli___client__make_client
-    src__proxym__cli__accounts__cmd_accounts_add --> TODO__entrypoint__print
+    src__proxym__cli__accounts__cmd_accounts_add --> services__vscode__entrypoint__print
     src__proxym__cli__accounts__cmd_accounts_costs --> src__proxym__cli___client__make_client
-    src__proxym__cli__accounts__cmd_accounts_costs --> TODO__entrypoint__print
+    src__proxym__cli__accounts__cmd_accounts_costs --> services__vscode__entrypoint__print
     src__proxym__cli__accounts__cmd_accounts_costs --> src__proxym__cli___client__print_table
     src__proxym__cli__vscode___compose --> src__proxym__cli__vscode___find_compose_dir
-    src__proxym__cli__vscode__cmd_vscode_start --> TODO__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_start --> services__vscode__entrypoint__print
     src__proxym__cli__vscode__cmd_vscode_start --> src__proxym__cli__vscode___compose
     src__proxym__cli__vscode__cmd_vscode_start --> src__proxym__config__get_settings
-    src__proxym__cli__vscode__cmd_vscode_stop --> TODO__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_stop --> services__vscode__entrypoint__print
     src__proxym__cli__vscode__cmd_vscode_stop --> src__proxym__cli__vscode___compose
     src__proxym__cli__vscode__cmd_vscode_open --> src__proxym__config__get_settings
-    src__proxym__cli__vscode__cmd_vscode_open --> TODO__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_open --> services__vscode__entrypoint__print
     src__proxym__cli__vscode__cmd_vscode_logs --> src__proxym__cli__vscode___compose
     src__proxym__cli__vscode__cmd_vscode_status --> src__proxym__cli__vscode___compose
-    src__proxym__cli__vscode__cmd_vscode_build --> TODO__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_build --> services__vscode__entrypoint__print
     src__proxym__cli__vscode__cmd_vscode_build --> src__proxym__cli__vscode___compose
     src__proxym__providers__models_for_tier --> src__proxym__dashboard__components__vms__sorted
     src__proxym__providers__cheapest_model --> src__proxym__providers__models_for_tier
     src__list_accounts --> src__proxym__dashboard__components__vms__sorted
     src__get_cost_summary --> src__proxym__dashboard__components__vms__sorted
+    src__proxym__accounts__AccountManager___from_dict --> src__cls
     src__list_servers --> src__proxym__dashboard__components__vms__sorted
     src__servers_for_tool --> src__proxym__dashboard__components__vms__sorted
     src__select_servers --> src__proxym__context__tool_selector__select_tools
@@ -334,19 +332,6 @@ flowchart TD
     src__proxym__api__system__list_models --> src__proxym__config__get_settings
     src__proxym__api__system__budget_status --> src__proxym__api___state__get_router
     src__proxym__api__system__context_stats --> src__proxym__api___state__get_delta_buffer
-    src__proxym__api___pipeline___set_provider_keys --> src__proxym__config__get_settings
-    src___build_context --> src__proxym__context__detector__detect_project
-    src___build_context --> src__proxym__api___pipeline___inject_context
-    src___route --> src__proxym__router__analyze_request
-    src___route --> src__proxym__api___state__get_router
-    src___route --> src__proxym__api___pipeline___resolve_model_alias
-    src___inject_tools --> src__proxym__api___state__get_mcp_router
-    src___touch_session --> src__proxym__api___state__get_session_store
-    src___build_kwargs --> src__proxym__api___pipeline___set_provider_keys
-    src___execute_with_fallbacks --> src__proxym__api___pipeline___set_provider_keys
-    src___make_non_stream_response --> src__proxym__api___pipeline___calculate_cost
-    src___stream_wrapper --> src__proxym__api___pipeline___calculate_cost
-    src__proxym__api___pipeline___inject_context --> src__proxym__api___state__get_context_payload
     src__proxym__dashboard__list_accounts --> src__proxym__dashboard___accounts
     src__proxym__dashboard__create_account --> src__proxym__dashboard___accounts
     src__proxym__dashboard__get_account --> src__proxym__dashboard___accounts
@@ -370,6 +355,19 @@ flowchart TD
     src__proxym__dashboard__system_status --> src__proxym__dashboard___accounts
     src__proxym__dashboard__system_status --> src__proxym__dashboard___vms
     src__proxym__dashboard__list_providers --> src__proxym__config__get_settings
+    src__proxym__api___pipeline___set_provider_keys --> src__proxym__config__get_settings
+    src___build_context --> src__proxym__context__detector__detect_project
+    src___build_context --> src__proxym__api___pipeline___inject_context
+    src___route --> src__proxym__router__analyze_request
+    src___route --> src__proxym__api___state__get_router
+    src___route --> src__proxym__api___pipeline___resolve_model_alias
+    src___inject_tools --> src__proxym__api___state__get_mcp_router
+    src___touch_session --> src__proxym__api___state__get_session_store
+    src___build_kwargs --> src__proxym__api___pipeline___set_provider_keys
+    src___execute_with_fallbacks --> src__proxym__api___pipeline___set_provider_keys
+    src___make_non_stream_response --> src__proxym__api___pipeline___calculate_cost
+    src___stream_wrapper --> src__proxym__api___pipeline___calculate_cost
+    src__proxym__api___pipeline___inject_context --> src__proxym__api___state__get_context_payload
     src__proxym__api__frontend__dashboard_ui --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_hook_js --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_api_js --> src__proxym__api__frontend___serve_file
@@ -381,6 +379,7 @@ flowchart TD
     src__proxym__api__frontend__dashboard_overview_jsx --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_vms_jsx --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_logs_jsx --> src__proxym__api__frontend___serve_file
+    src__dashboard_diagnostics_jsx --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__dashboard_jsx --> src__proxym__api__frontend___serve_file
     src__proxym__api__frontend__get_frontend_config --> src__proxym__config__get_settings
     src__proxym__api__context_api__receive_delta --> src__proxym__api___state__set_context_payload
@@ -390,9 +389,9 @@ flowchart TD
     src__proxym__api___state__get_router --> src__proxym__config__get_settings
     src__proxym__api___state__get_delta_buffer --> src__proxym__config__get_settings
     src__proxym__api___state__get_mcp_router --> src__proxym__config__get_settings
-    src__proxym__virt__profiles__list_builtin_profiles --> src__proxym__dashboard__components__vms__sorted
     src__proxym__watch__DeltaWatchClient____init__ --> src__proxym__config__get_settings
     src__proxym__watch__cli --> src__proxym__config__get_settings
+    src__proxym__virt__profiles__list_builtin_profiles --> src__proxym__dashboard__components__vms__sorted
     docs__get_status --> docs__open_webui_tools__proxym_tools___call
     docs__list_vms --> docs__open_webui_tools__proxym_tools___call
     docs__create_vm --> docs__open_webui_tools__proxym_tools___call
@@ -420,10 +419,28 @@ flowchart TD
     src__resourcesHook --> src__refresh
     src__logsHook --> src__refresh
     src__isUp --> src__refresh
+    src__DiagVSCode --> src___diagBadge
+    src__DiagVSCode --> src___diagRow
+    src__DiagProxy --> src___diagBadge
+    src__DiagProxy --> src___diagRow
+    src__DiagRooConfig --> src___diagBadge
+    src__DiagRooConfig --> src___diagWarnBadge
+    src__DiagRooConfig --> src___diagRow
+    src__ok --> src___diagBadge
+    src__ok --> src___diagWarnBadge
+    src__DiagExtensions --> src___diagBadge
+    src__DiagExtensions --> src___diagWarnBadge
+    src__DiagProviders --> src___diagBadge
+    src__DiagCopilot --> src___diagBadge
+    src__DiagAgentSetup --> src___diagBadge
+    src__DiagAgentTest --> src___diagWarnBadge
+    src__DiagAgentTest --> src___diagBadge
+    src__DiagAgentTest --> src___diagRow
+    src__skipped --> src___diagWarnBadge
+    src__skipped --> src___diagBadge
+    src__DiagnosticsPanel --> src__runTests
+    src__DiagnosticsPanel --> src__find
     src__proxym__dashboard__components__logs__LogPanel --> src__useLogFilter
-    src__proxym__dashboard__components__vms__VMsPanel --> src__proxym__dashboard__components__vms__useVMSort
-    src__proxym__dashboard__components__vms__VMsPanel --> src__useVMSelection
-    src__proxym__dashboard__components__vms__VMsPanel --> src__handleBulkAction
     htmlcov__coverage_html_cb_dd2e7eb5__rowComparator --> htmlcov__coverage_html_cb_dd2e7eb5__getCellValue
     htmlcov__coverage_html_cb_dd2e7eb5__sortColumn --> htmlcov__coverage_html_cb_dd2e7eb5__rowComparator
     htmlcov__coverage_html_cb_dd2e7eb5__probe --> htmlcov__chunk_indicator
@@ -432,6 +449,9 @@ flowchart TD
     htmlcov__coverage_html_cb_dd2e7eb5__prev_indicator --> htmlcov__chunk_indicator
     htmlcov__coverage_html_cb_dd2e7eb5__the_indicator --> htmlcov__chunk_indicator
     htmlcov__coverage_html_cb_dd2e7eb5__indicator --> htmlcov__chunk_indicator
+    src__proxym__dashboard__components__vms__VMsPanel --> src__proxym__dashboard__components__vms__useVMSort
+    src__proxym__dashboard__components__vms__VMsPanel --> src__useVMSelection
+    src__proxym__dashboard__components__vms__VMsPanel --> src__handleBulkAction
     src__proxym__mcp__self_server__tool_vm_list --> src__proxym__mcp__self_server___get_dashboard
     src__proxym__mcp__self_server__tool_vm_list --> src__proxym__dashboard___vms
     src__proxym__mcp__self_server__tool_vm_create --> src__proxym__mcp__self_server___get_orchestrator
@@ -452,5 +472,5 @@ flowchart TD
 
     classDef highCC fill:#ff6b6b,stroke:#c92a2a,color:#fff
     classDef medCC fill:#ffd43b,stroke:#f08c00,color:#000
-    class src__proxym__dashboard__components__logs__LogPanel,src__proxym__dashboard__components__vms__useVMSort,src__proxym__dashboard__components__vms__sorted,src__proxym__dashboard__components__vms__cmp,htmlcov__coverage_html_cb_dd2e7eb5__table,htmlcov__table_body_rows,htmlcov__coverage_html_cb_dd2e7eb5__no_rows,htmlcov__coverage_html_cb_dd2e7eb5__footer,htmlcov__coverage_html_cb_dd2e7eb5__ratio_columns,htmlcov__coverage_html_cb_dd2e7eb5__filter_handler highCC
-    class src__proxym__cache__DeltaBuffer__scan,src__proxym__cache__DeltaBuffer___classify_changes,src__proxym__cache__DeltaBuffer___build_diff_text,src__detect_firefox_profiles,src__generate_app_data_sync,src___detect_chromium_family,src___inject_vm_config,src__filter_projects,src__proxym__cli__chat__cmd_chat,src__proxym__cli___client__print_table,src__proxym__providers__models_for_tier,src__get_cost_summary,src__proxym__context__detector__detect_project,src__proxym__context__detector___find_common_root,src__proxym__router___extract_user_text,src___filter_by_budget,src__proxym__router__strategy___find_candidates,src__proxym__dashboard__get_logs,src__useLogs,src__useLogFilter,src__useVMSelection,src__proxym__dashboard__components__vms__VMCard,src__proxym__dashboard__components__vms__VMsPanel,htmlcov__coverage_html_cb_dd2e7eb5__sortColumn,htmlcov__coverage_html_cb_dd2e7eb5__text,htmlcov__coverage_html_cb_dd2e7eb5__casefold,htmlcov__coverage_html_cb_dd2e7eb5__hide100,htmlcov__coverage_html_cb_dd2e7eb5__the_indicator,src__AccountRow medCC
+    class src__DiagRooConfig,src__DiagExtensions,src__DiagnosticsPanel,src__proxym__dashboard__components__logs__LogPanel,htmlcov__coverage_html_cb_dd2e7eb5__table,htmlcov__table_body_rows,htmlcov__coverage_html_cb_dd2e7eb5__no_rows,htmlcov__coverage_html_cb_dd2e7eb5__footer,htmlcov__coverage_html_cb_dd2e7eb5__ratio_columns,htmlcov__coverage_html_cb_dd2e7eb5__filter_handler,src__proxym__dashboard__components__vms__useVMSort,src__proxym__dashboard__components__vms__sorted,src__proxym__dashboard__components__vms__cmp highCC
+    class src__proxym__cache__DeltaBuffer__scan,src__proxym__cache__DeltaBuffer___classify_changes,src__proxym__cache__DeltaBuffer___build_diff_text,src__detect_firefox_profiles,src__generate_app_data_sync,src___detect_chromium_family,src___inject_vm_config,src__filter_projects,src__proxym__cli__chat__cmd_chat,src__proxym__cli___client__print_table,src__proxym__providers__models_for_tier,src__get_cost_summary,src__proxym__context__detector__detect_project,src__proxym__context__detector___find_common_root,src__proxym__router___extract_user_text,src___filter_by_budget,src__proxym__router__strategy___find_candidates,src__proxym__dashboard__get_logs,src__useLogs,src__proxym__dashboard__panel__useState,src__proxym__dashboard__panel__useEffect,src__proxym__dashboard__panel__useCallback,src__proxym__dashboard__panel__Dashboard,src__DiagVSCode,src__DiagProviders,src__DiagAgentTest,src__useLogFilter,htmlcov__coverage_html_cb_dd2e7eb5__sortColumn,htmlcov__coverage_html_cb_dd2e7eb5__text,htmlcov__coverage_html_cb_dd2e7eb5__casefold medCC

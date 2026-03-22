@@ -5,17 +5,13 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 63
-- **Lines**: 17685
-- **Functions**: 537
+- **Lines**: 20246
+- **Functions**: 555
 - **Classes**: 62
-- **Avg CC**: 3.3
-- **Critical (CC≥10)**: 19
+- **Avg CC**: 3.4
+- **Critical (CC≥10)**: 25
 
 ## Architecture
-
-### TODO/ (1 files, 266L, 1 functions)
-
-- `entrypoint.sh` — 266L, 1 methods, CC↑0
 
 ### docs/open-webui-tools/ (1 files, 90L, 9 functions)
 
@@ -44,22 +40,22 @@
 
 - `entrypoint.sh` — 323L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 629L, 39 functions)
+### src/proxym/ (4 files, 632L, 39 functions)
 
 - `ctl.py` — 364L, 34 methods, CC↑4
-- `config.py` — 124L, 3 methods, CC↑3
-- `main.py` — 138L, 2 methods, CC↑3
+- `config.py` — 125L, 3 methods, CC↑3
+- `main.py` — 140L, 2 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
 ### src/proxym/accounts/ (1 files, 346L, 20 functions)
 
 - `__init__.py` — 346L, 20 methods, CC↑10
 
-### src/proxym/api/ (7 files, 846L, 48 functions)
+### src/proxym/api/ (7 files, 857L, 49 functions)
 
 - `_pipeline.py` — 299L, 16 methods, CC↑7
 - `system.py` — 138L, 7 methods, CC↑6
-- `frontend.py` — 192L, 14 methods, CC↑5
+- `frontend.py` — 201L, 15 methods, CC↑5
 - `_state.py` — 84L, 6 methods, CC↑2
 - `context_api.py` — 86L, 4 methods, CC↑2
 - _2 more files_
@@ -85,20 +81,20 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (3 files, 445L, 36 functions)
+### src/proxym/dashboard/ (3 files, 446L, 36 functions)
 
 - `__init__.py` — 401L, 24 methods, CC↑13
-- `panel.jsx` — 33L, 6 methods, CC↑7
+- `panel.jsx` — 34L, 6 methods, CC↑8
 - `api.js` — 11L, 6 methods, CC↑3
 
-### src/proxym/dashboard/components/ (7 files, 687L, 46 functions)
+### src/proxym/dashboard/components/ (8 files, 1012L, 64 functions)
 
+- `diagnostics.jsx` — 319L, 18 methods, CC↑29
 - `logs.jsx` — 118L, 6 methods, CC↑21
 - `vms.jsx` — 252L, 17 methods, CC↑19
 - `accounts.jsx` — 76L, 6 methods, CC↑11
 - `overview.jsx` — 100L, 7 methods, CC↑7
-- `models.jsx` — 40L, 1 methods, CC↑6
-- _2 more files_
+- _3 more files_
 
 ### src/proxym/dashboard/hooks/ (1 files, 148L, 25 functions)
 
@@ -149,6 +145,9 @@
 
 ## Key Exports
 
+- **DiagRooConfig** (function, CC=29) ⚠ split
+- **DiagExtensions** (function, CC=20) ⚠ split
+- **DiagnosticsPanel** (function, CC=15) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
 - **no_rows** (function, CC=21) ⚠ split
@@ -178,11 +177,11 @@
 
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
-| 1 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 2 | Split LogPanel (CC=21 → target CC<10) | medium | low |
-| 3 | Split useVMSort (CC=19 → target CC<10) | medium | low |
-| 4 | Split sorted (CC=19 → target CC<10) | medium | low |
-| 5 | Split cmp (CC=17 → target CC<10) | medium | low |
+| 1 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 2 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 3 | Split DiagExtensions (CC=20 → target CC<10) | medium | low |
+| 4 | Split DiagnosticsPanel (CC=15 → target CC<10) | medium | low |
+| 5 | Split LogPanel (CC=21 → target CC<10) | medium | low |
 | 6 | Split table (CC=21 → target CC<10) | medium | low |
 | 7 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
 | 8 | Split no_rows (CC=21 → target CC<10) | medium | low |

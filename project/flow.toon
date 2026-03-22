@@ -1,4 +1,4 @@
-# proxy/flow | 537 func | 12 pipelines | 9 hub-types | 2026-03-22
+# proxy/flow | 555 func | 12 pipelines | 9 hub-types | 2026-03-22
 
 PIPELINES[12] (Core:4, IO:2, Unknown:6):
   Src [IO]: click.Context → float
@@ -109,8 +109,8 @@ TRANSFORMS (fan-out ≥10):
   filter_handler()                                        fan=15   fan=15
   get_logs(lines:int, level:str | None)                   fan=14   fan=14
   system_status()                                         fan=13   fan=13
+  DiagnosticsPanel()                                      fan=13   fan=13
   _format_status_data(raw:dict, proxy_url:str) → dict     fan=12   fan=12
-  cmd_chat(args) → None                                   fan=12   fan=12
 
 CONTRACTS:
   Pipeline: Src
@@ -383,12 +383,12 @@ CONTRACTS:
       SIDE-EFFECT: global(_settings)
 
 
-DATA_TYPES (by cross-function usage) [311 annotated, 3 inferred / 537 functions]:
+DATA_TYPES (by cross-function usage) [311 annotated, 3 inferred / 555 functions]:
   str                  consumed:160 produced:37   !! HUB-TYPE → split interface
   int                  consumed:29  produced:3    !! HUB-TYPE → split interface
   dict                 consumed:19  produced:12   !! HUB-TYPE → split interface
-  bool                 consumed:9   produced:20 
   click.Context        consumed:29  produced:0    !! HUB-TYPE → split interface
+  bool                 consumed:9   produced:20 
   str | None           consumed:17  produced:6    !! HUB-TYPE → split interface
   list[str]            consumed:13  produced:9    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
@@ -400,10 +400,10 @@ DATA_TYPES (by cross-function usage) [311 annotated, 3 inferred / 537 functions]
   AnalysisResult       consumed:5   produced:3  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   Request              consumed:7   produced:0    input-heavy (read-only flow)
+  ProjectContext       consumed:2   produced:3  
   Path | None          consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
-  ProjectContext       consumed:2   produced:3  
-  TaskTier             consumed:3   produced:1    narrow scope
+  list                 consumed:4   produced:0    narrow scope
 
   HUB TYPES (consumed ≥10):
     str → 160 consumers → split into:
@@ -427,7 +427,7 @@ DATA_TYPES (by cross-function usage) [311 annotated, 3 inferred / 537 functions]
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm, _ConfigMixin._inject_vm_config
-  Cache:     get, post, stored_list
+  Cache:     get, post, r, stored_list
   Mutation:  _make_args, DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox, CloneBoxAdapter.__init__
   Pure:      check_voice_deps, cli, serve, status, models, chat, accounts, accounts_list, accounts_add, accounts_costs
 

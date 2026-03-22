@@ -144,9 +144,54 @@ async def dashboard_logs_jsx():
     )
 
 
+@router.get("/dashboard-diag-helpers.jsx")
+async def dashboard_diag_helpers_jsx():
+    """Serve diagnostics shared helpers: _diagBadge, _diagWarnBadge, _diagRow."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics", "helpers.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-diag-infrastructure.jsx")
+async def dashboard_diag_infrastructure_jsx():
+    """Serve DiagVSCode + DiagProxy cards."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics", "DiagInfrastructure.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-diag-config.jsx")
+async def dashboard_diag_config_jsx():
+    """Serve DiagRooConfig + DiagProviders cards."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics", "DiagConfig.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-diag-extensions.jsx")
+async def dashboard_diag_extensions_jsx():
+    """Serve DiagExtensions + DiagCopilot cards."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics", "DiagExtensions.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-diag-agent.jsx")
+async def dashboard_diag_agent_jsx():
+    """Serve DiagAgentSetup + DiagAgentTest cards."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics", "DiagAgent.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/dashboard-diagnostics.jsx")
 async def dashboard_diagnostics_jsx():
-    """Serve DiagnosticsPanel for testing VS Code, proxy, and agent."""
+    """Serve DiagnosticsPanel orchestrator."""
     return _serve_file(
         [os.path.join(_SRC_ROOT, "dashboard", "components", "diagnostics.jsx")],
         _MIME_JS, _MIME_JS_UTF8,

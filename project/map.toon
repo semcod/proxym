@@ -1,7 +1,6 @@
-# proxy | 78f 10402L | python:59,javascript:13,shell:6
+# proxy | 78f 10476L | python:59,javascript:14,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[78]:
-  TODO/entrypoint.sh,266
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
@@ -15,12 +14,12 @@ M[78]:
   services/vscode/entrypoint.sh,323
   src/proxym/__init__.py,3
   src/proxym/accounts/__init__.py,346
-  src/proxym/api/__init__.py,16
+  src/proxym/api/__init__.py,18
   src/proxym/api/_pipeline.py,299
   src/proxym/api/_state.py,84
   src/proxym/api/completions.py,31
   src/proxym/api/context_api.py,86
-  src/proxym/api/frontend.py,192
+  src/proxym/api/frontend.py,201
   src/proxym/api/system.py,138
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
@@ -34,7 +33,7 @@ M[78]:
   src/proxym/cli/vms.py,107
   src/proxym/cli/voice.py,81
   src/proxym/cli/vscode.py,81
-  src/proxym/config.py,124
+  src/proxym/config.py,125
   src/proxym/context/__init__.py,24
   src/proxym/context/_context.py,33
   src/proxym/context/detector.py,208
@@ -44,16 +43,17 @@ M[78]:
   src/proxym/dashboard/__init__.py,401
   src/proxym/dashboard/api.js,11
   src/proxym/dashboard/components/accounts.jsx,76
-  src/proxym/dashboard/components/layout.jsx,49
+  src/proxym/dashboard/components/diagnostics.jsx,319
+  src/proxym/dashboard/components/layout.jsx,50
   src/proxym/dashboard/components/logs.jsx,118
   src/proxym/dashboard/components/models.jsx,40
   src/proxym/dashboard/components/overview.jsx,100
-  src/proxym/dashboard/components/ui.jsx,52
+  src/proxym/dashboard/components/ui.jsx,57
   src/proxym/dashboard/components/vms.jsx,252
   src/proxym/dashboard/hooks/useDashboardData.js,148
-  src/proxym/dashboard/panel.jsx,33
+  src/proxym/dashboard/panel.jsx,34
   src/proxym/dashboard/utils/formatters.js,34
-  src/proxym/main.py,138
+  src/proxym/main.py,140
   src/proxym/mcp/__init__.py,24
   src/proxym/mcp/client.py,148
   src/proxym/mcp/registry.py,113
@@ -80,6 +80,27 @@ M[78]:
   src/proxym/watch/__init__.py,146
   src/proxym/watch/client.py,4
 D:
+  src/proxym/dashboard/components/diagnostics.jsx:
+    e: _diagBadge,cls,_diagWarnBadge,_diagRow,DiagVSCode,DiagProxy,DiagRooConfig,ok,DiagExtensions,ok,DiagProviders,DiagCopilot,DiagAgentSetup,DiagAgentTest,skipped,DiagnosticsPanel,runTests,r,find
+    _diagBadge()
+    cls()
+    _diagWarnBadge()
+    _diagRow()
+    DiagVSCode()
+    DiagProxy()
+    DiagRooConfig()
+    ok()
+    DiagExtensions()
+    ok()
+    DiagProviders()
+    DiagCopilot()
+    DiagAgentSetup()
+    DiagAgentTest()
+    skipped()
+    DiagnosticsPanel()
+    runTests()
+    r()
+    find()
   src/proxym/dashboard/components/logs.jsx:
     e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel
     useLogFilter()
@@ -364,6 +385,14 @@ Tracks spend ...
     refresh()
     isUp()
     i()
+  src/proxym/dashboard/panel.jsx:
+    e: useState,useEffect,useCallback,Dashboard,data,root
+    useState()
+    useEffect()
+    useCallback()
+    Dashboard()
+    data()
+    root()
   src/proxym/virt/_lifecycle.py:
     e: _LifecycleMixin
     _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
@@ -391,14 +420,6 @@ Tracks spend ...
     hours()
     days()
     formatSize()
-  src/proxym/dashboard/panel.jsx:
-    e: useState,useEffect,useCallback,Dashboard,data,root
-    useState()
-    useEffect()
-    useCallback()
-    Dashboard()
-    data()
-    root()
   src/proxym/dashboard/components/overview.jsx:
     e: CostSummary,BudgetCards,dailyUsed,monthlyUsed,SystemCard,ProvidersCard,OverviewTab
     CostSummary()
@@ -508,7 +529,7 @@ Parameters...
     select_tools(context;analysis;available_servers)
     _detect_intent(analysis)
   src/proxym/api/frontend.py:
-    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_jsx,get_frontend_config
+    e: _serve_file,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
     _serve_file(paths;media_type;charset_header)
     dashboard_ui()
     dashboard_hook_js()
@@ -521,18 +542,19 @@ Parameters...
     dashboard_overview_jsx()
     dashboard_vms_jsx()
     dashboard_logs_jsx()
+    dashboard_diagnostics_jsx()
     dashboard_jsx()
     get_frontend_config(request)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
+    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base;override)
     load_profile_yaml(path)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
-    cli()
   src/proxym/ctl.py:
     e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
@@ -679,9 +701,9 @@ Populated by ``dete...
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
+  project/examples/quickstart.py:
   project/examples/advanced_usage.py:
   src/proxym/__init__.py:
-  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):
@@ -694,10 +716,6 @@ Populated by ``dete...
   src/proxym/watch/client.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
-  TODO/entrypoint.sh:
-    e: print,print
-    print()
-    print()
   scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
   scripts/proxym-voice-server.sh:

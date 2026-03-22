@@ -25,10 +25,15 @@ function CostBar({ used, limit, label }) {
   );
 }
 
-function Card({ title, children, className = "" }) {
+function Card({ title, badge, children, className = "" }) {
   return (
     <div className={`bg-white rounded-xl shadow-sm border border-gray-200 p-5 ${className}`}>
-      {title && <h3 className="text-sm font-semibold text-gray-900 mb-3">{title}</h3>}
+      {title && (
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
+          {badge && badge}
+        </div>
+      )}
       {children}
     </div>
   );

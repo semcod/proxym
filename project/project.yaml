@@ -3,20 +3,25 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T13:09:33Z'
+  analyzed_at: '2026-03-22T15:12:35Z'
   tool: code2llm
   stats:
     files: 63
-    lines: 17685
-    functions: 537
+    lines: 20246
+    functions: 555
     classes: 62
 health:
-  cc_avg: 3.3
-  critical_count: 19
+  cc_avg: 3.4
+  critical_count: 25
   critical_limit: 10
   duplicates: 0
   cycles: 0
   alerts:
+  - type: cc_exceeded
+    target: DiagRooConfig
+    value: 29
+    limit: 15
+    severity: critical
   - type: high_fan_out
     target: useDashboardData
     value: 20
@@ -55,6 +60,11 @@ health:
   - type: cc_exceeded
     target: filter_handler
     value: 21
+    limit: 15
+    severity: error
+  - type: cc_exceeded
+    target: DiagExtensions
+    value: 20
     limit: 15
     severity: error
   - type: high_fan_out
@@ -107,17 +117,63 @@ health:
     value: 15
     limit: 10
     severity: error
-  - type: cc_exceeded
-    target: useVMSort
-    value: 19
-    limit: 15
-    severity: warning
-  - type: cc_exceeded
-    target: sorted
-    value: 19
-    limit: 15
-    severity: warning
 modules:
+- path: src/proxym/dashboard/components/diagnostics.jsx
+  lines: 319
+  classes: 0
+  methods: 18
+  cc_max: 29
+  inbound_deps: 1
+  exports:
+  - name: cls
+    type: function
+    cc: 3
+  - name: DiagVSCode
+    type: function
+    cc: 10
+  - name: DiagProxy
+    type: function
+    cc: 7
+  - name: DiagRooConfig
+    type: function
+    cc: 29
+    flag: split
+  - name: ok
+    type: function
+    cc: 2
+  - name: DiagExtensions
+    type: function
+    cc: 20
+    flag: split
+  - name: DiagProviders
+    type: function
+    cc: 10
+  - name: DiagCopilot
+    type: function
+    cc: 5
+  - name: DiagAgentSetup
+    type: function
+    cc: 6
+  - name: DiagAgentTest
+    type: function
+    cc: 11
+  - name: skipped
+    type: function
+    cc: 2
+  - name: DiagnosticsPanel
+    type: function
+    cc: 15
+    flag: split
+    fan_out: 13
+  - name: runTests
+    type: function
+    cc: 3
+  - name: r
+    type: function
+    cc: 1
+  - name: find
+    type: function
+    cc: 1
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
   lines: 735
   classes: 0
@@ -783,6 +839,31 @@ modules:
   - name: i
     type: function
     cc: 1
+- path: src/proxym/dashboard/panel.jsx
+  lines: 34
+  classes: 0
+  methods: 6
+  cc_max: 8
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 8
+  - name: useEffect
+    type: function
+    cc: 8
+  - name: useCallback
+    type: function
+    cc: 8
+  - name: Dashboard
+    type: function
+    cc: 8
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/providers/__init__.py
   lines: 330
   classes: 3
@@ -862,31 +943,6 @@ modules:
     type: function
     cc: 4
   - name: OverviewTab
-    type: function
-    cc: 1
-- path: src/proxym/dashboard/panel.jsx
-  lines: 33
-  classes: 0
-  methods: 6
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 7
-  - name: useEffect
-    type: function
-    cc: 7
-  - name: useCallback
-    type: function
-    cc: 7
-  - name: Dashboard
-    type: function
-    cc: 7
-  - name: data
-    type: function
-    cc: 1
-  - name: root
     type: function
     cc: 1
 - path: src/proxym/dashboard/utils/formatters.js
@@ -1151,9 +1207,9 @@ modules:
     cc: 5
     fan_out: 10
 - path: src/proxym/api/frontend.py
-  lines: 192
+  lines: 201
   classes: 0
-  methods: 14
+  methods: 15
   cc_max: 5
   inbound_deps: 0
   exports:
@@ -1188,6 +1244,9 @@ modules:
     type: function
     cc: 1
   - name: dashboard_logs_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diagnostics_jsx
     type: function
     cc: 1
   - name: dashboard_jsx
@@ -1391,7 +1450,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/ui.jsx
-  lines: 52
+  lines: 57
   classes: 0
   methods: 7
   cc_max: 4
@@ -1411,7 +1470,7 @@ modules:
     cc: 1
   - name: Card
     type: function
-    cc: 2
+    cc: 3
   - name: StateBadge
     type: function
     cc: 3
@@ -1538,7 +1597,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/config.py
-  lines: 124
+  lines: 125
   classes: 1
   methods: 3
   cc_max: 3
@@ -1574,7 +1633,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 49
+  lines: 50
   classes: 0
   methods: 2
   cc_max: 3
@@ -1587,7 +1646,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/main.py
-  lines: 138
+  lines: 140
   classes: 0
   methods: 2
   cc_max: 3
@@ -1679,16 +1738,6 @@ modules:
   - name: chat_completions
     type: function
     cc: 1
-- path: TODO/entrypoint.sh
-  lines: 266
-  classes: 0
-  methods: 1
-  cc_max: 0
-  inbound_deps: 9
-  exports:
-  - name: print
-    type: function
-    cc: 0
 - path: frontend/proxym-dashboard.jsx
   lines: 6
   classes: 0
@@ -1724,7 +1773,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 0
+  inbound_deps: 9
   exports:
   - name: print
     type: function
@@ -1736,7 +1785,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/api/__init__.py
-  lines: 16
+  lines: 18
   classes: 0
   methods: 0
   cc_max: 0
@@ -1817,25 +1866,25 @@ hotspots:
   note: Orchestrates 15 calls
 refactoring:
   priorities:
+  - action: Split DiagRooConfig (CC=29 → target CC<10)
+    impact: high
+    effort: low
+    module: diagnostics.jsx
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
+  - action: Split DiagExtensions (CC=20 → target CC<10)
+    impact: medium
+    effort: low
+    module: diagnostics.jsx
+  - action: Split DiagnosticsPanel (CC=15 → target CC<10)
+    impact: medium
+    effort: low
+    module: diagnostics.jsx
   - action: Split LogPanel (CC=21 → target CC<10)
     impact: medium
     effort: low
     module: logs.jsx
-  - action: Split useVMSort (CC=19 → target CC<10)
-    impact: medium
-    effort: low
-    module: vms.jsx
-  - action: Split sorted (CC=19 → target CC<10)
-    impact: medium
-    effort: low
-    module: vms.jsx
-  - action: Split cmp (CC=17 → target CC<10)
-    impact: medium
-    effort: low
-    module: vms.jsx
   - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
@@ -1860,13 +1909,19 @@ refactoring:
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
+  - action: Split useVMSort (CC=19 → target CC<10)
+    impact: medium
+    effort: low
+    module: vms.jsx
+  - action: Split sorted (CC=19 → target CC<10)
+    impact: medium
+    effort: low
+    module: vms.jsx
+  - action: Split cmp (CC=17 → target CC<10)
+    impact: medium
+    effort: low
+    module: vms.jsx
   - action: Reduce useDashboardData fan-out (currently 20)
-    impact: medium
-    effort: medium
-  - action: Reduce detect_firefox_profiles fan-out (currently 17)
-    impact: medium
-    effort: medium
-  - action: Reduce _detect_chromium_family fan-out (currently 17)
     impact: medium
     effort: medium
 evolution:
@@ -1876,7 +1931,7 @@ evolution:
   lines: 11396
   note: Automated analysis
 - date: '2026-03-22'
-  cc_avg: 3.3
-  critical: 19
-  lines: 17685
+  cc_avg: 3.4
+  critical: 25
+  lines: 20246
   note: Automated analysis
