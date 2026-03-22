@@ -126,8 +126,20 @@ class _LifecycleMixin:
         if not vm:
             return False
 
-        if vm.backend == VMBackend.CLONEBOX.value:
+        backend = self._resolve_backend(vm)
+        if backend == VMBackend.CLONEBOX:
             return self._start_vm_clonebox(vm, vm_id)
+
+        # Pre-flight: check if domain is defined in libvirt
+        check = self._run(f"virsh dominfo {vm.id}", check=False)
+        if check.returncode != 0:
+            logger.error("vm_not_defined_in_libvirt", id=vm_id,
+                         hint="Domain not defined. Re-create the VM or define it manually.")
+            raise RuntimeError(
+                f"VM '{vm_id}' has no libvirt domain defined. "
+                f"The VM config exists but was never fully provisioned. "
+                f"Delete and re-create it, or run: virsh define <xml>"
+            )
 
         result = self._run(f"virsh start {vm.id}", check=False)
         if result.returncode == 0:
@@ -160,7 +172,8 @@ class _LifecycleMixin:
         if not vm:
             return False
 
-        if vm.backend == VMBackend.CLONEBOX.value:
+        backend = self._resolve_backend(vm)
+        if backend == VMBackend.CLONEBOX:
             return self._stop_vm_clonebox(vm)
 
         cmd = f"virsh destroy {vm.id}" if force else f"virsh shutdown {vm.id}"

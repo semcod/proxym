@@ -1,6 +1,6 @@
-# proxy | 112f 18850L | python:93/javascript:19
+# proxy | 113f 19268L | python:94/javascript:19
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[112]:
+M[113]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -14,8 +14,8 @@ M[112]:
   src/proxym/api/completions.py,23
   src/proxym/api/console.py,185
   src/proxym/api/context_api.py,72
-  src/proxym/api/diagnostics.py,463
-  src/proxym/api/frontend.py,229
+  src/proxym/api/diagnostics.py,505
+  src/proxym/api/frontend.py,234
   src/proxym/api/system.py,106
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
@@ -46,7 +46,7 @@ M[112]:
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
   src/proxym/dashboard/components/layout.jsx,46
-  src/proxym/dashboard/components/logs.jsx,101
+  src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/ui.jsx,50
@@ -70,7 +70,7 @@ M[112]:
   src/proxym/virt/_config.py,68
   src/proxym/virt/_enums.py,12
   src/proxym/virt/_infra.py,94
-  src/proxym/virt/_lifecycle.py,173
+  src/proxym/virt/_lifecycle.py,184
   src/proxym/virt/_orchestrator.py,78
   src/proxym/virt/_project.py,33
   src/proxym/virt/_snapshot.py,73
@@ -83,9 +83,10 @@ M[112]:
   src/proxym/watch/client.py,2
   tests/conftest.py,195
   tests/gui/test_gui_accounts.py,192
-  tests/gui/test_gui_base.py,173
+  tests/gui/test_gui_base.py,177
   tests/gui/test_gui_components.py,273
   tests/gui/test_gui_navigation.py,150
+  tests/gui/test_gui_voice_diag.py,246
   tests/gui/test_gui_vscode.py,756
   tests/test_accounts.py,178
   tests/test_analyzer.py,130
@@ -99,9 +100,9 @@ M[112]:
   tests/test_context.py,211
   tests/test_context_session.py,131
   tests/test_dashboard.py,159
-  tests/test_dashboard_api.py,178
+  tests/test_dashboard_api.py,182
   tests/test_dashboard_gui.py,388
-  tests/test_dashboard_integration.py,402
+  tests/test_dashboard_integration.py,399
   tests/test_dashboard_live.py,63
   tests/test_dashboard_performance.py,338
   tests/test_delta_buffer.py,138
@@ -171,25 +172,25 @@ D:
   src/proxym/api/diagnostics.py:
     i: asyncio,json,shutil,subprocess,structlog,httpx,fastapi.{APIRouter,HTTPException},pathlib.Path,typing.Any
     e: _INTERNAL_PORT,_REQUIRED_EXTENSIONS,_OPEN_VSX_EXTENSIONS,_VSIX_ONLY,_CONFLICTING_EXTENSIONS,run_all_tests,test_vscode,test_proxy
+    _probe_first_ok(urls:list[str])->tuple[str | None, httpx.Response | None, str | None]
     _check_vscode_status()->dict[str, Any]
-    _check_llm_proxy()->dict[str, Any]
+    _check_llm_proxy(base_url:str)->dict[str, Any]
     _check_roo_cline_config()->dict[str, Any]
     _check_extensions()->dict[str, Any]
     _check_providers_config()->dict[str, Any]
     _check_copilot_conflict()->dict[str, Any]
-    _check_agent_setup()->dict[str, Any]
-    _test_agent_completion()->dict[str, Any]
+    _check_agent_setup(base_url:str)->dict[str, Any]
   src/proxym/api/frontend.py:
     i: os,structlog,fastapi.{APIRouter,Request},fastapi.responses.Response,proxym.config.get_settings
-    e: _HERE,_SRC_ROOT,_MIME_JS,_MIME_JS_UTF8,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js
+    e: _HERE,_SRC_ROOT,_MIME_JS,_MIME_JS_UTF8,root_redirect,dashboard_ui,dashboard_hook_js,dashboard_api_js
     _serve_file(paths:list[str];media_type:str;charset_header:Any=None)->Response
     _serve_concat_files(paths:list[str];media_type:str;charset_header:Any=None)->Response
+    root_redirect()
     dashboard_ui()
     dashboard_hook_js()
     dashboard_api_js()
     dashboard_formatters_js()
     dashboard_ui_jsx()
-    dashboard_models_jsx()
   src/proxym/api/system.py:
     i: structlog,fastapi.{APIRouter,Header,Request},fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
     e: favicon,health,list_models,budget_status,context_stats
@@ -337,7 +338,7 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
-    e: _headers,_debug,_api,_key
+    e: _headers,_debug,_key,_api
     _api()
     _key()
     _debug()
@@ -345,7 +346,7 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountsPanel,AccountRow
+    e: AccountRow,AccountsPanel,NewAccountForm
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -378,7 +379,7 @@ D:
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,LogPanel,useLogFilter
+    e: LogPanel,useLogFilter,LogRow
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -386,20 +387,20 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,ProvidersCard,CostSummary,OverviewTab,SystemCard
+    e: SystemCard,ProvidersCard,CostSummary,BudgetCards,OverviewTab
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,StatusBadge,CostBar,StateBadge
+    e: CostBar,StatusBadge,StateBadge,Card
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: useVMSort,_compareByLastStarted,VMsPanel,VMCard,_compareBySize,useVMSelection,_compareByCreated,_compareByState
+    e: _compareBySize,useVMSelection,_compareByName,VMCard,_compareByState,_compareByLastStarted,VMsPanel,_compareByCreated
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -412,7 +413,7 @@ D:
     e: VoiceChat
     VoiceChat()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useResources,useDashboardData,useModels,useProviders,useBudget,useLogs,useHealth
+    e: useModels,useHealth,useResources,useBudget,useLogs,useDashboardData,useProviders
     useHealth()
     useBudget()
     useModels()
@@ -424,7 +425,7 @@ D:
     e: Dashboard
     Dashboard()
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDate,formatSize,formatDuration
+    e: formatDuration,formatDate,formatSize
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -602,6 +603,15 @@ D:
     browser()
     page(browser)
     server()
+  tests/gui/test_gui_voice_diag.py:
+    i: pytest,fastapi.testclient.TestClient,proxym.main.app,unittest.mock.patch
+    e: TestVoiceComponent,TestDiagnosticsComponent,TestDiagnosticsBackend,TestConsoleEndpoints,TestDashboardHTMLIntegrity,TestAllComponentEndpoints
+    TestVoiceComponent: client(0),test_voice_jsx_endpoint_serves(1),test_voice_jsx_has_component(1),test_voice_jsx_has_speech_api_detection(1),test_voice_jsx_has_stt_controls(1)  # Test Voice tab component serving and...
+    TestDiagnosticsComponent: client(0),test_diagnostics_jsx_endpoint_serves(1),test_diagnostics_jsx_has_panel(1),test_diagnostics_jsx_has_sub_components(1),test_diagnostics_jsx_calls_backend(1)  # Test Diagnostics tab component servin...
+    TestDiagnosticsBackend: client(0),test_tests_status_endpoint(1),test_tests_status_has_all_services(1),test_tests_proxy_endpoint(1),test_tests_providers_endpoint(1)  # Test diagnostics backend /tests/* end...
+    TestConsoleEndpoints: client(0),test_routing_test_endpoint(1),test_routing_ollama_endpoint(1),test_vm_console_not_found(1)  # Test console/routing API endpoints.
+    TestDashboardHTMLIntegrity: client(0),test_html_loads_voice_jsx(1),test_html_loads_diagnostics_jsx(1),test_html_no_duplicate_diagnostics_scripts(1),test_html_script_load_order(1)  # Test that dashboard.html loads all re...
+    _get_master_key()->str
   tests/gui/test_gui_vscode.py:
     i: json,os,time,httpx,pytest,playwright.sync_api.{Page,expect,sync_playwright}
     e: VSCODE_URL,VSCODE_PASSWORD,PROXY_URL,PROXY_API_KEY,REQUIRED_EXTENSIONS,VSIX_ONLY_EXTENSIONS,CONFLICTING_EXTENSIONS,VSCODE_PROJECT_URL
@@ -722,10 +732,12 @@ D:
     server(test_client)
     expect(locator)
   tests/test_dashboard_integration.py:
-    i: pytest,asyncio,fastapi.testclient.TestClient,playwright.async_api.async_playwright,unittest.mock.patch
-    e: AUTH,event_loop,browser,page,test_client,server,TestDashboardIntegration,TestDashboardRealEndpoints
+    i: pytest,asyncio,fastapi.testclient.TestClient,playwright.async_api.async_playwright,proxym.main.app,unittest.mock.patch
+    e: event_loop,browser,page,test_client,server,TestDashboardIntegration,TestDashboardRealEndpoints
     TestDashboardIntegration: test_real_api_integration(2),test_error_handling(2),test_authentication_flow(2)  # Integration tests for dashboard with...
     TestDashboardRealEndpoints: client(0),test_config_returns_master_key_not_default(1),test_config_returns_only_configured_providers(1),test_dashboard_providers_endpoint(1),test_dashboard_system_includes_providers(1)  # Tests that verify real endpoints work...
+    _get_master_key()->str
+    _auth_headers()->dict
     _clear_settings_cache()
     event_loop()
     browser()

@@ -37,7 +37,35 @@ function LogRow({ entry }) {
 // ── LogPanel (refactored: CC ≤ 5) ──────────────────────────
 function LogPanel({ logs, error, source }) {
   const [isExpanded, setIsExpanded] = useState(false);
+  const [copyStatus, setCopyStatus] = useState(null);
   const { filtered, filter, setFilter, errorCount, warnCount } = useLogFilter(logs);
+
+  const handleCopy = async () => {
+    const text = (filtered || [])
+      .map(e => `${e.timestamp || ""}\t${e.level || ""}\t${e.message || ""}`.trim())
+      .join("\n");
+
+    try {
+      if (navigator?.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+      }
+      setCopyStatus("copied");
+    } catch (e) {
+      setCopyStatus("error");
+    }
+
+    setTimeout(() => setCopyStatus(null), 1200);
+  };
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg z-50">
@@ -81,9 +109,21 @@ function LogPanel({ logs, error, source }) {
           </div>
         </div>
         
-        {error && (
-          <span className="text-xs text-red-600">{error}</span>
-        )}
+        <div className="flex items-center gap-3">
+          <button
+            onClick={handleCopy}
+            className="text-xs px-2 py-1 border rounded bg-white hover:bg-gray-50"
+            disabled={!filtered || filtered.length === 0}
+            title={filtered?.length ? `Copy ${filtered.length} log lines` : "No logs to copy"}
+          >
+            Copy
+          </button>
+          {copyStatus === "copied" && <span className="text-xs text-emerald-700">Copied</span>}
+          {copyStatus === "error" && <span className="text-xs text-red-600">Copy failed</span>}
+          {error && (
+            <span className="text-xs text-red-600">{error}</span>
+          )}
+        </div>
       </div>
       
       {/* Log content */}

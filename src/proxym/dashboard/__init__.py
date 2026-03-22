@@ -166,6 +166,33 @@ async def cost_detailed():
     return {"accounts": rows, "summary": mgr.get_cost_summary()}
 
 
+# ── Tool profiles ────────────────────────────────────────────
+
+@router.get("/tools")
+async def list_tools():
+    """Return available VM tool profiles (host/browser environments)."""
+    from proxym.virt.profiles import list_builtin_profiles, get_builtin_profile, PROFILES_DIR
+    import yaml
+
+    tools = []
+    for name in list_builtin_profiles():
+        profile_path = get_builtin_profile(name)
+        info = {"name": name, "profile_exists": profile_path is not None}
+        if profile_path:
+            try:
+                data = yaml.safe_load(profile_path.read_text())
+                info["memory"] = data.get("memory", 4096)
+                info["vcpus"] = data.get("vcpus", 2)
+                info["base_image"] = data.get("base_image", "ubuntu-24.04")
+                info["gui"] = data.get("gui", False)
+                info["apps"] = data.get("apps", [])
+                info["packages"] = len(data.get("packages", []))
+            except Exception:
+                pass
+        tools.append(info)
+    return {"tools": tools}
+
+
 # ── VM endpoints ─────────────────────────────────────────────
 
 @router.get("/vms")

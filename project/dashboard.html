@@ -64,13 +64,13 @@
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">609</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">611</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">62</div><div class="label">Classes</div></div>
   <div class="card"><div class="value">71</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">19,985</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">20,389</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
-  <div class="card"><div class="value">3.5</div><div class="label">Avg CC</div></div>
-  <div class="card"><div class="value">30</div><div class="label">Critical (CC≥10)</div></div>
+  <div class="card"><div class="value">3.6</div><div class="label">Avg CC</div></div>
+  <div class="card"><div class="value">31</div><div class="label">Critical (CC≥10)</div></div>
   <div class="card"><div class="value">0</div><div class="label">Duplicates</div></div>
   <div class="card"><div class="value">0</div><div class="label">Cycles</div></div>
 </div>
@@ -94,9 +94,9 @@
   <div class="chart-container">
     <h2 style="border:none;margin:0 0 .5rem;">Evolution (2026-03-22)</h2>
     <div class="evo-cards">
-      <div class="card"><div class="value">3.5</div><div class="label">CC̄ ↑</div></div>
-      <div class="card"><div class="value">30</div><div class="label">Critical ↑</div></div>
-      <div class="card"><div class="value">19985</div><div class="label">Lines</div></div>
+      <div class="card"><div class="value">3.6</div><div class="label">CC̄ ↑</div></div>
+      <div class="card"><div class="value">31</div><div class="label">Critical ↑</div></div>
+      <div class="card"><div class="value">20389</div><div class="label">Lines</div></div>
     </div>
     <p class="trend" style="margin-top:.5rem;">Run analysis multiple times to build a trend chart (≥3 data points needed).</p>
   </div>
@@ -117,8 +117,8 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>diagnostics.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
-                <td style="text-align:right">588</td>
-                <td style="text-align:right">17</td>
+                <td style="text-align:right">628</td>
+                <td style="text-align:right">18</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">14</td>
             </tr>
@@ -213,8 +213,8 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>frontend.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
-                <td style="text-align:right">286</td>
-                <td style="text-align:right">22</td>
+                <td style="text-align:right">293</td>
+                <td style="text-align:right">23</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">6</td>
             </tr>
@@ -320,13 +320,6 @@
             </tr>
             <tr class="error">
                 <td><span class="badge error">error</span></td>
-                <td>LogPanel</td>
-                <td>cc_exceeded</td>
-                <td>21</td>
-                <td>15</td>
-            </tr>
-            <tr class="error">
-                <td><span class="badge error">error</span></td>
                 <td>table</td>
                 <td>cc_exceeded</td>
                 <td>21</td>
@@ -369,6 +362,13 @@
             </tr>
             <tr class="error">
                 <td><span class="badge error">error</span></td>
+                <td>LogPanel</td>
+                <td>cc_exceeded</td>
+                <td>21</td>
+                <td>15</td>
+            </tr>
+            <tr class="error">
+                <td><span class="badge error">error</span></td>
                 <td>DiagExtensions</td>
                 <td>cc_exceeded</td>
                 <td>20</td>
@@ -378,7 +378,7 @@
                 <td><span class="badge error">error</span></td>
                 <td>run_all_tests</td>
                 <td>high_fan_out</td>
-                <td>18</td>
+                <td>19</td>
                 <td>10</td>
             </tr></tbody>
 </table>
@@ -408,7 +408,7 @@
             </tr>
             <tr>
                 <td><strong>run_all_tests</strong></td>
-                <td>18</td>
+                <td>19</td>
                 <td>Run all diagnostic tests and return comprehensive status.</td>
             </tr>
             <tr>
@@ -432,14 +432,14 @@
                 <td>Orchestrates 17 calls</td>
             </tr>
             <tr>
+                <td><strong>_check_roo_cline_config</strong></td>
+                <td>16</td>
+                <td>Check if Roo Code is configured in VS Code settings.</td>
+            </tr>
+            <tr>
                 <td><strong>analyze_request</strong></td>
                 <td>15</td>
                 <td>Analysis pipeline, 15 stages</td>
-            </tr>
-            <tr>
-                <td><strong>sortColumn</strong></td>
-                <td>15</td>
-                <td>Orchestrates 15 calls</td>
             </tr></tbody>
 </table>
 </div></div>
@@ -477,55 +477,55 @@
             </tr>
             <tr>
                 <td>5</td>
-                <td>Split god module src/proxym/api/diagnostics.py (588L, 0 classes)</td>
+                <td>Split god module src/proxym/api/diagnostics.py (628L, 0 classes)</td>
                 <td><span class="badge high">high</span></td>
                 <td>high</td>
             </tr>
             <tr>
                 <td>6</td>
-                <td>Split DiagnosticsPanel (CC=15 → target CC<10)</td>
-                <td><span class="badge medium">medium</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>7</td>
-                <td>Split LogPanel (CC=21 → target CC<10)</td>
-                <td><span class="badge medium">medium</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>8</td>
                 <td>Split table (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>9</td>
+                <td>7</td>
                 <td>Split table_body_rows (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>10</td>
+                <td>8</td>
                 <td>Split no_rows (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>11</td>
+                <td>9</td>
                 <td>Split footer (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>12</td>
+                <td>10</td>
                 <td>Split ratio_columns (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>13</td>
+                <td>11</td>
                 <td>Split filter_handler (CC=21 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>Split DiagnosticsPanel (CC=16 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>Split LogPanel (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
@@ -546,7 +546,7 @@
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-22 21:33</footer>
+<footer>Generated by code2llm on 2026-03-22 21:44</footer>
 
 <script>
 // Evolution chart disabled — fewer than 3 data points
@@ -577,7 +577,7 @@ new Chart(modLinesCtx, {
   type: 'bar',
   data: {
     labels: ['coverage_html_cb_dd2e7eb5.js', 'diagnostics.py', '__init__.py', 'ctl.py', 'self_server.py', '__init__.py', '__init__.py', '__init__.py', '__init__.py', 'voice.jsx', 'browser_profiles.py', 'entrypoint.sh', '_pipeline.py', 'frontend.py', 'strategy.py'],
-    datasets: [{ label: 'Lines', data: [735, 588, 401, 364, 349, 346, 340, 333, 330, 326, 325, 323, 299, 286, 263],
+    datasets: [{ label: 'Lines', data: [735, 628, 401, 364, 349, 346, 340, 333, 330, 326, 325, 323, 299, 293, 263],
       backgroundColor: '#3b82f6'
     }]
   },
@@ -597,7 +597,7 @@ new Chart(modFuncsCtx, {
   type: 'bar',
   data: {
     labels: ['coverage_html_cb_dd2e7eb5.js', 'ctl.py', 'useDashboardData.js', '__init__.py', 'vms.jsx', 'frontend.py', '__init__.py', 'voice.jsx', 'diagnostics.py', 'clonebox_adapter.py', '_pipeline.py', 'strategy.py', '__init__.py', 'self_server.py', 'chat.py'],
-    datasets: [{ label: 'Functions', data: [65, 34, 25, 24, 23, 22, 20, 18, 17, 17, 16, 14, 14, 14, 12],
+    datasets: [{ label: 'Functions', data: [65, 34, 25, 24, 23, 23, 20, 18, 18, 17, 16, 14, 14, 14, 12],
       backgroundColor: '#22c55e'
     }]
   },
