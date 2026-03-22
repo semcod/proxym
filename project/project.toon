@@ -1,6 +1,15 @@
-# proxy | 65f 10601L | javascript:4/python:61
+# proxy | 83f 15645L | python:79/javascript:4
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[65]:
+M[83]:
+  src/proxym/cli/chat.py,173
+  src/proxym/cli/dsl.py,220
+  src/proxym/cli/tts.py,65
+  src/proxym/cli/voice.py,64
+  src/proxym/mcp/self_server.py,291
+  tests/test_chat.py,50
+  tests/test_dsl.py,164
+  tests/test_self_mcp.py,61
+  docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
   project/examples/quickstart.py,7
@@ -8,30 +17,30 @@ M[65]:
   src/proxym/accounts/__init__.py,292
   src/proxym/api/__init__.py,13
   src/proxym/api/_pipeline.py,245
-  src/proxym/api/_state.py,54
+  src/proxym/api/_state.py,68
   src/proxym/api/completions.py,23
   src/proxym/api/context_api.py,72
   src/proxym/api/frontend.py,97
-  src/proxym/api/system.py,51
+  src/proxym/api/system.py,106
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,29
   src/proxym/cli/accounts.py,62
   src/proxym/cli/browser.py,54
-  src/proxym/cli/system.py,58
+  src/proxym/cli/system.py,142
   src/proxym/cli/vms.py,88
-  src/proxym/config.py,64
+  src/proxym/config.py,84
   src/proxym/context/__init__.py,19
   src/proxym/context/_context.py,26
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,111
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,144
-  src/proxym/dashboard/__init__.py,226
+  src/proxym/ctl.py,234
+  src/proxym/dashboard/__init__.py,313
   src/proxym/dashboard/api.js,6
-  src/proxym/dashboard/hooks/useDashboardData.js,107
-  src/proxym/dashboard/panel.jsx,335
-  src/proxym/main.py,101
+  src/proxym/dashboard/hooks/useDashboardData.js,128
+  src/proxym/dashboard/panel.jsx,676
+  src/proxym/main.py,103
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/client.py,126
   src/proxym/mcp/registry.py,91
@@ -39,34 +48,108 @@ M[65]:
   src/proxym/middleware/__init__.py,41
   src/proxym/providers/__init__.py,270
   src/proxym/router/__init__.py,268
-  src/proxym/router/strategy.py,199
+  src/proxym/router/strategy.py,205
   src/proxym/virt/__init__.py,32
   src/proxym/virt/_check.py,13
-  src/proxym/virt/_config.py,63
+  src/proxym/virt/_config.py,68
   src/proxym/virt/_enums.py,12
-  src/proxym/virt/_orchestrator.py,439
+  src/proxym/virt/_orchestrator.py,630
   src/proxym/virt/browser_profiles.py,260
   src/proxym/virt/clonebox_adapter.py,165
   src/proxym/virt/profiles/__init__.py,53
   src/proxym/watch/__init__.py,118
   src/proxym/watch/client.py,2
-  tests/conftest.py,58
+  tests/conftest.py,195
+  tests/gui/test_gui_accounts.py,192
+  tests/gui/test_gui_base.py,173
+  tests/gui/test_gui_components.py,273
+  tests/gui/test_gui_navigation.py,150
   tests/test_accounts.py,178
   tests/test_analyzer.py,130
+  tests/test_api_completions.py,307
+  tests/test_api_context.py,147
+  tests/test_api_system.py,99
   tests/test_browser_profiles.py,185
+  tests/test_cli.py,165
   tests/test_clonebox_adapter.py,136
   tests/test_context.py,211
+  tests/test_context_session.py,131
   tests/test_dashboard.py,159
   tests/test_dashboard_gui.py,553
-  tests/test_dashboard_integration.py,312
+  tests/test_dashboard_integration.py,402
   tests/test_dashboard_live.py,63
   tests/test_dashboard_new.py,178
   tests/test_dashboard_performance.py,338
   tests/test_delta_buffer.py,138
-  tests/test_e2e.py,308
+  tests/test_e2e.py,310
   tests/test_mcp.py,182
-  tests/test_router.py,174
+  tests/test_router.py,221
 D:
+  src/proxym/cli/chat.py:
+    i: json,re,sys,httpx,structlog,proxym.cli.dsl.DSLParser,proxym.config.get_settings,typing.Any
+    e: _ANSI_RE,_FORMATTERS,_FORMATTERS,cmd_chat
+    _fmt_status(data:dict)->str
+    _fmt_vms(data:dict)->str
+    _fmt_costs(data:dict)->str
+    _fmt_vm_action(data:dict)->str
+    _format_result(data:dict[str;Any];pattern_name:str)->str
+    _ask_proxym_llm(text:str;proxy_url:str;api_key:str)->str
+    _get_input(voice)->str | None
+    _process_input(text:str;dsl:DSLParser;proxy_url:str;api_key:str)->str
+  src/proxym/cli/dsl.py:
+    i: re,time,yaml,structlog,dataclasses.{dataclass,field},pathlib.Path,typing.Any
+    e: _DEFAULT_DSL_PATH,_BUNDLED_DSL,ParsedCommand,DSLParser
+    ParsedCommand:   # Result of successfully parsing a user...
+    DSLParser: __init__(1),_load_dsl(1),_compile_patterns(0),parse(1),_resolve_default(1)  # Parse natural language phrases into p...
+  src/proxym/cli/tts.py:
+    i: shutil,subprocess,structlog
+    e: TTSEngine
+    TTSEngine: __init__(2),_validate(0),speak(1),_speak_espeak(1),_speak_piper(1)  # Text-to-speech engine with pluggable...
+  src/proxym/cli/voice.py:
+    i: structlog
+    e: VoiceListener
+    VoiceListener: __init__(2),listen_once(2),listen_continuous(1)  # Local STT: microphone → text via Fast...
+  src/proxym/mcp/self_server.py:
+    i: structlog,fastapi.{APIRouter,Query},pydantic.{BaseModel,Field},typing.{Annotated,Any}
+    e: _VM_ID_DESC,VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,tool_vm_list,tool_vm_create
+    VMCreateRequest: 
+    VMActionRequest: 
+    VMSnapshotRequest: 
+    VMSwitchRequest: 
+    AccountAddRequest: 
+    _get_dashboard()
+    _get_orchestrator()
+    tool_vm_list()->dict[str, Any]
+    tool_vm_create(req:VMCreateRequest)->dict[str, Any]
+    tool_vm_start(req:VMActionRequest)->dict[str, Any]
+    tool_vm_stop(req:VMActionRequest)->dict[str, Any]
+    tool_vm_snapshot(req:VMSnapshotRequest)->dict[str, Any]
+    tool_vm_switch_project(req:VMSwitchRequest)->dict[str, Any]
+  tests/test_chat.py:
+    i: pytest,proxym.cli.chat.{_FORMATTERS,_format_result}
+    e: TestFormatResult,TestFormatters
+    TestFormatResult: test_error_format(0),test_status_format(0),test_vms_format_empty(0),test_vms_format_with_data(0),test_costs_format(0)  # Test response formatting for chat out...
+    TestFormatters: test_all_expected_formatters_registered(0)  # Verify _FORMATTERS registry.
+  tests/test_dsl.py:
+    i: pytest,proxym.cli.dsl.{DSLParser,ParsedCommand}
+    e: parser,TestQueryMatching,TestCommandMatching,TestNoMatch,TestParsedCommand,TestListPatterns
+    TestQueryMatching: test_status_patterns(2),test_vms_patterns(2),test_costs_patterns(2),test_logs_patterns(2),test_models_patterns(2)  # Test read-only query patterns (PL + EN).
+    TestCommandMatching: test_vm_create_pl(1),test_vm_create_en(1),test_vm_create_defaults(1),test_vm_start_pl(1),test_vm_start_en(1)  # Test write commands with parameter ex...
+    TestNoMatch: test_no_match_returns_none(2)  # Unrecognized phrases should return None.
+    TestParsedCommand: test_confidence_always_one(1),test_format_field(1),test_endpoint_substitution(1)  # Test the ParsedCommand dataclass.
+    TestListPatterns: test_returns_all_entries(1),test_entries_have_required_fields(1)  # Test the list_patterns helper.
+    parser()->DSLParser
+  tests/test_self_mcp.py:
+    i: pytest,fastapi.testclient.TestClient
+    e: client,TestSelfMCPEndpoints,TestToolSchema
+    TestSelfMCPEndpoints: test_vm_list_returns_json(1),test_status_returns_json(1),test_models_returns_json(1),test_logs_returns_json(1),test_account_list_returns_json(1)  # Smoke tests for self-MCP tool endpoints.
+    TestToolSchema: test_schema_is_list(0),test_each_tool_has_required_fields(0),test_vm_create_has_required_params(0)  # Verify TOOL_SCHEMA structure for LLM...
+    client()
+  docs/open-webui-tools/proxym_tools.py:
+    i: httpx,pydantic.BaseModel
+    e: PROXYM_BASE,PROXYM_KEY,ProxymTools
+    ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1)  # Tools for managing proxym AI proxy fr...
+    _call(method:str;path:str)->dict
   src/proxym/accounts/__init__.py:
     i: json,time,uuid,structlog,dataclasses.{asdict,dataclass,field},enum.Enum,pathlib.Path,typing.Any
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
@@ -113,10 +196,12 @@ D:
     dashboard_jsx()
     get_frontend_config(request:Request)
   src/proxym/api/system.py:
-    i: structlog,fastapi.APIRouter,fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
+    i: structlog,fastapi.{APIRouter,Header,Request},fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
     e: favicon,health,list_models,budget_status,context_stats
+    _extract_api_key(auth_header:Any)->str | None
+    _resolve_vm_from_key(api_key:Any)->dict[str, str] | None
     favicon()
-    health()
+    health(request:Request;authorization:Any=Header(None; alias='Authorization');x_api_key:Any=Header(None; alias='X-Api-Key'))
     list_models()
     budget_status()
     context_stats()
@@ -146,7 +231,7 @@ D:
     cmd_browser_sync(args)
     cmd_browser_snapshot(args)
   src/proxym/cli/system.py:
-    i: sys,httpx,proxym.cli._client.{make_client,print_table}
+    i: sys,httpx,yaml,proxym.cli._client.{make_client,print_table}
     e: cmd_serve,cmd_status,cmd_models
     cmd_serve(args)
     cmd_status(args)
@@ -165,7 +250,7 @@ D:
   src/proxym/config.py:
     i: pydantic.Field,pydantic_settings.BaseSettings
     e: Settings,get_settings
-    Settings: available_providers(0)  # All settings with sensible defaults.
+    Settings: available_providers(0),resolve_model_alias(1)  # All settings with sensible defaults.
     get_settings()->Settings
   src/proxym/context/_context.py:
     i: hashlib,dataclasses.{dataclass,field},pathlib.Path
@@ -193,14 +278,16 @@ D:
     select_tools(context:ProjectContext;analysis:Any=None;available_servers:Any=None)->list[str]
     _detect_intent(analysis:AnalysisResult)->list[str]
   src/proxym/ctl.py:
-    i: argparse,proxym.cli.accounts.{cmd_accounts_add,cmd_accounts_costs,cmd_accounts_list},proxym.cli.system.{cmd_models,cmd_serve,cmd_status},proxym.cli.vms.{cmd_vm_create,cmd_vm_list},proxym.config.get_settings
-    e: _VM_LIFECYCLE_ACTIONS,_TOP_DISPATCH,_ACCT_DISPATCH,_VM_DISPATCH,_BR_DISPATCH,main
-    _dispatch(args;sub_parsers:dict)
-    _build_serve_parser(sub)->None
-    _build_accounts_parser(sub)
-    _build_vm_parser(sub)
-    _build_browser_parser(sub)
-    main()
+    i: click,proxym.cli.accounts.{cmd_accounts_add,cmd_accounts_costs,cmd_accounts_list},proxym.cli.system.{cmd_models,cmd_serve,cmd_status},proxym.cli.vms.cmd_vm_list,proxym.config.get_settings,types.SimpleNamespace
+    e: cli,serve,status,models,accounts,accounts_list,accounts_add,accounts_costs
+    _make_args(ctx:Any)->SimpleNamespace
+    cli(ctx:Any;proxy:Any;key:Any;fmt:str)
+    serve(host:Any;port:Any;reload:bool)
+    status(ctx:Any;fmt:str)
+    models(ctx:Any;fmt:str)
+    accounts()
+    accounts_list(ctx:Any)
+    accounts_add(ctx:Any;name:str;provider:str;api_key:str;email:str;daily_budget:float;...+1)
   src/proxym/dashboard/__init__.py:
     i: fastapi.{APIRouter,HTTPException},proxym.accounts,pydantic.BaseModel
     e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,list_accounts,create_account,get_account,delete_account
@@ -217,7 +304,7 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
-    e: _headers,_key,_api,_debug
+    e: _headers,_debug,_key,_api
     _api()
     _key()
     _debug()
@@ -225,15 +312,16 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useModels,useProviders,useBudget,useHealth,useResources,useDashboardData
+    e: useBudget,useProviders,useLogs,useResources,useDashboardData,useModels,useHealth
     useHealth()
     useBudget()
     useModels()
     useProviders()
     useResources()
+    useLogs()
     useDashboardData()
   src/proxym/dashboard/panel.jsx:
-    e: CostBar,Card,StatusBadge,ModelsTable,CostSummary,OverviewTab,SystemCard,AccountsPanel
+    e: LogPanel,ProvidersCard,StatusBadge,formatDuration,Dashboard,AccountsPanel,VMsPanel,formatDate
     StatusBadge()
     CostBar()
     Card()
@@ -241,7 +329,7 @@ D:
     AccountRow()
     NewAccountForm()
     AccountsPanel()
-    VMCard()
+    formatDate(timestamp)
   src/proxym/main.py:
     i: argparse,litellm,structlog,uvicorn,contextlib.asynccontextmanager,fastapi.FastAPI,fastapi.middleware.cors.CORSMiddleware,proxym.api.{completions_router,context_router,frontend_router}
     e: lifespan,cli
@@ -313,9 +401,9 @@ D:
     VMBackend: 
     VMState: 
   src/proxym/virt/_orchestrator.py:
-    i: json,subprocess,time,structlog,dataclasses.asdict,pathlib.Path,proxym.virt._check._check_clonebox,proxym.virt._config.{VMConfig,VMStatus},typing.Any
+    i: json,os,secrets,subprocess,time,structlog,dataclasses.asdict,pathlib.Path,proxym.virt._check._check_clonebox,typing.Any
     e: VMOrchestrator
-    _InfraMixin: _run(2),check_libvirt_available(0),_generate_domain_xml(1)  # Low-level helpers: shell commands and...
+    _InfraMixin: _run(2),check_libvirt_available(0),_is_virtiofs_available(0),_generate_domain_xml(1)  # Low-level helpers: shell commands and...
     _LifecycleMixin: create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2)  # VM creation, start, stop, pause, resume.
     _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete...
     _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh.
@@ -351,13 +439,41 @@ D:
     DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes contex...
     cli()
   tests/conftest.py:
-    i: pytest,proxym.config.Settings,proxym.providers.MODELS,proxym.router.strategy.{CostLedger,Router}
-    e: settings,all_providers,router,cheap_router,tmp_project
+    i: pytest,fastapi.testclient.TestClient,proxym.config.{Settings,_settings,get_settings},proxym.main.app,proxym.providers.MODELS,unittest.mock.{AsyncMock,MagicMock,patch}
+    e: clear_settings_cache,settings,all_providers,router,cheap_router,tmp_project,client,authed_client
+    clear_settings_cache()
     settings()
     all_providers()
     router(all_providers)
     cheap_router()
     tmp_project(tmp_path)
+    client()
+    authed_client(client)
+  tests/gui/test_gui_accounts.py:
+    i: asyncio,pytest,playwright.async_api.async_playwright
+    e: browser,page,server,TestDashboardAccounts
+    TestDashboardAccounts: test_account_creation_form(2),test_accounts_list_displays_correctly(2)  # Test account creation form functional...
+    browser()
+    page(browser)
+    server()
+  tests/gui/test_gui_base.py:
+    i: pytest,fastapi.testclient.TestClient,unittest.mock.patch
+    e: TestDashboardBase
+    TestDashboardBase: client(0),test_dashboard_ui_serves_html(1),test_dashboard_jsx_serves_javascript(1),test_dashboard_api_no_auth_required(1),test_dashboard_system_status_structure(1)  # Test suite for dashboard base functio...
+  tests/gui/test_gui_components.py:
+    i: asyncio,pytest,playwright.async_api.async_playwright
+    e: browser,page,server,TestDashboardComponents
+    TestDashboardComponents: test_connection_status(2),test_responsive_design(2),test_vms_panel_display(2),test_models_panel_display(2)  # Test dashboard UI components.
+    browser()
+    page(browser)
+    server()
+  tests/gui/test_gui_navigation.py:
+    i: asyncio,pytest,playwright.async_api.async_playwright
+    e: browser,page,server,TestDashboardNavigation
+    TestDashboardNavigation: test_dashboard_loads(2),test_tab_navigation(2)  # Test dashboard navigation functionality.
+    browser()
+    page(browser)
+    server()
   tests/test_accounts.py:
     i: json,pytest,proxym.accounts
     e: acct_mgr,sample_account,TestAccountCRUD,TestUsageTracking,TestBudgetEnforcement,TestSerialization
@@ -373,6 +489,30 @@ D:
     TestTierClassification: _msgs(1),test_simple_question_is_trivial_or_operational(0),test_show_command_is_trivial(0),test_rename_is_trivial(0),test_fix_typo_is_trivial(0)  # Verify correct tier assignment for di...
     TestCapabilityDetection: _msgs(1),test_vision_from_keyword(0),test_vision_from_image_block(0),test_code_capability_from_keywords(0),test_tool_use_detection(0)  # Verify capability flags are correctly...
     TestExplicitOverrides: _msgs(1),test_explicit_tier_header(0),test_explicit_tier_invalid_falls_to_standard(0),test_explicit_model_passthrough(0)  # Verify explicit tier and model overri...
+  tests/test_api_completions.py:
+    i: pytest,fastapi.status,unittest.mock.{AsyncMock,MagicMock,patch}
+    e: TestChatCompletionsHappyPath,TestChatCompletionsRouting,TestChatCompletionsCostTracking,TestChatCompletionsErrorHandling,TestChatCompletionsStreaming
+    TestChatCompletionsHappyPath: test_simple_request_returns_200(1),test_streaming_request_returns_stream(1),test_model_alias_resolved(1),test_x_task_tier_header_overrides_routing(1)  # Happy path tests for chat completions.
+    TestChatCompletionsRouting: test_routes_to_cheapest_model_for_simple_task(1),test_routes_to_premium_model_for_complex_task(1),test_fallback_to_next_provider_on_rate_limit(2),test_fallback_exhausted_returns_503(1)  # Routing and fallback tests.
+    TestChatCompletionsCostTracking: test_cost_header_in_response(2),test_cost_recorded_in_ledger(1)  # Cost tracking tests.
+    TestChatCompletionsErrorHandling: test_empty_messages_returns_422(1),test_invalid_json_returns_400(1),test_missing_api_key_returns_401(1),test_provider_500_triggers_fallback(2)  # Error handling tests.
+    TestChatCompletionsStreaming: test_stream_chunks_are_valid_sse(1),test_stream_final_chunk_has_done_marker(1)  # Streaming-specific tests.
+  tests/test_api_context.py:
+    i: pytest,unittest.mock.{MagicMock,patch}
+    e: TestReceiveDelta,TestDetectContext,TestListSessions,TestListMCPServers,TestContextStats
+    TestReceiveDelta: test_valid_delta_accepted(2),test_invalid_delta_returns_400(1),test_delta_updates_context_stats(2)  # Tests for POST /v1/context/delta endp...
+    TestDetectContext: test_detects_python_project_from_paths(1),test_detects_stack_from_system_prompt(1),test_returns_empty_context_when_no_signals(1)  # Tests for context detection from proj...
+    TestListSessions: test_empty_on_startup(1),test_session_created_after_completion(1)  # Tests for /v1/sessions endpoint.
+    TestListMCPServers: test_returns_registered_servers(2),test_empty_when_no_servers_configured(1)  # Tests for /v1/mcp/servers endpoint.
+    TestContextStats: test_returns_context_statistics(1)  # Tests for /v1/context/stats endpoint.
+  tests/test_api_system.py:
+    i: pytest,unittest.mock.{MagicMock,patch}
+    e: TestHealthEndpoint,TestModelsEndpoint,TestBudgetEndpoint,TestMetricsEndpoint,TestSystemIntegration
+    TestHealthEndpoint: test_health_returns_ok(1),test_health_includes_version(1)  # Tests for /health endpoint.
+    TestModelsEndpoint: test_list_models_returns_all_models(1),test_list_models_filters_by_available_providers(2)  # Tests for /v1/models endpoint.
+    TestBudgetEndpoint: test_budget_status_shows_remaining(1),test_budget_status_warns_when_near_limit(1)  # Tests for /v1/budget endpoint.
+    TestMetricsEndpoint: test_metrics_returns_prometheus_format(1)  # Tests for /metrics endpoint.
+    TestSystemIntegration: test_all_system_endpoints_available(2)  # Integration tests across system endpo...
   tests/test_browser_profiles.py:
     i: json,sqlite3,pytest,pathlib.Path,proxym.virt.browser_profiles
     e: firefox_home,chrome_home,TestFirefoxDetection,TestChromeDetection,TestDetectAll,TestBrowserProfileSerialization,TestAppDataSync
@@ -383,6 +523,13 @@ D:
     TestAppDataSync: test_firefox_sync_without_passwords(0),test_firefox_sync_with_passwords(0),test_chrome_sync_without_passwords(0),test_chrome_sync_with_passwords(0),test_chromium_target_dir(0)
     firefox_home(tmp_path;monkeypatch)
     chrome_home(tmp_path;monkeypatch)
+  tests/test_cli.py:
+    i: pytest,click.testing.CliRunner,proxym.ctl.main,unittest.mock.{MagicMock,patch}
+    e: TestCLIAccounts,TestCLIVMs,TestCLIBrowser,TestCLIDispatch
+    TestCLIAccounts: test_accounts_list_empty(1),test_accounts_add_valid(1),test_accounts_add_invalid_provider(1),test_accounts_costs_shows_breakdown(1)  # Tests for proxym accounts commands.
+    TestCLIVMs: test_vm_list_empty(1),test_vm_create_calls_correct_endpoint(1),test_vm_action_start(1),test_vm_action_stop(1),test_vm_action_invalid(1)  # Tests for proxym vm commands.
+    TestCLIBrowser: test_browser_list_empty(1),test_browser_assign_valid(1)  # Tests for proxym browser commands.
+    TestCLIDispatch: test_main_no_args_shows_help(0),test_main_unknown_command_exits_nonzero(0),test_dispatch_status(1),test_dispatch_models(1)  # Tests for CLI dispatch and top-level...
   tests/test_clonebox_adapter.py:
     i: subprocess,pytest,pathlib.Path,proxym.virt.clonebox_adapter.{CloneBoxAdapter,CloneBoxResult},unittest.mock.{MagicMock,patch}
     e: adapter,mock_run,TestAvailability,TestCreateVM,TestLifecycle,TestErrorHandling,TestProfiles
@@ -401,6 +548,11 @@ D:
     TestExtractPaths: test_extracts_linux_paths(0),test_no_paths(0),test_multipart_content(0)
     TestFindCommonRoot: test_single_path(0),test_multiple_paths(0),test_divergent_paths(0),test_empty(0)
     TestFromSystemPrompt: test_detects_project_name(0),test_detects_repo_name(0),test_no_match(0)
+  tests/test_context_session.py:
+    i: time,pytest,proxym.context.session.{AgentSession,SessionStore}
+    e: TestAgentSession,TestSessionStore
+    TestAgentSession: test_new_session_has_empty_history(0),test_add_exchange_increments_history(0),test_add_multiple_exchanges(0),test_touch_updates_last_active(0),test_age_seconds_grows_over_time(0)  # Tests for AgentSession class.
+    TestSessionStore: test_get_or_create_creates_new_session(1),test_get_or_create_returns_existing(1),test_expired_session_evicted_on_access(1),test_list_sessions_excludes_expired(1),test_delete_removes_session(1)  # Tests for SessionStore class.
   tests/test_dashboard.py:
     i: pytest,fastapi.testclient.TestClient,unittest.mock.patch
     e: AUTH,client,TestAccountEndpoints,TestCostEndpoints,TestVMEndpoints,TestSystemStatus
@@ -422,8 +574,10 @@ D:
     expect(locator)
   tests/test_dashboard_integration.py:
     i: pytest,asyncio,fastapi.testclient.TestClient,playwright.async_api.async_playwright,unittest.mock.patch
-    e: AUTH,event_loop,browser,page,test_client,server,TestDashboardIntegration
+    e: AUTH,event_loop,browser,page,test_client,server,TestDashboardIntegration,TestDashboardRealEndpoints
     TestDashboardIntegration: test_real_api_integration(2),test_error_handling(2),test_authentication_flow(2)  # Integration tests for dashboard with...
+    TestDashboardRealEndpoints: client(0),test_config_returns_master_key_not_default(1),test_config_returns_only_configured_providers(1),test_dashboard_providers_endpoint(1),test_dashboard_system_includes_providers(1)  # Tests that verify real endpoints work...
+    _clear_settings_cache()
     event_loop()
     browser()
     page(browser)
@@ -471,8 +625,9 @@ D:
     TestMCPToolResult: test_defaults(0)
   tests/test_router.py:
     i: pytest,proxym.providers,proxym.router.{AnalysisResult,analyze_request}
-    e: TestModelRegistry,TestModelsForTier,TestCostLedger,TestRouter
+    e: TestModelRegistry,TestModelsForTier,TestCostLedger,TestRouter,TestAnalyzeRequestHeuristics
     TestModelRegistry: test_has_15_models(0),test_all_models_have_provider(0),test_all_models_have_litellm_string(0),test_opus_is_most_expensive(0),test_local_models_are_free(0)  # Verify the model registry is correctl...
     TestModelsForTier: test_trivial_returns_cheap_models(0),test_deep_reasoning_includes_opus(0),test_trivial_excludes_opus(0),test_filter_by_capability(0),test_filter_by_provider(0)  # Verify tier-based model filtering.
     TestCostLedger: test_initial_can_spend(0),test_daily_limit_enforcement(0),test_monthly_limit_enforcement(0),test_zero_limit_means_unlimited(0),test_remaining_decreases(0)  # Verify budget tracking and enforcement.
     TestRouter: test_trivial_task_picks_cheap_model(1),test_complex_task_picks_capable_model(1),test_deep_reasoning_can_pick_opus(1),test_explicit_model_passthrough(1),test_explicit_model_partial_match(1)  # Verify the router picks the right mod...
+    TestAnalyzeRequestHeuristics: test_long_message_bumps_to_complex_tier(0),test_image_block_adds_vision_capability(0),test_code_keywords_bump_tier(0),test_many_files_in_context_bumps_tier(0),test_explicit_tier_header_overrides_heuristics(0)  # Verify request analysis heuristics af...

@@ -56,7 +56,7 @@ class VMConfig:
     projects_exclude: list[str] = field(default_factory=list)
 
     # Networking
-    proxy_address: str = "10.0.0.1:4000"  # AI proxy on host
+    proxy_address: str = ""               # AI proxy on host (default: auto-detect)
     forward_ports: list[int] = field(default_factory=lambda: [3000, 8080])
 
     # Browser profile

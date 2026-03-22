@@ -206,9 +206,25 @@ async def create_vm(req: CreateVMReq):
 
 @router.post("/vms/{vm_id}/start")
 async def start_vm(vm_id: str):
-    if _vms().start_vm(vm_id):
-        return {"ok": True}
-    raise HTTPException(500, "Failed to start VM")
+    vms = _vms()
+    vm = vms.vms.get(vm_id)
+    if not vm:
+        raise HTTPException(404, f"VM '{vm_id}' not found")
+
+    try:
+        success = vms.start_vm(vm_id)
+        if success:
+            return {"ok": True, "vm_id": vm_id, "state": "running"}
+        backend = getattr(vm, "backend", "unknown")
+        raise HTTPException(
+            500,
+            f"Failed to start VM '{vm_id}' (backend={backend}). "
+            "Check server logs for details.",
+        )
+    except HTTPException:
+        raise
+    except Exception as e:
+        raise HTTPException(500, f"Failed to start VM: {e}")
 
 
 @router.post("/vms/{vm_id}/stop")

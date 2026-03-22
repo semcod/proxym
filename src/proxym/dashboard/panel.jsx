@@ -39,7 +39,7 @@ function Card({ title, children, className = "" }) {
 }
 
 function ModelsTable({ models }) {
-  if (!models?.length) return <p className="text-gray-500 text-sm">No models available</p>;
+  if (!models || !models.length) return <p className="text-gray-500 text-sm">No models available</p>;
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs">
@@ -731,7 +731,7 @@ function Dashboard() {
       <main className="max-w-7xl mx-auto px-6 py-6">
         {data.tab === "overview" && <OverviewTab {...data} />}
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
-        {data.tab === "models" && <Card title={`Available Models (${data.models.length})`}><ModelsTable models={data.models} /></Card>}
+        {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />

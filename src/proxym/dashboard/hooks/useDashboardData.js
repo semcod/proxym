@@ -60,6 +60,24 @@ function useResources() {
   return { accounts, vms, context, refresh };
 }
 
+function useLogs() {
+  const [logs, setLogs] = useState([]);
+  const [logsError, setLogsError] = useState(null);
+  const [logsSource, setLogsSource] = useState(null);
+  const refresh = useCallback(async () => {
+    try {
+      const l = await get("/dashboard/logs?lines=50");
+      setLogs(l?.logs || []);
+      setLogsError(l?.error || null);
+      setLogsSource(l?.source || null);
+    } catch (e) {
+      setLogsError(e.message);
+      setLogs([]);
+    }
+  }, []);
+  return { logs, logsError, logsSource, refresh };
+}
+
 function useDashboardData() {
   // Read initial tab from URL hash
   const getInitialTab = () => {
@@ -95,14 +113,15 @@ function useDashboardData() {
   const modelsHook = useModels();
   const providersHook = useProviders();
   const resourcesHook = useResources();
+  const logsHook = useLogs();
 
   const refresh = useCallback(async () => {
     const isUp = await healthHook.refresh();
     if (isUp) {
-      await Promise.all([budgetHook.refresh(), modelsHook.refresh(), providersHook.refresh(), resourcesHook.refresh()]);
+      await Promise.all([budgetHook.refresh(), modelsHook.refresh(), providersHook.refresh(), resourcesHook.refresh(), logsHook.refresh()]);
     }
     setLastRefresh(new Date());
-  }, [healthHook.refresh, budgetHook.refresh, modelsHook.refresh, providersHook.refresh, resourcesHook.refresh]);
+  }, [healthHook.refresh, budgetHook.refresh, modelsHook.refresh, providersHook.refresh, resourcesHook.refresh, logsHook.refresh]);
 
   useEffect(() => {
     refresh();
@@ -121,6 +140,9 @@ function useDashboardData() {
     accounts: resourcesHook.accounts,
     vms: resourcesHook.vms,
     context: resourcesHook.context,
+    logs: logsHook.logs,
+    logsError: logsHook.logsError,
+    logsSource: logsHook.logsSource,
     lastRefresh, refresh,
   };
 }

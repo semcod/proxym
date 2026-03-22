@@ -756,7 +756,7 @@ class VMOrchestrator(
 
     def __init__(self, config_dir: str = "~/.config/proxym/vms",
                  images_dir: str = "~/.local/share/proxym/images",
-                 overlays_dir: str = "~/.local/share/proxym/overlays",
+                 overlays_dir: str = "/var/tmp/proxym-overlays",
                  profiles_dir: str = "~/.config/proxym/profiles",
                  projects_root: str = "~/github"):
         self.config_dir = Path(config_dir).expanduser()
