@@ -21,7 +21,7 @@ from pathlib import Path
 from typing import Any
 
 import httpx
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Request
 
 from proxym.config import get_settings
 
@@ -67,12 +67,32 @@ _CONFLICTING_EXTENSIONS = [
 ]
 
 
+async def _probe_first_ok(urls: list[str]) -> tuple[str | None, httpx.Response | None, str | None]:
+    async with httpx.AsyncClient(timeout=5.0) as client:
+        last_err: str | None = None
+        for url in urls:
+            try:
+                resp = await client.get(url, follow_redirects=True)
+                if resp.status_code < 500:
+                    return url, resp, None
+            except Exception as e:
+                last_err = str(e)
+        return None, None, last_err
+
+
 async def _check_vscode_status() -> dict[str, Any]:
     """Check if VS Code Web is running and accessible."""
     settings = get_settings()
-    # Use internal docker network name or localhost
-    vscode_url = f"http://proxym-vscode:{settings.vscode_port}"
-    public_url = f"http://localhost:{settings.vscode_port}"
+    internal_candidates = [
+        f"http://proxym-vscode:{settings.vscode_port}",
+        f"http://vscode:{settings.vscode_port}",
+    ]
+    public_candidates = [
+        f"http://localhost:{settings.vscode_port}",
+        f"http://127.0.0.1:{settings.vscode_port}",
+    ]
+    vscode_url = internal_candidates[0]
+    public_url = public_candidates[0]
     
     result = {
         "service": "vscode",
@@ -84,24 +104,25 @@ async def _check_vscode_status() -> dict[str, Any]:
         "details": {},
     }
     
-    try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            response = await client.get(vscode_url, follow_redirects=True)
-            result["reachable"] = response.status_code < 500
-            result["details"]["status_code"] = response.status_code
-            result["details"]["has_login_form"] = "password" in response.text.lower() or response.status_code == 401
-    except Exception as e:
-        result["details"]["error"] = str(e)
+    url, response, err = await _probe_first_ok(public_candidates + internal_candidates)
+    if response is not None and url is not None:
+        result["reachable"] = True
+        result["url"] = url
+        result["details"]["status_code"] = response.status_code
+        result["details"]["has_login_form"] = (
+            "password" in response.text.lower() or response.status_code in (401, 403)
+        )
+    else:
+        result["details"]["error"] = err or "All connection attempts failed"
     
     return result
 
 
-async def _check_llm_proxy() -> dict[str, Any]:
+async def _check_llm_proxy(base_url: str) -> dict[str, Any]:
     """Check LLM proxy connectivity and available models."""
     settings = get_settings()
-    # Use localhost since we're inside the proxy container
-    proxy_url = f"http://127.0.0.1:{_INTERNAL_PORT}"
-    public_url = settings.default_proxy_url or f"http://127.0.0.1:{settings.port}"
+    proxy_url = base_url.rstrip("/")
+    public_url = proxy_url
     api_key = settings.master_key
     
     result = {
@@ -148,36 +169,55 @@ async def _check_roo_cline_config() -> dict[str, Any]:
         "details": {},
     }
     
-    # Check container path (when running inside docker)
-    container_settings = Path("/home/coder/.local/share/code-server/User/settings.json")
-    if container_settings.exists():
-        settings_file = container_settings
-    
+    data: dict[str, Any] | None = None
+
     if settings_file.exists():
         result["settings_file_exists"] = True
         try:
             data = json.loads(settings_file.read_text())
-            result["api_provider"] = data.get("roo-cline.apiProvider")
-            result["base_url"] = data.get("roo-cline.openAiBaseUrl")
-            result["configured"] = (
-                result["api_provider"] == "openai" and 
-                result["base_url"] and 
-                settings.default_proxy_url in result["base_url"]
-            )
-            result["details"]["model_id"] = data.get("roo-cline.openAiModelId")
-            result["details"]["custom_modes_count"] = len(data.get("roo-cline.customModes", []))
-            result["details"]["has_api_key"] = bool(data.get("roo-cline.openAiApiKey"))
-            # Check mode configs
-            modes = data.get("roo-cline.modeApiConfigs", {})
-            result["details"]["mode_configs"] = list(modes.keys()) if modes else []
-            # Check MCP servers
-            mcp = data.get("roo-cline.mcpServers", {})
-            result["details"]["mcp_servers"] = list(mcp.keys()) if mcp else []
-            # Trust & theme
-            result["details"]["workspace_trust_disabled"] = data.get("security.workspace.trust.enabled") is False
-            result["details"]["color_theme"] = data.get("workbench.colorTheme")
         except Exception as e:
             result["details"]["error"] = str(e)
+
+    if data is None:
+        docker_bin = shutil.which("docker")
+        if docker_bin:
+            try:
+                proc = await asyncio.to_thread(
+                    subprocess.run,
+                    [
+                        "docker",
+                        "exec",
+                        "proxym-vscode",
+                        "cat",
+                        "/home/coder/.local/share/code-server/User/settings.json",
+                    ],
+                    capture_output=True,
+                    text=True,
+                    timeout=10,
+                )
+                if proc.returncode == 0 and proc.stdout.strip():
+                    result["settings_file_exists"] = True
+                    data = json.loads(proc.stdout)
+                elif proc.returncode != 0:
+                    result["details"]["docker_error"] = proc.stderr.strip()
+            except Exception as e:
+                result["details"]["docker_error"] = str(e)
+
+    if data is not None:
+        result["api_provider"] = data.get("roo-cline.apiProvider")
+        result["base_url"] = data.get("roo-cline.openAiBaseUrl")
+        result["configured"] = (
+            result["api_provider"] == "openai" and bool(result["base_url"]) and bool(data.get("roo-cline.openAiApiKey"))
+        )
+        result["details"]["model_id"] = data.get("roo-cline.openAiModelId")
+        result["details"]["custom_modes_count"] = len(data.get("roo-cline.customModes", []))
+        result["details"]["has_api_key"] = bool(data.get("roo-cline.openAiApiKey"))
+        modes = data.get("roo-cline.modeApiConfigs", {})
+        result["details"]["mode_configs"] = list(modes.keys()) if modes else []
+        mcp = data.get("roo-cline.mcpServers", {})
+        result["details"]["mcp_servers"] = list(mcp.keys()) if mcp else []
+        result["details"]["workspace_trust_disabled"] = data.get("security.workspace.trust.enabled") is False
+        result["details"]["color_theme"] = data.get("workbench.colorTheme")
     
     return result
 
@@ -343,7 +383,7 @@ async def _check_copilot_conflict() -> dict[str, Any]:
     return result
 
 
-async def _check_agent_setup() -> dict[str, Any]:
+async def _check_agent_setup(base_url: str) -> dict[str, Any]:
     """Comprehensive agent readiness check — config + connectivity + extension."""
     result = {
         "service": "agent_setup",
@@ -384,7 +424,7 @@ async def _check_agent_setup() -> dict[str, Any]:
     })
 
     # 2. Check proxy reachable
-    proxy_status = await _check_llm_proxy()
+    proxy_status = await _check_llm_proxy(base_url=base_url)
     checks.append({
         "name": "LLM proxy reachable",
         "pass": proxy_status["reachable"],
@@ -486,7 +526,7 @@ async def _test_agent_completion() -> dict[str, Any]:
 
 
 @router.get("/status")
-async def run_all_tests():
+async def run_all_tests(request: Request):
     """Run all diagnostic tests and return comprehensive status."""
     test_names = [
         "vscode", "llm_proxy", "roo_cline",
@@ -495,12 +535,12 @@ async def run_all_tests():
     ]
     tests = [
         _check_vscode_status(),
-        _check_llm_proxy(),
+        _check_llm_proxy(base_url=str(request.base_url).rstrip("/")),
         _check_roo_cline_config(),
         _check_extensions(),
         _check_providers_config(),
         _check_copilot_conflict(),
-        _check_agent_setup(),
+        _check_agent_setup(base_url=str(request.base_url).rstrip("/")),
         _test_agent_completion(),
     ]
 
@@ -547,9 +587,9 @@ async def test_vscode():
 
 
 @router.get("/proxy")
-async def test_proxy():
+async def test_proxy(request: Request):
     """Test LLM proxy connectivity."""
-    return await _check_llm_proxy()
+    return await _check_llm_proxy(base_url=str(request.base_url).rstrip("/"))
 
 
 @router.get("/roo")
@@ -577,9 +617,9 @@ async def test_copilot():
 
 
 @router.get("/agent-setup")
-async def test_agent_setup():
+async def test_agent_setup(request: Request):
     """Comprehensive agent readiness check."""
-    return await _check_agent_setup()
+    return await _check_agent_setup(base_url=str(request.base_url).rstrip("/"))
 
 
 @router.get("/agent")

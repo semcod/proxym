@@ -59,6 +59,13 @@ def _serve_concat_files(paths: list[str], media_type: str, charset_header: str |
     return Response(content=content, media_type=media_type, headers=headers)
 
 
+@router.get("/")
+async def root_redirect():
+    """Redirect root to dashboard."""
+    from fastapi.responses import RedirectResponse
+    return RedirectResponse(url="/dashboard-ui")
+
+
 @router.get("/dashboard-ui")
 async def dashboard_ui():
     """Serve the React dashboard UI."""

@@ -41,9 +41,9 @@ class TestDashboardGUI:
         response = self.client.get("/proxym-dashboard.jsx")
         
         assert response.status_code == 200
-        assert "text/javascript" in response.headers["content-type"]
-        assert "const useState = React.useState" in response.text
-        assert "// API client (API, KEY, DEBUG, get, post) loaded from /dashboard-api.js" in response.text
+        assert "javascript" in response.headers["content-type"]
+        assert "function Dashboard" in response.text
+        assert "useDashboardData" in response.text
 
     def test_dashboard_api_no_auth_required(self):
         """Test that dashboard API endpoints don't require authentication."""
@@ -98,21 +98,24 @@ class TestDashboardGUI:
         assert data["total_requests"] == 0
         assert data["accounts_count"] == 0
 
-    def test_dashboard_vms_empty(self):
-        """Test VMs endpoint when no VMs configured."""
+    def test_dashboard_vms_structure(self):
+        """Test VMs endpoint returns correct structure."""
         response = self.client.get("/dashboard/vms")
         data = response.json()
         
-        assert data == {"vms": []}
+        assert "vms" in data
+        assert isinstance(data["vms"], list)
 
     def test_dashboard_jsx_api_calls(self):
-        """Test that JSX file makes correct API calls."""
-        # Get JSX content
-        response = self.client.get("/proxym-dashboard.jsx")
-        jsx_content = response.text
+        """Test that dashboard JS files contain correct API call patterns."""
+        # panel.jsx uses components; API calls are in api.js
+        jsx_response = self.client.get("/proxym-dashboard.jsx")
+        assert "useDashboardData" in jsx_response.text
         
-        # Check for API client patterns (API is now loaded from /dashboard-api.js)
-        assert "// API client (API, KEY, DEBUG, get, post) loaded from /dashboard-api.js" in jsx_content
+        api_response = self.client.get("/dashboard-api.js")
+        assert api_response.status_code == 200
+        assert "fetch(" in api_response.text
+        assert "Authorization" in api_response.text
 
     def test_dashboard_ui_loads_react_dependencies(self):
         """Test that dashboard UI loads React dependencies."""

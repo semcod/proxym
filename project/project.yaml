@@ -3,20 +3,40 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T15:22:11Z'
+  analyzed_at: '2026-03-22T21:33:15Z'
   tool: code2llm
   stats:
-    files: 69
-    lines: 19373
-    functions: 579
+    files: 71
+    lines: 19985
+    functions: 609
     classes: 62
 health:
-  cc_avg: 3.4
-  critical_count: 29
+  cc_avg: 3.5
+  critical_count: 30
   critical_limit: 10
   duplicates: 0
   cycles: 0
   alerts:
+  - type: cc_exceeded
+    target: _SpeechRecognition
+    value: 55
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: VoiceChat
+    value: 55
+    limit: 15
+    severity: critical
+  - type: high_fan_out
+    target: VoiceChat
+    value: 47
+    limit: 10
+    severity: critical
+  - type: high_fan_out
+    target: _SpeechRecognition
+    value: 46
+    limit: 10
+    severity: critical
   - type: cc_exceeded
     target: DiagRooConfig
     value: 29
@@ -83,41 +103,83 @@ health:
     limit: 10
     severity: error
   - type: high_fan_out
+    target: ollama_status
+    value: 17
+    limit: 10
+    severity: error
+  - type: high_fan_out
+    target: sendMessage
+    value: 17
+    limit: 10
+    severity: error
+  - type: high_fan_out
     target: analyze_request
     value: 15
     limit: 10
     severity: error
-  - type: high_fan_out
-    target: sortColumn
-    value: 15
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: table
-    value: 15
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: table_body_rows
-    value: 15
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: no_rows
-    value: 15
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: footer
-    value: 15
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: ratio_columns
-    value: 15
-    limit: 10
-    severity: error
 modules:
+- path: src/proxym/dashboard/components/voice.jsx
+  lines: 326
+  classes: 0
+  methods: 18
+  cc_max: 55
+  inbound_deps: 0
+  exports:
+  - name: VoiceChat
+    type: function
+    cc: 55
+    flag: split
+    fan_out: 47
+  - name: recognitionRef
+    type: function
+    cc: 2
+  - name: messagesEndRef
+    type: function
+    cc: 2
+  - name: startListening
+    type: function
+    cc: 5
+    fan_out: 12
+  - name: recognition
+    type: function
+    cc: 3
+  - name: transcript
+    type: function
+    cc: 3
+  - name: stopListening
+    type: function
+    cc: 2
+  - name: speak
+    type: function
+    cc: 3
+  - name: utterance
+    type: function
+    cc: 1
+  - name: stopSpeaking
+    type: function
+    cc: 1
+  - name: sendMessage
+    type: function
+    cc: 11
+    fan_out: 17
+  - name: r
+    type: function
+    cc: 1
+  - name: err
+    type: function
+    cc: 1
+  - name: data
+    type: function
+    cc: 2
+  - name: content
+    type: function
+    cc: 2
+  - name: handler
+    type: function
+    cc: 7
+  - name: clearChat
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
   lines: 59
   classes: 0
@@ -396,69 +458,6 @@ modules:
   - name: DiagCopilot
     type: function
     cc: 5
-- path: src/proxym/dashboard/components/vms.jsx
-  lines: 252
-  classes: 0
-  methods: 17
-  cc_max: 19
-  inbound_deps: 10
-  exports:
-  - name: useVMSort
-    type: function
-    cc: 19
-    flag: split
-  - name: sorted
-    type: function
-    cc: 19
-    flag: split
-  - name: cmp
-    type: function
-    cc: 17
-    flag: split
-  - name: useVMSelection
-    type: function
-    cc: 12
-    fan_out: 11
-  - name: handleSelect
-    type: function
-    cc: 2
-  - name: next
-    type: function
-    cc: 1
-  - name: handleSelectAll
-    type: function
-    cc: 5
-  - name: handleBulkAction
-    type: function
-    cc: 5
-  - name: vmIds
-    type: function
-    cc: 5
-  - name: VMCard
-    type: function
-    cc: 9
-  - name: actions
-    type: function
-    cc: 1
-  - name: VMsPanel
-    type: function
-    cc: 10
-    fan_out: 12
-  - name: sel
-    type: function
-    cc: 3
-  - name: handleAction
-    type: function
-    cc: 3
-  - name: runningCount
-    type: function
-    cc: 3
-  - name: stoppedCount
-    type: function
-    cc: 3
-  - name: pausedCount
-    type: function
-    cc: 3
 - path: src/proxym/dashboard/components/diagnostics.jsx
   lines: 117
   classes: 0
@@ -520,7 +519,7 @@ modules:
   classes: 4
   methods: 24
   cc_max: 13
-  inbound_deps: 1
+  inbound_deps: 2
   exports:
   - name: CreateAccountReq
     type: class
@@ -602,6 +601,87 @@ modules:
     type: function
     cc: 13
     fan_out: 14
+- path: src/proxym/api/console.py
+  lines: 232
+  classes: 0
+  methods: 4
+  cc_max: 12
+  inbound_deps: 0
+  exports:
+  - name: routing_test
+    type: function
+    cc: 7
+    fan_out: 11
+  - name: ollama_status
+    type: function
+    cc: 8
+    fan_out: 17
+  - name: vm_console
+    type: function
+    cc: 3
+- path: src/proxym/dashboard/components/vms.jsx
+  lines: 260
+  classes: 0
+  methods: 23
+  cc_max: 12
+  inbound_deps: 10
+  exports:
+  - name: useVMSort
+    type: function
+    cc: 4
+  - name: sorted
+    type: function
+    cc: 4
+  - name: cmp
+    type: function
+    cc: 2
+  - name: r
+    type: function
+    cc: 1
+  - name: useVMSelection
+    type: function
+    cc: 12
+    fan_out: 11
+  - name: handleSelect
+    type: function
+    cc: 2
+  - name: next
+    type: function
+    cc: 1
+  - name: handleSelectAll
+    type: function
+    cc: 5
+  - name: handleBulkAction
+    type: function
+    cc: 5
+  - name: vmIds
+    type: function
+    cc: 5
+  - name: VMCard
+    type: function
+    cc: 9
+  - name: actions
+    type: function
+    cc: 1
+  - name: VMsPanel
+    type: function
+    cc: 10
+    fan_out: 12
+  - name: sel
+    type: function
+    cc: 3
+  - name: handleAction
+    type: function
+    cc: 3
+  - name: runningCount
+    type: function
+    cc: 3
+  - name: stoppedCount
+    type: function
+    cc: 3
+  - name: pausedCount
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/components/accounts.jsx
   lines: 76
   classes: 0
@@ -747,6 +827,31 @@ modules:
   - name: detect_project
     type: function
     cc: 8
+- path: src/proxym/dashboard/panel.jsx
+  lines: 35
+  classes: 0
+  methods: 6
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 9
+  - name: useEffect
+    type: function
+    cc: 9
+  - name: useCallback
+    type: function
+    cc: 9
+  - name: Dashboard
+    type: function
+    cc: 9
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/router/strategy.py
   lines: 263
   classes: 3
@@ -905,31 +1010,6 @@ modules:
   - name: i
     type: function
     cc: 1
-- path: src/proxym/dashboard/panel.jsx
-  lines: 34
-  classes: 0
-  methods: 6
-  cc_max: 8
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 8
-  - name: useEffect
-    type: function
-    cc: 8
-  - name: useCallback
-    type: function
-    cc: 8
-  - name: Dashboard
-    type: function
-    cc: 8
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: src/proxym/providers/__init__.py
   lines: 330
   classes: 3
@@ -1078,6 +1158,73 @@ modules:
   - name: _StateMixin
     type: class
     cc_avg: 5.0
+- path: src/proxym/api/frontend.py
+  lines: 286
+  classes: 0
+  methods: 22
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: dashboard_ui
+    type: function
+    cc: 2
+  - name: dashboard_hook_js
+    type: function
+    cc: 1
+  - name: dashboard_api_js
+    type: function
+    cc: 1
+  - name: dashboard_formatters_js
+    type: function
+    cc: 1
+  - name: dashboard_ui_jsx
+    type: function
+    cc: 1
+  - name: dashboard_models_jsx
+    type: function
+    cc: 1
+  - name: dashboard_accounts_jsx
+    type: function
+    cc: 1
+  - name: dashboard_layout_jsx
+    type: function
+    cc: 1
+  - name: dashboard_overview_jsx
+    type: function
+    cc: 1
+  - name: dashboard_vms_jsx
+    type: function
+    cc: 1
+  - name: dashboard_logs_jsx
+    type: function
+    cc: 1
+  - name: dashboard_voice_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_helpers_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_infrastructure_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_config_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_extensions_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diag_agent_jsx
+    type: function
+    cc: 1
+  - name: dashboard_diagnostics_jsx
+    type: function
+    cc: 1
+  - name: dashboard_jsx
+    type: function
+    cc: 1
+  - name: get_frontend_config
+    type: function
+    cc: 2
 - path: src/proxym/api/system.py
   lines: 138
   classes: 0
@@ -1272,70 +1419,6 @@ modules:
     type: function
     cc: 5
     fan_out: 10
-- path: src/proxym/api/frontend.py
-  lines: 246
-  classes: 0
-  methods: 20
-  cc_max: 5
-  inbound_deps: 0
-  exports:
-  - name: dashboard_ui
-    type: function
-    cc: 2
-  - name: dashboard_hook_js
-    type: function
-    cc: 1
-  - name: dashboard_api_js
-    type: function
-    cc: 1
-  - name: dashboard_formatters_js
-    type: function
-    cc: 1
-  - name: dashboard_ui_jsx
-    type: function
-    cc: 1
-  - name: dashboard_models_jsx
-    type: function
-    cc: 1
-  - name: dashboard_accounts_jsx
-    type: function
-    cc: 1
-  - name: dashboard_layout_jsx
-    type: function
-    cc: 1
-  - name: dashboard_overview_jsx
-    type: function
-    cc: 1
-  - name: dashboard_vms_jsx
-    type: function
-    cc: 1
-  - name: dashboard_logs_jsx
-    type: function
-    cc: 1
-  - name: dashboard_diag_helpers_jsx
-    type: function
-    cc: 1
-  - name: dashboard_diag_infrastructure_jsx
-    type: function
-    cc: 1
-  - name: dashboard_diag_config_jsx
-    type: function
-    cc: 1
-  - name: dashboard_diag_extensions_jsx
-    type: function
-    cc: 1
-  - name: dashboard_diag_agent_jsx
-    type: function
-    cc: 1
-  - name: dashboard_diagnostics_jsx
-    type: function
-    cc: 1
-  - name: dashboard_jsx
-    type: function
-    cc: 1
-  - name: get_frontend_config
-    type: function
-    cc: 2
 - path: src/proxym/cli/dsl.py
   lines: 254
   classes: 2
@@ -1692,7 +1775,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 14
+  inbound_deps: 15
   exports:
   - name: Settings
     type: class
@@ -1724,7 +1807,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 50
+  lines: 51
   classes: 0
   methods: 2
   cc_max: 3
@@ -1737,7 +1820,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/main.py
-  lines: 140
+  lines: 142
   classes: 0
   methods: 2
   cc_max: 3
@@ -1876,7 +1959,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/api/__init__.py
-  lines: 18
+  lines: 20
   classes: 0
   methods: 0
   cc_max: 0
@@ -1925,6 +2008,12 @@ modules:
   cc_max: 0
   inbound_deps: 0
 hotspots:
+- name: VoiceChat
+  fan_out: 47
+  note: Orchestrates 47 calls
+- name: _SpeechRecognition
+  fan_out: 46
+  note: Orchestrates 46 calls
 - name: useDashboardData
   fan_out: 20
   note: Orchestrates 20 calls
@@ -1937,26 +2026,28 @@ hotspots:
 - name: _detect_chromium_family
   fan_out: 17
   note: Detect profiles for Chrome/Chromium from Local State file.
+- name: ollama_status
+  fan_out: 17
+  note: Check Ollama connectivity and list available local models.
+- name: sendMessage
+  fan_out: 17
+  note: Orchestrates 17 calls
 - name: analyze_request
   fan_out: 15
   note: Analysis pipeline, 15 stages
 - name: sortColumn
   fan_out: 15
   note: Orchestrates 15 calls
-- name: table
-  fan_out: 15
-  note: Orchestrates 15 calls
-- name: table_body_rows
-  fan_out: 15
-  note: Orchestrates 15 calls
-- name: no_rows
-  fan_out: 15
-  note: Orchestrates 15 calls
-- name: footer
-  fan_out: 15
-  note: Orchestrates 15 calls
 refactoring:
   priorities:
+  - action: Split _SpeechRecognition (CC=55 → target CC<10)
+    impact: high
+    effort: low
+    module: voice.jsx
+  - action: Split VoiceChat (CC=55 → target CC<10)
+    impact: high
+    effort: low
+    module: voice.jsx
   - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -1999,22 +2090,13 @@ refactoring:
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
-  - action: Split useVMSort (CC=19 → target CC<10)
-    impact: medium
-    effort: low
-    module: vms.jsx
-  - action: Split sorted (CC=19 → target CC<10)
-    impact: medium
-    effort: low
-    module: vms.jsx
-  - action: Split cmp (CC=17 → target CC<10)
-    impact: medium
-    effort: low
-    module: vms.jsx
   - action: Split DiagExtensions (CC=20 → target CC<10)
     impact: medium
     effort: low
     module: DiagExtensions.jsx
+  - action: Reduce VoiceChat fan-out (currently 47)
+    impact: medium
+    effort: medium
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -2022,7 +2104,7 @@ evolution:
   lines: 11396
   note: Automated analysis
 - date: '2026-03-22'
-  cc_avg: 3.4
-  critical: 29
-  lines: 19373
+  cc_avg: 3.5
+  critical: 30
+  lines: 19985
   note: Automated analysis

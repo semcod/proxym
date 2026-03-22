@@ -107,7 +107,7 @@ function DiagnosticsPanel() {
           <h3 className="text-xs font-semibold text-gray-500 uppercase tracking-wider mb-2">Dane dostępowe</h3>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs font-mono text-gray-700">
             <div><span className="text-gray-400">VS Code:</span> localhost:8080</div>
-            <div><span className="text-gray-400">Proxy API:</span> localhost:5001</div>
+            <div><span className="text-gray-400">Proxy API:</span> {_api().replace(/^https?:\/\//, '')}</div>
             <div><span className="text-gray-400">Dashboard:</span> /dashboard-ui</div>
           </div>
         </div>
