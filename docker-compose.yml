@@ -1,6 +1,20 @@
 # docker-compose.yml — Local development
 # Usage: docker compose up -d
 # Test:  curl http://localhost:4000/health
+#
+# VS Code Web:      docker compose --profile vscode up -d
+# Full stack:       docker compose --profile vscode --profile webui up -d
+# Dostęp:
+#   proxym API:       http://localhost:4000
+#   VS Code Web:      http://localhost:8080  (hasło z VSCODE_PASSWORD)
+#   Open WebUI:       http://localhost:3000  (profil webui)
+
+# ──────────────────────────────────────────────────────────────
+# SIECI
+# ──────────────────────────────────────────────────────────────
+networks:
+  proxym-net:
+    driver: bridge
 
 services:
   # ── AI Proxy Server ─────────────────────────────────────────
@@ -10,7 +24,7 @@ services:
       dockerfile: Dockerfile
     container_name: proxym
     ports:
-      - "4000:4000"
+      - "${AI_PROXY_PORT:-4000}:4000"
     env_file: .env
     environment:
       - REDIS_URL=redis://redis:6379/0
@@ -18,14 +32,17 @@ services:
       redis:
         condition: service_healthy
     volumes:
-      # Mount project dir for delta context buffer
       - ./project:/app/project:ro
+      - proxym-data:/app/data
+    networks:
+      - proxym-net
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:4000/health"]
+      test: ["CMD", "curl", "-sf", "http://localhost:4000/health"]
       interval: 15s
       timeout: 5s
       retries: 3
+      start_period: 10s
 
   # ── Redis (cache + semantic search) ─────────────────────────
   redis:
@@ -36,6 +53,8 @@ services:
       - "8001:8001"   # RedisInsight UI
     volumes:
       - redis-data:/data
+    networks:
+      - proxym-net
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 10s
@@ -43,6 +62,60 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # ── VS Code Web — edytor w przeglądarce z Roo Code ─────────
+  vscode:
+    build:
+      context: ./services/vscode
+      dockerfile: Dockerfile
+    container_name: proxym-vscode
+    restart: unless-stopped
+    ports:
+      - "${VSCODE_PORT:-8080}:8080"
+    environment:
+      WORKSPACE_NAME: ${VSCODE_WORKSPACE_NAME:-proxym}
+      PROXYM_API_BASE: ${PROXYM_API_BASE:-http://proxy:4000/v1}
+      PROXYM_API_KEY: ${AI_PROXY_MASTER_KEY:-sk-proxy-local-dev}
+      VSCODE_MODEL_CODE: ${VSCODE_MODEL_CODE:-balanced}
+      VSCODE_MODEL_ARCHITECT: ${VSCODE_MODEL_ARCHITECT:-free}
+      VSCODE_MODEL_DEBUG: ${VSCODE_MODEL_DEBUG:-cheap}
+      VSCODE_MODEL_ASK: ${VSCODE_MODEL_ASK:-free}
+      VSCODE_MODEL_OPUS: ${VSCODE_MODEL_OPUS:-premium}
+    volumes:
+      - ${VSCODE_PROJECT_PATH:-.}:/home/coder/project:rw
+      - vscode-extensions:/home/coder/.local/share/code-server/extensions
+      - vscode-user-data:/home/coder/.local/share/code-server/User
+    networks:
+      - proxym-net
+    depends_on:
+      proxy:
+        condition: service_healthy
+    profiles:
+      - vscode
+
+  # ── Open WebUI — chat interface (opcjonalne) ────────────────
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    container_name: proxym-open-webui
+    restart: unless-stopped
+    ports:
+      - "${OPEN_WEBUI_PORT:-3000}:8080"
+    environment:
+      OPENAI_API_BASE_URL: http://proxy:4000/v1
+      OPENAI_API_KEY: ${AI_PROXY_MASTER_KEY:-sk-proxy-local-dev}
+      WEBUI_NAME: proxym Chat
+    volumes:
+      - open-webui-data:/app/backend/data
+    networks:
+      - proxym-net
+    depends_on:
+      proxy:
+        condition: service_healthy
+    profiles:
+      - webui
 
 volumes:
   redis-data:
+  proxym-data:
+  vscode-extensions:
+  vscode-user-data:
+  open-webui-data:

@@ -1,6 +1,6 @@
-# proxy | 62f 9815L | python:52,javascript:5,shell:5
+# proxy | 70f 10241L | python:59,javascript:5,shell:6
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[62]:
+M[70]:
   TODO/entrypoint.sh,266
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
@@ -9,8 +9,10 @@ M[62]:
   project/examples/advanced_usage.py,9
   project/examples/quickstart.py,16
   scripts/jetson-entrypoint.sh,43
+  scripts/proxym-voice-chat.py,73
   scripts/proxym-voice-server.sh,64
   scripts/setup.sh,93
+  services/vscode/entrypoint.sh,266
   src/proxym/__init__.py,3
   src/proxym/accounts/__init__.py,346
   src/proxym/api/__init__.py,16
@@ -31,13 +33,14 @@ M[62]:
   src/proxym/cli/tts.py,85
   src/proxym/cli/vms.py,107
   src/proxym/cli/voice.py,81
-  src/proxym/config.py,118
+  src/proxym/cli/vscode.py,81
+  src/proxym/config.py,124
   src/proxym/context/__init__.py,24
   src/proxym/context/_context.py,33
   src/proxym/context/detector.py,208
   src/proxym/context/session.py,144
   src/proxym/context/tool_selector.py,101
-  src/proxym/ctl.py,306
+  src/proxym/ctl.py,364
   src/proxym/dashboard/__init__.py,401
   src/proxym/dashboard/api.js,11
   src/proxym/dashboard/hooks/useDashboardData.js,148
@@ -57,7 +60,12 @@ M[62]:
   src/proxym/virt/_config.py,94
   src/proxym/virt/_enums.py,18
   src/proxym/virt/_infra.py,118
-  src/proxym/virt/_orchestrator.py,808
+  src/proxym/virt/_lifecycle.py,207
+  src/proxym/virt/_orchestrator.py,94
+  src/proxym/virt/_project.py,45
+  src/proxym/virt/_snapshot.py,90
+  src/proxym/virt/_state.py,94
+  src/proxym/virt/_vm_config.py,220
   src/proxym/virt/browser_profiles.py,325
   src/proxym/virt/clonebox_adapter.py,209
   src/proxym/virt/profiles/__init__.py,69
@@ -240,17 +248,9 @@ D:
     system_status()
     list_providers()
     get_logs(lines;level)
-  src/proxym/virt/_orchestrator.py:
-    e: _InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin,VMOrchestrator
-    _InfraMixin: _run(1),check_libvirt_available(-1),_is_virtiofs_available(-1),_generate_domain_xml(1)  # Low-level helpers: shell commands and libvirt XML generation...
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin
     _LifecycleMixin: create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
-    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
-    _ProjectMixin: switch_project(2),_remount_project(2)  # Project switching (hot-swap code mounts)...
-    _ConfigMixin: _generate_vm_key(2),_get_git_config(0),_render_template(2),_load_profile_cloud_init(1),_inject_vm_config(1),_save_vm_key_mapping(2),resolve_vm_key_account(1)  # VM configuration injection: API keys, templates, cloud-init ...
-    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
-
-Backend selectio...
   src/proxym/cli/system.py:
     e: cmd_serve,cmd_status,cmd_models
     cmd_serve(args)
@@ -289,6 +289,9 @@ Parame...
     _scan_chrome_cookies(cookies_file)
     _dir_size_mb(path)
     _chrome_config_dir(browser)
+  src/proxym/virt/_vm_config.py:
+    e: _ConfigMixin
+    _ConfigMixin: _generate_vm_key(2),_get_git_config(0),_render_template(2),_load_profile_cloud_init(1),_inject_vm_config(1),_save_vm_key_mapping(2),resolve_vm_key_account(1)  # VM configuration injection: API keys, templates, cloud-init ...
   src/proxym/virt/_config.py:
     e: ProjectsConfig,VMConfig,VMStatus
     ProjectsConfig: filter_projects(1)  # Configuration for shared project mounts from the host...
@@ -393,6 +396,9 @@ Tracks spend ...
     refresh()
     isUp()
     i()
+  src/proxym/virt/_state.py:
+    e: _StateMixin
+    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
   src/proxym/api/_pipeline.py:
     e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
     CompletionPipeline: __init__(3),execute(0),_build_context(0),_route(0),_inject_tools(0),_touch_session(0),_run(0),_build_kwargs(0),_execute_with_fallbacks(1),_make_stream_response(3),_make_non_stream_response(4),_stream_wrapper(3)  # Structured pipeline for processing a chat completion request...
@@ -404,6 +410,9 @@ Tracks spend ...
     e: AuthMiddleware,CostTrackingMiddleware
     AuthMiddleware(BaseHTTPMiddleware): __init__(2),dispatch(2)  # Simple bearer token auth (matches LiteLLM master_key pattern...
     CostTrackingMiddleware(BaseHTTPMiddleware): dispatch(2)  # Log request timing and attach cost headers to responses...
+  src/proxym/virt/_snapshot.py:
+    e: _SnapshotMixin
+    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
   src/proxym/cli/browser.py:
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
     cmd_browser_list(args)
@@ -454,12 +463,22 @@ Parameters
     list_models()
     budget_status()
     context_stats()
+  scripts/proxym-voice-chat.py:
+    e: check_voice_deps,install_voice_deps,main
+    check_voice_deps()
+    install_voice_deps()
+    main()
   src/proxym/virt/clonebox_adapter.py:
     e: CloneBoxResult,CloneBoxAdapter
     CloneBoxResult:  # Result of a clonebox CLI invocation...
     CloneBoxAdapter: __init__(1),is_available(0),version(0),create_vm(3),start_vm(1),stop_vm(1),snapshot(2),restore_snapshot(2),health(1),delete_vm(1),list_vms(0),detect(0),export_encrypted(2),get_profile_path(1),generate_profile_name(2),_find_bin(0),_run(2)  # Adapter wrapping the clonebox CLI for VM operations.
 
 All op...
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
+
+Backend selectio...
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand:  # Result of successfully parsing a user phrase against the DSL...
@@ -483,18 +502,18 @@ Parameters...
     dashboard_api_js()
     dashboard_jsx()
     get_frontend_config(request)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
-    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base;override)
     load_profile_yaml(path)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
+    cli()
   src/proxym/ctl.py:
-    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
     cli(ctx;proxy;key;fmt)
     serve(host;port;reload)
@@ -522,6 +541,13 @@ Parameters...
     browser_assign(ctx;profile;account)
     browser_sync(ctx;vm_id)
     browser_snapshot(ctx;vm_id)
+    vscode()
+    vscode_start(ctx)
+    vscode_stop(ctx)
+    vscode_open(ctx)
+    vscode_logs(ctx)
+    vscode_status_cmd(ctx)
+    vscode_build(ctx)
   src/proxym/virt/_infra.py:
     e: _InfraMixin
     _InfraMixin: _run(1),check_libvirt_available(-1),_is_virtiofs_available(-1),_generate_domain_xml(1)  # Low-level helpers: shell commands and libvirt XML generation...
@@ -559,11 +585,24 @@ Servers can be registere...
   src/proxym/virt/_check.py:
     e: _check_clonebox
     _check_clonebox()
+  src/proxym/virt/_project.py:
+    e: _ProjectMixin
+    _ProjectMixin: switch_project(2),_remount_project(2)  # Project switching (hot-swap code mounts)...
   src/proxym/cli/voice.py:
     e: VoiceListener
     VoiceListener: __init__(2),listen_once(2),listen_continuous(1)  # Local STT: microphone → text via Faster-Whisper.
 
 Parameters...
+  src/proxym/cli/vscode.py:
+    e: _compose,_find_compose_dir,cmd_vscode_start,cmd_vscode_stop,cmd_vscode_open,cmd_vscode_logs,cmd_vscode_status,cmd_vscode_build
+    _compose()
+    _find_compose_dir()
+    cmd_vscode_start(args)
+    cmd_vscode_stop(args)
+    cmd_vscode_open(args)
+    cmd_vscode_logs(args)
+    cmd_vscode_status(args)
+    cmd_vscode_build(args)
   src/proxym/config.py:
     e: Settings,get_settings
     Settings(BaseSettings): available_providers(0),resolve_model_alias(1)  # All settings with sensible defaults. Override via env vars o...
@@ -606,9 +645,9 @@ Populated by ``dete...
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
+  project/examples/quickstart.py:
   project/examples/advanced_usage.py:
   src/proxym/__init__.py:
-  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):
@@ -628,3 +667,7 @@ Populated by ``dete...
   scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
   scripts/proxym-voice-server.sh:
+  services/vscode/entrypoint.sh:
+    e: print,print
+    print()
+    print()

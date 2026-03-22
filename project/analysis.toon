@@ -1,9 +1,7 @@
-# code2llm | 60f 9790L | python:50,javascript:5,shell:5 | 2026-03-22
-# CC̄=3.4 | critical:19/510 | dups:1 | cycles:0
+# code2llm | 68f 10216L | python:57,shell:6,javascript:5 | 2026-03-22
+# CC̄=3.3 | critical:19/525 | dups:0 | cycles:0
 
-HEALTH[12]:
-  🔴 DUP   1 classes duplicated
-  🔴 GOD   src/proxym/virt/_orchestrator.py = 808L, 7 classes, 36m, max CC=11
+HEALTH[10]:
   🟡 CC    table CC=21 (limit:15)
   🟡 CC    table_body_rows CC=21 (limit:15)
   🟡 CC    no_rows CC=21 (limit:15)
@@ -15,40 +13,41 @@ HEALTH[12]:
   🟡 CC    comparison CC=17 (limit:15)
   🟡 CC    LogPanel CC=29 (limit:15)
 
-REFACTOR[3]:
-  1. rm duplicates  (-1 dup classes)
-  2. split src/proxym/virt/_orchestrator.py  (god module)
-  3. split 10 high-CC methods  (CC>15)
+REFACTOR[1]:
+  1. split 10 high-CC methods  (CC>15)
 
 COUPLING:
-                    TODO  src.proxym
-        TODO          ──         ←55  hub
-  src.proxym          55          ──  !! fan-out
+                    TODO  src.proxym     scripts
+        TODO          ──         ←65         ←11  hub
+  src.proxym          65          ──              !! fan-out
+     scripts          11                      ──  !! fan-out
   CYCLES: none
-  HUB: TODO/ (fan-in=55)
-  SMELL: src.proxym/ fan-out=55 → split needed
+  HUB: TODO/ (fan-in=76)
+  SMELL: scripts/ fan-out=11 → split needed
+  SMELL: src.proxym/ fan-out=65 → split needed
 
 LAYERS:
   htmlcov/                        CC̄=4.6    ←in:0  →out:0
   │ !! coverage_html_cb_dd2e7eb5.js   735L  0C   65m  CC=21     ←0
   │
-  src/                            CC̄=3.2    ←in:0  →out:0  ×DUP
-  │ !! _orchestrator              808L  7C   36m  CC=11     ←0  ×DUP
+  src/                            CC̄=3.2    ←in:0  →out:0
   │ !! panel.jsx                  744L  0C   65m  CC=34     ←0
   │ !  __init__                   401L  4C   24m  CC=13     ←1
+  │ ctl                        364L  0C   34m  CC=4      ←0
   │ self_server                349L  5C   14m  CC=4      ←0
   │ !  __init__                   346L  8C   20m  CC=10     ←0
   │ __init__                   340L  1C   14m  CC=8      ←1
   │ __init__                   333L  3C   10m  CC=9      ←0
   │ __init__                   330L  3C    4m  CC=8      ←1
   │ browser_profiles           325L  2C   11m  CC=9      ←1
-  │ ctl                        306L  0C   27m  CC=4      ←0
   │ _pipeline                  299L  1C   16m  CC=7      ←0
   │ strategy                   263L  3C   14m  CC=9      ←0
   │ dsl                        254L  2C    8m  CC=5      ←0
+  │ _vm_config                 220L  1C    7m  CC=9      ←0
   │ chat                       215L  0C   12m  CC=9      ←1
   │ clonebox_adapter           209L  2C   17m  CC=5      ←0
   │ detector                   208L  0C    9m  CC=9      ←2
+  │ !  _lifecycle                 207L  1C    9m  CC=11     ←0
   │ !  system                     159L  0C    3m  CC=10     ←1
   │ client                     148L  2C    4m  CC=6      ←0
   │ useDashboardData.js        148L  0C   25m  CC=8      ←0
@@ -56,22 +55,27 @@ LAYERS:
   │ session                    144L  2C    8m  CC=6      ←0
   │ system                     138L  0C    7m  CC=6      ←0
   │ main                       138L  0C    2m  CC=3      ←0
+  │ config                     124L  1C    3m  CC=3      ←13
   │ frontend                   120L  0C    6m  CC=5      ←0
-  │ _infra                     118L  1C    4m  CC=4      ←0  ×DUP
-  │ config                     118L  1C    3m  CC=3      ←12
+  │ _infra                     118L  1C    4m  CC=4      ←0
   │ registry                   113L  3C    8m  CC=4      ←0
   │ vms                        107L  0C    8m  CC=6      ←1
   │ tool_selector              101L  0C    2m  CC=5      ←1
   │ router                      95L  1C    4m  CC=5      ←0
   │ _config                     94L  3C    1m  CC=9      ←0
+  │ _orchestrator               94L  1C    5m  CC=5      ←0
+  │ _state                      94L  1C    5m  CC=7      ←0
+  │ _snapshot                   90L  1C    4m  CC=6      ←0
   │ context_api                 86L  0C    4m  CC=2      ←0
   │ tts                         85L  1C    5m  CC=6      ←0
   │ _state                      84L  0C    6m  CC=2      ←3
   │ voice                       81L  1C    3m  CC=3      ←0
+  │ vscode                      81L  0C    8m  CC=3      ←1
   │ accounts                    70L  0C    3m  CC=6      ←1
   │ __init__                    69L  0C    4m  CC=5      ←1
   │ browser                     65L  0C    4m  CC=6      ←1
   │ __init__                    60L  2C    3m  CC=6      ←0
+  │ _project                    45L  1C    2m  CC=3      ←0
   │ __init__                    41L  0C    0m  CC=0.0    ←0
   │ _client                     39L  0C    3m  CC=9      ←4
   │ _context                    33L  1C    1m  CC=3      ←1
@@ -86,11 +90,20 @@ LAYERS:
   │ __init__                     3L  0C    0m  CC=0.0    ←0
   │ __init__                     1L  0C    0m  CC=0.0    ←0
   │
+  scripts/                        CC̄=2.7    ←in:0  →out:11  !! split
+  │ setup.sh                    93L  0C    0m  CC=0.0    ←0
+  │ proxym-voice-chat           73L  0C    3m  CC=5      ←0
+  │ proxym-voice-server.sh      64L  0C    0m  CC=0.0    ←0
+  │ jetson-entrypoint.sh        43L  0C    0m  CC=0.0    ←0
+  │
   docs/                           CC̄=1.0    ←in:0  →out:0
   │ proxym_tools                90L  1C    9m  CC=1      ←0
   │
-  TODO/                           CC̄=0.0    ←in:55  →out:0
-  │ entrypoint.sh              266L  0C    1m  CC=0.0    ←7
+  TODO/                           CC̄=0.0    ←in:76  →out:0
+  │ entrypoint.sh              266L  0C    1m  CC=0.0    ←9
+  │
+  services/                       CC̄=0.0    ←in:0  →out:0
+  │ entrypoint.sh              266L  0C    1m  CC=0.0    ←0
   │
   frontend/                       CC̄=0.0    ←in:0  →out:0
   │ proxym-dashboard.jsx         6L  0C    0m  CC=0.0    ←0
@@ -98,19 +111,10 @@ LAYERS:
   ./                              CC̄=0.0    ←in:0  →out:0
   │ project.sh                  14L  0C    0m  CC=0.0    ←0
   │
-  scripts/                        CC̄=0.0    ←in:0  →out:0
-  │ setup.sh                    93L  0C    0m  CC=0.0    ←0
-  │ proxym-voice-server.sh      64L  0C    0m  CC=0.0    ←0
-  │ jetson-entrypoint.sh        43L  0C    0m  CC=0.0    ←0
-  │
 
-DUPLICATES[1]:
-  _InfraMixin  src/proxym/virt/_infra.py ↔ src/proxym/virt/_orchestrator.py
-    A: 4m  _generate_domain_xml _is_virtiofs_available _run check_libvirt_available
-    B: 4m  _generate_domain_xml _is_virtiofs_available _run check_libvirt_available
-    DIFF: IDENTICAL → rm B
+DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 19 of 510):
+FUNCTIONS (CC≥10, 19 of 525):
    34.0  VMsPanel                                    0n            !! split
    29.0  LogPanel                                    0n            !! split
    21.0  table                                       0n            !! split
@@ -132,8 +136,8 @@ FUNCTIONS (CC≥10, 19 of 510):
    10.0  AccountManager.get_cost_summary             4n   2exit  loops+ret
 
   summary:
-    critical(≥10): 19 | high(5-10): 87 | medium(2-5): 267 | low(<2): 137
-    4% CC≥10  21% CC≥5
+    critical(≥10): 19 | high(5-10): 88 | medium(2-5): 268 | low(<2): 150
+    4% CC≥10  20% CC≥5
 
 HOTSPOTS:
   #1  cmd_status                           fan=21   "calls 21 functions"
@@ -159,11 +163,10 @@ CLASSES:
   _ConfigMixin                   █████████                  7m  CC̄=4.0   max=9   
   Router                         █████████                  7m  CC̄=3.0   max=8   
   SessionStore                   ████████                   6m  CC̄=2.8   max=6   
-  _StateMixin                    ███████                    5m  CC̄=5.0   max=7   
   VMOrchestrator                 ███████                    5m  CC̄=2.8   max=5   
+  _StateMixin                    ███████                    5m  CC̄=5.0   max=7   
   TTSEngine                      ███████                    5m  CC̄=3.0   max=6   
-  _InfraMixin                    █████                      4m  CC̄=3.2   max=4     ×1
-  _InfraMixin                    █████                      4m  CC̄=3.2   max=4     ×1
+  _InfraMixin                    █████                      4m  CC̄=3.2   max=4   
   _SnapshotMixin                 █████                      4m  CC̄=5.0   max=6   
   MCPClient                      █████                      4m  CC̄=4.0   max=6   
   MCPRouter                      █████                      4m  CC̄=3.0   max=5   
@@ -389,33 +392,13 @@ D:
     system_status()
     list_providers()
     get_logs(lines,level)
-  src/proxym/virt/_orchestrator.py:
-    e: _InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin,VMOrchestrator
-    _InfraMixin  ×DUP  # Low-level helpers: shell commands and libvirt XML generation...
-      _run(1)  CC=3.0
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin
     _LifecycleMixin  # VM creation, start, stop, pause, resume....
       create_vm(1)  CC=4.0
         → _create_vm_clonebox(1)  CC=11.0
         → create_vm(1)  CC=4.0
         → _create_vm_virsh(1)  CC=4.0
-    _SnapshotMixin  # VM snapshots: create, restore, delete VM....
-      snapshot_vm(2)  CC=5.0
-        → _snapshot_clonebox(2)  CC=3.0
-    _StateMixin  # VM status queries and state refresh....
-      get_status(1)  CC=6.0
-        → _refresh_state_clonebox(1)  CC=7.0
-        → _refresh_state_virsh(1)  CC=2.0
-        → _get_vm_ip(1)  CC=7.0
-    _ProjectMixin  # Project switching (hot-swap code mounts)....
-      switch_project(2)  CC=3.0
-        → _remount_project(2)  CC=3.0
-    _ConfigMixin  # VM configuration injection: API keys, templates, cloud-init ...
-      _generate_vm_key(2)  CC=1.0
-    VMOrchestrator  # Manages VMs for isolated dev environments.
-
-Backend selectio...
-      __init__(5)  CC=1.0
-        → _load_configs(0)  CC=5.0
   src/proxym/cli/system.py:
     e: cmd_serve,cmd_status,cmd_models
     cmd_serve(args)
@@ -464,6 +447,10 @@ Parame...
     _scan_chrome_cookies(cookies_file)
     _dir_size_mb(path)
     _chrome_config_dir(browser)
+  src/proxym/virt/_vm_config.py:
+    e: _ConfigMixin
+    _ConfigMixin  # VM configuration injection: API keys, templates, cloud-init ...
+      _generate_vm_key(2)  CC=1.0
   src/proxym/virt/_config.py:
     e: ProjectsConfig,VMConfig,VMStatus
     ProjectsConfig  # Configuration for shared project mounts from the host....
@@ -572,6 +559,13 @@ Tracks spend ...
     refresh()
     isUp()
     i()
+  src/proxym/virt/_state.py:
+    e: _StateMixin
+    _StateMixin  # VM status queries and state refresh....
+      get_status(1)  CC=6.0
+        → _refresh_state_clonebox(1)  CC=7.0
+        → _refresh_state_virsh(1)  CC=2.0
+        → _get_vm_ip(1)  CC=7.0
   src/proxym/api/_pipeline.py:
     e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
     CompletionPipeline  # Structured pipeline for processing a chat completion request...
@@ -587,6 +581,11 @@ Tracks spend ...
         → __init__(2)  CC=1.0
     CostTrackingMiddleware  # Log request timing and attach cost headers to responses....
       dispatch(2)  CC=2.0
+  src/proxym/virt/_snapshot.py:
+    e: _SnapshotMixin
+    _SnapshotMixin  # VM snapshots: create, restore, delete VM....
+      snapshot_vm(2)  CC=5.0
+        → _snapshot_clonebox(2)  CC=3.0
   src/proxym/cli/browser.py:
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
     cmd_browser_list(args)
@@ -642,6 +641,11 @@ Parameters
     list_models()
     budget_status()
     context_stats()
+  scripts/proxym-voice-chat.py:
+    e: check_voice_deps,install_voice_deps,main
+    check_voice_deps()
+    install_voice_deps()
+    main()
   src/proxym/virt/clonebox_adapter.py:
     e: CloneBoxResult,CloneBoxAdapter
     CloneBoxResult  # Result of a clonebox CLI invocation....
@@ -649,6 +653,13 @@ Parameters
 
 All op...
       __init__(1)  CC=1.0
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator  # Manages VMs for isolated dev environments.
+
+Backend selectio...
+      __init__(5)  CC=1.0
+        → _load_configs(0)  CC=5.0
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand  # Result of successfully parsing a user phrase against the DSL...
@@ -676,19 +687,19 @@ Parameters...
     dashboard_api_js()
     dashboard_jsx()
     get_frontend_config(request)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
-      __init__(5)  CC=5.0
-    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base,override)
     load_profile_yaml(path)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
+      __init__(5)  CC=5.0
+    cli()
   src/proxym/ctl.py:
-    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
     cli(ctx,proxy,key,fmt)
     serve(host,port,reload)
@@ -716,9 +727,16 @@ Parameters...
     browser_assign(ctx,profile,account)
     browser_sync(ctx,vm_id)
     browser_snapshot(ctx,vm_id)
+    vscode()
+    vscode_start(ctx)
+    vscode_stop(ctx)
+    vscode_open(ctx)
+    vscode_logs(ctx)
+    vscode_status_cmd(ctx)
+    vscode_build(ctx)
   src/proxym/virt/_infra.py:
     e: _InfraMixin
-    _InfraMixin  ×DUP  # Low-level helpers: shell commands and libvirt XML generation...
+    _InfraMixin  # Low-level helpers: shell commands and libvirt XML generation...
       _run(1)  CC=3.0
   src/proxym/mcp/registry.py:
     e: MCPTransport,MCPServerSpec,MCPRegistry
@@ -755,12 +773,27 @@ Servers can be registere...
   src/proxym/virt/_check.py:
     e: _check_clonebox
     _check_clonebox()
+  src/proxym/virt/_project.py:
+    e: _ProjectMixin
+    _ProjectMixin  # Project switching (hot-swap code mounts)....
+      switch_project(2)  CC=3.0
+        → _remount_project(2)  CC=3.0
   src/proxym/cli/voice.py:
     e: VoiceListener
     VoiceListener  # Local STT: microphone → text via Faster-Whisper.
 
 Parameters...
       __init__(2)  CC=2.0
+  src/proxym/cli/vscode.py:
+    e: _compose,_find_compose_dir,cmd_vscode_start,cmd_vscode_stop,cmd_vscode_open,cmd_vscode_logs,cmd_vscode_status,cmd_vscode_build
+    _compose()
+    _find_compose_dir()
+    cmd_vscode_start(args)
+    cmd_vscode_stop(args)
+    cmd_vscode_open(args)
+    cmd_vscode_logs(args)
+    cmd_vscode_status(args)
+    cmd_vscode_build(args)
   src/proxym/config.py:
     e: Settings,get_settings
     Settings  # All settings with sensible defaults. Override via env vars o...
@@ -806,9 +839,9 @@ Populated by ``dete...
     ProxymTools  # Tools for managing proxym AI proxy from Open WebUI....
       get_status(0)  CC=1.0
     _call(method,path)
+  project/examples/quickstart.py:
   project/examples/advanced_usage.py:
   src/proxym/__init__.py:
-  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend
@@ -828,3 +861,7 @@ Populated by ``dete...
   scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
   scripts/proxym-voice-server.sh:
+  services/vscode/entrypoint.sh:
+    e: print,print
+    print()
+    print()

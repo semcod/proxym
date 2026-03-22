@@ -1,4 +1,4 @@
-.PHONY: help serve stop test clean install dev test-unit test-int test-e2e lint format watch vm-create vm-list coverage
+.PHONY: help serve stop test clean install dev test-unit test-int test-e2e lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down
 
 # Default target
 help:
@@ -32,6 +32,15 @@ help:
 	@echo "  vm-create     - Create new VM (interactive)"
 	@echo "  vm-start      - Start VM (VM=name)"
 	@echo "  vm-stop       - Stop VM (VM=name)"
+	@echo ""
+	@echo "VS Code Web commands:"
+	@echo "  vscode-up     - Start VS Code Web (http://localhost:8080)"
+	@echo "  vscode-down   - Stop VS Code Web"
+	@echo "  vscode-logs   - Show VS Code Web logs"
+	@echo "  vscode-build  - Rebuild VS Code Web image"
+	@echo "  vscode-open   - Open VS Code Web in browser"
+	@echo "  stack-up      - Start full stack (proxym + redis + vscode + open-webui)"
+	@echo "  stack-down    - Stop full stack"
 	@echo ""
 	@echo "Other commands:"
 	@echo "  install       - Install dependencies"
@@ -209,3 +218,34 @@ restart: stop serve
 # Development setup
 setup: install
 	@echo "Setup complete. Use 'make dev' to start development server."
+
+# ── VS Code Web ────────────────────────────────────────────────
+vscode-up:
+	@echo "Starting VS Code Web..."
+	docker compose --profile vscode up -d vscode
+	@echo "✅ VS Code Web → http://localhost:$$(grep VSCODE_PORT .env 2>/dev/null | cut -d= -f2 || echo 8080)"
+
+vscode-down:
+	docker compose --profile vscode stop vscode
+
+vscode-logs:
+	docker compose --profile vscode logs -f --tail=100 vscode
+
+vscode-build:
+	docker compose --profile vscode build --no-cache vscode
+
+vscode-open:
+	@xdg-open "http://localhost:$$(grep VSCODE_PORT .env 2>/dev/null | cut -d= -f2 || echo 8080)" 2>/dev/null \
+		|| open "http://localhost:$$(grep VSCODE_PORT .env 2>/dev/null | cut -d= -f2 || echo 8080)" 2>/dev/null \
+		|| echo "Open http://localhost:$$(grep VSCODE_PORT .env 2>/dev/null | cut -d= -f2 || echo 8080) in your browser"
+
+# ── Full stack (proxym + redis + vscode + open-webui) ──────────
+stack-up:
+	docker compose --profile vscode --profile webui up -d
+	@echo "✅ Full stack started"
+	@echo "   proxym:     http://localhost:$$(grep AI_PROXY_PORT .env 2>/dev/null | cut -d= -f2 || echo 4000)"
+	@echo "   VS Code:    http://localhost:$$(grep VSCODE_PORT .env 2>/dev/null | cut -d= -f2 || echo 8080)"
+	@echo "   Open WebUI: http://localhost:$$(grep OPEN_WEBUI_PORT .env 2>/dev/null | cut -d= -f2 || echo 3000)"
+
+stack-down:
+	docker compose --profile vscode --profile webui down

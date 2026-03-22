@@ -69,6 +69,12 @@ class Settings(BaseSettings):
     default_proxy_url: str = Field("http://localhost:4000", alias="DEFAULT_PROXY_URL")
     default_api_key: str = Field("sk-proxy-local-dev", alias="DEFAULT_API_KEY")
 
+    # --- VS Code Web ---
+    vscode_enabled: bool = Field(False, alias="VSCODE_ENABLED")
+    vscode_port: int = Field(8080, alias="VSCODE_PORT")
+    vscode_project_path: str = Field("./", alias="VSCODE_PROJECT_PATH")
+    vscode_workspace_name: str = Field("proxym", alias="VSCODE_WORKSPACE_NAME")
+
     # --- Development ---
     dev_port: int = Field(4001, alias="DEV_PORT")
     debug: bool = Field(False, alias="DEBUG")

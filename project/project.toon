@@ -1,12 +1,11 @@
-# proxy | 85f 15748L | python:81/javascript:4
+# proxy | 91f 15707L | python:87/javascript:4
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[85]:
-  src/proxym/virt/_infra.py,94
-  src/proxym/virt/_lifecycle.py,165
+M[91]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
   project/examples/quickstart.py,7
+  scripts/proxym-voice-chat.py,57
   src/proxym/__init__.py,2
   src/proxym/accounts/__init__.py,292
   src/proxym/api/__init__.py,13
@@ -27,13 +26,14 @@ M[85]:
   src/proxym/cli/tts.py,65
   src/proxym/cli/vms.py,88
   src/proxym/cli/voice.py,64
-  src/proxym/config.py,84
+  src/proxym/cli/vscode.py,59
+  src/proxym/config.py,88
   src/proxym/context/__init__.py,19
   src/proxym/context/_context.py,26
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,111
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,243
+  src/proxym/ctl.py,287
   src/proxym/dashboard/__init__.py,312
   src/proxym/dashboard/api.js,6
   src/proxym/dashboard/hooks/useDashboardData.js,128
@@ -52,7 +52,13 @@ M[85]:
   src/proxym/virt/_check.py,13
   src/proxym/virt/_config.py,68
   src/proxym/virt/_enums.py,12
-  src/proxym/virt/_orchestrator.py,632
+  src/proxym/virt/_infra.py,94
+  src/proxym/virt/_lifecycle.py,165
+  src/proxym/virt/_orchestrator.py,78
+  src/proxym/virt/_project.py,33
+  src/proxym/virt/_snapshot.py,73
+  src/proxym/virt/_state.py,78
+  src/proxym/virt/_vm_config.py,158
   src/proxym/virt/browser_profiles.py,260
   src/proxym/virt/clonebox_adapter.py,165
   src/proxym/virt/profiles/__init__.py,53
@@ -87,17 +93,17 @@ M[85]:
   tests/test_router.py,221
   tests/test_self_mcp.py,61
 D:
-  src/proxym/virt/_infra.py:
-    i: subprocess,structlog,pathlib.Path,proxym.virt._config.VMConfig
-    _InfraMixin: _run(2),check_libvirt_available(0),_is_virtiofs_available(0),_generate_domain_xml(1)  # Low-level helpers: shell commands and...
-  src/proxym/virt/_lifecycle.py:
-    i: time,structlog,pathlib.Path,proxym.virt._config.VMConfig,proxym.virt._enums.{VMBackend,VMState},typing.Any
-    _LifecycleMixin: create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2)  # VM creation, start, stop, pause, resume.
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1)  # Tools for managing proxym AI proxy fr...
     _call(method:str;path:str)->dict
+  scripts/proxym-voice-chat.py:
+    i: sys,argparse,subprocess,pathlib.Path
+    e: PROXY_DIR,VENV_PYTHON,check_voice_deps,install_voice_deps,main
+    check_voice_deps()
+    install_voice_deps()
+    main()
   src/proxym/accounts/__init__.py:
     i: json,time,uuid,structlog,dataclasses.{asdict,dataclass,field},enum.Enum,pathlib.Path,typing.Any
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
@@ -219,6 +225,17 @@ D:
     i: structlog
     e: VoiceListener
     VoiceListener: __init__(2),listen_once(2),listen_continuous(1)  # Local STT: microphone → text via Fast...
+  src/proxym/cli/vscode.py:
+    i: subprocess,sys,webbrowser,proxym.config.get_settings
+    e: cmd_vscode_start,cmd_vscode_stop,cmd_vscode_open,cmd_vscode_logs,cmd_vscode_status,cmd_vscode_build
+    _compose()->int
+    _find_compose_dir()->str
+    cmd_vscode_start(args)
+    cmd_vscode_stop(args)
+    cmd_vscode_open(args)
+    cmd_vscode_logs(args)
+    cmd_vscode_status(args)
+    cmd_vscode_build(args)
   src/proxym/config.py:
     i: pydantic.Field,pydantic_settings.BaseSettings
     e: Settings,get_settings
@@ -276,7 +293,7 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
-    e: _debug,_api,_headers,_key
+    e: _headers,_api,_debug,_key
     _api()
     _key()
     _debug()
@@ -284,7 +301,7 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useResources,useProviders,useDashboardData,useHealth,useModels,useLogs
+    e: useLogs,useProviders,useDashboardData,useHealth,useModels,useBudget,useResources
     useHealth()
     useBudget()
     useModels()
@@ -293,7 +310,7 @@ D:
     useLogs()
     useDashboardData()
   src/proxym/dashboard/panel.jsx:
-    e: ProvidersCard,NewAccountForm,formatSize,BudgetCards,Card,LogPanel,ModelsTable,VMCard
+    e: AccountRow,LogPanel,CostBar,VMsPanel,formatDate,ProvidersCard,NewAccountForm,DashboardHeader
     StatusBadge()
     CostBar()
     Card()
@@ -388,14 +405,28 @@ D:
     e: VMBackend,VMState
     VMBackend: 
     VMState: 
-  src/proxym/virt/_orchestrator.py:
-    i: json,os,secrets,subprocess,time,structlog,dataclasses.asdict,pathlib.Path,proxym.virt._check._check_clonebox,typing.Any
-    e: VMOrchestrator
+  src/proxym/virt/_infra.py:
+    i: subprocess,structlog,pathlib.Path,proxym.virt._config.VMConfig
     _InfraMixin: _run(2),check_libvirt_available(0),_is_virtiofs_available(0),_generate_domain_xml(1)  # Low-level helpers: shell commands and...
+  src/proxym/virt/_lifecycle.py:
+    i: time,structlog,pathlib.Path,proxym.virt._config.VMConfig,proxym.virt._enums.{VMBackend,VMState},typing.Any
     _LifecycleMixin: create_vm(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2)  # VM creation, start, stop, pause, resume.
-    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete...
-    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh.
+  src/proxym/virt/_orchestrator.py:
+    i: json,structlog,dataclasses.asdict,pathlib.Path,proxym.virt._check._check_clonebox,proxym.virt._config.VMConfig,proxym.virt._enums.{VMBackend,VMState},proxym.virt._infra._InfraMixin,proxym.virt._lifecycle._LifecycleMixin
+    e: VMOrchestrator
+    VMOrchestrator: __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environm...
+  src/proxym/virt/_project.py:
+    i: structlog,proxym.virt._config.VMConfig,proxym.virt._enums.VMState
     _ProjectMixin: switch_project(2),_remount_project(2)  # Project switching (hot-swap code moun...
+  src/proxym/virt/_snapshot.py:
+    i: time,structlog,pathlib.Path,proxym.virt._config.VMConfig,proxym.virt._enums.{VMBackend,VMState}
+    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete...
+  src/proxym/virt/_state.py:
+    i: time,proxym.virt._config.{VMConfig,VMStatus},proxym.virt._enums.{VMBackend,VMState}
+    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh.
+  src/proxym/virt/_vm_config.py:
+    i: json,secrets,subprocess,time,structlog,pathlib.Path,proxym.virt._config.VMConfig,typing.Any
+    _ConfigMixin: _generate_vm_key(2),_get_git_config(0),_render_template(2),_load_profile_cloud_init(1),_inject_vm_config(1)  # VM configuration injection: API keys,...
   src/proxym/virt/browser_profiles.py:
     i: configparser,json,sqlite3,structlog,dataclasses.{dataclass,field},pathlib.Path,typing.Any
     e: ACCOUNT_DOMAINS,FIREFOX_INCLUDE,FIREFOX_EXCLUDE,CHROME_INCLUDE,CHROME_EXCLUDE,BrowserProfile,AppDataSync,detect_firefox_profiles

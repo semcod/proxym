@@ -26,6 +26,13 @@ ENV PROXYM_API_BASE=http://proxym:4000/v1 \
     VSCODE_MODEL_OPUS=premium \
     WORKSPACE_NAME=proxym
 
+# ── Instaluj python3 (potrzebne dla rozszerzeń Python + entrypoint) ──
+USER root
+RUN apt-get update -qq \
+    && apt-get install -y --no-install-recommends python3 python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+USER coder
+
 # ── Kopiuj pliki konfiguracyjne ──────────────────────────────
 COPY extensions.txt   /tmp/extensions.txt
 COPY entrypoint.sh    /usr/local/bin/entrypoint.sh
