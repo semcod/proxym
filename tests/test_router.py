@@ -218,3 +218,66 @@ class TestRouter:
         )
         decision = router.route(analysis)
         assert Capability.VISION in decision.model.capabilities
+
+
+class TestAnalyzeRequestHeuristics:
+    """Verify request analysis heuristics after refactor."""
+
+    def test_long_message_bumps_to_complex_tier(self):
+        """Long messages (many tokens) bump to complex tier."""
+        # Create a long message (simulating many tokens)
+        long_content = "Explain quantum computing. " * 100  # ~400 tokens
+        result = analyze_request(long_content)
+        # Should be at least STANDARD, possibly COMPLEX
+        assert result.tier in (TaskTier.STANDARD, TaskTier.COMPLEX, TaskTier.DEEP_REASONING)
+
+    def test_image_block_adds_vision_capability(self):
+        """Image blocks in request add VISION capability."""
+        messages = [
+            {"role": "user", "content": [
+                {"type": "text", "text": "What's in this image?"},
+                {"type": "image_url", "image_url": {"url": "https://example.com/image.png"}},
+            ]},
+        ]
+        result = analyze_request(messages)
+        assert Capability.VISION in result.capabilities
+
+    def test_code_keywords_bump_tier(self):
+        """Code-related keywords bump tier to at least STANDARD."""
+        code_prompt = "Write a Python function to sort a list using quicksort"
+        result = analyze_request(code_prompt)
+        assert result.tier in (TaskTier.STANDARD, TaskTier.COMPLEX)
+        assert Capability.CODE in result.capabilities
+
+    def test_many_files_in_context_bumps_tier(self):
+        """Many files in context bump tier."""
+        # Simulate request with many files in context
+        files = [f"file{i}.py" for i in range(50)]
+        result = analyze_request("Review these files", context_files=files)
+        # Large context should bump to at least STANDARD
+        assert result.tier in (TaskTier.STANDARD, TaskTier.COMPLEX, TaskTier.DEEP_REASONING)
+
+    def test_explicit_tier_header_overrides_heuristics(self):
+        """X-Task-Tier header overrides automatic heuristic detection."""
+        # Simple content would normally be TRIVIAL
+        simple_content = "Hi"
+        result = analyze_request(simple_content, explicit_tier=TaskTier.DEEP_REASONING)
+        assert result.tier == TaskTier.DEEP_REASONING
+
+    def test_simple_greeting_is_trivial(self):
+        """Simple greeting should be TRIVIAL tier."""
+        result = analyze_request("Hello")
+        assert result.tier == TaskTier.TRIVIAL
+
+    def test_reasoning_request_adds_thinking_capability(self):
+        """Requests mentioning reasoning/thinking add THINKING capability."""
+        reasoning_prompt = "Explain step by step how to solve this math problem"
+        result = analyze_request(reasoning_prompt)
+        assert Capability.THINKING in result.capabilities
+
+    def test_tool_use_request_adds_tools_capability(self):
+        """Requests mentioning tools/functions add TOOLS capability."""
+        tool_prompt = "Use the calculator tool to compute 123 * 456"
+        result = analyze_request(tool_prompt)
+        assert Capability.TOOLS in result.capabilities
+

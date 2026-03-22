@@ -33,9 +33,11 @@ AUTH = {"Authorization": "Bearer sk-test-e2e"}
 def _reset_global_state():
     """Reset proxy global state between tests."""
     import proxym.main as main_mod
+    import proxym.config as config_mod
     main_mod._router = None
     main_mod._delta_buffer = None
     main_mod._context_payload = ""
+    config_mod._settings = None  # Clear settings cache
     yield
 
 

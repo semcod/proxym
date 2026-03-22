@@ -152,30 +152,115 @@ function AccountsPanel({ accounts, onRefresh }) {
   );
 }
 
-// ── VM sub-components ────────────────────────────────────────
+function formatDate(timestamp) {
+  if (!timestamp || timestamp === 0) return "never";
+  const date = new Date(timestamp * 1000);
+  const now = new Date();
+  const diffMs = now - date;
+  const diffMins = Math.floor(diffMs / 60000);
+  const diffHours = Math.floor(diffMs / 3600000);
+  const diffDays = Math.floor(diffMs / 86400000);
+  
+  if (diffMins < 1) return "just now";
+  if (diffMins < 60) return `${diffMins}m ago`;
+  if (diffHours < 24) return `${diffHours}h ago`;
+  if (diffDays < 7) return `${diffDays}d ago`;
+  return date.toLocaleDateString();
+}
+
+function formatDuration(seconds) {
+  if (!seconds || seconds <= 0) return "";
+  const mins = Math.floor(seconds / 60);
+  const hours = Math.floor(mins / 60);
+  const days = Math.floor(hours / 24);
+  if (days > 0) return `${days}d ${hours % 24}h`;
+  if (hours > 0) return `${hours}h ${mins % 60}m`;
+  return `${mins}m`;
+}
+
+function formatSize(mb) {
+  if (!mb || mb === 0) return "-";
+  if (mb >= 1024) return `${(mb / 1024).toFixed(1)} GB`;
+  return `${mb} MB`;
+}
 
 const VM_ACTIONS = {
-  stopped: [{ action: "start", label: "Start", cls: "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" }],
+  stopped: [
+    { action: "start", label: "Start", cls: "bg-emerald-100 text-emerald-700 hover:bg-emerald-200" },
+    { action: "delete", label: "Delete", cls: "bg-gray-100 text-gray-700 hover:bg-gray-200" },
+  ],
   running: [
     { action: "stop", label: "Stop", cls: "bg-red-100 text-red-700 hover:bg-red-200" },
     { action: "pause", label: "Pause", cls: "bg-amber-100 text-amber-700 hover:bg-amber-200" },
+    { action: "delete", label: "Delete", cls: "bg-gray-100 text-gray-700 hover:bg-gray-200" },
   ],
-  paused: [{ action: "resume", label: "Resume", cls: "bg-blue-100 text-blue-700 hover:bg-blue-200" }],
+  paused: [
+    { action: "resume", label: "Resume", cls: "bg-blue-100 text-blue-700 hover:bg-blue-200" },
+    { action: "delete", label: "Delete", cls: "bg-gray-100 text-gray-700 hover:bg-gray-200" },
+  ],
 };
 
-function VMCard({ vm, onAction }) {
+const STATE_COLORS = {
+  running: { bg: "bg-emerald-100", text: "text-emerald-700", dot: "bg-emerald-500" },
+  stopped: { bg: "bg-gray-100", text: "text-gray-600", dot: "bg-gray-400" },
+  paused: { bg: "bg-amber-100", text: "text-amber-700", dot: "bg-amber-500" },
+  error: { bg: "bg-red-100", text: "text-red-700", dot: "bg-red-500" },
+};
+
+function StateBadge({ state }) {
+  const colors = STATE_COLORS[state] || STATE_COLORS.error;
+  return (
+    <span className={`inline-flex items-center gap-1.5 px-2 py-1 rounded-full text-xs font-medium ${colors.bg} ${colors.text}`}>
+      <span className={`w-1.5 h-1.5 rounded-full ${colors.dot} ${state === "running" ? "animate-pulse" : ""}`} />
+      {state}
+    </span>
+  );
+}
+
+function VMCard({ vm, selected, onSelect, onAction }) {
   const actions = VM_ACTIONS[vm.state] || [];
   return (
-    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-      <div>
-        <div className="flex items-center gap-2">
-          <span className="font-medium text-sm">{vm.name}</span>
-          <StatusBadge ok={vm.state === "running"} label={vm.state} />
-          {vm.tool && <span className="px-1.5 py-0.5 bg-purple-50 text-purple-700 rounded text-xs">{vm.tool}</span>}
-        </div>
-        <div className="text-xs text-gray-500 mt-1">
-          {vm.ip || "no IP"} · {vm.code_mount || "no mount"}
-          {vm.uptime > 0 && ` · up ${Math.round(vm.uptime / 60)}m`}
+    <div className="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+      <div className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          checked={selected}
+          onChange={() => onSelect(vm.id)}
+          className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500 mt-1"
+        />
+        <div>
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="font-medium text-sm">{vm.name}</span>
+            <StateBadge state={vm.state} />
+            {vm.tool && <span className="px-1.5 py-0.5 bg-purple-50 text-purple-700 rounded text-xs">{vm.tool}</span>}
+          </div>
+          <div className="text-xs text-gray-500 mt-1.5 space-y-0.5">
+            <div className="flex items-center gap-3">
+              <span className="font-mono">{vm.vcpus || 0} vCPU</span>
+              <span>·</span>
+              <span className="font-mono">{formatSize(vm.memory_mb)}</span>
+              {vm.disk_gb > 0 && (
+                <><span>·</span><span className="font-mono">{vm.disk_gb} GB disk</span></>
+              )}
+            </div>
+            <div className="flex items-center gap-3">
+              {vm.ip ? (
+                <span className="font-mono text-blue-600">{vm.ip}</span>
+              ) : (
+                <span className="text-gray-400">no IP</span>
+              )}
+              <span>·</span>
+              <span>{vm.code_mount || "no mount"}</span>
+            </div>
+            <div className="flex items-center gap-3">
+              {vm.state === "running" && vm.uptime > 0 && (
+                <><span className="text-emerald-600">⏱ up {formatDuration(vm.uptime)}</span><span>·</span></>
+              )}
+              <span>started: {formatDate(vm.last_started_at)}</span>
+              <span>·</span>
+              <span>created: {formatDate(vm.created_at)}</span>
+            </div>
+          </div>
         </div>
       </div>
       <div className="flex gap-1">
@@ -188,16 +273,193 @@ function VMCard({ vm, onAction }) {
 }
 
 function VMsPanel({ vms, onRefresh }) {
-  const handleAction = async (vmId, action) => {
-    await post(`/dashboard/vms/${vmId}/${action}`, {});
+  const [selected, setSelected] = useState(new Set());
+  const [sortBy, setSortBy] = useState("state"); // state, name, created, last_started, size
+  const [sortDesc, setSortDesc] = useState(false);
+
+  // Sort VMs based on selected criteria
+  const sortedVms = React.useMemo(() => {
+    if (!vms) return [];
+    const sorted = [...vms];
+    sorted.sort((a, b) => {
+      let comparison = 0;
+      switch (sortBy) {
+        case "state":
+          // Order: running > paused > stopped > other
+          const stateOrder = { running: 0, paused: 1, stopped: 2 };
+          const aOrder = stateOrder[a.state] ?? 3;
+          const bOrder = stateOrder[b.state] ?? 3;
+          comparison = aOrder - bOrder;
+          break;
+        case "name":
+          comparison = a.name.localeCompare(b.name);
+          break;
+        case "created":
+          comparison = (a.created_at || 0) - (b.created_at || 0);
+          break;
+        case "last_started":
+          comparison = (a.last_started_at || 0) - (b.last_started_at || 0);
+          break;
+        case "size":
+          const aSize = (a.memory_mb || 0) * (a.vcpus || 1);
+          const bSize = (b.memory_mb || 0) * (b.vcpus || 1);
+          comparison = aSize - bSize;
+          break;
+        default:
+          comparison = 0;
+      }
+      return sortDesc ? -comparison : comparison;
+    });
+    return sorted;
+  }, [vms, sortBy, sortDesc]);
+
+  const handleSelect = (vmId) => {
+    const newSelected = new Set(selected);
+    if (newSelected.has(vmId)) {
+      newSelected.delete(vmId);
+    } else {
+      newSelected.add(vmId);
+    }
+    setSelected(newSelected);
+  };
+
+  const handleSelectAll = () => {
+    if (selected.size === vms?.length) {
+      setSelected(new Set());
+    } else {
+      setSelected(new Set(vms?.map(vm => vm.id) || []));
+    }
+  };
+
+  const handleBulkAction = async (action) => {
+    const vmIds = Array.from(selected);
+    if (action === "delete") {
+      if (!confirm(`Delete ${vmIds.length} selected VM${vmIds.length > 1 ? 's' : ''}?`)) return;
+      await post("/dashboard/vms/bulk-delete", vmIds);
+    } else if (action === "start") {
+      for (const vmId of vmIds) {
+        await post(`/dashboard/vms/${vmId}/start`, {});
+      }
+    } else if (action === "stop") {
+      for (const vmId of vmIds) {
+        await post(`/dashboard/vms/${vmId}/stop`, {});
+      }
+    }
+    setSelected(new Set());
     onRefresh();
   };
 
+  const handleAction = async (vmId, action) => {
+    if (action === "delete") {
+      if (!confirm("Delete VM?")) return;
+      await post(`/dashboard/vms/${vmId}/delete`, {});
+    } else {
+      await post(`/dashboard/vms/${vmId}/${action}`, {});
+    }
+    onRefresh();
+  };
+
+  const hasSelected = selected.size > 0;
+  const allSelected = vms?.length > 0 && selected.size === vms.length;
+
+  // Count VMs by state
+  const runningCount = vms?.filter(v => v.state === "running").length || 0;
+  const stoppedCount = vms?.filter(v => v.state === "stopped").length || 0;
+  const pausedCount = vms?.filter(v => v.state === "paused").length || 0;
+
   return (
-    <Card title="Virtual Machines">
-      <div className="space-y-2">
-        {vms?.map(vm => <VMCard key={vm.id} vm={vm} onAction={handleAction} />)}
-        {(!vms || vms.length === 0) && <p className="text-gray-400 text-sm">No VMs configured. Use CLI or API to create.</p>}
+    <Card title={`Virtual Machines (${vms?.length || 0})`}>
+      <div className="space-y-3">
+        {/* Stats bar */}
+        <div className="flex items-center gap-4 text-xs">
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+            {runningCount} running
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-amber-500" />
+            {pausedCount} paused
+          </span>
+          <span className="flex items-center gap-1">
+            <span className="w-2 h-2 rounded-full bg-gray-400" />
+            {stoppedCount} stopped
+          </span>
+        </div>
+
+        {/* Controls row */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <input
+              type="checkbox"
+              checked={allSelected}
+              onChange={handleSelectAll}
+              className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span className="text-sm text-gray-600">
+              {selected.size > 0 ? `${selected.size} selected` : "Select all"}
+            </span>
+          </div>
+          
+          <div className="flex items-center gap-2">
+            {/* Sort controls */}
+            <span className="text-xs text-gray-500">Sort by:</span>
+            <select 
+              value={sortBy} 
+              onChange={(e) => setSortBy(e.target.value)}
+              className="text-xs border rounded px-2 py-1 bg-white"
+            >
+              <option value="state">State</option>
+              <option value="name">Name</option>
+              <option value="created">Created</option>
+              <option value="last_started">Last Started</option>
+              <option value="size">Size</option>
+            </select>
+            <button 
+              onClick={() => setSortDesc(!sortDesc)}
+              className="text-xs px-2 py-1 border rounded hover:bg-gray-50"
+              title={sortDesc ? "Descending" : "Ascending"}
+            >
+              {sortDesc ? "↓" : "↑"}
+            </button>
+
+            {hasSelected && (
+              <div className="flex gap-2 ml-4">
+                <button
+                  onClick={() => handleBulkAction("start")}
+                  className="px-3 py-1.5 bg-emerald-100 text-emerald-700 rounded text-sm hover:bg-emerald-200"
+                >
+                  Start
+                </button>
+                <button
+                  onClick={() => handleBulkAction("stop")}
+                  className="px-3 py-1.5 bg-red-100 text-red-700 rounded text-sm hover:bg-red-200"
+                >
+                  Stop
+                </button>
+                <button
+                  onClick={() => handleBulkAction("delete")}
+                  className="px-3 py-1.5 bg-gray-100 text-gray-700 rounded text-sm hover:bg-gray-200"
+                >
+                  Delete
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* VM list */}
+        <div className="space-y-2">
+          {sortedVms.map(vm => (
+            <VMCard
+              key={vm.id}
+              vm={vm}
+              selected={selected.has(vm.id)}
+              onSelect={handleSelect}
+              onAction={handleAction}
+            />
+          ))}
+          {(!vms || vms.length === 0) && <p className="text-gray-400 text-sm">No VMs configured. Use CLI or API to create.</p>}
+        </div>
       </div>
     </Card>
   );

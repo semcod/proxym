@@ -176,6 +176,13 @@ async def list_vms():
             "account_id": s.account_id, "tool": s.tool,
             "uptime": s.uptime_seconds, "ip": s.ip_address,
             "code_mount": s.code_mount,
+            # Resources
+            "memory_mb": s.memory_mb,
+            "vcpus": s.vcpus,
+            "disk_gb": s.disk_gb,
+            # Timing
+            "last_started_at": s.last_started_at,
+            "created_at": s.created_at,
         }
         for s in _vms().list_vms()
     ]}
@@ -244,6 +251,30 @@ async def delete_vm(vm_id: str):
     if _vms().delete_vm(vm_id):
         return {"ok": True}
     raise HTTPException(404, "VM not found")
+
+
+@router.post("/vms/{vm_id}/delete")
+async def delete_vm_post(vm_id: str):
+    """POST variant for single VM deletion (matches frontend convention)."""
+    if _vms().delete_vm(vm_id):
+        return {"ok": True}
+    raise HTTPException(404, "VM not found")
+
+
+@router.post("/vms/bulk-delete")
+async def bulk_delete_vms(req: list[str]):
+    """Delete multiple VMs by their IDs. Returns list of successfully deleted VM IDs."""
+    deleted = []
+    failed = []
+    for vm_id in req:
+        try:
+            if _vms().delete_vm(vm_id):
+                deleted.append(vm_id)
+            else:
+                failed.append(vm_id)
+        except Exception:
+            failed.append(vm_id)
+    return {"deleted": deleted, "failed": failed, "total_requested": len(req)}
 
 
 # ── System status ────────────────────────────────────────────
