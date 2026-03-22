@@ -25,7 +25,9 @@ Command handlers live in proxym.cli/ sub-modules:
 
 from __future__ import annotations
 
-import argparse
+from types import SimpleNamespace
+
+import click
 
 from proxym.config import get_settings
 from proxym.cli.system import cmd_serve, cmd_status, cmd_models
@@ -39,154 +41,255 @@ from proxym.cli.browser import (
 )
 
 
-_VM_LIFECYCLE_ACTIONS = frozenset(("start", "stop", "pause", "resume", "snapshot"))
-
-_TOP_DISPATCH = {"serve": cmd_serve, "status": cmd_status, "models": cmd_models}
-_ACCT_DISPATCH = {"list": cmd_accounts_list, "add": cmd_accounts_add, "costs": cmd_accounts_costs}
-_VM_DISPATCH = {
-    "list": cmd_vm_list, "create": cmd_vm_create, "switch": cmd_vm_switch,
-    "open": cmd_vm_open, "ssh": cmd_vm_ssh, "logs": cmd_vm_logs,
-}
-_BR_DISPATCH = {
-    "list": cmd_browser_list, "assign": cmd_browser_assign,
-    "sync": cmd_browser_sync, "snapshot": cmd_browser_snapshot,
-}
+def _make_args(ctx: click.Context, **kwargs) -> SimpleNamespace:
+    """Create Namespace from ctx.obj with optional overrides."""
+    d = dict(ctx.obj) if ctx.obj else {}
+    d.update(kwargs)
+    return SimpleNamespace(**d)
 
 
-def _dispatch(args, sub_parsers: dict):
-    """Route parsed args to the correct command handler."""
-    if args.command in _TOP_DISPATCH:
-        _TOP_DISPATCH[args.command](args)
-        return
-
-    sub_cmd_attr = {"accounts": "acct_cmd", "vm": "vm_cmd", "browser": "br_cmd"}
-    dispatch_map = {"accounts": _ACCT_DISPATCH, "vm": _VM_DISPATCH, "browser": _BR_DISPATCH}
-
-    attr = sub_cmd_attr.get(args.command)
-    table = dispatch_map.get(args.command)
-    if not attr or not table:
-        return
-
-    sub_cmd = getattr(args, attr, None)
-    if sub_cmd in table:
-        table[sub_cmd](args)
-    elif args.command == "vm" and sub_cmd in _VM_LIFECYCLE_ACTIONS:
-        args.action = sub_cmd
-        cmd_vm_action(args)
-    else:
-        sub_parsers[args.command].print_help()
-
-
-# ── Argparse builders (one per command group) ────────────────
-
-def _build_serve_parser(sub) -> None:
-    serve_p = sub.add_parser("serve", help="Start the proxy server")
-    serve_p.add_argument("--host", default=None)
-    serve_p.add_argument("--port", type=int, default=None)
-    serve_p.add_argument("--reload", action="store_true")
-    
-    status_p = sub.add_parser("status", help="Show system status")
-    status_p.add_argument("--format", default="table", choices=["table", "yaml"], help="Output format")
-    
-    models_p = sub.add_parser("models", help="List available models")
-    models_p.add_argument("--format", default="table", choices=["table", "yaml"], help="Output format")
-
-
-def _build_accounts_parser(sub):
-    acct = sub.add_parser("accounts", help="Manage accounts")
-    acct_sub = acct.add_subparsers(dest="acct_cmd")
-    acct_sub.add_parser("list", help="List accounts")
-    acct_sub.add_parser("costs", help="Show cost breakdown")
-    add_p = acct_sub.add_parser("add", help="Add account")
-    add_p.add_argument("--name", required=True)
-    add_p.add_argument("--provider", required=True)
-    add_p.add_argument("--api-key", default="")
-    add_p.add_argument("--email", default="")
-    add_p.add_argument("--daily-budget", type=float, default=5.0)
-    add_p.add_argument("--monthly-budget", type=float, default=60.0)
-    add_p.add_argument("--tags", default="")
-    return acct
-
-
-def _build_vm_parser(sub):
-    vm = sub.add_parser("vm", help="Manage VMs")
-    vm_sub = vm.add_subparsers(dest="vm_cmd")
-    vm_sub.add_parser("list", help="List VMs")
-
-    create_p = vm_sub.add_parser("create", help="Create VM")
-    create_p.add_argument("--name", default="")
-    create_p.add_argument("--tool", default="")
-    create_p.add_argument("--account", default="")
-    create_p.add_argument("--mount", default="")
-    create_p.add_argument("--project", default="")
-    create_p.add_argument("--cpus", type=int, default=4)
-    create_p.add_argument("--memory", type=int, default=6144)
-    create_p.add_argument("--image", default="ubuntu-24.04")
-
-    for action in ["start", "stop", "pause", "resume", "snapshot"]:
-        act_p = vm_sub.add_parser(action, help=f"{action.title()} a VM")
-        act_p.add_argument("vm_id")
-
-    switch_p = vm_sub.add_parser("switch", help="Switch project in VM")
-    switch_p.add_argument("vm_id")
-    switch_p.add_argument("--project", required=True)
-
-    open_p = vm_sub.add_parser("open", help="Open SPICE viewer")
-    open_p.add_argument("vm_id")
-
-    ssh_p = vm_sub.add_parser("ssh", help="SSH into VM")
-    ssh_p.add_argument("vm_id")
-    ssh_p.add_argument("--user", default="dev")
-
-    logs_p = vm_sub.add_parser("logs", help="Show VM logs")
-    logs_p.add_argument("vm_id")
-    return vm
-
-
-def _build_browser_parser(sub):
-    br = sub.add_parser("browser", help="Manage browser profiles")
-    br_sub = br.add_subparsers(dest="br_cmd")
-    br_sub.add_parser("list", help="List host browser profiles")
-
-    assign_p = br_sub.add_parser("assign", help="Assign profile to account")
-    assign_p.add_argument("profile")
-    assign_p.add_argument("--account", required=True)
-
-    sync_p = br_sub.add_parser("sync", help="Sync browser profile host ↔ VM")
-    sync_p.add_argument("vm_id")
-
-    snap_p = br_sub.add_parser("snapshot", help="Save browser state from VM")
-    snap_p.add_argument("vm_id")
-    return br
-
-
-# ── Main ─────────────────────────────────────────────────────
-
-def main():
+@click.group(invoke_without_command=True)
+@click.option("--proxy", default=None, help="Proxy URL")
+@click.option("--key", default=None, help="API key")
+@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]), help="Output format")
+@click.pass_context
+def cli(ctx: click.Context, proxy: str | None, key: str | None, fmt: str):
+    """Proxym — intelligent AI proxy with VM isolation."""
+    if ctx.invoked_subcommand is None:
+        click.echo(ctx.get_help())
+        ctx.exit(0)
     settings = get_settings()
-
-    parser = argparse.ArgumentParser(
-        prog="proxym",
-        description="Proxym — intelligent AI proxy with VM isolation",
-    )
-    parser.add_argument("--proxy", default=settings.default_proxy_url, help="Proxy URL")
-    parser.add_argument("--key", default=settings.default_api_key, help="API key")
-    parser.add_argument("--format", default="table", choices=["table", "yaml"], help="Output format (table, yaml)")
-
-    sub = parser.add_subparsers(dest="command")
-    _build_serve_parser(sub)
-    acct = _build_accounts_parser(sub)
-    vm = _build_vm_parser(sub)
-    br = _build_browser_parser(sub)
-
-    args = parser.parse_args()
-
-    if not args.command:
-        parser.print_help()
-        return
-
-    _dispatch(args, sub_parsers={"accounts": acct, "vm": vm, "browser": br})
+    ctx.ensure_object(dict)
+    ctx.obj["proxy"] = proxy or settings.default_proxy_url
+    ctx.obj["key"] = key or settings.default_api_key
+    ctx.obj["format"] = fmt
 
 
-if __name__ == "__main__":
-    main()
+@cli.command(name="serve")
+@click.option("--host", default=None, help="Bind host")
+@click.option("--port", type=int, default=None, help="Bind port")
+@click.option("--reload", is_flag=True, help="Auto-reload on changes")
+def serve(host: str | None, port: int | None, reload: bool):
+    """Start the proxy server."""
+    args = SimpleNamespace(host=host, port=port, reload=reload)
+    cmd_serve(args)
+
+
+@cli.command(name="status")
+@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
+@click.pass_context
+def status(ctx: click.Context, fmt: str):
+    """Show system status."""
+    args = _make_args(ctx, format=fmt)
+    cmd_status(args)
+
+
+@cli.command(name="models")
+@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
+@click.pass_context
+def models(ctx: click.Context, fmt: str):
+    """List available models."""
+    args = _make_args(ctx, format=fmt)
+    cmd_models(args)
+
+
+@cli.group(name="accounts")
+def accounts():
+    """Manage accounts."""
+    pass
+
+
+@accounts.command(name="list")
+@click.pass_context
+def accounts_list(ctx: click.Context):
+    """List accounts."""
+    args = _make_args(ctx)
+    cmd_accounts_list(args)
+
+
+@accounts.command(name="add")
+@click.option("--name", required=True, help="Account name")
+@click.option("--provider", required=True, help="Provider name")
+@click.option("--api-key", default="", help="API key")
+@click.option("--email", default="", help="Email")
+@click.option("--daily-budget", type=float, default=5.0, help="Daily budget")
+@click.option("--monthly-budget", type=float, default=60.0, help="Monthly budget")
+@click.option("--tags", default="", help="Tags")
+@click.pass_context
+def accounts_add(ctx: click.Context, name: str, provider: str, api_key: str,
+                 email: str, daily_budget: float, monthly_budget: float, tags: str):
+    """Add account."""
+    args = _make_args(ctx, name=name, provider=provider, api_key=api_key,
+                     email=email, daily_budget=daily_budget, monthly_budget=monthly_budget, tags=tags)
+    cmd_accounts_add(args)
+
+
+@accounts.command(name="costs")
+@click.pass_context
+def accounts_costs(ctx: click.Context):
+    """Show cost breakdown."""
+    args = _make_args(ctx)
+    cmd_accounts_costs(args)
+
+
+@cli.group(name="vm")
+def vm():
+    """Manage VMs."""
+    pass
+
+
+@vm.command(name="list")
+@click.pass_context
+def vm_list(ctx: click.Context):
+    """List VMs."""
+    args = _make_args(ctx)
+    cmd_vm_list(args)
+
+
+@vm.command(name="create")
+@click.option("--name", default="", help="VM name")
+@click.option("--tool", default="", help="Tool name")
+@click.option("--account", default="", help="Account ID")
+@click.option("--mount", default="", help="Mount path")
+@click.option("--project", default="", help="Project path")
+@click.option("--cpus", type=int, default=4, help="CPU count")
+@click.option("--memory", type=int, default=6144, help="Memory in MB")
+@click.option("--image", default="ubuntu-24.04", help="OS image")
+@click.pass_context
+def vm_create(ctx: click.Context, name: str, tool: str, account: str,
+              mount: str, project: str, cpus: int, memory: int, image: str):
+    """Create VM."""
+    args = _make_args(ctx, name=name, tool=tool, account=account, mount=mount,
+                     project=project, cpus=cpus, memory=memory, image=image)
+    cmd_vm_create(args)
+
+
+@vm.command(name="start")
+@click.argument("vm_id")
+@click.pass_context
+def vm_start(ctx: click.Context, vm_id: str):
+    """Start a VM."""
+    args = _make_args(ctx, vm_id=vm_id, action="start")
+    cmd_vm_action(args)
+
+
+@vm.command(name="stop")
+@click.argument("vm_id")
+@click.option("--force", is_flag=True, help="Force stop")
+@click.pass_context
+def vm_stop(ctx: click.Context, vm_id: str, force: bool):
+    """Stop a VM."""
+    args = _make_args(ctx, vm_id=vm_id, action="stop", force=force)
+    cmd_vm_action(args)
+
+
+@vm.command(name="pause")
+@click.argument("vm_id")
+@click.pass_context
+def vm_pause(ctx: click.Context, vm_id: str):
+    """Pause a VM."""
+    args = _make_args(ctx, vm_id=vm_id, action="pause")
+    cmd_vm_action(args)
+
+
+@vm.command(name="resume")
+@click.argument("vm_id")
+@click.pass_context
+def vm_resume(ctx: click.Context, vm_id: str):
+    """Resume a VM."""
+    args = _make_args(ctx, vm_id=vm_id, action="resume")
+    cmd_vm_action(args)
+
+
+@vm.command(name="snapshot")
+@click.argument("vm_id")
+@click.option("--name", default=None, help="Snapshot name")
+@click.pass_context
+def vm_snapshot(ctx: click.Context, vm_id: str, name: str | None):
+    """Snapshot a VM."""
+    args = _make_args(ctx, vm_id=vm_id, action="snapshot", name=name)
+    cmd_vm_action(args)
+
+
+@vm.command(name="switch")
+@click.argument("vm_id")
+@click.option("--project", required=True, help="Project path")
+@click.pass_context
+def vm_switch(ctx: click.Context, vm_id: str, project: str):
+    """Switch project in VM."""
+    args = _make_args(ctx, vm_id=vm_id, project=project)
+    cmd_vm_switch(args)
+
+
+@vm.command(name="open")
+@click.argument("vm_id")
+@click.pass_context
+def vm_open(ctx: click.Context, vm_id: str):
+    """Open SPICE viewer."""
+    args = _make_args(ctx, vm_id=vm_id)
+    cmd_vm_open(args)
+
+
+@vm.command(name="ssh")
+@click.argument("vm_id")
+@click.option("--user", default="dev", help="SSH user")
+@click.pass_context
+def vm_ssh(ctx: click.Context, vm_id: str, user: str):
+    """SSH into VM."""
+    args = _make_args(ctx, vm_id=vm_id, user=user)
+    cmd_vm_ssh(args)
+
+
+@vm.command(name="logs")
+@click.argument("vm_id")
+@click.pass_context
+def vm_logs(ctx: click.Context, vm_id: str):
+    """Show VM logs."""
+    args = _make_args(ctx, vm_id=vm_id)
+    cmd_vm_logs(args)
+
+
+@cli.group(name="browser")
+def browser():
+    """Manage browser profiles."""
+    pass
+
+
+@browser.command(name="list")
+@click.pass_context
+def browser_list(ctx: click.Context):
+    """List host browser profiles."""
+    args = _make_args(ctx)
+    cmd_browser_list(args)
+
+
+@browser.command(name="assign")
+@click.argument("profile")
+@click.option("--account", required=True, help="Account ID")
+@click.pass_context
+def browser_assign(ctx: click.Context, profile: str, account: str):
+    """Assign profile to account."""
+    args = _make_args(ctx, profile=profile, account=account)
+    cmd_browser_assign(args)
+
+
+@browser.command(name="sync")
+@click.argument("vm_id")
+@click.pass_context
+def browser_sync(ctx: click.Context, vm_id: str):
+    """Sync browser profile host ↔ VM."""
+    args = _make_args(ctx, vm_id=vm_id)
+    cmd_browser_sync(args)
+
+
+@browser.command(name="snapshot")
+@click.argument("vm_id")
+@click.pass_context
+def browser_snapshot(ctx: click.Context, vm_id: str):
+    """Save browser state from VM."""
+    args = _make_args(ctx, vm_id=vm_id)
+    cmd_browser_snapshot(args)
+
+
+# CLI entry point
+main = cli

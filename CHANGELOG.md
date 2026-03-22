@@ -7,6 +7,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- **Voice Chat Interface** (`proxym chat [--voice] [--tts]`)
+  - DSL parser for natural language commands in Polish and English (zero-token, no LLM)
+  - LLM fallback with MCP tool calling for complex queries
+  - Voice input via Faster-Whisper local STT (`pip install proxym[voice]`)
+  - Text-to-speech output via espeak-ng / Piper (`pip install proxym[tts]`)
+- **MCP Self-Server** at `/mcp/self/tools/*` — exposes VM, account, model, and log management as HTTP tools for LLM function calling
+- **Open WebUI integration** — drop-in tools file at `docs/open-webui-tools/proxym_tools.py`
+- **DSL YAML config** — user-customizable command patterns at `~/.config/proxym/dsl.yaml`
+- New optional dependency groups: `voice`, `tts`
+- Tests: `test_dsl.py` (35 tests), `test_self_mcp.py` (8 tests), `test_chat.py` (8 tests)
+
+### Fixed
+- Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
+- MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
+
+## [0.1.14] - 2026-03-22
+
+### Docs
+- Update docs/README.md
+- Update docs/VM_FIXLOG.md
+- Update docs/open-webui-tools/proxym_tools.py
+- Update project/README.md
+- Update project/context.md
+
+### Test
+- Update tests/test_chat.py
+- Update tests/test_dsl.py
+- Update tests/test_self_mcp.py
+
+### Other
+- Update project/analysis.toon
+- Update project/calls.mmd
+- Update project/calls.png
+- Update project/compact_flow.mmd
+- Update project/compact_flow.png
+- Update project/dashboard.html
+- Update project/evolution.toon
+- Update project/flow.mmd
+- Update project/flow.png
+- Update project/flow.toon
+- ... and 8 more files
+
 ## [0.1.13] - 2026-03-22
 
 ### Other

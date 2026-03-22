@@ -91,7 +91,9 @@ app = FastAPI(
 
 # Mount sub-routers
 from proxym.dashboard import router as dashboard_router
+from proxym.mcp.self_server import router as self_mcp_router
 app.include_router(dashboard_router)
+app.include_router(self_mcp_router)
 app.include_router(system_router)
 app.include_router(frontend_router)
 app.include_router(context_router)

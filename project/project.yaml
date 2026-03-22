@@ -3,20 +3,40 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-21T20:41:00Z'
+  analyzed_at: '2026-03-22T10:26:21Z'
   tool: code2llm
   stats:
-    files: 39
-    lines: 11396
-    functions: 382
-    classes: 51
+    files: 45
+    lines: 16422
+    functions: 504
+    classes: 62
 health:
-  cc_avg: 3.3
-  critical_count: 12
+  cc_avg: 3.4
+  critical_count: 19
   critical_limit: 10
   duplicates: 0
-  cycles: 1
+  cycles: 0
   alerts:
+  - type: cc_exceeded
+    target: VMsPanel
+    value: 34
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: LogPanel
+    value: 29
+    limit: 15
+    severity: critical
+  - type: high_fan_out
+    target: cmd_status
+    value: 21
+    limit: 10
+    severity: critical
+  - type: high_fan_out
+    target: useDashboardData
+    value: 20
+    limit: 10
+    severity: critical
   - type: cc_exceeded
     target: table
     value: 21
@@ -48,8 +68,8 @@ health:
     limit: 15
     severity: error
   - type: high_fan_out
-    target: useDashboardData
-    value: 19
+    target: VMsPanel
+    value: 18
     limit: 10
     severity: error
   - type: high_fan_out
@@ -60,6 +80,11 @@ health:
   - type: high_fan_out
     target: _detect_chromium_family
     value: 17
+    limit: 10
+    severity: error
+  - type: high_fan_out
+    target: _LifecycleMixin._create_vm_clonebox
+    value: 16
     limit: 10
     severity: error
   - type: high_fan_out
@@ -92,32 +117,214 @@ health:
     value: 15
     limit: 10
     severity: error
-  - type: high_fan_out
-    target: ratio_columns
-    value: 15
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: filter_handler
-    value: 15
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: cmd_status
-    value: 14
-    limit: 10
-    severity: warning
-  - type: high_fan_out
-    target: system_status
-    value: 13
-    limit: 10
-    severity: warning
-  - type: high_fan_out
-    target: CompletionPipeline._make_non_stream_response
-    value: 12
-    limit: 10
-    severity: warning
 modules:
+- path: src/proxym/dashboard/panel.jsx
+  lines: 744
+  classes: 0
+  methods: 65
+  cc_max: 34
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 2
+  - name: useEffect
+    type: function
+    cc: 2
+  - name: useCallback
+    type: function
+    cc: 2
+  - name: StatusBadge
+    type: function
+    cc: 2
+  - name: CostBar
+    type: function
+    cc: 4
+  - name: pct
+    type: function
+    cc: 1
+  - name: color
+    type: function
+    cc: 1
+  - name: Card
+    type: function
+    cc: 2
+  - name: ModelsTable
+    type: function
+    cc: 6
+  - name: AccountRow
+    type: function
+    cc: 11
+  - name: a
+    type: function
+    cc: 1
+  - name: NewAccountForm
+    type: function
+    cc: 1
+  - name: handleSubmit
+    type: function
+    cc: 1
+  - name: AccountsPanel
+    type: function
+    cc: 5
+  - name: handleCreate
+    type: function
+    cc: 1
+  - name: formatDate
+    type: function
+    cc: 7
+  - name: date
+    type: function
+    cc: 2
+  - name: now
+    type: function
+    cc: 2
+  - name: diffMs
+    type: function
+    cc: 2
+  - name: diffMins
+    type: function
+    cc: 2
+  - name: diffHours
+    type: function
+    cc: 2
+  - name: diffDays
+    type: function
+    cc: 2
+  - name: formatDuration
+    type: function
+    cc: 5
+  - name: mins
+    type: function
+    cc: 2
+  - name: hours
+    type: function
+    cc: 2
+  - name: days
+    type: function
+    cc: 2
+  - name: formatSize
+    type: function
+    cc: 4
+  - name: StateBadge
+    type: function
+    cc: 3
+  - name: colors
+    type: function
+    cc: 1
+  - name: VMCard
+    type: function
+    cc: 9
+  - name: actions
+    type: function
+    cc: 1
+  - name: VMsPanel
+    type: function
+    cc: 34
+    flag: split
+    fan_out: 18
+  - name: sortedVms
+    type: function
+    cc: 19
+    flag: split
+  - name: comparison
+    type: function
+    cc: 17
+    flag: split
+  - name: aOrder
+    type: function
+    cc: 1
+  - name: bOrder
+    type: function
+    cc: 1
+  - name: aSize
+    type: function
+    cc: 1
+  - name: bSize
+    type: function
+    cc: 1
+  - name: handleSelect
+    type: function
+    cc: 2
+  - name: newSelected
+    type: function
+    cc: 2
+  - name: handleSelectAll
+    type: function
+    cc: 5
+  - name: handleBulkAction
+    type: function
+    cc: 8
+  - name: vmIds
+    type: function
+    cc: 8
+  - name: handleAction
+    type: function
+    cc: 3
+  - name: hasSelected
+    type: function
+    cc: 3
+  - name: allSelected
+    type: function
+    cc: 3
+  - name: runningCount
+    type: function
+    cc: 3
+  - name: stoppedCount
+    type: function
+    cc: 3
+  - name: pausedCount
+    type: function
+    cc: 3
+  - name: DashboardHeader
+    type: function
+    cc: 3
+  - name: TabNav
+    type: function
+    cc: 2
+  - name: CostSummary
+    type: function
+    cc: 6
+  - name: BudgetCards
+    type: function
+    cc: 7
+  - name: dailyUsed
+    type: function
+    cc: 3
+  - name: monthlyUsed
+    type: function
+    cc: 3
+  - name: SystemCard
+    type: function
+    cc: 7
+  - name: ProvidersCard
+    type: function
+    cc: 4
+  - name: OverviewTab
+    type: function
+    cc: 1
+  - name: LogPanel
+    type: function
+    cc: 29
+    flag: split
+  - name: filteredLogs
+    type: function
+    cc: 1
+  - name: errorCount
+    type: function
+    cc: 1
+  - name: warnCount
+    type: function
+    cc: 1
+  - name: Dashboard
+    type: function
+    cc: 7
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
   lines: 735
   classes: 0
@@ -333,106 +540,133 @@ modules:
   - name: width
     type: function
     cc: 2
-- path: src/proxym/dashboard/panel.jsx
-  lines: 374
-  classes: 0
-  methods: 31
+- path: src/proxym/dashboard/__init__.py
+  lines: 405
+  classes: 4
+  methods: 24
+  cc_max: 13
+  inbound_deps: 1
+  exports:
+  - name: CreateAccountReq
+    type: class
+    cc_avg: 0.0
+  - name: BindToolReq
+    type: class
+    cc_avg: 0.0
+  - name: CreateVMReq
+    type: class
+    cc_avg: 0.0
+  - name: SwitchProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: list_accounts
+    type: function
+    cc: 3
+  - name: create_account
+    type: function
+    cc: 1
+  - name: get_account
+    type: function
+    cc: 2
+  - name: delete_account
+    type: function
+    cc: 2
+  - name: bind_tool
+    type: function
+    cc: 2
+  - name: cost_summary
+    type: function
+    cc: 1
+  - name: cost_detailed
+    type: function
+    cc: 2
+  - name: list_vms
+    type: function
+    cc: 2
+  - name: create_vm
+    type: function
+    cc: 1
+  - name: start_vm
+    type: function
+    cc: 6
+  - name: stop_vm
+    type: function
+    cc: 2
+  - name: pause_vm
+    type: function
+    cc: 2
+  - name: resume_vm
+    type: function
+    cc: 2
+  - name: snapshot_vm
+    type: function
+    cc: 2
+  - name: switch_project
+    type: function
+    cc: 2
+  - name: delete_vm
+    type: function
+    cc: 2
+  - name: delete_vm_post
+    type: function
+    cc: 2
+  - name: bulk_delete_vms
+    type: function
+    cc: 4
+  - name: dashboard_root
+    type: function
+    cc: 1
+  - name: system_status
+    type: function
+    cc: 5
+    fan_out: 13
+  - name: list_providers
+    type: function
+    cc: 6
+  - name: get_logs
+    type: function
+    cc: 13
+    fan_out: 14
+- path: src/proxym/virt/_orchestrator.py
+  lines: 806
+  classes: 7
+  methods: 36
   cc_max: 11
   inbound_deps: 0
   exports:
-  - name: useState
-    type: function
-    cc: 2
-  - name: useEffect
-    type: function
-    cc: 2
-  - name: useCallback
-    type: function
-    cc: 2
-  - name: StatusBadge
-    type: function
-    cc: 2
-  - name: CostBar
-    type: function
-    cc: 4
-  - name: pct
-    type: function
-    cc: 1
-  - name: color
-    type: function
-    cc: 1
-  - name: Card
-    type: function
-    cc: 2
-  - name: ModelsTable
-    type: function
-    cc: 6
-  - name: AccountRow
-    type: function
-    cc: 11
-  - name: a
-    type: function
-    cc: 1
-  - name: NewAccountForm
-    type: function
-    cc: 1
-  - name: handleSubmit
-    type: function
-    cc: 1
-  - name: AccountsPanel
-    type: function
-    cc: 5
-  - name: handleCreate
-    type: function
-    cc: 1
-  - name: VMCard
-    type: function
-    cc: 6
-  - name: actions
-    type: function
-    cc: 1
-  - name: VMsPanel
-    type: function
-    cc: 4
-  - name: handleAction
-    type: function
-    cc: 1
-  - name: DashboardHeader
-    type: function
-    cc: 3
-  - name: TabNav
-    type: function
-    cc: 2
-  - name: CostSummary
-    type: function
-    cc: 6
-  - name: BudgetCards
-    type: function
-    cc: 7
-  - name: dailyUsed
-    type: function
-    cc: 3
-  - name: monthlyUsed
-    type: function
-    cc: 3
-  - name: SystemCard
-    type: function
-    cc: 7
-  - name: ProvidersCard
-    type: function
-    cc: 4
-  - name: OverviewTab
-    type: function
-    cc: 1
-  - name: Dashboard
-    type: function
-    cc: 5
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
+  - name: _InfraMixin
+    type: class
+    cc_avg: 3.0
+  - name: _LifecycleMixin
+    type: class
+    cc_avg: 4.4
+    methods:
+    - name: _create_vm_clonebox
+      cc: 11
+      fan_out: 16
+  - name: _SnapshotMixin
+    type: class
+    cc_avg: 5.0
+    methods:
+    - name: delete_vm
+      cc: 6
+      fan_out: 11
+  - name: _StateMixin
+    type: class
+    cc_avg: 5.0
+  - name: _ProjectMixin
+    type: class
+    cc_avg: 3.0
+  - name: _ConfigMixin
+    type: class
+    cc_avg: 4.0
+    methods:
+    - name: _inject_vm_config
+      cc: 9
+      fan_out: 11
+  - name: VMOrchestrator
+    type: class
+    cc_avg: 2.8
 - path: src/proxym/accounts/__init__.py
   lines: 346
   classes: 8
@@ -467,6 +701,24 @@ modules:
     methods:
     - name: get_cost_summary
       cc: 10
+- path: src/proxym/cli/system.py
+  lines: 159
+  classes: 0
+  methods: 3
+  cc_max: 10
+  inbound_deps: 1
+  exports:
+  - name: cmd_serve
+    type: function
+    cc: 4
+  - name: cmd_status
+    type: function
+    cc: 10
+    fan_out: 21
+  - name: cmd_models
+    type: function
+    cc: 6
+    fan_out: 10
 - path: src/proxym/cache/__init__.py
   lines: 333
   classes: 3
@@ -503,6 +755,17 @@ modules:
   - name: print_table
     type: function
     cc: 9
+- path: src/proxym/cli/chat.py
+  lines: 215
+  classes: 0
+  methods: 12
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: cmd_chat
+    type: function
+    cc: 9
+    fan_out: 12
 - path: src/proxym/context/detector.py
   lines: 208
   classes: 0
@@ -514,7 +777,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/router/strategy.py
-  lines: 253
+  lines: 263
   classes: 3
   methods: 14
   cc_max: 9
@@ -530,7 +793,7 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/virt/_config.py
-  lines: 87
+  lines: 94
   classes: 3
   methods: 1
   cc_max: 9
@@ -574,6 +837,89 @@ modules:
   - name: generate_app_data_sync
     type: function
     cc: 8
+- path: src/proxym/dashboard/hooks/useDashboardData.js
+  lines: 148
+  classes: 0
+  methods: 25
+  cc_max: 8
+  inbound_deps: 0
+  exports:
+  - name: useHealth
+    type: function
+    cc: 1
+  - name: refresh
+    type: function
+    cc: 2
+  - name: h
+    type: function
+    cc: 1
+  - name: useBudget
+    type: function
+    cc: 1
+  - name: useModels
+    type: function
+    cc: 3
+  - name: m
+    type: function
+    cc: 1
+  - name: useProviders
+    type: function
+    cc: 3
+  - name: p
+    type: function
+    cc: 1
+  - name: useResources
+    type: function
+    cc: 5
+  - name: useLogs
+    type: function
+    cc: 8
+  - name: l
+    type: function
+    cc: 2
+  - name: useDashboardData
+    type: function
+    cc: 5
+    fan_out: 20
+  - name: getInitialTab
+    type: function
+    cc: 2
+  - name: hash
+    type: function
+    cc: 1
+  - name: setTab
+    type: function
+    cc: 1
+  - name: handleHashChange
+    type: function
+    cc: 3
+  - name: newTab
+    type: function
+    cc: 2
+  - name: healthHook
+    type: function
+    cc: 2
+  - name: budgetHook
+    type: function
+    cc: 2
+  - name: modelsHook
+    type: function
+    cc: 2
+  - name: providersHook
+    type: function
+    cc: 2
+  - name: resourcesHook
+    type: function
+    cc: 2
+  - name: logsHook
+    type: function
+    cc: 2
+  - name: isUp
+    type: function
+    cc: 2
+  - name: i
+    type: function
+    cc: 1
 - path: src/proxym/providers/__init__.py
   lines: 330
   classes: 3
@@ -627,69 +973,34 @@ modules:
     - name: _make_non_stream_response
       cc: 5
       fan_out: 12
-- path: src/proxym/cli/system.py
-  lines: 69
+- path: src/proxym/api/system.py
+  lines: 138
   classes: 0
-  methods: 3
-  cc_max: 7
+  methods: 7
+  cc_max: 6
   inbound_deps: 0
   exports:
-  - name: cmd_serve
+  - name: favicon
     type: function
-    cc: 4
-  - name: cmd_status
+    cc: 1
+  - name: health
     type: function
-    cc: 7
-    fan_out: 14
-  - name: cmd_models
+    cc: 3
+  - name: list_models
     type: function
-    cc: 4
-- path: src/proxym/ctl.py
-  lines: 187
-  classes: 0
-  methods: 6
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: main
+    cc: 5
+  - name: budget_status
     type: function
-    cc: 2
-    fan_out: 11
-- path: src/proxym/virt/_orchestrator.py
-  lines: 542
-  classes: 6
-  methods: 28
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: _InfraMixin
-    type: class
-    cc_avg: 2.3
-  - name: _LifecycleMixin
-    type: class
-    cc_avg: 3.7
-  - name: _SnapshotMixin
-    type: class
-    cc_avg: 5.0
-    methods:
-    - name: delete_vm
-      cc: 6
-      fan_out: 11
-  - name: _StateMixin
-    type: class
-    cc_avg: 5.0
-  - name: _ProjectMixin
-    type: class
-    cc_avg: 3.0
-  - name: VMOrchestrator
-    type: class
-    cc_avg: 2.8
+    cc: 1
+  - name: context_stats
+    type: function
+    cc: 1
 - path: src/proxym/cli/accounts.py
   lines: 70
   classes: 0
   methods: 3
   cc_max: 6
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: cmd_accounts_list
     type: function
@@ -707,7 +1018,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 6
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: cmd_browser_list
     type: function
@@ -721,6 +1032,16 @@ modules:
   - name: cmd_browser_snapshot
     type: function
     cc: 2
+- path: src/proxym/cli/tts.py
+  lines: 85
+  classes: 1
+  methods: 5
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: TTSEngine
+    type: class
+    cc_avg: 3.0
 - path: src/proxym/cli/vms.py
   lines: 107
   classes: 0
@@ -797,6 +1118,19 @@ modules:
   - name: get_frontend_config
     type: function
     cc: 2
+- path: src/proxym/cli/dsl.py
+  lines: 254
+  classes: 2
+  methods: 8
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: ParsedCommand
+    type: class
+    cc_avg: 0.0
+  - name: DSLParser
+    type: class
+    cc_avg: 3.4
 - path: src/proxym/context/tool_selector.py
   lines: 101
   classes: 0
@@ -807,157 +1141,6 @@ modules:
   - name: select_tools
     type: function
     cc: 5
-- path: src/proxym/dashboard/__init__.py
-  lines: 292
-  classes: 4
-  methods: 21
-  cc_max: 5
-  inbound_deps: 0
-  exports:
-  - name: CreateAccountReq
-    type: class
-    cc_avg: 0.0
-  - name: BindToolReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateVMReq
-    type: class
-    cc_avg: 0.0
-  - name: SwitchProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: list_accounts
-    type: function
-    cc: 3
-  - name: create_account
-    type: function
-    cc: 1
-  - name: get_account
-    type: function
-    cc: 2
-  - name: delete_account
-    type: function
-    cc: 2
-  - name: bind_tool
-    type: function
-    cc: 2
-  - name: cost_summary
-    type: function
-    cc: 1
-  - name: cost_detailed
-    type: function
-    cc: 2
-  - name: list_vms
-    type: function
-    cc: 2
-  - name: create_vm
-    type: function
-    cc: 1
-  - name: start_vm
-    type: function
-    cc: 2
-  - name: stop_vm
-    type: function
-    cc: 2
-  - name: pause_vm
-    type: function
-    cc: 2
-  - name: resume_vm
-    type: function
-    cc: 2
-  - name: snapshot_vm
-    type: function
-    cc: 2
-  - name: switch_project
-    type: function
-    cc: 2
-  - name: delete_vm
-    type: function
-    cc: 2
-  - name: dashboard_root
-    type: function
-    cc: 1
-  - name: system_status
-    type: function
-    cc: 5
-    fan_out: 13
-  - name: list_providers
-    type: function
-    cc: 5
-- path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 126
-  classes: 0
-  methods: 22
-  cc_max: 5
-  inbound_deps: 0
-  exports:
-  - name: useHealth
-    type: function
-    cc: 1
-  - name: refresh
-    type: function
-    cc: 2
-  - name: h
-    type: function
-    cc: 1
-  - name: useBudget
-    type: function
-    cc: 1
-  - name: useModels
-    type: function
-    cc: 3
-  - name: m
-    type: function
-    cc: 1
-  - name: useProviders
-    type: function
-    cc: 3
-  - name: p
-    type: function
-    cc: 1
-  - name: useResources
-    type: function
-    cc: 5
-  - name: useDashboardData
-    type: function
-    cc: 5
-    fan_out: 19
-  - name: getInitialTab
-    type: function
-    cc: 2
-  - name: hash
-    type: function
-    cc: 1
-  - name: setTab
-    type: function
-    cc: 1
-  - name: handleHashChange
-    type: function
-    cc: 3
-  - name: newTab
-    type: function
-    cc: 2
-  - name: healthHook
-    type: function
-    cc: 2
-  - name: budgetHook
-    type: function
-    cc: 2
-  - name: modelsHook
-    type: function
-    cc: 2
-  - name: providersHook
-    type: function
-    cc: 2
-  - name: resourcesHook
-    type: function
-    cc: 2
-  - name: isUp
-    type: function
-    cc: 2
-  - name: i
-    type: function
-    cc: 1
 - path: src/proxym/mcp/router.py
   lines: 95
   classes: 1
@@ -999,7 +1182,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 5
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: get_builtin_profile
     type: function
@@ -1026,26 +1209,86 @@ modules:
   - name: cli
     type: function
     cc: 2
-- path: src/proxym/api/system.py
-  lines: 67
+- path: src/proxym/ctl.py
+  lines: 295
   classes: 0
-  methods: 5
+  methods: 26
   cc_max: 4
   inbound_deps: 0
   exports:
-  - name: favicon
-    type: function
-    cc: 1
-  - name: health
-    type: function
-    cc: 1
-  - name: list_models
+  - name: cli
     type: function
     cc: 4
-  - name: budget_status
+  - name: serve
     type: function
     cc: 1
-  - name: context_stats
+  - name: status
+    type: function
+    cc: 1
+  - name: models
+    type: function
+    cc: 1
+  - name: accounts
+    type: function
+    cc: 1
+  - name: accounts_list
+    type: function
+    cc: 1
+  - name: accounts_add
+    type: function
+    cc: 1
+  - name: accounts_costs
+    type: function
+    cc: 1
+  - name: vm
+    type: function
+    cc: 1
+  - name: vm_list
+    type: function
+    cc: 1
+  - name: vm_create
+    type: function
+    cc: 1
+  - name: vm_start
+    type: function
+    cc: 1
+  - name: vm_stop
+    type: function
+    cc: 1
+  - name: vm_pause
+    type: function
+    cc: 1
+  - name: vm_resume
+    type: function
+    cc: 1
+  - name: vm_snapshot
+    type: function
+    cc: 1
+  - name: vm_switch
+    type: function
+    cc: 1
+  - name: vm_open
+    type: function
+    cc: 1
+  - name: vm_ssh
+    type: function
+    cc: 1
+  - name: vm_logs
+    type: function
+    cc: 1
+  - name: browser
+    type: function
+    cc: 1
+  - name: browser_list
+    type: function
+    cc: 1
+  - name: browser_assign
+    type: function
+    cc: 1
+  - name: browser_sync
+    type: function
+    cc: 1
+  - name: browser_snapshot
     type: function
     cc: 1
 - path: src/proxym/mcp/registry.py
@@ -1064,16 +1307,85 @@ modules:
   - name: MCPRegistry
     type: class
     cc_avg: 2.2
-- path: src/proxym/config.py
-  lines: 93
+- path: src/proxym/mcp/self_server.py
+  lines: 349
+  classes: 5
+  methods: 14
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: VMCreateRequest
+    type: class
+    cc_avg: 0.0
+  - name: VMActionRequest
+    type: class
+    cc_avg: 0.0
+  - name: VMSnapshotRequest
+    type: class
+    cc_avg: 0.0
+  - name: VMSwitchRequest
+    type: class
+    cc_avg: 0.0
+  - name: AccountAddRequest
+    type: class
+    cc_avg: 0.0
+  - name: tool_vm_list
+    type: function
+    cc: 4
+  - name: tool_vm_create
+    type: function
+    cc: 2
+  - name: tool_vm_start
+    type: function
+    cc: 2
+  - name: tool_vm_stop
+    type: function
+    cc: 2
+  - name: tool_vm_snapshot
+    type: function
+    cc: 3
+  - name: tool_vm_switch_project
+    type: function
+    cc: 2
+  - name: tool_account_list
+    type: function
+    cc: 2
+  - name: tool_account_costs
+    type: function
+    cc: 2
+  - name: tool_account_add
+    type: function
+    cc: 2
+  - name: tool_status
+    type: function
+    cc: 3
+    fan_out: 11
+  - name: tool_logs
+    type: function
+    cc: 2
+  - name: tool_models
+    type: function
+    cc: 3
+- path: src/proxym/cli/voice.py
+  lines: 81
   classes: 1
-  methods: 2
+  methods: 3
   cc_max: 3
-  inbound_deps: 9
+  inbound_deps: 0
+  exports:
+  - name: VoiceListener
+    type: class
+    cc_avg: 2.3
+- path: src/proxym/config.py
+  lines: 118
+  classes: 1
+  methods: 3
+  cc_max: 3
+  inbound_deps: 12
   exports:
   - name: Settings
     type: class
-    cc_avg: 3.0
+    cc_avg: 2.0
   - name: get_settings
     type: function
     cc: 2
@@ -1101,7 +1413,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/main.py
-  lines: 136
+  lines: 138
   classes: 0
   methods: 2
   cc_max: 3
@@ -1120,7 +1432,7 @@ modules:
   cc_max: 3
   inbound_deps: 1
 - path: src/proxym/api/_state.py
-  lines: 69
+  lines: 84
   classes: 0
   methods: 6
   cc_max: 2
@@ -1163,6 +1475,16 @@ modules:
   - name: list_mcp_servers
     type: function
     cc: 2
+- path: docs/open-webui-tools/proxym_tools.py
+  lines: 90
+  classes: 1
+  methods: 9
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: ProxymTools
+    type: class
+    cc_avg: 1.0
 - path: src/proxym/api/completions.py
   lines: 31
   classes: 0
@@ -1253,15 +1575,24 @@ modules:
   cc_max: 0
   inbound_deps: 0
 hotspots:
+- name: cmd_status
+  fan_out: 21
+  note: Orchestrates 21 calls
 - name: useDashboardData
-  fan_out: 19
-  note: Orchestrates 19 calls
+  fan_out: 20
+  note: Orchestrates 20 calls
+- name: VMsPanel
+  fan_out: 18
+  note: Orchestrates 18 calls
 - name: detect_firefox_profiles
   fan_out: 17
   note: Detect Firefox profiles by parsing profiles.ini.
 - name: _detect_chromium_family
   fan_out: 17
   note: Detect profiles for Chrome/Chromium from Local State file.
+- name: _LifecycleMixin._create_vm_clonebox
+  fan_out: 16
+  note: Create VM via clonebox CLI with injected cloud-init config.
 - name: analyze_request
   fan_out: 15
   note: Analysis pipeline, 15 stages
@@ -1274,21 +1605,23 @@ hotspots:
 - name: table_body_rows
   fan_out: 15
   note: Orchestrates 15 calls
-- name: no_rows
-  fan_out: 15
-  note: Orchestrates 15 calls
-- name: footer
-  fan_out: 15
-  note: Orchestrates 15 calls
-- name: ratio_columns
-  fan_out: 15
-  note: Orchestrates 15 calls
 refactoring:
   priorities:
+  - action: Split VMsPanel (CC=34 → target CC<10)
+    impact: high
+    effort: low
+    module: panel.jsx
+  - action: Split LogPanel (CC=29 → target CC<10)
+    impact: high
+    effort: low
+    module: panel.jsx
+  - action: Split god module src/proxym/dashboard/panel.jsx (744L, 0 classes)
+    impact: high
+    effort: high
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/virt/_orchestrator.py (542L, 6 classes)
+  - action: Split god module src/proxym/virt/_orchestrator.py (806L, 7 classes)
     impact: high
     effort: high
   - action: Split table (CC=21 → target CC<10)
@@ -1315,16 +1648,18 @@ refactoring:
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
-  - action: 'Break circular dependency: src.proxym.virt.profiles.merge_profiles'
+  - action: Split sortedVms (CC=19 → target CC<10)
     impact: medium
     effort: low
-  - action: Reduce useDashboardData fan-out (currently 19)
+    module: panel.jsx
+  - action: Split comparison (CC=17 → target CC<10)
+    impact: medium
+    effort: low
+    module: panel.jsx
+  - action: Reduce cmd_status fan-out (currently 21)
     impact: medium
     effort: medium
-  - action: Reduce detect_firefox_profiles fan-out (currently 17)
-    impact: medium
-    effort: medium
-  - action: Reduce _detect_chromium_family fan-out (currently 17)
+  - action: Reduce useDashboardData fan-out (currently 20)
     impact: medium
     effort: medium
 evolution:
@@ -1332,4 +1667,9 @@ evolution:
   cc_avg: 3.3
   critical: 12
   lines: 11396
+  note: Automated analysis
+- date: '2026-03-22'
+  cc_avg: 3.4
+  critical: 19
+  lines: 16422
   note: Automated analysis
