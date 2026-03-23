@@ -140,6 +140,7 @@ const CATEGORY_LABELS = {
   agent_cli: "CLI Agent",
   browser: "Browser",
   custom: "Custom",
+  human: "Human",
 };
 
 const CATEGORY_COLORS = {
@@ -147,6 +148,7 @@ const CATEGORY_COLORS = {
   agent_cli: "bg-purple-100 text-purple-700",
   browser: "bg-amber-100 text-amber-700",
   custom: "bg-gray-100 text-gray-600",
+  human: "bg-gray-100 text-gray-600",
 };
 
 const JOB_STATUS_COLORS = {
@@ -575,6 +577,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
   const getToolCategoryClass = (category) => {
     if (category === 'agent_cli') return 'bg-purple-100 text-purple-700';
     if (category === 'ide') return 'bg-blue-100 text-blue-700';
+    if (category === 'human') return 'bg-gray-100 text-gray-600';
     return 'bg-amber-100 text-amber-700';
   };
 
@@ -869,6 +872,7 @@ function ToolHealthPanel() {
       <div className="space-y-3">
         {health.tools.map(tool => {
           const statusClass = HEALTH_STATUS_COLORS[tool.status] || HEALTH_STATUS_COLORS.unavailable;
+          const isHuman = tool.name === "human" || tool.category === "human";
           return (
             <div key={tool.name} className="border border-gray-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
@@ -878,20 +882,27 @@ function ToolHealthPanel() {
                   <span className="text-xs text-gray-400">{tool.category}</span>
                   {tool.binary_found && <span className="text-xs text-emerald-600">binary OK</span>}
                   {tool.docker_instance && <span className="text-xs text-blue-600">docker OK</span>}
+                  {isHuman && <span className="text-xs text-gray-500">manual</span>}
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-gray-500">LLM Provider:</span>
-                  <select
-                    value={providers[tool.name] || "openrouter"}
-                    onChange={(e) => handleProviderChange(tool.name, e.target.value)}
-                    disabled={saving === tool.name}
-                    className="text-xs border rounded px-2 py-1 disabled:opacity-50"
-                  >
-                    {availableProviders.map(p => (
-                      <option key={p} value={p}>{p}</option>
-                    ))}
-                  </select>
-                  {saving === tool.name && <span className="text-xs text-blue-500">Saving...</span>}
+                  {isHuman ? (
+                    <span className="text-xs text-gray-500">Manual handoff — no provider needed</span>
+                  ) : (
+                    <>
+                      <span className="text-xs text-gray-500">LLM Provider:</span>
+                      <select
+                        value={providers[tool.name] || "openrouter"}
+                        onChange={(e) => handleProviderChange(tool.name, e.target.value)}
+                        disabled={saving === tool.name}
+                        className="text-xs border rounded px-2 py-1 disabled:opacity-50"
+                      >
+                        {availableProviders.map(p => (
+                          <option key={p} value={p}>{p}</option>
+                        ))}
+                      </select>
+                      {saving === tool.name && <span className="text-xs text-blue-500">Saving...</span>}
+                    </>
+                  )}
                 </div>
               </div>
 
@@ -919,6 +930,12 @@ function ToolHealthPanel() {
                       </div>
                     </div>
                   ))}
+                </div>
+              )}
+
+              {isHuman && (
+                <div className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
+                  Use the System tab to create human tasks for tokens, installs, approvals, onboarding clicks, or provider account setup.
                 </div>
               )}
             </div>
@@ -1037,8 +1054,6 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
           ))}
         </div>
       </Card>
-
-      <ToolHealthPanel />
 
       <Card title="Dispatch">
         <TicketDispatchTable tools={tools} onDispatch={refresh} />

@@ -3,7 +3,7 @@
 
 const SOURCE_ICONS = { local: "\u{1F4C1}", git: "\u{1F517}", ssh: "\u{1F5A5}\uFE0F", ftp: "\u{1F4E1}", url: "\u{1F310}" };
 const SOURCE_TYPES = ["local", "git", "ssh", "ftp"];
-const PROJECT_TOOLS = ["aider", "claude-code", "roo-code", "vscode", "windsurf", "cursor"];
+const PROJECT_TOOLS = ["aider", "claude-code", "roo-code", "vscode", "windsurf", "cursor", "human"];
 
 // ── Hook: useProjects ────────────────────────────────────────
 function useProjects() {

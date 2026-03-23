@@ -141,14 +141,22 @@ const updateUrlParams = (projectId, ticketId, toolId, lastAction, viewMode, cont
 
 function useDashboardData() {
   // Read initial tab from URL hash
-  const getInitialTab = () => {
+  const getInitialRoute = () => {
     let hash = globalThis.location.hash.replace("#", "");
     if (hash === "overview") hash = "home";
-    const validTabs = ["home", "projects", "tasks", "system", "voice", "accounts", "models", "vms", "tickets", "tools", "diagnostics", "setup"];
-    return validTabs.includes(hash) ? hash : "home";
+
+    const systemSection = hash === "diagnostics" ? "diagnostics" : "overview";
+    const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "setup", "system"];
+    const tab = hash === "diagnostics"
+      ? "system"
+      : (validTabs.includes(hash) ? hash : "home");
+
+    return { tab, systemSection };
   };
 
-  const [tab, setTabState] = useState(getInitialTab);
+  const initialRoute = getInitialRoute();
+  const [tab, setTabState] = useState(initialRoute.tab);
+  const [systemSection, setSystemSection] = useState(initialRoute.systemSection);
   const [lastRefresh, setLastRefresh] = useState(null);
   const [selectedProject, setSelectedProject] = useState(getUrlParams().projectId);
   const [selectedTicket, setSelectedTicket] = useState(getUrlParams().ticketId);
@@ -163,6 +171,7 @@ function useDashboardData() {
   // Sync tab changes to URL
   const setTab = useCallback((newTab) => {
     setTabState(newTab);
+    setSystemSection("overview");
     setLastAction(`navigate_to_${newTab}`);
     setContext(newTab);
     globalThis.location.hash = newTab;
@@ -216,9 +225,16 @@ function useDashboardData() {
     const handleHashChange = () => {
       let newTab = globalThis.location.hash.replace("#", "") || "home";
       if (newTab === "overview") newTab = "home";
-      const validTabs = ["home", "projects", "tasks", "system", "voice", "accounts", "models", "vms", "tickets", "tools", "diagnostics"];
+      if (newTab === "diagnostics") {
+        setTabState("system");
+        setSystemSection("diagnostics");
+        return;
+      }
+
+      const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "setup", "system"];
       if (validTabs.includes(newTab)) {
         setTabState(newTab);
+        setSystemSection("overview");
       }
     };
     globalThis.addEventListener("hashchange", handleHashChange);
@@ -263,6 +279,7 @@ function useDashboardData() {
 
   return {
     tab, setTab,
+    systemSection,
     selectedProject, setSelectedProject: setSelectedProjectWithUrl,
     selectedTicket, setSelectedTicket: setSelectedTicketWithUrl,
     selectedTool, setSelectedTool: setSelectedToolWithUrl,

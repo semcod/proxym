@@ -157,12 +157,20 @@ async def create_ticket(
         assignment = ToolAssignment(tool=tool)
         mgr.assign_tool(created.id, assignment)
 
-        # Auto-dispatch: enqueue job immediately so user doesn't need a second step
+        tool_def = None
         try:
             from proxym.tools import ToolRegistry
+            tool_def = ToolRegistry.get().get_tool(tool)
+        except Exception:
+            tool_def = None
+
+        if tool_def and tool_def.name == "human":
+            return mgr.get_ticket(created.id).summary()
+
+        # Auto-dispatch: enqueue job immediately so user doesn't need a second step
+        try:
             from proxym.tools.executor import ToolExecutor
             from proxym.dashboard.tickets import JobExecution
-            tool_def = ToolRegistry.get().get_tool(tool)
             if tool_def:
                 executor = ToolExecutor.get()
                 project_dir = _default_project_dir(project_id)

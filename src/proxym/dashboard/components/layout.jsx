@@ -5,15 +5,14 @@ const MAIN_TABS = [
   { id: "home", label: "Home" },
   { id: "projects", label: "Projects" },
   { id: "tasks", label: "Tasks" },
-  { id: "system", label: "System" },
   { id: "voice", label: "Voice" },
   { id: "accounts", label: "Accounts" },
   { id: "models", label: "Models" },
   { id: "vms", label: "VMs" },
   { id: "tickets", label: "Tickets" },
   { id: "tools", label: "Tools" },
-  { id: "diagnostics", label: "Tests" },
   { id: "setup", label: "Setup" },
+  { id: "system", label: "System" },
 ];
 
 const ALL_TAB_IDS = MAIN_TABS.map(t => t.id);

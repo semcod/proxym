@@ -64,6 +64,12 @@ def _health_diag_base(tool, tool_providers: dict[str, str]) -> dict[str, Any]:
 
 def _apply_provider_health(diag: dict[str, Any], configured_providers: dict[str, Any]) -> None:
     provider_name = diag["provider"]
+    if diag["name"] == "human":
+        diag["provider"] = "manual"
+        diag["provider_configured"] = True
+        diag["api_key_present"] = True
+        return
+
     if provider_name in configured_providers:
         diag["provider_configured"] = True
         diag["api_key_present"] = True
@@ -85,6 +91,9 @@ def _apply_provider_health(diag: dict[str, Any], configured_providers: dict[str,
 
 
 def _apply_runtime_health(diag: dict[str, Any], tool) -> None:
+    if tool.name == "human":
+        return
+
     if tool.binary and not diag["binary_found"]:
         if tool.name == "aider":
             diag["issues"].append(f"{tool.binary} binary not found on PATH")
@@ -199,6 +208,19 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
         raise HTTPException(404, f"Tool '{req.tool}' not found")
 
     ticket = _get_ticket(req.ticket_id)
+    if tool.name == "human":
+        from proxym.dashboard._tickets_api import _tickets
+        from proxym.dashboard.tickets import ToolAssignment
+
+        mgr = _tickets()
+        mgr.assign_tool(ticket.id, ToolAssignment(tool=tool.name, agent_mode=req.mode, model=req.model))
+        updated = mgr.get_ticket(ticket.id)
+        return {
+            "job": None,
+            "ticket": updated.summary() if updated else ticket.summary(),
+            "message": f"Human task assigned for ticket {ticket.id}",
+        }
+
     project_dir = req.project_dir or _default_project_dir(ticket.project_id)
 
     from proxym.tools.executor import ToolExecutor
@@ -319,6 +341,217 @@ async def repair_job(job_id: str) -> dict[str, Any]:
         diagnosis = {"error": f"Repair diagnosis failed: {exc}"}
 
     return _finalize_repair_diagnosis(job_id, job, quick_fixes, diagnosis)
+
+
+# ── Auto-fix execution ────────────────────────────────────
+
+class AutoFixRequest(BaseModel):
+    tool_name: str = Field(..., description="Tool name to fix")
+    fix_action: str = Field(..., description="Action type: install, config, start_container")
+    command: str = Field("", description="Command to execute (optional)")
+
+
+@router.post("/autofix")
+async def execute_autofix(req: AutoFixRequest) -> dict[str, Any]:
+    """Execute an automatic fix for a tool issue.
+
+    Attempts to auto-fix: install missing binaries, start containers, etc.
+    If human action is required, creates a ticket assigned to the default user.
+    """
+    import asyncio
+    import subprocess
+
+    result = {
+        "tool": req.tool_name,
+        "action": req.fix_action,
+        "executed": False,
+        "output": "",
+        "error": "",
+        "ticket_created": None,
+    }
+
+    # Determine if this fix can be auto-executed
+    auto_executable = req.fix_action in ("install", "start_container")
+    requires_human = req.fix_action in ("info", "config")
+
+    if requires_human:
+        # Create ticket for human action
+        ticket = _create_human_action_ticket(req.tool_name, req.fix_action, req.command)
+        result["ticket_created"] = ticket.summary() if ticket else None
+        result["error"] = f"Fix requires human action. Ticket created: {ticket.id if ticket else 'failed'}"
+        return result
+
+    if not auto_executable:
+        result["error"] = f"Unknown fix action: {req.fix_action}"
+        return result
+
+    # Execute the fix
+    try:
+        if req.fix_action == "start_container":
+            # Execute docker compose command
+            cmd = req.command or "docker compose up -d"
+            proc = await asyncio.create_subprocess_shell(
+                cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=120)
+            result["output"] = stdout.decode() if stdout else ""
+            result["error"] = stderr.decode() if stderr else ""
+            result["exit_code"] = proc.returncode
+            result["executed"] = proc.returncode == 0
+
+        elif req.fix_action == "install":
+            # Execute install command
+            cmd = req.command
+            if not cmd:
+                result["error"] = "No install command provided"
+                return result
+
+            proc = await asyncio.create_subprocess_shell(
+                cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=300)
+            result["output"] = stdout.decode() if stdout else ""
+            result["error"] = stderr.decode() if stderr else ""
+            result["exit_code"] = proc.returncode
+            result["executed"] = proc.returncode == 0
+
+    except asyncio.TimeoutError:
+        result["error"] = "Fix execution timed out"
+    except Exception as exc:
+        result["error"] = f"Fix execution failed: {exc}"
+
+    return result
+
+
+def _create_human_action_ticket(tool_name: str, action: str, command: str) -> Any:
+    """Create a ticket for human-required actions and assign to default user."""
+    from proxym.dashboard._tickets_api import _tickets
+    from proxym.dashboard.tickets import Ticket, TicketPriority, TicketType
+
+    action_labels = {
+        "info": "Manual setup required",
+        "config": "Configuration required",
+    }
+
+    title = f"{action_labels.get(action, 'Action required')}: {tool_name}"
+    description = f"""Tool: {tool_name}
+Action needed: {action}
+Command/Info: {command}
+
+This tool requires manual intervention that cannot be automated.
+Please review and complete the required setup.
+"""
+
+    try:
+        mgr = _tickets()
+        # Get default user for assignment
+        default_user = _get_default_user()
+
+        ticket = Ticket(
+            task=title,
+            description=description,
+            priority=TicketPriority.HIGH,
+            type=TicketType.TASK,
+            tags=["autofix", "human-required", tool_name],
+        )
+        created = mgr.create_ticket(ticket)
+
+        # Assign to default user if available
+        if default_user:
+            # Add comment with assignment
+            from proxym.dashboard.tickets import TicketComment
+            comment = TicketComment(
+                author="system",
+                content=f"Auto-assigned to default user: {default_user.get('name', 'unknown')} ({default_user.get('email', 'no email')})",
+            )
+            mgr.add_comment(created.id, comment)
+
+        return created
+    except Exception as exc:
+        logger.error("Failed to create human action ticket", tool=tool_name, error=str(exc))
+        return None
+
+
+def _get_default_user() -> dict[str, Any] | None:
+    """Get the default/delegated user from users store."""
+    from proxym.dashboard.users import UserManager
+    try:
+        mgr = UserManager.get()
+        return mgr.get_default_user()
+    except Exception:
+        return None
+
+
+# ── Bulk auto-fix for health check issues ─────────────────
+
+@router.post("/autofix/bulk")
+async def bulk_autofix() -> dict[str, Any]:
+    """Run auto-fix for all degraded tools that support automatic fixes."""
+    from proxym.config import get_settings
+    settings = get_settings()
+    configured_providers = settings.available_providers()
+    tool_providers = settings.tool_providers
+    reg = ToolRegistry.get()
+
+    results = []
+    executed = 0
+    failed = 0
+    human_required = 0
+
+    for tool in reg.list_tools():
+        diag = _health_diag_base(tool, tool_providers)
+        _apply_provider_health(diag, configured_providers)
+        _apply_runtime_health(diag, tool)
+        _finalize_health_status(diag)
+
+        if diag["status"] != "ok" and diag["fixes"]:
+            for fix in diag["fixes"]:
+                action = fix.get("action", "")
+                if action in ("install", "start_container"):
+                    # Auto-execute
+                    try:
+                        req = AutoFixRequest(
+                            tool_name=tool.name,
+                            fix_action=action,
+                            command=fix.get("command", ""),
+                        )
+                        result = await execute_autofix(req)
+                        results.append({
+                            "tool": tool.name,
+                            "fix": fix.get("label", ""),
+                            "result": result,
+                        })
+                        if result.get("executed"):
+                            executed += 1
+                        else:
+                            failed += 1
+                    except Exception as exc:
+                        results.append({
+                            "tool": tool.name,
+                            "fix": fix.get("label", ""),
+                            "error": str(exc),
+                        })
+                        failed += 1
+                elif action in ("info", "config"):
+                    # Create ticket for human action
+                    ticket = _create_human_action_ticket(tool.name, action, fix.get("command", ""))
+                    results.append({
+                        "tool": tool.name,
+                        "fix": fix.get("label", ""),
+                        "ticket_created": ticket.id if ticket else None,
+                    })
+                    human_required += 1
+
+    return {
+        "executed": executed,
+        "failed": failed,
+        "human_required": human_required,
+        "results": results,
+    }
 
 
 def _suggest_quick_fixes(job) -> list[dict[str, str]]:
