@@ -31,10 +31,7 @@ def clear_settings_cache():
     proxym.config._settings = None
     # Reset dashboard singletons to prevent state leaking between test files
     import proxym.dashboard._tickets_api as tickets_mod
-    import proxym.dashboard._accounts as accounts_mod
-    import proxym.dashboard._costs as costs_mod
-    import proxym.dashboard._system as system_mod
-    import proxym.dashboard._vms as vms_mod
+    import proxym.dashboard._shared as shared_mod
     import proxym.dashboard._projects_api as projects_mod
     from proxym.dashboard.tickets import TicketManager
     from proxym.accounts import AccountManager
@@ -42,10 +39,8 @@ def clear_settings_cache():
     from proxym.virt import VMOrchestrator
     _empty_acct = AccountManager()
     tickets_mod._ticket_mgr = TicketManager()
-    accounts_mod._acct_mgr = _empty_acct
-    costs_mod._acct_mgr = _empty_acct
-    system_mod._acct_mgr = _empty_acct
-    vms_mod._vm_orch = VMOrchestrator()
+    shared_mod._acct_mgr = _empty_acct
+    shared_mod._vm_orch = VMOrchestrator()
     projects_mod._registry = ProjectRegistry()
     
     # Reset ToolExecutor singleton and stop any running worker
@@ -64,10 +59,8 @@ def clear_settings_cache():
     
     yield
     tickets_mod._ticket_mgr = None
-    accounts_mod._acct_mgr = None
-    costs_mod._acct_mgr = None
-    system_mod._acct_mgr = None
-    vms_mod._vm_orch = None
+    shared_mod._acct_mgr = None
+    shared_mod._vm_orch = None
     projects_mod._registry = None
     ToolExecutor._instance = None
 

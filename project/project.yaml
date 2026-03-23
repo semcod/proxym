@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T16:37:46Z'
+  analyzed_at: '2026-03-23T16:46:11Z'
   tool: code2llm
   stats:
-    files: 139
-    lines: 44034
-    functions: 1458
-    classes: 116
+    files: 151
+    lines: 44663
+    functions: 1472
+    classes: 123
 health:
   cc_avg: 4.0
-  critical_count: 106
+  critical_count: 107
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -921,7 +921,7 @@ modules:
   classes: 0
   methods: 30
   cc_max: 32
-  inbound_deps: 17
+  inbound_deps: 18
   exports:
   - name: useVMSort
     type: function
@@ -1136,49 +1136,13 @@ modules:
   - name: label
     type: function
     cc: 1
-- path: src/proxym/dashboard/tickets.py
-  lines: 601
-  classes: 12
-  methods: 37
+- path: src/proxym/dashboard/tickets/_manager.py
+  lines: 390
+  classes: 1
+  methods: 33
   cc_max: 22
-  inbound_deps: 1
+  inbound_deps: 0
   exports:
-  - name: TicketStatus
-    type: class
-    cc_avg: 0.0
-  - name: TicketPriority
-    type: class
-    cc_avg: 0.0
-  - name: TicketType
-    type: class
-    cc_avg: 0.0
-  - name: SprintStatus
-    type: class
-    cc_avg: 0.0
-  - name: MilestoneStatus
-    type: class
-    cc_avg: 0.0
-  - name: ToolAssignment
-    type: class
-    cc_avg: 0.0
-  - name: JobExecution
-    type: class
-    cc_avg: 0.0
-  - name: TicketComment
-    type: class
-    cc_avg: 0.0
-  - name: Milestone
-    type: class
-    cc_avg: 12.0
-    methods:
-    - name: summary
-      cc: 12
-  - name: Ticket
-    type: class
-    cc_avg: 5.5
-  - name: Sprint
-    type: class
-    cc_avg: 7.0
   - name: TicketManager
     type: class
     cc_avg: 4.6
@@ -1926,7 +1890,7 @@ modules:
   classes: 0
   methods: 12
   cc_max: 13
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: completion
     type: function
@@ -1955,11 +1919,11 @@ modules:
     type: function
     cc: 13
 - path: src/proxym/dashboard/_system.py
-  lines: 175
+  lines: 156
   classes: 0
-  methods: 6
+  methods: 4
   cc_max: 13
-  inbound_deps: 3
+  inbound_deps: 0
   exports:
   - name: dashboard_root
     type: function
@@ -2255,6 +2219,49 @@ modules:
   - name: i
     type: function
     cc: 1
+- path: src/proxym/dashboard/tickets/_models.py
+  lines: 227
+  classes: 11
+  methods: 4
+  cc_max: 12
+  inbound_deps: 0
+  exports:
+  - name: TicketStatus
+    type: class
+    cc_avg: 0.0
+  - name: TicketPriority
+    type: class
+    cc_avg: 0.0
+  - name: TicketType
+    type: class
+    cc_avg: 0.0
+  - name: SprintStatus
+    type: class
+    cc_avg: 0.0
+  - name: MilestoneStatus
+    type: class
+    cc_avg: 0.0
+  - name: ToolAssignment
+    type: class
+    cc_avg: 0.0
+  - name: JobExecution
+    type: class
+    cc_avg: 0.0
+  - name: TicketComment
+    type: class
+    cc_avg: 0.0
+  - name: Milestone
+    type: class
+    cc_avg: 12.0
+    methods:
+    - name: summary
+      cc: 12
+  - name: Ticket
+    type: class
+    cc_avg: 5.5
+  - name: Sprint
+    type: class
+    cc_avg: 7.0
 - path: src/proxym/dashboard/tools/_autofix.py
   lines: 203
   classes: 1
@@ -2467,6 +2474,12 @@ modules:
   - name: cli
     type: function
     cc: 3
+- path: src/proxym/tools/adapters/_llm_fallback.py
+  lines: 238
+  classes: 0
+  methods: 3
+  cc_max: 11
+  inbound_deps: 2
 - path: scripts/seed_sprint8.py
   lines: 229
   classes: 0
@@ -2746,9 +2759,9 @@ modules:
     cc: 9
     fan_out: 12
 - path: src/proxym/context/detector.py
-  lines: 208
+  lines: 202
   classes: 0
-  methods: 9
+  methods: 8
   cc_max: 9
   inbound_deps: 2
   exports:
@@ -2870,9 +2883,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/router/__init__.py
-  lines: 357
+  lines: 352
   classes: 1
-  methods: 14
+  methods: 13
   cc_max: 9
   inbound_deps: 2
   exports:
@@ -3313,9 +3326,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_vms.py
-  lines: 175
+  lines: 166
   classes: 2
-  methods: 12
+  methods: 11
   cc_max: 7
   inbound_deps: 0
   exports:
@@ -3439,6 +3452,48 @@ modules:
   - name: HealthWatchdog
     type: class
     cc_avg: 3.5
+- path: src/proxym/tools/adapters/_base.py
+  lines: 100
+  classes: 1
+  methods: 3
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: BaseAdapter
+    type: class
+    cc_avg: 3.0
+    methods:
+    - name: run
+      cc: 7
+      fan_out: 12
+- path: src/proxym/tools/adapters/_shell.py
+  lines: 96
+  classes: 1
+  methods: 2
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: ShellAdapter
+    type: class
+    cc_avg: 5.5
+    methods:
+    - name: run
+      cc: 7
+      fan_out: 14
+- path: src/proxym/tools/adapters/_vscode.py
+  lines: 113
+  classes: 1
+  methods: 3
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: VSCodeAdapter
+    type: class
+    cc_avg: 3.7
+    methods:
+    - name: run
+      cc: 7
+      fan_out: 13
 - path: src/proxym/virt/_lifecycle.py
   lines: 236
   classes: 1
@@ -3781,6 +3836,16 @@ modules:
   - name: MCPRouter
     type: class
     cc_avg: 3.0
+- path: src/proxym/tools/adapters/_aider.py
+  lines: 23
+  classes: 1
+  methods: 1
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: AiderAdapter
+    type: class
+    cc_avg: 5.0
 - path: src/proxym/virt/_orchestrator.py
   lines: 94
   classes: 1
@@ -3843,9 +3908,9 @@ modules:
   cc_max: 4
   inbound_deps: 1
 - path: src/proxym/dashboard/_costs.py
-  lines: 75
+  lines: 65
   classes: 0
-  methods: 4
+  methods: 3
   cc_max: 4
   inbound_deps: 0
   exports:
@@ -3996,6 +4061,16 @@ modules:
   - name: MCPRegistry
     type: class
     cc_avg: 2.2
+- path: src/proxym/utils/messages.py
+  lines: 11
+  classes: 0
+  methods: 1
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: extract_system_text
+    type: function
+    cc: 4
 - path: src/proxym/virt/_infra.py
   lines: 118
   classes: 1
@@ -4077,7 +4152,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 30
+  inbound_deps: 31
   exports:
   - name: Settings
     type: class
@@ -4096,9 +4171,9 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/dashboard/_accounts.py
-  lines: 107
+  lines: 97
   classes: 2
-  methods: 6
+  methods: 5
   cc_max: 3
   inbound_deps: 0
   exports:
@@ -4233,6 +4308,19 @@ modules:
   - name: tool_models
     type: function
     cc: 3
+- path: src/proxym/tools/adapters/__init__.py
+  lines: 65
+  classes: 0
+  methods: 2
+  cc_max: 3
+  inbound_deps: 1
+  exports:
+  - name: get_adapter
+    type: function
+    cc: 3
+  - name: register_adapter
+    type: function
+    cc: 1
 - path: src/proxym/virt/_check.py
   lines: 17
   classes: 0
@@ -4274,6 +4362,19 @@ modules:
   - name: set_context_payload
     type: function
     cc: 1
+- path: src/proxym/dashboard/_shared.py
+  lines: 25
+  classes: 0
+  methods: 2
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: shared_accounts
+    type: function
+    cc: 2
+  - name: shared_vms
+    type: function
+    cc: 2
 - path: src/proxym/mcp/_tools_accounts.py
   lines: 71
   classes: 1
@@ -4293,6 +4394,26 @@ modules:
   - name: tool_account_add
     type: function
     cc: 2
+- path: src/proxym/tools/adapters/_claude_code.py
+  lines: 18
+  classes: 1
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: ClaudeCodeAdapter
+    type: class
+    cc_avg: 2.0
+- path: src/proxym/tools/adapters/_result.py
+  lines: 38
+  classes: 1
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: ToolResult
+    type: class
+    cc_avg: 2.0
 - path: docs/open-webui-tools/proxym_tools.py
   lines: 90
   classes: 1
@@ -4561,6 +4682,16 @@ modules:
   methods: 3
   cc_max: 1
   inbound_deps: 4
+- path: src/proxym/tools/adapters/_human.py
+  lines: 53
+  classes: 1
+  methods: 2
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: HumanAdapter
+    type: class
+    cc_avg: 1.0
 - path: frontend/proxym-dashboard.jsx
   lines: 6
   classes: 0
@@ -4721,6 +4852,12 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: src/proxym/dashboard/tickets/__init__.py
+  lines: 36
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
 - path: src/proxym/dashboard/tools/__init__.py
   lines: 24
   classes: 0
@@ -4735,6 +4872,12 @@ modules:
   inbound_deps: 0
 - path: src/proxym/mcp/self_server.py
   lines: 46
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: src/proxym/utils/__init__.py
+  lines: 1
   classes: 0
   methods: 0
   cc_max: 0
@@ -4830,22 +4973,6 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TicketCard (CC=26 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketHistoryItem (CC=42 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketsPanel (CC=43 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
   - action: Split JobDetailsPanel (CC=62 → target CC<10)
     impact: high
     effort: low
@@ -4858,6 +4985,22 @@ refactoring:
     impact: high
     effort: low
     module: tools.jsx
+  - action: Split ToolsPanel (CC=49 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split TicketCard (CC=26 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -4871,6 +5014,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.0
-  critical: 106
-  lines: 44034
+  critical: 107
+  lines: 44663
   note: Automated analysis

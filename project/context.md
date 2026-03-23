@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 139
-- **Lines**: 44034
-- **Functions**: 1458
-- **Classes**: 116
+- **Files**: 151
+- **Lines**: 44663
+- **Functions**: 1472
+- **Classes**: 123
 - **Avg CC**: 4.0
-- **Critical (CC≥10)**: 106
+- **Critical (CC≥10)**: 107
 
 ## Architecture
 
@@ -85,21 +85,21 @@
 - `_shared.py` — 10L, 1 methods, CC↑1
 - _8 more files_
 
-### src/proxym/context/ (5 files, 613L, 24 functions)
+### src/proxym/context/ (5 files, 607L, 23 functions)
 
-- `detector.py` — 208L, 9 methods, CC↑9
+- `detector.py` — 202L, 8 methods, CC↑9
 - `session.py` — 247L, 12 methods, CC↑7
 - `tool_selector.py` — 101L, 2 methods, CC↑5
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (12 files, 2393L, 139 functions)
+### src/proxym/dashboard/ (12 files, 1769L, 99 functions)
 
-- `tickets.py` — 601L, 37 methods, CC↑22
 - `panel.jsx` — 54L, 7 methods, CC↑15
-- `_system.py` — 175L, 6 methods, CC↑13
+- `_system.py` — 156L, 4 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
 - `users.py` — 289L, 16 methods, CC↑10
+- `_tickets_api.py` — 481L, 22 methods, CC↑9
 - _7 more files_
 
 ### src/proxym/dashboard/components/ (19 files, 7136L, 501 functions)
@@ -122,6 +122,12 @@
 ### src/proxym/dashboard/hooks/ (1 files, 304L, 38 functions)
 
 - `useDashboardData.js` — 304L, 38 methods, CC↑12
+
+### src/proxym/dashboard/tickets/ (3 files, 653L, 37 functions)
+
+- `_manager.py` — 390L, 33 methods, CC↑22
+- `_models.py` — 227L, 4 methods, CC↑12
+- `__init__.py` — 36L, 0 methods, CC↑0
 
 ### src/proxym/dashboard/tools/ (9 files, 913L, 31 functions)
 
@@ -164,15 +170,29 @@
 
 - `__init__.py` — 331L, 4 methods, CC↑8
 
-### src/proxym/router/ (2 files, 622L, 28 functions)
+### src/proxym/router/ (2 files, 617L, 27 functions)
 
-- `__init__.py` — 357L, 14 methods, CC↑9
+- `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
 ### src/proxym/tools/ (2 files, 809L, 29 functions)
 
 - `executor.py` — 317L, 14 methods, CC↑14
 - `__init__.py` — 492L, 15 methods, CC↑9
+
+### src/proxym/tools/adapters/ (9 files, 744L, 18 functions)
+
+- `_llm_fallback.py` — 238L, 3 methods, CC↑11
+- `_base.py` — 100L, 3 methods, CC↑7
+- `_shell.py` — 96L, 2 methods, CC↑7
+- `_vscode.py` — 113L, 3 methods, CC↑7
+- `_aider.py` — 23L, 1 methods, CC↑5
+- _4 more files_
+
+### src/proxym/utils/ (2 files, 12L, 1 functions)
+
+- `messages.py` — 11L, 1 methods, CC↑4
+- `__init__.py` — 1L, 0 methods, CC↑0
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
@@ -216,9 +236,6 @@
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
-- **Milestone** (class, CC̄=12.0)
-- **Ticket** (class, CC̄=5.5)
-- **Sprint** (class, CC̄=7.0)
 - **TicketManager** (class, CC̄=4.6)
   - `_apply_filters` CC=22 ⚠ split
   - `update_ticket` CC=18 ⚠ split
@@ -244,10 +261,15 @@
 - **useCallback** (function, CC=15) ⚠ split
 - **Dashboard** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
+- **Milestone** (class, CC̄=12.0)
+- **Ticket** (class, CC̄=5.5)
+- **Sprint** (class, CC̄=7.0)
 - **ToolInstance** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
+- **ShellAdapter** (class, CC̄=5.5)
 - **_StateMixin** (class, CC̄=5.0)
 - **_SnapshotMixin** (class, CC̄=5.0)
+- **AiderAdapter** (class, CC̄=5.0)
 
 ## Hotspots (High Fan-Out)
 
@@ -274,8 +296,8 @@ Extra headers:
 | 6 | Split HumanTaskPanel (CC=31 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=26 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |
-| 9 | Split TicketCard (CC=26 → target CC<10) | high | low |
-| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
+| 9 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
+| 10 | Split TicketDispatchTable (CC=52 → target CC<10) | high | low |
 
 ## Context for LLM
 

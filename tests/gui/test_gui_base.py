@@ -87,7 +87,7 @@ class TestDashboardBase:
         """Test accounts endpoint when no accounts configured."""
         from proxym.accounts import AccountManager
         empty_mgr = AccountManager(config_path=str(tmp_path / "empty_accounts.json"))
-        with patch("proxym.dashboard._accounts._acct_mgr", empty_mgr):
+        with patch("proxym.dashboard._shared._acct_mgr", empty_mgr):
             response = client.get("/dashboard/accounts")
             data = response.json()
         
@@ -97,7 +97,7 @@ class TestDashboardBase:
         """Test costs endpoint initial state."""
         from proxym.accounts import AccountManager
         empty_mgr = AccountManager(config_path=str(tmp_path / "empty_accounts.json"))
-        with patch("proxym.dashboard._costs._acct_mgr", empty_mgr):
+        with patch("proxym.dashboard._shared._acct_mgr", empty_mgr):
             response = client.get("/dashboard/costs")
             data = response.json()
         
