@@ -1,6 +1,6 @@
-# proxy/flow | 1792 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1805 func | 12 pipelines | 15 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
+PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
@@ -33,12 +33,12 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
 
   Src [Core]: str → T
               → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
-              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=15   pure  !!
+              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=17   pure  !!
               → _default_project_dir(project_id:str | None) → str CC=6    pure
               → _get_registry()                         CC=3    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 4/6 pure  BOTTLENECK: create_ticket(CC=15)
+              PURITY: 4/6 pure  BOTTLENECK: create_ticket(CC=17)
 
   Src [Unknown]: ? → ?
               → start() → None                          CC=2    mutation ▶
@@ -85,6 +85,22 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → refreshUsers()                          CC=6    IO ■
               PURITY: 3/6 pure  BOTTLENECK: UsersPanel(CC=21)
 
+  Src [Unknown]: str → ?
+              → assign_tool(tool_name:str, environment_id:str | None) → Environment | None CC=1    pure ▶
+              → assign_tool_to_environment(tool_name:str, environment_id:str | None, instance_name:str | None) → Environment | None CC=11   mutation
+              → _resolve_tool_instance_name(tool_name:str, requested_instance:str | None) → str CC=13   pure
+              → get(cls) → ToolRegistry                 CC=2    pure
+              → cls()                                   CC=1    pure ■
+              PURITY: 4/5 pure  BOTTLENECK: _resolve_tool_instance_name(CC=13)
+
+  Src [Unknown]: str → ?
+              → get_tool_instance(tool_name:str)        CC=3    pure ▶
+              → get_tool_instance_name(tool_name:str) → str CC=4    pure
+              → _resolve_tool_instance_name(tool_name:str, requested_instance:str | None) → str CC=13   pure
+              → get(cls) → ToolRegistry                 CC=2    pure
+              → cls()                                   CC=1    pure ■
+              PURITY: 5/5 pure  BOTTLENECK: _resolve_tool_instance_name(CC=13)
+
   Src [IO]: ? → ?
               → compute_delta() → DeltaPayload          CC=5    mutation ▶
               → _make_full_payload(current:dict[str, FileSnapshot], modified:int, added:int, removed:int) → DeltaPayload CC=1    pure
@@ -93,26 +109,10 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: compute_delta(CC=5)
 
-  Src [Unknown]: ? → ?
-              → __init__() → None                       CC=2    mutation ▶
-              → list_available() → list[ToolDefinition] CC=1    pure
-              → list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition] CC=7    pure
-              → sorted()                                CC=4    pure
-              → cmp()                                   CC=2    pure ■
-              PURITY: 4/5 pure  BOTTLENECK: list_tools(CC=7)
-
-  Src [IO]: VMConfig → Path | None
-              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
-              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
-              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
-              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
-              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
-
 
 TRANSFORMS (fan-out ≥10):
   TicketsPanel()                                          fan=56   !! mutation-heavy
-  EnvironmentsPanel()                                     fan=37   !! mutation-heavy
+  EnvironmentsPanel()                                     fan=43   !! mutation-heavy
   useDashboardData()                                      fan=33   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
   create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=29   !! side-effects
@@ -229,7 +229,7 @@ CONTRACTS:
     create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
       IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
       OUT: None
-      SMELL: CC=15 → split
+      SMELL: CC=17 → split
 
     _default_project_dir(project_id:str | None) → str
       IN:  project_id:str | None
@@ -390,6 +390,51 @@ CONTRACTS:
       SIDE-EFFECT: IO(calls:IO)
 
   Pipeline: Src
+    assign_tool(tool_name:str, environment_id:str | None) → Environment | None
+      IN:  tool_name:str, environment_id:str | None
+      OUT: Environment | None
+
+    assign_tool_to_environment(tool_name:str, environment_id:str | None, instance_name:str | None) → Environment | None
+      IN:  tool_name:str, environment_id:str | None, instance_name:str | None
+      OUT: Environment | None
+      SIDE-EFFECT: pure
+
+    _resolve_tool_instance_name(tool_name:str, requested_instance:str | None) → str
+      IN:  tool_name:str, requested_instance:str | None
+      OUT: str
+      INVARIANT: all entities exist in analysis
+
+    get(cls) → ToolRegistry
+      IN:  cls
+      OUT: ToolRegistry
+
+    cls()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    get_tool_instance(tool_name:str)
+      IN:  tool_name:str
+      OUT: None
+
+    get_tool_instance_name(tool_name:str) → str
+      IN:  tool_name:str
+      OUT: str
+
+    _resolve_tool_instance_name(tool_name:str, requested_instance:str | None) → str
+      IN:  tool_name:str, requested_instance:str | None
+      OUT: str
+      INVARIANT: all entities exist in analysis
+
+    get(cls) → ToolRegistry
+      IN:  cls
+      OUT: ToolRegistry
+
+    cls()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
     compute_delta() → DeltaPayload
       IN:  ()
       OUT: DeltaPayload
@@ -413,57 +458,11 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
-  Pipeline: Src
-    __init__() → None
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: mutates self._tools
 
-    list_available() → list[ToolDefinition]
-      IN:  ()
-      OUT: list[ToolDefinition]
-
-    list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition]
-      IN:  category:ToolCategory | None, available_only:bool
-      OUT: list[ToolDefinition]
-
-    sorted()
-      IN:  ()
-      OUT: None
-      INVARIANT: output is sorted
-
-    cmp()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
-    create_vm(config:VMConfig) → VMConfig
-      IN:  config:VMConfig
-      OUT: VMConfig
-
-    _create_vm_clonebox(config:VMConfig) → None
-      IN:  config:VMConfig
-      OUT: None
-      SIDE-EFFECT: IO(unlink)
-
-    _inject_vm_config(config:VMConfig) → dict[str, Any]
-      IN:  config:VMConfig
-      OUT: dict[str, Any]
-      SIDE-EFFECT: IO(loads, dumps)
-
-    _load_profile_cloud_init(tool:str) → dict[str, Any]
-      IN:  tool:str
-      OUT: dict[str, Any]
-
-    get_builtin_profile(tool:str) → Path | None
-      IN:  tool:str
-      OUT: Path | None
-
-
-DATA_TYPES (by cross-function usage) [754 annotated, 54 inferred / 1792 functions]:
-  str                  consumed:466 produced:64   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [759 annotated, 54 inferred / 1805 functions]:
+  str                  consumed:471 produced:66   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:35  produced:119  !! HUB-TYPE → split interface
-  str | None           consumed:107 produced:7    !! HUB-TYPE → split interface
+  str | None           consumed:110 produced:7    !! HUB-TYPE → split interface
   dict                 consumed:34  produced:24   !! HUB-TYPE → split interface
   bool                 consumed:18  produced:38   !! HUB-TYPE → split interface
   int                  consumed:50  produced:4    !! HUB-TYPE → split interface
@@ -473,21 +472,21 @@ DATA_TYPES (by cross-function usage) [754 annotated, 54 inferred / 1792 function
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   list                 consumed:20  produced:0    !! HUB-TYPE → split interface
-  list[dict]           consumed:8   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:8   produced:9  
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
   Path | None          consumed:6   produced:5  
-  CloneBoxResult       consumed:0   produced:11   output-heavy
   Ticket               consumed:8   produced:3  
-  dict[str, str]       consumed:5   produced:5  
+  CloneBoxResult       consumed:0   produced:11   output-heavy
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
-    str → 466 consumers → split into:
+    str → 471 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 35 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 107 consumers → split into:
+    str | None → 110 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict → 34 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
@@ -511,12 +510,14 @@ DATA_TYPES (by cross-function usage) [754 annotated, 54 inferred / 1792 function
       - (analyze consumers to suggest sub-interfaces)
     Path → 11 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
+    Request → 10 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
   IO:        validate_jsx_component, count_complexity, print_validation_header, print_complexity_analysis, print_summary_footer, run_validation, validate_jsx_component, count_complexity, print_validation_header, print_complexity_analysis
-  Cache:     ct, get, post, put, stored_list, r, apiCall, r, _callLLM, res
+  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
-  Pure:      main, main, main, main, main, check_voice_deps, main, cli, serve, status
+  Pure:      main, main, main, main, main, main, check_voice_deps, cli, serve, status
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
@@ -528,6 +529,6 @@ SIDE_EFFECTS:
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure
     Src             ██░░ 50% pure
-    Src             ██░░ 60% pure
     Src             ███░ 80% pure
+    Src             ████ 100% pure
     Src             ██░░ 60% pure

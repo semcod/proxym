@@ -33,6 +33,7 @@ services:
         condition: service_healthy
     volumes:
       - ./project:/app/project:ro
+      - ./.git:/app/.git:ro
       - proxym-data:/app/data
     networks:
       - proxym-net
@@ -68,6 +69,7 @@ services:
       - ./src:/app/src:rw
       - ./frontend:/app/frontend:rw
       - ./project:/app/project:ro
+      - ./.git:/app/.git:ro
       - proxym-data:/app/data
     networks:
       - proxym-net

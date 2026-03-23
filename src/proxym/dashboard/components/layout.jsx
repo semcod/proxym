@@ -15,6 +15,7 @@ const MAIN_TABS = [
   { id: "environments", label: "Środowiska" },
   { id: "users", label: "Users" },
   { id: "setup", label: "Setup" },
+  { id: "diagnostics", label: "Diagnostics" },
   { id: "system", label: "System" },
 ];
 

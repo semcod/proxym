@@ -93,10 +93,9 @@ const getUrlParams = () => {
 
 const DASHBOARD_TAB_ALIASES = {
   overview: "home",
-  diagnostics: "system",
 };
 
-const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tasks", "tickets", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "system", "human"]);
+const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tasks", "tickets", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "diagnostics", "system", "human"]);
 
 const normalizeDashboardTab = (tab) => {
   const normalized = DASHBOARD_TAB_ALIASES[tab] || tab || "home";
@@ -156,10 +155,8 @@ function useDashboardData() {
   const getInitialRoute = () => {
     let hash = globalThis.location.hash.replace("#", "");
 
-    const systemSection = hash === "diagnostics" ? "diagnostics" : "overview";
-    const tab = hash === "diagnostics"
-      ? "system"
-      : normalizeDashboardTab(hash);
+    const systemSection = "overview";
+    const tab = normalizeDashboardTab(hash);
 
     return { tab, systemSection };
   };
@@ -235,12 +232,6 @@ function useDashboardData() {
   useEffect(() => {
     const handleHashChange = () => {
       let newTab = globalThis.location.hash.replace("#", "") || "home";
-      if (newTab === "diagnostics") {
-        setTabState("system");
-        setSystemSection("diagnostics");
-        return;
-      }
-
       const normalizedTab = normalizeDashboardTab(newTab);
       setTabState(normalizedTab);
       setSystemSection("overview");

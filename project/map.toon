@@ -1,4 +1,4 @@
-# proxy | 231f 34551L | python:156,javascript:67,shell:8
+# proxy | 231f 34755L | python:156,javascript:67,shell:8
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[231]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -77,11 +77,11 @@ M[231]:
   src/proxym/dashboard/__init__.py,35
   src/proxym/dashboard/_accounts.py,97
   src/proxym/dashboard/_costs.py,65
-  src/proxym/dashboard/_environments_api.py,376
+  src/proxym/dashboard/_environments_api.py,460
   src/proxym/dashboard/_projects_api.py,197
   src/proxym/dashboard/_shared.py,25
   src/proxym/dashboard/_system.py,156
-  src/proxym/dashboard/_tickets_api.py,454
+  src/proxym/dashboard/_tickets_api.py,456
   src/proxym/dashboard/_users_api.py,168
   src/proxym/dashboard/_vms.py,164
   src/proxym/dashboard/api.js,38
@@ -92,7 +92,7 @@ M[231]:
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,51
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,28
   src/proxym/dashboard/components/diagnostics/helpers.jsx,22
-  src/proxym/dashboard/components/environments.jsx,541
+  src/proxym/dashboard/components/environments.jsx,611
   src/proxym/dashboard/components/home.jsx,287
   src/proxym/dashboard/components/human.jsx,366
   src/proxym/dashboard/components/human/HumanJobsList.jsx,81
@@ -107,22 +107,22 @@ M[231]:
   src/proxym/dashboard/components/models.jsx,194
   src/proxym/dashboard/components/overview.jsx,100
   src/proxym/dashboard/components/projects.jsx,467
-  src/proxym/dashboard/components/setup.jsx,519
-  src/proxym/dashboard/components/system.jsx,148
-  src/proxym/dashboard/components/tasks.jsx,963
+  src/proxym/dashboard/components/setup.jsx,532
+  src/proxym/dashboard/components/system.jsx,111
+  src/proxym/dashboard/components/tasks.jsx,978
   src/proxym/dashboard/components/tasks/TasksBoard.jsx,34
   src/proxym/dashboard/components/tasks/TasksList.jsx,24
   src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx,102
   src/proxym/dashboard/components/tasks/TasksRecentJobs.jsx,81
   src/proxym/dashboard/components/tasks/TasksTable.jsx,95
   src/proxym/dashboard/components/tasks/TasksViewControls.jsx,67
-  src/proxym/dashboard/components/tickets.jsx,1444
+  src/proxym/dashboard/components/tickets.jsx,1449
   src/proxym/dashboard/components/tickets/BulkOperations.jsx,157
   src/proxym/dashboard/components/tickets/TicketFilters.jsx,151
   src/proxym/dashboard/components/tickets/TicketList.jsx,209
   src/proxym/dashboard/components/tickets/TicketStats.jsx,46
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx,208
-  src/proxym/dashboard/components/tools.jsx,1486
+  src/proxym/dashboard/components/tools.jsx,1529
   src/proxym/dashboard/components/tools/BulkAutoFix.jsx,62
   src/proxym/dashboard/components/tools/DiagnosticActions.jsx,86
   src/proxym/dashboard/components/tools/DispatchActions.jsx,46
@@ -146,12 +146,12 @@ M[231]:
   src/proxym/dashboard/components/voice.jsx,245
   src/proxym/dashboard/components/voice_engine.jsx,150
   src/proxym/dashboard/components/voice_schemas.jsx,187
-  src/proxym/dashboard/hooks/useDashboardData.js,320
-  src/proxym/dashboard/panel.jsx,55
+  src/proxym/dashboard/hooks/useDashboardData.js,312
+  src/proxym/dashboard/panel.jsx,56
   src/proxym/dashboard/tickets/__init__.py,36
   src/proxym/dashboard/tickets/TicketManagerRefactored.py,296
   src/proxym/dashboard/tickets/_manager.py,387
-  src/proxym/dashboard/tickets/_models.py,231
+  src/proxym/dashboard/tickets/_models.py,233
   src/proxym/dashboard/tickets/utils/delete_ticket.py,25
   src/proxym/dashboard/tools/__init__.py,24
   src/proxym/dashboard/tools/HealthCheckerRefactored.py,257
@@ -162,7 +162,7 @@ M[231]:
   src/proxym/dashboard/tools/_lifecycle.py,21
   src/proxym/dashboard/tools/_providers.py,55
   src/proxym/dashboard/tools/_queue.py,205
-  src/proxym/dashboard/tools/_registry.py,59
+  src/proxym/dashboard/tools/_registry.py,56
   src/proxym/dashboard/tools/utils/__init__.py,1
   src/proxym/dashboard/tools/utils/_aider_install_fix.py,31
   src/proxym/dashboard/tools/utils/start_executor.py,24
@@ -193,7 +193,7 @@ M[231]:
   src/proxym/router/__init__.py,352
   src/proxym/router/strategy.py,265
   src/proxym/storage.py,130
-  src/proxym/tools/__init__.py,492
+  src/proxym/tools/__init__.py,501
   src/proxym/tools/adapters/__init__.py,65
   src/proxym/tools/adapters/_aider.py,23
   src/proxym/tools/adapters/_base.py,100
@@ -203,7 +203,7 @@ M[231]:
   src/proxym/tools/adapters/_result.py,38
   src/proxym/tools/adapters/_shell.py,96
   src/proxym/tools/adapters/_vscode.py,113
-  src/proxym/tools/executor.py,323
+  src/proxym/tools/executor.py,331
   src/proxym/utils/__init__.py,1
   src/proxym/utils/get_settings.py,12
   src/proxym/utils/messages.py,11
@@ -560,7 +560,7 @@ D:
     boardColumns()
     handleStartStop()
   src/proxym/dashboard/components/environments.jsx:
-    e: useState,useEffect,useMemo,useCallback,_environmentKindMeta,_environmentFormToPayload,_environmentFormFromItem,_environmentToolLabel,EnvironmentsPanel,environmentMap,refresh,resetForm,handleSubmit,payload,handleEdit,handleDelete,response,handleToolAssign,response,countsByKind,assignedToolCount,currentEnvironmentId,currentEnvironment
+    e: useState,useEffect,useMemo,useCallback,_environmentKindMeta,_environmentFormToPayload,_environmentFormFromItem,_environmentToolLabel,_toolInstanceNames,instances,_toolCurrentInstanceName,_toolInstanceLabel,EnvironmentsPanel,environmentMap,refresh,resetForm,handleSubmit,payload,handleEdit,handleDelete,response,handleToolAssign,response,countsByKind,assignedToolCount,assignedInstanceCount,currentEnvironmentId,currentEnvironment,currentInstanceName,currentInstance,toolInstances,toolInstanceOptions
     useState()
     useEffect()
     useMemo()
@@ -569,6 +569,10 @@ D:
     _environmentFormToPayload()
     _environmentFormFromItem()
     _environmentToolLabel()
+    _toolInstanceNames()
+    instances()
+    _toolCurrentInstanceName()
+    _toolInstanceLabel()
     EnvironmentsPanel()
     environmentMap()
     refresh()
@@ -582,8 +586,13 @@ D:
     response()
     countsByKind()
     assignedToolCount()
+    assignedInstanceCount()
     currentEnvironmentId()
     currentEnvironment()
+    currentInstanceName()
+    currentInstance()
+    toolInstances()
+    toolInstanceOptions()
   src/proxym/dashboard/components/tools/ToolsJobQueue.jsx:
     i: ../../api.js,../Card,../QueueSummary,./JobDetailsPanel,./JobRow,./TableExport,react
     e: ToolsJobQueue,handleStartStop,handleRetryJob,handleRepairJob,data,details,handleSelectJob,data,handleCloseJobDetails
@@ -753,6 +762,11 @@ D:
     ProjectStatus(str,enum.Enum):
     Project(BaseModel):  # Jeden projekt w systemie proxym...
     ProjectRegistry: __init__(1),add(1),get(1),find_by_name(1),find_by_path(1),list_projects(2),update(2),remove(1),scan_directory(1),add_git_repo(2),add_ssh_project(5),_enrich_local(1),_save(0),_load(0)  # Rejestr projektów z persystencją JSON...
+  src/proxym/tools/executor.py:
+    e: JobStatus,ToolJob,ToolExecutor
+    JobStatus(str,Enum):
+    ToolJob: summary(0)  # A single tool execution job...
+    ToolExecutor: __init__(1),get(0),start(0),stop(1),enqueue(6),get_job(1),get_jobs_for_ticket(1),list_jobs(2),cancel_job(1),queue_summary(0),_worker_loop(0),_execute_job(1),_sync_ticket_execution(1)  # Async executor for tool jobs with a bounded queue...
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -900,12 +914,36 @@ D:
   src/proxym/api/_diag_providers.py:
     e: check_providers_config
     check_providers_config()
-  src/proxym/dashboard/components/tools/DiagnosticActions.jsx:
-    i: react
-    e: DiagnosticActions,isAutoFixable,requiresHuman
-    DiagnosticActions()
-    isAutoFixable()
-    requiresHuman()
+  src/proxym/dashboard/_tickets_api.py:
+    e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,CreateMilestoneReq,UpdateMilestoneReq,_tickets,list_tickets,export_tickets,create_ticket,ticket_board,get_ticket,update_ticket,delete_ticket,assign_ticket_tool,add_ticket_comment,list_sprints,create_sprint,get_sprint,update_sprint,delete_sprint,list_milestones,create_milestone,get_milestone,update_milestone,delete_milestone
+    CreateTicketReq(BaseModel):
+    UpdateTicketReq(BaseModel):
+    AssignToolReq(BaseModel):
+    AddCommentReq(BaseModel):
+    CreateSprintReq(BaseModel):
+    UpdateSprintReq(BaseModel):
+    CreateMilestoneReq(BaseModel):
+    UpdateMilestoneReq(BaseModel):
+    _tickets()
+    list_tickets(sprint_id;milestone_id;status;priority;tool;tag)
+    export_tickets(sprint_id;milestone_id;status;priority;tool;tag;view;detail)
+    create_ticket(task;title;project_id;description;status;priority;type;sprint_id;milestone_id;tags;files;estimated_hours;tool)
+    ticket_board(sprint_id;milestone_id)
+    get_ticket(ticket_id)
+    update_ticket(ticket_id;task;title;project_id;description;status;priority;type;sprint_id;milestone_id;tags;files;estimated_hours;actual_hours)
+    delete_ticket(ticket_id)
+    assign_ticket_tool(ticket_id;tool;agent_mode;model)
+    add_ticket_comment(ticket_id;author;content)
+    list_sprints(status;milestone_id)
+    create_sprint(req)
+    get_sprint(sprint_id)
+    update_sprint(sprint_id;req)
+    delete_sprint(sprint_id)
+    list_milestones(status)
+    create_milestone(req)
+    get_milestone(milestone_id)
+    update_milestone(milestone_id;req)
+    delete_milestone(milestone_id)
   src/proxym/dashboard/panel.jsx:
     e: useState,useEffect,useCallback,Dashboard,data,_startDashboard,root
     useState()
@@ -915,6 +953,12 @@ D:
     data()
     _startDashboard()
     root()
+  src/proxym/dashboard/components/tools/DiagnosticActions.jsx:
+    i: react
+    e: DiagnosticActions,isAutoFixable,requiresHuman
+    DiagnosticActions()
+    isAutoFixable()
+    requiresHuman()
   src/proxym/dashboard/components/setup.jsx:
     e: useState,useEffect,useMemo,EMPTY_COMPLETED,_setupReadStorage,raw,parsed,parsedValues,_setupWriteStorage,_setupCommandBlock,_setupEnvSnippet,SetupPanel,persisted,checkedCount,autoCount,manualCount,rootCount,toggleStep,setField,setSecretField,copyText,copyAllCommands,text,envSnippet,oneLineSummary,hasCommands,hasSudoCommands
     useState()
@@ -958,41 +1002,6 @@ D:
     priorityClass()
     displayPriority()
     renderCurrentTool()
-  src/proxym/dashboard/_tickets_api.py:
-    e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,CreateMilestoneReq,UpdateMilestoneReq,_tickets,list_tickets,export_tickets,create_ticket,ticket_board,get_ticket,update_ticket,delete_ticket,assign_ticket_tool,add_ticket_comment,list_sprints,create_sprint,get_sprint,update_sprint,delete_sprint,list_milestones,create_milestone,get_milestone,update_milestone,delete_milestone
-    CreateTicketReq(BaseModel):
-    UpdateTicketReq(BaseModel):
-    AssignToolReq(BaseModel):
-    AddCommentReq(BaseModel):
-    CreateSprintReq(BaseModel):
-    UpdateSprintReq(BaseModel):
-    CreateMilestoneReq(BaseModel):
-    UpdateMilestoneReq(BaseModel):
-    _tickets()
-    list_tickets(sprint_id;milestone_id;status;priority;tool;tag)
-    export_tickets(sprint_id;milestone_id;status;priority;tool;tag;view;detail)
-    create_ticket(task;title;project_id;description;status;priority;type;sprint_id;milestone_id;tags;files;estimated_hours;tool)
-    ticket_board(sprint_id;milestone_id)
-    get_ticket(ticket_id)
-    update_ticket(ticket_id;task;title;project_id;description;status;priority;type;sprint_id;milestone_id;tags;files;estimated_hours;actual_hours)
-    delete_ticket(ticket_id)
-    assign_ticket_tool(ticket_id;tool;agent_mode;model)
-    add_ticket_comment(ticket_id;author;content)
-    list_sprints(status;milestone_id)
-    create_sprint(req)
-    get_sprint(sprint_id)
-    update_sprint(sprint_id;req)
-    delete_sprint(sprint_id)
-    list_milestones(status)
-    create_milestone(req)
-    get_milestone(milestone_id)
-    update_milestone(milestone_id;req)
-    delete_milestone(milestone_id)
-  src/proxym/tools/executor.py:
-    e: JobStatus,ToolJob,ToolExecutor
-    JobStatus(str,Enum):
-    ToolJob: summary(0)  # A single tool execution job...
-    ToolExecutor: __init__(1),get(0),start(0),stop(1),enqueue(6),get_job(1),get_jobs_for_ticket(1),list_jobs(2),cancel_job(1),queue_summary(0),_worker_loop(0),_execute_job(1),_sync_ticket_execution(1)  # Async executor for tool jobs with a bounded queue...
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType(str,Enum):
@@ -1049,12 +1058,6 @@ Try...
     originalText()
     ModelsTable()
     exportData()
-  src/proxym/dashboard/components/system.jsx:
-    e: useSystemData,refresh,SystemPanel,activeProviders
-    useSystemData()
-    refresh()
-    SystemPanel()
-    activeProviders()
   src/proxym/dashboard/components/tools/ToolHealthDisplay.jsx:
     i: react
     e: ToolHealthDisplay,summary,degradedCount
@@ -1067,6 +1070,23 @@ Try...
     system_status()
     list_providers()
     get_logs(lines;level)
+  src/proxym/dashboard/_environments_api.py:
+    e: EnvironmentKind,Environment,EnvironmentCreateRequest,EnvironmentUpdateRequest,ToolEnvironmentAssignRequest,EnvironmentRegistry,get_environment_registry,get_tool_environment_snapshot,list_environments,list_environment_assignments,get_environment,create_environment,update_environment,delete_environment,assign_tool_to_environment
+    EnvironmentKind(str,Enum):
+    Environment(BaseModel): _ssh_target_label(0),_vm_target_label(0),_proxmox_target_label(0),_rdp_target_label(0),target_label(0),summary(1)
+    EnvironmentCreateRequest(BaseModel):
+    EnvironmentUpdateRequest(BaseModel):
+    ToolEnvironmentAssignRequest(BaseModel):
+    EnvironmentRegistry: __init__(1),_load(0),_save(0),_tools_by_environment(0),_resolve_tool_instance_name(2),list_environments(0),list_payloads(0),get(1),create(1),update(2),delete(1),assign_tool(2),assign_tool_to_environment(3),get_tool_environment_id(1),get_tool_environment(1),get_tool_instance_name(1),get_tool_instance(1),summary(0)
+    get_environment_registry()
+    get_tool_environment_snapshot(tool_name)
+    list_environments()
+    list_environment_assignments()
+    get_environment(environment_id)
+    create_environment(req)
+    update_environment(environment_id;req)
+    delete_environment(environment_id)
+    assign_tool_to_environment(req)
   src/proxym/cli/smart_defaults.py:
     e: detect_ticket_type,default_priority,resolve_tool,resolve_project
     detect_ticket_type(task)
@@ -1103,6 +1123,15 @@ Try...
     cmd_sprint_update(args)
     cmd_sprint_delete(args)
     cmd_board(args)
+  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
+    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
+    HealthCheck(ABC): check(2)  # Base class for specific health checks...
+    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
+    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
+    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
+    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
+    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
+    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
   src/proxym/dashboard/tickets/_models.py:
     e: TicketStatus,TicketPriority,TicketType,SprintStatus,MilestoneStatus,ToolAssignment,JobExecution,TicketComment,Milestone,Ticket,Sprint
     TicketStatus(str,Enum):
@@ -1126,15 +1155,6 @@ Try...
     repair_job(job_id)
     _suggest_quick_fixes(job)
     _finalize_repair_diagnosis(job_id;job;quick_fixes;diagnosis)
-  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
-    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
-    HealthCheck(ABC): check(2)  # Base class for specific health checks...
-    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
-    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
-    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
-    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
-    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
-    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
   src/proxym/dashboard/tools/_autofix.py:
     e: AutoFixRequest,execute_autofix,bulk_autofix,_process_bulk_fix,_create_human_action_ticket,_get_default_user
     AutoFixRequest(BaseModel):
@@ -1305,7 +1325,7 @@ Try...
     print_summary_footer()
     run_validation(title;components;base_path;original_file;benefits_text)
     main()
-  validate_tasks_panel_refactoring.py:
+  validate_dispatch_table_refactoring.py:
     e: validate_jsx_component,count_complexity,print_validation_header,print_complexity_analysis,print_summary_footer,run_validation,main
     validate_jsx_component(file_path;expected_exports)
     count_complexity(file_path)
@@ -1314,7 +1334,7 @@ Try...
     print_summary_footer()
     run_validation(title;components;base_path;original_file;benefits_text)
     main()
-  validate_tool_health_refactoring.py:
+  validate_tasks_panel_refactoring.py:
     e: validate_jsx_component,count_complexity,print_validation_header,print_complexity_analysis,print_summary_footer,run_validation,main
     validate_jsx_component(file_path;expected_exports)
     count_complexity(file_path)
@@ -1341,6 +1361,15 @@ Try...
     print_summary_footer()
     run_validation(title;components;base_path;original_file;benefits_text)
     main()
+  validate_tool_health_refactoring.py:
+    e: validate_jsx_component,count_complexity,print_validation_header,print_complexity_analysis,print_summary_footer,run_validation,main
+    validate_jsx_component(file_path;expected_exports)
+    count_complexity(file_path)
+    print_validation_header(title)
+    print_complexity_analysis(files;base_path)
+    print_summary_footer()
+    run_validation(title;components;base_path;original_file;benefits_text)
+    main()
   scripts/seed_sprint8.py:
     e: main
     main()
@@ -1354,15 +1383,6 @@ Try...
     print_class_validation(file_path;expected_classes)
     print_summary_footer()
     run_validation(title;components;base_path;original_file;benefits_text)
-  validate_dispatch_table_refactoring.py:
-    e: validate_jsx_component,count_complexity,print_validation_header,print_complexity_analysis,print_summary_footer,run_validation,main
-    validate_jsx_component(file_path;expected_exports)
-    count_complexity(file_path)
-    print_validation_header(title)
-    print_complexity_analysis(files;base_path)
-    print_summary_footer()
-    run_validation(title;components;base_path;original_file;benefits_text)
-    main()
   src/proxym/dashboard/_projects_api.py:
     e: AddProjectReq,UpdateProjectReq,ScanReq,_get_registry,list_projects,get_project,add_project,update_project,remove_project,scan_directory,project_tickets,create_project_ticket
     AddProjectReq(BaseModel):  # Dodaj projekt — jedno z: path, git_url, ssh...
@@ -1400,6 +1420,12 @@ Try...
     TicketValidator: validate_ticket_data(0),validate_ticket_update(1)  # Extracted validation logic for ticket operations...
     TicketPersistence: __init__(1),save(1),load(0)  # Extracted persistence logic...
     TicketManagerRefactored: __init__(1),create_ticket(1),get_ticket(1),list_tickets(6),update_ticket(2),delete_ticket(1),create_sprint(1),list_sprints(1),create_milestone(1),list_milestones(0),_sort_tickets(1),_save(0),_load(0)  # Refactored ticket & sprint store with separated concerns...
+  src/proxym/dashboard/components/system.jsx:
+    e: useSystemData,refresh,SystemPanel,activeProviders
+    useSystemData()
+    refresh()
+    SystemPanel()
+    activeProviders()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
     e: DiagVSCode,DiagProxy
     DiagVSCode()
@@ -1447,7 +1473,7 @@ Parame...
     ToolCategory(str,Enum):  # High-level tool categories...
     ToolCapability(str,Enum):  # Capabilities a tool can advertise...
     ToolInstance: _check_vm_available(0),summary(0)  # Concrete runtime instance for a registered tool...
-    ToolDefinition: summary(0)  # Describes a registered development tool...
+    ToolDefinition: summary(0),get_instance(1)  # Describes a registered development tool...
     ToolRegistry: __init__(0),_apply_env_overrides(0),get(0),register(1),unregister(1),get_tool(1),list_tools(2),list_available(0),summary(0)  # Singleton registry of available development tools...
     _host_instance(binary;description)
     _docker_instance()
@@ -1525,22 +1551,6 @@ Tracks spend ...
     _find_candidates(analysis;available_providers)
     _resolve_explicit(model_str)
     _estimate_cost(model;estimated_output_tokens)
-  src/proxym/router/__init__.py:
-    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text
-    AnalysisResult:  # Result of content analysis...
-    analyze_request(messages)
-    _handle_explicit_tier(explicit_tier)
-    _handle_explicit_model(explicit_model)
-    _match_patterns(user_text;all_text;tier_scores;caps;signals)
-    _detect_image_blocks(messages;caps;signals)
-    _length_signals(text_len;tier_scores;signals)
-    _file_signals(file_count;tier_scores;signals)
-    _context_signals(context_tokens;tier_scores;caps;signals)
-    _keyword_signals(user_text;all_text;tier_scores;caps;signals)
-    _apply_heuristics(user_text;all_text;file_count;context_tokens;tier_scores;caps;signals)
-    _select_tier(tier_scores;signals;text_len)
-    _estimate_output_tokens(tier)
-    _extract_user_text(messages)
   src/proxym/api/voice_actions.py:
     e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
     vms_list()
@@ -1563,6 +1573,22 @@ Tracks spend ...
     test_copilot()
     test_agent_setup(request)
     test_agent()
+  src/proxym/router/__init__.py:
+    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text
+    AnalysisResult:  # Result of content analysis...
+    analyze_request(messages)
+    _handle_explicit_tier(explicit_tier)
+    _handle_explicit_model(explicit_model)
+    _match_patterns(user_text;all_text;tier_scores;caps;signals)
+    _detect_image_blocks(messages;caps;signals)
+    _length_signals(text_len;tier_scores;signals)
+    _file_signals(file_count;tier_scores;signals)
+    _context_signals(context_tokens;tier_scores;caps;signals)
+    _keyword_signals(user_text;all_text;tier_scores;caps;signals)
+    _apply_heuristics(user_text;all_text;file_count;context_tokens;tier_scores;caps;signals)
+    _select_tier(tier_scores;signals;text_len)
+    _estimate_output_tokens(tier)
+    _extract_user_text(messages)
   src/proxym/api/context_api.py:
     e: get_context_store,get_mcp_registry,receive_delta,detect_context,list_sessions,list_mcp_servers,context_stats
     get_context_store()
@@ -1572,8 +1598,66 @@ Tracks spend ...
     list_sessions()
     list_mcp_servers()
     context_stats()
+  src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx:
+    i: react
+    e: ProjectInfoResolver,getProjectInfo,project,path,renderProjectInfo,projectInfo
+    ProjectInfoResolver()
+    getProjectInfo()
+    project()
+    path()
+    renderProjectInfo()
+    projectInfo()
+  src/proxym/dashboard/_users_api.py:
+    e: CreateUserRequest,UpdateUserRequest,_users,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user,update_user,delete_user
+    CreateUserRequest(BaseModel):
+    UpdateUserRequest(BaseModel):
+    _users()
+    list_users(active_only)
+    create_user(req)
+    sync_git_users(repo_path)
+    get_default_user()
+    set_default_user(user_id)
+    get_user(user_id)
+    update_user(user_id;req)
+    delete_user(user_id)
+  src/proxym/cli/accounts.py:
+    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_get,cmd_accounts_delete,cmd_accounts_bind_tool
+    cmd_accounts_list(args)
+    cmd_accounts_add(args)
+    cmd_accounts_costs(args)
+    cmd_accounts_get(args)
+    cmd_accounts_delete(args)
+    cmd_accounts_bind_tool(args)
+  src/proxym/providers/__init__.py:
+    e: TaskTier,Capability,ModelSpec,_r,models_for_tier,cheapest_model,get_model
+    TaskTier(str,Enum):  # Complexity tier that determines which model class is needed...
+    Capability(str,Enum):
+    ModelSpec:  # Immutable specification for a single model deployment...
+    _r(spec)
+    models_for_tier(tier;required_caps;available_providers)
+    cheapest_model(tier;available_providers;required_caps)
+    get_model(model_id)
+  src/proxym/cli/_groups/projects_ctl.py:
+    e: project,project_list,project_add,project_scan,project_show,project_remove,project_task
+    project()
+    project_list(ctx;source_type;status)
+    project_add(ctx;path_or_url;git;ssh;name;tool)
+    project_scan(ctx;directory)
+    project_show(ctx;project_id)
+    project_remove(ctx;project_id)
+    project_task(ctx;project_name;task_text;tool;priority;ticket_type)
+  src/proxym/cli/_groups/do_ctl.py:
+    e: _fetch_projects,_resolve_all,_print_plan,_create_ticket,_dispatch,_print_done,_follow_job,do_cmd
+    _fetch_projects(client)
+    _resolve_all(client;task;project_name;tool_name;task_type;priority)
+    _print_plan(task;project;tool;task_type;priority)
+    _create_ticket(client;task;project;tool;task_type;priority)
+    _dispatch(client;ticket_id;tool)
+    _print_done(job)
+    _follow_job(client;job_id;poll_interval;max_polls)
+    do_cmd(ctx;task;project_name;tool_name;priority;task_type;no_run;no_wait;dry_run)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useLogs,refresh,l,getUrlParams,params,DASHBOARD_VALID_TABS,normalizeDashboardTab,normalized,updateUrlParams,url,useDashboardData,getInitialRoute,hash,systemSection,tab,initialRoute,setTab,normalizedTab,setSelectedProjectWithUrl,setSelectedTicketWithUrl,setSelectedToolWithUrl,setViewModeWithUrl,setContextWithUrl,handleHashChange,newTab,normalizedTab,rawHash,handlePopState,params,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,logsHook,refresh,isUp,i
+    e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useLogs,refresh,l,getUrlParams,params,DASHBOARD_VALID_TABS,normalizeDashboardTab,normalized,updateUrlParams,url,useDashboardData,getInitialRoute,hash,systemSection,tab,initialRoute,setTab,normalizedTab,setSelectedProjectWithUrl,setSelectedTicketWithUrl,setSelectedToolWithUrl,setViewModeWithUrl,setContextWithUrl,handleHashChange,newTab,normalizedTab,handlePopState,params,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,logsHook,refresh,isUp,i
     useHealth()
     refresh()
     h()
@@ -1613,7 +1697,6 @@ Tracks spend ...
     handleHashChange()
     newTab()
     normalizedTab()
-    rawHash()
     handlePopState()
     params()
     healthHook()
@@ -1625,81 +1708,6 @@ Tracks spend ...
     refresh()
     isUp()
     i()
-  src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx:
-    i: react
-    e: ProjectInfoResolver,getProjectInfo,project,path,renderProjectInfo,projectInfo
-    ProjectInfoResolver()
-    getProjectInfo()
-    project()
-    path()
-    renderProjectInfo()
-    projectInfo()
-  src/proxym/dashboard/_users_api.py:
-    e: CreateUserRequest,UpdateUserRequest,_users,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user,update_user,delete_user
-    CreateUserRequest(BaseModel):
-    UpdateUserRequest(BaseModel):
-    _users()
-    list_users(active_only)
-    create_user(req)
-    sync_git_users(repo_path)
-    get_default_user()
-    set_default_user(user_id)
-    get_user(user_id)
-    update_user(user_id;req)
-    delete_user(user_id)
-  src/proxym/dashboard/_environments_api.py:
-    e: EnvironmentKind,Environment,EnvironmentCreateRequest,EnvironmentUpdateRequest,ToolEnvironmentAssignRequest,EnvironmentRegistry,get_environment_registry,get_tool_environment_snapshot,list_environments,list_environment_assignments,get_environment,create_environment,update_environment,delete_environment,assign_tool_to_environment
-    EnvironmentKind(str,Enum):
-    Environment(BaseModel): _ssh_target_label(0),_vm_target_label(0),_proxmox_target_label(0),_rdp_target_label(0),target_label(0),summary(1)
-    EnvironmentCreateRequest(BaseModel):
-    EnvironmentUpdateRequest(BaseModel):
-    ToolEnvironmentAssignRequest(BaseModel):
-    EnvironmentRegistry: __init__(1),_load(0),_save(0),_tools_by_environment(0),list_environments(0),list_payloads(0),get(1),create(1),update(2),delete(1),assign_tool(2),get_tool_environment_id(1),get_tool_environment(1),summary(0)
-    get_environment_registry()
-    get_tool_environment_snapshot(tool_name)
-    list_environments()
-    list_environment_assignments()
-    get_environment(environment_id)
-    create_environment(req)
-    update_environment(environment_id;req)
-    delete_environment(environment_id)
-    assign_tool_to_environment(req)
-  src/proxym/cli/accounts.py:
-    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_get,cmd_accounts_delete,cmd_accounts_bind_tool
-    cmd_accounts_list(args)
-    cmd_accounts_add(args)
-    cmd_accounts_costs(args)
-    cmd_accounts_get(args)
-    cmd_accounts_delete(args)
-    cmd_accounts_bind_tool(args)
-  src/proxym/providers/__init__.py:
-    e: TaskTier,Capability,ModelSpec,_r,models_for_tier,cheapest_model,get_model
-    TaskTier(str,Enum):  # Complexity tier that determines which model class is needed...
-    Capability(str,Enum):
-    ModelSpec:  # Immutable specification for a single model deployment...
-    _r(spec)
-    models_for_tier(tier;required_caps;available_providers)
-    cheapest_model(tier;available_providers;required_caps)
-    get_model(model_id)
-  src/proxym/cli/_groups/projects_ctl.py:
-    e: project,project_list,project_add,project_scan,project_show,project_remove,project_task
-    project()
-    project_list(ctx;source_type;status)
-    project_add(ctx;path_or_url;git;ssh;name;tool)
-    project_scan(ctx;directory)
-    project_show(ctx;project_id)
-    project_remove(ctx;project_id)
-    project_task(ctx;project_name;task_text;tool;priority;ticket_type)
-  src/proxym/cli/_groups/do_ctl.py:
-    e: _fetch_projects,_resolve_all,_print_plan,_create_ticket,_dispatch,_print_done,_follow_job,do_cmd
-    _fetch_projects(client)
-    _resolve_all(client;task;project_name;tool_name;task_type;priority)
-    _print_plan(task;project;tool;task_type;priority)
-    _create_ticket(client;task;project;tool;task_type;priority)
-    _dispatch(client;ticket_id;tool)
-    _print_done(job)
-    _follow_job(client;job_id;poll_interval;max_polls)
-    do_cmd(ctx;task;project_name;tool_name;priority;task_type;no_run;no_wait;dry_run)
   src/proxym/ctl.py:
     e: _make_args,cli,serve,status,models,chat,logs_cmd,providers_cmd,routing_test_cmd,projects_cmd,fix_cmd,refactor_cmd,queue_shortcut,web_cmd,log_shortcut
     _make_args(ctx)
@@ -1794,15 +1802,15 @@ Parameters
     sprint_create(ctx;name;goal;start;end)
     sprint_update(ctx;sprint_id;name;status;goal)
     sprint_board(ctx;sprint)
-  src/proxym/tools/adapters/_vscode.py:
-    e: VSCodeAdapter
-    VSCodeAdapter(BaseAdapter): build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server (starts container, sen...
-  src/proxym/tools/adapters/_shell.py:
-    e: ShellAdapter
-    ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
   src/proxym/tools/adapters/_base.py:
     e: BaseAdapter
     BaseAdapter(ABC): __init__(1),build_args(5),run(7)  # Base class for tool adapters...
+  src/proxym/tools/adapters/_shell.py:
+    e: ShellAdapter
+    ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
+  src/proxym/tools/adapters/_vscode.py:
+    e: VSCodeAdapter
+    VSCodeAdapter(BaseAdapter): build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server (starts container, sen...
   src/proxym/dashboard/tools/_dispatch.py:
     e: DispatchRequest,PreviewPromptRequest,preview_prompt,dispatch_job
     DispatchRequest(BaseModel):
@@ -1848,6 +1856,13 @@ Parameters
   src/proxym/virt/_snapshot.py:
     e: _SnapshotMixin
     _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
+  src/proxym/cli/browser.py:
+    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
+    cmd_browser_list(args)
+    cmd_browser_assign(args)
+    _vm_browser_action(args;endpoint;ok_msg;fail_msg)
+    cmd_browser_sync(args)
+    cmd_browser_snapshot(args)
   src/proxym/cli/system.py:
     e: cmd_serve,_fetch_all_status,_format_status_data,_print_status_human,cmd_status,cmd_models
     cmd_serve(args)
@@ -1856,13 +1871,6 @@ Parameters
     _print_status_human(output)
     cmd_status(args)
     cmd_models(args)
-  src/proxym/cli/browser.py:
-    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
-    cmd_browser_list(args)
-    cmd_browser_assign(args)
-    _vm_browser_action(args;endpoint;ok_msg;fail_msg)
-    cmd_browser_sync(args)
-    cmd_browser_snapshot(args)
   src/proxym/cli/tts.py:
     e: TTSEngine
     TTSEngine: __init__(2),_validate(0),speak(1),_speak_espeak(1),_speak_piper(1)  # Text-to-speech engine with pluggable backends.
@@ -1924,6 +1932,11 @@ Parameters
     CloneBoxAdapter: __init__(1),is_available(0),version(0),create_vm(3),start_vm(1),stop_vm(1),snapshot(2),restore_snapshot(2),health(1),delete_vm(1),list_vms(0),detect(0),export_encrypted(2),get_profile_path(1),generate_profile_name(2),_find_bin(0),_run(2)  # Adapter wrapping the clonebox CLI for VM operations.
 
 All op...
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
+
+Backend selectio...
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand:  # Result of successfully parsing a user phrase against the DSL...
@@ -1935,11 +1948,6 @@ Works...
     MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
 
 Parameters...
-  src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
-    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
-
-Backend selectio...
   src/proxym/context/tool_selector.py:
     e: select_tools,_detect_intent
     select_tools(context;analysis;available_servers)
@@ -2044,7 +2052,7 @@ Servers can be registere...
     get_tool_providers()
   src/proxym/dashboard/tools/_registry.py:
     e: _tool_payload,list_tools,tools_summary,get_tool
-    _tool_payload(tool;tools_by_environment;registry)
+    _tool_payload(tool;registry)
     list_tools(category;available_only)
     tools_summary()
     get_tool(tool_name)
@@ -2277,6 +2285,10 @@ Populated by ``dete...
   src/proxym/cli/_groups/vscode_ctl.py:
     e: vscode
     vscode()
+  src/proxym/cli/_groups/browser_ctl.py:
+    e: browser,browser_assign
+    browser()
+    browser_assign(ctx;profile;account)
   src/proxym/cli/_groups/vms_ctl.py:
     e: vm,vm_create,vm_stop,vm_snapshot,vm_switch,vm_ssh,vm_bulk_delete
     vm()
@@ -2286,10 +2298,6 @@ Populated by ``dete...
     vm_switch(ctx;vm_id;project)
     vm_ssh(ctx;vm_id;user)
     vm_bulk_delete(ctx;vm_ids)
-  src/proxym/cli/_groups/browser_ctl.py:
-    e: browser,browser_assign
-    browser()
-    browser_assign(ctx;profile;account)
   src/proxym/virt/utils/detect_chrome_profiles.py:
     e: _detect_browser_profile,detect_chrome_profiles,detect_chromium_profiles
     _detect_browser_profile(browser_name;config_path)
@@ -2354,7 +2362,6 @@ Populated by ``dete...
     check()
     skip()
   scripts/setup.sh:
-  scripts/proxym-voice-server.sh:
   scripts/check_dashboard.sh:
     e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
     usage()
@@ -2378,6 +2385,7 @@ Populated by ``dete...
     phase_tickets()
     phase_healthcheck()
     summary()
+  scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()
