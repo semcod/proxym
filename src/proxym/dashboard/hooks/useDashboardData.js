@@ -146,7 +146,7 @@ function useDashboardData() {
     if (hash === "overview") hash = "home";
 
     const systemSection = hash === "diagnostics" ? "diagnostics" : "overview";
-    const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "setup", "system"];
+    const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system", "human"];
     const tab = hash === "diagnostics"
       ? "system"
       : (validTabs.includes(hash) ? hash : "home");
@@ -231,7 +231,7 @@ function useDashboardData() {
         return;
       }
 
-      const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "setup", "system"];
+      const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system", "human"];
       if (validTabs.includes(newTab)) {
         setTabState(newTab);
         setSystemSection("overview");

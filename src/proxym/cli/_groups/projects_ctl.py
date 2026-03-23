@@ -4,6 +4,7 @@ from __future__ import annotations
 import click
 
 from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._client import print_json_if_yaml
 
 
 # ── Project group ─────────────────────────────────────────────
@@ -33,8 +34,7 @@ def project_list(ctx: click.Context, source_type, status):
         data = r.json()
 
     projects = data if isinstance(data, list) else data.get("projects", [])
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
 
     print(f"\n  Projects ({len(projects)})\n")

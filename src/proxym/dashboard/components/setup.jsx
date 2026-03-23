@@ -1,5 +1,6 @@
 // components/setup.jsx — SetupPanel: guided checklist for first-time project setup.
 // Depends on: React (useState, useEffect, useMemo), Card, StatusBadge.
+// Includes: HumanTaskPanel for human-in-the-loop task management
 
 const useState = React.useState;
 const useEffect = React.useEffect;
@@ -512,6 +513,7 @@ function SetupPanel() {
           );
         })}
       </div>
+      <HumanTaskPanel />
     </div>
   );
 }

@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 152
-- **Lines**: 44704
-- **Functions**: 1476
+- **Lines**: 44848
+- **Functions**: 1469
 - **Classes**: 123
-- **Avg CC**: 4.1
-- **Critical (CC≥10)**: 113
+- **Avg CC**: 4.2
+- **Critical (CC≥10)**: 118
 
 ## Architecture
 
@@ -42,10 +42,10 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (5 files, 785L, 26 functions)
+### src/proxym/ (5 files, 781L, 26 functions)
 
 - `main.py` — 224L, 2 methods, CC↑11
-- `ctl.py` — 277L, 15 methods, CC↑7
+- `ctl.py` — 273L, 15 methods, CC↑7
 - `storage.py` — 130L, 6 methods, CC↑6
 - `config.py` — 151L, 3 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
@@ -67,22 +67,22 @@
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (16 files, 2169L, 101 functions)
+### src/proxym/cli/ (16 files, 2167L, 104 functions)
 
 - `smart_defaults.py` — 109L, 4 methods, CC↑13
-- `tickets.py` — 311L, 13 methods, CC↑12
-- `diagnostics.py` — 151L, 7 methods, CC↑11
+- `tickets.py` — 307L, 14 methods, CC↑12
+- `diagnostics.py` — 148L, 7 methods, CC↑11
 - `observability.py` — 147L, 6 methods, CC↑10
-- `_client.py` — 39L, 3 methods, CC↑9
+- `_client.py` — 47L, 4 methods, CC↑9
 - _11 more files_
 
-### src/proxym/cli/_groups/ (13 files, 1387L, 105 functions)
+### src/proxym/cli/_groups/ (13 files, 1195L, 68 functions)
 
 - `do_ctl.py` — 182L, 8 methods, CC↑8
 - `projects_ctl.py` — 202L, 7 methods, CC↑8
-- `tickets_ctl.py` — 222L, 17 methods, CC↑7
-- `tools_ctl.py` — 176L, 12 methods, CC↑6
-- `_shared.py` — 10L, 1 methods, CC↑1
+- `tickets_ctl.py` — 200L, 13 methods, CC↑7
+- `tools_ctl.py` — 115L, 5 methods, CC↑6
+- `_shared.py` — 84L, 7 methods, CC↑2
 - _8 more files_
 
 ### src/proxym/context/ (5 files, 607L, 23 functions)
@@ -93,19 +93,19 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (12 files, 1769L, 99 functions)
+### src/proxym/dashboard/ (12 files, 1739L, 97 functions)
 
 - `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 156L, 4 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
 - `users.py` — 289L, 16 methods, CC↑10
-- `_tickets_api.py` — 481L, 22 methods, CC↑9
+- `_tickets_api.py` — 451L, 20 methods, CC↑9
 - _7 more files_
 
-### src/proxym/dashboard/components/ (20 files, 7189L, 505 functions)
+### src/proxym/dashboard/components/ (20 files, 7521L, 532 functions)
 
-- `tickets.jsx` — 1201L, 73 methods, CC↑94
-- `tools.jsx` — 1295L, 90 methods, CC↑73
+- `tickets.jsx` — 1420L, 84 methods, CC↑94
+- `tools.jsx` — 1400L, 106 methods, CC↑73
 - `tasks.jsx` — 899L, 63 methods, CC↑64
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
@@ -129,12 +129,12 @@
 - `_models.py` — 227L, 4 methods, CC↑12
 - `__init__.py` — 36L, 0 methods, CC↑0
 
-### src/proxym/dashboard/tools/ (9 files, 913L, 31 functions)
+### src/proxym/dashboard/tools/ (9 files, 915L, 31 functions)
 
 - `_health.py` — 223L, 6 methods, CC↑28
 - `_autofix.py` — 203L, 4 methods, CC↑12
-- `_queue.py` — 246L, 10 methods, CC↑12
-- `_helpers.py` — 33L, 2 methods, CC↑6
+- `_queue.py` — 229L, 9 methods, CC↑12
+- `_helpers.py` — 52L, 3 methods, CC↑6
 - `_dispatch.py` — 69L, 2 methods, CC↑5
 - _4 more files_
 
@@ -142,12 +142,12 @@
 
 - `formatters.js` — 34L, 12 methods, CC↑7
 
-### src/proxym/mcp/ (10 files, 1013L, 36 functions)
+### src/proxym/mcp/ (10 files, 1012L, 37 functions)
 
 - `client.py` — 151L, 4 methods, CC↑6
 - `router.py` — 95L, 4 methods, CC↑5
 - `_tools_tickets.py` — 198L, 5 methods, CC↑4
-- `_tools_vm.py` — 195L, 6 methods, CC↑4
+- `_tools_vm.py` — 194L, 7 methods, CC↑4
 - `registry.py` — 113L, 8 methods, CC↑4
 - _5 more files_
 
@@ -194,11 +194,11 @@
 - `messages.py` — 11L, 1 methods, CC↑4
 - `__init__.py` — 1L, 0 methods, CC↑0
 
-### src/proxym/virt/ (13 files, 1601L, 69 functions)
+### src/proxym/virt/ (13 files, 1592L, 70 functions)
 
 - `_config.py` — 94L, 1 methods, CC↑9
 - `_vm_config.py` — 220L, 7 methods, CC↑9
-- `browser_profiles.py` — 325L, 11 methods, CC↑9
+- `browser_profiles.py` — 316L, 12 methods, CC↑9
 - `_lifecycle.py` — 236L, 12 methods, CC↑7
 - `_state.py` — 94L, 5 methods, CC↑7
 - _8 more files_
@@ -214,15 +214,17 @@
 
 ## Key Exports
 
-- **TicketCard** (function, CC=26) ⚠ split
+- **TicketCard** (function, CC=29) ⚠ split
 - **SprintCard** (function, CC=19) ⚠ split
 - **TicketHistoryItem** (function, CC=42) ⚠ split
 - **TicketDetailPanel** (function, CC=94) ⚠ split
-- **TicketsPanel** (function, CC=43) ⚠ split
+- **TicketsPanel** (function, CC=87) ⚠ split
+- **filtered** (function, CC=31) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **JobRow** (function, CC=23) ⚠ split
 - **JobDetailsPanel** (function, CC=62) ⚠ split
 - **TicketDispatchTable** (function, CC=52) ⚠ split
+- **HealthTrends** (function, CC=15) ⚠ split
 - **ToolHealthPanel** (function, CC=73) ⚠ split
 - **ToolsPanel** (function, CC=49) ⚠ split
 - **TableExport** (function, CC=17) ⚠ split
@@ -277,8 +279,8 @@
 
 ## Hotspots (High Fan-Out)
 
+- **TicketsPanel** — fan-out=56: Orchestrates 56 calls
 - **useDashboardData** — fan-out=33: Orchestrates 33 calls
-- **TicketsPanel** — fan-out=32: Orchestrates 32 calls
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
 - **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
 - **create_ticket** — fan-out=27: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
@@ -300,8 +302,8 @@ Extra headers:
 | 6 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |
-| 9 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
-| 10 | Split TicketDispatchTable (CC=52 → target CC<10) | high | low |
+| 9 | Split TicketCard (CC=29 → target CC<10) | high | low |
+| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
 
 ## Context for LLM
 

@@ -5,6 +5,8 @@ from __future__ import annotations
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
+from .utils.get_settings import get_singleton
+
 
 class Settings(BaseSettings):
     """All settings with sensible defaults. Override via env vars or .env file."""
@@ -146,6 +148,5 @@ _settings: Settings | None = None
 
 def get_settings() -> Settings:
     global _settings
-    if _settings is None:
-        _settings = Settings()
+    _settings = get_singleton(_settings, Settings)
     return _settings

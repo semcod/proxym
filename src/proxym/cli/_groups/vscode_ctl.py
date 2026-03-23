@@ -4,7 +4,8 @@ from __future__ import annotations
 import click
 
 from proxym.cli import vscode as vscode_cli
-from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import passthrough
+from proxym.cli._groups._shared import register_commands
 
 
 @click.group(name="vscode")
@@ -13,49 +14,11 @@ def vscode():
     pass
 
 
-@vscode.command(name="start")
-@click.pass_context
-def vscode_start(ctx: click.Context):
-    """Start VS Code Web (docker compose up vscode)."""
-    args = _make_args(ctx)
-    vscode_cli.cmd_vscode_start(args)
-
-
-@vscode.command(name="stop")
-@click.pass_context
-def vscode_stop(ctx: click.Context):
-    """Stop VS Code Web."""
-    args = _make_args(ctx)
-    vscode_cli.cmd_vscode_stop(args)
-
-
-@vscode.command(name="open")
-@click.pass_context
-def vscode_open(ctx: click.Context):
-    """Open VS Code Web in browser."""
-    args = _make_args(ctx)
-    vscode_cli.cmd_vscode_open(args)
-
-
-@vscode.command(name="logs")
-@click.pass_context
-def vscode_logs(ctx: click.Context):
-    """Show VS Code Web logs."""
-    args = _make_args(ctx)
-    vscode_cli.cmd_vscode_logs(args)
-
-
-@vscode.command(name="status")
-@click.pass_context
-def vscode_status_cmd(ctx: click.Context):
-    """Show VS Code Web container status."""
-    args = _make_args(ctx)
-    vscode_cli.cmd_vscode_status(args)
-
-
-@vscode.command(name="build")
-@click.pass_context
-def vscode_build(ctx: click.Context):
-    """Rebuild VS Code Web image."""
-    args = _make_args(ctx)
-    vscode_cli.cmd_vscode_build(args)
+register_commands(vscode, [
+    ("start",  vscode_cli.cmd_vscode_start,  "Start VS Code Web (docker compose up vscode)."),
+    ("stop",   vscode_cli.cmd_vscode_stop,   "Stop VS Code Web."),
+    ("open",   vscode_cli.cmd_vscode_open,   "Open VS Code Web in browser."),
+    ("logs",   vscode_cli.cmd_vscode_logs,   "Show VS Code Web logs."),
+    ("status", vscode_cli.cmd_vscode_status, "Show VS Code Web container status."),
+    ("build",  vscode_cli.cmd_vscode_build,  "Rebuild VS Code Web image."),
+], passthrough)

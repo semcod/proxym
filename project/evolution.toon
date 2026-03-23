@@ -1,17 +1,17 @@
-# code2llm/evolution | 1476 func | 152f | 2026-03-23
+# code2llm/evolution | 1469 func | 152f | 2026-03-23
 
 NEXT[10] (ranked by impact):
-  [1] !! SPLIT-FUNC      ToolHealthPanel  CC=73  fan=26
+  [1] !! SPLIT-FUNC      TicketsPanel  CC=87  fan=56
+      WHY: CC=87 exceeds 15
+      EFFORT: ~1h  IMPACT: 4872
+
+  [2] !! SPLIT-FUNC      ToolHealthPanel  CC=73  fan=26
       WHY: CC=73 exceeds 15
       EFFORT: ~1h  IMPACT: 1898
 
-  [2] !! SPLIT-FUNC      TicketDispatchTable  CC=52  fan=27
+  [3] !! SPLIT-FUNC      TicketDispatchTable  CC=52  fan=27
       WHY: CC=52 exceeds 15
       EFFORT: ~1h  IMPACT: 1404
-
-  [3] !! SPLIT-FUNC      TicketsPanel  CC=43  fan=32
-      WHY: CC=43 exceeds 15
-      EFFORT: ~1h  IMPACT: 1376
 
   [4] !! SPLIT-FUNC      TasksPanel  CC=64  fan=19
       WHY: CC=64 exceeds 15
@@ -48,11 +48,11 @@ RISKS[3]:
   ⚠ Splitting tests/test_tickets.py may break 0 import paths
 
 METRICS-TARGET:
-  CC̄:          4.1 → ≤2.9
+  CC̄:          4.2 → ≤2.9
   max-CC:      94 → ≤20
   god-modules: 6 → 0
-  high-CC(≥15): 47 → ≤23
+  high-CC(≥15): 49 → ≤24
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=4.0 → now CC̄=4.1
+  prev CC̄=4.2 → now CC̄=4.2

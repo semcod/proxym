@@ -544,9 +544,9 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated }) {
 
   const toolOptions = React.useMemo(() => {
     const options = [
-      { value: "auto", label: "Auto assign", icon: "🤖" },
-      { value: "proxym-human", label: "Human task", icon: "👤" },
-      ...tools.map(t => ({ value: t.name, label: t.name, icon: "🔧" })),
+      { key: "builtin:auto", value: "auto", label: "Auto assign", icon: "🤖" },
+      { key: "builtin:human", value: "human", label: "Human task", icon: "👤" },
+      ...tools.map(t => ({ key: `tool:${t.name}`, value: t.name, label: t.name, icon: "🔧" })),
     ];
 
     const seen = new Set();
@@ -642,7 +642,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated }) {
             className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
           >
             {toolOptions.map(t => (
-              <option key={t.value} value={t.value}>{t.icon} {t.label}</option>
+              <option key={t.key} value={t.value}>{t.icon} {t.label}</option>
             ))}
           </select>
         </div>

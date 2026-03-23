@@ -82,7 +82,7 @@ function useTickets() {
 }
 
 // ── TicketCard ───────────────────────────────────────────────
-function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
+function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect, isBulkMode, isChecked, onToggleCheck }) {
   const [expanded, setExpanded] = useState(false);
   const [assigning, setAssigning] = useState(false);
 
@@ -95,6 +95,13 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
 
   const handleCardClick = () => {
     onSelect(ticket.id);
+  };
+
+  const handleCheckboxClick = (e) => {
+    e.stopPropagation();
+    if (onToggleCheck) {
+      onToggleCheck(ticket.id);
+    }
   };
 
   const handleStatusChange = async (newStatus) => {
@@ -126,32 +133,44 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
       aria-label={`Ticket ${ticket.id}: ${ticket.title}${isSelected ? ' (selected)' : ''}`}
     >
       <div className="flex items-start justify-between">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-sm">{TYPE_ICONS[ticket.type] || "📋"}</span>
-            <span className="text-xs font-mono text-gray-400">{ticket.id}</span>
-            <span className={`text-xs px-2 py-0.5 rounded-full ${PRIORITY_COLORS[ticket.priority]}`}>
-              {ticket.priority}
-            </span>
-          </div>
-          <h4 className="font-medium text-gray-900 truncate">{ticket.title}</h4>
-          {(ticket.sprint_name || ticket.milestone_name) && (
-            <div className="mt-1 flex flex-wrap gap-1">
-              {ticket.milestone_name && (
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
-                  {ticket.milestone_name}
-                </span>
-              )}
-              {ticket.sprint_name && (
-                <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
-                  {ticket.sprint_name}
-                </span>
-              )}
+        <div className="flex items-start gap-3 flex-1 min-w-0">
+          {isBulkMode && (
+            <input
+              type="checkbox"
+              checked={isChecked || false}
+              onChange={handleCheckboxClick}
+              onClick={(e) => e.stopPropagation()}
+              className="mt-1 h-4 w-4 text-blue-600 rounded border-gray-300 focus:ring-blue-500"
+              aria-label={`Select ticket ${ticket.id}`}
+            />
+          )}
+          <div className="flex-1 min-w-0">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="text-sm">{TYPE_ICONS[ticket.type] || "📋"}</span>
+              <span className="text-xs font-mono text-gray-400">{ticket.id}</span>
+              <span className={`text-xs px-2 py-0.5 rounded-full ${PRIORITY_COLORS[ticket.priority]}`}>
+                {ticket.priority}
+              </span>
             </div>
-          )}
-          {ticket.description && expanded && (
-            <p className="text-sm text-gray-500 mt-1">{ticket.description}</p>
-          )}
+            <h4 className="font-medium text-gray-900 truncate">{ticket.title}</h4>
+            {(ticket.sprint_name || ticket.milestone_name) && (
+              <div className="mt-1 flex flex-wrap gap-1">
+                {ticket.milestone_name && (
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                    {ticket.milestone_name}
+                  </span>
+                )}
+                {ticket.sprint_name && (
+                  <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                    {ticket.sprint_name}
+                  </span>
+                )}
+              </div>
+            )}
+            {ticket.description && expanded && (
+              <p className="text-sm text-gray-500 mt-1">{ticket.description}</p>
+            )}
+          </div>
         </div>
         <button onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }} className="text-gray-400 hover:text-gray-600 ml-2">
           {expanded ? "▲" : "▼"}
@@ -903,6 +922,12 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
   const [selectedSprint, setSelectedSprint] = useState(null);
   const [filterStatus, setFilterStatus] = useState("");
   const [filterTool, setFilterTool] = useState("");
+  const [filterPriority, setFilterPriority] = useState("");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [sortBy, setSortBy] = useState("created"); // created | priority | status | updated
+  const [sortOrder, setSortOrder] = useState("desc"); // asc | desc
+  const [selectedTickets, setSelectedTickets] = useState(new Set());
+  const [bulkActionMode, setBulkActionMode] = useState(false);
   const [view, setView] = useState("list"); // list | board
   const [selectedTicketDetails, setSelectedTicketDetails] = useState(null);
   const [selectedTicketLoading, setSelectedTicketLoading] = useState(false);
@@ -939,6 +964,83 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
     }
   }, [refresh, selectedTicket, loadSelectedTicket]);
 
+  // Bulk action functions
+  const toggleTicketSelection = useCallback((ticketId) => {
+    setSelectedTickets(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(ticketId)) {
+        newSet.delete(ticketId);
+      } else {
+        newSet.add(ticketId);
+      }
+      return newSet;
+    });
+  }, []);
+
+  const selectAllTickets = useCallback(() => {
+    setSelectedTickets(new Set(filtered.map(t => t.id)));
+  }, [filtered]);
+
+  const clearSelection = useCallback(() => {
+    setSelectedTickets(new Set());
+  }, []);
+
+  const bulkUpdateStatus = useCallback(async (newStatus) => {
+    const ids = Array.from(selectedTickets);
+    if (ids.length === 0) return;
+    
+    setBulkActionMode(true);
+    try {
+      await Promise.all(ids.map(id => 
+        put(`/dashboard/tickets/${id}`, { status: newStatus })
+      ));
+      await handleRefresh();
+      clearSelection();
+    } catch (err) {
+      alert(`Failed to update ${ids.length} tickets: ${err?.message || 'Unknown error'}`);
+    } finally {
+      setBulkActionMode(false);
+    }
+  }, [selectedTickets, handleRefresh, clearSelection]);
+
+  const bulkAssignTool = useCallback(async (tool) => {
+    const ids = Array.from(selectedTickets);
+    if (ids.length === 0) return;
+    
+    setBulkActionMode(true);
+    try {
+      await Promise.all(ids.map(id => 
+        put(`/dashboard/tickets/${id}`, { assigned_tool: { tool, agent_mode: "agent" } })
+      ));
+      await handleRefresh();
+      clearSelection();
+    } catch (err) {
+      alert(`Failed to assign tool to ${ids.length} tickets: ${err?.message || 'Unknown error'}`);
+    } finally {
+      setBulkActionMode(false);
+    }
+  }, [selectedTickets, handleRefresh, clearSelection]);
+
+  const bulkDeleteTickets = useCallback(async () => {
+    const ids = Array.from(selectedTickets);
+    if (ids.length === 0) return;
+    
+    if (!confirm(`Delete ${ids.length} tickets? This cannot be undone.`)) return;
+    
+    setBulkActionMode(true);
+    try {
+      await Promise.all(ids.map(id => 
+        del(`/dashboard/tickets/${id}`)
+      ));
+      await handleRefresh();
+      clearSelection();
+    } catch (err) {
+      alert(`Failed to delete ${ids.length} tickets: ${err?.message || 'Unknown error'}`);
+    } finally {
+      setBulkActionMode(false);
+    }
+  }, [selectedTickets, handleRefresh, clearSelection]);
+
   const visibleSprints = React.useMemo(() => {
     if (!selectedMilestone) return sprints;
     return sprints.filter(sprint => sprint.milestone_id === selectedMilestone);
@@ -956,8 +1058,46 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
     if (selectedSprint) result = result.filter(t => t.sprint_id === selectedSprint);
     if (filterStatus) result = result.filter(t => t.status === filterStatus);
     if (filterTool) result = result.filter(t => t.assigned_tool?.tool === filterTool);
+    if (filterPriority) result = result.filter(t => t.priority === filterPriority);
+    
+    // Search filter
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(t => 
+        (t.task || "").toLowerCase().includes(q) ||
+        (t.title || "").toLowerCase().includes(q) ||
+        (t.description || "").toLowerCase().includes(q) ||
+        (t.tags || []).some(tag => tag.toLowerCase().includes(q)) ||
+        (t.id || "").toLowerCase().includes(q)
+      );
+    }
+    
+    // Sorting
+    const priorityOrder = { critical: 0, high: 1, medium: 2, low: 3 };
+    const statusOrder = { in_progress: 0, todo: 1, in_review: 2, backlog: 3, done: 4, cancelled: 5 };
+    
+    result = [...result].sort((a, b) => {
+      let comparison = 0;
+      switch (sortBy) {
+        case "priority":
+          comparison = (priorityOrder[a.priority] || 99) - (priorityOrder[b.priority] || 99);
+          break;
+        case "status":
+          comparison = (statusOrder[a.status] || 99) - (statusOrder[b.status] || 99);
+          break;
+        case "updated":
+          comparison = (b.updated_at || 0) - (a.updated_at || 0);
+          break;
+        case "created":
+        default:
+          comparison = (b.created_at || 0) - (a.created_at || 0);
+          break;
+      }
+      return sortOrder === "asc" ? -comparison : comparison;
+    });
+    
     return result;
-  }, [tickets, selectedMilestone, selectedSprint, filterStatus, filterTool]);
+  }, [tickets, selectedMilestone, selectedSprint, filterStatus, filterTool, filterPriority, searchQuery, sortBy, sortOrder]);
 
   const boardColumns = React.useMemo(() => {
     const cols = {};
@@ -1087,36 +1227,109 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
       </Card>
 
       {/* Toolbar */}
-      <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="flex items-center gap-2">
-          <select className="text-sm px-2 py-1 border rounded" value={filterStatus}
-            onChange={e => setFilterStatus(e.target.value)}>
-            <option value="">All statuses</option>
-            {TICKET_STATUSES.map(s => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
-          </select>
-          <select className="text-sm px-2 py-1 border rounded" value={filterTool}
-            onChange={e => setFilterTool(e.target.value)}>
-            <option value="">All tools</option>
-            {TOOLS.map(t => <option key={t} value={t}>{t}</option>)}
-          </select>
-          <div className="flex border rounded overflow-hidden">
-            <button onClick={() => setView("list")}
-              className={`px-2 py-1 text-xs ${view === "list" ? "bg-blue-600 text-white" : "bg-white text-gray-600"}`}>
-              List
-            </button>
-            <button onClick={() => setView("board")}
-              className={`px-2 py-1 text-xs ${view === "board" ? "bg-blue-600 text-white" : "bg-white text-gray-600"}`}>
-              Board
-            </button>
+      <div className="space-y-3">
+        {/* Search and filters row */}
+        <div className="flex items-center justify-between flex-wrap gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
+            <input
+              type="text"
+              placeholder="Search tickets..."
+              value={searchQuery}
+              onChange={e => setSearchQuery(e.target.value)}
+              className="text-sm px-3 py-1.5 border rounded w-48 focus:ring-2 focus:ring-blue-500 focus:outline-none"
+            />
+            <select className="text-sm px-2 py-1.5 border rounded" value={filterStatus}
+              onChange={e => setFilterStatus(e.target.value)}>
+              <option value="">All statuses</option>
+              {TICKET_STATUSES.map(s => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+            </select>
+            <select className="text-sm px-2 py-1.5 border rounded" value={filterPriority}
+              onChange={e => setFilterPriority(e.target.value)}>
+              <option value="">All priorities</option>
+              {TICKET_PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
+            </select>
+            <select className="text-sm px-2 py-1.5 border rounded" value={filterTool}
+              onChange={e => setFilterTool(e.target.value)}>
+              <option value="">All tools</option>
+              {TOOLS.map(t => <option key={t} value={t}>{t}</option>)}
+            </select>
+          </div>
+          <div className="flex items-center gap-2">
+            <select className="text-sm px-2 py-1.5 border rounded" value={`${sortBy}-${sortOrder}`}
+              onChange={e => {
+                const [by, order] = e.target.value.split("-");
+                setSortBy(by);
+                setSortOrder(order);
+              }}>
+              <option value="created-desc">Newest first</option>
+              <option value="created-asc">Oldest first</option>
+              <option value="priority-asc">Priority (high→low)</option>
+              <option value="priority-desc">Priority (low→high)</option>
+              <option value="status-asc">Status</option>
+              <option value="updated-desc">Recently updated</option>
+            </select>
+            <div className="flex border rounded overflow-hidden">
+              <button onClick={() => setView("list")}
+                className={`px-3 py-1.5 text-xs ${view === "list" ? "bg-blue-600 text-white" : "bg-white text-gray-600"}`}>
+                List
+              </button>
+              <button onClick={() => setView("board")}
+                className={`px-3 py-1.5 text-xs ${view === "board" ? "bg-blue-600 text-white" : "bg-white text-gray-600"}`}>
+                Board
+              </button>
+            </div>
           </div>
         </div>
-        <div className="flex gap-2">
+
+        {/* Bulk actions bar */}
+        {selectedTickets.size > 0 && (
+          <div className="flex items-center justify-between bg-blue-50 border border-blue-200 rounded-lg px-3 py-2">
+            <div className="flex items-center gap-3">
+              <span className="text-sm font-medium text-blue-900">
+                {selectedTickets.size} selected
+              </span>
+              <button onClick={selectAllTickets} className="text-xs text-blue-700 hover:underline">
+                Select all ({filtered.length})
+              </button>
+              <button onClick={clearSelection} className="text-xs text-blue-700 hover:underline">
+                Clear
+              </button>
+            </div>
+            <div className="flex items-center gap-2">
+              <select 
+                className="text-xs px-2 py-1 border rounded"
+                onChange={e => { if (e.target.value) { bulkUpdateStatus(e.target.value); e.target.value = ""; }}}
+                disabled={bulkActionMode}>
+                <option value="">Change status...</option>
+                {TICKET_STATUSES.map(s => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+              </select>
+              <select 
+                className="text-xs px-2 py-1 border rounded"
+                onChange={e => { if (e.target.value) { bulkAssignTool(e.target.value); e.target.value = ""; }}}
+                disabled={bulkActionMode}>
+                <option value="">Assign tool...</option>
+                {TOOLS.map(t => <option key={t} value={t}>{t}</option>)}
+              </select>
+              <button 
+                onClick={bulkDeleteTickets}
+                disabled={bulkActionMode}
+                className="text-xs px-3 py-1 bg-red-100 text-red-700 rounded hover:bg-red-200 disabled:opacity-50">
+                Delete
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* Action buttons row */}
+        <div className="flex items-center justify-end gap-2">
           <TicketExportMenu
             filters={{
               milestone_id: selectedMilestone || "",
               sprint_id: selectedSprint || "",
               status: filterStatus || "",
               tool: filterTool || "",
+              priority: filterPriority || "",
+              search: searchQuery || "",
             }}
             view={view}
           />
@@ -1167,6 +1380,9 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
                     sprints={visibleSprints}
                     isSelected={selectedTicket === t.id}
                     onSelect={setSelectedTicket}
+                    isBulkMode={selectedTickets.size > 0}
+                    isChecked={selectedTickets.has(t.id)}
+                    onToggleCheck={toggleTicketSelection}
                   />
                 ))}
               </div>
@@ -1191,6 +1407,9 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
                 sprints={visibleSprints}
                 isSelected={selectedTicket === t.id}
                 onSelect={setSelectedTicket}
+                isBulkMode={selectedTickets.size > 0}
+                isChecked={selectedTickets.has(t.id)}
+                onToggleCheck={toggleTicketSelection}
               />
             ))
           )}

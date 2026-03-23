@@ -25,6 +25,14 @@ def print_json(data):
     print(json.dumps(data, indent=2, ensure_ascii=False))
 
 
+def print_json_if_yaml(args, data) -> bool:
+    """Print JSON output and return True when the CLI requested YAML output."""
+    if getattr(args, "format", "table") == "yaml":
+        print_json(data)
+        return True
+    return False
+
+
 def print_table(rows: list[dict], columns: list[str], widths: list[int] | None = None):
     if not rows:
         print("  (empty)")

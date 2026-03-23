@@ -9,7 +9,7 @@ from proxym.cli.tickets import (
     cmd_sprint_list, cmd_sprint_create, cmd_sprint_show, cmd_sprint_update,
     cmd_sprint_delete, cmd_board,
 )
-from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import make_args as _make_args, passthrough_arg
 
 
 # ── Ticket group ─────────────────────────────────────────────
@@ -18,6 +18,13 @@ from proxym.cli._groups._shared import make_args as _make_args
 def ticket():
     """Manage tickets (task tracking for multi-tool workflows)."""
     pass
+
+
+for _name, _handler, _help, _arg in [
+    ("show",   cmd_ticket_show,   "Show ticket details.",  "ticket_id"),
+    ("delete", cmd_ticket_delete, "Delete a ticket.",      "ticket_id"),
+]:
+    ticket.add_command(passthrough_arg(_name, _handler, _help, arg_name=_arg))
 
 
 @ticket.command(name="list")
@@ -89,15 +96,6 @@ def ticket_create(ctx: click.Context, title, description, type, priority, sprint
     cmd_ticket_create(args)
 
 
-@ticket.command(name="show")
-@click.argument("ticket_id")
-@click.pass_context
-def ticket_show(ctx: click.Context, ticket_id):
-    """Show ticket details."""
-    args = _make_args(ctx, ticket_id=ticket_id)
-    cmd_ticket_show(args)
-
-
 @ticket.command(name="update")
 @click.argument("ticket_id")
 @click.option("--title", default=None, help="New title")
@@ -136,15 +134,6 @@ def ticket_comment(ctx: click.Context, ticket_id, author, content):
     cmd_ticket_comment(args)
 
 
-@ticket.command(name="delete")
-@click.argument("ticket_id")
-@click.pass_context
-def ticket_delete(ctx: click.Context, ticket_id):
-    """Delete a ticket."""
-    args = _make_args(ctx, ticket_id=ticket_id)
-    cmd_ticket_delete(args)
-
-
 @ticket.command(name="board")
 @click.option("--sprint", default=None, help="Filter board by sprint ID")
 @click.pass_context
@@ -160,6 +149,13 @@ def ticket_board(ctx: click.Context, sprint):
 def sprint():
     """Manage sprints."""
     pass
+
+
+for _name, _handler, _help, _arg in [
+    ("show",   cmd_sprint_show,   "Show sprint details and stats.",  "sprint_id"),
+    ("delete", cmd_sprint_delete, "Delete a sprint.",                "sprint_id"),
+]:
+    sprint.add_command(passthrough_arg(_name, _handler, _help, arg_name=_arg))
 
 
 @sprint.command(name="list")
@@ -183,15 +179,6 @@ def sprint_create(ctx: click.Context, name, goal, start, end):
     cmd_sprint_create(args)
 
 
-@sprint.command(name="show")
-@click.argument("sprint_id")
-@click.pass_context
-def sprint_show(ctx: click.Context, sprint_id):
-    """Show sprint details and stats."""
-    args = _make_args(ctx, sprint_id=sprint_id)
-    cmd_sprint_show(args)
-
-
 @sprint.command(name="update")
 @click.argument("sprint_id")
 @click.option("--name", default=None, help="New name")
@@ -202,15 +189,6 @@ def sprint_update(ctx: click.Context, sprint_id, name, status, goal):
     """Update a sprint."""
     args = _make_args(ctx, sprint_id=sprint_id, name=name, status=status, goal=goal)
     cmd_sprint_update(args)
-
-
-@sprint.command(name="delete")
-@click.argument("sprint_id")
-@click.pass_context
-def sprint_delete(ctx: click.Context, sprint_id):
-    """Delete a sprint."""
-    args = _make_args(ctx, sprint_id=sprint_id)
-    cmd_sprint_delete(args)
 
 
 @sprint.command(name="board")

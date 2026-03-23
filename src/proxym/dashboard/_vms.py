@@ -137,17 +137,15 @@ async def switch_project(vm_id: str, req: SwitchProjectReq):
 
 @router.delete("/{vm_id}")
 async def delete_vm(vm_id: str):
-    if _vms().delete_vm(vm_id):
-        return {"ok": True}
-    raise HTTPException(404, "VM not found")
+    from .utils.delete_milestone import delete_vm
+    return delete_vm(_vms().delete_vm, vm_id)
 
 
 @router.post("/{vm_id}/delete")
 async def delete_vm_post(vm_id: str):
     """POST variant for single VM deletion (matches frontend convention)."""
-    if _vms().delete_vm(vm_id):
-        return {"ok": True}
-    raise HTTPException(404, "VM not found")
+    from .utils.delete_milestone import delete_vm
+    return delete_vm(_vms().delete_vm, vm_id)
 
 
 @router.post("/bulk-delete")

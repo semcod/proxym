@@ -1,5 +1,7 @@
 """Shared helpers for tools API sub-modules."""
 
+from typing import Any
+
 from fastapi import HTTPException
 
 
@@ -31,3 +33,20 @@ def _default_project_dir(project_id: str | None = None) -> str:
         return str(getattr(s, "projects_root", "~/github"))
     except Exception:
         return "~/github"
+
+
+def _job_snapshot(job) -> dict[str, Any]:
+    """Return a rich job payload for dashboard views."""
+    data = job.summary()
+    if job.result:
+        data["result"] = {
+            **job.result.summary(),
+            "stdout": job.result.stdout,
+            "stderr": job.result.stderr,
+        }
+    if getattr(job, "ticket_id", None):
+        try:
+            data["ticket"] = _get_ticket(job.ticket_id).summary()
+        except HTTPException:
+            data["ticket"] = None
+    return data

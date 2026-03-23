@@ -171,20 +171,7 @@ def detect_firefox_profiles() -> list[BrowserProfile]:
     return profiles
 
 
-def detect_chrome_profiles() -> list[BrowserProfile]:
-    """Detect Google Chrome profiles by parsing Local State."""
-    return _detect_chromium_family(
-        base_dir=Path.home() / ".config" / "google-chrome",
-        browser="chrome",
-    )
-
-
-def detect_chromium_profiles() -> list[BrowserProfile]:
-    """Detect Chromium profiles by parsing Local State."""
-    return _detect_chromium_family(
-        base_dir=Path.home() / ".config" / "chromium",
-        browser="chromium",
-    )
+from .utils.detect_chrome_profiles import detect_chrome_profiles, detect_chromium_profiles
 
 
 def detect_all_profiles() -> list[BrowserProfile]:
@@ -273,42 +260,33 @@ def _detect_chromium_family(base_dir: Path, browser: str) -> list[BrowserProfile
     return profiles
 
 
-def _scan_firefox_cookies(cookies_db: Path) -> list[str]:
-    """Scan Firefox cookies.sqlite for known account domains."""
+def _scan_cookies(db_path: Path, table: str, column: str, label: str) -> list[str]:
+    """Scan a SQLite cookies DB for known account domains."""
     found = []
     try:
-        conn = sqlite3.connect(f"file:{cookies_db}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
         cursor = conn.cursor()
         for domain in ACCOUNT_DOMAINS:
             cursor.execute(
-                "SELECT COUNT(*) FROM moz_cookies WHERE host LIKE ?",
+                f"SELECT COUNT(*) FROM {table} WHERE {column} LIKE ?",  # noqa: S608
                 (f"%{domain}%",),
             )
             if cursor.fetchone()[0] > 0:
                 found.append(domain)
         conn.close()
     except (sqlite3.Error, OSError) as e:
-        logger.debug("firefox_cookies_scan_error", db=str(cookies_db), error=str(e))
+        logger.debug(f"{label}_cookies_scan_error", db=str(db_path), error=str(e))
     return found
+
+
+def _scan_firefox_cookies(cookies_db: Path) -> list[str]:
+    """Scan Firefox cookies.sqlite for known account domains."""
+    return _scan_cookies(cookies_db, "moz_cookies", "host", "firefox")
 
 
 def _scan_chrome_cookies(cookies_file: Path) -> list[str]:
     """Scan Chrome/Chromium Cookies file for known account domains."""
-    found = []
-    try:
-        conn = sqlite3.connect(f"file:{cookies_file}?mode=ro", uri=True)
-        cursor = conn.cursor()
-        for domain in ACCOUNT_DOMAINS:
-            cursor.execute(
-                "SELECT COUNT(*) FROM cookies WHERE host_key LIKE ?",
-                (f"%{domain}%",),
-            )
-            if cursor.fetchone()[0] > 0:
-                found.append(domain)
-        conn.close()
-    except (sqlite3.Error, OSError) as e:
-        logger.debug("chrome_cookies_scan_error", db=str(cookies_file), error=str(e))
-    return found
+    return _scan_cookies(cookies_file, "cookies", "host_key", "chrome")
 
 
 def _dir_size_mb(path: Path) -> float:

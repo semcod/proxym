@@ -7,6 +7,7 @@ from proxym.config import get_settings
 from proxym.context import SessionStore
 from proxym.mcp import MCPRegistry, MCPRouter
 from proxym.router.strategy import CostLedger, Router
+from proxym.utils.get_settings import get_singleton
 
 _router: Router | None = None
 _delta_buffer: DeltaBuffer | None = None
@@ -70,8 +71,7 @@ def get_mcp_router() -> MCPRouter:
 
 def get_session_store() -> SessionStore:
     global _session_store
-    if _session_store is None:
-        _session_store = SessionStore()
+    _session_store = get_singleton(_session_store, SessionStore)
     return _session_store
 
 

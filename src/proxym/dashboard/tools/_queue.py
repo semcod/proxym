@@ -6,27 +6,10 @@ import structlog
 from fastapi import APIRouter, HTTPException, Query
 
 from proxym.tools import ToolRegistry
-from proxym.dashboard.tools._helpers import _get_ticket
+from proxym.dashboard.tools._helpers import _get_ticket, _job_snapshot
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/queue", tags=["tools"])
-
-
-def _job_snapshot(job) -> dict[str, Any]:
-    """Return a rich job payload for the dashboard UI and exports."""
-    data = job.summary()
-    if job.result:
-        data["result"] = {
-            **job.result.summary(),
-            "stdout": job.result.stdout,
-            "stderr": job.result.stderr,
-        }
-    if job.ticket_id:
-        try:
-            data["ticket"] = _get_ticket(job.ticket_id).summary()
-        except HTTPException:
-            data["ticket"] = None
-    return data
 
 
 @router.get("")
@@ -120,31 +103,7 @@ async def repair_job(job_id: str) -> dict[str, Any]:
 
 # ── Repair helpers ────────────────────────────────────────
 
-def _aider_install_fix() -> dict[str, str]:
-    """Return a safer aider installation hint for the current environment."""
-    import sys
-    import shutil
-    for py_bin in ("python3.12", "python3.11"):
-        if shutil.which(py_bin):
-            return {
-                "action": "install",
-                "label": "Install aider",
-                "command": f"{py_bin} -m pip install aider-chat",
-                "description": "Install aider CLI in a Python 3.12/3.11 environment (Python 3.13 may fail to build aider-chat).",
-            }
-    if sys.version_info < (3, 13):
-        return {
-            "action": "install",
-            "label": "Install aider",
-            "command": "python3 -m pip install aider-chat",
-            "description": "Install aider CLI in the current Python environment.",
-        }
-    return {
-        "action": "install",
-        "label": "Install aider",
-        "command": "python3.12 -m pip install aider-chat",
-        "description": "Install aider CLI in Python 3.12/3.11 first; Python 3.13 often fails to build aider-chat.",
-    }
+from ..utils._aider_install_fix import _aider_install_fix
 
 
 def _suggest_quick_fixes(job) -> list[dict[str, str]]:

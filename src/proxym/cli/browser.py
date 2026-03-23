@@ -45,21 +45,21 @@ def cmd_browser_assign(args):
         print("\033[31mFailed to assign profile\033[0m")
 
 
+def _vm_browser_action(args, endpoint: str, ok_msg: str, fail_msg: str):
+    """Post to a VM browser endpoint and print result."""
+    c = make_client(args.proxy, args.key)
+    result = c.post(f"/dashboard/vms/{args.vm_id}/{endpoint}").json()
+    if result.get("ok"):
+        print(f"\033[32m{ok_msg} {args.vm_id}\033[0m")
+    else:
+        print(f"\033[31m{fail_msg}\033[0m")
+
+
 def cmd_browser_sync(args):
     """Sync browser profile host ↔ VM."""
-    c = make_client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/browser-sync").json()
-    if result.get("ok"):
-        print(f"\033[32mBrowser profile synced for VM {args.vm_id}\033[0m")
-    else:
-        print("\033[31mFailed to sync browser profile\033[0m")
+    _vm_browser_action(args, "browser-sync", "Browser profile synced for VM", "Failed to sync browser profile")
 
 
 def cmd_browser_snapshot(args):
     """Save browser state from VM as snapshot."""
-    c = make_client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/browser-snapshot").json()
-    if result.get("ok"):
-        print(f"\033[32mBrowser snapshot saved for VM {args.vm_id}\033[0m")
-    else:
-        print("\033[31mFailed to snapshot browser\033[0m")
+    _vm_browser_action(args, "browser-snapshot", "Browser snapshot saved for VM", "Failed to snapshot browser")

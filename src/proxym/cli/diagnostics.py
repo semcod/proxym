@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from proxym.cli._client import make_client, print_json, print_table
+from proxym.cli._client import make_client, print_json_if_yaml, print_table
 
 
 def cmd_tests_status(args):
@@ -11,8 +11,7 @@ def cmd_tests_status(args):
         r = c.get("/tests/status")
         data = r.json()
 
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
 
     status = data.get("overall_status", "unknown")
@@ -68,8 +67,7 @@ def cmd_test_providers(args):
         r = c.get("/tests/providers")
         data = r.json()
 
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
 
     providers = data.get("providers", [])
@@ -95,8 +93,7 @@ def cmd_test_extensions(args):
         r = c.get("/tests/extensions")
         data = r.json()
 
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
 
     print(f"\n  Extensions ({data.get('total_installed', 0)} installed)\n")
