@@ -6,6 +6,140 @@
 //             TICKET_STATUSES, STATUS_COLORS, PRIORITY_COLORS, TYPE_ICONS, TOOLS from tickets.jsx,
 //             JOB_STATUS_COLORS from tools.jsx
 
+// ── Table Export Component ─────────────────────────────────────
+
+function TableExport({ data, filename, title }) {
+  const [showMenu, setShowMenu] = useState(false);
+
+  const convertToCSV = (data) => {
+    if (!data || data.length === 0) return '';
+    
+    const headers = Object.keys(data[0]);
+    const csvHeaders = headers.join(',');
+    
+    const csvRows = data.map(row => {
+      return headers.map(header => {
+        const value = row[header];
+        // Handle nested objects and arrays
+        if (typeof value === 'object' && value !== null) {
+          return `"${JSON.stringify(value).replaceAll('"', '""')}"`;
+        }
+        // Escape commas and quotes in strings
+        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+          return `"${value.replaceAll('"', '""')}"`;
+        }
+        return value;
+      }).join(',');
+    });
+    
+    return [csvHeaders, ...csvRows].join('\n');
+  };
+
+  const downloadCSV = () => {
+    const csv = convertToCSV(data);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const downloadJSON = () => {
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.json`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const copyToClipboard = (format, event) => {
+    let content;
+    if (format === 'csv') {
+      content = convertToCSV(data);
+    } else {
+      content = JSON.stringify(data, null, 2);
+    }
+    
+    navigator.clipboard.writeText(content).then(() => {
+      // Show brief success feedback
+      const button = event.target;
+      const originalText = button.textContent;
+      button.textContent = 'Copied!';
+      button.className = button.className.replace('bg-gray-100', 'bg-green-100').replace('text-gray-600', 'text-green-600');
+      setTimeout(() => {
+        button.textContent = originalText;
+        button.className = button.className.replace('bg-green-100', 'bg-gray-100').replace('text-green-600', 'text-gray-600');
+      }, 2000);
+    });
+  };
+
+  if (!data || data.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setShowMenu(!showMenu)}
+        className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center gap-1"
+        title="Export table data"
+      >
+        📊 Export ▼
+      </button>
+      
+      {showMenu && (
+        <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10">
+          <div className="py-1">
+            <button
+              onClick={() => { downloadCSV(); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📄 Download CSV
+            </button>
+            <button
+              onClick={() => { downloadJSON(); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📋 Download JSON
+            </button>
+            <button
+              onClick={(e) => { copyToClipboard('csv', e); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📋 Copy CSV
+            </button>
+            <button
+              onClick={(e) => { copyToClipboard('json', e); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📋 Copy JSON
+            </button>
+          </div>
+        </div>
+      )}
+      
+      {/* Close menu when clicking outside */}
+      {showMenu && (
+        <div
+          className="fixed inset-0 z-0"
+          onClick={() => setShowMenu(false)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setShowMenu(false); }}
+          tabIndex={-1}
+        />
+      )}
+    </div>
+  );
+}
+
 // ── Hook: useTasksData — tickets + queue + tools in one ─────
 
 function useTasksData() {
@@ -372,6 +506,22 @@ function TasksPanel() {
       {/* Recent jobs table (collapsed) */}
       {jobs.length > 0 && (
         <Card title={`Recent Jobs (${jobs.length})`}>
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs text-gray-500">Recent jobs ({jobs.length})</span>
+            <TableExport 
+              data={jobs.map(job => ({
+                id: job.id,
+                ticket: job.ticket_id,
+                tool: job.tool,
+                mode: job.mode || '',
+                status: job.status,
+                duration: job.duration_s > 0 ? `${job.duration_s}s` : '—',
+                error: job.error || ''
+              }))}
+              filename="recent_jobs"
+              title="Recent Jobs"
+            />
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>

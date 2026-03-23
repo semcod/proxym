@@ -159,11 +159,158 @@ class ClaudeCodeAdapter(BaseAdapter):
         return args
 
 
+class VSCodeAdapter(BaseAdapter):
+    """Adapter for VS Code Web / code-server (starts container, sends task via API)."""
+
+    def build_args(
+        self, prompt: str, project_dir: str, mode: str = "", model: str = "",
+        files: list[str] | None = None,
+    ) -> list[str]:
+        # VS Code Web is started via docker compose, not a direct CLI call
+        return ["docker", "compose", "--profile", "vscode", "up", "-d", "vscode"]
+
+    async def run(
+        self,
+        prompt: str,
+        project_dir: str,
+        ticket_id: str = "",
+        mode: str = "",
+        model: str = "",
+        files: list[str] | None = None,
+        timeout: float = 120,
+    ) -> ToolResult:
+        """Start VS Code Web container and verify it's running."""
+        import time
+
+        logger.info("vscode_adapter_run", ticket_id=ticket_id, project_dir=project_dir)
+        t0 = time.monotonic()
+
+        # Find docker-compose.yml directory
+        compose_dir = self._find_compose_dir(project_dir)
+        args = self.build_args(prompt, project_dir, mode, model, files)
+
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *args,
+                cwd=compose_dir,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout_b, stderr_b = await asyncio.wait_for(
+                proc.communicate(), timeout=timeout,
+            )
+            duration = time.monotonic() - t0
+            stdout = stdout_b.decode(errors="replace")
+            stderr = stderr_b.decode(errors="replace")
+
+            if proc.returncode == 0:
+                stdout += f"\n[proxym] VS Code Web started for ticket {ticket_id}"
+                stdout += f"\n[proxym] Prompt: {prompt[:200]}"
+
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=proc.returncode or 0,
+                stdout=stdout, stderr=stderr, duration_s=duration,
+            )
+        except asyncio.TimeoutError:
+            duration = time.monotonic() - t0
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=-1, stderr=f"Timeout after {timeout}s", duration_s=duration,
+            )
+        except Exception as exc:
+            duration = time.monotonic() - t0
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=-1, stderr=str(exc), duration_s=duration,
+            )
+
+    def _find_compose_dir(self, project_dir: str) -> str:
+        for candidate in [
+            Path(project_dir),
+            Path(project_dir).parent,
+            Path(__file__).resolve().parent.parent.parent.parent,  # repo root
+            Path("/app"),
+        ]:
+            if (candidate / "docker-compose.yml").exists():
+                return str(candidate)
+        return project_dir
+
+
+class ShellAdapter(BaseAdapter):
+    """Generic shell adapter — runs tool binary with prompt via stdin/args.
+
+    Used for IDE tools (windsurf, cursor, cline, roo-code) and browser
+    where a direct CLI invocation is possible but tool-specific args vary.
+    Falls back to echo+log if the binary is not found.
+    """
+
+    def build_args(
+        self, prompt: str, project_dir: str, mode: str = "", model: str = "",
+        files: list[str] | None = None,
+    ) -> list[str]:
+        binary = shutil.which(self.tool.binary) or self.tool.binary
+        if self.tool.name in ("windsurf", "cursor"):
+            # IDE tools: open project dir (no direct prompt injection)
+            return [binary, project_dir]
+        # Generic: just echo the prompt (placeholder for tools without CLI API)
+        return ["echo", f"[{self.tool.name}] Task dispatched: {prompt[:200]}"]
+
+    async def run(
+        self,
+        prompt: str,
+        project_dir: str,
+        ticket_id: str = "",
+        mode: str = "",
+        model: str = "",
+        files: list[str] | None = None,
+        timeout: float = 30,
+    ) -> ToolResult:
+        """Run tool or log dispatch if binary not available."""
+        import time
+
+        logger.info("shell_adapter_run", tool=self.tool.name,
+                    ticket_id=ticket_id, project_dir=project_dir)
+        t0 = time.monotonic()
+
+        args = self.build_args(prompt, project_dir, mode, model, files)
+        try:
+            proc = await asyncio.create_subprocess_exec(
+                *args,
+                cwd=project_dir if Path(project_dir).is_dir() else None,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout_b, stderr_b = await asyncio.wait_for(
+                proc.communicate(), timeout=timeout,
+            )
+            duration = time.monotonic() - t0
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=proc.returncode or 0,
+                stdout=stdout_b.decode(errors="replace"),
+                stderr=stderr_b.decode(errors="replace"),
+                duration_s=duration,
+            )
+        except Exception as exc:
+            duration = time.monotonic() - t0
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=-1, stderr=str(exc), duration_s=duration,
+            )
+
+
 # ── Adapter registry ─────────────────────────────────────
 
 _ADAPTER_MAP: dict[str, type[BaseAdapter]] = {
     "aider": AiderAdapter,
     "claude-code": ClaudeCodeAdapter,
+    "vscode": VSCodeAdapter,
+    "roo-code": ShellAdapter,
+    "cline": ShellAdapter,
+    "windsurf": ShellAdapter,
+    "cursor": ShellAdapter,
+    "browser": ShellAdapter,
 }
 
 

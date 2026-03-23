@@ -79,6 +79,9 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
 
     from proxym.tools.executor import ToolExecutor
     executor = ToolExecutor.get()
+    # Make dispatch self-contained: if the worker isn't running yet, start it
+    # before enqueueing so the job doesn't stay queued forever.
+    await executor.start()
     job = executor.enqueue(ticket, tool, project_dir, req.mode, req.model)
     return {"job": job.summary(), "message": f"Job {job.id} enqueued for {tool.name}"}
 

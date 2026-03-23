@@ -1,6 +1,140 @@
 // components/tools.jsx — ToolsPanel: tool registry, dispatch, job queue.
 // Depends on: React (useState, useCallback, useEffect), Card, StatusBadge, get, post from api.js
 
+// ── Table Export Component ─────────────────────────────────────
+
+function TableExport({ data, filename, title }) {
+  const [showMenu, setShowMenu] = useState(false);
+
+  const convertToCSV = (data) => {
+    if (!data || data.length === 0) return '';
+    
+    const headers = Object.keys(data[0]);
+    const csvHeaders = headers.join(',');
+    
+    const csvRows = data.map(row => {
+      return headers.map(header => {
+        const value = row[header];
+        // Handle nested objects and arrays
+        if (typeof value === 'object' && value !== null) {
+          return `"${JSON.stringify(value).replaceAll('"', '""')}"`;
+        }
+        // Escape commas and quotes in strings
+        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+          return `"${value.replaceAll('"', '""')}"`;
+        }
+        return value;
+      }).join(',');
+    });
+    
+    return [csvHeaders, ...csvRows].join('\n');
+  };
+
+  const downloadCSV = () => {
+    const csv = convertToCSV(data);
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.csv`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const downloadJSON = () => {
+    const json = JSON.stringify(data, null, 2);
+    const blob = new Blob([json], { type: 'application/json;charset=utf-8;' });
+    const link = document.createElement('a');
+    const url = URL.createObjectURL(blob);
+    link.setAttribute('href', url);
+    link.setAttribute('download', `${filename}.json`);
+    link.style.visibility = 'hidden';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  };
+
+  const copyToClipboard = (format, event) => {
+    let content;
+    if (format === 'csv') {
+      content = convertToCSV(data);
+    } else {
+      content = JSON.stringify(data, null, 2);
+    }
+    
+    navigator.clipboard.writeText(content).then(() => {
+      // Show brief success feedback
+      const button = event.target;
+      const originalText = button.textContent;
+      button.textContent = 'Copied!';
+      button.className = button.className.replace('bg-gray-100', 'bg-green-100').replace('text-gray-600', 'text-green-600');
+      setTimeout(() => {
+        button.textContent = originalText;
+        button.className = button.className.replace('bg-green-100', 'bg-gray-100').replace('text-green-600', 'text-gray-600');
+      }, 2000);
+    });
+  };
+
+  if (!data || data.length === 0) {
+    return null;
+  }
+
+  return (
+    <div className="relative">
+      <button
+        onClick={() => setShowMenu(!showMenu)}
+        className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center gap-1"
+        title="Export table data"
+      >
+        📊 Export ▼
+      </button>
+      
+      {showMenu && (
+        <div className="absolute right-0 mt-1 w-48 bg-white rounded-md shadow-lg border border-gray-200 z-10">
+          <div className="py-1">
+            <button
+              onClick={() => { downloadCSV(); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📄 Download CSV
+            </button>
+            <button
+              onClick={() => { downloadJSON(); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📋 Download JSON
+            </button>
+            <button
+              onClick={(e) => { copyToClipboard('csv', e); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📋 Copy CSV
+            </button>
+            <button
+              onClick={(e) => { copyToClipboard('json', e); setShowMenu(false); }}
+              className="block w-full text-left px-4 py-2 text-sm text-gray-700 hover:bg-gray-100"
+            >
+              📋 Copy JSON
+            </button>
+          </div>
+        </div>
+      )}
+      
+      {/* Close menu when clicking outside */}
+      {showMenu && (
+        <div
+          className="fixed inset-0 z-0"
+          onClick={() => setShowMenu(false)}
+          onKeyDown={(e) => { if (e.key === 'Escape') setShowMenu(false); }}
+          tabIndex={-1}
+        />
+      )}
+    </div>
+  );
+}
+
 const CATEGORY_LABELS = {
   ide: "IDE",
   agent_cli: "CLI Agent",
@@ -247,7 +381,24 @@ function TicketDispatchTable({ tools, onDispatch }) {
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4">
-      <h3 className="text-sm font-semibold text-gray-700 mb-3">Dispatch Tool to Ticket</h3>
+      <div className="flex justify-between items-center mb-3">
+        <h3 className="text-sm font-semibold text-gray-700">Dispatch Tool to Ticket</h3>
+        {tickets.length > 0 && (
+          <TableExport 
+            data={tickets.map(ticket => ({
+              id: ticket.id,
+              title: ticket.title,
+              status: ticket.status?.replace('_', ' ') || 'todo',
+              priority: ticket.priority || 'medium',
+              current_tool: ticket.assigned_tool?.tool || 'None',
+              tool_mode: ticket.assigned_tool?.agent_mode || '',
+              description: ticket.description || ''
+            }))}
+            filename="tickets"
+            title="Tickets"
+          />
+        )}
+      </div>
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -397,23 +548,41 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
       <Card title="Job Queue">
         <QueueSummary queue={queue} onStartStop={handleStartStop} />
         {jobs.length > 0 ? (
-          <div className="mt-3 overflow-x-auto">
-            <table className="w-full text-left">
-              <thead>
-                <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
-                  <th className="py-2 px-3">ID</th>
-                  <th className="py-2 px-3">Ticket</th>
-                  <th className="py-2 px-3">Tool</th>
-                  <th className="py-2 px-3">Mode</th>
-                  <th className="py-2 px-3">Status</th>
-                  <th className="py-2 px-3">Duration</th>
-                  <th className="py-2 px-3">Error</th>
-                </tr>
-              </thead>
-              <tbody>
-                {jobs.map(j => <JobRow key={j.id} job={j} />)}
-              </tbody>
-            </table>
+          <div className="mt-3">
+            <div className="flex justify-between items-center mb-2">
+              <span className="text-xs text-gray-500">Recent jobs ({jobs.length})</span>
+              <TableExport 
+                data={jobs.map(job => ({
+                  id: job.id,
+                  ticket: job.ticket_id,
+                  tool: job.tool,
+                  mode: job.mode || '',
+                  status: job.status,
+                  duration: job.duration_s > 0 ? `${job.duration_s}s` : '—',
+                  error: job.error || ''
+                }))}
+                filename="job_queue"
+                title="Job Queue"
+              />
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
+                    <th className="py-2 px-3">ID</th>
+                    <th className="py-2 px-3">Ticket</th>
+                    <th className="py-2 px-3">Tool</th>
+                    <th className="py-2 px-3">Mode</th>
+                    <th className="py-2 px-3">Status</th>
+                    <th className="py-2 px-3">Duration</th>
+                    <th className="py-2 px-3">Error</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {jobs.map(j => <JobRow key={j.id} job={j} />)}
+                </tbody>
+              </table>
+            </div>
           </div>
         ) : (
           <p className="mt-3 text-sm text-gray-400">No jobs yet. Dispatch a tool to a ticket to start.</p>

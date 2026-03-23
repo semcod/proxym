@@ -126,6 +126,12 @@ async def lifespan(app: FastAPI):
     litellm.drop_params = True
     litellm.set_verbose = False
 
+    # Start tool executor (processes queued jobs)
+    from proxym.tools.executor import ToolExecutor
+    tool_executor = ToolExecutor.get()
+    await tool_executor.start()
+    app.state.tool_executor = tool_executor  # type: ignore[attr-defined]
+
     # Start health watchdog
     if settings.watchdog_enabled:
         from proxym.observability.watchdog import HealthWatchdog
@@ -144,6 +150,10 @@ async def lifespan(app: FastAPI):
         app.state.watchdog = watchdog  # type: ignore[attr-defined]
 
     yield
+
+    # Shutdown tool executor
+    if hasattr(app.state, "tool_executor"):
+        await app.state.tool_executor.stop()
 
     # Shutdown watchdog
     if hasattr(app.state, "watchdog"):
