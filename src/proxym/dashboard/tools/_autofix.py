@@ -12,6 +12,9 @@ from proxym.tools import ToolRegistry
 logger = structlog.get_logger()
 router = APIRouter(tags=["tools"])
 
+_AUTO_FIX_ACTIONS = {"install", "start_container", "start_vm"}
+_HUMAN_FIX_ACTIONS = {"info", "config"}
+
 
 class AutoFixRequest(BaseModel):
     tool_name: str = Field(..., description="Tool name to fix")
@@ -105,45 +108,78 @@ async def bulk_autofix() -> dict[str, Any]:
 
         if diag["status"] != "ok" and diag["fixes"]:
             for fix in diag["fixes"]:
-                action = fix.get("action", "")
-                if action in ("install", "start_container", "start_vm"):
-                    try:
-                        req = AutoFixRequest(
-                            tool_name=tool.name,
-                            fix_action=action,
-                            command=fix.get("command", ""),
-                        )
-                        result = await execute_autofix(req)
-                        results.append({
-                            "tool": tool.name,
-                            "fix": fix.get("label", ""),
-                            "result": result,
-                        })
-                        if result.get("executed"):
-                            executed += 1
-                        else:
-                            failed += 1
-                    except Exception as exc:
-                        results.append({
-                            "tool": tool.name,
-                            "fix": fix.get("label", ""),
-                            "error": str(exc),
-                        })
-                        failed += 1
-                elif action in ("info", "config"):
-                    ticket = _create_human_action_ticket(tool.name, action, fix.get("command", ""))
-                    results.append({
-                        "tool": tool.name,
-                        "fix": fix.get("label", ""),
-                        "ticket_created": ticket.id if ticket else None,
-                    })
-                    human_required += 1
+                outcome = await _process_bulk_fix(tool.name, fix)
+                results.append(outcome["payload"])
+                executed += outcome["executed"]
+                failed += outcome["failed"]
+                human_required += outcome["human_required"]
 
     return {
+        "total_tools": len(reg.list_tools()),
         "executed": executed,
         "failed": failed,
         "human_required": human_required,
         "results": results,
+    }
+
+
+async def _process_bulk_fix(tool_name: str, fix: dict[str, Any]) -> dict[str, Any]:
+    """Handle a single fix entry from bulk auto-fix."""
+    action = fix.get("action", "")
+    label = fix.get("label", "")
+
+    if action in _AUTO_FIX_ACTIONS:
+        try:
+            req = AutoFixRequest(
+                tool_name=tool_name,
+                fix_action=action,
+                command=fix.get("command", ""),
+            )
+            result = await execute_autofix(req)
+            return {
+                "payload": {
+                    "tool": tool_name,
+                    "fix": label,
+                    "result": result,
+                },
+                "executed": 1 if result.get("executed") else 0,
+                "failed": 0 if result.get("executed") else 1,
+                "human_required": 0,
+            }
+        except Exception as exc:
+            return {
+                "payload": {
+                    "tool": tool_name,
+                    "fix": label,
+                    "error": str(exc),
+                },
+                "executed": 0,
+                "failed": 1,
+                "human_required": 0,
+            }
+
+    if action in _HUMAN_FIX_ACTIONS:
+        ticket = _create_human_action_ticket(tool_name, action, fix.get("command", ""))
+        return {
+            "payload": {
+                "tool": tool_name,
+                "fix": label,
+                "ticket_created": ticket.id if ticket else None,
+            },
+            "executed": 0,
+            "failed": 0,
+            "human_required": 1,
+        }
+
+    return {
+        "payload": {
+            "tool": tool_name,
+            "fix": label,
+            "skipped": True,
+        },
+        "executed": 0,
+        "failed": 0,
+        "human_required": 0,
     }
 
 

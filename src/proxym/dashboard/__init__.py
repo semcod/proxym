@@ -8,6 +8,7 @@ from fastapi import APIRouter
 
 from proxym.dashboard._accounts import router as accounts_router
 from proxym.dashboard._accounts import list_accounts
+from proxym.dashboard._environments_api import router as environments_router
 from proxym.dashboard._costs import router as costs_router
 from proxym.dashboard._costs import cost_summary
 from proxym.dashboard._system import router as system_router
@@ -24,6 +25,7 @@ router = APIRouter(prefix="/dashboard", tags=["dashboard"])
 
 # Include all sub-routers
 router.include_router(accounts_router)
+router.include_router(environments_router)
 router.include_router(vms_router)
 router.include_router(costs_router)
 router.include_router(projects_router)

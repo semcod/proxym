@@ -69,6 +69,10 @@ class JobExecution(BaseModel):
     mode: str = ""
     model: str = ""
     project_dir: str = ""
+    environment_id: str = ""
+    environment_name: str = ""
+    environment_kind: str = ""
+    environment_target: str = ""
     prompt_excerpt: str = ""
     prompt_length: int = 0
     status: str = "queued"  # queued, running, done, failed, cancelled

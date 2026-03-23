@@ -7,6 +7,8 @@ const USER_ROLE_COLORS = {
   viewer: "bg-gray-100 text-gray-600",
 };
 
+const useRef = React.useRef;
+
 // ── Hook: useUsers ──────────────────────────────────────────
 
 function useUsers() {
@@ -14,6 +16,7 @@ function useUsers() {
   const [defaultUser, setDefaultUserState] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
+  const didAutoSync = useRef(false);
 
   const refreshUsers = useCallback(async () => {
     try {
@@ -62,7 +65,20 @@ function useUsers() {
     }
   }, [refreshUsers]);
 
-  useEffect(() => { refreshUsers(); }, [refreshUsers]);
+  useEffect(() => {
+    const boot = async () => {
+      await refreshUsers();
+      if (!didAutoSync.current) {
+        didAutoSync.current = true;
+        try {
+          await syncGitUsers();
+        } catch (e) {
+          console.error("Auto git sync failed:", e);
+        }
+      }
+    };
+    boot();
+  }, [refreshUsers, syncGitUsers]);
 
   return {
     users,

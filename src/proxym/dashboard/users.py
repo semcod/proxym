@@ -259,15 +259,52 @@ class UserManager:
 
         return None
 
+    def _parse_git_log_authors(self, log_output: str) -> list[tuple[str, str]]:
+        """Parse unique author/email pairs from git log output."""
+        authors: list[tuple[str, str]] = []
+        seen: set[str] = set()
+        for line in log_output.splitlines():
+            if "|" not in line:
+                continue
+            name, email = line.split("|", 1)
+            key = f"{name}|{email}".lower()
+            if key in seen or not email:
+                continue
+            seen.add(key)
+            authors.append((name, email))
+        return authors
+
+    def _upsert_git_user(self, name: str, email: str) -> tuple[User, bool]:
+        """Create or update a user discovered from git history.
+
+        Returns (user, created_new).
+        """
+        existing = self.find_by_email(email)
+        if existing:
+            existing.last_seen_at = time.time()
+            if name and not existing.name:
+                existing.name = name
+            self._save()
+            return existing, False
+
+        user = User(
+            name=name,
+            email=email,
+            username=email.split("@")[0],
+            git_configured=True,
+            last_seen_at=time.time(),
+        )
+        self.create_user(user)
+        return user, True
+
     def sync_from_git_log(self, repo_path: Path | None = None) -> list[User]:
         """Discover users from git commit history."""
-        discovered: list[User] = []
         try:
             cmd = ["git", "log", "--format=%an|%ae", "--all"]
-            cwd = repo_path or self._resolve_git_repo_root() or Path.cwd()
+            cwd = repo_path or self._resolve_git_repo_root()
 
-            if not cwd.exists() or not cwd.is_dir():
-                logger.warning("git_repo_root_not_found", cwd=str(cwd))
+            if cwd is None or not cwd.exists() or not cwd.is_dir():
+                logger.warning("git_repo_root_not_found", cwd=str(cwd) if cwd else None)
                 return []
 
             result = subprocess.check_output(
@@ -277,35 +314,11 @@ class UserManager:
                 stderr=subprocess.DEVNULL,
             )
 
-            # Parse unique author|email pairs
-            seen = set()
-            for line in result.strip().split("\n"):
-                if "|" not in line:
-                    continue
-                name, email = line.split("|", 1)
-                key = f"{name}|{email}".lower()
-                if key in seen or not email:
-                    continue
-                seen.add(key)
-
-                # Check if exists
-                existing = self.find_by_email(email)
-                if existing:
-                    existing.last_seen_at = time.time()
-                    if name and not existing.name:
-                        existing.name = name
-                    continue
-
-                # Create new user
-                user = User(
-                    name=name,
-                    email=email,
-                    username=email.split("@")[0],
-                    git_configured=True,
-                    last_seen_at=time.time(),
-                )
-                self.create_user(user)
-                discovered.append(user)
+            discovered: list[User] = []
+            for name, email in self._parse_git_log_authors(result):
+                user, created = self._upsert_git_user(name, email)
+                if created:
+                    discovered.append(user)
 
             self._save()
             return discovered

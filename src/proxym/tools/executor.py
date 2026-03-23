@@ -42,6 +42,7 @@ class ToolJob:
     model: str = ""
     project_dir: str = ""
     prompt: str = ""
+    environment: dict[str, Any] = field(default_factory=dict)
     status: JobStatus = JobStatus.QUEUED
     result: ToolResult | None = None
     created_at: float = field(default_factory=time.time)
@@ -58,6 +59,7 @@ class ToolJob:
             "mode": self.mode,
             "model": self.model,
             "project_dir": self.project_dir,
+            "environment": self.environment or None,
             "prompt_length": len(self.prompt),
             "prompt_excerpt": prompt_excerpt,
             "status": self.status.value,
@@ -124,6 +126,7 @@ class ToolExecutor:
         project_dir: str,
         mode: str = "",
         model: str = "",
+        environment: dict[str, Any] | None = None,
     ) -> ToolJob:
         """Create and enqueue a new job. Returns the job (status=queued)."""
         prompt = build_prompt(ticket, tool, mode)
@@ -134,6 +137,7 @@ class ToolExecutor:
             model=model or tool.default_model,
             project_dir=project_dir,
             prompt=prompt,
+            environment=dict(environment or {}),
         )
         self._jobs[job.id] = job
         try:
@@ -272,7 +276,9 @@ class ToolExecutor:
                 success = bool(getattr(job.result, "success", False))
                 exit_code = int(getattr(job.result, "exit_code", -1))
                 execution_metadata = dict(getattr(job.result, "execution_metadata", {}) or {})
-            elif job.status == JobStatus.DONE:
+            if job.environment:
+                execution_metadata.setdefault("environment", job.environment)
+            if job.status == JobStatus.DONE:
                 success = True
                 exit_code = 0
             elif job.status == JobStatus.FAILED:
