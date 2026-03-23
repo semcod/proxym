@@ -1,10 +1,10 @@
-# vallm batch | 368f | 245✓ 123✗
+# vallm batch | 373f | 245✓ 128✗
 
 SUMMARY:
-  total: 368
+  total: 373
   passed: 245
-  failed: 123
-  success: 66.6%
+  failed: 128
+  success: 65.7%
 
 FILES:
   [json]
@@ -43,12 +43,16 @@ FILES:
       verdict: pass
       score: 1.00
   [python]
-    ✓ validate_refactoring.py
-      verdict: pass
-      score: 1.00
-    ✓ validate_human_task_refactoring.py
-      verdict: pass
-      score: 1.00
+    ✗ validate_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✗ validate_human_task_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
     ✓ validate_tasks_panel_refactoring.py
       verdict: pass
       score: 0.97
@@ -63,9 +67,11 @@ FILES:
     ✓ validate_tool_health_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ validate_tools_panel_refactoring.py
-      verdict: pass
-      score: 1.00
+    ✗ validate_tools_panel_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
     ✓ tests/test_browser_profiles.py
       verdict: pass
       score: 1.00
@@ -212,11 +218,12 @@ FILES:
     ✓ scripts/proxym-voice-chat.py
       verdict: pass
       score: 1.00
-    ✗ project/examples/quickstart.py
-      verdict: fail
-      score: 0.79
-      issues: 1
-        [error] python.import.resolvable: Module 'src' not found@10
+    ✓ utils/validation_common.py
+      verdict: pass
+      score: 1.00
+    ✓ project/examples/quickstart.py
+      verdict: pass
+      score: 1.00
     ✓ project/examples/advanced_usage.py
       verdict: pass
       score: 1.00
@@ -338,6 +345,11 @@ FILES:
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/dashboard/_environments_api.py
+      verdict: pass
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 14.9 (threshold: 20)
     ✓ src/proxym/dashboard/_accounts.py
       verdict: pass
       score: 1.00
@@ -830,7 +842,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@27
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@23
     ✗ src/proxym/dashboard/components/vms.jsx
       verdict: review
       score: 0.74
@@ -848,12 +860,12 @@ FILES:
       issues: 8
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
-        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@250
-        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@384
-        [warning] complexity.lizard_length: (anonymous): 108 lines exceeds limit 100@384
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@865
-        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@796
-        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@796
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@267
+        [warning] complexity.lizard_cc: (anonymous): CC=53 exceeds limit 15@410
+        [warning] complexity.lizard_length: (anonymous): 116 lines exceeds limit 100@410
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@913
+        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@844
+        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@844
     ✗ src/proxym/dashboard/components/tickets.jsx
       verdict: review
       score: 0.56
@@ -894,6 +906,11 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/environments.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/system.jsx
       verdict: review
       score: 0.78
@@ -904,7 +921,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@85
+        [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@101
     ✗ src/proxym/dashboard/components/layout.jsx
       verdict: review
       score: 0.78
@@ -1149,7 +1166,10 @@ FAILED:
   ✗ validation-summary.toon: Unsupported file type
   ✗ DISPATCH_TABLE_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ Dockerfile.jetson: Unsupported file type
+  ✗ validate_refactoring.py: Validation fail
+  ✗ validate_human_task_refactoring.py: Validation fail
   ✗ Makefile: Unsupported file type
+  ✗ tmp_python_validation.txt: Unsupported file type
   ✗ docker-compose.yml: Unsupported file type
   ✗ VERSION: Unsupported file type
   ✗ TASKS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
@@ -1163,6 +1183,7 @@ FAILED:
   ✗ REFACTORING_EXECUTION_SUMMARY.md: Unsupported file type
   ✗ .env.example: Unsupported file type
   ✗ README.md: Unsupported file type
+  ✗ validate_tools_panel_refactoring.py: Validation fail
   ✗ traefik/traefik.yml: Unsupported file type
   ✗ quadlet/proxym.network: Unsupported file type
   ✗ quadlet/ollama.container: Unsupported file type
@@ -1202,7 +1223,7 @@ FAILED:
   ✗ project/README.md: Unsupported file type
   ✗ project/analysis.toon: Unsupported file type
   ✗ project/duplication.toon: Unsupported file type
-  ✗ project/examples/quickstart.py: Validation fail
+  ✗ toon/validation.txt: Unsupported file type
   ✗ src/proxym/dashboard/panel.jsx: Validation review
   ✗ src/proxym/dashboard/components/voice.jsx: Validation review
   ✗ src/proxym/dashboard/components/diagnostics.jsx: Validation review
@@ -1219,6 +1240,7 @@ FAILED:
   ✗ src/proxym/dashboard/components/projects.jsx: Validation review
   ✗ src/proxym/dashboard/components/home.jsx: Validation review
   ✗ src/proxym/dashboard/components/voice_schemas.jsx: Validation review
+  ✗ src/proxym/dashboard/components/environments.jsx: Validation review
   ✗ src/proxym/dashboard/components/system.jsx: Validation review
   ✗ src/proxym/dashboard/components/users.jsx: Validation review
   ✗ src/proxym/dashboard/components/layout.jsx: Validation review

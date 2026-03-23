@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T21:23:23Z'
+  analyzed_at: '2026-03-23T21:33:44Z'
   tool: code2llm
   stats:
-    files: 205
-    lines: 49627
-    functions: 1694
-    classes: 134
+    files: 207
+    lines: 50595
+    functions: 1750
+    classes: 140
 health:
   cc_avg: 4.3
-  critical_count: 145
+  critical_count: 146
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -58,6 +58,11 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
+    target: EnvironmentsPanel
+    value: 50
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
     target: ToolsPanel
     value: 49
     limit: 15
@@ -81,6 +86,11 @@ health:
     target: HumanJobsList
     value: 37
     limit: 15
+    severity: critical
+  - type: high_fan_out
+    target: EnvironmentsPanel
+    value: 37
+    limit: 10
     severity: critical
   - type: cc_exceeded
     target: LogPanel
@@ -106,16 +116,6 @@ health:
     target: useTicketFilters
     value: 31
     limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: ToolHealthPanelRefactored
-    value: 31
-    limit: 15
-    severity: critical
-  - type: high_fan_out
-    target: VoiceChat
-    value: 31
-    limit: 10
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
@@ -721,7 +721,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/human.jsx
-  lines: 369
+  lines: 366
   classes: 0
   methods: 18
   cc_max: 65
@@ -729,16 +729,16 @@ modules:
   exports:
   - name: useState
     type: function
-    cc: 6
+    cc: 3
   - name: useCallback
     type: function
-    cc: 6
+    cc: 3
   - name: useEffect
     type: function
-    cc: 6
+    cc: 3
   - name: useMemo
     type: function
-    cc: 6
+    cc: 3
   - name: useHumanTasks
     type: function
     cc: 18
@@ -985,6 +985,70 @@ modules:
   - name: handleStartStop
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/environments.jsx
+  lines: 541
+  classes: 0
+  methods: 22
+  cc_max: 50
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 1
+  - name: useEffect
+    type: function
+    cc: 1
+  - name: useMemo
+    type: function
+    cc: 1
+  - name: useCallback
+    type: function
+    cc: 1
+  - name: EnvironmentsPanel
+    type: function
+    cc: 50
+    flag: split
+    fan_out: 37
+  - name: environmentMap
+    type: function
+    cc: 8
+  - name: refresh
+    type: function
+    cc: 8
+  - name: resetForm
+    type: function
+    cc: 1
+  - name: handleSubmit
+    type: function
+    cc: 4
+  - name: payload
+    type: function
+    cc: 2
+  - name: handleEdit
+    type: function
+    cc: 1
+  - name: handleDelete
+    type: function
+    cc: 6
+    fan_out: 10
+  - name: response
+    type: function
+    cc: 1
+  - name: handleToolAssign
+    type: function
+    cc: 5
+  - name: countsByKind
+    type: function
+    cc: 2
+  - name: assignedToolCount
+    type: function
+    cc: 2
+  - name: currentEnvironmentId
+    type: function
+    cc: 1
+  - name: currentEnvironment
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/tools/ToolsJobQueue.jsx
   lines: 164
   classes: 0
@@ -1082,7 +1146,7 @@ modules:
   classes: 0
   methods: 30
   cc_max: 32
-  inbound_deps: 20
+  inbound_deps: 21
   exports:
   - name: useVMSort
     type: function
@@ -1730,20 +1794,20 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/users.jsx
-  lines: 422
+  lines: 427
   classes: 0
-  methods: 20
+  methods: 21
   cc_max: 21
   inbound_deps: 0
   exports:
   - name: useRef
     type: function
     cc: 11
-    fan_out: 12
+    fan_out: 13
   - name: useUsers
     type: function
     cc: 11
-    fan_out: 13
+    fan_out: 14
   - name: didAutoSync
     type: function
     cc: 6
@@ -1762,6 +1826,9 @@ modules:
   - name: setDefaultUser
     type: function
     cc: 2
+  - name: boot
+    type: function
+    cc: 3
   - name: UserCard
     type: function
     cc: 12
@@ -2106,6 +2173,27 @@ modules:
   - name: root
     type: function
     cc: 1
+- path: src/proxym/tools/executor.py
+  lines: 323
+  classes: 3
+  methods: 14
+  cc_max: 15
+  inbound_deps: 0
+  exports:
+  - name: JobStatus
+    type: class
+    cc_avg: 0.0
+  - name: ToolJob
+    type: class
+    cc_avg: 4.0
+  - name: ToolExecutor
+    type: class
+    cc_avg: 4.3
+    methods:
+    - name: _sync_ticket_execution
+      cc: 15
+      flag: split
+      fan_out: 16
 - path: src/proxym/api/_diag_agent.py
   lines: 221
   classes: 0
@@ -2267,26 +2355,6 @@ modules:
     - name: _call_llm
       cc: 4
       fan_out: 12
-- path: src/proxym/tools/executor.py
-  lines: 317
-  classes: 3
-  methods: 14
-  cc_max: 14
-  inbound_deps: 0
-  exports:
-  - name: JobStatus
-    type: class
-    cc_avg: 0.0
-  - name: ToolJob
-    type: class
-    cc_avg: 3.0
-  - name: ToolExecutor
-    type: class
-    cc_avg: 4.2
-    methods:
-    - name: _sync_ticket_execution
-      cc: 14
-      fan_out: 15
 - path: src/proxym/api/completions.py
   lines: 262
   classes: 0
@@ -2341,29 +2409,6 @@ modules:
     type: function
     cc: 13
     fan_out: 14
-- path: src/proxym/dashboard/users.py
-  lines: 336
-  classes: 3
-  methods: 17
-  cc_max: 13
-  inbound_deps: 0
-  exports:
-  - name: UserRole
-    type: class
-    cc_avg: 0.0
-  - name: User
-    type: class
-    cc_avg: 1.0
-  - name: UserManager
-    type: class
-    cc_avg: 5.1
-    methods:
-    - name: _resolve_git_repo_root
-      cc: 9
-      fan_out: 13
-    - name: sync_from_git_log
-      cc: 13
-      fan_out: 20
 - path: validate_tasks_panel_refactoring.py
   lines: 174
   classes: 0
@@ -2606,7 +2651,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_models.py
-  lines: 227
+  lines: 231
   classes: 11
   methods: 4
   cc_max: 12
@@ -2682,7 +2727,7 @@ modules:
 - path: src/proxym/dashboard/tools/_autofix.py
   lines: 243
   classes: 1
-  methods: 4
+  methods: 5
   cc_max: 12
   inbound_deps: 0
   exports:
@@ -2694,8 +2739,8 @@ modules:
     cc: 12
   - name: bulk_autofix
     type: function
-    cc: 10
-    fan_out: 16
+    cc: 5
+    fan_out: 12
 - path: src/proxym/dashboard/tools/_queue.py
   lines: 205
   classes: 0
@@ -3638,6 +3683,29 @@ modules:
   - name: i
     type: function
     cc: 1
+- path: src/proxym/dashboard/users.py
+  lines: 349
+  classes: 3
+  methods: 19
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: UserRole
+    type: class
+    cc_avg: 0.0
+  - name: User
+    type: class
+    cc_avg: 1.0
+  - name: UserManager
+    type: class
+    cc_avg: 4.8
+    methods:
+    - name: _resolve_git_repo_root
+      cc: 9
+      fan_out: 13
+    - name: sync_from_git_log
+      cc: 9
+      fan_out: 10
 - path: src/proxym/observability/__init__.py
   lines: 308
   classes: 0
@@ -3844,6 +3912,61 @@ modules:
   - name: cmd_accounts_bind_tool
     type: function
     cc: 6
+- path: src/proxym/dashboard/_environments_api.py
+  lines: 376
+  classes: 6
+  methods: 29
+  cc_max: 8
+  inbound_deps: 2
+  exports:
+  - name: EnvironmentKind
+    type: class
+    cc_avg: 0.0
+  - name: Environment
+    type: class
+    cc_avg: 3.8
+  - name: EnvironmentCreateRequest
+    type: class
+    cc_avg: 0.0
+  - name: EnvironmentUpdateRequest
+    type: class
+    cc_avg: 0.0
+  - name: ToolEnvironmentAssignRequest
+    type: class
+    cc_avg: 0.0
+  - name: EnvironmentRegistry
+    type: class
+    cc_avg: 3.1
+  - name: get_environment_registry
+    type: function
+    cc: 2
+  - name: get_tool_environment_snapshot
+    type: function
+    cc: 2
+  - name: list_environments
+    type: function
+    cc: 1
+  - name: list_environment_assignments
+    type: function
+    cc: 3
+    fan_out: 10
+  - name: get_environment
+    type: function
+    cc: 2
+  - name: create_environment
+    type: function
+    cc: 1
+  - name: update_environment
+    type: function
+    cc: 4
+    fan_out: 10
+  - name: delete_environment
+    type: function
+    cc: 2
+  - name: assign_tool_to_environment
+    type: function
+    cc: 8
+    fan_out: 11
 - path: src/proxym/dashboard/_users_api.py
   lines: 168
   classes: 2
@@ -4181,6 +4304,26 @@ modules:
   - name: handleReset
     type: function
     cc: 1
+- path: src/proxym/dashboard/tools/_dispatch.py
+  lines: 71
+  classes: 2
+  methods: 2
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: DispatchRequest
+    type: class
+    cc_avg: 0.0
+  - name: PreviewPromptRequest
+    type: class
+    cc_avg: 0.0
+  - name: preview_prompt
+    type: function
+    cc: 2
+  - name: dispatch_job
+    type: function
+    cc: 7
+    fan_out: 18
 - path: src/proxym/dashboard/utils/formatters.js
   lines: 34
   classes: 0
@@ -4639,26 +4782,6 @@ modules:
   - name: DispatchActions
     type: function
     cc: 5
-- path: src/proxym/dashboard/tools/_dispatch.py
-  lines: 69
-  classes: 2
-  methods: 2
-  cc_max: 5
-  inbound_deps: 0
-  exports:
-  - name: DispatchRequest
-    type: class
-    cc_avg: 0.0
-  - name: PreviewPromptRequest
-    type: class
-    cc_avg: 0.0
-  - name: preview_prompt
-    type: function
-    cc: 2
-  - name: dispatch_job
-    type: function
-    cc: 5
-    fan_out: 16
 - path: src/proxym/mcp/router.py
   lines: 95
   classes: 1
@@ -4858,6 +4981,22 @@ modules:
   - name: get_tool_providers
     type: function
     cc: 1
+- path: src/proxym/dashboard/tools/_registry.py
+  lines: 59
+  classes: 0
+  methods: 4
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: list_tools
+    type: function
+    cc: 3
+  - name: tools_summary
+    type: function
+    cc: 4
+  - name: get_tool
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/tools/utils/_aider_install_fix.py
   lines: 31
   classes: 0
@@ -5181,22 +5320,6 @@ modules:
     type: function
     cc: 3
   - name: accounts
-    type: function
-    cc: 2
-- path: src/proxym/dashboard/tools/_registry.py
-  lines: 37
-  classes: 0
-  methods: 3
-  cc_max: 3
-  inbound_deps: 0
-  exports:
-  - name: list_tools
-    type: function
-    cc: 3
-  - name: tools_summary
-    type: function
-    cc: 1
-  - name: get_tool
     type: function
     cc: 2
 - path: src/proxym/dashboard/tools/utils/start_executor.py
@@ -5820,7 +5943,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/dashboard/__init__.py
-  lines: 33
+  lines: 35
   classes: 0
   methods: 0
   cc_max: 0
@@ -5896,6 +6019,9 @@ hotspots:
 - name: TicketsPanel
   fan_out: 56
   note: Orchestrates 56 calls
+- name: EnvironmentsPanel
+  fan_out: 37
+  note: Orchestrates 37 calls
 - name: useDashboardData
   fan_out: 33
   note: Orchestrates 33 calls
@@ -5921,9 +6047,6 @@ hotspots:
 - name: ToolHealthPanel
   fan_out: 26
   note: Orchestrates 26 calls
-- name: TableExport
-  fan_out: 23
-  note: Export with 23 outputs
 refactoring:
   priorities:
   - action: Split _apply_runtime_health (CC=28 → target CC<10)
@@ -5938,14 +6061,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=32 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
     module: human.jsx
+  - action: Split VMsPanel (CC=32 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split TaskJobBadge (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -5978,14 +6101,14 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
-  - action: Split DiagRooConfig (CC=29 → target CC<10)
+  - action: Split EnvironmentsPanel (CC=50 → target CC<10)
     impact: high
     effort: low
-    module: DiagConfig.jsx
-  - action: Split useTicketFilters (CC=31 → target CC<10)
+    module: environments.jsx
+  - action: Split JobDetailsPanel (CC=62 → target CC<10)
     impact: high
     effort: low
-    module: TicketsPanelRefactored.jsx
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -5999,6 +6122,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.3
-  critical: 145
-  lines: 49627
+  critical: 146
+  lines: 50595
   note: Automated analysis

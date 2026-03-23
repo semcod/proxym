@@ -10,6 +10,7 @@ from pydantic import BaseModel
 from proxym.observability import log_call
 from proxym.storage import DEFAULT_SQLITE_PATH
 from proxym.tools.executor import ToolExecutor
+from proxym.dashboard._environments_api import get_tool_environment_snapshot
 from proxym.dashboard.tickets import (
     Milestone,
     MilestoneStatus,
@@ -236,8 +237,9 @@ async def create_ticket(
             from proxym.dashboard.tickets import JobExecution
             if tool_def:
                 executor = ToolExecutor.get()
-                project_dir = _default_project_dir(project_id)
-                job = executor.enqueue(created, tool_def, project_dir)
+                environment_snapshot = get_tool_environment_snapshot(tool_def.name)
+                project_dir = (environment_snapshot.get("path") if environment_snapshot else "") or _default_project_dir(project_id)
+                job = executor.enqueue(created, tool_def, project_dir, environment=environment_snapshot)
                 # Store execution snapshot on the ticket (persists to JSON)
                 created.last_execution = JobExecution(
                     job_id=job.id,
@@ -245,6 +247,10 @@ async def create_ticket(
                     mode=job.mode,
                     model=job.model,
                     project_dir=job.project_dir,
+                    environment_id=environment_snapshot.get("id", "") if environment_snapshot else "",
+                    environment_name=environment_snapshot.get("name", "") if environment_snapshot else "",
+                    environment_kind=environment_snapshot.get("kind", "") if environment_snapshot else "",
+                    environment_target=environment_snapshot.get("target", "") if environment_snapshot else "",
                     prompt_excerpt=job.prompt[:400].strip(),
                     prompt_length=len(job.prompt),
                     status=job.status.value,

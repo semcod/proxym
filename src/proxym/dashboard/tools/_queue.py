@@ -72,7 +72,7 @@ async def retry_job(job_id: str) -> dict[str, Any]:
         raise HTTPException(404, f"Tool '{old_job.tool_name}' no longer registered")
 
     await executor.start()
-    new_job = executor.enqueue(ticket, tool, old_job.project_dir, old_job.mode, old_job.model)
+    new_job = executor.enqueue(ticket, tool, old_job.project_dir, old_job.mode, old_job.model, environment=old_job.environment)
     return {"ok": True, "old_job_id": job_id, "new_job": new_job.summary()}
 
 

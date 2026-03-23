@@ -1,0 +1,54 @@
+#!/usr/bin/env python3
+"""Validation script for refactoring."""
+
+import sys
+import os
+
+# Add utils directory to path for imports
+sys.path.insert(0, os.path.dirname(__file__))
+
+from utils.validation_common import (
+    validate_jsx_component, 
+    count_complexity, 
+    print_validation_header,
+    print_complexity_analysis,
+    print_summary_footer
+)
+
+def main():
+    """Validate refactoring."""
+    print_validation_header("Refactoring")
+    
+    # Components to validate - will be customized per file
+    components = {}
+    base_path = ''
+    title = ''
+    
+    # File-specific configurations will be inserted here
+    
+    print("1. Component Structure Validation:")
+    all_valid = True
+    
+    for component, expected_exports in components.items():
+        file_path = os.path.join(base_path, component)
+        is_valid, details = validate_jsx_component(file_path, expected_exports)
+        status = "✅" if is_valid else "❌"
+        print(f"  {status} {component} - {details}")
+        if not is_valid:
+            all_valid = False
+    
+    if components:
+        print_complexity_analysis(list(components.keys()), base_path)
+    
+    print_summary_footer()
+    
+    print(f"\n🎯 {title} Refactoring Benefits:")
+    print("  ✅ Separated functionality into focused components")
+    print("  ✅ Improved reusability of logic")
+    print("  ✅ Enhanced testability with isolated components")
+    print("  ✅ Better maintainability through modular design")
+    
+    return all_valid
+
+if __name__ == "__main__":
+    main()

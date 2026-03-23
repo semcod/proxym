@@ -3,7 +3,7 @@ flowchart TD
     scripts_proxym_voice_chat["scripts.proxym-voice-chat<br/>3 funcs"]
     scripts_seed_sprint8["scripts.seed_sprint8<br/>1 funcs"]
     services_vscode["services.vscode<br/>1 funcs"]
-    src_proxym["src.proxym<br/>1575 funcs"]
+    src_proxym["src.proxym<br/>1631 funcs"]
     utils_validation_common["utils.validation_common<br/>7 funcs"]
     validate_dispatch_table_refactoring["validate_dispatch_table_refactoring<br/>3 funcs"]
     validate_human_task_refactoring["validate_human_task_refactoring<br/>1 funcs"]
@@ -22,8 +22,8 @@ flowchart TD
     scripts_seed_sprint8 ==>|11| services_vscode
     validate_tools_panel_refactoring ==>|8| services_vscode
     validate_refactoring ==>|5| utils_validation_common
-    validate_tools_panel_refactoring -->|3| utils_validation_common
     validate_human_task_refactoring -->|3| validate_tasks_panel_refactoring
+    validate_tools_panel_refactoring -->|3| utils_validation_common
     validate_tools_panel_refactoring -->|2| validate_tasks_panel_refactoring
     validate_refactoring -->|1| validate_tasks_panel_refactoring
     docs_open_webui_tools -->|1| src_proxym
