@@ -6,6 +6,7 @@ and dispatched to via the ToolRegistry singleton.
 
 from __future__ import annotations
 
+import copy
 import os
 import shutil
 from dataclasses import dataclass, field
@@ -186,7 +187,7 @@ class ToolRegistry:
     def __init__(self) -> None:
         self._tools: dict[str, ToolDefinition] = {}
         for t in _BUILTINS:
-            self._tools[t.name] = t
+            self._tools[t.name] = copy.copy(t)
         self._apply_env_overrides()
         logger.info("tool_registry_init", count=len(self._tools),
                     available=len(self.list_available()))

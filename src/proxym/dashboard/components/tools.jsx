@@ -1,6 +1,8 @@
 // components/tools.jsx — ToolsPanel: tool registry, dispatch, job queue.
 // Depends on: React (useState, useCallback, useEffect), Card, StatusBadge, get, post from api.js
 
+import React, { useState, useCallback, useEffect } from 'react';
+
 const CATEGORY_LABELS = {
   ide: "IDE",
   agent_cli: "CLI Agent",
@@ -55,10 +57,23 @@ function useTools() {
 
 // ── ToolCard ────────────────────────────────────────────────
 
-function ToolCard({ tool }) {
+function ToolCard({ tool, isSelected, onSelect }) {
   const catClass = CATEGORY_COLORS[tool.category] || CATEGORY_COLORS.custom;
+  
+  const handleCardClick = () => {
+    onSelect(tool.name);
+  };
+
   return (
-    <div className="bg-white border border-gray-200 rounded-lg p-4 hover:shadow-sm transition-shadow">
+    <button
+      type="button"
+      onClick={handleCardClick}
+      className={`bg-white border rounded-lg p-4 hover:shadow-sm transition-shadow text-left w-full ${
+        isSelected ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
+      }`}
+      aria-pressed={isSelected}
+      aria-label={`Tool ${tool.name}${isSelected ? ' (selected)' : ''}: ${tool.description}`}
+    >
       <div className="flex items-center justify-between mb-2">
         <div className="flex items-center gap-2">
           <span className="font-semibold text-gray-900">{tool.name}</span>
@@ -72,7 +87,7 @@ function ToolCard({ tool }) {
       <div className="flex flex-wrap gap-1">
         {tool.capabilities?.map(cap => (
           <span key={cap} className="text-xs bg-gray-100 text-gray-600 px-2 py-0.5 rounded">
-            {cap.replace(/_/g, " ")}
+            {cap.replaceAll("_", " ")}
           </span>
         ))}
       </div>
@@ -87,7 +102,7 @@ function ToolCard({ tool }) {
       {tool.binary && (
         <div className="mt-1 text-xs text-gray-400">binary: <code className="bg-gray-50 px-1 rounded">{tool.binary}</code></div>
       )}
-    </div>
+    </button>
   );
 }
 
@@ -112,60 +127,179 @@ function JobRow({ job }) {
   );
 }
 
-// ── DispatchForm ────────────────────────────────────────────
+// ── TicketDispatchTable ───────────────────────────────────────
 
-function DispatchForm({ tools, onDispatch }) {
-  const [ticketId, setTicketId] = useState("");
-  const [toolName, setToolName] = useState("");
-  const [mode, setMode] = useState("");
-  const [projectDir, setProjectDir] = useState("");
-  const [dispatching, setDispatching] = useState(false);
+function TicketDispatchTable({ tools, onDispatch }) {
+  const [tickets, setTickets] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [dispatching, setDispatching] = useState(null);
 
   const availableTools = tools.filter(t => t.available);
-  const selectedTool = tools.find(t => t.name === toolName);
 
-  const handleDispatch = async () => {
-    if (!ticketId || !toolName) return;
-    setDispatching(true);
+  // Load tickets
+  useEffect(() => {
+    const loadTickets = async () => {
+      try {
+        const data = await get("/dashboard/tickets");
+        setTickets(data?.tickets || []);
+      } catch (e) {
+        console.error("Failed to load tickets:", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    loadTickets();
+  }, []);
+
+  const handleToolSelect = async (ticketId, toolName, mode = "") => {
+    setDispatching(ticketId);
     try {
       await post("/dashboard/tools/dispatch", {
         ticket_id: ticketId,
         tool: toolName,
         mode: mode,
-        project_dir: projectDir,
+        project_dir: "",
       });
-      setTicketId("");
-      setMode("");
       if (onDispatch) onDispatch();
     } catch (e) {
       console.error("Dispatch failed:", e);
+    } finally {
+      setDispatching(null);
     }
-    setDispatching(false);
   };
+
+  const getToolInfo = (toolName) => {
+    return tools.find(t => t.name === toolName);
+  };
+
+  if (loading) {
+    return (
+      <div className="bg-white border border-gray-200 rounded-lg p-4">
+        <h3 className="text-sm font-semibold text-gray-700 mb-3">Dispatch Tool to Ticket</h3>
+        <p className="text-sm text-gray-400">Loading tickets...</p>
+      </div>
+    );
+  }
+
+  if (tickets.length === 0) {
+    return (
+      <div className="bg-white border border-gray-200 rounded-lg p-4">
+        <h3 className="text-sm font-semibold text-gray-700 mb-3">Dispatch Tool to Ticket</h3>
+        <p className="text-sm text-gray-400">No tickets found. Create a ticket first to dispatch tools.</p>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-white border border-gray-200 rounded-lg p-4">
-      <h3 className="text-sm font-semibold text-gray-700 mb-3">Dispatch Tool</h3>
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <input value={ticketId} onChange={e => setTicketId(e.target.value)}
-          placeholder="Ticket ID (TKT-...)" className="border rounded px-3 py-1.5 text-sm" />
-        <select value={toolName} onChange={e => { setToolName(e.target.value); setMode(""); }}
-          className="border rounded px-3 py-1.5 text-sm">
-          <option value="">Select tool...</option>
-          {availableTools.map(t => <option key={t.name} value={t.name}>{t.name}</option>)}
-        </select>
-        <select value={mode} onChange={e => setMode(e.target.value)}
-          className="border rounded px-3 py-1.5 text-sm">
-          <option value="">Default mode</option>
-          {selectedTool?.modes?.map(m => <option key={m} value={m}>{m}</option>)}
-        </select>
-        <input value={projectDir} onChange={e => setProjectDir(e.target.value)}
-          placeholder="Project dir (optional)" className="border rounded px-3 py-1.5 text-sm" />
+      <h3 className="text-sm font-semibold text-gray-700 mb-3">Dispatch Tool to Ticket</h3>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
+              <th className="text-left py-2 px-3">Ticket</th>
+              <th className="text-left py-2 px-3">Title</th>
+              <th className="text-left py-2 px-3">Status</th>
+              <th className="text-left py-2 px-3">Priority</th>
+              <th className="text-left py-2 px-3">Current Tool</th>
+              <th className="text-left py-2 px-3">Assign Tool</th>
+            </tr>
+          </thead>
+          <tbody>
+            {tickets.map(ticket => {
+              const currentTool = ticket.assigned_tool;
+              const toolInfo = currentTool ? getToolInfo(currentTool.tool) : null;
+              
+              return (
+                <tr key={ticket.id} className="border-b border-gray-100 hover:bg-gray-50">
+                  <td className="py-2 px-3 font-mono text-xs text-gray-600">{ticket.id}</td>
+                  <td className="py-2 px-3">
+                    <div className="max-w-[200px] truncate" title={ticket.title}>
+                      {ticket.title}
+                    </div>
+                  </td>
+                  <td className="py-2 px-3">
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${
+                      ticket.status === 'done' ? 'bg-emerald-100 text-emerald-700' :
+                      ticket.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
+                      ticket.status === 'todo' ? 'bg-gray-100 text-gray-700' :
+                      'bg-yellow-100 text-yellow-700'
+                    }`}>
+                      {ticket.status?.replace('_', ' ') || 'todo'}
+                    </span>
+                  </td>
+                  <td className="py-2 px-3">
+                    <span className={`text-xs px-2 py-0.5 rounded ${
+                      ticket.priority === 'high' ? 'bg-red-100 text-red-700' :
+                      ticket.priority === 'medium' ? 'bg-amber-100 text-amber-700' :
+                      'bg-green-100 text-green-700'
+                    }`}>
+                      {ticket.priority || 'medium'}
+                    </span>
+                  </td>
+                  <td className="py-2 px-3">
+                    {currentTool ? (
+                      <div className="flex items-center gap-1">
+                        <span className="text-xs font-medium">{currentTool.tool}</span>
+                        {currentTool.agent_mode && (
+                          <span className="text-xs text-gray-400">({currentTool.agent_mode})</span>
+                        )}
+                        {toolInfo && (
+                          <span className={`text-xs px-1.5 py-0.5 rounded ${
+                            toolInfo.category === 'agent_cli' ? 'bg-purple-100 text-purple-700' :
+                            toolInfo.category === 'ide' ? 'bg-blue-100 text-blue-700' :
+                            'bg-amber-100 text-amber-700'
+                          }`}>
+                            {toolInfo.category?.replace('_', ' ')}
+                          </span>
+                        )}
+                      </div>
+                    ) : (
+                      <span className="text-xs text-gray-400">None</span>
+                    )}
+                  </td>
+                  <td className="py-2 px-3">
+                    <div className="flex items-center gap-1">
+                      <select
+                        value=""
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            const [toolName, mode] = e.target.value.split(':');
+                            handleToolSelect(ticket.id, toolName, mode);
+                            e.target.value = '';
+                          }
+                        }}
+                        disabled={dispatching === ticket.id}
+                        className="text-xs border rounded px-2 py-1 disabled:opacity-50"
+                      >
+                        <option value="">Assign tool...</option>
+                        {availableTools.map(tool => (
+                          <optgroup key={tool.name} label={tool.name}>
+                            <option value={`${tool.name}`}>
+                              {tool.name} (default mode)
+                            </option>
+                            {tool.modes?.map(mode => (
+                              <option key={mode} value={`${tool.name}:${mode}`}>
+                                {tool.name} ({mode})
+                              </option>
+                            ))}
+                          </optgroup>
+                        ))}
+                      </select>
+                      {dispatching === ticket.id && (
+                        <span className="text-xs text-blue-600">Dispatching...</span>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
-      <button onClick={handleDispatch} disabled={!ticketId || !toolName || dispatching}
-        className="mt-3 px-4 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50">
-        {dispatching ? "Dispatching..." : "Dispatch"}
-      </button>
+      <p className="text-xs text-gray-400 mt-3">
+        Select a tool from the dropdown to dispatch it to the ticket. Tools with multiple modes will show mode options.
+      </p>
     </div>
   );
 }
@@ -194,7 +328,7 @@ function QueueSummary({ queue, onStartStop }) {
 
 // ── ToolsPanel (main) ───────────────────────────────────────
 
-function ToolsPanel() {
+function ToolsPanel({ selectedTool, setSelectedTool }) {
   const { tools, queue, jobs, loading, refresh } = useTools();
 
   const handleStartStop = async (start) => {
@@ -213,8 +347,22 @@ function ToolsPanel() {
     <div className="space-y-6">
       <Card title={`Tool Registry (${available.length}/${tools.length} available)`}>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {available.map(t => <ToolCard key={t.name} tool={t} />)}
-          {unavailable.map(t => <ToolCard key={t.name} tool={t} />)}
+          {available.map(t => (
+            <ToolCard 
+              key={t.name} 
+              tool={t} 
+              isSelected={selectedTool === t.name}
+              onSelect={setSelectedTool}
+            />
+          ))}
+          {unavailable.map(t => (
+            <ToolCard 
+              key={t.name} 
+              tool={t} 
+              isSelected={selectedTool === t.name}
+              onSelect={setSelectedTool}
+            />
+          ))}
         </div>
       </Card>
 

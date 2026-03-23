@@ -176,21 +176,33 @@ function ProjectTicketList({ projectId }) {
 
 // ── ProjectCard — thin composition shell ─────────────────────
 
-function ProjectCard({ project, onRefresh }) {
+function ProjectCard({ project, onRefresh, isSelected, onSelect }) {
   const [showQuickTask, setShowQuickTask] = useState(false);
   const [showTickets, setShowTickets] = useState(false);
 
+  const handleCardClick = () => {
+    onSelect(project.id);
+  };
+
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow">
+    <button 
+      type="button"
+      className={`bg-white rounded-lg border p-4 hover:shadow-md transition-shadow cursor-pointer text-left w-full ${
+        isSelected ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
+      }`}
+      onClick={handleCardClick}
+      aria-pressed={isSelected}
+      aria-label={`Project ${project.name}${isSelected ? ' (selected)' : ''}`}
+    >
       <ProjectHeader project={project} />
       <ProjectMeta project={project} />
 
       <div className="flex items-center gap-2 mt-3">
-        <button onClick={() => setShowQuickTask(!showQuickTask)}
+        <button onClick={(e) => { e.stopPropagation(); setShowQuickTask(!showQuickTask); }}
           className="text-xs px-2.5 py-1 bg-blue-600 text-white rounded hover:bg-blue-700">
           + Quick task
         </button>
-        <button onClick={() => setShowTickets(!showTickets)}
+        <button onClick={(e) => { e.stopPropagation(); setShowTickets(!showTickets); }}
           className="text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200">
           {showTickets ? "Hide tickets" : "Tickets"}
         </button>
@@ -205,7 +217,7 @@ function ProjectCard({ project, onRefresh }) {
       )}
 
       {showTickets && <ProjectTicketList projectId={project.id} />}
-    </div>
+    </button>
   );
 }
 
@@ -432,7 +444,15 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
             </p>
           </Card>
         ) : (
-          filtered.map(p => <ProjectCard key={p.id} project={p} onRefresh={refresh} />)
+          filtered.map(p => (
+            <ProjectCard 
+              key={p.id} 
+              project={p} 
+              onRefresh={refresh}
+              isSelected={selectedProject === p.id}
+              onSelect={setSelectedProject}
+            />
+          ))
         )}
       </div>
     </div>

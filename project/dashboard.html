@@ -64,13 +64,13 @@
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">1,142</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">1,165</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">106</div><div class="label">Classes</div></div>
   <div class="card"><div class="value">125</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">35,477</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">35,748</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">3.5</div><div class="label">Avg CC</div></div>
-  <div class="card"><div class="value">64</div><div class="label">Critical (CC≥10)</div></div>
+  <div class="card"><div class="value">67</div><div class="label">Critical (CC≥10)</div></div>
   <div class="card"><div class="value">0</div><div class="label">Duplicates</div></div>
   <div class="card"><div class="value">0</div><div class="label">Cycles</div></div>
 </div>
@@ -112,16 +112,24 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>tickets.jsx</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard/components</td>
-                <td style="text-align:right">471</td>
-                <td style="text-align:right">20</td>
+                <td style="text-align:right">494</td>
+                <td style="text-align:right">21</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">20</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>projects.jsx</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard/components</td>
-                <td style="text-align:right">440</td>
+                <td style="text-align:right">457</td>
+                <td style="text-align:right">22</td>
+                <td style="text-align:right">0</td>
                 <td style="text-align:right">21</td>
+            </tr>
+            <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>tasks.jsx</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard/components</td>
+                <td style="text-align:right">407</td>
+                <td style="text-align:right">33</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">21</td>
             </tr>
@@ -158,6 +166,14 @@
                 <td style="text-align:right">10</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_tickets_api.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard</td>
+                <td style="text-align:right">343</td>
+                <td style="text-align:right">16</td>
+                <td style="text-align:right">6</td>
+                <td style="text-align:right">6</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>repair_agent.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/observability</td>
                 <td style="text-align:right">341</td>
@@ -190,28 +206,12 @@
                 <td style="text-align:right">8</td>
             </tr>
             <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>tasks.jsx</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard/components</td>
-                <td style="text-align:right">327</td>
-                <td style="text-align:right">22</td>
-                <td style="text-align:right">0</td>
-                <td style="text-align:right">21</td>
-            </tr>
-            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>browser_profiles.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/virt</td>
                 <td style="text-align:right">325</td>
                 <td style="text-align:right">11</td>
                 <td style="text-align:right">2</td>
                 <td style="text-align:right">9</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_tickets_api.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard</td>
-                <td style="text-align:right">320</td>
-                <td style="text-align:right">15</td>
-                <td style="text-align:right">6</td>
-                <td style="text-align:right">6</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>tickets.py</td>
@@ -322,16 +322,16 @@
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
-                <td>DiagnosticsPanel</td>
+                <td>useDashboardData</td>
                 <td>high_fan_out</td>
-                <td>22</td>
+                <td>24</td>
                 <td>10</td>
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
-                <td>useDashboardData</td>
+                <td>DiagnosticsPanel</td>
                 <td>high_fan_out</td>
-                <td>20</td>
+                <td>22</td>
                 <td>10</td>
             </tr>
             <tr class="critical">
@@ -357,13 +357,6 @@
             </tr>
             <tr class="error">
                 <td><span class="badge error">error</span></td>
-                <td>TasksPanel</td>
-                <td>cc_exceeded</td>
-                <td>21</td>
-                <td>15</td>
-            </tr>
-            <tr class="error">
-                <td><span class="badge error">error</span></td>
                 <td>table</td>
                 <td>cc_exceeded</td>
                 <td>21</td>
@@ -372,6 +365,13 @@
             <tr class="error">
                 <td><span class="badge error">error</span></td>
                 <td>table_body_rows</td>
+                <td>cc_exceeded</td>
+                <td>21</td>
+                <td>15</td>
+            </tr>
+            <tr class="error">
+                <td><span class="badge error">error</span></td>
+                <td>no_rows</td>
                 <td>cc_exceeded</td>
                 <td>21</td>
                 <td>15</td>
@@ -405,14 +405,14 @@ Extra headers:
   X</td>
             </tr>
             <tr>
+                <td><strong>useDashboardData</strong></td>
+                <td>24</td>
+                <td>Orchestrates 24 calls</td>
+            </tr>
+            <tr>
                 <td><strong>DiagnosticsPanel</strong></td>
                 <td>22</td>
                 <td>Orchestrates 22 calls</td>
-            </tr>
-            <tr>
-                <td><strong>useDashboardData</strong></td>
-                <td>20</td>
-                <td>Orchestrates 20 calls</td>
             </tr>
             <tr>
                 <td><strong>AddProjectForm</strong></td>
@@ -509,37 +509,37 @@ Użycie:
             </tr>
             <tr>
                 <td>10</td>
-                <td>Split TasksPanel (CC=21 → target CC<10)</td>
-                <td><span class="badge medium">medium</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>11</td>
                 <td>Split table (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>12</td>
+                <td>11</td>
                 <td>Split table_body_rows (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>13</td>
+                <td>12</td>
                 <td>Split no_rows (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>14</td>
+                <td>13</td>
                 <td>Split footer (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>15</td>
+                <td>14</td>
                 <td>Split ratio_columns (CC=21 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Split filter_handler (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr></tbody>
@@ -548,7 +548,7 @@ Użycie:
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-23 11:05</footer>
+<footer>Generated by code2llm on 2026-03-23 11:10</footer>
 
 <script>
 const evoCtx = document.getElementById('evoChart').getContext('2d');
@@ -558,7 +558,7 @@ new Chart(evoCtx, {
     labels: ['2026-03-21', '2026-03-22', '2026-03-23'],
     datasets: [
       { label: 'CC avg', data: [3.3, 3.6, 3.5], borderColor: '#3b82f6', tension: .3, yAxisID: 'y' },
-      { label: 'Critical', data: [12, 31, 64], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
+      { label: 'Critical', data: [12, 31, 67], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
     ]
   },
   options: {
@@ -597,8 +597,8 @@ const modLinesCtx = document.getElementById('modLinesChart').getContext('2d');
 new Chart(modLinesCtx, {
   type: 'bar',
   data: {
-    labels: ['coverage_html_cb_dd2e7eb5.js', 'tickets.jsx', 'projects.jsx', 'tickets.py', 'frontend.py', '__init__.py', '__init__.py', 'repair_agent.py', '__init__.py', 'entrypoint.sh', '__init__.py', 'tasks.jsx', 'browser_profiles.py', '_tickets_api.py', 'tickets.py'],
-    datasets: [{ label: 'Lines', data: [735, 471, 440, 370, 363, 357, 350, 341, 333, 333, 331, 327, 325, 320, 311],
+    labels: ['coverage_html_cb_dd2e7eb5.js', 'tickets.jsx', 'projects.jsx', 'tasks.jsx', 'tickets.py', 'frontend.py', '__init__.py', '__init__.py', '_tickets_api.py', 'repair_agent.py', '__init__.py', 'entrypoint.sh', '__init__.py', 'browser_profiles.py', 'tickets.py'],
+    datasets: [{ label: 'Lines', data: [735, 494, 457, 407, 370, 363, 357, 350, 343, 341, 333, 333, 331, 325, 311],
       backgroundColor: '#3b82f6'
     }]
   },
@@ -617,8 +617,8 @@ const modFuncsCtx = document.getElementById('modFuncsChart').getContext('2d');
 new Chart(modFuncsCtx, {
   type: 'bar',
   data: {
-    labels: ['coverage_html_cb_dd2e7eb5.js', 'home.jsx', 'frontend.py', 'vms.jsx', 'voice_engine.jsx', 'voice.jsx', 'useDashboardData.js', 'tickets.py', 'tasks.jsx', 'projects.jsx', 'tickets.jsx', '__init__.py', 'tools.jsx', 'tickets_ctl.py', 'clonebox_adapter.py'],
-    datasets: [{ label: 'Functions', data: [65, 38, 31, 30, 30, 25, 25, 23, 22, 21, 20, 20, 18, 18, 17],
+    labels: ['coverage_html_cb_dd2e7eb5.js', 'home.jsx', 'tasks.jsx', 'useDashboardData.js', 'frontend.py', 'vms.jsx', 'voice_engine.jsx', 'voice.jsx', 'tickets.py', 'projects.jsx', 'tickets.jsx', '__init__.py', 'tools.jsx', 'tickets_ctl.py', 'clonebox_adapter.py'],
+    datasets: [{ label: 'Functions', data: [65, 38, 33, 32, 31, 30, 30, 25, 23, 22, 21, 20, 18, 18, 17],
       backgroundColor: '#22c55e'
     }]
   },
