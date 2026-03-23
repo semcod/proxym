@@ -1,43 +1,19 @@
 #!/usr/bin/env python3
 """Validation script for HumanTaskPanel refactoring."""
 
+import sys
 import os
-import ast
 
-def validate_jsx_component(file_path, expected_exports):
-    """Validate JSX component structure and exports."""
-    if not os.path.exists(file_path):
-        return False, f"File not found: {file_path}"
-    
-    with open(file_path, 'r') as f:
-        content = f.read()
-    
-    # Check for React imports
-    has_react_import = 'import React' in content
-    has_export_default = 'export default' in content
-    
-    # Check for expected exports
-    found_exports = []
-    for export_name in expected_exports:
-        if f'export default {export_name}' in content or f'function {export_name}' in content:
-            found_exports.append(export_name)
-    
-    return (has_react_import and has_export_default and len(found_exports) > 0, 
-            f"React: {has_react_import}, Export: {has_export_default}, Found: {found_exports}")
+# Add utils directory to path for imports
+sys.path.insert(0, os.path.dirname(__file__))
 
-def count_complexity(file_path):
-    """Simple complexity estimation."""
-    if not os.path.exists(file_path):
-        return None
-    
-    with open(file_path, 'r') as f:
-        content = f.read()
-    
-    lines = len(content.split('\n'))
-    complexity_keywords = ['if ', 'for ', 'while ', 'try:', 'except', 'elif ', '&&', '||']
-    complexity = sum(content.count(keyword) for keyword in complexity_keywords)
-    
-    return {'lines': lines, 'complexity': complexity}
+from utils.validation_common import (
+    validate_jsx_component, 
+    count_complexity, 
+    print_validation_header,
+    print_complexity_analysis,
+    print_summary_footer
+)
 
 def main():
     """Validate HumanTaskPanel refactoring."""
