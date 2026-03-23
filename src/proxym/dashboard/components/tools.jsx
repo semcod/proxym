@@ -248,6 +248,18 @@ function ToolCard({ tool, isSelected, onSelect }) {
               {tool.environment.target}
             </div>
           )}
+          {(tool.environment.tool_instance_name || tool.environment.tool_instance) && (
+            <div className="flex flex-wrap gap-1">
+              <span className="text-xs bg-blue-50 text-blue-700 px-2 py-0.5 rounded border border-blue-100">
+                instance: {tool.environment.tool_instance_name || tool.environment.tool_instance?.name || "—"}
+              </span>
+              {tool.environment.tool_instance?.kind && (
+                <span className="text-xs bg-blue-50 text-blue-600 px-2 py-0.5 rounded border border-blue-100">
+                  {tool.environment.tool_instance.kind}
+                </span>
+              )}
+            </div>
+          )}
         </div>
       )}
       {tool.binary && (
@@ -282,6 +294,11 @@ function JobRow({ job, onClick, isSelected, onRetry, onRepair }) {
           {job.environment && (
             <span className="text-[11px] text-emerald-600 truncate" title={job.environment.target || job.environment.name}>
               {job.environment.name}{job.environment.kind ? ` · ${job.environment.kind.replace("_", " ")}` : ""}
+            </span>
+          )}
+          {(job.environment?.tool_instance_name || job.environment?.tool_instance?.name) && (
+            <span className="text-[11px] text-blue-600 truncate" title={job.environment.tool_instance?.description || ""}>
+              instance: {job.environment.tool_instance_name || job.environment.tool_instance?.name}
             </span>
           )}
         </div>
@@ -441,6 +458,18 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
               <div className="text-gray-400 truncate" title={job.environment.target || ""}>
                 {job.environment.target || job.environment.kind || ""}
               </div>
+              {(job.environment?.tool_instance_name || job.environment?.tool_instance?.name) && (
+                <div className="mt-2 space-y-1">
+                  <div className="text-gray-500">
+                    Instance: <span className="font-medium text-gray-800">{job.environment.tool_instance_name || job.environment.tool_instance?.name}</span>
+                  </div>
+                  {job.environment.tool_instance?.kind && (
+                    <div className="text-gray-400 truncate" title={job.environment.tool_instance.description || ""}>
+                      {job.environment.tool_instance.kind}
+                    </div>
+                  )}
+                </div>
+              )}
             </div>
           )}
           <div className="text-gray-400 mt-1">Prompt: {job.prompt_length || 0} chars</div>
@@ -681,6 +710,18 @@ function TicketDispatchTable({ tools, onDispatch }) {
             )}
           </div>
         )}
+        {toolInfo?.environment?.tool_instance_name && (
+          <div className="flex flex-wrap gap-1">
+            <span className="text-[11px] px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-100">
+              instance: {toolInfo.environment.tool_instance_name}
+            </span>
+            {toolInfo.environment.tool_instance?.kind && (
+              <span className="text-[11px] text-blue-600 truncate max-w-[220px]" title={toolInfo.environment.tool_instance.description || ""}>
+                {toolInfo.environment.tool_instance.kind}
+              </span>
+            )}
+          </div>
+        )}
       </div>
     );
   };
@@ -742,6 +783,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
               tool_mode: ticket.assigned_tool?.agent_mode || '',
               current_tool_environment: tools.find(tool => tool.name === ticket.assigned_tool?.tool)?.environment?.name || '',
               current_tool_environment_kind: tools.find(tool => tool.name === ticket.assigned_tool?.tool)?.environment?.kind || '',
+              current_tool_environment_instance: tools.find(tool => tool.name === ticket.assigned_tool?.tool)?.environment?.tool_instance_name || '',
               description: ticket.description || ''
             }))}
             filename="tickets"
@@ -827,11 +869,11 @@ function TicketDispatchTable({ tools, onDispatch }) {
                         {availableTools.map(tool => (
                           <optgroup key={tool.name} label={tool.name}>
                             <option value={`${tool.name}`}>
-                              {tool.name} (default mode){tool.environment?.name ? ` · env: ${tool.environment.name}` : ''}
+                              {tool.name} (default mode){tool.environment?.name ? ` · env: ${tool.environment.name}` : ''}{tool.environment?.tool_instance_name ? ` · inst: ${tool.environment.tool_instance_name}` : ''}
                             </option>
                             {tool.modes?.map(mode => (
                               <option key={mode} value={`${tool.name}:${mode}`}>
-                                {tool.name} ({mode}){tool.environment?.name ? ` · env: ${tool.environment.name}` : ''}
+                                {tool.name} ({mode}){tool.environment?.name ? ` · env: ${tool.environment.name}` : ''}{tool.environment?.tool_instance_name ? ` · inst: ${tool.environment.tool_instance_name}` : ''}
                               </option>
                             ))}
                           </optgroup>
@@ -1202,7 +1244,7 @@ function ToolHealthPanel() {
                 </div>
                 <div className="flex items-center gap-2">
                   {isHuman ? (
-                    <span className="text-xs text-gray-500">Manual handoff — no provider needed</span>
+                    <span className="text-xs text-gray-500">Manual handoff — use the Human tab for ticket management</span>
                   ) : (
                     <>
                       <span className="text-xs text-gray-500">LLM Provider:</span>
@@ -1271,7 +1313,7 @@ function ToolHealthPanel() {
 
               {isHuman && (
                 <div className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
-                  Use the System tab to create human tasks for tokens, installs, approvals, onboarding clicks, or provider account setup.
+                  Use the Human tab to create human tasks for tokens, installs, approvals, onboarding clicks, or provider account setup.
                 </div>
               )}
             </div>
@@ -1418,6 +1460,7 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
                   ticket_type: job.ticket?.type || '',
                   ticket_project_id: job.ticket?.project_id || '',
                   ticket_assigned_tool: job.ticket?.assigned_tool?.tool || '',
+                  ticket_assigned_instance: job.ticket?.assigned_tool?.instance || job.ticket?.assigned_tool?.instance_name || '',
                   ticket_assigned_mode: job.ticket?.assigned_tool?.agent_mode || '',
                   ticket_assigned_model: job.ticket?.assigned_tool?.model || '',
                   result_success: job.result?.success ?? null,

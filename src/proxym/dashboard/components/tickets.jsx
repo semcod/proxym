@@ -227,6 +227,11 @@ function TicketCard({ ticket, tools, onUpdate, sprints, isSelected, onSelect, is
                 env: {assignedEnvironment.name}{assignedEnvironment.kind ? ` · ${assignedEnvironment.kind.replace("_", " ")}` : ""}
               </span>
             )}
+            {(assignedEnvironment?.tool_instance_name || assignedEnvironment?.tool_instance?.name) && (
+              <span className="text-[11px] px-2 py-0.5 bg-blue-50 text-blue-700 rounded-full border border-blue-100 w-fit" title={assignedEnvironment.tool_instance?.description || ""}>
+                instance: {assignedEnvironment.tool_instance_name || assignedEnvironment.tool_instance?.name}{assignedEnvironment.tool_instance?.kind ? ` · ${assignedEnvironment.tool_instance.kind}` : ""}
+              </span>
+            )}
           </div>
         ) : (
           <button

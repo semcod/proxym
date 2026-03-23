@@ -28,6 +28,7 @@ function Dashboard() {
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
+        {data.tab === "tasks" && <TasksPanel />}
         {data.tab === "tickets" && <TicketsPanel />}
         {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
         {data.tab === "environments" && <EnvironmentsPanel />}

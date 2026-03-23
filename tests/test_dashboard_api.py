@@ -26,6 +26,7 @@ class TestDashboardGUI:
         """Setup test client with isolated storage."""
         import tempfile, pathlib
         import proxym.dashboard._shared as dash_shared
+        import proxym.dashboard._environments_api as env_api
         from proxym.accounts import AccountManager
         from proxym.virt import VMOrchestrator
         td = pathlib.Path(tempfile.mkdtemp())
@@ -37,7 +38,16 @@ class TestDashboardGUI:
         )
         dash_shared._acct_mgr = mgr
         dash_shared._vm_orch = orch
+        self._original_environment_sqlite_path = env_api.DEFAULT_SQLITE_PATH
+        env_api._registry = None
+        env_api.DEFAULT_SQLITE_PATH = td / "environments.sqlite"
         self.client = TestClient(app)
+
+    def teardown_method(self):
+        import proxym.dashboard._environments_api as env_api
+        env_api._registry = None
+        if hasattr(self, "_original_environment_sqlite_path"):
+            env_api.DEFAULT_SQLITE_PATH = self._original_environment_sqlite_path
 
     def test_dashboard_ui_serves_html(self):
         """Test that dashboard UI serves proper HTML."""
@@ -109,6 +119,7 @@ class TestDashboardGUI:
         """Test that dashboard API endpoints don't require authentication."""
         endpoints = [
             "/dashboard/",
+            "/dashboard/environments",
             "/dashboard/system",
             "/dashboard/accounts",
             "/dashboard/costs",
@@ -157,6 +168,43 @@ class TestDashboardGUI:
         assert data["monthly_total_usd"] == 0
         assert data["total_requests"] == 0
         assert data["accounts_count"] == 0
+
+    def test_dashboard_environments_api_structure(self):
+        """Test environments endpoint returns the nested dashboard payload."""
+        response = self.client.get("/dashboard/environments")
+        assert response.status_code == 200
+        data = response.json()
+        assert "environments" in data
+        assert "tool_assignments" in data
+        assert "summary" in data
+
+    def test_dashboard_environment_assignment_records_instance(self):
+        """Test assigning a tool to an environment also stores the selected instance."""
+        created = self.client.post("/dashboard/environments", json={
+            "name": "Local dev",
+            "kind": "local_path",
+            "path": "/tmp/project",
+            "active": True,
+        })
+        assert created.status_code == 200
+        environment = created.json()
+
+        assign = self.client.post("/dashboard/environments/assign", json={
+            "tool": "roo-code",
+            "environment_id": environment["id"],
+            "instance_name": "docker",
+        })
+        assert assign.status_code == 200
+        assign_data = assign.json()
+        assert assign_data["environment_id"] == environment["id"]
+        assert assign_data["instance_name"] == "docker"
+
+        tool_response = self.client.get("/dashboard/tools/roo-code")
+        assert tool_response.status_code == 200
+        tool_data = tool_response.json()
+        assert tool_data["environment"]["id"] == environment["id"]
+        assert tool_data["environment"]["tool_instance_name"] == "docker"
+        assert tool_data["environment"]["tool_instance"]["name"] == "docker"
 
     def test_dashboard_vms_structure(self):
         """Test VMs endpoint returns correct structure."""

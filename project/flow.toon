@@ -1,6 +1,6 @@
-# proxy/flow | 1783 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1792 func | 12 pipelines | 14 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
+PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
@@ -85,14 +85,6 @@ PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
               → refreshUsers()                          CC=6    IO ■
               PURITY: 3/6 pure  BOTTLENECK: UsersPanel(CC=21)
 
-  Src [Unknown]: ? → ?
-              → __init__() → None                       CC=2    mutation ▶
-              → list_available() → list[ToolDefinition] CC=1    pure
-              → list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition] CC=7    pure
-              → sorted()                                CC=4    pure
-              → cmp()                                   CC=2    pure ■
-              PURITY: 4/5 pure  BOTTLENECK: list_tools(CC=7)
-
   Src [IO]: ? → ?
               → compute_delta() → DeltaPayload          CC=5    mutation ▶
               → _make_full_payload(current:dict[str, FileSnapshot], modified:int, added:int, removed:int) → DeltaPayload CC=1    pure
@@ -101,13 +93,21 @@ PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: compute_delta(CC=5)
 
-  Src [Unknown]: ? → bool
-              → list_vms() → list[VMStatus]             CC=3    pure ▶
-              → get_status(vm_id:str) → VMStatus | None CC=6    pure
-              → _refresh_state_clonebox(vm:VMConfig) → None CC=7    pure
-              → _get_clonebox()                         CC=3    mutation
-              → _check_clonebox() → bool                CC=3    mutation ■
-              PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
+  Src [Unknown]: ? → ?
+              → __init__() → None                       CC=2    mutation ▶
+              → list_available() → list[ToolDefinition] CC=1    pure
+              → list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition] CC=7    pure
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 4/5 pure  BOTTLENECK: list_tools(CC=7)
+
+  Src [IO]: VMConfig → Path | None
+              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
+              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
+              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
+              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
+              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -390,29 +390,6 @@ CONTRACTS:
       SIDE-EFFECT: IO(calls:IO)
 
   Pipeline: Src
-    __init__() → None
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: mutates self._tools
-
-    list_available() → list[ToolDefinition]
-      IN:  ()
-      OUT: list[ToolDefinition]
-
-    list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition]
-      IN:  category:ToolCategory | None, available_only:bool
-      OUT: list[ToolDefinition]
-
-    sorted()
-      IN:  ()
-      OUT: None
-      INVARIANT: output is sorted
-
-    cmp()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
     compute_delta() → DeltaPayload
       IN:  ()
       OUT: DeltaPayload
@@ -437,31 +414,53 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
-    list_vms() → list[VMStatus]
-      IN:  ()
-      OUT: list[VMStatus]
-
-    get_status(vm_id:str) → VMStatus | None
-      IN:  vm_id:str
-      OUT: VMStatus | None
-
-    _refresh_state_clonebox(vm:VMConfig) → None
-      IN:  vm:VMConfig
-      OUT: None
-
-    _get_clonebox()
+    __init__() → None
       IN:  ()
       OUT: None
-      SIDE-EFFECT: mutates self._clonebox
+      SIDE-EFFECT: mutates self._tools
 
-    _check_clonebox() → bool
+    list_available() → list[ToolDefinition]
       IN:  ()
-      OUT: bool
-      SIDE-EFFECT: global(_CLONEBOX_AVAILABLE)
-      INVARIANT: raises on invalid input
+      OUT: list[ToolDefinition]
+
+    list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition]
+      IN:  category:ToolCategory | None, available_only:bool
+      OUT: list[ToolDefinition]
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    create_vm(config:VMConfig) → VMConfig
+      IN:  config:VMConfig
+      OUT: VMConfig
+
+    _create_vm_clonebox(config:VMConfig) → None
+      IN:  config:VMConfig
+      OUT: None
+      SIDE-EFFECT: IO(unlink)
+
+    _inject_vm_config(config:VMConfig) → dict[str, Any]
+      IN:  config:VMConfig
+      OUT: dict[str, Any]
+      SIDE-EFFECT: IO(loads, dumps)
+
+    _load_profile_cloud_init(tool:str) → dict[str, Any]
+      IN:  tool:str
+      OUT: dict[str, Any]
+
+    get_builtin_profile(tool:str) → Path | None
+      IN:  tool:str
+      OUT: Path | None
 
 
-DATA_TYPES (by cross-function usage) [754 annotated, 51 inferred / 1783 functions]:
+DATA_TYPES (by cross-function usage) [754 annotated, 54 inferred / 1792 functions]:
   str                  consumed:466 produced:64   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:35  produced:119  !! HUB-TYPE → split interface
   str | None           consumed:107 produced:7    !! HUB-TYPE → split interface
@@ -479,8 +478,8 @@ DATA_TYPES (by cross-function usage) [754 annotated, 51 inferred / 1783 function
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
   Path | None          consumed:6   produced:5  
-  Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
+  Ticket               consumed:8   produced:3  
   dict[str, str]       consumed:5   produced:5  
 
   HUB TYPES (consumed ≥10):
@@ -529,6 +528,6 @@ SIDE_EFFECTS:
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure
     Src             ██░░ 50% pure
-    Src             ███░ 80% pure
     Src             ██░░ 60% pure
+    Src             ███░ 80% pure
     Src             ██░░ 60% pure

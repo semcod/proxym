@@ -265,6 +265,12 @@ class ToolExecutor:
             success: bool | None = None
             exit_code: int | None = None
             execution_metadata: dict[str, Any] = {}
+            environment_snapshot = job.environment or {}
+            environment_tool_instance = environment_snapshot.get("tool_instance") if isinstance(environment_snapshot, dict) else None
+            environment_tool_instance_name = environment_snapshot.get("tool_instance_name", "") if isinstance(environment_snapshot, dict) else ""
+            if not environment_tool_instance_name and isinstance(environment_tool_instance, dict):
+                environment_tool_instance_name = str(environment_tool_instance.get("name", ""))
+            environment_tool_instance_payload = environment_tool_instance if isinstance(environment_tool_instance, dict) else {}
             if job.result:
                 files = getattr(job.result, "files_changed", []) or []
                 stdout = getattr(job.result, "stdout", "") or ""
@@ -295,6 +301,8 @@ class ToolExecutor:
                 status=job.status.value,
                 success=success,
                 exit_code=exit_code,
+                environment_tool_instance_name=environment_tool_instance_name,
+                environment_tool_instance=environment_tool_instance_payload,
                 started_at=job.started_at,
                 finished_at=job.finished_at,
                 duration_s=round(job.finished_at - job.started_at, 2) if job.started_at else 0,

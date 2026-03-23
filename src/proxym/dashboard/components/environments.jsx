@@ -86,6 +86,31 @@ function _environmentToolLabel(environment) {
   return `${environment.name} · ${_environmentKindMeta(environment.kind).label}`;
 }
 
+function _toolInstanceNames(tool) {
+  const instances = Array.isArray(tool?.instances) ? tool.instances : [];
+  if (instances.length > 0) {
+    return instances.map((instance) => instance.name).filter(Boolean);
+  }
+  return tool?.default_instance ? [tool.default_instance] : [];
+}
+
+function _toolCurrentInstanceName(tool) {
+  return tool?.environment?.tool_instance_name
+    || tool?.environment?.tool_instance?.name
+    || tool?.environment_instance_name
+    || tool?.default_instance
+    || "";
+}
+
+function _toolInstanceLabel(instance) {
+  if (!instance) return "—";
+  const parts = [instance.name || ""];
+  if (instance.kind && instance.kind !== instance.name) {
+    parts.push(instance.kind);
+  }
+  return parts.filter(Boolean).join(" · ");
+}
+
 function EnvironmentsPanel() {
   const [environments, setEnvironments] = useState([]);
   const [toolAssignments, setToolAssignments] = useState({});
@@ -188,13 +213,14 @@ function EnvironmentsPanel() {
     }
   };
 
-  const handleToolAssign = async (toolName, environmentId) => {
+  const handleToolAssign = async (toolName, environmentId, instanceName = "") => {
     setSavingTool(toolName);
     setError("");
     try {
       const response = await post("/dashboard/environments/assign", {
         tool: toolName,
         environment_id: environmentId,
+        instance_name: instanceName,
       });
       setToolAssignments(response?.tool_assignments || {});
       await refresh();
@@ -214,6 +240,10 @@ function EnvironmentsPanel() {
   }, [environments]);
 
   const assignedToolCount = Object.values(toolAssignments).filter(Boolean).length;
+  const assignedInstanceCount = environments.reduce(
+    (count, environment) => count + Object.keys(environment.tool_instance_assignments || {}).length,
+    0,
+  );
 
   if (loading) {
     return <Card title="Zdefiniowane środowiska"><p className="text-sm text-gray-400">Loading...</p></Card>;
@@ -223,7 +253,7 @@ function EnvironmentsPanel() {
     <div className="space-y-6">
       <Card
         title="Zdefiniowane środowiska"
-        badge={<span className="text-xs text-gray-500">{environments.length} environments · {assignedToolCount} assigned tools</span>}
+        badge={<span className="text-xs text-gray-500">{environments.length} environments · {assignedToolCount} assigned tools · {assignedInstanceCount} instance bindings</span>}
       >
         <div className="grid grid-cols-2 md:grid-cols-5 gap-3 mb-4 text-xs">
           {ENVIRONMENT_KIND_OPTIONS.map((option) => (
@@ -422,6 +452,7 @@ function EnvironmentsPanel() {
                 <tr className="border-b border-gray-200 text-xs uppercase text-gray-500">
                   <th className="px-3 py-2 text-left">Tool</th>
                   <th className="px-3 py-2 text-left">Current environment</th>
+                  <th className="px-3 py-2 text-left">Current instance</th>
                   <th className="px-3 py-2 text-left">Assign</th>
                 </tr>
               </thead>
@@ -429,6 +460,14 @@ function EnvironmentsPanel() {
                 {tools.map((tool) => {
                   const currentEnvironmentId = tool.environment_id || toolAssignments[tool.name] || "";
                   const currentEnvironment = currentEnvironmentId ? environmentMap[currentEnvironmentId] : null;
+                  const currentInstanceName = currentEnvironment?.tool_instance_assignments?.[tool.name] || _toolCurrentInstanceName(tool);
+                  const currentInstance = tool.environment?.tool_instance
+                    || (Array.isArray(tool.instances) ? tool.instances.find((instance) => instance.name === currentInstanceName) : null)
+                    || null;
+                  const toolInstances = Array.isArray(tool.instances) ? tool.instances : [];
+                  const toolInstanceOptions = toolInstances.length > 0
+                    ? toolInstances
+                    : (_toolInstanceNames(tool).map((instanceName) => ({ name: instanceName })));
                   return (
                     <tr key={tool.name} className="border-b border-gray-100 hover:bg-gray-50">
                       <td className="px-3 py-3">
@@ -447,11 +486,25 @@ function EnvironmentsPanel() {
                           <span className="text-gray-400">—</span>
                         )}
                       </td>
+                      <td className="px-3 py-3 text-sm">
+                        {currentInstanceName ? (
+                          <div className="flex flex-col gap-1">
+                            <span className="font-medium text-gray-800">{currentInstanceName || "—"}</span>
+                            {tool.environment?.tool_instance && (
+                              <span className="text-xs text-gray-500 truncate" title={tool.environment.tool_instance.description || ""}>
+                                {tool.environment.tool_instance.kind}
+                              </span>
+                            )}
+                          </div>
+                        ) : (
+                          <span className="text-gray-400">—</span>
+                        )}
+                      </td>
                       <td className="px-3 py-3">
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-col gap-2">
                           <select
                             value={currentEnvironmentId}
-                            onChange={(e) => handleToolAssign(tool.name, e.target.value)}
+                            onChange={(e) => handleToolAssign(tool.name, e.target.value, currentInstanceName)}
                             disabled={savingTool === tool.name || environments.length === 0}
                             className="rounded-lg border px-3 py-2 text-xs disabled:opacity-50"
                           >
@@ -462,7 +515,26 @@ function EnvironmentsPanel() {
                               </option>
                             ))}
                           </select>
-                          {savingTool === tool.name && <span className="text-xs text-blue-600">Saving...</span>}
+                          <div className="flex items-center gap-2">
+                            {toolInstanceOptions.length > 0 ? (
+                              <select
+                                value={currentInstanceName}
+                                onChange={(e) => handleToolAssign(tool.name, currentEnvironmentId, e.target.value)}
+                                disabled={savingTool === tool.name || !currentEnvironmentId}
+                                className="min-w-[10rem] rounded-lg border px-3 py-2 text-xs disabled:opacity-50"
+                                title={currentEnvironmentId ? "Select a specific tool instance for this environment" : "Assign an environment first"}
+                              >
+                                {toolInstanceOptions.map((instance) => (
+                                  <option key={instance.name} value={instance.name}>
+                                    {_toolInstanceLabel(instance)}
+                                  </option>
+                                ))}
+                              </select>
+                            ) : (
+                              <span className="text-xs text-gray-400">No instances</span>
+                            )}
+                            {savingTool === tool.name && <span className="text-xs text-blue-600">Saving...</span>}
+                          </div>
                         </div>
                       </td>
                     </tr>
@@ -502,6 +574,7 @@ function EnvironmentsPanel() {
                     environment.tools.map((toolName) => (
                       <span key={toolName} className="rounded-full bg-blue-50 px-2 py-0.5 text-[11px] text-blue-700">
                         {toolName}
+                        {environment.tool_instance_assignments?.[toolName] ? ` · ${environment.tool_instance_assignments[toolName]}` : ""}
                       </span>
                     ))
                   ) : (

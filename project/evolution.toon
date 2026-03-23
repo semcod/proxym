@@ -1,4 +1,4 @@
-# code2llm/evolution | 1783 func | 207f | 2026-03-23
+# code2llm/evolution | 1792 func | 207f | 2026-03-23
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT-FUNC      TicketsPanel  CC=87  fan=56
@@ -25,9 +25,9 @@ NEXT[10] (ranked by impact):
       WHY: CC=64 exceeds 15
       EFFORT: ~1h  IMPACT: 1216
 
-  [7] !! SPLIT-FUNC      ToolsPanel  CC=51  fan=19
+  [7] !! SPLIT-FUNC      ToolsPanel  CC=51  fan=20
       WHY: CC=51 exceeds 15
-      EFFORT: ~1h  IMPACT: 969
+      EFFORT: ~1h  IMPACT: 1020
 
   [8] !! SPLIT-FUNC      ToolsJobQueue  CC=48  fan=16
       WHY: CC=48 exceeds 15
@@ -51,7 +51,7 @@ METRICS-TARGET:
   CC̄:          4.3 → ≤3.0
   max-CC:      94 → ≤20
   god-modules: 6 → 0
-  high-CC(≥15): 59 → ≤29
+  high-CC(≥15): 60 → ≤30
   hub-types:   0 → ≤0
 
 HISTORY:
