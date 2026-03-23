@@ -124,7 +124,7 @@ class TicketManager:
         return ticket
 
     def delete_ticket(self, ticket_id: str) -> bool:
-        from .utils.delete_ticket import delete_ticket_from_dict
+        from proxym.dashboard.utils.delete_ticket import delete_ticket_from_dict
         return delete_ticket_from_dict(self.tickets, ticket_id, self._save)
 
     def add_comment(self, ticket_id: str, comment: TicketComment) -> bool:

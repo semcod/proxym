@@ -1,4 +1,4 @@
-# proxy/flow | 1671 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1687 func | 12 pipelines | 14 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [IO]: args → list[str]
@@ -460,7 +460,7 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
 
-DATA_TYPES (by cross-function usage) [690 annotated, 51 inferred / 1671 functions]:
+DATA_TYPES (by cross-function usage) [692 annotated, 51 inferred / 1687 functions]:
   str                  consumed:393 produced:58   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:33  produced:108  !! HUB-TYPE → split interface
   str | None           consumed:106 produced:7    !! HUB-TYPE → split interface
@@ -476,10 +476,10 @@ DATA_TYPES (by cross-function usage) [690 annotated, 51 inferred / 1671 function
   list[dict]           consumed:8   produced:9  
   list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
-  Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
+  Ticket               consumed:8   produced:3  
   dict[str, str]       consumed:5   produced:5  
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:6   produced:4  
 
   HUB TYPES (consumed ≥10):
@@ -513,9 +513,9 @@ DATA_TYPES (by cross-function usage) [690 annotated, 51 inferred / 1671 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        count_complexity, validate_jsx_component, main, validate_jsx_component, count_complexity, main, validate_jsx_component, count_complexity, main, install_voice_deps
-  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
-  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
+  IO:        validate_jsx_component, count_complexity, main, count_complexity, validate_jsx_component, main, validate_jsx_component, count_complexity, main, validate_jsx_component
+  Cache:     ct, get, post, put, stored_list, r, apiCall, r, _callLLM, res
+  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, list_providers, cost_detailed, UserManager.__init__, UserManager.list_users, UserManager.sync_from_git_log, UserManager._save, shared_accounts
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:

@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T20:05:06Z'
+  analyzed_at: '2026-03-23T21:00:43Z'
   tool: code2llm
   stats:
-    files: 199
-    lines: 49126
-    functions: 1671
+    files: 204
+    lines: 49552
+    functions: 1687
     classes: 134
 health:
   cc_avg: 4.3
-  critical_count: 142
+  critical_count: 144
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -60,6 +60,11 @@ health:
   - type: cc_exceeded
     target: ToolsPanel
     value: 49
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: ToolsJobQueue
+    value: 48
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -111,11 +116,6 @@ health:
     target: VoiceChat
     value: 31
     limit: 10
-    severity: critical
-  - type: cc_exceeded
-    target: TicketCard
-    value: 29
-    limit: 15
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
@@ -985,6 +985,39 @@ modules:
   - name: handleStartStop
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/tools/ToolsJobQueue.jsx
+  lines: 164
+  classes: 0
+  methods: 8
+  cc_max: 48
+  inbound_deps: 0
+  exports:
+  - name: ToolsJobQueue
+    type: function
+    cc: 48
+    flag: split
+    fan_out: 16
+  - name: handleStartStop
+    type: function
+    cc: 2
+  - name: handleRetryJob
+    type: function
+    cc: 2
+  - name: handleRepairJob
+    type: function
+    cc: 5
+  - name: data
+    type: function
+    cc: 1
+  - name: details
+    type: function
+    cc: 1
+  - name: handleSelectJob
+    type: function
+    cc: 4
+  - name: handleCloseJobDetails
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/human/HumanJobsList.jsx
   lines: 81
   classes: 0
@@ -2319,6 +2352,23 @@ modules:
     fan_out: 14
 - path: validate_tasks_panel_refactoring.py
   lines: 174
+  classes: 0
+  methods: 3
+  cc_max: 13
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 7
+  - name: count_complexity
+    type: function
+    cc: 3
+  - name: main
+    type: function
+    cc: 13
+    fan_out: 11
+- path: validate_tools_panel_refactoring.py
+  lines: 170
   classes: 0
   methods: 3
   cc_max: 13
@@ -4927,7 +4977,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 3
-  inbound_deps: 1
+  inbound_deps: 0
   exports:
   - name: cmd_list_items
     type: function
@@ -5059,6 +5109,16 @@ modules:
   - name: TabNav
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx
+  lines: 43
+  classes: 0
+  methods: 1
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: ToolsPanelRefactored
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/components/voice_schemas.jsx
   lines: 187
   classes: 0
@@ -5484,6 +5544,32 @@ modules:
   - name: HumanTaskStats
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/tools/ToolsDispatch.jsx
+  lines: 14
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: ToolsDispatch
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/components/tools/ToolsRegistry.jsx
+  lines: 34
+  classes: 0
+  methods: 3
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: ToolsRegistry
+    type: function
+    cc: 1
+  - name: available
+    type: function
+    cc: 1
+  - name: unavailable
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/tools/_lifecycle.py
   lines: 21
   classes: 0
@@ -5556,7 +5642,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: project.sh
-  lines: 20
+  lines: 21
   classes: 0
   methods: 0
   cc_max: 0
@@ -5668,7 +5754,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 20
+  inbound_deps: 21
   exports:
   - name: print
     type: function
@@ -5842,6 +5928,22 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
+  - action: Split JobDetailsPanel (CC=62 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split TicketDispatchTable (CC=52 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolHealthPanel (CC=73 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolsPanel (CC=49 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
   - action: Split TicketCard (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -5854,22 +5956,6 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
-  - action: Split TicketsPanel (CC=87 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split filtered (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split JobDetailsPanel (CC=62 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split TicketDispatchTable (CC=52 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -5883,6 +5969,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.3
-  critical: 142
-  lines: 49126
+  critical: 144
+  lines: 49552
   note: Automated analysis

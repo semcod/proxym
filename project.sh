@@ -18,4 +18,4 @@ rm project/analysis.yaml
 #.venv/bin/redup scan . --functions-only -f toon --output ./project
 #.venv/bin/vallm batch ./src --recursive --semantic --model qwen2.5-coder:7b
 #vallm batch --parallel .
-.venv/bin/vallm batch . --recursive --output toon --output ./project
+.venv/bin/vallm batch . --recursive --format toon --output ./project

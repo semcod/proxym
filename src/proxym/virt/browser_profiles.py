@@ -173,7 +173,7 @@ def detect_firefox_profiles() -> list[BrowserProfile]:
 
 def detect_all_profiles() -> list[BrowserProfile]:
     """Detect all browser profiles on the host."""
-    from .utils.detect_chrome_profiles import detect_chrome_profiles, detect_chromium_profiles
+    from proxym.virt.utils.detect_chrome_profiles import detect_chrome_profiles, detect_chromium_profiles
     
     profiles: list[BrowserProfile] = []
     profiles.extend(detect_firefox_profiles())
