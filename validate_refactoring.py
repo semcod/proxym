@@ -14,33 +14,23 @@ from utils.validation_common import (
     print_complexity_analysis,
     print_summary_footer,
     run_validation,
+    run_validation_main,
 )
 
 def main():
     """Validate main refactoring."""
-    # Components to validate
-    components = {
-        'TicketsPanelRefactored.jsx': ['TicketsPanelRefactored'],
-        'TicketFilters.jsx': ['TicketFilters'],
-        'BulkOperations.jsx': ['BulkOperations'],
-        'TicketList.jsx': ['TicketList'],
-        'TicketStats.jsx': ['TicketStats']
-    }
-    
-    base_path = 'src/proxym/dashboard/components/tickets'
-    original_file = 'src/proxym/dashboard/components/tickets.jsx'
-    
-    benefits_text = """  ✅ Separated ticket management into focused components
-  ✅ Improved reusability of ticket logic
-  ✅ Enhanced testability with isolated components
-  ✅ Better maintainability through modular design"""
-    
-    return run_validation(
+    return run_validation_main(
         title="Main Refactoring",
-        components=components,
-        base_path=base_path,
-        original_file=original_file,
-        benefits_text=benefits_text
+        components={
+            'TicketsPanelRefactored.jsx': ['TicketsPanelRefactored'],
+            'TicketFilters.jsx': ['TicketFilters'],
+            'BulkOperations.jsx': ['BulkOperations'],
+            'TicketList.jsx': ['TicketList'],
+            'TicketStats.jsx': ['TicketStats']
+        },
+        base_path='src/proxym/dashboard/components/tickets',
+        original_file='src/proxym/dashboard/components/tickets.jsx',
+        benefits_bullet='ticket management'
     )
 
 if __name__ == "__main__":

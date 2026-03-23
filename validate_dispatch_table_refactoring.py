@@ -14,33 +14,25 @@ from utils.validation_common import (
     print_complexity_analysis,
     print_summary_footer,
     run_validation,
+    run_validation_main,
 )
 
 
 def main():
-    components = {
-        'DispatchTableHeader.jsx': ['DispatchTableHeader'],
-        'DispatchTableRow.jsx': ['DispatchTableRow'],
-        'TicketStatusBadges.jsx': ['TicketStatusBadges'],
-        'ProjectInfoResolver.jsx': ['ProjectInfoResolver'],
-        'DispatchActions.jsx': ['DispatchActions'],
-        'TicketDispatchTableRefactored.jsx': ['TicketDispatchTableRefactored']
-    }
-    
-    base_path = 'src/proxym/dashboard/components/tools'
-    original_file = 'src/proxym/dashboard/components/tools.jsx'
-    
-    benefits_text = """  ✅ Separated dispatch logic into focused components
-  ✅ Improved reusability of dispatch components
-  ✅ Enhanced testability with isolated components
-  ✅ Better maintainability through modular design"""
-    
-    return run_validation(
+    """Validate TicketDispatchTable refactoring."""
+    return run_validation_main(
         title="TicketDispatchTable Refactoring",
-        components=components,
-        base_path=base_path,
-        original_file=original_file,
-        benefits_text=benefits_text
+        components={
+            'DispatchTableHeader.jsx': ['DispatchTableHeader'],
+            'DispatchTableRow.jsx': ['DispatchTableRow'],
+            'TicketStatusBadges.jsx': ['TicketStatusBadges'],
+            'ProjectInfoResolver.jsx': ['ProjectInfoResolver'],
+            'DispatchActions.jsx': ['DispatchActions'],
+            'TicketDispatchTableRefactored.jsx': ['TicketDispatchTableRefactored']
+        },
+        base_path='src/proxym/dashboard/components/tools',
+        original_file='src/proxym/dashboard/components/tools.jsx',
+        benefits_bullet='dispatch logic'
     )
 
 if __name__ == "__main__":

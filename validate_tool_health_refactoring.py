@@ -14,33 +14,25 @@ from utils.validation_common import (
     print_complexity_analysis,
     print_summary_footer,
     run_validation,
+    run_validation_main,
 )
 
 
 def main():
-    components = {
-        'ToolHealthCard.jsx': ['ToolHealthCard'],
-        'ToolHealthDisplay.jsx': ['ToolHealthDisplay'],
-        'ToolHealthPanelRefactored.jsx': ['ToolHealthPanelRefactored'],
-        'ToolAvailabilityAlert.jsx': ['ToolAvailabilityAlert'],
-        'BulkAutoFix.jsx': ['BulkAutoFix'],
-        'DiagnosticActions.jsx': ['DiagnosticActions']
-    }
-    
-    base_path = 'src/proxym/dashboard/components/tools'
-    original_file = 'src/proxym/dashboard/components/tools.jsx'
-    
-    benefits_text = """  ✅ Separated health monitoring into focused components
-  ✅ Improved reusability of health components
-  ✅ Enhanced testability with isolated components
-  ✅ Better maintainability through modular design"""
-    
-    return run_validation(
+    """Validate ToolHealth refactoring."""
+    return run_validation_main(
         title="ToolHealth Refactoring",
-        components=components,
-        base_path=base_path,
-        original_file=original_file,
-        benefits_text=benefits_text
+        components={
+            'ToolHealthCard.jsx': ['ToolHealthCard'],
+            'ToolHealthDisplay.jsx': ['ToolHealthDisplay'],
+            'ToolHealthPanelRefactored.jsx': ['ToolHealthPanelRefactored'],
+            'ToolAvailabilityAlert.jsx': ['ToolAvailabilityAlert'],
+            'BulkAutoFix.jsx': ['BulkAutoFix'],
+            'DiagnosticActions.jsx': ['DiagnosticActions']
+        },
+        base_path='src/proxym/dashboard/components/tools',
+        original_file='src/proxym/dashboard/components/tools.jsx',
+        benefits_bullet='health monitoring'
     )
 
 if __name__ == "__main__":

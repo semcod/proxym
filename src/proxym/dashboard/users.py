@@ -239,6 +239,191 @@ class UserManager:
         except Exception:
             return None
 
+    def _read_pack_index(self, idx_path: Path) -> dict[str, int]:
+        """Read a pack index and return SHA -> pack offset mapping."""
+        try:
+            data = idx_path.read_bytes()
+        except Exception:
+            return {}
+
+        if len(data) < 8 or data[:4] != b"\xfftOc":
+            return {}
+
+        version = int.from_bytes(data[4:8], "big")
+        if version != 2:
+            return {}
+
+        offset = 8
+        fanout = [
+            int.from_bytes(data[offset + i * 4 : offset + (i + 1) * 4], "big")
+            for i in range(256)
+        ]
+        offset += 256 * 4
+        count = fanout[-1]
+
+        object_ids = [
+            data[offset + i * 20 : offset + (i + 1) * 20].hex()
+            for i in range(count)
+        ]
+        offset += count * 20
+
+        offset += count * 4  # CRC32 table
+
+        offsets_32 = [
+            int.from_bytes(data[offset + i * 4 : offset + (i + 1) * 4], "big")
+            for i in range(count)
+        ]
+        offset += count * 4
+
+        large_offset_indexes = [i for i, value in enumerate(offsets_32) if value & 0x80000000]
+        large_offsets: list[int] = []
+        for i, _index in enumerate(large_offset_indexes):
+            start = offset + i * 8
+            large_offsets.append(int.from_bytes(data[start : start + 8], "big"))
+
+        mapping: dict[str, int] = {}
+        large_iter = iter(large_offsets)
+        for sha, value in zip(object_ids, offsets_32):
+            if value & 0x80000000:
+                mapping[sha] = next(large_iter, 0)
+            else:
+                mapping[sha] = value
+        return mapping
+
+    def _apply_pack_delta(self, base: bytes, delta: bytes) -> bytes:
+        """Apply a Git pack delta to a base object body."""
+        def read_varint(buf: bytes, idx: int) -> tuple[int, int]:
+            result = 0
+            shift = 0
+            while True:
+                byte = buf[idx]
+                idx += 1
+                result |= (byte & 0x7F) << shift
+                if not (byte & 0x80):
+                    return result, idx
+                shift += 7
+
+        idx = 0
+        _base_size, idx = read_varint(delta, idx)
+        result_size, idx = read_varint(delta, idx)
+
+        out = bytearray()
+        while idx < len(delta):
+            cmd = delta[idx]
+            idx += 1
+            if cmd & 0x80:
+                copy_offset = 0
+                copy_size = 0
+
+                if cmd & 0x01:
+                    copy_offset |= delta[idx]
+                    idx += 1
+                if cmd & 0x02:
+                    copy_offset |= delta[idx] << 8
+                    idx += 1
+                if cmd & 0x04:
+                    copy_offset |= delta[idx] << 16
+                    idx += 1
+                if cmd & 0x08:
+                    copy_offset |= delta[idx] << 24
+                    idx += 1
+
+                if cmd & 0x10:
+                    copy_size |= delta[idx]
+                    idx += 1
+                if cmd & 0x20:
+                    copy_size |= delta[idx] << 8
+                    idx += 1
+                if cmd & 0x40:
+                    copy_size |= delta[idx] << 16
+                    idx += 1
+                if copy_size == 0:
+                    copy_size = 0x10000
+
+                out.extend(base[copy_offset : copy_offset + copy_size])
+            elif cmd:
+                out.extend(delta[idx : idx + cmd])
+                idx += cmd
+
+        result = bytes(out)
+        if len(result) != result_size:
+            raise ValueError("pack delta size mismatch")
+        return result
+
+    def _read_pack_object(self, pack_path: Path, offset: int) -> tuple[str, bytes] | None:
+        """Read an object from a pack file at the given offset."""
+        try:
+            with pack_path.open("rb") as f:
+                f.seek(offset)
+                first = f.read(1)
+                if not first:
+                    return None
+
+                first_byte = first[0]
+                obj_type_num = (first_byte >> 4) & 0x7
+                size = first_byte & 0x0F
+                shift = 4
+                while first_byte & 0x80:
+                    next_byte = f.read(1)
+                    if not next_byte:
+                        return None
+                    first_byte = next_byte[0]
+                    size |= (first_byte & 0x7F) << shift
+                    shift += 7
+
+                if obj_type_num in (6, 7):
+                    return None
+
+                type_map = {1: "commit", 2: "tree", 3: "blob", 4: "tag"}
+                obj_type = type_map.get(obj_type_num)
+                if obj_type is None:
+                    return None
+
+                decompressor = zlib.decompressobj()
+                chunks: list[bytes] = []
+                while True:
+                    chunk = f.read(8192)
+                    if not chunk:
+                        break
+                    data = decompressor.decompress(chunk)
+                    if data:
+                        chunks.append(data)
+                    if decompressor.eof:
+                        break
+
+                body = b"".join(chunks) + decompressor.flush()
+                if len(body) != size:
+                    # Some pack objects may be compressed in a single chunk, but if the
+                    # size differs we keep the parsed body anyway and let callers decide.
+                    pass
+                return obj_type, body
+        except Exception:
+            return None
+
+    def _read_git_object(self, git_dir: Path, sha: str) -> tuple[str, bytes] | None:
+        """Read a git object from loose storage or from packfiles."""
+        loose = self._read_loose_git_object(git_dir, sha)
+        if loose is not None:
+            return loose
+
+        pack_dir = git_dir / "objects" / "pack"
+        if not pack_dir.exists():
+            return None
+
+        for idx_path in pack_dir.glob("*.idx"):
+            offsets = self._read_pack_index(idx_path)
+            offset = offsets.get(sha.lower())
+            if offset is None:
+                continue
+            pack_path = idx_path.with_suffix(".pack")
+            if not pack_path.exists():
+                continue
+            obj = self._read_pack_object(pack_path, offset)
+            if obj is not None:
+                return obj
+
+        return None
+
     def _parse_git_identity_line(self, line: bytes) -> tuple[str, str] | None:
         """Parse an author/committer line from a git commit object."""
         payload = line[7:].decode("utf-8", "replace").strip()
@@ -294,7 +479,7 @@ class UserManager:
                 continue
 
             seen_commits.add(sha)
-            obj = self._read_loose_git_object(git_dir, sha)
+            obj = self._read_git_object(git_dir, sha)
             if obj is None:
                 continue
 

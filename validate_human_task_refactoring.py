@@ -14,35 +14,25 @@ from utils.validation_common import (
     print_complexity_analysis,
     print_summary_footer,
     run_validation,
+    run_validation_main,
 )
 
 
 def main():
     """Validate HumanTaskPanel refactoring."""
-    # Components to validate
-    components = {
-        'HumanTaskStats.jsx': ['HumanTaskStats'],
-        'HumanTaskBoard.jsx': ['HumanTaskBoard'],
-        'HumanTaskList.jsx': ['HumanTaskList'],
-        'HumanJobsList.jsx': ['HumanJobsList'],
-        'HumanViewControls.jsx': ['HumanViewControls'],
-        'HumanTaskPanelRefactored.jsx': ['HumanTaskPanelRefactored']
-    }
-    
-    base_path = 'src/proxym/dashboard/components/human'
-    original_file = 'src/proxym/dashboard/components/human.jsx'
-    
-    benefits_text = """  ✅ Separated human task management into focused components
-  ✅ Improved reusability of human task logic
-  ✅ Enhanced testability with isolated components
-  ✅ Better maintainability through modular design"""
-    
-    return run_validation(
+    return run_validation_main(
         title="HumanTaskPanel Refactoring",
-        components=components,
-        base_path=base_path,
-        original_file=original_file,
-        benefits_text=benefits_text
+        components={
+            'HumanTaskStats.jsx': ['HumanTaskStats'],
+            'HumanTaskBoard.jsx': ['HumanTaskBoard'],
+            'HumanTaskList.jsx': ['HumanTaskList'],
+            'HumanJobsList.jsx': ['HumanJobsList'],
+            'HumanViewControls.jsx': ['HumanViewControls'],
+            'HumanTaskPanelRefactored.jsx': ['HumanTaskPanelRefactored']
+        },
+        base_path='src/proxym/dashboard/components/human',
+        original_file='src/proxym/dashboard/components/human.jsx',
+        benefits_bullet='human task management'
     )
 
 if __name__ == "__main__":

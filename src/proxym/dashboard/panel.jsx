@@ -34,7 +34,6 @@ function Dashboard() {
           />
         )}
         {data.tab === "projects" && <ProjectsPanel selectedProject={data.selectedProject} setSelectedProject={data.setSelectedProject} />}
-        {data.tab === "human" && <HumanTaskPanel />}
         {data.tab === "diagnostics" && <DiagnosticsPanel />}
         {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
         {/* More dropdown tabs (legacy, still accessible) */}
@@ -42,7 +41,6 @@ function Dashboard() {
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
         {data.tab === "tasks" && <TasksPanel />}
-        {data.tab === "tickets" && <TicketsPanel />}
         {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
         {data.tab === "environments" && <EnvironmentsPanel />}
         {data.tab === "users" && <UsersPanel />}

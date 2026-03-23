@@ -943,16 +943,24 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
 
 // ── TasksPanel (main) ────────────────────────────────────────
 
+function _isHumanTicket(ticket) {
+  return ticket?.assigned_tool?.tool === "human";
+}
+
 function TasksPanel() {
   const { tickets, sprints, projects, queue, jobs, tools, loading, refresh } = useTasksData();
   const [view, setView] = useState("board"); // board | list | table
   const [filterStatus, setFilterStatus] = useState("");
+  const [filterAgent, setFilterAgent] = useState(""); // "" = all, "human" = human only, "auto" = automated only
   const [selectedTickets, setSelectedTickets] = useState(new Set());
 
   const filtered = React.useMemo(() => {
-    if (!filterStatus) return tickets;
-    return tickets.filter(t => t.status === filterStatus);
-  }, [tickets, filterStatus]);
+    let result = tickets;
+    if (filterAgent === "human") result = result.filter(_isHumanTicket);
+    else if (filterAgent === "auto") result = result.filter(t => !_isHumanTicket(t));
+    if (filterStatus) result = result.filter(t => t.status === filterStatus);
+    return result;
+  }, [tickets, filterStatus, filterAgent]);
 
   const boardColumns = React.useMemo(() => {
     const cols = {};
@@ -1088,6 +1096,16 @@ function TasksPanel() {
               Table
             </button>
           </div>
+          <select value={filterAgent} onChange={e => setFilterAgent(e.target.value)}
+            className={`text-xs px-2 py-1 border rounded font-medium ${
+              filterAgent === "human" ? "border-amber-300 bg-amber-50 text-amber-700" :
+              filterAgent === "auto" ? "border-indigo-300 bg-indigo-50 text-indigo-700" :
+              "text-gray-600"
+            }`}>
+            <option value="">All tasks</option>
+            <option value="auto">🤖 Automated</option>
+            <option value="human">👤 Human</option>
+          </select>
           <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
             className="text-xs px-2 py-1 border rounded text-gray-600">
             <option value="">All statuses</option>

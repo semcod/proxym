@@ -3,22 +3,22 @@ flowchart TD
     scripts_proxym_voice_chat["scripts.proxym-voice-chat<br/>3 funcs"]
     scripts_seed_sprint8["scripts.seed_sprint8<br/>1 funcs"]
     services_vscode["services.vscode<br/>1 funcs"]
-    src_proxym["src.proxym<br/>1653 funcs"]
+    src_proxym["src.proxym<br/>1685 funcs"]
     utils_validation_common["utils.validation_common<br/>8 funcs"]
-    validate_dispatch_table_refactoring["validate_dispatch_table_refactoring<br/>7 funcs"]
-    validate_human_task_refactoring["validate_human_task_refactoring<br/>7 funcs"]
-    validate_refactoring["validate_refactoring<br/>7 funcs"]
-    validate_tasks_panel_refactoring["validate_tasks_panel_refactoring<br/>7 funcs"]
-    validate_tool_health_refactoring["validate_tool_health_refactoring<br/>7 funcs"]
-    validate_tools_panel_refactoring["validate_tools_panel_refactoring<br/>7 funcs"]
+    validate_dispatch_table_refactoring["validate_dispatch_table_refactoring<br/>1 funcs"]
+    validate_human_task_refactoring["validate_human_task_refactoring<br/>1 funcs"]
+    validate_refactoring["validate_refactoring<br/>1 funcs"]
+    validate_tasks_panel_refactoring["validate_tasks_panel_refactoring<br/>1 funcs"]
+    validate_tool_health_refactoring["validate_tool_health_refactoring<br/>1 funcs"]
+    validate_tools_panel_refactoring["validate_tools_panel_refactoring<br/>1 funcs"]
     src_proxym ==>|171| services_vscode
     utils_validation_common ==>|27| services_vscode
-    validate_refactoring ==>|20| services_vscode
-    validate_dispatch_table_refactoring ==>|20| services_vscode
-    validate_human_task_refactoring ==>|20| services_vscode
-    validate_tool_health_refactoring ==>|20| services_vscode
-    validate_tasks_panel_refactoring ==>|20| services_vscode
-    validate_tools_panel_refactoring ==>|20| services_vscode
     scripts_proxym_voice_chat ==>|11| services_vscode
     scripts_seed_sprint8 ==>|11| services_vscode
+    validate_refactoring -->|1| utils_validation_common
+    validate_tool_health_refactoring -->|1| utils_validation_common
+    validate_human_task_refactoring -->|1| utils_validation_common
+    validate_tools_panel_refactoring -->|1| utils_validation_common
+    validate_tasks_panel_refactoring -->|1| utils_validation_common
+    validate_dispatch_table_refactoring -->|1| utils_validation_common
     docs_open_webui_tools -->|1| src_proxym

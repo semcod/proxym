@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 207
-- **Lines**: 51257
-- **Functions**: 1803
+- **Lines**: 51282
+- **Functions**: 1799
 - **Classes**: 140
 - **Avg CC**: 4.4
-- **Critical (CC≥10)**: 155
+- **Critical (CC≥10)**: 159
 
 ## Architecture
 
@@ -25,13 +25,13 @@
 
 - `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
 
-### root/ (7 files, 975L, 42 functions)
+### root/ (7 files, 306L, 6 functions)
 
-- `validate_dispatch_table_refactoring.py` — 149L, 7 methods, CC↑10
-- `validate_human_task_refactoring.py` — 167L, 7 methods, CC↑10
-- `validate_refactoring.py` — 165L, 7 methods, CC↑10
-- `validate_tasks_panel_refactoring.py` — 159L, 7 methods, CC↑10
-- `validate_tool_health_refactoring.py` — 149L, 7 methods, CC↑10
+- `validate_dispatch_table_refactoring.py` — 47L, 1 methods, CC↑1
+- `validate_human_task_refactoring.py` — 49L, 1 methods, CC↑1
+- `validate_refactoring.py` — 47L, 1 methods, CC↑1
+- `validate_tasks_panel_refactoring.py` — 48L, 1 methods, CC↑1
+- `validate_tool_health_refactoring.py` — 47L, 1 methods, CC↑1
 - _2 more files_
 
 ### scripts/ (8 files, 1330L, 25 functions)
@@ -102,21 +102,21 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 2267L, 133 functions)
+### src/proxym/dashboard/ (13 files, 2553L, 145 functions)
 
-- `panel.jsx` — 57L, 7 methods, CC↑18
+- `panel.jsx` — 69L, 7 methods, CC↑18
 - `_tickets_api.py` — 456L, 20 methods, CC↑17
+- `users.py` — 623L, 31 methods, CC↑17
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
-- `_projects_api.py` — 197L, 9 methods, CC↑10
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 8410L, 577 functions)
+### src/proxym/dashboard/components/ (21 files, 8715L, 597 functions)
 
 - `tickets.jsx` — 1449L, 87 methods, CC↑94
 - `tools.jsx` — 1529L, 108 methods, CC↑87
+- `tasks.jsx` — 1282L, 89 methods, CC↑78
 - `human.jsx` — 366L, 18 methods, CC↑65
-- `tasks.jsx` — 978L, 69 methods, CC↑64
 - `environments.jsx` — 611L, 30 methods, CC↑59
 - _16 more files_
 
@@ -163,9 +163,9 @@
 - `BulkAutoFix.jsx` — 62L, 1 methods, CC↑15
 - _12 more files_
 
-### src/proxym/dashboard/hooks/ (1 files, 303L, 41 functions)
+### src/proxym/dashboard/hooks/ (1 files, 299L, 41 functions)
 
-- `useDashboardData.js` — 303L, 41 methods, CC↑8
+- `useDashboardData.js` — 299L, 41 methods, CC↑8
 
 ### src/proxym/dashboard/tickets/ (4 files, 952L, 63 functions)
 
@@ -298,13 +298,15 @@
 - **HealthTrends** (function, CC=15) ⚠ split
 - **ToolHealthPanel** (function, CC=76) ⚠ split
 - **ToolsPanel** (function, CC=57) ⚠ split
-- **useHumanTasks** (function, CC=18) ⚠ split
-- **HumanTaskPanel** (function, CC=65) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **TaskCardMeta** (function, CC=35) ⚠ split
 - **TaskJobBadge** (function, CC=25) ⚠ split
+- **TaskBulkEditBar** (function, CC=30) ⚠ split
+- **TaskTicketCard** (function, CC=16) ⚠ split
 - **QuickTaskCreator** (function, CC=27) ⚠ split
-- **TasksPanel** (function, CC=64) ⚠ split
+- **TasksPanel** (function, CC=78) ⚠ split
+- **useHumanTasks** (function, CC=18) ⚠ split
+- **HumanTaskPanel** (function, CC=65) ⚠ split
 - **EnvironmentsPanel** (function, CC=59) ⚠ split
 - **ToolsJobQueue** (function, CC=48) ⚠ split
 - **HumanJobsList** (function, CC=37) ⚠ split
@@ -340,8 +342,10 @@
 - **useCallback** (function, CC=18) ⚠ split
 - **Dashboard** (function, CC=18) ⚠ split
 - **create_ticket** (function, CC=17) ⚠ split
+- **SetupPanel** (function, CC=17) ⚠ split
 - **DiagnosticActions** (function, CC=17) ⚠ split
-- **SetupPanel** (function, CC=16) ⚠ split
+- **UserManager** (class, CC̄=6.2)
+  - `_collect_git_authors_from_objects` CC=17 ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
@@ -365,14 +369,11 @@
 
 - **TicketsPanel** — fan-out=56: Orchestrates 56 calls
 - **EnvironmentsPanel** — fan-out=42: Orchestrates 42 calls
-- **useDashboardData** — fan-out=33: Orchestrates 33 calls
+- **useDashboardData** — fan-out=32: Orchestrates 32 calls
+- **TasksPanel** — fan-out=32: Orchestrates 32 calls
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
 - **create_ticket** — fan-out=29: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
-- **chat_completions** — fan-out=27: OpenAI-compatible chat completions with intelligent routing.
-
-Extra headers:
-  X
 
 ## Refactoring Priorities
 
@@ -381,13 +382,13 @@ Extra headers:
 | 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 5 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 6 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
 | 7 | Split TaskCardMeta (CC=35 → target CC<10) | high | low |
 | 8 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
-| 9 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
-| 10 | Split TasksPanel (CC=64 → target CC<10) | high | low |
+| 9 | Split TaskBulkEditBar (CC=30 → target CC<10) | high | low |
+| 10 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 
 ## Context for LLM
 
