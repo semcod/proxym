@@ -1,8 +1,6 @@
 // components/tools.jsx — ToolsPanel: tool registry, dispatch, job queue.
 // Depends on: React (useState, useCallback, useEffect), Card, StatusBadge, get, post from api.js
 
-import React, { useState, useCallback, useEffect } from 'react';
-
 const CATEGORY_LABELS = {
   ide: "IDE",
   agent_cli: "CLI Agent",
@@ -168,8 +166,65 @@ function TicketDispatchTable({ tools, onDispatch }) {
     }
   };
 
-  const getToolInfo = (toolName) => {
-    return tools.find(t => t.name === toolName);
+  const getStatusBadgeClass = (status) => {
+    if (status === 'done') return 'bg-emerald-100 text-emerald-700';
+    if (status === 'in_progress') return 'bg-blue-100 text-blue-700';
+    if (status === 'todo') return 'bg-gray-100 text-gray-700';
+    return 'bg-yellow-100 text-yellow-700';
+  };
+
+  const getPriorityBadgeClass = (priority) => {
+    if (priority === 'high') return 'bg-red-100 text-red-700';
+    if (priority === 'medium') return 'bg-amber-100 text-amber-700';
+    return 'bg-green-100 text-green-700';
+  };
+
+  const getToolCategoryClass = (category) => {
+    if (category === 'agent_cli') return 'bg-purple-100 text-purple-700';
+    if (category === 'ide') return 'bg-blue-100 text-blue-700';
+    return 'bg-amber-100 text-amber-700';
+  };
+
+  const renderCurrentTool = (currentTool, toolInfo) => {
+    if (!currentTool) {
+      return <span className="text-xs text-gray-400">None</span>;
+    }
+
+    return (
+      <div className="flex items-center gap-1">
+        <span className="text-xs font-medium">{currentTool.tool}</span>
+        {currentTool.agent_mode && (
+          <span className="text-xs text-gray-400">({currentTool.agent_mode})</span>
+        )}
+        {toolInfo && (
+          <span className={`text-xs px-1.5 py-0.5 rounded ${getToolCategoryClass(toolInfo.category)}`}>
+            {toolInfo.category?.replace('_', ' ')}
+          </span>
+        )}
+      </div>
+    );
+  };
+
+  const renderStatusBadge = (ticket) => {
+    const statusClass = getStatusBadgeClass(ticket.status);
+    const displayStatus = ticket.status?.replace('_', ' ') || 'todo';
+    
+    return (
+      <span className={`text-xs px-2 py-0.5 rounded-full ${statusClass}`}>
+        {displayStatus}
+      </span>
+    );
+  };
+
+  const renderPriorityBadge = (ticket) => {
+    const priorityClass = getPriorityBadgeClass(ticket.priority);
+    const displayPriority = ticket.priority || 'medium';
+    
+    return (
+      <span className={`text-xs px-2 py-0.5 rounded ${priorityClass}`}>
+        {displayPriority}
+      </span>
+    );
   };
 
   if (loading) {
@@ -208,7 +263,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
           <tbody>
             {tickets.map(ticket => {
               const currentTool = ticket.assigned_tool;
-              const toolInfo = currentTool ? getToolInfo(currentTool.tool) : null;
+              const toolInfo = currentTool ? tools.find(t => t.name === currentTool.tool) : null;
               
               return (
                 <tr key={ticket.id} className="border-b border-gray-100 hover:bg-gray-50">
@@ -219,44 +274,13 @@ function TicketDispatchTable({ tools, onDispatch }) {
                     </div>
                   </td>
                   <td className="py-2 px-3">
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${
-                      ticket.status === 'done' ? 'bg-emerald-100 text-emerald-700' :
-                      ticket.status === 'in_progress' ? 'bg-blue-100 text-blue-700' :
-                      ticket.status === 'todo' ? 'bg-gray-100 text-gray-700' :
-                      'bg-yellow-100 text-yellow-700'
-                    }`}>
-                      {ticket.status?.replace('_', ' ') || 'todo'}
-                    </span>
+                    {renderStatusBadge(ticket)}
                   </td>
                   <td className="py-2 px-3">
-                    <span className={`text-xs px-2 py-0.5 rounded ${
-                      ticket.priority === 'high' ? 'bg-red-100 text-red-700' :
-                      ticket.priority === 'medium' ? 'bg-amber-100 text-amber-700' :
-                      'bg-green-100 text-green-700'
-                    }`}>
-                      {ticket.priority || 'medium'}
-                    </span>
+                    {renderPriorityBadge(ticket)}
                   </td>
                   <td className="py-2 px-3">
-                    {currentTool ? (
-                      <div className="flex items-center gap-1">
-                        <span className="text-xs font-medium">{currentTool.tool}</span>
-                        {currentTool.agent_mode && (
-                          <span className="text-xs text-gray-400">({currentTool.agent_mode})</span>
-                        )}
-                        {toolInfo && (
-                          <span className={`text-xs px-1.5 py-0.5 rounded ${
-                            toolInfo.category === 'agent_cli' ? 'bg-purple-100 text-purple-700' :
-                            toolInfo.category === 'ide' ? 'bg-blue-100 text-blue-700' :
-                            'bg-amber-100 text-amber-700'
-                          }`}>
-                            {toolInfo.category?.replace('_', ' ')}
-                          </span>
-                        )}
-                      </div>
-                    ) : (
-                      <span className="text-xs text-gray-400">None</span>
-                    )}
+                    {renderCurrentTool(currentTool, toolInfo)}
                   </td>
                   <td className="py-2 px-3">
                     <div className="flex items-center gap-1">
@@ -367,7 +391,7 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
       </Card>
 
       <Card title="Dispatch">
-        <DispatchForm tools={tools} onDispatch={refresh} />
+        <TicketDispatchTable tools={tools} onDispatch={refresh} />
       </Card>
 
       <Card title="Job Queue">

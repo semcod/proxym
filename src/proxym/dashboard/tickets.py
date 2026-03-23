@@ -63,6 +63,19 @@ class ToolAssignment(BaseModel):
     completed_at: float = 0
 
 
+class JobExecution(BaseModel):
+    """Snapshot of the latest job execution for a ticket."""
+    job_id: str = ""
+    tool: str = ""
+    status: str = "queued"  # queued, running, done, failed, cancelled
+    started_at: float = 0
+    finished_at: float = 0
+    duration_s: float = 0
+    error: str = ""
+    files_changed: list[str] = Field(default_factory=list)
+    stdout_tail: str = ""  # last ~500 chars of output
+
+
 class TicketComment(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4())[:8])
     author: str = ""  # tool name or user
@@ -81,6 +94,7 @@ class Ticket(BaseModel):
     type: TicketType = TicketType.TASK
     sprint_id: str = ""
     assigned_tool: ToolAssignment | None = None
+    last_execution: JobExecution | None = None
     tags: list[str] = Field(default_factory=list)
     files: list[str] = Field(default_factory=list)  # affected file paths
     comments: list[TicketComment] = Field(default_factory=list)
@@ -114,6 +128,7 @@ class Ticket(BaseModel):
             "type": self.type.value,
             "sprint_id": self.sprint_id,
             "assigned_tool": self.assigned_tool.model_dump() if self.assigned_tool else None,
+            "last_job": self.last_execution.model_dump() if self.last_execution else None,
             "tags": self.tags,
             "files": self.files,
             "comments_count": len(self.comments),
