@@ -27,6 +27,7 @@ COPY --from=builder /dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm -rf /tmp/*.whl
 
 # Copy config
+COPY docker-compose.yml /app/
 COPY .env.example .env.example
 COPY frontend/ /app/frontend/
 RUN chown -R proxy:proxy /app/frontend/

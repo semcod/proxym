@@ -5,8 +5,8 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 78
-- **Lines**: 24959
-- **Functions**: 809
+- **Lines**: 24991
+- **Functions**: 813
 - **Classes**: 77
 - **Avg CC**: 3.8
 - **Critical (CC≥10)**: 49
@@ -93,13 +93,13 @@
 - `panel.jsx` — 36L, 6 methods, CC↑10
 - `api.js` — 30L, 10 methods, CC↑3
 
-### src/proxym/dashboard/components/ (10 files, 1867L, 132 functions)
+### src/proxym/dashboard/components/ (10 files, 1899L, 136 functions)
 
 - `voice.jsx` — 521L, 46 methods, CC↑70
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
+- `diagnostics.jsx` — 149L, 8 methods, CC↑26
 - `tickets.jsx` — 471L, 20 methods, CC↑20
-- `diagnostics.jsx` — 117L, 4 methods, CC↑16
 - _5 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
@@ -169,6 +169,7 @@
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
+- **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **chat_completions** (function, CC=23) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
@@ -181,7 +182,6 @@
 - **Sprint** (class, CC̄=7.0)
 - **TicketManager** (class, CC̄=4.2)
   - `list_tickets` CC=17 ⚠ split
-- **DiagnosticsPanel** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
 - **_StateMixin** (class, CC̄=5.0)
@@ -195,25 +195,25 @@
 
 Extra headers:
   X
+- **DiagnosticsPanel** — fan-out=22: Orchestrates 22 calls
 - **useDashboardData** — fan-out=20: Orchestrates 20 calls
 - **run_all_tests** — fan-out=19: Run all diagnostic tests and return comprehensive status.
 - **LogPanel** — fan-out=19: Orchestrates 19 calls
-- **TicketsPanel** — fan-out=18: Orchestrates 18 calls
 
 ## Refactoring Priorities
 
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
 | 1 | Split VoiceChat (CC=68 → target CC<10) | high | low |
-| 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 3 | Split VoiceChat (CC=70 → target CC<10) | high | low |
+| 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
+| 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 5 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
-| 6 | Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes) | high | high |
-| 7 | Split god module TODO/voice_fixed.jsx (613L, 0 classes) | high | high |
-| 8 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 9 | Split god module src/proxym/api/diagnostics.py (628L, 0 classes) | high | high |
-| 10 | Split god module src/proxym/dashboard/__init__.py (660L, 10 classes) | high | high |
+| 5 | Split VoiceChat (CC=70 → target CC<10) | high | low |
+| 6 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 7 | Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes) | high | high |
+| 8 | Split god module TODO/voice_fixed.jsx (613L, 0 classes) | high | high |
+| 9 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 10 | Split god module src/proxym/api/diagnostics.py (628L, 0 classes) | high | high |
 
 ## Context for LLM
 

@@ -73,10 +73,12 @@ def _usage_tokens(resp) -> tuple[int, int]:
 
 
 def _response_to_dict(resp):
-    if hasattr(resp, "model_dump"):
-        return resp.model_dump()
     if isinstance(resp, dict):
         return resp
+    if hasattr(resp, "model_dump"):
+        dumped = resp.model_dump()
+        if isinstance(dumped, dict):
+            return dumped
     if hasattr(resp, "choices"):
         message = getattr(resp.choices[0], "message", None)
         raw_content = getattr(message, "content", "")
@@ -165,7 +167,7 @@ async def chat_completions(
         else:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=502, detail=str(exc)) from exc
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
 
     prompt_tokens, completion_tokens = _usage_tokens(resp)
     cost = ((prompt_tokens + completion_tokens) / 1_000_000) if (prompt_tokens or completion_tokens) else 0.0

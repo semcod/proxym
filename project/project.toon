@@ -1,7 +1,6 @@
-# proxy | 125f 23859L | python:104/javascript:21
+# proxy | 125f 23859L | javascript:21/python:104
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[125]:
-  src/proxym/cli/tickets.py,253
   TODO/voice_fixed.jsx,517
   TODO/vscode_api.py,177
   docs/open-webui-tools/proxym_tools.py,75
@@ -30,6 +29,7 @@ M[125]:
   src/proxym/cli/chat.py,173
   src/proxym/cli/dsl.py,220
   src/proxym/cli/system.py,162
+  src/proxym/cli/tickets.py,253
   src/proxym/cli/tts.py,65
   src/proxym/cli/vms.py,94
   src/proxym/cli/voice.py,64
@@ -127,19 +127,8 @@ M[125]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
-  src/proxym/cli/tickets.py:
-    i: proxym.cli._client.{make_client,print_json,print_table}
-    e: cmd_ticket_list,cmd_ticket_create,cmd_ticket_show,cmd_ticket_update,cmd_ticket_assign,cmd_ticket_comment,cmd_ticket_delete,cmd_sprint_list
-    cmd_ticket_list(args)
-    cmd_ticket_create(args)
-    cmd_ticket_show(args)
-    cmd_ticket_update(args)
-    cmd_ticket_assign(args)
-    cmd_ticket_comment(args)
-    cmd_ticket_delete(args)
-    cmd_sprint_list(args)
   TODO/voice_fixed.jsx:
-    e: VoiceChat,apiCall,executeDSL,matchDSL
+    e: matchDSL,executeDSL,VoiceChat,apiCall
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -326,6 +315,17 @@ D:
     _print_status_human(output:dict)->None
     cmd_status(args)
     cmd_models(args)
+  src/proxym/cli/tickets.py:
+    i: proxym.cli._client.{make_client,print_json,print_table}
+    e: cmd_ticket_list,cmd_ticket_create,cmd_ticket_show,cmd_ticket_update,cmd_ticket_assign,cmd_ticket_comment,cmd_ticket_delete,cmd_sprint_list
+    cmd_ticket_list(args)
+    cmd_ticket_create(args)
+    cmd_ticket_show(args)
+    cmd_ticket_update(args)
+    cmd_ticket_assign(args)
+    cmd_ticket_comment(args)
+    cmd_ticket_delete(args)
+    cmd_sprint_list(args)
   src/proxym/cli/tts.py:
     i: shutil,subprocess,structlog
     e: TTSEngine
@@ -414,7 +414,7 @@ D:
     delete_account(account_id:str)
     bind_tool(account_id:str;req:BindToolReq)
   src/proxym/dashboard/api.js:
-    e: _headers,_debug,_key,_api
+    e: _debug,_key,_api,_headers
     _api()
     _key()
     _debug()
@@ -423,7 +423,7 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountsPanel,NewAccountForm,AccountRow
+    e: NewAccountForm,AccountsPanel,AccountRow
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -443,7 +443,7 @@ D:
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagVSCode,DiagProxy
+    e: DiagProxy,DiagVSCode
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
@@ -464,14 +464,14 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: ProvidersCard,BudgetCards,CostSummary,OverviewTab,SystemCard
+    e: ProvidersCard,OverviewTab,CostSummary,SystemCard,BudgetCards
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateTicketForm,TicketsPanel,SprintCard,CreateSprintForm,useTickets,TicketCard
+    e: CreateTicketForm,useTickets,TicketsPanel,TicketCard,CreateSprintForm,SprintCard
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -479,13 +479,13 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,StateBadge,StatusBadge,CostBar
+    e: CostBar,StateBadge,Card,StatusBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: useVMSelection,_compareByLastStarted,_compareBySize,_compareByCreated,_compareByName,VMsPanel,useVMSort,_compareByState
+    e: _compareByName,_compareByLastStarted,_compareByState,useVMSelection,VMCard,_compareByCreated,useVMSort,_compareBySize
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -495,7 +495,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: VoiceChat,apiCall,executeDSL,matchDSL
+    e: matchDSL,executeDSL,VoiceChat,apiCall
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -505,7 +505,7 @@ D:
     stopSpeaking()
     stopAll()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useLogs,useModels,useHealth,useResources,useBudget,useDashboardData,useProviders
+    e: useResources,useBudget,useModels,useProviders,useLogs,useHealth,useDashboardData
     useHealth()
     useBudget()
     useModels()
@@ -525,7 +525,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDuration,formatDate
+    e: formatSize,formatDate,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)

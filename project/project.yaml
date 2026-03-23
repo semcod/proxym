@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T08:36:43Z'
+  analyzed_at: '2026-03-23T08:37:57Z'
   tool: code2llm
   stats:
     files: 78
-    lines: 24959
-    functions: 809
+    lines: 24991
+    functions: 813
     classes: 77
 health:
   cc_avg: 3.8
@@ -57,6 +57,16 @@ health:
     value: 29
     limit: 15
     severity: critical
+  - type: cc_exceeded
+    target: DiagnosticsPanel
+    value: 26
+    limit: 15
+    severity: critical
+  - type: high_fan_out
+    target: DiagnosticsPanel
+    value: 22
+    limit: 10
+    severity: critical
   - type: high_fan_out
     target: useDashboardData
     value: 20
@@ -65,11 +75,6 @@ health:
   - type: cc_exceeded
     target: chat_completions
     value: 23
-    limit: 15
-    severity: error
-  - type: cc_exceeded
-    target: processInput
-    value: 21
     limit: 15
     severity: error
   - type: cc_exceeded
@@ -104,16 +109,11 @@ health:
     severity: error
   - type: cc_exceeded
     target: processInput
-    value: 20
+    value: 21
     limit: 15
     severity: error
   - type: cc_exceeded
-    target: DiagExtensions
-    value: 20
-    limit: 15
-    severity: error
-  - type: cc_exceeded
-    target: TicketsPanel
+    target: processInput
     value: 20
     limit: 15
     severity: error
@@ -555,6 +555,39 @@ modules:
   - name: DiagProviders
     type: function
     cc: 10
+- path: src/proxym/dashboard/components/diagnostics.jsx
+  lines: 149
+  classes: 0
+  methods: 8
+  cc_max: 26
+  inbound_deps: 0
+  exports:
+  - name: DiagnosticsPanel
+    type: function
+    cc: 26
+    flag: split
+    fan_out: 22
+  - name: runTests
+    type: function
+    cc: 3
+  - name: r
+    type: function
+    cc: 1
+  - name: find
+    type: function
+    cc: 7
+  - name: copyErrorsToClipboard
+    type: function
+    cc: 7
+  - name: failedTests
+    type: function
+    cc: 5
+  - name: lines
+    type: function
+    cc: 4
+  - name: issues
+    type: function
+    cc: 3
 - path: src/proxym/api/completions.py
   lines: 193
   classes: 0
@@ -914,27 +947,6 @@ modules:
     - name: update_ticket
       cc: 14
       fan_out: 11
-- path: src/proxym/dashboard/components/diagnostics.jsx
-  lines: 117
-  classes: 0
-  methods: 4
-  cc_max: 16
-  inbound_deps: 0
-  exports:
-  - name: DiagnosticsPanel
-    type: function
-    cc: 16
-    flag: split
-    fan_out: 14
-  - name: runTests
-    type: function
-    cc: 3
-  - name: r
-    type: function
-    cc: 1
-  - name: find
-    type: function
-    cc: 1
 - path: src/proxym/api/diagnostics.py
   lines: 628
   classes: 0
@@ -2614,6 +2626,9 @@ hotspots:
   fan_out: 33
   note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
     \  X"
+- name: DiagnosticsPanel
+  fan_out: 22
+  note: Orchestrates 22 calls
 - name: useDashboardData
   fan_out: 20
   note: Orchestrates 20 calls
@@ -2632,27 +2647,28 @@ hotspots:
 - name: _detect_chromium_family
   fan_out: 17
   note: Detect profiles for Chrome/Chromium from Local State file.
-- name: ollama_status
-  fan_out: 17
-  note: Check Ollama connectivity and list available local models.
 refactoring:
   priorities:
   - action: Split VoiceChat (CC=68 → target CC<10)
     impact: high
     effort: low
     module: voice_fixed.jsx
+  - action: Split DiagnosticsPanel (CC=26 → target CC<10)
+    impact: high
+    effort: low
+    module: diagnostics.jsx
   - action: Split LogPanel (CC=34 → target CC<10)
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VoiceChat (CC=70 → target CC<10)
-    impact: high
-    effort: low
-    module: voice.jsx
   - action: Split VMsPanel (CC=32 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split VoiceChat (CC=70 → target CC<10)
+    impact: high
+    effort: low
+    module: voice.jsx
   - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -2676,22 +2692,18 @@ refactoring:
     impact: medium
     effort: low
     module: tickets.py
-  - action: Split chat_completions (CC=23 → target CC<10)
+  - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
-    module: completions.py
-  - action: Split processInput (CC=21 → target CC<10)
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split table_body_rows (CC=21 → target CC<10)
     impact: medium
     effort: low
-    module: voice_fixed.jsx
-  - action: Split ctrl (CC=15 → target CC<10)
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split no_rows (CC=21 → target CC<10)
     impact: medium
     effort: low
-    module: voice_fixed.jsx
-  - action: Split formatToolResult (CC=19 → target CC<10)
-    impact: medium
-    effort: low
-    module: voice_fixed.jsx
+    module: coverage_html_cb_dd2e7eb5.js
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -2706,5 +2718,5 @@ evolution:
 - date: '2026-03-23'
   cc_avg: 3.8
   critical: 49
-  lines: 24959
+  lines: 24991
   note: Automated analysis
