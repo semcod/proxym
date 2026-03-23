@@ -109,6 +109,7 @@ _COMPONENT_MAP: dict[str, str] = {
     "diag-extensions":    "components/diagnostics/DiagExtensions.jsx",
     "diag-agent":         "components/diagnostics/DiagAgent.jsx",
     "tools":              "components/tools.jsx",
+    "environments":       "components/environments.jsx",
     "home":               "components/home.jsx",
     "tasks":              "components/tasks.jsx",
     "system":             "components/system.jsx",
