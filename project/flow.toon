@@ -1,6 +1,6 @@
 # proxy/flow | 813 func | 12 pipelines | 10 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:1, IO:4, Refactor:2, Unknown:5):
+PIPELINES[12] (Core:1, IO:4, Unknown:7):
   Src [Unknown]: ? → ?
               → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
               → _build_context() → None                 CC=2    mutation
@@ -11,6 +11,15 @@ PIPELINES[12] (Core:1, IO:4, Refactor:2, Unknown:5):
               → cmp()                                   CC=2    pure ■
               PURITY: 5/7 pure  BOTTLENECK: detect_project(CC=8)
 
+  Src [IO]: Request → None
+              → chat_completions(request:Request, x_task_tier:str | None) CC=21   IO  !! ▶
+              → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
+              → _analyze_request(messages, x_task_tier:str | None) CC=1    pure
+              → analyze_request(messages:list[dict] | str) → AnalysisResult CC=7    pure
+              → _apply_heuristics(user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]) → None CC=1    pure
+              → _keyword_signals(user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list) → None CC=9    mutation ■
+              PURITY: 4/6 pure  BOTTLENECK: chat_completions(CC=21)
+
   Src [Unknown]: Request → ?
               → detect_context(request:Request)         CC=5    mutation ▶
               → detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext CC=8    pure
@@ -19,24 +28,6 @@ PIPELINES[12] (Core:1, IO:4, Refactor:2, Unknown:5):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 4/6 pure  BOTTLENECK: detect_project(CC=8)
-
-  Todo [Refactor]: ? → ?
-              → VoiceChat()                             CC=68   IO  !! ▶
-              → startListening()                        CC=8    pure
-              → processInput()                          CC=21   cache  !!
-              → executeDSL()                            CC=5    pure
-              → label()                                 CC=2    pure
-              → finish()                                CC=6    pure ■
-              PURITY: 4/6 pure  BOTTLENECK: VoiceChat(CC=68)
-
-  Todo [Refactor]: ? → ?
-              → onKey()                                 CC=4    pure ▶
-              → startListening()                        CC=8    pure
-              → processInput()                          CC=21   cache  !!
-              → executeDSL()                            CC=5    pure
-              → label()                                 CC=2    pure
-              → finish()                                CC=6    pure ■
-              PURITY: 5/6 pure  BOTTLENECK: processInput(CC=21)
 
   Src [Unknown]: ? → ?
               → VoiceChat()                             CC=70   IO  !! ▶
@@ -55,15 +46,6 @@ PIPELINES[12] (Core:1, IO:4, Refactor:2, Unknown:5):
               → executeDSL()                            CC=4    pure
               → apiCall()                               CC=6    cache ■
               PURITY: 4/6 pure  BOTTLENECK: processInput(CC=20)
-
-  Src [IO]: Request → None
-              → chat_completions(request:Request, x_task_tier:str | None) CC=23   IO  !! ▶
-              → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
-              → _analyze_request(messages, x_task_tier:str | None) CC=1    pure
-              → analyze_request(messages:list[dict] | str) → AnalysisResult CC=7    pure
-              → _apply_heuristics(user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]) → None CC=1    pure
-              → _keyword_signals(user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list) → None CC=9    mutation ■
-              PURITY: 4/6 pure  BOTTLENECK: chat_completions(CC=23)
 
   Src [IO]: ? → ?
               → compute_delta() → DeltaPayload          CC=5    mutation ▶
@@ -105,14 +87,29 @@ PIPELINES[12] (Core:1, IO:4, Refactor:2, Unknown:5):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
 
+  Src [Unknown]: ? → ?
+              → recRef()                                CC=8    pure ▶
+              → processInput()                          CC=20   cache  !!
+              → label()                                 CC=2    pure
+              → executeDSL()                            CC=4    pure
+              → apiCall()                               CC=6    cache ■
+              PURITY: 3/5 pure  BOTTLENECK: processInput(CC=20)
+
+  Src [Unknown]: ? → ?
+              → abortRef()                              CC=8    pure ▶
+              → processInput()                          CC=20   cache  !!
+              → label()                                 CC=2    pure
+              → executeDSL()                            CC=4    pure
+              → apiCall()                               CC=6    cache ■
+              PURITY: 3/5 pure  BOTTLENECK: processInput(CC=20)
+
 
 TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=54   !! mutation-heavy
-  VoiceChat()                                             fan=52   !! mutation-heavy
-  chat_completions(request:Request, x_task_tier:str | None) fan=33   !! mutation-heavy
+  chat_completions(request:Request, x_task_tier:str | None) fan=32   !! mutation-heavy
+  run_all_tests(request:Request)                          fan=28   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
   useDashboardData()                                      fan=20   !! side-effects
-  run_all_tests(request:Request)                          fan=19   fan=19
   LogPanel()                                              fan=19   fan=19
   TicketsPanel()                                          fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
@@ -122,6 +119,7 @@ TRANSFORMS (fan-out ≥10):
   analyze_request(messages:list[dict] | str) → AnalysisResult fan=16   fan=16
   _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
   sortColumn()                                            fan=15   fan=15
+  table()                                                 fan=15   fan=15
 
 CONTRACTS:
   Pipeline: Src
@@ -157,6 +155,34 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
+    chat_completions(request:Request, x_task_tier:str | None)
+      IN:  request:Request, x_task_tier:str | None
+      OUT: None
+      SIDE-EFFECT: IO(execute, dumps); generator
+      SMELL: CC=21 → split
+
+    _route_to_model(messages, model:str | None, x_task_tier:str | None)
+      IN:  messages, model:str | None, x_task_tier:str | None
+      OUT: None
+
+    _analyze_request(messages, x_task_tier:str | None)
+      IN:  messages, x_task_tier:str | None
+      OUT: None
+
+    analyze_request(messages:list[dict] | str) → AnalysisResult
+      IN:  messages:list[dict] | str
+      OUT: AnalysisResult
+
+    _apply_heuristics(user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]) → None
+      IN:  user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]
+      OUT: None
+
+    _keyword_signals(user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list) → None
+      IN:  user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list
+      OUT: None
+      SIDE-EFFECT: pure
+
+  Pipeline: Src
     detect_context(request:Request)
       IN:  request:Request
       OUT: None
@@ -181,62 +207,6 @@ CONTRACTS:
       INVARIANT: output is sorted
 
     cmp()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Todo
-    VoiceChat()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=68 → split
-
-    startListening()
-      IN:  ()
-      OUT: None
-
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=21 → split
-
-    executeDSL()
-      IN:  ()
-      OUT: None
-
-    label()
-      IN:  ()
-      OUT: None
-
-    finish()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Todo
-    onKey()
-      IN:  ()
-      OUT: None
-
-    startListening()
-      IN:  ()
-      OUT: None
-
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=21 → split
-
-    executeDSL()
-      IN:  ()
-      OUT: None
-
-    label()
-      IN:  ()
-      OUT: None
-
-    finish()
       IN:  ()
       OUT: None
 
@@ -297,34 +267,6 @@ CONTRACTS:
       IN:  ()
       OUT: None
       SIDE-EFFECT: cache(calls:cache)
-
-  Pipeline: Src
-    chat_completions(request:Request, x_task_tier:str | None)
-      IN:  request:Request, x_task_tier:str | None
-      OUT: None
-      SIDE-EFFECT: IO(execute, dumps); generator
-      SMELL: CC=23 → split
-
-    _route_to_model(messages, model:str | None, x_task_tier:str | None)
-      IN:  messages, model:str | None, x_task_tier:str | None
-      OUT: None
-
-    _analyze_request(messages, x_task_tier:str | None)
-      IN:  messages, x_task_tier:str | None
-      OUT: None
-
-    analyze_request(messages:list[dict] | str) → AnalysisResult
-      IN:  messages:list[dict] | str
-      OUT: AnalysisResult
-
-    _apply_heuristics(user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]) → None
-      IN:  user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]
-      OUT: None
-
-    _keyword_signals(user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list) → None
-      IN:  user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list
-      OUT: None
-      SIDE-EFFECT: pure
 
   Pipeline: Src
     compute_delta() → DeltaPayload
@@ -445,42 +387,90 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
+  Pipeline: Src
+    recRef()
+      IN:  ()
+      OUT: None
 
-DATA_TYPES (by cross-function usage) [387 annotated, 7 inferred / 813 functions]:
-  str                  consumed:187 produced:41   !! HUB-TYPE → split interface
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=20 → split
+
+    label()
+      IN:  ()
+      OUT: None
+
+    executeDSL()
+      IN:  ()
+      OUT: None
+
+    apiCall()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+
+  Pipeline: Src
+    abortRef()
+      IN:  ()
+      OUT: None
+
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=20 → split
+
+    label()
+      IN:  ()
+      OUT: None
+
+    executeDSL()
+      IN:  ()
+      OUT: None
+
+    apiCall()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+
+
+DATA_TYPES (by cross-function usage) [413 annotated, 6 inferred / 813 functions]:
+  str                  consumed:202 produced:40   !! HUB-TYPE → split interface
+  click.Context        consumed:57  produced:0    !! HUB-TYPE → split interface
   str | None           consumed:40  produced:7    !! HUB-TYPE → split interface
-  int                  consumed:36  produced:5    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:6   produced:35 
-  bool                 consumed:10  produced:28   !! HUB-TYPE → split interface
+  int                  consumed:33  produced:4    !! HUB-TYPE → split interface
+  bool                 consumed:10  produced:26   !! HUB-TYPE → split interface
   dict                 consumed:19  produced:14   !! HUB-TYPE → split interface
-  click.Context        consumed:29  produced:0    !! HUB-TYPE → split interface
   list[str]            consumed:15  produced:9    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  Path                 consumed:9   produced:2  
   list[dict]           consumed:9   produced:2  
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:3  
+  Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  AnalysisResult       consumed:5   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   Path | None          consumed:3   produced:4  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
   ProjectContext       consumed:2   produced:3  
-  Account              consumed:2   produced:2    narrow scope
+  set[str]             consumed:2   produced:2    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 187 consumers → split into:
+    str → 202 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    click.Context → 57 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     str | None → 40 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    int → 36 consumers → split into:
+    int → 33 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     bool → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict → 19 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    click.Context → 29 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     list[str] → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     float → 19 consumers → split into:
@@ -491,21 +481,21 @@ DATA_TYPES (by cross-function usage) [387 annotated, 7 inferred / 813 functions]
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        _wait_for_vscode, install_voice_deps, main, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm
-  Cache:     ct, get, post, stored_list, apiCall, processInput, ctrl, res, r, apiCall
-  Mutation:  _make_args, get_settings, DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox
-  Pure:      _compose_dir, _run_compose, _is_vscode_running, _get_vscode_port, vscode_status, vscode_start, vscode_stop, vscode_restart, vscode_logs, vscode_build
+  IO:        install_voice_deps, main, main, get_logs, list_tools, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies
+  Cache:     ct, get, post, r, stored_list, apiCall, processInput, ctrl, res
+  Mutation:  _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, _make_args, get_settings, _accounts, _vms
+  Pure:      check_voice_deps, dashboard_root, system_status, cost_summary, cli, serve, status, models, chat, accounts
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
     Src             ██░░ 66% pure
-    Todo            ██░░ 66% pure
-    Todo            ███░ 83% pure
-    Src             ██░░ 50% pure
     Src             ██░░ 66% pure
+    Src             ██░░ 50% pure
     Src             ██░░ 66% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             █░░░ 40% pure
+    Src             ██░░ 60% pure
+    Src             ██░░ 60% pure
     Src             ██░░ 60% pure

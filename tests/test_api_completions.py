@@ -183,8 +183,8 @@ class TestChatCompletionsRouting:
 
         assert response.status_code == 200
 
-    def test_fallback_exhausted_returns_503(self, authed_client):
-        """All providers failing returns 503."""
+    def test_fallback_exhausted_returns_502(self, authed_client):
+        """All providers failing returns 502."""
         with patch("proxym.api.completions.completion") as mock_completion:
             mock_completion.side_effect = Exception("All providers failed")
             with patch("proxym.api.completions._route_to_model") as mock_route:
@@ -198,7 +198,7 @@ class TestChatCompletionsRouting:
                     },
                 )
 
-        assert response.status_code == 503
+        assert response.status_code == 502
 
 
 class TestChatCompletionsCostTracking:

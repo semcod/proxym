@@ -33,11 +33,22 @@ def _analyze_request(messages, x_task_tier: str | None = None):
     return analyze_request(messages, explicit_tier=x_task_tier)
 
 
+def _find_model_spec(name: str):
+    """Find a ModelSpec by id, litellm_model, or partial match."""
+    if name in MODELS:
+        return MODELS[name]
+    for spec in MODELS.values():
+        if spec.litellm_model == name or spec.litellm_model.endswith("/" + name):
+            return spec
+    return None
+
+
 def _route_to_model(messages, model: str | None = None, x_task_tier: str | None = None):
     resolved = _resolve_model(model)
-    if resolved and resolved in MODELS:
-        spec = MODELS[resolved]
-        return spec.litellm_model, spec.provider
+    if resolved:
+        spec = _find_model_spec(resolved)
+        if spec:
+            return spec.litellm_model, spec.provider
     analysis = _analyze_request(messages, x_task_tier)
     if isinstance(analysis, str):
         tier_map = {
@@ -64,12 +75,20 @@ def _usage_tokens(resp) -> tuple[int, int]:
     usage = getattr(resp, "usage", None)
     if usage is None and isinstance(resp, dict):
         usage = resp.get("usage")
-    prompt_tokens = getattr(usage, "prompt_tokens", 0) if usage is not None else 0
-    completion_tokens = getattr(usage, "completion_tokens", 0) if usage is not None else 0
     if isinstance(usage, dict):
         prompt_tokens = usage.get("prompt_tokens", 0)
         completion_tokens = usage.get("completion_tokens", 0)
-    return prompt_tokens or 0, completion_tokens or 0
+    elif usage is not None:
+        prompt_tokens = getattr(usage, "prompt_tokens", 0)
+        completion_tokens = getattr(usage, "completion_tokens", 0)
+    else:
+        prompt_tokens, completion_tokens = 0, 0
+    # Guard against non-int values (e.g. MagicMock)
+    if not isinstance(prompt_tokens, (int, float)):
+        prompt_tokens = 0
+    if not isinstance(completion_tokens, (int, float)):
+        completion_tokens = 0
+    return int(prompt_tokens) or 0, int(completion_tokens) or 0
 
 
 def _response_to_dict(resp):
@@ -167,14 +186,15 @@ async def chat_completions(
         else:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     prompt_tokens, completion_tokens = _usage_tokens(resp)
     cost = ((prompt_tokens + completion_tokens) / 1_000_000) if (prompt_tokens or completion_tokens) else 0.0
     ledger.record(cost)
     data = _response_to_dict(resp)
     resolved_model = _resolve_model(body.get("model")) or model
-    model_id = next((mid for mid, spec in MODELS.items() if spec.litellm_model == model or mid == resolved_model or spec.id == resolved_model), resolved_model)
+    spec = _find_model_spec(model) or _find_model_spec(resolved_model)
+    model_id = spec.id if spec else resolved_model
     data["_proxy"] = {
         "model_id": model_id,
         "tier": analysis.tier.value,

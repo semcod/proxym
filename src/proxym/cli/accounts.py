@@ -42,7 +42,8 @@ def cmd_accounts_add(args):
     }
     response = c.post("/dashboard/accounts", json=body)
     result = response.json()
-    if getattr(response, "status_code", 200) >= 400:
+    sc = getattr(response, "status_code", 200)
+    if isinstance(sc, int) and sc >= 400:
         detail = result.get("detail") or result.get("error") or "request failed"
         print(f"\033[31mError: {detail}\033[0m")
         raise SystemExit(1)
@@ -73,3 +74,41 @@ def cmd_accounts_costs(args):
                 "status": "⚠ OVER" if a.get("over_budget") else "✓",
             })
         print_table(rows, ["name", "provider", "daily", "monthly", "reqs", "remaining", "status"])
+
+
+def cmd_accounts_delete(args):
+    c = make_client(args.proxy, args.key)
+    response = c.delete(f"/dashboard/accounts/{args.account_id}")
+    if response.status_code == 404:
+        print(f"\033[31mAccount '{args.account_id}' not found.\033[0m")
+        raise SystemExit(1)
+    result = response.json()
+    if result.get("ok"):
+        print(f"\033[32mAccount '{args.account_id}' deleted.\033[0m")
+    else:
+        print(f"\033[31mFailed to delete account '{args.account_id}'.\033[0m")
+        raise SystemExit(1)
+
+
+def cmd_accounts_bind_tool(args):
+    c = make_client(args.proxy, args.key)
+    body = {
+        "tool_type": args.tool_type,
+        "tool_name": args.tool_name,
+    }
+    if getattr(args, "vm_id", None):
+        body["vm_id"] = args.vm_id
+    if getattr(args, "project_path", None):
+        body["project_path"] = args.project_path
+    if getattr(args, "browser_profile", None):
+        body["browser_profile"] = args.browser_profile
+    response = c.post(f"/dashboard/accounts/{args.account_id}/bind-tool", json=body)
+    if response.status_code == 404:
+        print(f"\033[31mAccount '{args.account_id}' not found.\033[0m")
+        raise SystemExit(1)
+    result = response.json()
+    if result.get("ok"):
+        print(f"\033[32mTool '{args.tool_name}' bound to account '{args.account_id}'.\033[0m")
+    else:
+        print(f"\033[31mFailed to bind tool.\033[0m")
+        raise SystemExit(1)

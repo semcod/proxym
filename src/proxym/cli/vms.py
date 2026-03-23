@@ -111,3 +111,35 @@ def cmd_vm_logs(args):
     user = "dev"
     cmd = "tail -n 100 /var/log/cloud-init-output.log 2>/dev/null || echo 'No cloud-init log'"
     os.execvp("ssh", ["ssh", "-o", "StrictHostKeyChecking=no", f"{user}@{ip}", cmd])
+
+
+def cmd_vm_delete(args):
+    """Delete a VM."""
+    c = make_client(args.proxy, args.key)
+    vm_id = args.vm_id
+    response = c.delete(f"/dashboard/vms/{vm_id}")
+    if response.status_code == 200:
+        print(f"\033[32mVM {vm_id} deleted\033[0m")
+    elif response.status_code == 404:
+        print(f"\033[31mVM '{vm_id}' not found\033[0m")
+        sys.exit(1)
+    else:
+        print(f"\033[31mFailed to delete VM {vm_id}: {response.status_code}\033[0m")
+        sys.exit(1)
+
+
+def cmd_vm_bulk_delete(args):
+    """Delete multiple VMs."""
+    c = make_client(args.proxy, args.key)
+    vm_ids = [v.strip() for v in args.vm_ids.split(",") if v.strip()]
+    if not vm_ids:
+        print("No VM IDs specified.")
+        return
+    response = c.post("/dashboard/vms/bulk-delete", json=vm_ids)
+    result = response.json()
+    deleted = result.get("deleted", [])
+    failed = result.get("failed", [])
+    if deleted:
+        print(f"\033[32mDeleted: {', '.join(deleted)}\033[0m")
+    if failed:
+        print(f"\033[31mFailed: {', '.join(failed)}\033[0m")

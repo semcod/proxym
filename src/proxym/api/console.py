@@ -144,9 +144,9 @@ async def vm_console(vm_id: str):
       - noVNC static files at /static/novnc/
     """
     # Import here to avoid circular import at module level
-    from proxym.dashboard import _vms
+    from proxym.dashboard._vms import _vms as _get_vms
 
-    vms = _vms()
+    vms = _get_vms()
     vm = vms.vms.get(vm_id)
     if not vm:
         raise HTTPException(404, f"VM '{vm_id}' not found")

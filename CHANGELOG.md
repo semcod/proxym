@@ -20,8 +20,49 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests: `test_dsl.py` (35 tests), `test_self_mcp.py` (8 tests), `test_chat.py` (8 tests)
 
 ### Fixed
+- **API completions**: Fixed `MagicMock` serialization in `_response_to_dict` — check `isinstance(dict)` before accepting `model_dump()` result; guard `_usage_tokens` against non-int values
+- **API completions**: Model alias resolution now searches MODELS by `litellm_model` string, not just registry key — fixes `cheap`/`premium` routing to correct models
+- **API completions**: Generic upstream exceptions return 502 consistently; `httpx` retry-path inner failures return 503
+- **Context API**: Removed duplicate `/v1/context/stats` route from `system.py` that shadowed `context_api.py` (broke test patching); fixed compat-key spread order so `projects_tracked`/`tokens_total` are present
+- **Context API**: Accept legacy delta payload format (`payload` + `version`) alongside `project_id` + `diff_text`
+- **Auth middleware**: `_accepted_tokens()` dynamically reads `get_settings()` so env-patched test keys are recognized after settings cache clear
+- **Dashboard exports**: Re-export `cost_summary`, `get_logs`, `list_accounts`, `list_vms`, `start_vm`, `stop_vm`, `snapshot_vm` from `proxym.dashboard` package for `voice_actions.py`
+- **Console endpoint**: Fixed `_vms` import collision — import function from `_vms` sub-module directly instead of package-level module name
+- **Test fixtures**: `authed_client` no longer mutates the shared `client` fixture (separate `TestClient` instance); dashboard/tickets test fixtures now reset singletons on correct sub-modules (`_accounts`, `_costs`, `_system`, `_vms`, `_tickets_api`); e2e/project-e2e fixtures patch env vars and reset `_state` singletons
+- **CLI accounts**: Guard `status_code >= 400` check with `isinstance(int)` to handle `MagicMock` responses
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
+
+## [0.1.24] - 2026-03-23
+
+### Docs
+- Update docs/README.md
+- Update project/README.md
+- Update project/context.md
+
+### Test
+- Update tests/conftest.py
+- Update tests/test_api_completions.py
+- Update tests/test_dashboard.py
+- Update tests/test_e2e.py
+- Update tests/test_lifecycle.py
+- Update tests/test_router.py
+- Update tests/test_routing_status.py
+- Update tests/test_tool_health.py
+- Update tests/test_vm_console_endpoint.py
+
+### Other
+- Update project/analysis.toon
+- Update project/calls.mmd
+- Update project/calls.png
+- Update project/compact_flow.mmd
+- Update project/compact_flow.png
+- Update project/dashboard.html
+- Update project/evolution.toon
+- Update project/flow.mmd
+- Update project/flow.png
+- Update project/flow.toon
+- ... and 5 more files
 
 ## [0.1.23] - 2026-03-23
 

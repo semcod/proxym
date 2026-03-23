@@ -1,8 +1,7 @@
-# proxy | 93f 14926L | python:66,javascript:22,shell:5
+# proxy | 99f 15223L | python:73,javascript:21,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[93]:
-  TODO/voice_fixed.jsx,613
-  TODO/vscode_api.py,227
+M[99]:
+  TODO/seed_sprint8.py,229
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
@@ -19,25 +18,27 @@ M[93]:
   src/proxym/api/__init__.py,24
   src/proxym/api/_pipeline.py,299
   src/proxym/api/_state.py,84
-  src/proxym/api/completions.py,193
+  src/proxym/api/completions.py,215
   src/proxym/api/console.py,177
-  src/proxym/api/context_api.py,153
-  src/proxym/api/diagnostics.py,628
+  src/proxym/api/context_api.py,154
+  src/proxym/api/diagnostics.py,715
   src/proxym/api/frontend.py,302
-  src/proxym/api/system.py,131
+  src/proxym/api/system.py,127
   src/proxym/api/voice_actions.py,78
   src/proxym/api/vscode_api.py,198
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,39
-  src/proxym/cli/accounts.py,75
+  src/proxym/cli/accounts.py,114
   src/proxym/cli/browser.py,65
   src/proxym/cli/chat.py,215
+  src/proxym/cli/context.py,120
+  src/proxym/cli/diagnostics.py,151
   src/proxym/cli/dsl.py,254
   src/proxym/cli/system.py,185
   src/proxym/cli/tickets.py,311
   src/proxym/cli/tts.py,85
-  src/proxym/cli/vms.py,113
+  src/proxym/cli/vms.py,145
   src/proxym/cli/voice.py,81
   src/proxym/cli/vscode.py,81
   src/proxym/config.py,123
@@ -46,8 +47,13 @@ M[93]:
   src/proxym/context/detector.py,208
   src/proxym/context/session.py,247
   src/proxym/context/tool_selector.py,101
-  src/proxym/ctl.py,362
-  src/proxym/dashboard/__init__.py,660
+  src/proxym/ctl.py,707
+  src/proxym/dashboard/__init__.py,27
+  src/proxym/dashboard/_accounts.py,106
+  src/proxym/dashboard/_costs.py,75
+  src/proxym/dashboard/_system.py,162
+  src/proxym/dashboard/_tickets_api.py,230
+  src/proxym/dashboard/_vms.py,175
   src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,76
   src/proxym/dashboard/components/diagnostics.jsx,149
@@ -147,55 +153,6 @@ D:
     u()
     onKey()
     sc()
-  TODO/voice_fixed.jsx:
-    e: vms,running,daily,monthly,logs,ids,routes,ok,fail,accounts,apiCall,r,err,matchDSL,t,m,captured,executeDSL,label,data,VoiceChat,recRef,abortRef,startListening,SR,r,text,stopAll,processInput,dsl,label,reply,ctrl,res,data,msg,name,toolResult,toolReply,textReply,formatToolResult,vms,logs,finish,u,onKey,sc
-    vms()
-    running()
-    daily()
-    monthly()
-    logs()
-    ids()
-    routes()
-    ok()
-    fail()
-    accounts()
-    apiCall()
-    r()
-    err()
-    matchDSL()
-    t()
-    m()
-    captured()
-    executeDSL()
-    label()
-    data()
-    VoiceChat()
-    recRef()
-    abortRef()
-    startListening()
-    SR()
-    r()
-    text()
-    stopAll()
-    processInput()
-    dsl()
-    label()
-    reply()
-    ctrl()
-    res()
-    data()
-    msg()
-    name()
-    toolResult()
-    toolReply()
-    textReply()
-    formatToolResult()
-    vms()
-    logs()
-    finish()
-    u()
-    onKey()
-    sc()
   src/proxym/dashboard/components/logs.jsx:
     e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel,handleCopy,text,ta
     useLogFilter()
@@ -256,9 +213,10 @@ D:
     lines()
     issues()
   src/proxym/api/completions.py:
-    e: _resolve_model,_analyze_request,_route_to_model,completion,_usage_tokens,_response_to_dict,chat_completions
+    e: _resolve_model,_analyze_request,_find_model_spec,_route_to_model,completion,_usage_tokens,_response_to_dict,chat_completions
     _resolve_model(model)
     _analyze_request(messages;x_task_tier)
+    _find_model_spec(name)
     _route_to_model(messages;model;x_task_tier)
     completion()
     _usage_tokens(resp)
@@ -404,57 +362,15 @@ D:
     test_copilot()
     test_agent_setup(request)
     test_agent()
-  src/proxym/dashboard/__init__.py:
-    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,_accounts,_vms,_tickets,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_tools,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms,dashboard_root,system_status,list_providers,get_logs,list_tickets,create_ticket,ticket_board,get_ticket,update_ticket,delete_ticket,assign_ticket_tool,add_ticket_comment,list_sprints,create_sprint,get_sprint,update_sprint,delete_sprint
-    CreateAccountReq(BaseModel):
-    BindToolReq(BaseModel):
-    CreateVMReq(BaseModel):
-    SwitchProjectReq(BaseModel):
-    CreateTicketReq(BaseModel):
-    UpdateTicketReq(BaseModel):
-    AssignToolReq(BaseModel):
-    AddCommentReq(BaseModel):
-    CreateSprintReq(BaseModel):
-    UpdateSprintReq(BaseModel):
+  src/proxym/dashboard/_system.py:
+    e: _accounts,_vms,dashboard_root,system_status,list_providers,get_logs,list_available_projects
     _accounts()
     _vms()
-    _tickets()
-    list_accounts(provider;tag)
-    create_account(req)
-    get_account(account_id)
-    delete_account(account_id)
-    bind_tool(account_id;req)
-    cost_summary()
-    cost_detailed()
-    list_tools()
-    list_vms()
-    create_vm(req)
-    start_vm(vm_id)
-    stop_vm(vm_id;force)
-    pause_vm(vm_id)
-    resume_vm(vm_id)
-    snapshot_vm(vm_id;name)
-    switch_project(vm_id;req)
-    delete_vm(vm_id)
-    delete_vm_post(vm_id)
-    bulk_delete_vms(req)
     dashboard_root()
     system_status()
     list_providers()
     get_logs(lines;level)
-    list_tickets(sprint_id;status;priority;tool;tag)
-    create_ticket(req)
-    ticket_board(sprint_id)
-    get_ticket(ticket_id)
-    update_ticket(ticket_id;req)
-    delete_ticket(ticket_id)
-    assign_ticket_tool(ticket_id;req)
-    add_ticket_comment(ticket_id;req)
-    list_sprints(status)
-    create_sprint(req)
-    get_sprint(sprint_id)
-    update_sprint(sprint_id;req)
-    delete_sprint(sprint_id)
+    list_available_projects()
   src/proxym/cli/tickets.py:
     e: cmd_ticket_list,cmd_ticket_create,cmd_ticket_show,cmd_ticket_update,cmd_ticket_assign,cmd_ticket_comment,cmd_ticket_delete,cmd_sprint_list,cmd_sprint_create,cmd_sprint_show,cmd_sprint_update,cmd_sprint_delete,cmd_board
     cmd_ticket_list(args)
@@ -470,6 +386,15 @@ D:
     cmd_sprint_update(args)
     cmd_sprint_delete(args)
     cmd_board(args)
+  src/proxym/cli/diagnostics.py:
+    e: cmd_tests_status,cmd_test_vscode,cmd_test_proxy,cmd_test_providers,cmd_test_extensions,cmd_test_agent_setup,cmd_test_agent
+    cmd_tests_status(args)
+    cmd_test_vscode(args)
+    cmd_test_proxy(args)
+    cmd_test_providers(args)
+    cmd_test_extensions(args)
+    cmd_test_agent_setup(args)
+    cmd_test_agent(args)
   src/proxym/dashboard/components/accounts.jsx:
     e: AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate
     AccountRow()
@@ -483,6 +408,9 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
     skipped()
+  TODO/seed_sprint8.py:
+    e: main
+    main()
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType(str,Enum):
@@ -542,11 +470,6 @@ Parame...
     ProjectsConfig: filter_projects(1)  # Configuration for shared project mounts from the host...
     VMConfig:  # Configuration for a development VM...
     VMStatus:  # Runtime status of a VM...
-  src/proxym/cli/_client.py:
-    e: make_client,print_json,print_table
-    make_client(base;key)
-    print_json(data)
-    print_table(rows;columns;widths)
   src/proxym/cli/chat.py:
     e: _fmt_status,_fmt_vms,_fmt_costs,_fmt_vm_action,_format_result,_ask_proxym_llm,_get_input,_process_input,_init_voice,_init_tts,cmd_chat,_print_help
     _fmt_status(data)
@@ -561,6 +484,11 @@ Parame...
     _init_tts(args)
     cmd_chat(args)
     _print_help(dsl)
+  src/proxym/cli/_client.py:
+    e: make_client,print_json,print_table
+    make_client(base;key)
+    print_json(data)
+    print_table(rows;columns;widths)
   src/proxym/context/detector.py:
     e: detect_project,_from_directory,_get_git_remote,_detect_stack,_detect_frameworks,_extract_paths,_find_common_root,_extract_system_text,_from_system_prompt
     detect_project(messages;headers)
@@ -599,6 +527,22 @@ Tracks spend ...
     _find_candidates(analysis;available_providers)
     _resolve_explicit(model_str)
     _estimate_cost(model;estimated_output_tokens)
+  src/proxym/api/context_api.py:
+    e: get_context_store,get_mcp_registry,receive_delta,detect_context,list_sessions,list_mcp_servers,context_stats
+    get_context_store()
+    get_mcp_registry()
+    receive_delta(request)
+    detect_context(request)
+    list_sessions()
+    list_mcp_servers()
+    context_stats()
+  src/proxym/cli/accounts.py:
+    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_delete,cmd_accounts_bind_tool
+    cmd_accounts_list(args)
+    cmd_accounts_add(args)
+    cmd_accounts_costs(args)
+    cmd_accounts_delete(args)
+    cmd_accounts_bind_tool(args)
   src/proxym/providers/__init__.py:
     e: TaskTier,Capability,ModelSpec,_r,models_for_tier,cheapest_model,get_model
     TaskTier(str,Enum):  # Complexity tier that determines which model class is needed...
@@ -641,6 +585,22 @@ Tracks spend ...
     refresh()
     isUp()
     i()
+  src/proxym/dashboard/_vms.py:
+    e: CreateVMReq,SwitchProjectReq,_vms,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms
+    CreateVMReq(BaseModel):
+    SwitchProjectReq(BaseModel):
+    _vms()
+    list_vms()
+    create_vm(req)
+    start_vm(vm_id)
+    stop_vm(vm_id;force)
+    pause_vm(vm_id)
+    resume_vm(vm_id)
+    snapshot_vm(vm_id;name)
+    switch_project(vm_id;req)
+    delete_vm(vm_id)
+    delete_vm_post(vm_id)
+    bulk_delete_vms(req)
   src/proxym/virt/_lifecycle.py:
     e: _LifecycleMixin,_safe_backend
     _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
@@ -648,11 +608,13 @@ Tracks spend ...
   src/proxym/virt/_state.py:
     e: _StateMixin
     _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
-  src/proxym/cli/accounts.py:
-    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs
-    cmd_accounts_list(args)
-    cmd_accounts_add(args)
-    cmd_accounts_costs(args)
+  src/proxym/cli/context.py:
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/context/session.py:
     e: AgentSession,SessionStore
     AgentSession: touch(0),add_exchange(5)  # Stateful session for an agent working on a project...
@@ -667,15 +629,6 @@ Parameters
     _calculate_cost(model;prompt_tokens;completion_tokens)
     _inject_context(messages)
     _resolve_model_alias(requested_model)
-  src/proxym/api/context_api.py:
-    e: get_context_store,get_mcp_registry,receive_delta,detect_context,list_sessions,list_mcp_servers,context_stats
-    get_context_store()
-    get_mcp_registry()
-    receive_delta(request)
-    detect_context(request)
-    list_sessions()
-    list_mcp_servers()
-    context_stats()
   src/proxym/dashboard/utils/formatters.js:
     e: formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize
     formatDate()
@@ -720,16 +673,6 @@ Parameters
     _print_status_human(output)
     cmd_status(args)
     cmd_models(args)
-  src/proxym/cli/vms.py:
-    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs
-    cmd_vm_list(args)
-    cmd_vm_create(args)
-    cmd_vm_action(args)
-    cmd_vm_switch(args)
-    cmd_vm_open(args)
-    _find_vm(args)
-    cmd_vm_ssh(args)
-    cmd_vm_logs(args)
   src/proxym/cli/tts.py:
     e: TTSEngine
     TTSEngine: __init__(2),_validate(0),speak(1),_speak_espeak(1),_speak_piper(1)  # Text-to-speech engine with pluggable backends.
@@ -743,8 +686,20 @@ Parameters
 
 Parameters
 ------...
+  src/proxym/cli/vms.py:
+    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_bulk_delete
+    cmd_vm_list(args)
+    cmd_vm_create(args)
+    cmd_vm_action(args)
+    cmd_vm_switch(args)
+    cmd_vm_open(args)
+    _find_vm(args)
+    cmd_vm_ssh(args)
+    cmd_vm_logs(args)
+    cmd_vm_delete(args)
+    cmd_vm_bulk_delete(args)
   src/proxym/api/system.py:
-    e: get_cost_ledger,_extract_api_key,_resolve_vm_from_key,favicon,health,list_models,budget_status,context_stats
+    e: get_cost_ledger,_extract_api_key,_resolve_vm_from_key,favicon,health,list_models,budget_status
     get_cost_ledger()
     _extract_api_key(auth_header)
     _resolve_vm_from_key(api_key)
@@ -752,7 +707,6 @@ Parameters
     health(request;authorization;x_api_key)
     list_models()
     budget_status()
-    context_stats()
   src/proxym/api/frontend.py:
     e: _serve_file,_serve_concat_files,root_redirect,dashboard_ui,dashboard_hook_js,dashboard_api_js,dashboard_formatters_js,dashboard_ui_jsx,dashboard_models_jsx,dashboard_accounts_jsx,dashboard_layout_jsx,dashboard_overview_jsx,dashboard_vms_jsx,dashboard_logs_jsx,dashboard_voice_jsx,dashboard_tickets_jsx,dashboard_diag_helpers_jsx,dashboard_diag_infrastructure_jsx,dashboard_diag_config_jsx,dashboard_diag_extensions_jsx,dashboard_diag_agent_jsx,dashboard_diagnostics_jsx,dashboard_jsx,get_frontend_config
     _serve_file(paths;media_type;charset_header)
@@ -782,19 +736,6 @@ Parameters
   src/proxym/dashboard/components/models.jsx:
     e: ModelsTable
     ModelsTable()
-  TODO/vscode_api.py:
-    e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
-    _compose_dir()
-    _run_compose()
-    _is_vscode_running()
-    _get_vscode_port()
-    _wait_for_vscode(port;max_wait)
-    vscode_status()
-    vscode_start()
-    vscode_stop()
-    vscode_restart()
-    vscode_logs(lines)
-    vscode_build()
   scripts/proxym-voice-chat.py:
     e: check_voice_deps,install_voice_deps,main
     check_voice_deps()
@@ -811,17 +752,21 @@ All op...
     VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
 
 Backend selectio...
-  src/proxym/mcp/router.py:
-    e: MCPRouter
-    MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
-
-Parameters...
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand:  # Result of successfully parsing a user phrase against the DSL...
     DSLParser: __init__(1),_load_dsl(0),_compile_patterns(0),parse(1),_resolve_default(0),_build_command(4),execute(1),list_patterns(0)  # Parse natural language phrases into proxym API calls.
 
 Works...
+  src/proxym/mcp/router.py:
+    e: MCPRouter
+    MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
+
+Parameters...
+  src/proxym/context/tool_selector.py:
+    e: select_tools,_detect_intent
+    select_tools(context;analysis;available_servers)
+    _detect_intent(analysis)
   src/proxym/api/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -835,22 +780,24 @@ Works...
     vscode_restart()
     vscode_logs(lines)
     vscode_build()
-  src/proxym/context/tool_selector.py:
-    e: select_tools,_detect_intent
-    select_tools(context;analysis;available_servers)
-    _detect_intent(analysis)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
-    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base;override)
     load_profile_yaml(path)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
+    cli()
+  src/proxym/dashboard/_costs.py:
+    e: _accounts,cost_summary,cost_detailed,list_tools
+    _accounts()
+    cost_summary()
+    cost_detailed()
+    list_tools()
   src/proxym/ctl.py:
-    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
+    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,accounts_delete,accounts_bind_tool,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,vm_delete,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build,ticket,ticket_list,ticket_create,ticket_show,ticket_update,ticket_assign,ticket_comment,ticket_delete,sprint,sprint_list,sprint_create,sprint_show,sprint_update,sprint_delete,sprint_board,context,context_delta,context_detect,context_stats,context_sessions,context_mcp,tests,tests_status,tests_vscode,tests_proxy,tests_providers,tests_extensions,tests_agent_setup,tests_agent
     _make_args(ctx)
     cli(ctx;proxy;key;fmt)
     serve(host;port;reload)
@@ -861,6 +808,8 @@ Works...
     accounts_list(ctx)
     accounts_add(ctx;name;provider;api_key;email;daily_budget;monthly_budget;tags)
     accounts_costs(ctx)
+    accounts_delete(ctx;account_id)
+    accounts_bind_tool(ctx;account_id;tool_type;tool_name;vm_id;project_path;browser_profile)
     vm()
     vm_list(ctx)
     vm_create(ctx;name;tool;account;mount;project;cpus;memory;image)
@@ -873,6 +822,7 @@ Works...
     vm_open(ctx;vm_id)
     vm_ssh(ctx;vm_id;user)
     vm_logs(ctx;vm_id)
+    vm_delete(ctx;vm_id)
     browser()
     browser_list(ctx)
     browser_assign(ctx;profile;account)
@@ -885,9 +835,60 @@ Works...
     vscode_logs(ctx)
     vscode_status_cmd(ctx)
     vscode_build(ctx)
+    ticket()
+    ticket_list(ctx;status;tool;sprint;priority;tag)
+    ticket_create(ctx;title;description;type;priority;sprint;tags;files;hours)
+    ticket_show(ctx;ticket_id)
+    ticket_update(ctx;ticket_id;title;status;priority;type;hours)
+    ticket_assign(ctx;ticket_id;tool;mode;model)
+    ticket_comment(ctx;ticket_id;author;content)
+    ticket_delete(ctx;ticket_id)
+    sprint()
+    sprint_list(ctx;status)
+    sprint_create(ctx;name;goal;start;end)
+    sprint_show(ctx;sprint_id)
+    sprint_update(ctx;sprint_id;name;status;goal)
+    sprint_delete(ctx;sprint_id)
+    sprint_board(ctx;sprint)
+    context()
+    context_delta(ctx;project_id;diff_text;file;version;token_estimate)
+    context_detect(ctx;message;system_prompt;paths)
+    context_stats(ctx;fmt)
+    context_sessions(ctx;fmt)
+    context_mcp(ctx;fmt)
+    tests()
+    tests_status(ctx;fmt)
+    tests_vscode(ctx)
+    tests_proxy(ctx)
+    tests_providers(ctx;fmt)
+    tests_extensions(ctx;fmt)
+    tests_agent_setup(ctx)
+    tests_agent(ctx)
   src/proxym/virt/_infra.py:
     e: _InfraMixin
     _InfraMixin: _run(1),check_libvirt_available(-1),_is_virtiofs_available(-1),_generate_domain_xml(1)  # Low-level helpers: shell commands and libvirt XML generation...
+  src/proxym/dashboard/_tickets_api.py:
+    e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,_tickets,list_tickets,create_ticket,ticket_board,get_ticket,update_ticket,delete_ticket,assign_ticket_tool,add_ticket_comment,list_sprints,create_sprint,get_sprint,update_sprint,delete_sprint
+    CreateTicketReq(BaseModel):
+    UpdateTicketReq(BaseModel):
+    AssignToolReq(BaseModel):
+    AddCommentReq(BaseModel):
+    CreateSprintReq(BaseModel):
+    UpdateSprintReq(BaseModel):
+    _tickets()
+    list_tickets(sprint_id;status;priority;tool;tag)
+    create_ticket(req)
+    ticket_board(sprint_id)
+    get_ticket(ticket_id)
+    update_ticket(ticket_id;req)
+    delete_ticket(ticket_id)
+    assign_ticket_tool(ticket_id;req)
+    add_ticket_comment(ticket_id;req)
+    list_sprints(status)
+    create_sprint(req)
+    get_sprint(sprint_id)
+    update_sprint(sprint_id;req)
+    delete_sprint(sprint_id)
   src/proxym/mcp/registry.py:
     e: MCPTransport,MCPServerSpec,MCPRegistry
     MCPTransport(str,Enum):  # Transport protocol for MCP communication...
@@ -938,6 +939,16 @@ Servers can be registere...
     e: Settings,get_settings
     Settings(BaseSettings): available_providers(0),resolve_model_alias(1)  # All settings with sensible defaults. Override via env vars o...
     get_settings()
+  src/proxym/dashboard/_accounts.py:
+    e: CreateAccountReq,BindToolReq,_accounts,list_accounts,create_account,get_account,delete_account,bind_tool
+    CreateAccountReq(BaseModel):
+    BindToolReq(BaseModel):
+    _accounts()
+    list_accounts(provider;tag)
+    create_account(req)
+    get_account(account_id)
+    delete_account(account_id)
+    bind_tool(account_id;req)
   src/proxym/virt/_check.py:
     e: _check_clonebox
     _check_clonebox()
@@ -1008,6 +1019,7 @@ Populated by ``dete...
   project/examples/advanced_usage.py:
   project/examples/quickstart.py:
   src/proxym/__init__.py:
+  src/proxym/dashboard/__init__.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):
@@ -1022,9 +1034,9 @@ Populated by ``dete...
   project.sh:
   scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
+  scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()
     print()
     print()
-  scripts/proxym-voice-server.sh:

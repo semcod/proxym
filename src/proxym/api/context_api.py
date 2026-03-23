@@ -32,7 +32,8 @@ def get_mcp_registry():
 async def receive_delta(request: Request):
     """Receive context delta from the file watcher client."""
     body = await request.json()
-    if not body.get("project_id") or not body.get("diff_text"):
+    has_legacy = body.get("payload") and body.get("version") is not None
+    if not has_legacy and (not body.get("project_id") or not body.get("diff_text")):
         raise HTTPException(status_code=400, detail="invalid delta payload")
 
     buffer = DeltaBuffer()

@@ -1,8 +1,8 @@
-# proxy | 125f 23859L | javascript:21/python:104
+# proxy | 133f 24944L | python:113/javascript:20
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[125]:
-  TODO/voice_fixed.jsx,517
-  TODO/vscode_api.py,177
+M[133]:
+  TODO/seed_sprint8.py,202
+  TODO/test_tool_health.py,272
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -13,25 +13,27 @@ M[125]:
   src/proxym/api/__init__.py,21
   src/proxym/api/_pipeline.py,245
   src/proxym/api/_state.py,68
-  src/proxym/api/completions.py,163
+  src/proxym/api/completions.py,182
   src/proxym/api/console.py,137
-  src/proxym/api/context_api.py,129
-  src/proxym/api/diagnostics.py,505
+  src/proxym/api/context_api.py,130
+  src/proxym/api/diagnostics.py,577
   src/proxym/api/frontend.py,241
-  src/proxym/api/system.py,99
+  src/proxym/api/system.py,94
   src/proxym/api/voice_actions.py,56
   src/proxym/api/vscode_api.py,161
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,29
-  src/proxym/cli/accounts.py,67
+  src/proxym/cli/accounts.py,102
   src/proxym/cli/browser.py,54
   src/proxym/cli/chat.py,173
+  src/proxym/cli/context.py,93
+  src/proxym/cli/diagnostics.py,121
   src/proxym/cli/dsl.py,220
   src/proxym/cli/system.py,162
   src/proxym/cli/tickets.py,253
   src/proxym/cli/tts.py,65
-  src/proxym/cli/vms.py,94
+  src/proxym/cli/vms.py,122
   src/proxym/cli/voice.py,64
   src/proxym/cli/vscode.py,59
   src/proxym/config.py,87
@@ -40,8 +42,13 @@ M[125]:
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,207
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,285
-  src/proxym/dashboard/__init__.py,521
+  src/proxym/ctl.py,552
+  src/proxym/dashboard/__init__.py,20
+  src/proxym/dashboard/_accounts.py,81
+  src/proxym/dashboard/_costs.py,57
+  src/proxym/dashboard/_system.py,123
+  src/proxym/dashboard/_tickets_api.py,178
+  src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,23
   src/proxym/dashboard/components/accounts.jsx,66
   src/proxym/dashboard/components/diagnostics.jsx,131
@@ -88,7 +95,7 @@ M[125]:
   src/proxym/virt/profiles/__init__.py,53
   src/proxym/watch/__init__.py,118
   src/proxym/watch/client.py,2
-  tests/conftest.py,195
+  tests/conftest.py,198
   tests/gui/test_gui_accounts.py,192
   tests/gui/test_gui_base.py,177
   tests/gui/test_gui_components.py,273
@@ -106,7 +113,7 @@ M[125]:
   tests/test_clonebox_adapter.py,136
   tests/test_context.py,211
   tests/test_context_session.py,131
-  tests/test_dashboard.py,159
+  tests/test_dashboard.py,167
   tests/test_dashboard_api.py,182
   tests/test_dashboard_gui.py,388
   tests/test_dashboard_integration.py,399
@@ -114,8 +121,8 @@ M[125]:
   tests/test_dashboard_performance.py,338
   tests/test_delta_buffer.py,138
   tests/test_dsl.py,164
-  tests/test_e2e.py,310
-  tests/test_lifecycle.py,163
+  tests/test_e2e.py,323
+  tests/test_lifecycle.py,169
   tests/test_mcp.py,182
   tests/test_project_e2e.py,427
   tests/test_router.py,221
@@ -123,31 +130,25 @@ M[125]:
   tests/test_self_mcp.py,61
   tests/test_tickets.py,379
   tests/test_tickets_api.py,308
+  tests/test_tool_health.py,272
   tests/test_vm_config.py,90
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
-  TODO/voice_fixed.jsx:
-    e: matchDSL,executeDSL,VoiceChat,apiCall
-    apiCall(method;path)
-    matchDSL(text)
-    executeDSL(rule;captured)
-    VoiceChat()
-    startListening()
-    stopAll()
-    processInput(text)
-    formatToolResult(name;data)
-  TODO/vscode_api.py:
-    i: subprocess,time,httpx,structlog,fastapi.{APIRouter,HTTPException},fastapi.responses.JSONResponse,pathlib.Path,proxym.config.get_settings
-    e: vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
-    _compose_dir()->Path
-    _run_compose()->tuple[int, str, str]
-    _is_vscode_running()->bool
-    _get_vscode_port()->int
-    _wait_for_vscode(port:int;max_wait:int=30)->bool
-    vscode_status()
-    vscode_start()
-    vscode_stop()
+  TODO/seed_sprint8.py:
+    i: argparse,sys,httpx
+    e: BASE,KEY,HEADERS,SPRINT,TICKETS,main
+    main()
+  TODO/test_tool_health.py:
+    i: shutil,subprocess,os,pytest
+    e: PROXY_BASE,VSCODE_BASE,PROXY_KEY,TestLocalTools,TestProxyRunning,TestVSCodeWebRunning,TestProviderConfig,TestDockerContainers
+    TestLocalTools: test_python_version(0),test_docker_available(0),test_docker_compose_available(0),test_git_available(0),test_ruff_available(0)  # Sprawdź czy wymagane CLI narzędzia są...
+    TestProxyRunning: _require_proxy(0),test_health_ok(0),test_models_registered(0),test_budget_endpoint(0),test_dashboard_html_loads(0)  # Sprawdź czy proxym proxy działa.
+    TestVSCodeWebRunning: _require_vscode(0),test_login_page_loads(0),test_healthz(0)  # Sprawdź czy VS Code Web odpowiada.
+    TestProviderConfig: _require_proxy(0),test_at_least_one_provider(0),test_routing_dry_run(0)  # Sprawdź czy co najmniej jeden provide...
+    TestDockerContainers: _require_docker(0),_running_containers(0),test_proxy_container_running(0),test_vscode_container_running(0)  # Sprawdź status kontenerów Docker.
+    _is_port_open(host:str;port:int;timeout:float=2.0)->bool
+    _http_get(url:str;timeout:float=3.0)
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
@@ -189,6 +190,7 @@ D:
     e: completion,chat_completions
     _resolve_model(model:Any)->str | None
     _analyze_request(messages;x_task_tier:Any=None)
+    _find_model_spec(name:str)
     _route_to_model(messages;model:Any=None;x_task_tier:Any=None)
     completion()
     _usage_tokens(resp)->tuple[int, int]
@@ -235,7 +237,7 @@ D:
     dashboard_ui_jsx()
   src/proxym/api/system.py:
     i: structlog,fastapi.{APIRouter,Header,Request},fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
-    e: get_cost_ledger,favicon,health,list_models,budget_status,context_stats
+    e: get_cost_ledger,favicon,health,list_models,budget_status
     get_cost_ledger()
     _extract_api_key(auth_header:Any)->str | None
     _resolve_vm_from_key(api_key:Any)->dict[str, str] | None
@@ -243,7 +245,6 @@ D:
     health(request:Request;authorization:Any=Header(None; alias='Authorization');x_api_key:Any=Header(None; alias='X-Api-Key'))
     list_models()
     budget_status()
-    context_stats()
   src/proxym/api/voice_actions.py:
     i: fastapi.APIRouter,proxym.dashboard,typing.Any
     e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list
@@ -279,10 +280,12 @@ D:
     print_table(rows:list[dict];columns:list[str];widths:Any=None)
   src/proxym/cli/accounts.py:
     i: proxym.cli._client.{make_client,print_table}
-    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs
+    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_delete,cmd_accounts_bind_tool
     cmd_accounts_list(args)
     cmd_accounts_add(args)
     cmd_accounts_costs(args)
+    cmd_accounts_delete(args)
+    cmd_accounts_bind_tool(args)
   src/proxym/cli/browser.py:
     i: sys,proxym.cli._client.{make_client,print_table}
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
@@ -301,6 +304,24 @@ D:
     _ask_proxym_llm(text:str;proxy_url:str;api_key:str)->str
     _get_input(voice)->str | None
     _process_input(text:str;dsl:DSLParser;proxy_url:str;api_key:str)->str
+  src/proxym/cli/context.py:
+    i: json,proxym.cli._client.{make_client,print_json,print_table}
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
+  src/proxym/cli/diagnostics.py:
+    i: proxym.cli._client.{make_client,print_json,print_table}
+    e: cmd_tests_status,cmd_test_vscode,cmd_test_proxy,cmd_test_providers,cmd_test_extensions,cmd_test_agent_setup,cmd_test_agent
+    cmd_tests_status(args)
+    cmd_test_vscode(args)
+    cmd_test_proxy(args)
+    cmd_test_providers(args)
+    cmd_test_extensions(args)
+    cmd_test_agent_setup(args)
+    cmd_test_agent(args)
   src/proxym/cli/dsl.py:
     i: re,time,yaml,structlog,dataclasses.{dataclass,field},pathlib.Path,typing.Any
     e: _DEFAULT_DSL_PATH,_BUNDLED_DSL,ParsedCommand,DSLParser
@@ -332,7 +353,7 @@ D:
     TTSEngine: __init__(2),_validate(0),speak(1),_speak_espeak(1),_speak_piper(1)  # Text-to-speech engine with pluggable...
   src/proxym/cli/vms.py:
     i: os,subprocess,sys,proxym.cli._client.{make_client,print_table}
-    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,cmd_vm_ssh,cmd_vm_logs
+    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete
     cmd_vm_list(args)
     cmd_vm_create(args)
     cmd_vm_action(args)
@@ -387,7 +408,7 @@ D:
     select_tools(context:ProjectContext;analysis:Any=None;available_servers:Any=None)->list[str]
     _detect_intent(analysis:AnalysisResult)->list[str]
   src/proxym/ctl.py:
-    i: click,proxym.cli,proxym.cli.tickets.cmd_ticket_list,proxym.config.get_settings,types.SimpleNamespace
+    i: click,proxym.cli,proxym.config.get_settings,types.SimpleNamespace
     e: cli,serve,status,models,chat,accounts,accounts_list,accounts_add
     _make_args(ctx:Any)->SimpleNamespace
     cli(ctx:Any;proxy:Any;key:Any;fmt:str)
@@ -397,24 +418,65 @@ D:
     chat(ctx:Any;voice:bool;tts:bool)
     accounts()
     accounts_list(ctx:Any)
-  src/proxym/dashboard/__init__.py:
+  src/proxym/dashboard/_accounts.py:
     i: fastapi.{APIRouter,HTTPException},proxym.accounts,pydantic.BaseModel
-    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq
+    e: CreateAccountReq,BindToolReq,list_accounts,create_account,get_account,delete_account,bind_tool
     CreateAccountReq: 
     BindToolReq: 
-    CreateVMReq: 
-    SwitchProjectReq: 
-    CreateTicketReq: 
     _accounts()->AccountManager
-    _vms()->VMOrchestrator
-    _tickets()->TicketManager
     list_accounts(provider:Any=None;tag:Any=None)
     create_account(req:CreateAccountReq)
     get_account(account_id:str)
     delete_account(account_id:str)
     bind_tool(account_id:str;req:BindToolReq)
+  src/proxym/dashboard/_costs.py:
+    i: fastapi.APIRouter,proxym.accounts.{AccountManager,ProviderType}
+    e: cost_summary,cost_detailed,list_tools
+    _accounts()->AccountManager
+    cost_summary()
+    cost_detailed()
+    list_tools()
+  src/proxym/dashboard/_system.py:
+    i: fastapi.APIRouter,pathlib.Path,proxym.accounts.AccountManager,proxym.config.get_settings,proxym.providers.MODELS,proxym.virt.VMOrchestrator
+    e: dashboard_root,system_status,list_providers,get_logs,list_available_projects
+    _accounts()->AccountManager
+    _vms()->VMOrchestrator
+    dashboard_root()
+    system_status()
+    list_providers()
+    get_logs(lines:int=50;level:Any=None)
+    list_available_projects()
+  src/proxym/dashboard/_tickets_api.py:
+    i: fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.dashboard.tickets,pydantic.BaseModel
+    e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,list_tickets,create_ticket
+    CreateTicketReq: 
+    UpdateTicketReq: 
+    AssignToolReq: 
+    AddCommentReq: 
+    CreateSprintReq: 
+    _tickets()->TicketManager
+    list_tickets(sprint_id:Any=None;status:Any=None;priority:Any=None;tool:Any=None;tag:Any=None)
+    create_ticket(req:CreateTicketReq)
+    ticket_board(sprint_id:Any=None)
+    get_ticket(ticket_id:str)
+    update_ticket(ticket_id:str;req:UpdateTicketReq)
+    delete_ticket(ticket_id:str)
+    assign_ticket_tool(ticket_id:str;req:AssignToolReq)
+  src/proxym/dashboard/_vms.py:
+    i: fastapi.{APIRouter,HTTPException},proxym.virt.{VMConfig,VMOrchestrator},pydantic.BaseModel
+    e: CreateVMReq,SwitchProjectReq,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm
+    CreateVMReq: 
+    SwitchProjectReq: 
+    _vms()->VMOrchestrator
+    list_vms()
+    create_vm(req:CreateVMReq)
+    start_vm(vm_id:str)
+    stop_vm(vm_id:str;force:bool=False)
+    pause_vm(vm_id:str)
+    resume_vm(vm_id:str)
+    snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _debug,_key,_api,_headers
+    e: _key,_debug,_api,_headers
     _api()
     _key()
     _debug()
@@ -431,11 +493,11 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentSetup,DiagAgentTest
+    e: DiagAgentTest,DiagAgentSetup
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagProviders,DiagRooConfig
+    e: DiagRooConfig,DiagProviders
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -447,16 +509,16 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagBadge,_diagRow,_diagWarnBadge
+    e: _diagWarnBadge,_diagBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,useLogFilter,LogPanel
+    e: LogRow,LogPanel,useLogFilter
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -464,14 +526,14 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: ProvidersCard,OverviewTab,CostSummary,SystemCard,BudgetCards
+    e: BudgetCards,OverviewTab,CostSummary,ProvidersCard,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateTicketForm,useTickets,TicketsPanel,TicketCard,CreateSprintForm,SprintCard
+    e: CreateSprintForm,SprintCard,TicketsPanel,CreateTicketForm,useTickets,TicketCard
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -479,13 +541,13 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: CostBar,StateBadge,Card,StatusBadge
+    e: StatusBadge,CostBar,Card,StateBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByName,_compareByLastStarted,_compareByState,useVMSelection,VMCard,_compareByCreated,useVMSort,_compareBySize
+    e: _compareByCreated,useVMSort,useVMSelection,_compareByState,_compareByLastStarted,_compareByName,_compareBySize,VMCard
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -495,7 +557,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: matchDSL,executeDSL,VoiceChat,apiCall
+    e: matchDSL,apiCall,executeDSL,VoiceChat
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -505,7 +567,7 @@ D:
     stopSpeaking()
     stopAll()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useResources,useBudget,useModels,useProviders,useLogs,useHealth,useDashboardData
+    e: useBudget,useHealth,useResources,useDashboardData,useProviders,useLogs,useModels
     useHealth()
     useBudget()
     useModels()
@@ -525,7 +587,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDate,formatDuration
+    e: formatDuration,formatSize,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -678,7 +740,7 @@ D:
     cheap_router()
     tmp_project(tmp_path)
     client()
-    authed_client(client)
+    authed_client()
   tests/gui/test_gui_accounts.py:
     i: asyncio,pytest,playwright.async_api.async_playwright
     e: browser,page,server,TestDashboardAccounts
@@ -745,7 +807,7 @@ D:
     i: pytest,fastapi.status,unittest.mock.{AsyncMock,MagicMock,patch}
     e: TestChatCompletionsHappyPath,TestChatCompletionsRouting,TestChatCompletionsCostTracking,TestChatCompletionsErrorHandling,TestChatCompletionsStreaming
     TestChatCompletionsHappyPath: test_simple_request_returns_200(1),test_streaming_request_returns_stream(1),test_model_alias_resolved(1),test_x_task_tier_header_overrides_routing(1)  # Happy path tests for chat completions.
-    TestChatCompletionsRouting: test_routes_to_cheapest_model_for_simple_task(1),test_routes_to_premium_model_for_complex_task(1),test_fallback_to_next_provider_on_rate_limit(2),test_fallback_exhausted_returns_503(1)  # Routing and fallback tests.
+    TestChatCompletionsRouting: test_routes_to_cheapest_model_for_simple_task(1),test_routes_to_premium_model_for_complex_task(1),test_fallback_to_next_provider_on_rate_limit(2),test_fallback_exhausted_returns_502(1)  # Routing and fallback tests.
     TestChatCompletionsCostTracking: test_cost_header_in_response(2),test_cost_recorded_in_ledger(1)  # Cost tracking tests.
     TestChatCompletionsErrorHandling: test_empty_messages_returns_422(1),test_invalid_json_returns_400(1),test_missing_api_key_returns_401(1),test_provider_500_triggers_fallback(2)  # Error handling tests.
     TestChatCompletionsStreaming: test_stream_chunks_are_valid_sse(1),test_stream_final_chunk_has_done_marker(1)  # Streaming-specific tests.
@@ -920,7 +982,7 @@ D:
     TestAnalyzeRequestHeuristics: test_long_message_bumps_to_complex_tier(0),test_image_block_adds_vision_capability(0),test_code_keywords_bump_tier(0),test_many_files_in_context_bumps_tier(0),test_explicit_tier_header_overrides_heuristics(0)  # Verify request analysis heuristics af...
   tests/test_routing_status.py:
     e: test_routing_test_endpoint_status_only
-    test_routing_test_endpoint_status_only(client)
+    test_routing_test_endpoint_status_only(authed_client)
   tests/test_self_mcp.py:
     i: pytest,fastapi.testclient.TestClient
     e: client,TestSelfMCPEndpoints,TestToolSchema
@@ -949,6 +1011,16 @@ D:
     TestBoardAPI: test_board_view_empty(1),test_board_view_with_tickets(1)
     _reset_ticket_state()
     client()
+  tests/test_tool_health.py:
+    i: shutil,subprocess,os,pytest
+    e: PROXY_BASE,VSCODE_BASE,PROXY_KEY,TestLocalTools,TestProxyRunning,TestVSCodeWebRunning,TestProviderConfig,TestDockerContainers
+    TestLocalTools: test_python_version(0),test_docker_available(0),test_docker_compose_available(0),test_git_available(0),test_ruff_available(0)  # Sprawdź czy wymagane CLI narzędzia są...
+    TestProxyRunning: _require_proxy(0),test_health_ok(0),test_models_registered(0),test_budget_endpoint(0),test_dashboard_html_loads(0)  # Sprawdź czy proxym proxy działa.
+    TestVSCodeWebRunning: _require_vscode(0),test_login_page_loads(0),test_healthz(0)  # Sprawdź czy VS Code Web odpowiada.
+    TestProviderConfig: _require_proxy(0),test_at_least_one_provider(0),test_routing_dry_run(0)  # Sprawdź czy co najmniej jeden provide...
+    TestDockerContainers: _require_docker(0),_running_containers(0),test_proxy_container_running(0),test_vscode_container_running(0)  # Sprawdź status kontenerów Docker.
+    _is_port_open(host:str;port:int;timeout:float=2.0)->bool
+    _http_get(url:str;timeout:float=3.0)
   tests/test_vm_config.py:
     i: json,pytest,pathlib.Path,proxym.virt._config.VMConfig,proxym.virt._vm_config._ConfigMixin,unittest.mock.patch
     e: mixin,TestGenerateVmKey,TestRenderTemplate,TestGetGitConfig,TestSaveVmKeyMapping,TestResolveVmKeyAccount
@@ -960,7 +1032,7 @@ D:
     mixin(tmp_path)
   tests/test_vm_console_endpoint.py:
     e: test_vm_console_endpoint_missing_vm_returns_404
-    test_vm_console_endpoint_missing_vm_returns_404(client)
+    test_vm_console_endpoint_missing_vm_returns_404(authed_client)
   tests/test_vscode.py:
     i: subprocess,pytest,proxym.cli.vscode.{_find_compose_dir,cmd_vscode_build,cmd_vscode_logs,cmd_vscode_open,cmd_vscode_start},types.SimpleNamespace,unittest.mock.{MagicMock,patch}
     e: args,TestFindComposeDir,TestVscodeStart,TestVscodeStop,TestVscodeOpen,TestVscodeLogs,TestVscodeStatus,TestVscodeBuild
