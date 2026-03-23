@@ -1,4 +1,4 @@
-# proxy | 150f 28419L | python:112,javascript:30,shell:8
+# proxy | 150f 28449L | python:112,javascript:30,shell:8
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[150]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -77,8 +77,8 @@ M[150]:
   src/proxym/dashboard/_costs.py,75
   src/proxym/dashboard/_projects_api.py,197
   src/proxym/dashboard/_system.py,175
-  src/proxym/dashboard/_tickets_api.py,476
-  src/proxym/dashboard/_tools_api.py,837
+  src/proxym/dashboard/_tickets_api.py,481
+  src/proxym/dashboard/_tools_api.py,855
   src/proxym/dashboard/_users_api.py,168
   src/proxym/dashboard/_vms.py,175
   src/proxym/dashboard/api.js,38
@@ -98,7 +98,7 @@ M[150]:
   src/proxym/dashboard/components/setup.jsx,519
   src/proxym/dashboard/components/system.jsx,147
   src/proxym/dashboard/components/tasks.jsx,1159
-  src/proxym/dashboard/components/tickets.jsx,1194
+  src/proxym/dashboard/components/tickets.jsx,1201
   src/proxym/dashboard/components/tools.jsx,1276
   src/proxym/dashboard/components/ui.jsx,57
   src/proxym/dashboard/components/users.jsx,411
@@ -1170,17 +1170,6 @@ Parame...
     _find_common_root(paths)
     _extract_system_text(messages)
     _from_system_prompt(text)
-  src/proxym/api/voice_actions.py:
-    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
-    vms_list()
-    vms_start(vm_id)
-    vms_stop(vm_id;force)
-    vms_snapshot(vm_id;name)
-    accounts_list(provider;tag)
-    dashboard_costs_summary()
-    logs_list(lines;level)
-    voice_tickets(status)
-    voice_diagnose()
   src/proxym/router/__init__.py:
     e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text,_extract_system_text
     AnalysisResult:  # Result of content analysis...
@@ -1198,6 +1187,17 @@ Parame...
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
     _extract_system_text(messages)
+  src/proxym/api/voice_actions.py:
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
+    vms_list()
+    vms_start(vm_id)
+    vms_stop(vm_id;force)
+    vms_snapshot(vm_id;name)
+    accounts_list(provider;tag)
+    dashboard_costs_summary()
+    logs_list(lines;level)
+    voice_tickets(status)
+    voice_diagnose()
   src/proxym/router/strategy.py:
     e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
     RoutingDecision:  # Complete routing decision with audit trail...
@@ -1318,6 +1318,13 @@ Tracks spend ...
     e: _LifecycleMixin,_safe_backend
     _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
     _safe_backend(orchestrator;config)
+  src/proxym/cli/context.py:
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -1331,13 +1338,6 @@ Tracks spend ...
     cmd_vm_delete(args)
     cmd_vm_console(args)
     cmd_vm_bulk_delete(args)
-  src/proxym/cli/context.py:
-    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
-    cmd_context_delta(args)
-    cmd_context_detect(args)
-    cmd_context_stats(args)
-    cmd_sessions_list(args)
-    cmd_mcp_servers(args)
   src/proxym/observability/watchdog.py:
     e: HealthWatchdog
     HealthWatchdog: __init__(3),start(0),stop(0),_loop(0),_run_checks(0),_check_proxy_health(0),_check_providers(0),_check_vscode(0),_check_budget(0),_check_error_rate(0),_emit_if_new(4),_resolve_if_active(1),_try_repair(1)  # Daemon sprawdzający zdrowie systemu w pętli.
@@ -1776,6 +1776,14 @@ Populated by ``dete...
     vscode_logs(ctx)
     vscode_status_cmd(ctx)
     vscode_build(ctx)
+  src/proxym/cli/_groups/browser_ctl.py:
+    e: _make_args,browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    _make_args(ctx)
+    browser()
+    browser_list(ctx)
+    browser_assign(ctx;profile;account)
+    browser_sync(ctx;vm_id)
+    browser_snapshot(ctx;vm_id)
   src/proxym/cli/_groups/vms_ctl.py:
     e: _make_args,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,vm_delete,vm_bulk_delete,vm_console
     _make_args(ctx)
@@ -1794,14 +1802,6 @@ Populated by ``dete...
     vm_delete(ctx;vm_id)
     vm_bulk_delete(ctx;vm_ids)
     vm_console(ctx;vm_id)
-  src/proxym/cli/_groups/browser_ctl.py:
-    e: _make_args,browser,browser_list,browser_assign,browser_sync,browser_snapshot
-    _make_args(ctx)
-    browser()
-    browser_list(ctx)
-    browser_assign(ctx;profile;account)
-    browser_sync(ctx;vm_id)
-    browser_snapshot(ctx;vm_id)
   docs/open-webui-tools/proxym_tools.py:
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
@@ -1825,21 +1825,11 @@ Populated by ``dete...
   frontend/proxym-dashboard.jsx:
   project.sh:
   scripts/jetson-entrypoint.sh:
-  scripts/setup.sh:
   scripts/evaluate_llm_work.sh:
     e: check,skip
     check()
     skip()
-  scripts/check_dashboard.sh:
-    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
-    usage()
-    log_pass()
-    log_fail()
-    log_info()
-    require_cmd()
-    check_contains()
-    check_status()
-    main()
+  scripts/setup.sh:
   scripts/validate_system.sh:
     e: api,parse_response,phase_health,phase_tools,phase_executor,dispatch_and_monitor,phase_lifecycle,phase_queue_logs,phase_tickets,phase_healthcheck,summary
     api()
@@ -1853,6 +1843,16 @@ Populated by ``dete...
     phase_tickets()
     phase_healthcheck()
     summary()
+  scripts/check_dashboard.sh:
+    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
+    usage()
+    log_pass()
+    log_fail()
+    log_info()
+    require_cmd()
+    check_contains()
+    check_status()
+    main()
   scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print

@@ -3,15 +3,15 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T16:01:01Z'
+  analyzed_at: '2026-03-23T16:13:43Z'
   tool: code2llm
   stats:
     files: 132
-    lines: 44208
+    lines: 44669
     functions: 1504
     classes: 123
 health:
-  cc_avg: 3.9
+  cc_avg: 4.0
   critical_count: 107
   critical_limit: 10
   duplicates: 0
@@ -19,12 +19,12 @@ health:
   alerts:
   - type: cc_exceeded
     target: TicketDetailPanel
-    value: 90
+    value: 94
     limit: 15
     severity: critical
   - type: cc_exceeded
     target: TasksPanel
-    value: 63
+    value: 64
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -119,10 +119,10 @@ health:
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
-  lines: 1195
+  lines: 1201
   classes: 0
   methods: 73
-  cc_max: 90
+  cc_max: 94
   inbound_deps: 0
   exports:
   - name: useTickets
@@ -277,7 +277,7 @@ modules:
     cc: 1
   - name: TicketDetailPanel
     type: function
-    cc: 90
+    cc: 94
     flag: split
   - name: jobHistory
     type: function
@@ -351,7 +351,7 @@ modules:
   lines: 1159
   classes: 0
   methods: 76
-  cc_max: 63
+  cc_max: 64
   inbound_deps: 0
   exports:
   - name: TableExport
@@ -579,7 +579,7 @@ modules:
     cc: 1
   - name: TasksPanel
     type: function
-    cc: 63
+    cc: 64
     flag: split
     fan_out: 19
   - name: filtered
@@ -1013,7 +1013,7 @@ modules:
     type: function
     cc: 10
 - path: src/proxym/dashboard/_tools_api.py
-  lines: 837
+  lines: 855
   classes: 4
   methods: 30
   cc_max: 28
@@ -1065,7 +1065,7 @@ modules:
     cc: 5
   - name: execute_autofix
     type: function
-    cc: 15
+    cc: 19
     flag: split
   - name: bulk_autofix
     type: function
@@ -2816,7 +2816,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 476
+  lines: 481
   classes: 8
   methods: 22
   cc_max: 9
@@ -2851,7 +2851,8 @@ modules:
     cc: 4
   - name: export_tickets
     type: function
-    cc: 7
+    cc: 9
+    fan_out: 13
   - name: create_ticket
     type: function
     cc: 9
@@ -4876,10 +4877,26 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TasksPanel (CC=63 → target CC<10)
+  - action: Split TasksPanel (CC=64 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
+  - action: Split TicketCard (CC=26 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketsPanel (CC=43 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
   - action: Split JobDetailsPanel (CC=62 → target CC<10)
     impact: high
     effort: low
@@ -4892,22 +4909,6 @@ refactoring:
     impact: high
     effort: low
     module: tools.jsx
-  - action: Split ToolsPanel (CC=49 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split TicketCard (CC=26 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketHistoryItem (CC=42 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=90 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -4920,7 +4921,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.9
+  cc_avg: 4.0
   critical: 107
-  lines: 44208
+  lines: 44669
   note: Automated analysis
