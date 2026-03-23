@@ -23,6 +23,7 @@ from typing import Any
 import structlog
 
 from proxym.observability import log_call
+from proxym.storage import SQLiteNamespaceStore, is_sqlite_database
 
 logger = structlog.get_logger()
 
@@ -216,23 +217,72 @@ class AccountManager:
     Persists to a JSON file, with live metrics in memory (optionally Redis).
     """
 
-    def __init__(self, config_path: str = "~/.config/proxym/accounts.json"):
-        self.config_path = Path(config_path).expanduser()
+    def __init__(
+        self,
+        config_path: str | Path | None = None,
+        *,
+        config_dir: str | Path | None = None,
+    ):
+        if config_path is None:
+            if config_dir is not None:
+                config_path = Path(config_dir).expanduser() / "proxym.sqlite"
+        self.config_path = Path(config_path).expanduser() if config_path is not None else None
+        self._use_sqlite = self.config_path is not None and self.config_path.suffix.lower() != ".json"
+        self._store = SQLiteNamespaceStore(self.config_path) if self._use_sqlite and self.config_path is not None else None
         self.accounts: dict[str, Account] = {}
         self._load()
 
     def _load(self) -> None:
-        if self.config_path.exists():
-            try:
-                data = json.loads(self.config_path.read_text())
-                for item in data.get("accounts", []):
-                    acct = self._dict_to_account(item)
+        if self.config_path is None or not self.config_path.exists():
+            return
+
+        if self._use_sqlite:
+            if is_sqlite_database(self.config_path):
+                data = self._store.load_namespace("accounts") if self._store else {}
+                for item in data.values():
+                    acct = self._dict_to_account(dict(item))
                     self.accounts[acct.id] = acct
                 logger.info("accounts_loaded", count=len(self.accounts))
-            except (json.JSONDecodeError, KeyError) as e:
+                return
+
+            try:
+                raw = json.loads(self.config_path.read_text())
+                items = raw.get("accounts", []) if isinstance(raw, dict) else raw
+                for item in items:
+                    acct = self._dict_to_account(dict(item))
+                    self.accounts[acct.id] = acct
+                logger.info("accounts_loaded", count=len(self.accounts))
+                if self.accounts:
+                    self._save()
+                return
+            except (json.JSONDecodeError, KeyError, TypeError) as e:
                 logger.error("accounts_load_failed", error=str(e))
+                return
+
+        try:
+            raw = json.loads(self.config_path.read_text())
+            items = raw.get("accounts", []) if isinstance(raw, dict) else raw
+            for item in items:
+                acct = self._dict_to_account(dict(item))
+                self.accounts[acct.id] = acct
+            logger.info("accounts_loaded", count=len(self.accounts))
+            if self.accounts:
+                self._save()
+        except (json.JSONDecodeError, KeyError, TypeError) as e:
+            logger.error("accounts_load_failed", error=str(e))
 
     def _save(self) -> None:
+        if self.config_path is None:
+            return
+        if self._use_sqlite:
+            if self._store is None:
+                self._store = SQLiteNamespaceStore(self.config_path)
+            self._store.save_namespace(
+                "accounts",
+                {acct.id: self._account_to_dict(acct) for acct in self.accounts.values()},
+            )
+            return
+
         self.config_path.parent.mkdir(parents=True, exist_ok=True)
         data = {"accounts": [self._account_to_dict(a) for a in self.accounts.values()]}
         self.config_path.write_text(json.dumps(data, indent=2, default=str))

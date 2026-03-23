@@ -36,7 +36,7 @@ class PreviewPromptRequest(BaseModel):
 @router.get("/")
 async def list_tools(
     category: str | None = Query(None, description="Filter by category: ide, agent_cli, browser"),
-    available_only: bool = Query(False, description="Only show tools found on PATH"),
+    available_only: bool = Query(False, description="Only show tools with an available host or docker-backed instance"),
 ) -> dict[str, Any]:
     """List all registered tools."""
     reg = ToolRegistry.get()

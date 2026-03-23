@@ -242,7 +242,7 @@ function ToolCard({ tool, isSelected, onSelect }) {
 
 function JobRow({ job, onClick, isSelected, onRetry, onRepair }) {
   const statusClass = JOB_STATUS_COLORS[job.status] || JOB_STATUS_COLORS.queued;
-  const hasLogs = job.result?.stdout || job.result?.stderr || job.error;
+  const hasLogs = (job.result?.stdout_lines || 0) > 0 || (job.result?.stderr_lines || 0) > 0 || !!job.error;
   const isFailed = job.status === "failed";
   return (
     <tr className={`border-b border-gray-100 hover:bg-gray-50 ${isSelected ? "bg-blue-50" : ""}`}>
@@ -416,7 +416,7 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
             <div>
               <div className="text-xs font-medium text-purple-700 mb-1">Quick Fixes</div>
               <div className="space-y-2">
-                {repairResult.quick_fixes.map((fix, i) => (
+                {repairResult.quick_fixes.map((fix) => (
                   <div key={fix.label} className="flex items-start gap-2 bg-white rounded p-2 border border-purple-100">
                     <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
                       fix.action === "install" ? "bg-emerald-100 text-emerald-700" :

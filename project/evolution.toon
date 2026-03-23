@@ -1,4 +1,4 @@
-# code2llm/evolution | 1233 func | 125f | 2026-03-23
+# code2llm/evolution | 1265 func | 127f | 2026-03-23
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT-FUNC      TicketDispatchTable  CC=35  fan=22
@@ -48,11 +48,11 @@ RISKS[3]:
   ⚠ Splitting tests/test_dashboard_integration.py may break 0 import paths
 
 METRICS-TARGET:
-  CC̄:          3.5 → ≤2.4
+  CC̄:          3.6 → ≤2.5
   max-CC:      35 → ≤17
   god-modules: 3 → 0
-  high-CC(≥15): 22 → ≤11
+  high-CC(≥15): 25 → ≤12
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.5 → now CC̄=3.5
+  prev CC̄=3.5 → now CC̄=3.6

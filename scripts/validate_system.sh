@@ -132,7 +132,7 @@ phase_tools() {
         if [ "$available" = "true" ]; then
             log_pass "Tool '${tool}' registered + available"
         else
-            log_warn "Tool '${tool}' registered but not available on PATH"
+            log_warn "Tool '${tool}' registered but no available host or docker-backed instance"
         fi
     done
 
