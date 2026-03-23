@@ -39,10 +39,11 @@ class TestListTools:
         assert r.status_code == 200
         data = r.json()
         assert "tools" in data
-        assert data["count"] == 8  # builtins
+        assert data["count"] == 9  # builtins
         names = {t["name"] for t in data["tools"]}
         assert "aider" in names
         assert "claude-code" in names
+        assert "human" in names
 
     def test_filter_by_category(self, client):
         r = client.get("/dashboard/tools/?category=agent_cli")
@@ -55,7 +56,7 @@ class TestListTools:
         r = client.get("/dashboard/tools/summary")
         assert r.status_code == 200
         data = r.json()
-        assert data["total"] == 8
+        assert data["total"] == 9
         assert "available" in data
         assert "tools" in data
 
@@ -160,6 +161,23 @@ class TestDispatch:
         })
         # The ticket lookup should fail with 404
         assert r.status_code == 404
+
+    @patch("proxym.tools.executor.ToolExecutor.get")
+    def test_dispatch_human_creates_manual_assignment(self, mock_executor_get, client):
+        ticket = _tickets().create_ticket(Ticket(title="Manual handoff"))
+
+        r = client.post("/dashboard/tools/dispatch", json={
+            "ticket_id": ticket.id,
+            "tool": "human",
+        })
+
+        assert r.status_code == 200
+        data = r.json()
+        assert data["job"] is None
+        assert "Human task assigned" in data["message"]
+        assert data["ticket"]["assigned_tool"]["tool"] == "human"
+        assert data["ticket"]["status"] == "in_progress"
+        mock_executor_get.assert_not_called()
 
     @patch("proxym.dashboard._tools_api._default_project_dir", return_value="/projects/proj-123")
     @patch("proxym.dashboard._tools_api._get_ticket")

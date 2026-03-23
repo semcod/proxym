@@ -69,6 +69,20 @@ class TestTicketAPI:
         assert data["tags"] == ["auth", "urgent"]
         assert data["id"].startswith("TKT-")
 
+    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
+    def test_create_ticket_with_human_tool_skips_executor(self, mock_executor_get, client):
+        r = client.post("/dashboard/tickets", json={
+            "title": "Need API token",
+            "description": "Collect the API token from the human owner",
+            "tool": "human",
+        })
+        assert r.status_code == 200
+        data = r.json()
+        assert data["assigned_tool"]["tool"] == "human"
+        assert data["status"] == "in_progress"
+        assert data["last_job"] is None
+        mock_executor_get.assert_not_called()
+
     def test_get_ticket(self, client):
         create_r = client.post("/dashboard/tickets", json={"title": "Test"})
         ticket_id = create_r.json()["id"]
@@ -201,6 +215,19 @@ class TestToolAssignmentAPI:
         assert r.json()["ok"] is True
         ticket = r.json()["ticket"]
         assert ticket["assigned_tool"]["tool"] == "aider"
+        assert ticket["status"] == "in_progress"
+
+    def test_assign_human(self, client):
+        create_r = client.post("/dashboard/tickets", json={"title": "Human follow-up"})
+        ticket_id = create_r.json()["id"]
+
+        r = client.post(f"/dashboard/tickets/{ticket_id}/assign", json={
+            "tool": "human",
+            "agent_mode": "manual",
+        })
+        assert r.status_code == 200
+        ticket = r.json()["ticket"]
+        assert ticket["assigned_tool"]["tool"] == "human"
         assert ticket["status"] == "in_progress"
 
     def test_assign_vscode(self, client):

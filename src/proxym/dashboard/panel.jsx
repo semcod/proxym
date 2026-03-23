@@ -1,6 +1,6 @@
 // panel.jsx — Entry point. All components loaded via separate script tags.
 // Load order: api.js → formatters.js → useDashboardData.js → ui.jsx →
-//             models.jsx → accounts.jsx → layout.jsx → overview.jsx →
+//             models.jsx → accounts.jsx → users.jsx → layout.jsx → overview.jsx →
 //             vms.jsx → logs.jsx → panel.jsx (this file)
 
 // React globals (from UMD build)
@@ -30,6 +30,7 @@ function Dashboard() {
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
         {data.tab === "tickets" && <TicketsPanel selectedTicket={data.selectedTicket} setSelectedTicket={data.setSelectedTicket} />}
         {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
+        {data.tab === "users" && <UsersPanel />}
         {data.tab === "setup" && <SetupPanel />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />

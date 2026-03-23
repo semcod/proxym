@@ -15,6 +15,7 @@ from proxym.dashboard._system import get_logs
 from proxym.dashboard._projects_api import router as projects_router
 from proxym.dashboard._tickets_api import router as tickets_router
 from proxym.dashboard._tools_api import router as tools_router
+from proxym.dashboard._users_api import router as users_router
 from proxym.dashboard._vms import router as vms_router
 from proxym.dashboard._vms import list_vms, start_vm, stop_vm, snapshot_vm
 
@@ -28,4 +29,5 @@ router.include_router(costs_router)
 router.include_router(projects_router)
 router.include_router(tickets_router)
 router.include_router(tools_router)
+router.include_router(users_router)
 router.include_router(system_router)

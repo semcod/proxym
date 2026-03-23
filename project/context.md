@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 127
-- **Lines**: 39560
-- **Functions**: 1298
+- **Files**: 128
+- **Lines**: 40902
+- **Functions**: 1364
 - **Classes**: 112
-- **Avg CC**: 3.7
-- **Critical (CC≥10)**: 87
+- **Avg CC**: 3.8
+- **Critical (CC≥10)**: 92
 
 ## Architecture
 
@@ -54,7 +54,7 @@
 
 - `__init__.py` — 398L, 20 methods, CC↑15
 
-### src/proxym/api/ (18 files, 2699L, 128 functions)
+### src/proxym/api/ (18 files, 2709L, 129 functions)
 
 - `_diag_providers.py` — 60L, 1 methods, CC↑19
 - `_diag_agent.py` — 221L, 3 methods, CC↑14
@@ -67,13 +67,13 @@
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (16 files, 2096L, 99 functions)
+### src/proxym/cli/ (16 files, 2169L, 101 functions)
 
 - `smart_defaults.py` — 109L, 4 methods, CC↑13
 - `tickets.py` — 311L, 13 methods, CC↑12
 - `diagnostics.py` — 151L, 7 methods, CC↑11
+- `observability.py` — 147L, 6 methods, CC↑10
 - `_client.py` — 39L, 3 methods, CC↑9
-- `chat.py` — 215L, 12 methods, CC↑9
 - _11 more files_
 
 ### src/proxym/cli/_groups/ (12 files, 1415L, 114 functions)
@@ -93,23 +93,23 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (11 files, 2116L, 114 functions)
+### src/proxym/dashboard/ (11 files, 2193L, 120 functions)
 
-- `_tools_api.py` — 517L, 20 methods, CC↑21
-- `tickets.py` — 401L, 23 methods, CC↑17
-- `panel.jsx` — 53L, 7 methods, CC↑14
+- `tickets.py` — 412L, 23 methods, CC↑17
+- `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 175L, 6 methods, CC↑13
+- `_tools_api.py` — 574L, 26 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
 - _6 more files_
 
-### src/proxym/dashboard/components/ (17 files, 4892L, 367 functions)
+### src/proxym/dashboard/components/ (18 files, 5587L, 423 functions)
 
-- `tasks.jsx` — 569L, 49 methods, CC↑51
-- `tools.jsx` — 1074L, 68 methods, CC↑49
-- `tickets.jsx` — 711L, 33 methods, CC↑35
+- `tickets.jsx` — 807L, 51 methods, CC↑90
+- `tools.jsx` — 1127L, 77 methods, CC↑62
+- `tasks.jsx` — 597L, 51 methods, CC↑51
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
-- _12 more files_
+- _13 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -160,11 +160,11 @@
 - `__init__.py` — 357L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 1055L, 40 functions)
+### src/proxym/tools/ (3 files, 1354L, 41 functions)
 
-- `executor.py` — 268L, 14 methods, CC↑10
+- `adapters.py` — 616L, 14 methods, CC↑24
+- `executor.py` — 317L, 14 methods, CC↑14
 - `__init__.py` — 421L, 13 methods, CC↑7
-- `adapters.py` — 366L, 13 methods, CC↑7
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
@@ -186,31 +186,33 @@
 
 ## Key Exports
 
-- **TableExport** (function, CC=17) ⚠ split
-- **TaskJobBadge** (function, CC=17) ⚠ split
-- **TasksPanel** (function, CC=51) ⚠ split
+- **TicketCard** (function, CC=16) ⚠ split
+- **TicketHistoryItem** (function, CC=42) ⚠ split
+- **TicketDetailPanel** (function, CC=90) ⚠ split
+- **TicketsPanel** (function, CC=28) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **JobRow** (function, CC=23) ⚠ split
-- **JobDetailsPanel** (function, CC=39) ⚠ split
-- **TicketDispatchTable** (function, CC=47) ⚠ split
+- **JobDetailsPanel** (function, CC=62) ⚠ split
+- **TicketDispatchTable** (function, CC=51) ⚠ split
 - **ToolHealthPanel** (function, CC=18) ⚠ split
 - **ToolsPanel** (function, CC=49) ⚠ split
-- **TicketCard** (function, CC=16) ⚠ split
-- **TicketHistoryItem** (function, CC=17) ⚠ split
-- **TicketDetailPanel** (function, CC=35) ⚠ split
-- **TicketsPanel** (function, CC=28) ⚠ split
+- **TableExport** (function, CC=17) ⚠ split
+- **TaskCardMeta** (function, CC=17) ⚠ split
+- **TaskJobBadge** (function, CC=25) ⚠ split
+- **TasksPanel** (function, CC=51) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
+- **AiderAdapter** (class, CC̄=5.0)
+- **ShellAdapter** (class, CC̄=5.5)
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
 - **no_rows** (function, CC=21) ⚠ split
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
-- **tools_healthcheck** (function, CC=21) ⚠ split
 - **AddProjectForm** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=5.4)
   - `_enrich_local` CC=21 ⚠ split
@@ -220,13 +222,16 @@
 - **TicketManager** (class, CC̄=4.5)
   - `_apply_filters` CC=17 ⚠ split
   - `update_ticket` CC=16 ⚠ split
+- **SetupPanel** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
+- **useState** (function, CC=15) ⚠ split
+- **useEffect** (function, CC=15) ⚠ split
+- **useCallback** (function, CC=15) ⚠ split
+- **Dashboard** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
 - **ProjectsConfig** (class, CC̄=9.0)
-- **AiderAdapter** (class, CC̄=5.0)
-- **ShellAdapter** (class, CC̄=5.0)
 - **_StateMixin** (class, CC̄=5.0)
 - **_SnapshotMixin** (class, CC̄=5.0)
 
@@ -240,8 +245,8 @@
 Extra headers:
   X
 - **TicketsPanel** — fan-out=27: Orchestrates 27 calls
-- **TicketDispatchTable** — fan-out=26: 26-way dispatch
-- **create_ticket** — fan-out=23: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
+- **TicketDispatchTable** — fan-out=27: 27-way dispatch
+- **create_ticket** — fan-out=25: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 
 ## Refactoring Priorities
 
@@ -250,13 +255,13 @@ Extra headers:
 | 1 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 4 | Split TasksPanel (CC=51 → target CC<10) | high | low |
-| 5 | Split TicketDetailPanel (CC=35 → target CC<10) | high | low |
-| 6 | Split TicketsPanel (CC=28 → target CC<10) | high | low |
-| 7 | Split JobDetailsPanel (CC=39 → target CC<10) | high | low |
-| 8 | Split TicketDispatchTable (CC=47 → target CC<10) | high | low |
-| 9 | Split ToolsPanel (CC=49 → target CC<10) | high | low |
-| 10 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 4 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
+| 5 | Split TasksPanel (CC=51 → target CC<10) | high | low |
+| 6 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
+| 7 | Split TicketDetailPanel (CC=90 → target CC<10) | high | low |
+| 8 | Split TicketsPanel (CC=28 → target CC<10) | high | low |
+| 9 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 10 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
 
 ## Context for LLM
 
