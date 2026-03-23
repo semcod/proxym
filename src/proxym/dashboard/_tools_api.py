@@ -55,15 +55,6 @@ async def tools_summary() -> dict[str, Any]:
     return ToolRegistry.get().summary()
 
 
-@router.get("/{tool_name}")
-async def get_tool(tool_name: str) -> dict[str, Any]:
-    """Get details for a specific tool."""
-    tool = ToolRegistry.get().get_tool(tool_name)
-    if not tool:
-        raise HTTPException(404, f"Tool '{tool_name}' not found")
-    return tool.summary()
-
-
 # ── Prompt preview ───────────────────────────────────────
 
 @router.post("/prompt/preview")
@@ -145,6 +136,16 @@ async def stop_executor() -> dict[str, Any]:
     """Stop the background executor loop."""
     await ToolExecutor.get().stop()
     return {"ok": True, "message": "Executor stopped"}
+
+
+# NOTE: Keep dynamic route LAST so it doesn't shadow e.g. /queue.
+@router.get("/{tool_name}")
+async def get_tool(tool_name: str) -> dict[str, Any]:
+    """Get details for a specific tool."""
+    tool = ToolRegistry.get().get_tool(tool_name)
+    if not tool:
+        raise HTTPException(404, f"Tool '{tool_name}' not found")
+    return tool.summary()
 
 
 # ── Helpers ──────────────────────────────────────────────

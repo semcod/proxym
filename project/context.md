@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 107
-- **Lines**: 29963
-- **Functions**: 972
-- **Classes**: 99
-- **Avg CC**: 3.5
-- **Critical (CC≥10)**: 52
+- **Files**: 109
+- **Lines**: 30695
+- **Functions**: 996
+- **Classes**: 106
+- **Avg CC**: 3.6
+- **Critical (CC≥10)**: 54
 
 ## Architecture
 
@@ -94,14 +94,14 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (10 files, 1345L, 92 functions)
+### src/proxym/dashboard/ (11 files, 1557L, 102 functions)
 
-- `tickets.py` — 329L, 20 methods, CC↑17
+- `tickets.py` — 345L, 21 methods, CC↑17
 - `_system.py` — 162L, 7 methods, CC↑13
 - `panel.jsx` — 37L, 6 methods, CC↑11
+- `_projects_api.py` — 179L, 9 methods, CC↑10
 - `_vms.py` — 175L, 12 methods, CC↑7
-- `_costs.py` — 75L, 4 methods, CC↑4
-- _5 more files_
+- _6 more files_
 
 ### src/proxym/dashboard/components/ (11 files, 2152L, 154 functions)
 
@@ -148,6 +148,10 @@
 - `watchdog.py` — 206L, 13 methods, CC↑7
 - `health_events.py` — 93L, 7 methods, CC↑6
 
+### src/proxym/projects/ (1 files, 275L, 14 functions)
+
+- `__init__.py` — 275L, 14 methods, CC↑21
+
 ### src/proxym/providers/ (1 files, 331L, 4 functions)
 
 - `__init__.py` — 331L, 4 methods, CC↑8
@@ -157,11 +161,11 @@
 - `__init__.py` — 355L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 627L, 29 functions)
+### src/proxym/tools/ (3 files, 625L, 29 functions)
 
 - `__init__.py` — 227L, 9 methods, CC↑7
 - `adapters.py` — 184L, 8 methods, CC↑5
-- `executor.py` — 216L, 12 methods, CC↑5
+- `executor.py` — 214L, 12 methods, CC↑5
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
@@ -197,6 +201,8 @@
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
+- **ProjectRegistry** (class, CC̄=4.9)
+  - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **TicketsPanel** (function, CC=20) ⚠ split
 - **Sprint** (class, CC̄=7.0)
@@ -235,7 +241,7 @@ Extra headers:
 | 7 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
 | 8 | Split god module src/proxym/api/diagnostics.py (744L, 0 classes) | high | high |
 | 9 | Split TicketManager.list_tickets (CC=17 → target CC<10) | medium | low |
-| 10 | Split chat_completions (CC=23 → target CC<10) | medium | low |
+| 10 | Split ProjectRegistry._enrich_local (CC=21 → target CC<10) | medium | low |
 
 ## Context for LLM
 

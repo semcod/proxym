@@ -51,7 +51,8 @@ def _emit(level: str, source: str, **kwargs: Any) -> None:
         **kwargs,
     }
     _LOG_BUFFER.append(entry)
-    getattr(log, level, log.info)(source, **kwargs)
+    event_msg = kwargs.pop("event", "log")
+    getattr(log, level, log.info)(event_msg, source=source, **kwargs)
 
 
 # ---------------------------------------------------------------------------

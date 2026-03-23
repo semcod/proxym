@@ -1,4 +1,4 @@
-# proxy/flow | 972 func | 12 pipelines | 10 hub-types | 2026-03-23
+# proxy/flow | 996 func | 12 pipelines | 11 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [Unknown]: ? → ?
@@ -439,34 +439,36 @@ CONTRACTS:
       SIDE-EFFECT: cache(calls:cache)
 
 
-DATA_TYPES (by cross-function usage) [543 annotated, 6 inferred / 972 functions]:
-  str                  consumed:270 produced:42   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [566 annotated, 6 inferred / 996 functions]:
+  str                  consumed:285 produced:42   !! HUB-TYPE → split interface
   click.Context        consumed:93  produced:0    !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:8   produced:70 
-  str | None           consumed:56  produced:7    !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
+  str | None           consumed:61  produced:7    !! HUB-TYPE → split interface
   int                  consumed:49  produced:4    !! HUB-TYPE → split interface
-  bool                 consumed:15  produced:28   !! HUB-TYPE → split interface
+  bool                 consumed:15  produced:29   !! HUB-TYPE → split interface
   dict                 consumed:21  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:15  produced:12   !! HUB-TYPE → split interface
   float                consumed:21  produced:3    !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:9   produced:8  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:4  
-  Path | None          consumed:3   produced:4  
+  Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
+  Project              consumed:2   produced:4  
   ProjectContext       consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
-  dict[str, str]       consumed:2   produced:2    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 270 consumers → split into:
+    str → 285 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 93 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 56 consumers → split into:
+    dict[str, Any] → 10 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    str | None → 61 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 49 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -484,10 +486,10 @@ DATA_TYPES (by cross-function usage) [543 annotated, 6 inferred / 972 functions]
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, get_logs, list_tools, FileSnapshot.from_path, TicketManager._save, TicketManager._load, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm
+  IO:        install_voice_deps, main, main, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save, ProjectRegistry._load
   Cache:     ct, get, post, r, stored_list, apiCall, processInput, ctrl, res
-  Mutation:  _make_args, projects_cmd, _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, get_settings, _tickets
-  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, dashboard_root
+  Mutation:  _make_args, projects_cmd, get_settings, _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, Ticket.__init__
+  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, Settings.available_providers
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure

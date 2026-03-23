@@ -1,4 +1,4 @@
-# code2llm/evolution | 972 func | 107f | 2026-03-23
+# code2llm/evolution | 996 func | 109f | 2026-03-23
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/api/diagnostics.py
@@ -48,11 +48,11 @@ RISKS[3]:
   ⚠ Splitting tests/test_project_e2e.py may break 0 import paths
 
 METRICS-TARGET:
-  CC̄:          3.5 → ≤2.4
+  CC̄:          3.6 → ≤2.5
   max-CC:      70 → ≤20
   god-modules: 4 → 0
-  high-CC(≥15): 18 → ≤9
+  high-CC(≥15): 19 → ≤9
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.5 → now CC̄=3.5
+  prev CC̄=3.5 → now CC̄=3.6

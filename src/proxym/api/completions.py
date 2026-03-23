@@ -178,46 +178,64 @@ async def chat_completions(
         return response
 
     model, provider = _route_to_model(body.get("messages", []), body.get("model"), x_task_tier)
+    analysis = _analyze_request(body.get("messages", []), x_task_tier)
+    if isinstance(analysis, str):
+        analysis = analyze_request(body.get("messages", []), explicit_tier=analysis)
+
     kwargs = {k: v for k, v in body.items() if k != "model"}
     kwargs["model"] = model
     _inject_provider_key(kwargs, provider)
 
     settings = get_settings()
     fallback_model = settings.resolve_model_alias("cheap")
-    analysis = _analyze_request(body.get("messages", []), x_task_tier)
-    if isinstance(analysis, str):
-        analysis = analyze_request(body.get("messages", []), explicit_tier=analysis)
 
     try:
+        resp = await _try_providers(kwargs, body, fallback_model, settings)
         if body.get("stream"):
-            stream_resp = await completion(**kwargs)
-
             async def _stream():
-                async for chunk in stream_resp:
+                async for chunk in resp:
                     payload = chunk.model_dump() if hasattr(chunk, "model_dump") else dict(chunk)
                     yield f"data: {json.dumps(payload)}\n\n"
                 yield "data: [DONE]\n\n"
-
             return StreamingResponse(_stream(), media_type="text/event-stream")
-
-        resp = await completion(**kwargs)
-    except httpx.HTTPStatusError as exc:
-        status_code = getattr(exc.response, "status_code", 500)
-        if status_code in (429, 500):
-            fb = fallback_model if fallback_model != model else settings.resolve_model_alias("balanced")
-            fb_spec = _find_model_spec(fb)
-            kwargs["model"] = fb_spec.litellm_model if fb_spec else fb
-            if fb_spec:
-                _inject_provider_key(kwargs, fb_spec.provider)
-            try:
-                resp = await completion(**kwargs)
-            except Exception as inner:
-                raise HTTPException(status_code=503, detail=str(inner)) from inner
-        else:
-            raise HTTPException(status_code=502, detail=str(exc)) from exc
+    except HTTPException:
+        raise
     except Exception as exc:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
+    return _format_response(resp, body, model, analysis, ledger)
+
+
+async def _try_providers(kwargs: dict, body: dict, fallback_model: str, settings) -> Any:
+    """Try completion with primary model, fallback on error."""
+    try:
+        if body.get("stream"):
+            return await completion(**kwargs)
+        return await completion(**kwargs)
+    except httpx.HTTPStatusError as exc:
+        return await _handle_provider_error(exc, kwargs, body, fallback_model, settings)
+
+
+async def _handle_provider_error(exc: httpx.HTTPStatusError, kwargs: dict, body: dict, fallback_model: str, settings):
+    """Handle provider error with fallback logic."""
+    status_code = getattr(exc.response, "status_code", 500)
+    if status_code not in (429, 500):
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
+
+    model = kwargs.get("model", "")
+    fb = fallback_model if fallback_model != model else settings.resolve_model_alias("balanced")
+    fb_spec = _find_model_spec(fb)
+    kwargs["model"] = fb_spec.litellm_model if fb_spec else fb
+    if fb_spec:
+        _inject_provider_key(kwargs, fb_spec.provider)
+    try:
+        return await completion(**kwargs)
+    except Exception as inner:
+        raise HTTPException(status_code=503, detail=str(inner)) from inner
+
+
+def _format_response(resp, body: dict, model: str, analysis, ledger) -> JSONResponse:
+    """Format completion response with metadata."""
     prompt_tokens, completion_tokens = _usage_tokens(resp)
     cost = ((prompt_tokens + completion_tokens) / 1_000_000) if (prompt_tokens or completion_tokens) else 0.0
     ledger.record(cost)

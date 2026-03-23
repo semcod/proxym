@@ -155,26 +155,25 @@ def routing_test_cmd(ctx: click.Context):
 @cli.command(name="projects")
 @click.pass_context
 def projects_cmd(ctx: click.Context):
-    """List available projects from configured projects root."""
-    from proxym.cli._client import make_client, print_json
+    """List available projects (shortcut for 'project list')."""
+    from proxym.cli._client import make_client, print_json, print_table
     args = _make_args(ctx)
-    c = make_client(args.proxy, args.key)
-    r = c.get("/dashboard/projects")
-    data = r.json()
+    with make_client(args.proxy, args.key) as c:
+        r = c.get("/dashboard/projects")
+        data = r.json()
+    projects = data if isinstance(data, list) else data.get("projects", [])
     if args.format == "yaml":
         print_json(data)
         return
-    click.echo(f"  Root: {data.get('root', '?')}")
-    for p in data.get("projects", []):
-        flags = []
-        if p.get("has_git"):
-            flags.append("git")
-        if p.get("has_pyproject"):
-            flags.append("py")
-        if p.get("has_package_json"):
-            flags.append("js")
-        tag = f" [{', '.join(flags)}]" if flags else ""
-        click.echo(f"  {p['name']}{tag}")
+    click.echo(f"\n  Projects ({len(projects)})\n")
+    if not projects:
+        click.echo("  No projects found.\n")
+        return
+    for p in projects:
+        icon = {"local": "\U0001f4c1", "git": "\U0001f517", "ssh": "\U0001f5a5", "ftp": "\U0001f4e1"}.get(p.get("source_type"), "\U0001f4c1")
+        stack = ", ".join(p.get("stack", []))
+        tool = f"  tool={p['default_tool']}" if p.get("default_tool") else ""
+        click.echo(f"  {icon} {p['name']:<20s} {p.get('source_type', 'local'):<6s} {stack}{tool}")
 
 
 # ── Register group commands from _groups/ ─────────────────────
@@ -184,6 +183,7 @@ from proxym.cli._groups.vms_ctl import vm                  # noqa: E402
 from proxym.cli._groups.browser_ctl import browser         # noqa: E402
 from proxym.cli._groups.vscode_ctl import vscode           # noqa: E402
 from proxym.cli._groups.tickets_ctl import ticket, sprint  # noqa: E402
+from proxym.cli._groups.projects_ctl import project        # noqa: E402
 from proxym.cli._groups.diagnostics_ctl import tests, diagnose  # noqa: E402
 from proxym.cli._groups.context_ctl import context         # noqa: E402
 from proxym.cli._groups.observability_ctl import obs       # noqa: E402
@@ -195,6 +195,7 @@ cli.add_command(browser)
 cli.add_command(vscode)
 cli.add_command(ticket)
 cli.add_command(sprint)
+cli.add_command(project)
 cli.add_command(tests)
 cli.add_command(diagnose)
 cli.add_command(context)

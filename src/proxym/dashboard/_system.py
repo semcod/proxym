@@ -137,26 +137,3 @@ async def get_logs(lines: int = 50, level: str | None = None):
         return {"logs": logs[-lines:], "source": str(log_file)}
     except Exception as e:
         return {"logs": [], "error": str(e)}
-
-
-@router.get("/projects")
-async def list_available_projects():
-    """List projects from vscode_project_path with metadata."""
-    settings = get_settings()
-    root = Path(settings.vscode_project_path).expanduser() if settings.vscode_project_path else Path.home() / "projects"
-
-    if not root.exists():
-        return {"projects": [], "root": str(root), "exists": False}
-
-    projects = []
-    for p in sorted(root.iterdir()):
-        if p.is_dir() and not p.name.startswith("."):
-            projects.append({
-                "name": p.name,
-                "path": str(p),
-                "has_git": (p / ".git").exists(),
-                "has_pyproject": (p / "pyproject.toml").exists(),
-                "has_package_json": (p / "package.json").exists(),
-            })
-
-    return {"projects": projects, "root": str(root), "exists": True, "count": len(projects)}
