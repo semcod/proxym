@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T22:12:26Z'
+  analyzed_at: '2026-03-23T22:17:43Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 51264
-    functions: 1805
+    lines: 51257
+    functions: 1803
     classes: 140
 health:
   cc_avg: 4.4
@@ -54,7 +54,7 @@ health:
     severity: critical
   - type: cc_exceeded
     target: EnvironmentsPanel
-    value: 63
+    value: 59
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -72,11 +72,6 @@ health:
     value: 48
     limit: 15
     severity: critical
-  - type: high_fan_out
-    target: EnvironmentsPanel
-    value: 43
-    limit: 10
-    severity: critical
   - type: cc_exceeded
     target: TicketCard
     value: 42
@@ -86,6 +81,11 @@ health:
     target: TicketHistoryItem
     value: 42
     limit: 15
+    severity: critical
+  - type: high_fan_out
+    target: EnvironmentsPanel
+    value: 42
+    limit: 10
     severity: critical
   - type: cc_exceeded
     target: TasksRecentJobs
@@ -1014,8 +1014,8 @@ modules:
 - path: src/proxym/dashboard/components/environments.jsx
   lines: 611
   classes: 0
-  methods: 31
-  cc_max: 63
+  methods: 30
+  cc_max: 59
   inbound_deps: 0
   exports:
   - name: useState
@@ -1035,9 +1035,9 @@ modules:
     cc: 2
   - name: EnvironmentsPanel
     type: function
-    cc: 63
+    cc: 59
     flag: split
-    fan_out: 43
+    fan_out: 42
   - name: environmentMap
     type: function
     cc: 8
@@ -1082,9 +1082,6 @@ modules:
     type: function
     cc: 1
   - name: currentInstanceName
-    type: function
-    cc: 1
-  - name: currentInstance
     type: function
     cc: 1
   - name: toolInstances
@@ -2024,6 +2021,35 @@ modules:
     cc: 19
     flag: split
     fan_out: 15
+- path: src/proxym/dashboard/panel.jsx
+  lines: 57
+  classes: 0
+  methods: 7
+  cc_max: 18
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 18
+    flag: split
+  - name: useEffect
+    type: function
+    cc: 18
+    flag: split
+  - name: useCallback
+    type: function
+    cc: 18
+    flag: split
+  - name: Dashboard
+    type: function
+    cc: 18
+    flag: split
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
   lines: 456
   classes: 8
@@ -2132,35 +2158,6 @@ modules:
   - name: requiresHuman
     type: function
     cc: 3
-- path: src/proxym/dashboard/panel.jsx
-  lines: 56
-  classes: 0
-  methods: 7
-  cc_max: 17
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 17
-    flag: split
-  - name: useEffect
-    type: function
-    cc: 17
-    flag: split
-  - name: useCallback
-    type: function
-    cc: 17
-    flag: split
-  - name: Dashboard
-    type: function
-    cc: 17
-    flag: split
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/setup.jsx
   lines: 532
   classes: 0
@@ -4035,9 +4032,9 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 312
+  lines: 303
   classes: 0
-  methods: 42
+  methods: 41
   cc_max: 8
   inbound_deps: 0
   exports:
@@ -4097,15 +4094,12 @@ modules:
     cc: 2
   - name: useDashboardData
     type: function
-    cc: 8
+    cc: 5
     fan_out: 33
   - name: getInitialRoute
     type: function
-    cc: 3
-  - name: hash
-    type: function
     cc: 1
-  - name: systemSection
+  - name: hash
     type: function
     cc: 1
   - name: tab
@@ -4139,10 +4133,10 @@ modules:
     cc: 1
   - name: handleHashChange
     type: function
-    cc: 3
+    cc: 2
   - name: newTab
     type: function
-    cc: 2
+    cc: 1
   - name: handlePopState
     type: function
     cc: 1
@@ -5403,7 +5397,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 61
+  lines: 62
   classes: 0
   methods: 3
   cc_max: 3
@@ -6169,8 +6163,8 @@ hotspots:
   fan_out: 56
   note: Orchestrates 56 calls
 - name: EnvironmentsPanel
-  fan_out: 43
-  note: Orchestrates 43 calls
+  fan_out: 42
+  note: Orchestrates 42 calls
 - name: useDashboardData
   fan_out: 33
   note: Orchestrates 33 calls
@@ -6210,6 +6204,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
+  - action: Split VMsPanel (CC=32 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
+  - action: Split HumanTaskPanel (CC=65 → target CC<10)
+    impact: high
+    effort: low
+    module: human.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6230,14 +6232,6 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split HumanTaskPanel (CC=65 → target CC<10)
-    impact: high
-    effort: low
-    module: human.jsx
-  - action: Split VMsPanel (CC=32 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split TicketCard (CC=42 → target CC<10)
     impact: high
     effort: low
@@ -6272,5 +6266,5 @@ evolution:
 - date: '2026-03-23'
   cc_avg: 4.4
   critical: 155
-  lines: 51264
+  lines: 51257
   note: Automated analysis

@@ -3,6 +3,7 @@
 
 const MAIN_TABS = [
   { id: "home", label: "Home" },
+  { id: "overview", label: "Overview" },
   { id: "projects", label: "Projects" },
   { id: "tasks", label: "Tasks" },
   { id: "human", label: "Human Tasks" },
@@ -16,7 +17,6 @@ const MAIN_TABS = [
   { id: "users", label: "Users" },
   { id: "setup", label: "Setup" },
   { id: "diagnostics", label: "Diagnostics" },
-  { id: "system", label: "System" },
 ];
 
 const ALL_TAB_IDS = MAIN_TABS.map(t => t.id);

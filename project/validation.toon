@@ -807,7 +807,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: Dashboard: CC=17 exceeds limit 15@13
+        [warning] complexity.lizard_cc: Dashboard: CC=18 exceeds limit 15@13
     ✗ src/proxym/dashboard/components/voice.jsx
       verdict: review
       score: 0.71

@@ -212,7 +212,7 @@ class TestDispatch:
 
         assert r.status_code == 200
         mock_default_project_dir.assert_called_once_with("proj-123")
-        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "", "")
+        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "", "", environment=None)
 
 
 

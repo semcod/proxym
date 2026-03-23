@@ -461,9 +461,189 @@ function TaskStatusActions({ ticket, onRefresh }) {
   );
 }
 
+function TaskSelectionCheckbox({ checked, onToggle, label }) {
+  return (
+    <input
+      type="checkbox"
+      checked={checked}
+      disabled={!onToggle}
+      onChange={(e) => {
+        e.stopPropagation();
+        if (onToggle) onToggle();
+      }}
+      onClick={(e) => e.stopPropagation()}
+      className="h-4 w-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+      aria-label={label}
+    />
+  );
+}
+
+function TaskBulkEditBar({ visibleTickets, selectedTickets, tools, onToggleVisibleSelection, onClearSelection, onApplyBulkUpdate }) {
+  const [bulkStatus, setBulkStatus] = useState("");
+  const [bulkPriority, setBulkPriority] = useState("");
+  const [bulkTool, setBulkTool] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const selectAllRef = React.useRef(null);
+
+  const visibleIds = React.useMemo(
+    () => visibleTickets.map((ticket) => ticket.id).filter(Boolean),
+    [visibleTickets],
+  );
+  const selectedVisibleCount = React.useMemo(
+    () => visibleIds.filter((id) => selectedTickets.has(id)).length,
+    [visibleIds, selectedTickets],
+  );
+  const allVisibleSelected = visibleIds.length > 0 && selectedVisibleCount === visibleIds.length;
+  const someVisibleSelected = selectedVisibleCount > 0 && selectedVisibleCount < visibleIds.length;
+
+  useEffect(() => {
+    if (selectAllRef.current) {
+      selectAllRef.current.indeterminate = someVisibleSelected;
+    }
+  }, [someVisibleSelected]);
+
+  const toolOptions = React.useMemo(() => {
+    const names = [];
+    const seen = new Set();
+    (Array.isArray(tools) ? tools : []).forEach((tool) => {
+      const name = tool?.name || tool;
+      if (!name || seen.has(name)) return;
+      seen.add(name);
+      names.push(name);
+    });
+    if (!seen.has("human")) {
+      names.push("human");
+    }
+    return names;
+  }, [tools]);
+
+  const handleApply = async () => {
+    if (busy || !selectedTickets.size || (!bulkStatus && !bulkPriority && !bulkTool)) {
+      return;
+    }
+
+    const count = selectedTickets.size;
+    setBusy(true);
+    setFeedback(null);
+
+    try {
+      await onApplyBulkUpdate({
+        priority: bulkPriority,
+        status: bulkStatus,
+        tool: bulkTool,
+      });
+
+      const changes = [];
+      if (bulkStatus) changes.push(`status → ${bulkStatus}`);
+      if (bulkPriority) changes.push(`priority → ${bulkPriority}`);
+      if (bulkTool) changes.push(`tool → ${bulkTool}`);
+
+      setFeedback({
+        ok: true,
+        text: `Updated ${count} ticket${count === 1 ? "" : "s"} (${changes.join(", ")})`,
+      });
+      setBulkStatus("");
+      setBulkPriority("");
+      setBulkTool("");
+    } catch (error) {
+      setFeedback({
+        ok: false,
+        text: error?.message || "Bulk update failed.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!feedback) return undefined;
+    const timer = setTimeout(() => setFeedback(null), 3500);
+    return () => clearTimeout(timer);
+  }, [feedback]);
+
+  return (
+    <div className="bg-amber-50 border border-amber-200 rounded-lg p-4">
+      <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-sm font-medium text-amber-800">
+            <input
+              ref={selectAllRef}
+              type="checkbox"
+              checked={allVisibleSelected}
+              onChange={onToggleVisibleSelection}
+              disabled={visibleIds.length === 0}
+              className="h-4 w-4 rounded border-amber-300 text-blue-600 focus:ring-blue-500"
+            />
+            <span>Select all visible</span>
+          </label>
+          <span className="text-xs text-amber-700">
+            {selectedTickets.size} selected · {selectedVisibleCount}/{visibleIds.length} visible
+          </span>
+          <button
+            type="button"
+            onClick={onClearSelection}
+            disabled={selectedTickets.size === 0}
+            className="text-xs text-amber-700 hover:text-amber-900 disabled:opacity-50"
+          >
+            Clear
+          </button>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <select
+            value={bulkStatus}
+            onChange={(e) => setBulkStatus(e.target.value)}
+            className="px-3 py-1 border rounded text-sm bg-white"
+          >
+            <option value="">Status...</option>
+            {TICKET_STATUSES.map((s) => (
+              <option key={s} value={s}>{s.replace("_", " ")}</option>
+            ))}
+          </select>
+          <select
+            value={bulkPriority}
+            onChange={(e) => setBulkPriority(e.target.value)}
+            className="px-3 py-1 border rounded text-sm bg-white"
+          >
+            <option value="">Priority...</option>
+            {TICKET_PRIORITIES.map((p) => (
+              <option key={p} value={p}>{p}</option>
+            ))}
+          </select>
+          <select
+            value={bulkTool}
+            onChange={(e) => setBulkTool(e.target.value)}
+            className="px-3 py-1 border rounded text-sm bg-white"
+          >
+            <option value="">Tool...</option>
+            {toolOptions.map((toolName) => (
+              <option key={toolName} value={toolName}>{toolName}</option>
+            ))}
+          </select>
+          <button
+            type="button"
+            onClick={handleApply}
+            disabled={busy || !selectedTickets.size || (!bulkStatus && !bulkPriority && !bulkTool)}
+            className="px-4 py-1.5 bg-amber-600 text-white rounded text-sm hover:bg-amber-700 disabled:opacity-50"
+          >
+            {busy ? "Applying..." : "Apply bulk edit"}
+          </button>
+        </div>
+      </div>
+
+      {feedback && (
+        <p className={`mt-3 text-xs ${feedback.ok ? "text-emerald-600" : "text-red-600"}`}>
+          {feedback.text}
+        </p>
+      )}
+    </div>
+  );
+}
+
 // ── TaskTicketCard — thin shell composing sub-components ─────
 
-function TaskTicketCard({ ticket, jobs, tools, onRefresh }) {
+function TaskTicketCard({ ticket, jobs, tools, onRefresh, isSelected = false, onToggleSelect }) {
   // Prefer real-time job from queue, fallback to server-enriched last_job
   const liveJob = jobs.find(j => j.ticket_id === ticket.id);
   const job = liveJob || ticket.last_job;
@@ -473,17 +653,27 @@ function TaskTicketCard({ ticket, jobs, tools, onRefresh }) {
 
   return (
     <div className={`bg-white rounded-lg border p-3 text-sm transition-shadow hover:shadow-sm ${
+      isSelected ? "border-blue-400 bg-blue-50 ring-1 ring-blue-100" :
       isActive ? "border-amber-300 ring-1 ring-amber-100" :
       isDone ? "border-emerald-200" :
       isFailed ? "border-red-200" :
       "border-gray-200"
     }`}>
-      <TaskCardHeader ticket={ticket} />
-      <TaskCardMeta ticket={ticket} ticketJob={job} tools={tools} />
-      {isActive && <TaskInlineLogs jobId={job.id} onDone={onRefresh} />}
-      {isFailed && <TaskJobError error={job.error} />}
-      {isDone && job.result?.stdout && <TaskJobResult result={job.result} />}
-      <TaskStatusActions ticket={ticket} onRefresh={onRefresh} />
+      <div className="flex items-start gap-3">
+        <TaskSelectionCheckbox
+          checked={isSelected}
+          onToggle={() => onToggleSelect && onToggleSelect(ticket.id)}
+          label={`Select ticket ${ticket.id}`}
+        />
+        <div className="min-w-0 flex-1">
+          <TaskCardHeader ticket={ticket} />
+          <TaskCardMeta ticket={ticket} ticketJob={job} tools={tools} />
+          {isActive && <TaskInlineLogs jobId={job.id} onDone={onRefresh} />}
+          {isFailed && <TaskJobError error={job.error} />}
+          {isDone && job.result?.stdout && <TaskJobResult result={job.result} />}
+          <TaskStatusActions ticket={ticket} onRefresh={onRefresh} />
+        </div>
+      </div>
     </div>
   );
 }
@@ -757,6 +947,7 @@ function TasksPanel() {
   const { tickets, sprints, projects, queue, jobs, tools, loading, refresh } = useTasksData();
   const [view, setView] = useState("board"); // board | list | table
   const [filterStatus, setFilterStatus] = useState("");
+  const [selectedTickets, setSelectedTickets] = useState(new Set());
 
   const filtered = React.useMemo(() => {
     if (!filterStatus) return tickets;
@@ -779,6 +970,86 @@ function TasksPanel() {
     refresh();
   };
 
+  useEffect(() => {
+    setSelectedTickets(prev => {
+      const validIds = new Set(tickets.map(ticket => ticket.id));
+      let changed = false;
+      const next = new Set();
+
+      prev.forEach((id) => {
+        if (validIds.has(id)) {
+          next.add(id);
+        } else {
+          changed = true;
+        }
+      });
+
+      if (!changed && next.size === prev.size) return prev;
+      return next;
+    });
+  }, [tickets]);
+
+  const toggleTicketSelection = useCallback((ticketId) => {
+    setSelectedTickets(prev => {
+      const next = new Set(prev);
+      if (next.has(ticketId)) {
+        next.delete(ticketId);
+      } else {
+        next.add(ticketId);
+      }
+      return next;
+    });
+  }, []);
+
+  const toggleVisibleSelection = useCallback(() => {
+    setSelectedTickets(prev => {
+      const visibleIds = filtered.map(ticket => ticket.id).filter(Boolean);
+      if (visibleIds.length === 0) return prev;
+
+      const visibleSet = new Set(visibleIds);
+      const allVisibleSelected = visibleIds.every(id => prev.has(id));
+
+      if (allVisibleSelected) {
+        const next = new Set();
+        prev.forEach((id) => {
+          if (!visibleSet.has(id)) next.add(id);
+        });
+        return next;
+      }
+
+      const next = new Set(prev);
+      visibleIds.forEach((id) => next.add(id));
+      return next;
+    });
+  }, [filtered]);
+
+  const clearSelection = useCallback(() => {
+    setSelectedTickets(new Set());
+  }, []);
+
+  const handleBulkUpdate = useCallback(async ({ status, priority, tool }) => {
+    const ids = Array.from(selectedTickets);
+    if (ids.length === 0) return;
+
+    const ticketUpdates = {};
+    if (status) ticketUpdates.status = status;
+    if (priority) ticketUpdates.priority = priority;
+
+    if (Object.keys(ticketUpdates).length > 0) {
+      await Promise.all(ids.map((id) => put(`/dashboard/tickets/${id}`, ticketUpdates)));
+    }
+
+    if (tool) {
+      const toolPayload = tool === "human"
+        ? { tool, agent_mode: "manual" }
+        : { tool };
+      await Promise.all(ids.map((id) => post(`/dashboard/tickets/${id}/assign`, toolPayload)));
+    }
+
+    await refresh();
+    clearSelection();
+  }, [selectedTickets, refresh, clearSelection]);
+
   if (loading) {
     return <Card title="Tasks"><p className="text-gray-400 text-sm">Loading…</p></Card>;
   }
@@ -790,6 +1061,15 @@ function TasksPanel() {
 
       {/* Queue controls */}
       <QueueBar queue={queue} onStartStop={handleStartStop} />
+
+      <TaskBulkEditBar
+        visibleTickets={filtered}
+        selectedTickets={selectedTickets}
+        tools={tools}
+        onToggleVisibleSelection={toggleVisibleSelection}
+        onClearSelection={clearSelection}
+        onApplyBulkUpdate={handleBulkUpdate}
+      />
 
       {/* Toolbar */}
       <div className="flex items-center justify-between">
@@ -830,7 +1110,15 @@ function TasksPanel() {
               </h5>
               <div className="space-y-2">
                 {(boardColumns[status] || []).map(t => (
-                  <TaskTicketCard key={t.id} ticket={t} jobs={jobs} tools={tools} onRefresh={refresh} />
+                  <TaskTicketCard
+                    key={t.id}
+                    ticket={t}
+                    jobs={jobs}
+                    tools={tools}
+                    onRefresh={refresh}
+                    isSelected={selectedTickets.has(t.id)}
+                    onToggleSelect={toggleTicketSelection}
+                  />
                 ))}
               </div>
             </div>
@@ -845,7 +1133,15 @@ function TasksPanel() {
             <Card title="No tasks"><p className="text-gray-400 text-sm">Use Quick Action above to create your first task.</p></Card>
           ) : (
             filtered.map(t => (
-              <TaskTicketCard key={t.id} ticket={t} jobs={jobs} tools={tools} onRefresh={refresh} />
+              <TaskTicketCard
+                key={t.id}
+                ticket={t}
+                jobs={jobs}
+                tools={tools}
+                onRefresh={refresh}
+                isSelected={selectedTickets.has(t.id)}
+                onToggleSelect={toggleTicketSelection}
+              />
             ))
           )}
         </div>
@@ -858,6 +1154,7 @@ function TasksPanel() {
             <table className="w-full text-left text-sm">
               <thead>
                 <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
+                  <th className="py-2 px-3 w-12">Select</th>
                   <th className="py-2 px-3">ID</th>
                   <th className="py-2 px-3">Type</th>
                   <th className="py-2 px-3">Title</th>
@@ -870,11 +1167,18 @@ function TasksPanel() {
               <tbody>
                 {filtered.length === 0 ? (
                   <tr>
-                    <td colSpan="7" className="py-4 px-3 text-center text-gray-400">No tasks found</td>
+                    <td colSpan="8" className="py-4 px-3 text-center text-gray-400">No tasks found</td>
                   </tr>
                 ) : (
                   filtered.map(t => (
-                    <tr key={t.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <tr key={t.id} className={`border-b border-gray-100 hover:bg-gray-50 ${selectedTickets.has(t.id) ? "bg-blue-50" : ""}`}>
+                      <td className="py-2 px-3">
+                        <TaskSelectionCheckbox
+                          checked={selectedTickets.has(t.id)}
+                          onToggle={() => toggleTicketSelection(t.id)}
+                          label={`Select ticket ${t.id}`}
+                        />
+                      </td>
                       <td className="py-2 px-3 text-xs font-mono text-gray-400">{t.id?.slice(0, 10)}</td>
                       <td className="py-2 px-3">
                         <span className="text-sm">{TYPE_ICONS[t.type] || "📋"}</span>

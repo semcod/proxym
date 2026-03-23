@@ -20,10 +20,22 @@ function Dashboard() {
       <main className="max-w-7xl mx-auto px-6 py-6">
         {/* Main tabs */}
         {data.tab === "home" && <HomeTab health={data.health} connected={data.connected} budget={data.budget} costs={data.costs} />}
+        {data.tab === "overview" && (
+          <OverviewTab
+            budget={data.budget}
+            connected={data.connected}
+            health={data.health}
+            models={data.models}
+            providers={data.providers}
+            accounts={data.accounts}
+            context={data.resourcesContext}
+            costs={data.costs}
+            refresh={data.refresh}
+          />
+        )}
         {data.tab === "projects" && <ProjectsPanel selectedProject={data.selectedProject} setSelectedProject={data.setSelectedProject} />}
         {data.tab === "human" && <HumanTaskPanel />}
         {data.tab === "diagnostics" && <DiagnosticsPanel />}
-        {data.tab === "system" && <SystemPanel initialSection={data.systemSection} />}
         {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
         {/* More dropdown tabs (legacy, still accessible) */}
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}

@@ -92,10 +92,10 @@ const getUrlParams = () => {
 };
 
 const DASHBOARD_TAB_ALIASES = {
-  overview: "home",
+  system: "overview",
 };
 
-const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tasks", "tickets", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "diagnostics", "system", "human"]);
+const DASHBOARD_VALID_TABS = new Set(["home", "overview", "projects", "tasks", "tickets", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "diagnostics", "human"]);
 
 const normalizeDashboardTab = (tab) => {
   const normalized = DASHBOARD_TAB_ALIASES[tab] || tab || "home";
@@ -154,16 +154,13 @@ function useDashboardData() {
   // Read initial tab from URL hash
   const getInitialRoute = () => {
     let hash = globalThis.location.hash.replace("#", "");
-
-    const systemSection = "overview";
     const tab = normalizeDashboardTab(hash);
 
-    return { tab, systemSection };
+    return { tab };
   };
 
   const initialRoute = getInitialRoute();
   const [tab, setTabState] = useState(initialRoute.tab);
-  const [systemSection, setSystemSection] = useState(initialRoute.systemSection);
   const [lastRefresh, setLastRefresh] = useState(null);
   const [selectedProject, setSelectedProject] = useState(getUrlParams().projectId);
   const [selectedTicket, setSelectedTicket] = useState(getUrlParams().ticketId);
@@ -179,10 +176,11 @@ function useDashboardData() {
   const setTab = useCallback((newTab) => {
     const normalizedTab = normalizeDashboardTab(newTab);
     setTabState(normalizedTab);
-    setSystemSection("overview");
-    setLastAction(`navigate_to_${normalizedTab}`);
+    const newAction = `navigate_to_${normalizedTab}`;
+    setLastAction(newAction);
     setContext(normalizedTab);
     globalThis.location.hash = normalizedTab;
+    updateUrlParams(selectedProject, selectedTicket, selectedTool, newAction, viewMode, normalizedTab);
     
     // Update navigation history
     setNavigationHistory(prev => [...prev.slice(-9), {
@@ -192,7 +190,7 @@ function useDashboardData() {
       ticketId: selectedTicket,
       toolId: selectedTool
     }]);
-  }, [selectedProject, selectedTicket, selectedTool]);
+  }, [selectedProject, selectedTicket, selectedTool, viewMode]);
 
   // Sync project selection to URL
   const setSelectedProjectWithUrl = useCallback((projectId) => {
@@ -234,7 +232,6 @@ function useDashboardData() {
       let newTab = globalThis.location.hash.replace("#", "") || "home";
       const normalizedTab = normalizeDashboardTab(newTab);
       setTabState(normalizedTab);
-      setSystemSection("overview");
     };
     globalThis.addEventListener("hashchange", handleHashChange);
     return () => globalThis.removeEventListener("hashchange", handleHashChange);
@@ -278,7 +275,6 @@ function useDashboardData() {
 
   return {
     tab, setTab,
-    systemSection,
     selectedProject, setSelectedProject: setSelectedProjectWithUrl,
     selectedTicket, setSelectedTicket: setSelectedTicketWithUrl,
     selectedTool, setSelectedTool: setSelectedToolWithUrl,
