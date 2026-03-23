@@ -1,14 +1,304 @@
-Using .gitignore from .
-Excluded 287 files by .gitignore
-# vallm batch | 0f | 208✓ 5✗
+# vallm batch | 368f | 245✓ 123✗
 
 SUMMARY:
-  total: 0
-  passed: 208
-  failed: 5
+  total: 368
+  passed: 245
+  failed: 123
+  success: 66.6%
 
 FILES:
+  [json]
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+  [yaml]
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
   [python]
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.97
+      issues: 1
+        [warning] complexity.lizard_length: main: 104 lines exceeds limit 100@42
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.97
+      issues: 1
+        [warning] complexity.lizard_length: test_account_creation_form: 103 lines exceeds limit 100@219
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 1.5 (threshold: 20)
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 10.4 (threshold: 20)
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 17.6 (threshold: 20)
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✗ unknown
+      verdict: fail
+      score: 0.79
+      issues: 1
+        [error] python.import.resolvable: Module 'src' not found@10
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.96
+      issues: 2
+        [warning] complexity.cyclomatic: test_tests_status_endpoint has cyclomatic complexity 16 (max: 15)@151
+        [warning] complexity.maintainability: Low maintainability index: 19.4 (threshold: 20)
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 11.7 (threshold: 20)
+    ✓ unknown
+      verdict: pass
+      score: 0.97
+      issues: 1
+        [warning] complexity.lizard_length: test_account_creation_form: 101 lines exceeds limit 100@68
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -75,11 +365,6 @@ FILES:
     ✓ unknown
       verdict: pass
       score: 1.00
-    ✗ unknown
-      verdict: fail
-      score: 0.95
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.detect_chrome_profiles' not found@176
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -134,12 +419,9 @@ FILES:
     ✓ unknown
       verdict: pass
       score: 1.00
-    ✗ unknown
-      verdict: fail
-      score: 0.83
-      issues: 2
-        [error] python.import.resolvable: Module 'utils.cmd_sessions_list' not found@76
-        [error] python.import.resolvable: Module 'utils.cmd_sessions_list' not found@89
+    ✓ unknown
+      verdict: pass
+      score: 1.00
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -310,11 +592,6 @@ FILES:
     ✓ unknown
       verdict: pass
       score: 1.00
-    ✗ unknown
-      verdict: fail
-      score: 0.57
-      issues: 1
-        [error] python.import.resolvable: Module 'context' not found@3
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -354,12 +631,12 @@ FILES:
     ✓ unknown
       verdict: pass
       score: 1.00
-    ✗ unknown
-      verdict: fail
-      score: 0.79
-      issues: 2
-        [error] python.import.resolvable: Module 'browser_profiles' not found@9
-        [error] python.import.resolvable: Module 'browser_profiles' not found@7
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -392,11 +669,17 @@ FILES:
     ✓ unknown
       verdict: pass
       score: 1.00
-    ✗ unknown
-      verdict: fail
-      score: 0.96
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.delete_ticket' not found@127
+    ✓ unknown
+      verdict: pass
+      score: 0.90
+      issues: 7
+        [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 22 (max: 15)@70
+        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@101
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@357
+        [warning] complexity.maintainability: Low maintainability index: 11.5 (threshold: 20)
+        [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@70
+        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@101
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@357
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -466,6 +749,14 @@ FILES:
     ✓ unknown
       verdict: pass
       score: 1.00
+  [toml]
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+  [bash]
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -477,208 +768,371 @@ FILES:
       score: 1.00
     ✓ unknown
       verdict: pass
-      score: 0.97
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+  [jsx]
+    ✗ unknown
+      verdict: review
+      score: 0.78
       issues: 1
-        [warning] complexity.lizard_length: test_account_creation_form: 103 lines exceeds limit 100@219
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 0.98
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 1.5 (threshold: 20)
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 0.98
-      issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 10.4 (threshold: 20)
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 0.98
-      issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 17.6 (threshold: 20)
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 0.96
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.71
+      issues: 3
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: _bubbleStyle: CC=35 exceeds limit 15@26
+        [warning] complexity.lizard_length: _bubbleStyle: 168 lines exceeds limit 100@26
+    ✗ unknown
+      verdict: review
+      score: 0.74
       issues: 2
-        [warning] complexity.cyclomatic: test_tests_status_endpoint has cyclomatic complexity 16 (max: 15)@151
-        [warning] complexity.maintainability: Low maintainability index: 19.4 (threshold: 20)
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 1.00
-    ✓ unknown
-      verdict: pass
-      score: 0.98
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_length: DiagnosticsPanel: 103 lines exceeds limit 100@5
+    ✗ unknown
+      verdict: review
+      score: 0.68
+      issues: 4
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@20
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@154
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@290
+    ✗ unknown
+      verdict: review
+      score: 0.71
+      issues: 3
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: apiCall: CC=43 exceeds limit 15@10
+        [warning] complexity.lizard_length: apiCall: 123 lines exceeds limit 100@10
+    ✗ unknown
+      verdict: review
+      score: 0.78
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 11.7 (threshold: 20)
-    ✓ unknown
-      verdict: pass
-      score: 0.97
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@27
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: _formatApiError: CC=25 exceeds limit 15@166
+    ✗ unknown
+      verdict: review
+      score: 0.78
       issues: 1
-        [warning] complexity.lizard_length: test_account_creation_form: 101 lines exceeds limit 100@68
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.56
+      issues: 8
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
+        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@250
+        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@384
+        [warning] complexity.lizard_length: (anonymous): 108 lines exceeds limit 100@384
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@865
+        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@796
+        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@796
+    ✗ unknown
+      verdict: review
+      score: 0.56
+      issues: 8
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@121
+        [warning] complexity.lizard_length: (anonymous): 105 lines exceeds limit 100@121
+        [warning] complexity.lizard_cc: (anonymous): CC=71 exceeds limit 15@417
+        [warning] complexity.lizard_length: (anonymous): 265 lines exceeds limit 100@417
+        [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@766
+        [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@766
+        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@1054
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: CostSummary: CC=18 exceeds limit 15@4
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.71
+      issues: 3
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@55
+        [warning] complexity.lizard_length: (anonymous): 152 lines exceeds limit 100@55
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@85
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_length: (anonymous): 105 lines exceeds limit 100@32
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=18 exceeds limit 15@37
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@11
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=31 exceeds limit 15@8
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=87 exceeds limit 15@89
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: TicketStatusBadges: CC=16 exceeds limit 15@4
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: ToolHealthPanelRefactored: CC=18 exceeds limit 15@9
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@35
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@20
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@35
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@20
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ unknown
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+  [javascript]
     ✓ unknown
       verdict: pass
       score: 1.00
@@ -690,8 +1144,126 @@ FILES:
       score: 1.00
 
 FAILED:
-  ✗ src/proxym/virt/browser_profiles.py: Validation fail
-  ✗ src/proxym/cli/context.py: Validation fail
-  ✗ src/proxym/cli/utils/cmd_sessions_list.py: Validation fail
-  ✗ src/proxym/virt/utils/detect_chrome_profiles.py: Validation fail
-  ✗ src/proxym/dashboard/tickets/_manager.py: Validation fail
+  ✗ HUMAN_TASK_REFACTORING_COMPLETE.md: Unsupported file type
+  ✗ TOOLS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
+  ✗ validation-summary.toon: Unsupported file type
+  ✗ DISPATCH_TABLE_REFACTORING_COMPLETE.md: Unsupported file type
+  ✗ Dockerfile.jetson: Unsupported file type
+  ✗ Makefile: Unsupported file type
+  ✗ docker-compose.yml: Unsupported file type
+  ✗ VERSION: Unsupported file type
+  ✗ TASKS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
+  ✗ docker-compose.prod.yml: Unsupported file type
+  ✗ .toonignore: Unsupported file type
+  ✗ REFACTORING_PROGRESS_UPDATE.md: Unsupported file type
+  ✗ CHANGELOG.md: Unsupported file type
+  ✗ CURRENT_STATUS_REPORT.md: Unsupported file type
+  ✗ REFACTORING_GUIDE.md: Unsupported file type
+  ✗ Dockerfile: Unsupported file type
+  ✗ REFACTORING_EXECUTION_SUMMARY.md: Unsupported file type
+  ✗ .env.example: Unsupported file type
+  ✗ README.md: Unsupported file type
+  ✗ traefik/traefik.yml: Unsupported file type
+  ✗ quadlet/proxym.network: Unsupported file type
+  ✗ quadlet/ollama.container: Unsupported file type
+  ✗ quadlet/redis.container: Unsupported file type
+  ✗ quadlet/proxym.container: Unsupported file type
+  ✗ frontend/dashboard.html: Unsupported file type
+  ✗ frontend/proxym-dashboard.jsx: Validation review
+  ✗ docs/CLI_USAGE.md: Unsupported file type
+  ✗ docs/DASHBOARD_VOICE_NOVNC.md: Unsupported file type
+  ✗ docs/VM_FIXLOG.md: Unsupported file type
+  ✗ docs/API.md: Unsupported file type
+  ✗ docs/VOICE_SERVER.md: Unsupported file type
+  ✗ docs/README.md: Unsupported file type
+  ✗ TODO/proxym-audit-report.md: Unsupported file type
+  ✗ project/CONTRIBUTING.md: Unsupported file type
+  ✗ project/mkdocs.yml: Unsupported file type
+  ✗ project/validation.toon: Unsupported file type
+  ✗ project/project.toon: Unsupported file type
+  ✗ project/compact_flow.mmd: Unsupported file type
+  ✗ project/api-changelog.md: Unsupported file type
+  ✗ project/map.toon: Unsupported file type
+  ✗ project/dependency-graph.md: Unsupported file type
+  ✗ project/modules.md: Unsupported file type
+  ✗ project/calls.mmd: Unsupported file type
+  ✗ project/index.html: Unsupported file type
+  ✗ project/flow.toon: Unsupported file type
+  ✗ project/context.md: Unsupported file type
+  ✗ project/prompt.txt: Unsupported file type
+  ✗ project/getting-started.md: Unsupported file type
+  ✗ project/evolution.toon: Unsupported file type
+  ✗ project/architecture.md: Unsupported file type
+  ✗ project/configuration.md: Unsupported file type
+  ✗ project/api.md: Unsupported file type
+  ✗ project/coverage.md: Unsupported file type
+  ✗ project/flow.mmd: Unsupported file type
+  ✗ project/dashboard.html: Unsupported file type
+  ✗ project/README.md: Unsupported file type
+  ✗ project/analysis.toon: Unsupported file type
+  ✗ project/duplication.toon: Unsupported file type
+  ✗ project/examples/quickstart.py: Validation fail
+  ✗ src/proxym/dashboard/panel.jsx: Validation review
+  ✗ src/proxym/dashboard/components/voice.jsx: Validation review
+  ✗ src/proxym/dashboard/components/diagnostics.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tasks.jsx: Validation review
+  ✗ src/proxym/dashboard/components/voice_engine.jsx: Validation review
+  ✗ src/proxym/dashboard/components/logs.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human.jsx: Validation review
+  ✗ src/proxym/dashboard/components/vms.jsx: Validation review
+  ✗ src/proxym/dashboard/components/ui.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tickets.jsx: Validation review
+  ✗ src/proxym/dashboard/components/overview.jsx: Validation review
+  ✗ src/proxym/dashboard/components/models.jsx: Validation review
+  ✗ src/proxym/dashboard/components/projects.jsx: Validation review
+  ✗ src/proxym/dashboard/components/home.jsx: Validation review
+  ✗ src/proxym/dashboard/components/voice_schemas.jsx: Validation review
+  ✗ src/proxym/dashboard/components/system.jsx: Validation review
+  ✗ src/proxym/dashboard/components/users.jsx: Validation review
+  ✗ src/proxym/dashboard/components/layout.jsx: Validation review
+  ✗ src/proxym/dashboard/components/accounts.jsx: Validation review
+  ✗ src/proxym/dashboard/components/setup.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tickets/TicketFilters.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tickets/BulkOperations.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tickets/TicketList.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tickets/TicketStats.jsx: Validation review
+  ✗ src/proxym/dashboard/components/diagnostics/DiagConfig.jsx: Validation review
+  ✗ src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx: Validation review
+  ✗ src/proxym/dashboard/components/diagnostics/helpers.jsx: Validation review
+  ✗ src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx: Validation review
+  ✗ src/proxym/dashboard/components/diagnostics/DiagAgent.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/DiagnosticActions.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolsJobQueue.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/DispatchTableHeader.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/TicketDispatchTableRefactored.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/TicketStatusBadges.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/DispatchTableRow.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolsDispatch.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolHealthCard.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ProviderConfigPanel.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolsRegistry.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/BulkAutoFix.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/DispatchActions.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolHealthPanelRefactored.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolAvailabilityAlert.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolHealthDisplay.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tasks/TasksBoard.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tasks/TasksList.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tasks/TasksTable.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tasks/TasksViewControls.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tasks/TasksRecentJobs.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human/HumanTaskBoard.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human/HumanTaskTable.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human/HumanTaskList.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human/HumanJobsList.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human/HumanViewControls.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx: Validation review
+  ✗ src/proxym/dashboard/components/human/HumanTaskStats.jsx: Validation review
+  ✗ services/vscode/extensions.txt: Unsupported file type
+  ✗ services/vscode/login.html: Unsupported file type
+  ✗ services/vscode/Dockerfile: Unsupported file type

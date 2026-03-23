@@ -1,6 +1,6 @@
 """Command utilities for listing items."""
 
-from ..context import make_client, print_json_if_yaml, print_table
+from proxym.cli._client import make_client, print_json_if_yaml, print_table
 
 
 def cmd_list_items(args, endpoint: str, item_name: str, columns: list[str], widths: list[int], empty_message: str):

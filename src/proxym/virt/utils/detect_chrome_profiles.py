@@ -4,9 +4,9 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from ..browser_profiles import BrowserProfile
+    from proxym.virt.browser_profiles import BrowserProfile
 
-from ..browser_profiles import _detect_chromium_family
+from proxym.virt.browser_profiles import _detect_chromium_family
 
 
 def _detect_browser_profile(browser_name: str, config_path: str) -> list["BrowserProfile"]:
