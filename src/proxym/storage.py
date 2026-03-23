@@ -32,7 +32,8 @@ class SQLiteNamespaceStore:
         try:
             with self._connect() as conn:
                 rows = conn.execute(
-                    "SELECT item_id, payload FROM namespace_records WHERE namespace = ? ORDER BY item_id",
+                    "SELECT item_id, payload FROM namespace_records "
+                    "WHERE namespace = ? ORDER BY item_id",
                     (namespace,),
                 ).fetchall()
 
@@ -44,7 +45,12 @@ class SQLiteNamespaceStore:
                     continue
             return data
         except (OSError, sqlite3.Error) as exc:
-            logger.warning("sqlite_namespace_load_failed", namespace=namespace, path=str(self.path), error=str(exc))
+            logger.warning(
+                "sqlite_namespace_load_failed",
+                namespace=namespace,
+                path=str(self.path),
+                error=str(exc),
+            )
             return {}
 
     def save_namespace(self, namespace: str, items: dict[str, dict[str, Any]]) -> None:
@@ -65,7 +71,12 @@ class SQLiteNamespaceStore:
                     ),
                 )
         except (OSError, sqlite3.Error) as exc:
-            logger.warning("sqlite_namespace_save_failed", namespace=namespace, path=str(self.path), error=str(exc))
+            logger.warning(
+                "sqlite_namespace_save_failed",
+                namespace=namespace,
+                path=str(self.path),
+                error=str(exc),
+            )
 
     def save_namespaces(self, payloads: dict[str, dict[str, dict[str, Any]]]) -> None:
         try:
@@ -104,17 +115,16 @@ class SQLiteNamespaceStore:
         conn.execute("PRAGMA synchronous = NORMAL")
         conn.execute("PRAGMA busy_timeout = 5000")
         conn.execute(
-            """
-            CREATE TABLE IF NOT EXISTS namespace_records (
-                namespace TEXT NOT NULL,
-                item_id TEXT NOT NULL,
-                payload TEXT NOT NULL,
-                updated_at REAL NOT NULL,
-                PRIMARY KEY (namespace, item_id)
-            )
-            """
+            "CREATE TABLE IF NOT EXISTS namespace_records ("
+            "    namespace TEXT NOT NULL,"
+            "    item_id TEXT NOT NULL,"
+            "    payload TEXT NOT NULL,"
+            "    updated_at REAL NOT NULL,"
+            "    PRIMARY KEY (namespace, item_id)"
+            ")"
         )
         conn.execute(
-            "CREATE INDEX IF NOT EXISTS idx_namespace_records_namespace ON namespace_records(namespace)"
+            "CREATE INDEX IF NOT EXISTS idx_namespace_records_namespace "
+            "ON namespace_records(namespace)"
         )
         return conn

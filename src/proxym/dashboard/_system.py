@@ -9,6 +9,7 @@ from proxym.accounts import AccountManager
 from proxym.config import get_settings
 from proxym.providers import MODELS
 from proxym.virt import VMOrchestrator
+from proxym.dashboard._accounts import _accounts as _shared_accounts
 
 router = APIRouter(tags=["system"])
 
@@ -19,9 +20,9 @@ _vm_orch: VMOrchestrator | None = None
 
 def _accounts() -> AccountManager:
     global _acct_mgr
-    if _acct_mgr is None:
-        _acct_mgr = AccountManager()
-    return _acct_mgr
+    if _acct_mgr is not None:
+        return _acct_mgr
+    return _shared_accounts()
 
 
 def _vms() -> VMOrchestrator:

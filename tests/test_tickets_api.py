@@ -12,8 +12,11 @@ Tests the full HTTP API surface for ticket/sprint management:
 from __future__ import annotations
 
 import pytest
-from unittest.mock import patch
+from unittest.mock import MagicMock, patch
 from fastapi.testclient import TestClient
+
+from proxym.tools.adapters import ToolResult
+from proxym.tools.executor import JobStatus, ToolExecutor, ToolJob
 
 with patch.dict("os.environ", {
     "AI_PROXY_MASTER_KEY": "sk-test-tickets",
@@ -74,6 +77,54 @@ class TestTicketAPI:
         assert r.status_code == 200
         assert r.json()["title"] == "Test"
         assert "comments" in r.json()
+
+    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
+    def test_get_ticket_includes_job_history(self, mock_executor_get, client):
+        create_r = client.post("/dashboard/tickets", json={"title": "History test"})
+        ticket_id = create_r.json()["id"]
+
+        older_job = ToolJob(ticket_id=ticket_id, tool_name="roo-code", mode="code")
+        older_job.status = JobStatus.DONE
+        older_job.started_at = 100.0
+        older_job.finished_at = 120.0
+        older_job.result = ToolResult(
+            tool="roo-code",
+            ticket_id=ticket_id,
+            exit_code=0,
+            stdout="step 1\nstep 2",
+            stderr="",
+            duration_s=20.0,
+            files_changed=["src/app.py"],
+        )
+
+        newer_job = ToolJob(ticket_id=ticket_id, tool_name="claude-code", mode="code")
+        newer_job.status = JobStatus.DONE
+        newer_job.started_at = 130.0
+        newer_job.finished_at = 150.0
+        newer_job.result = ToolResult(
+            tool="claude-code",
+            ticket_id=ticket_id,
+            exit_code=0,
+            stdout="step 3\nstep 4",
+            stderr="",
+            duration_s=20.0,
+            files_changed=["src/service.py"],
+        )
+
+        executor = MagicMock()
+        executor.get_jobs_for_ticket.return_value = [newer_job, older_job]
+        mock_executor_get.return_value = executor
+
+        r = client.get(f"/dashboard/tickets/{ticket_id}")
+        assert r.status_code == 200
+        data = r.json()
+        assert len(data["job_history"]) == 2
+        assert data["job_history"][0]["id"] == newer_job.id
+        assert data["job_history"][0]["result"]["stdout"] == "step 3\nstep 4"
+        assert data["job_history"][0]["result"]["files_changed"] == ["src/service.py"]
+        assert data["job_history"][1]["id"] == older_job.id
+        assert data["job_history"][1]["result"]["stdout"] == "step 1\nstep 2"
+        assert data["job_history"][1]["result"]["files_changed"] == ["src/app.py"]
 
     def test_get_ticket_not_found(self, client):
         r = client.get("/dashboard/tickets/TKT-FAKE00")

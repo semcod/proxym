@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T11:54:14Z'
+  analyzed_at: '2026-03-23T11:59:28Z'
   tool: code2llm
   stats:
     files: 127
-    lines: 38539
-    functions: 1265
+    lines: 38671
+    functions: 1268
     classes: 111
 health:
   cc_avg: 3.6
-  critical_count: 77
+  critical_count: 79
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -113,8 +113,8 @@ health:
     limit: 15
     severity: error
   - type: cc_exceeded
-    target: ProjectRegistry._enrich_local
-    value: 21
+    target: JobRow
+    value: 23
     limit: 15
     severity: error
 modules:
@@ -201,7 +201,7 @@ modules:
     cc: 1
   - name: JobRow
     type: function
-    cc: 21
+    cc: 23
     flag: split
   - name: statusClass
     type: function
@@ -346,7 +346,7 @@ modules:
   classes: 0
   methods: 30
   cc_max: 32
-  inbound_deps: 15
+  inbound_deps: 16
   exports:
   - name: useVMSort
     type: function
@@ -1177,6 +1177,44 @@ modules:
       cc: 16
       flag: split
       fan_out: 12
+- path: src/proxym/accounts/__init__.py
+  lines: 400
+  classes: 8
+  methods: 20
+  cc_max: 15
+  inbound_deps: 0
+  exports:
+  - name: ProviderType
+    type: class
+    cc_avg: 0.0
+  - name: ToolType
+    type: class
+    cc_avg: 0.0
+  - name: AccountCredentials
+    type: class
+    cc_avg: 5.0
+  - name: UsageMetrics
+    type: class
+    cc_avg: 2.0
+  - name: AccountLimits
+    type: class
+    cc_avg: 4.5
+  - name: ToolBinding
+    type: class
+    cc_avg: 0.0
+  - name: Account
+    type: class
+    cc_avg: 3.0
+  - name: AccountManager
+    type: class
+    cc_avg: 4.6
+    methods:
+    - name: _load
+      cc: 15
+      flag: split
+      fan_out: 15
+    - name: get_cost_summary
+      cc: 10
 - path: src/proxym/api/_diag_agent.py
   lines: 221
   classes: 0
@@ -1793,40 +1831,6 @@ modules:
     type: function
     cc: 10
     fan_out: 13
-- path: src/proxym/accounts/__init__.py
-  lines: 350
-  classes: 8
-  methods: 20
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: ProviderType
-    type: class
-    cc_avg: 0.0
-  - name: ToolType
-    type: class
-    cc_avg: 0.0
-  - name: AccountCredentials
-    type: class
-    cc_avg: 5.0
-  - name: UsageMetrics
-    type: class
-    cc_avg: 2.0
-  - name: AccountLimits
-    type: class
-    cc_avg: 4.5
-  - name: ToolBinding
-    type: class
-    cc_avg: 0.0
-  - name: Account
-    type: class
-    cc_avg: 3.0
-  - name: AccountManager
-    type: class
-    cc_avg: 3.2
-    methods:
-    - name: get_cost_summary
-      cc: 10
 - path: src/proxym/api/_diag_proxy.py
   lines: 62
   classes: 0
@@ -1910,6 +1914,25 @@ modules:
   - name: DiagProxy
     type: function
     cc: 7
+- path: src/proxym/tools/executor.py
+  lines: 268
+  classes: 3
+  methods: 14
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: JobStatus
+    type: class
+    cc_avg: 0.0
+  - name: ToolJob
+    type: class
+    cc_avg: 3.0
+  - name: ToolExecutor
+    type: class
+    cc_avg: 3.5
+    methods:
+    - name: _sync_ticket_execution
+      cc: 10
 - path: src/proxym/api/context_api.py
   lines: 152
   classes: 0
@@ -2754,7 +2777,7 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/tools/adapters.py
-  lines: 366
+  lines: 367
   classes: 6
   methods: 13
   cc_max: 7
@@ -2796,22 +2819,6 @@ modules:
   - name: register_adapter
     type: function
     cc: 1
-- path: src/proxym/tools/executor.py
-  lines: 253
-  classes: 3
-  methods: 14
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: JobStatus
-    type: class
-    cc_avg: 0.0
-  - name: ToolJob
-    type: class
-    cc_avg: 3.0
-  - name: ToolExecutor
-    type: class
-    cc_avg: 3.2
 - path: src/proxym/virt/_lifecycle.py
   lines: 236
   classes: 1
@@ -2959,9 +2966,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/cli/_groups/tools_ctl.py
-  lines: 155
+  lines: 179
   classes: 0
-  methods: 11
+  methods: 13
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -2989,6 +2996,12 @@ modules:
     type: function
     cc: 1
   - name: tools_cancel
+    type: function
+    cc: 1
+  - name: tools_retry
+    type: function
+    cc: 1
+  - name: tools_repair
     type: function
     cc: 1
   - name: tools_start
@@ -3154,15 +3167,19 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/storage.py
-  lines: 94
+  lines: 120
   classes: 1
-  methods: 5
+  methods: 6
   cc_max: 6
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: SQLiteNamespaceStore
     type: class
-    cc_avg: 3.5
+    cc_avg: 3.6
+    methods:
+    - name: save_namespaces
+      cc: 4
+      fan_out: 10
   - name: is_sqlite_database
     type: function
     cc: 2
@@ -4189,6 +4206,10 @@ refactoring:
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split DiagRooConfig (CC=29 → target CC<10)
+    impact: high
+    effort: low
+    module: DiagConfig.jsx
   - action: Split JobDetailsPanel (CC=34 → target CC<10)
     impact: high
     effort: low
@@ -4197,10 +4218,6 @@ refactoring:
     impact: high
     effort: low
     module: tools.jsx
-  - action: Split DiagRooConfig (CC=29 → target CC<10)
-    impact: high
-    effort: low
-    module: DiagConfig.jsx
   - action: Split god module src/proxym/dashboard/components/tools.jsx (881L, 0 classes)
     impact: high
     effort: high
@@ -4222,6 +4239,10 @@ refactoring:
     impact: medium
     effort: low
     module: __init__.py
+  - action: Split AccountManager._load (CC=15 → target CC<10)
+    impact: medium
+    effort: low
+    module: __init__.py
   - action: Split check_providers_config (CC=19 → target CC<10)
     impact: medium
     effort: low
@@ -4230,10 +4251,6 @@ refactoring:
     impact: medium
     effort: low
     module: voice.jsx
-  - action: Split table (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: coverage_html_cb_dd2e7eb5.js
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -4247,6 +4264,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 3.6
-  critical: 77
-  lines: 38539
+  critical: 79
+  lines: 38671
   note: Automated analysis

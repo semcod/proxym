@@ -17,6 +17,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from proxym.storage import SQLiteNamespaceStore, is_sqlite_database
+
 
 # ── Enums ─────────────────────────────────────────────────────
 
@@ -180,6 +182,7 @@ class TicketManager:
         self.tickets: dict[str, Ticket] = {}
         self.sprints: dict[str, Sprint] = {}
         self._persist_path = persist_path
+        self._store = SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
         if persist_path and persist_path.exists():
             self._load()
 
@@ -366,22 +369,33 @@ class TicketManager:
     def _save(self):
         if not self._persist_path:
             return
-        try:
-            self._persist_path.parent.mkdir(parents=True, exist_ok=True)
-            data = {
-                "tickets": {tid: t.model_dump() for tid, t in self.tickets.items()},
-                "sprints": {sid: s.model_dump() for sid, s in self.sprints.items()},
-            }
-            self._persist_path.write_text(json.dumps(data, default=str, indent=2))
-        except Exception:
-            pass
+        if self._store is None:
+            self._store = SQLiteNamespaceStore(self._persist_path)
+        self._store.save_namespaces({
+            "tickets": {tid: t.model_dump() for tid, t in self.tickets.items()},
+            "sprints": {sid: s.model_dump() for sid, s in self.sprints.items()},
+        })
 
     def _load(self):
+        if not self._persist_path or not self._persist_path.exists():
+            return
         try:
+            if is_sqlite_database(self._persist_path):
+                tickets_data = self._store.load_namespace("tickets") if self._store else {}
+                sprints_data = self._store.load_namespace("sprints") if self._store else {}
+                for tid, tdata in tickets_data.items():
+                    self.tickets[tid] = Ticket(**tdata)
+                for sid, sdata in sprints_data.items():
+                    self.sprints[sid] = Sprint(**sdata)
+                return
+
             data = json.loads(self._persist_path.read_text())
-            for tid, tdata in data.get("tickets", {}).items():
-                self.tickets[tid] = Ticket(**tdata)
-            for sid, sdata in data.get("sprints", {}).items():
-                self.sprints[sid] = Sprint(**sdata)
+            if isinstance(data, dict):
+                for tid, tdata in data.get("tickets", {}).items():
+                    self.tickets[tid] = Ticket(**tdata)
+                for sid, sdata in data.get("sprints", {}).items():
+                    self.sprints[sid] = Sprint(**sdata)
+                if self.tickets or self.sprints:
+                    self._save()
         except Exception:
             pass

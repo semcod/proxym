@@ -88,6 +88,19 @@ class Settings(BaseSettings):
 
     # --- Tools ---
     tools_available: str = Field("", alias="PROXYM_TOOLS_AVAILABLE")
+    tool_providers: dict[str, str] = Field(
+        default_factory=lambda: {
+            "aider": "openrouter",
+            "claude-code": "anthropic",
+            "windsurf": "openrouter",
+            "cursor": "openrouter",
+            "vscode": "openrouter",
+            "roo-code": "openrouter",
+            "cline": "openrouter",
+            "browser": "openrouter",
+        },
+        alias="PROXYM_TOOL_PROVIDERS",
+    )
 
     # --- Development ---
     dev_port: int = Field(4001, alias="DEV_PORT")

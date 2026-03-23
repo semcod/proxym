@@ -1,4 +1,4 @@
-# proxy/flow | 1265 func | 12 pipelines | 13 hub-types | 2026-03-23
+# proxy/flow | 1268 func | 12 pipelines | 13 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
@@ -440,9 +440,9 @@ CONTRACTS:
       OUT: Path | None
 
 
-DATA_TYPES (by cross-function usage) [607 annotated, 23 inferred / 1265 functions]:
-  str                  consumed:329 produced:50   !! HUB-TYPE → split interface
-  click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [610 annotated, 23 inferred / 1268 functions]:
+  str                  consumed:330 produced:50   !! HUB-TYPE → split interface
+  click.Context        consumed:103 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:78   !! HUB-TYPE → split interface
   str | None           consumed:77  produced:7    !! HUB-TYPE → split interface
   int                  consumed:49  produced:4    !! HUB-TYPE → split interface
@@ -453,8 +453,8 @@ DATA_TYPES (by cross-function usage) [607 annotated, 23 inferred / 1265 function
   AnalysisResult       consumed:5   produced:18 
   list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  CloneBoxResult       consumed:0   produced:11   output-heavy
   Path                 consumed:10  produced:1    !! HUB-TYPE → split interface
+  CloneBoxResult       consumed:0   produced:11   output-heavy
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   list[str] | None     consumed:10  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:4   produced:4  
@@ -463,9 +463,9 @@ DATA_TYPES (by cross-function usage) [607 annotated, 23 inferred / 1265 function
   list[Ticket]         consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):
-    str → 329 consumers → split into:
+    str → 330 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    click.Context → 101 consumers → split into:
+    click.Context → 103 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -491,9 +491,9 @@ DATA_TYPES (by cross-function usage) [607 annotated, 23 inferred / 1265 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore._connect, main, get_logs, list_tools
+  IO:        install_voice_deps, main, main, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, web_cmd, get_logs
   Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__
+  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:

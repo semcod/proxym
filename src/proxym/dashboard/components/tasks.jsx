@@ -24,11 +24,11 @@ function TableExport({ data, filename, title }) {
         if (typeof value === 'object' && value !== null) {
           return `"${JSON.stringify(value).replaceAll('"', '""')}"`;
         }
-        // Escape commas and quotes in strings
-        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+        // Escape commas, quotes, and newlines in strings
+        if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n') || value.includes('\r'))) {
           return `"${value.replaceAll('"', '""')}"`;
         }
-        return value;
+        return value ?? '';
       }).join(',');
     });
     
@@ -512,10 +512,22 @@ function TasksPanel() {
               data={jobs.map(job => ({
                 id: job.id,
                 ticket: job.ticket_id,
+                ticket_title: job.ticket?.title || job.ticket?.task || '',
+                ticket_status: job.ticket?.status || '',
+                ticket_priority: job.ticket?.priority || '',
+                ticket_type: job.ticket?.type || '',
+                ticket_project_id: job.ticket?.project_id || '',
+                ticket_assigned_tool: job.ticket?.assigned_tool?.tool || '',
                 tool: job.tool,
                 mode: job.mode || '',
                 status: job.status,
                 duration: job.duration_s > 0 ? `${job.duration_s}s` : '—',
+                exit_code: job.result?.exit_code ?? '',
+                stdout_lines: job.result?.stdout_lines ?? 0,
+                stderr_lines: job.result?.stderr_lines ?? 0,
+                stdout: job.result?.stdout || '',
+                stderr: job.result?.stderr || '',
+                files_changed: Array.isArray(job.result?.files_changed) ? job.result.files_changed.join(', ') : '',
                 error: job.error || ''
               }))}
               filename="recent_jobs"

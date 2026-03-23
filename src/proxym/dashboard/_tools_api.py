@@ -75,7 +75,7 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
         raise HTTPException(404, f"Tool '{req.tool}' not found")
 
     ticket = _get_ticket(req.ticket_id)
-    project_dir = req.project_dir or _default_project_dir()
+    project_dir = req.project_dir or _default_project_dir(ticket.project_id)
 
     from proxym.tools.executor import ToolExecutor
     executor = ToolExecutor.get()
@@ -91,6 +91,23 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
 queue_router = APIRouter(prefix="/queue", tags=["tools"])
 
 
+def _job_snapshot(job) -> dict[str, Any]:
+    """Return a rich job payload for the dashboard UI and exports."""
+    data = job.summary()
+    if job.result:
+        data["result"] = {
+            **job.result.summary(),
+            "stdout": job.result.stdout,
+            "stderr": job.result.stderr,
+        }
+    if job.ticket_id:
+        try:
+            data["ticket"] = _get_ticket(job.ticket_id).summary()
+        except HTTPException:
+            data["ticket"] = None
+    return data
+
+
 @queue_router.get("")
 async def queue_status() -> dict[str, Any]:
     """Get queue summary and recent jobs."""
@@ -98,7 +115,7 @@ async def queue_status() -> dict[str, Any]:
     executor = ToolExecutor.get()
     summary = executor.queue_summary()
     recent = executor.list_jobs(limit=20)
-    summary["recent_jobs"] = [j.summary() for j in recent]
+    summary["recent_jobs"] = [_job_snapshot(j) for j in recent]
     return summary
 
 
@@ -112,7 +129,7 @@ async def list_jobs(
     executor = ToolExecutor.get()
     st = JobStatus(status) if status else None
     jobs = executor.list_jobs(status=st, limit=limit)
-    return {"jobs": [j.summary() for j in jobs], "count": len(jobs)}
+    return {"jobs": [_job_snapshot(j) for j in jobs], "count": len(jobs)}
 
 
 @queue_router.get("/jobs/{job_id}")
@@ -122,14 +139,7 @@ async def get_job(job_id: str) -> dict[str, Any]:
     job = ToolExecutor.get().get_job(job_id)
     if not job:
         raise HTTPException(404, f"Job '{job_id}' not found")
-    data = job.summary()
-    if job.result:
-        data["result"] = {
-            **job.result.summary(),
-            "stdout": job.result.stdout,
-            "stderr": job.result.stderr,
-        }
-    return data
+    return _job_snapshot(job)
 
 
 @queue_router.post("/jobs/{job_id}/cancel")
@@ -173,19 +183,38 @@ async def repair_job(job_id: str) -> dict[str, Any]:
     if job.status != JobStatus.FAILED:
         raise HTTPException(400, "Only failed jobs can be repaired")
 
-    # Build diagnosis context from the job error
-    from proxym.observability.repair_agent import RepairAgent
-    agent = RepairAgent(mode="suggest")
-    diagnosis = await agent.diagnose_and_repair(
-        error_text=job.error,
-        traceback_text=job.result.stderr if job.result else "",
-    )
-
-    # Also provide actionable quick-fixes based on known patterns
     quick_fixes = _suggest_quick_fixes(job)
+    diagnosis: dict[str, Any] = {}
+
+    # Build diagnosis context from the job error. If the LLM path fails or
+    # returns an empty/partial payload, keep the locally inferred fix anyway.
+    try:
+        from proxym.observability.repair_agent import RepairAgent
+        agent = RepairAgent(mode="suggest")
+        diagnosis = await agent.diagnose_and_repair(
+            error_text=job.error,
+            traceback_text=job.result.stderr if job.result else "",
+        )
+        if not isinstance(diagnosis, dict):
+            diagnosis = {}
+    except Exception as exc:
+        diagnosis = {"error": f"Repair diagnosis failed: {exc}"}
+
+    diagnosis.setdefault("diagnosis", "")
+    diagnosis.setdefault("suggestion", "")
+
+    if not diagnosis.get("diagnosis") and not diagnosis.get("suggestion"):
+        if quick_fixes:
+            diagnosis["diagnosis"] = f"Detected a likely environment issue from the job error: {job.error}"
+            diagnosis["suggestion"] = quick_fixes[0].get("description", quick_fixes[0].get("label", ""))
+        else:
+            diagnosis["diagnosis"] = f"No known fix found for job error: {job.error}"
+            diagnosis["suggestion"] = "Run a manual diagnosis or retry the job after checking the environment."
+
     diagnosis["quick_fixes"] = quick_fixes
     diagnosis["job_id"] = job_id
     diagnosis["tool"] = job.tool_name
+    diagnosis["job_error"] = job.error
 
     return diagnosis
 
@@ -285,6 +314,175 @@ async def stop_executor() -> dict[str, Any]:
 
 
 router.include_router(queue_router)
+
+
+# ── Tool health check — tests every tool's readiness ────
+
+@router.get("/healthcheck")
+async def tools_healthcheck() -> dict[str, Any]:
+    """Comprehensive health check for every registered tool.
+
+    For each tool returns: binary available, provider configured,
+    api key present, docker instance available, and actionable diagnosis.
+    """
+    from proxym.config import get_settings
+    settings = get_settings()
+    configured_providers = settings.available_providers()
+    tool_providers = settings.tool_providers
+    reg = ToolRegistry.get()
+
+    results = []
+    total_ok = 0
+    total_degraded = 0
+    total_unavailable = 0
+
+    for tool in reg.list_tools():
+        diag: dict[str, Any] = {
+            "name": tool.name,
+            "category": tool.category.value,
+            "available": tool.is_available,
+            "binary": tool.binary,
+            "binary_found": bool(tool.binary and __import__("shutil").which(tool.binary)),
+            "provider": tool_providers.get(tool.name, "openrouter"),
+            "provider_configured": False,
+            "api_key_present": False,
+            "docker_instance": False,
+            "status": "unknown",
+            "issues": [],
+            "fixes": [],
+        }
+
+        # Check provider
+        provider_name = diag["provider"]
+        if provider_name in configured_providers:
+            diag["provider_configured"] = True
+            diag["api_key_present"] = True
+        elif "openrouter" in configured_providers and provider_name != "ollama":
+            diag["provider_configured"] = True
+            diag["api_key_present"] = True
+            diag["provider"] = f"{provider_name} (via openrouter)"
+        else:
+            diag["issues"].append(f"Provider '{provider_name}' not configured — no API key")
+            diag["fixes"].append({
+                "action": "config",
+                "label": f"Set {provider_name.upper()}_API_KEY",
+                "command": f"export {provider_name.upper()}_API_KEY=<your-key>",
+                "description": f"Add API key for {provider_name} in .env or environment",
+            })
+
+        # Check binary / instances
+        if tool.binary and not diag["binary_found"]:
+            if tool.name in ("aider", "claude-code"):
+                install_cmd = "pip install aider-chat" if tool.name == "aider" else "npm install -g @anthropic-ai/claude-code"
+                diag["issues"].append(f"{tool.binary} binary not found on PATH")
+                diag["fixes"].append({
+                    "action": "install",
+                    "label": f"Install {tool.name}",
+                    "command": install_cmd,
+                    "description": f"Install {tool.name} CLI tool",
+                })
+            elif tool.name in ("windsurf", "cursor"):
+                diag["issues"].append(f"{tool.name} is a desktop IDE — not available in container")
+                diag["fixes"].append({
+                    "action": "info",
+                    "label": f"{tool.name} runs on host only",
+                    "command": f"# Install from https://{tool.name}.com — dispatches via echo inside container",
+                    "description": "Desktop IDE tool — dispatch works but actual execution requires host",
+                })
+
+        # Check docker instances
+        for inst in tool.instances:
+            if inst.kind == "docker" and inst.is_available:
+                diag["docker_instance"] = True
+                break
+
+        if tool.name in ("vscode", "roo-code", "cline") and not diag["docker_instance"]:
+            diag["issues"].append("Docker-backed VS Code container not running")
+            diag["fixes"].append({
+                "action": "start_container",
+                "label": "Start VS Code container",
+                "command": "docker compose --profile vscode up -d",
+                "description": "Start the VS Code Web container used by roo-code, cline, and vscode tools",
+            })
+
+        if tool.name == "browser" and not diag["docker_instance"]:
+            diag["issues"].append("Open WebUI container not running")
+            diag["fixes"].append({
+                "action": "start_container",
+                "label": "Start Open WebUI",
+                "command": "docker compose --profile webui up -d",
+                "description": "Start the browser-based chat container",
+            })
+
+        # Determine status
+        if not diag["issues"]:
+            diag["status"] = "ok"
+            total_ok += 1
+        elif diag["available"] or diag["provider_configured"]:
+            diag["status"] = "degraded"
+            total_degraded += 1
+        else:
+            diag["status"] = "unavailable"
+            total_unavailable += 1
+
+        results.append(diag)
+
+    return {
+        "tools": results,
+        "summary": {
+            "total": len(results),
+            "ok": total_ok,
+            "degraded": total_degraded,
+            "unavailable": total_unavailable,
+        },
+        "providers_configured": list(configured_providers.keys()),
+        "tool_providers": tool_providers,
+    }
+
+
+# ── Tool → Provider assignment ───────────────────────────
+
+class ToolProviderRequest(BaseModel):
+    tool: str = Field(..., description="Tool name")
+    provider: str = Field(..., description="Provider name (openrouter, anthropic, openai, ollama, ...)")
+
+
+@router.post("/provider")
+async def set_tool_provider(req: ToolProviderRequest) -> dict[str, Any]:
+    """Assign an LLM provider to a specific tool."""
+    from proxym.config import get_settings
+    settings = get_settings()
+
+    tool = ToolRegistry.get().get_tool(req.tool)
+    if not tool:
+        raise HTTPException(404, f"Tool '{req.tool}' not found")
+
+    configured = settings.available_providers()
+    if req.provider not in configured and req.provider != "openrouter":
+        raise HTTPException(400,
+            f"Provider '{req.provider}' not configured. "
+            f"Available: {', '.join(configured.keys())}")
+
+    settings.tool_providers[req.tool] = req.provider
+    logger.info("tool_provider_set", tool=req.tool, provider=req.provider)
+    return {
+        "ok": True,
+        "tool": req.tool,
+        "provider": req.provider,
+        "all_mappings": settings.tool_providers,
+    }
+
+
+@router.get("/providers")
+async def get_tool_providers() -> dict[str, Any]:
+    """Get current tool → provider mappings."""
+    from proxym.config import get_settings
+    settings = get_settings()
+    configured = settings.available_providers()
+    return {
+        "tool_providers": settings.tool_providers,
+        "available_providers": list(configured.keys()),
+    }
 
 
 # NOTE: Dynamic route MUST be after include_router(queue_router).

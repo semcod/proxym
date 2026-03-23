@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from proxym.config import get_settings
 from proxym.observability import log_call
+from proxym.storage import DEFAULT_SQLITE_PATH
 
 router = APIRouter(tags=["projects"])
 
@@ -22,7 +23,7 @@ def _get_registry():
     global _registry
     if _registry is None:
         from proxym.projects import ProjectRegistry
-        persist = Path.home() / ".config" / "proxym" / "projects.json"
+        persist = DEFAULT_SQLITE_PATH
         _registry = ProjectRegistry(persist_path=persist)
         # Auto-scan default directory
         settings = get_settings()

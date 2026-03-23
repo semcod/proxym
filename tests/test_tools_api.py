@@ -1,12 +1,17 @@
 """Tests for _tools_api.py REST endpoints via TestClient."""
 
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, MagicMock, patch
+
 import pytest
-from unittest.mock import patch, MagicMock
 from fastapi.testclient import TestClient
 from fastapi import FastAPI
 
+from proxym.dashboard._tickets_api import _tickets
+from proxym.dashboard.tickets import Ticket
 from proxym.tools import ToolRegistry, ToolCategory
-from proxym.tools.executor import ToolExecutor, JobStatus
+from proxym.tools.adapters import ToolResult
+from proxym.tools.executor import ToolExecutor, JobStatus, ToolJob
 
 
 @pytest.fixture(autouse=True)
@@ -80,6 +85,35 @@ class TestQueueEndpoints:
         assert data["total_jobs"] == 0
         assert data["running"] is False
 
+    def test_queue_status_includes_ticket_and_logs(self, client):
+        mgr = _tickets()
+        ticket = mgr.create_ticket(Ticket(title="Export logs ticket"))
+
+        executor = ToolExecutor.get()
+        job = ToolJob(ticket_id=ticket.id, tool_name="roo-code", mode="code")
+        job.status = JobStatus.DONE
+        job.started_at = 1.0
+        job.finished_at = 2.5
+        job.result = ToolResult(
+            tool="roo-code",
+            ticket_id=ticket.id,
+            exit_code=0,
+            stdout="hello\nworld",
+            stderr="warning line",
+            duration_s=1.5,
+        )
+        executor._jobs[job.id] = job
+
+        r = client.get("/dashboard/tools/queue")
+        assert r.status_code == 200
+        data = r.json()
+        recent = data["recent_jobs"]
+        assert len(recent) == 1
+        snapshot = recent[0]
+        assert snapshot["ticket"]["title"] == "Export logs ticket"
+        assert snapshot["result"]["stdout"] == "hello\nworld"
+        assert snapshot["result"]["stderr"] == "warning line"
+
     def test_list_jobs_empty(self, client):
         r = client.get("/dashboard/tools/queue/jobs")
         assert r.status_code == 200
@@ -113,6 +147,41 @@ class TestDispatch:
         })
         # The ticket lookup should fail with 404
         assert r.status_code == 404
+
+    @patch("proxym.dashboard._tools_api._default_project_dir", return_value="/projects/proj-123")
+    @patch("proxym.dashboard._tools_api._get_ticket")
+    @patch("proxym.dashboard._tools_api.ToolRegistry.get")
+    @patch("proxym.tools.executor.ToolExecutor.get")
+    def test_dispatch_uses_ticket_project_when_project_dir_missing(
+        self,
+        mock_executor_get,
+        mock_registry_get,
+        mock_get_ticket,
+        mock_default_project_dir,
+        client,
+    ):
+        ticket = SimpleNamespace(id="TKT-123", project_id="proj-123")
+        tool = SimpleNamespace(name="aider")
+        mock_get_ticket.return_value = ticket
+
+        registry = MagicMock()
+        registry.get_tool.return_value = tool
+        mock_registry_get.return_value = registry
+
+        executor = MagicMock()
+        executor.start = AsyncMock()
+        executor.enqueue.return_value = MagicMock()
+        executor.enqueue.return_value.summary.return_value = {"id": "job-1"}
+        mock_executor_get.return_value = executor
+
+        r = client.post("/dashboard/tools/dispatch", json={
+            "ticket_id": "TKT-123",
+            "tool": "aider",
+        })
+
+        assert r.status_code == 200
+        mock_default_project_dir.assert_called_once_with("proj-123")
+        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "", "")
 
 
 
