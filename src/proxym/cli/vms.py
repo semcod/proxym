@@ -47,11 +47,17 @@ def cmd_vm_create(args):
 
 def cmd_vm_action(args):
     c = make_client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/{args.action}").json()
+    kwargs = {"json": {}}
+    if args.action == "stop":
+        kwargs["params"] = {"force": getattr(args, "force", False)}
+    response = c.post(f"/dashboard/vms/{args.vm_id}/{args.action}", **kwargs)
+    result = response.json()
     if result.get("ok"):
         print(f"\033[32mVM {args.vm_id}: {args.action} OK\033[0m")
     else:
-        print(f"\033[31mVM {args.vm_id}: {args.action} FAILED\033[0m")
+        detail = result.get("detail") or f"{args.action} failed"
+        print(f"\033[31mVM {args.vm_id}: {detail}\033[0m")
+        raise SystemExit(1)
 
 
 def cmd_vm_switch(args):

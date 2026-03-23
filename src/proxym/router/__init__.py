@@ -279,7 +279,8 @@ def _keyword_signals(user_text: str, all_text: str, tier_scores: dict, caps: set
         signals.append("tool_use_detected")
     if any(kw in lower for kw in _CODE_KEYWORDS):
         caps.add(Capability.CODE)
-        tier_scores[TaskTier.STANDARD] += 0.5
+        tier_scores[TaskTier.STANDARD] += 1.5
+        signals.append("code_keywords_detected")
     if any(kw in lower for kw in _REASONING_KEYWORDS):
         caps.add(Capability.THINKING)
     if "tool" in lower:
@@ -316,6 +317,8 @@ def _select_tier(
     tier = max(tier_scores, key=lambda t: tier_scores[t])
     # If scores are close, prefer cheaper tier
     if tier_scores[tier] < 1.0:
+        if any(s == "code_keywords_detected" for s in signals):
+            return TaskTier.STANDARD
         return TaskTier.OPERATIONAL
     return tier
 

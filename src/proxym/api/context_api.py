@@ -137,5 +137,17 @@ async def context_stats():
     store = get_context_store()
     get_stats = getattr(store, "get_stats", None)
     if callable(get_stats):
-        return get_stats()
-    return {}
+        stats = get_stats()
+        if "projects_tracked" not in stats:
+            stats = {
+                "projects_tracked": stats.get("projects_tracked", 0),
+                "files_tracked": stats.get("files_tracked", 0),
+                "tokens_total": stats.get("tokens_total", stats.get("estimated_tokens", 0)),
+                **stats,
+            }
+        return stats
+    return {
+        "projects_tracked": 0,
+        "files_tracked": 0,
+        "tokens_total": 0,
+    }

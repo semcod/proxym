@@ -15,6 +15,16 @@ from proxym.virt._enums import VMBackend, VMState
 logger = structlog.get_logger()
 
 
+def _safe_backend(orchestrator, config: VMConfig) -> VMBackend:
+    resolver = getattr(orchestrator, "_resolve_backend", None)
+    if callable(resolver):
+        return resolver(config)
+    backend = getattr(config, "backend", "virsh")
+    if backend == "clonebox":
+        return VMBackend.CLONEBOX
+    return VMBackend.VIRSH
+
+
 class _LifecycleMixin:
     """VM creation, start, stop, pause, resume."""
 
@@ -32,8 +42,7 @@ class _LifecycleMixin:
         if not config.code_mount_host:
             config.code_mount_host = str(self.projects_root)
 
-        # backend = self._resolve_backend(config)
-        backend = VMBackend.VIRSH  # Force virsh for now
+        backend = _safe_backend(self, config)
         config.backend = backend.value
 
         if backend == VMBackend.CLONEBOX:
@@ -128,7 +137,7 @@ class _LifecycleMixin:
         if not vm:
             return False
 
-        backend = self._resolve_backend(vm)
+        backend = _safe_backend(self, vm)
         if backend == VMBackend.CLONEBOX:
             return self._start_vm_clonebox(vm, vm_id)
 
@@ -174,7 +183,7 @@ class _LifecycleMixin:
         if not vm:
             return False
 
-        backend = self._resolve_backend(vm)
+        backend = _safe_backend(self, vm)
         if backend == VMBackend.CLONEBOX:
             return self._stop_vm_clonebox(vm)
 

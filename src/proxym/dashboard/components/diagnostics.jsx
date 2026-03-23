@@ -6,6 +6,7 @@ function DiagnosticsPanel() {
   const [results, setResults] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [copied, setCopied] = useState(false);
 
   const runTests = useCallback(async () => {
     setLoading(true);
@@ -22,6 +23,25 @@ function DiagnosticsPanel() {
 
   const find = (svc) => results?.tests?.find(t => t.service === svc);
 
+  const copyErrorsToClipboard = useCallback(async () => {
+    if (!results?.tests) return;
+    
+    const failedTests = results.tests.filter(t => !t.passed);
+    if (failedTests.length === 0) {
+      await navigator.clipboard.writeText("Wszystkie testy przeszły pomyślnie!");
+    } else {
+      const lines = failedTests.map(t => {
+        const issues = t.issues?.map(i => `  - ${i}`).join("\n") || "  - Błąd (brak szczegółów)";
+        return `[${t.service}] ${t.message || "Problem"}\n${issues}`;
+      });
+      const text = `Wykryte problemy (${failedTests.length}):\n\n${lines.join("\n\n")}`;
+      await navigator.clipboard.writeText(text);
+    }
+    
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }, [results]);
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -35,10 +55,22 @@ function DiagnosticsPanel() {
             </p>
           )}
         </div>
-        <button onClick={runTests} disabled={loading}
-          className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
-          {loading ? <><span className="animate-spin inline-block">⟳</span> Testowanie...</> : "▶ Uruchom testy"}
-        </button>
+        <div className="flex items-center gap-2">
+          {results && results.failed > 0 && (
+            <button onClick={copyErrorsToClipboard}
+              className={`px-4 py-2 rounded-lg text-sm font-medium flex items-center gap-2 transition-colors ${
+                copied
+                  ? "bg-emerald-100 text-emerald-700 border border-emerald-300"
+                  : "bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200"
+              }`}>
+              {copied ? "✓ Skopiowano!" : "📋 Kopiuj błędy"}
+            </button>
+          )}
+          <button onClick={runTests} disabled={loading}
+            className="px-4 py-2 bg-blue-600 text-white rounded-lg text-sm font-medium hover:bg-blue-700 disabled:opacity-50 flex items-center gap-2">
+            {loading ? <><span className="animate-spin inline-block">⟳</span> Testowanie...</> : "▶ Uruchom testy"}
+          </button>
+        </div>
       </div>
 
       {/* Overall status */}

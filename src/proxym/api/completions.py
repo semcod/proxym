@@ -54,8 +54,10 @@ def _route_to_model(messages, model: str | None = None, x_task_tier: str | None 
 
 async def completion(**kwargs):
     if kwargs.get("stream"):
-        return litellm.acompletion(**kwargs)
-    return await litellm.acompletion(**kwargs)
+        from proxym.main import litellm as main_litellm
+        return main_litellm.acompletion(**kwargs)
+    from proxym.main import litellm as main_litellm
+    return await main_litellm.acompletion(**kwargs)
 
 
 def _usage_tokens(resp) -> tuple[int, int]:
@@ -76,13 +78,18 @@ def _response_to_dict(resp):
     if isinstance(resp, dict):
         return resp
     if hasattr(resp, "choices"):
-        content = getattr(getattr(getattr(resp.choices[0], "message", None), "content", None), "strip", lambda: getattr(getattr(resp.choices[0], "message", None), "content", ""))()
+        message = getattr(resp.choices[0], "message", None)
+        raw_content = getattr(message, "content", "")
+        content = raw_content if isinstance(raw_content, str) else str(raw_content)
+        tool_calls = getattr(message, "tool_calls", None)
+        if not isinstance(tool_calls, list):
+            tool_calls = None
         return {
             "choices": [
                 {
                     "message": {
                         "content": content,
-                        "tool_calls": getattr(getattr(resp.choices[0], "message", None), "tool_calls", None),
+                        "tool_calls": tool_calls,
                     }
                 }
             ],
@@ -130,6 +137,9 @@ async def chat_completions(
 
     settings = get_settings()
     fallback_model = settings.resolve_model_alias("cheap")
+    analysis = _analyze_request(body.get("messages", []), x_task_tier)
+    if isinstance(analysis, str):
+        analysis = analyze_request(body.get("messages", []), explicit_tier=analysis)
 
     try:
         if body.get("stream"):
@@ -155,16 +165,29 @@ async def chat_completions(
         else:
             raise HTTPException(status_code=502, detail=str(exc)) from exc
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=str(exc)) from exc
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     prompt_tokens, completion_tokens = _usage_tokens(resp)
     cost = ((prompt_tokens + completion_tokens) / 1_000_000) if (prompt_tokens or completion_tokens) else 0.0
     ledger.record(cost)
     data = _response_to_dict(resp)
+    resolved_model = _resolve_model(body.get("model")) or model
+    model_id = next((mid for mid, spec in MODELS.items() if spec.litellm_model == model or mid == resolved_model or spec.id == resolved_model), resolved_model)
+    data["_proxy"] = {
+        "model_id": model_id,
+        "tier": analysis.tier.value,
+        "cost_usd": round(cost, 6),
+        "routing_reason": getattr(analysis, "reasoning", "legacy-route"),
+        "elapsed_ms": 0.0,
+        "fallback_index": 0,
+    }
     return JSONResponse(
         content=data,
         headers={
             "X-Proxym-Cost": f"{cost:.6f}",
             "X-Cost-Usd": f"{cost:.6f}",
+            "X-Task-Tier": analysis.tier.value,
+            "X-Routing-Reason": getattr(analysis, "reasoning", "legacy-route")[:100],
+            "X-Model-Id": str(model_id),
         },
     )
