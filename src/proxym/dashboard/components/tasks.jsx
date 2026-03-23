@@ -61,19 +61,57 @@ function TaskCardHeader({ ticket }) {
   );
 }
 
-// ── TaskCardMeta — ticket id + tool + job badge ──────────────
+// ── TaskCardMeta — ticket id + tool + job execution status ───
 
 function TaskCardMeta({ ticket, ticketJob }) {
+  const job = ticketJob || ticket.last_job;
   return (
-    <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-400">
-      <span className="font-mono">{ticket.id?.slice(0, 12)}</span>
-      {ticket.assigned_tool && (
-        <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">{ticket.assigned_tool.tool}</span>
+    <div className="mt-1.5 space-y-1">
+      <div className="flex items-center gap-2 text-xs text-gray-400">
+        <span className="font-mono">{ticket.id?.slice(0, 12)}</span>
+        {ticket.assigned_tool && (
+          <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">
+            🔧 {ticket.assigned_tool.tool}
+          </span>
+        )}
+      </div>
+      {job && <TaskJobBadge job={job} />}
+    </div>
+  );
+}
+
+// ── TaskJobBadge — compact execution status line ─────────────
+
+function TaskJobBadge({ job }) {
+  if (!job) return null;
+
+  const statusIcon = {
+    queued: "○", running: "⏳", done: "✅", failed: "❌", cancelled: "⊘"
+  }[job.status] || "?";
+
+  const duration = job.duration_s > 0 ? `${Math.round(job.duration_s)}s` : null;
+  const filesChanged = job.result?.files_changed;
+  const hasOutput = job.result?.stdout;
+
+  return (
+    <div className={`flex items-center gap-1.5 text-[11px] px-2 py-1 rounded ${
+      job.status === "done" ? "bg-emerald-50 text-emerald-700" :
+      job.status === "failed" ? "bg-red-50 text-red-600" :
+      job.status === "running" ? "bg-amber-50 text-amber-700" :
+      "bg-gray-50 text-gray-500"
+    }`}>
+      <span>{statusIcon}</span>
+      <span className="font-medium">{job.status}</span>
+      {job.tool && <span className="text-gray-400">via {job.tool}</span>}
+      {duration && <span className="text-gray-400">• {duration}</span>}
+      {filesChanged?.length > 0 && (
+        <span className="text-gray-400">• {filesChanged.length} file{filesChanged.length > 1 ? "s" : ""}</span>
       )}
-      {ticketJob && (
-        <span className={`px-1.5 py-0.5 rounded ${JOB_STATUS_COLORS[ticketJob.status] || "bg-gray-100 text-gray-500"}`}>
-          job: {ticketJob.status}
-        </span>
+      {job.status === "done" && hasOutput && (
+        <span className="text-emerald-500">• has output</span>
+      )}
+      {job.error && (
+        <span className="text-red-400 truncate max-w-[150px]" title={job.error}>• {job.error}</span>
       )}
     </div>
   );
@@ -115,6 +153,40 @@ function TaskJobError({ error }) {
   );
 }
 
+// ── TaskJobResult — collapsible output for done jobs ─────────
+
+function TaskJobResult({ result }) {
+  const [expanded, setExpanded] = useState(false);
+  if (!result) return null;
+  const output = result.stdout || "";
+  const files = result.files_changed || [];
+  const preview = output.slice(-200).trim();
+  return (
+    <div className="mt-2">
+      <button onClick={() => setExpanded(!expanded)}
+        className="text-[11px] text-emerald-600 hover:text-emerald-800 font-medium">
+        {expanded ? "▾ Hide output" : "▸ Show output"}
+        {files.length > 0 && ` (${files.length} file${files.length > 1 ? "s" : ""} changed)`}
+      </button>
+      {expanded && (
+        <div className="mt-1 space-y-1">
+          {files.length > 0 && (
+            <div className="text-[11px] text-gray-500">
+              {files.slice(0, 8).map((f, i) => <div key={i} className="font-mono truncate">📄 {f}</div>)}
+              {files.length > 8 && <div className="text-gray-400">...+{files.length - 8} more</div>}
+            </div>
+          )}
+          {output && (
+            <pre className="p-2 bg-gray-900 text-green-300 text-[11px] rounded overflow-auto max-h-[120px] font-mono leading-tight">
+              {preview}
+            </pre>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── TaskStatusActions — expandable status change buttons ─────
 
 function TaskStatusActions({ ticket, onRefresh }) {
@@ -148,17 +220,25 @@ function TaskStatusActions({ ticket, onRefresh }) {
 // ── TaskTicketCard — thin shell composing sub-components ─────
 
 function TaskTicketCard({ ticket, jobs, onRefresh }) {
-  const ticketJob = jobs.find(j => j.ticket_id === ticket.id);
-  const isActive = ticketJob && (ticketJob.status === "running" || ticketJob.status === "queued");
+  // Prefer real-time job from queue, fallback to server-enriched last_job
+  const liveJob = jobs.find(j => j.ticket_id === ticket.id);
+  const job = liveJob || ticket.last_job;
+  const isActive = job && (job.status === "running" || job.status === "queued");
+  const isDone = job?.status === "done";
+  const isFailed = job?.status === "failed";
 
   return (
     <div className={`bg-white rounded-lg border p-3 text-sm transition-shadow hover:shadow-sm ${
-      isActive ? "border-amber-300 ring-1 ring-amber-100" : "border-gray-200"
+      isActive ? "border-amber-300 ring-1 ring-amber-100" :
+      isDone ? "border-emerald-200" :
+      isFailed ? "border-red-200" :
+      "border-gray-200"
     }`}>
       <TaskCardHeader ticket={ticket} />
-      <TaskCardMeta ticket={ticket} ticketJob={ticketJob} />
-      {isActive && <TaskInlineLogs jobId={ticketJob.id} onDone={onRefresh} />}
-      {ticketJob?.status === "failed" && <TaskJobError error={ticketJob.error} />}
+      <TaskCardMeta ticket={ticket} ticketJob={job} />
+      {isActive && <TaskInlineLogs jobId={job.id} onDone={onRefresh} />}
+      {isFailed && <TaskJobError error={job.error} />}
+      {isDone && job.result?.stdout && <TaskJobResult result={job.result} />}
       <TaskStatusActions ticket={ticket} onRefresh={onRefresh} />
     </div>
   );

@@ -323,7 +323,7 @@ function AddProjectForm({ onAdded, onCancel }) {
 }
 
 // ── ProjectsPanel (main) ─────────────────────────────────────
-function ProjectsPanel() {
+function ProjectsPanel({ selectedProject, setSelectedProject }) {
   const { projects, loading, refresh } = useProjects();
   const [showAdd, setShowAdd] = useState(false);
   const [filter, setFilter] = useState("all");

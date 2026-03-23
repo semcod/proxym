@@ -86,9 +86,9 @@ if curl -sf $BASE/health >/dev/null 2>&1; then
   check "GET /dashboard/projects"   "curl -sf $BASE/dashboard/projects"
   check "GET /dashboard/tickets"    "curl -sf $BASE/dashboard/tickets"
   check "GET /dashboard/tools"      "curl -sf $BASE/dashboard/tools"
-  check "GET /observability/health-summary" "curl -sf -H '$AUTH' $BASE/observability/health-summary"
-  check "GET /observability/errors"  "curl -sf -H '$AUTH' $BASE/observability/errors"
-  check "GET /observability/logs"    "curl -sf -H '$AUTH' $BASE/observability/logs"
+  check "GET /observability/health-summary" "curl -sf -H \"$AUTH\" $BASE/observability/health-summary"
+  check "GET /observability/errors"  "curl -sf -H \"$AUTH\" $BASE/observability/errors"
+  check "GET /observability/logs"    "curl -sf -H \"$AUTH\" $BASE/observability/logs"
 else
   skip "REST API tests" "server not running (start with: make up)"
 fi
@@ -152,7 +152,7 @@ STUBS=$(grep -rn '^\s*pass\s*$' tests/ --include="*.py" | grep -v __pycache__ | 
 echo "  📊 Stub tests (pass only): $STUBS"
 
 # Total test count
-TOTAL=$($PY -m pytest tests/ --collect-only -q --ignore=tests/gui/ 2>/dev/null | tail -1 | grep -oP '\d+ test' | grep -oP '\d+' || echo "?")
+TOTAL=$($PY -m pytest tests/ --collect-only -q --ignore=tests/gui/ 2>/dev/null | tail -3 | grep -oP '\d+(?= test)' || echo "?")
 echo "  📊 Total tests collected: $TOTAL"
 
 echo ""

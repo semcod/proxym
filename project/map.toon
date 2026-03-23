@@ -1,4 +1,4 @@
-# proxy | 143f 21020L | python:109,javascript:28,shell:6
+# proxy | 143f 21150L | python:109,javascript:28,shell:6
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[143]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -7,7 +7,7 @@ M[143]:
   project.sh,14
   project/examples/advanced_usage.py,9
   project/examples/quickstart.py,16
-  scripts/evaluate_llm_work.sh,115
+  scripts/evaluate_llm_work.sh,171
   scripts/jetson-entrypoint.sh,43
   scripts/proxym-voice-chat.py,73
   scripts/proxym-voice-server.sh,64
@@ -86,20 +86,20 @@ M[143]:
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,51
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,28
   src/proxym/dashboard/components/diagnostics/helpers.jsx,22
-  src/proxym/dashboard/components/home.jsx,247
-  src/proxym/dashboard/components/layout.jsx,81
+  src/proxym/dashboard/components/home.jsx,285
+  src/proxym/dashboard/components/layout.jsx,58
   src/proxym/dashboard/components/logs.jsx,158
   src/proxym/dashboard/components/models.jsx,40
   src/proxym/dashboard/components/overview.jsx,100
-  src/proxym/dashboard/components/projects.jsx,406
+  src/proxym/dashboard/components/projects.jsx,440
   src/proxym/dashboard/components/system.jsx,137
   src/proxym/dashboard/components/tasks.jsx,327
   src/proxym/dashboard/components/tickets.jsx,471
   src/proxym/dashboard/components/tools.jsx,252
   src/proxym/dashboard/components/ui.jsx,57
   src/proxym/dashboard/components/vms.jsx,275
-  src/proxym/dashboard/components/voice.jsx,298
-  src/proxym/dashboard/components/voice_engine.jsx,72
+  src/proxym/dashboard/components/voice.jsx,245
+  src/proxym/dashboard/components/voice_engine.jsx,150
   src/proxym/dashboard/components/voice_schemas.jsx,187
   src/proxym/dashboard/hooks/useDashboardData.js,150
   src/proxym/dashboard/panel.jsx,53
@@ -145,39 +145,6 @@ M[143]:
   src/proxym/watch/__init__.py,146
   src/proxym/watch/client.py,4
 D:
-  src/proxym/dashboard/components/voice.jsx:
-    e: VoiceChat,h,recRef,abortRef,startListening,SR,r,text,stopListening,stopSpeaking,stopAll,sendMessage,processInput,dsl,label,reply,ctrl,res,data,msg,name,toolResult,toolReply,textReply,formatToolResult,vms,logs,finish,u,onKey,sc
-    VoiceChat()
-    h()
-    recRef()
-    abortRef()
-    startListening()
-    SR()
-    r()
-    text()
-    stopListening()
-    stopSpeaking()
-    stopAll()
-    sendMessage()
-    processInput()
-    dsl()
-    label()
-    reply()
-    ctrl()
-    res()
-    data()
-    msg()
-    name()
-    toolResult()
-    toolReply()
-    textReply()
-    formatToolResult()
-    vms()
-    logs()
-    finish()
-    u()
-    onKey()
-    sc()
   src/proxym/dashboard/components/logs.jsx:
     e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel,handleCopy,text,ta
     useLogFilter()
@@ -221,24 +188,6 @@ D:
     runningCount()
     stoppedCount()
     pausedCount()
-  src/proxym/dashboard/components/projects.jsx:
-    e: useProjects,refresh,data,ProjectCard,handleQuickTask,loadTickets,data,icon,AddProjectForm,handleAdd,ProjectsPanel,filtered,stats,handleScan,dir,result
-    useProjects()
-    refresh()
-    data()
-    ProjectCard()
-    handleQuickTask()
-    loadTickets()
-    data()
-    icon()
-    AddProjectForm()
-    handleAdd()
-    ProjectsPanel()
-    filtered()
-    stats()
-    handleScan()
-    dir()
-    result()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
     e: DiagRooConfig,ok,badge,DiagProviders
     DiagRooConfig()
@@ -255,36 +204,38 @@ D:
     failedTests()
     lines()
     issues()
-  src/proxym/dashboard/components/home.jsx:
-    e: QuickDo,handleSubmit,r,HealthCard,checks,total,ok,alerts,BudgetMiniCard,dailyUsed,monthlyUsed,monthlyLimit,remaining,QueueMiniCard,load,data,timer,qs,running,done,RecentActivity,load,tickets,jobs,timer,fmtTime,d,HomeTab
-    QuickDo()
-    handleSubmit()
+  src/proxym/dashboard/components/voice.jsx:
+    e: _bubbleStyle,_roleLabelStyle,VoiceHeader,h,VoiceBubbles,h,VoiceCommands,h,VoiceHistoryBox,h,_speakTTS,u,_createRecognizer,SR,r,VoiceChat,h,recRef,abortRef,finish,handleInput,ctrl,reply,startListening,r,text,stopAll,onKey,sc,label
+    _bubbleStyle()
+    _roleLabelStyle()
+    VoiceHeader()
+    h()
+    VoiceBubbles()
+    h()
+    VoiceCommands()
+    h()
+    VoiceHistoryBox()
+    h()
+    _speakTTS()
+    u()
+    _createRecognizer()
+    SR()
     r()
-    HealthCard()
-    checks()
-    total()
-    ok()
-    alerts()
-    BudgetMiniCard()
-    dailyUsed()
-    monthlyUsed()
-    monthlyLimit()
-    remaining()
-    QueueMiniCard()
-    load()
-    data()
-    timer()
-    qs()
-    running()
-    done()
-    RecentActivity()
-    load()
-    tickets()
-    jobs()
-    timer()
-    fmtTime()
-    d()
-    HomeTab()
+    VoiceChat()
+    h()
+    recRef()
+    abortRef()
+    finish()
+    handleInput()
+    ctrl()
+    reply()
+    startListening()
+    r()
+    text()
+    stopAll()
+    onKey()
+    sc()
+    label()
   src/proxym/projects/__init__.py:
     e: SourceType,ProjectStatus,Project,ProjectRegistry
     SourceType(str,enum.Enum):
@@ -395,6 +346,30 @@ D:
     ctxs()
     ctxs_text()
     width()
+  src/proxym/dashboard/components/projects.jsx:
+    e: useProjects,refresh,data,ProjectHeader,icon,ProjectMeta,ProjectQuickTask,handleCreate,ProjectTicketRow,cls,ProjectTicketList,load,data,ProjectCard,AddProjectForm,handleAdd,ProjectsPanel,filtered,stats,handleScan,dir,result
+    useProjects()
+    refresh()
+    data()
+    ProjectHeader()
+    icon()
+    ProjectMeta()
+    ProjectQuickTask()
+    handleCreate()
+    ProjectTicketRow()
+    cls()
+    ProjectTicketList()
+    load()
+    data()
+    ProjectCard()
+    AddProjectForm()
+    handleAdd()
+    ProjectsPanel()
+    filtered()
+    stats()
+    handleScan()
+    dir()
+    result()
   src/proxym/dashboard/components/tickets.jsx:
     e: useTickets,refreshTickets,data,refreshSprints,data,refresh,TicketCard,handleStatusChange,handleAssign,CreateTicketForm,handleSubmit,field,CreateSprintForm,handleSubmit,field,SprintCard,progressColor,TicketsPanel,filtered,result,boardColumns,stats,count
     useTickets()
@@ -425,20 +400,6 @@ D:
     DiagExtensions()
     ok()
     DiagCopilot()
-  src/proxym/dashboard/components/voice_engine.jsx:
-    e: apiCall,r,err,matchDSL,t,m,captured,executeDSL,data,formatToolResult,vms,logs
-    apiCall()
-    r()
-    err()
-    matchDSL()
-    t()
-    m()
-    captured()
-    executeDSL()
-    data()
-    formatToolResult()
-    vms()
-    logs()
   src/proxym/dashboard/tickets.py:
     e: TicketStatus,TicketPriority,TicketType,SprintStatus,ToolAssignment,TicketComment,Ticket,Sprint,TicketManager
     TicketStatus(str,Enum):
@@ -528,6 +489,49 @@ Try...
     cmd_sprint_update(args)
     cmd_sprint_delete(args)
     cmd_board(args)
+  src/proxym/dashboard/components/home.jsx:
+    e: useQuickDo,submit,r,toolInfo,onKey,canSubmit,QuickDoFeedback,color,QuickDoCompact,q,QuickDo,q,HealthCard,checks,total,ok,alerts,BudgetMiniCard,dailyUsed,monthlyUsed,monthlyLimit,remaining,QueueMiniCard,load,data,timer,qs,running,done,_jobIcon,_fmtTime,ms,_ticketToEvent,_jobToEvent,ActivityRow,RecentActivity,load,tickets,jobs,timer,HomeTab
+    useQuickDo()
+    submit()
+    r()
+    toolInfo()
+    onKey()
+    canSubmit()
+    QuickDoFeedback()
+    color()
+    QuickDoCompact()
+    q()
+    QuickDo()
+    q()
+    HealthCard()
+    checks()
+    total()
+    ok()
+    alerts()
+    BudgetMiniCard()
+    dailyUsed()
+    monthlyUsed()
+    monthlyLimit()
+    remaining()
+    QueueMiniCard()
+    load()
+    data()
+    timer()
+    qs()
+    running()
+    done()
+    _jobIcon()
+    _fmtTime()
+    ms()
+    _ticketToEvent()
+    _jobToEvent()
+    ActivityRow()
+    RecentActivity()
+    load()
+    tickets()
+    jobs()
+    timer()
+    HomeTab()
   src/proxym/cli/diagnostics.py:
     e: cmd_tests_status,cmd_test_vscode,cmd_test_proxy,cmd_test_providers,cmd_test_extensions,cmd_test_agent_setup,cmd_test_agent
     cmd_tests_status(args)
@@ -537,6 +541,39 @@ Try...
     cmd_test_extensions(args)
     cmd_test_agent_setup(args)
     cmd_test_agent(args)
+  src/proxym/dashboard/components/voice_engine.jsx:
+    e: apiCall,r,err,matchDSL,t,m,captured,executeDSL,data,setVoiceCredentials,vms,logs,formatToolResult,fn,_handleDSL,dsl,label,reply,_buildMessages,langHint,_callLLM,res,data,_handleToolCalls,name,result,processVoiceInput,dslReply,messages,msg,toolReply
+    apiCall()
+    r()
+    err()
+    matchDSL()
+    t()
+    m()
+    captured()
+    executeDSL()
+    data()
+    setVoiceCredentials()
+    vms()
+    logs()
+    formatToolResult()
+    fn()
+    _handleDSL()
+    dsl()
+    label()
+    reply()
+    _buildMessages()
+    langHint()
+    _callLLM()
+    res()
+    data()
+    _handleToolCalls()
+    name()
+    result()
+    processVoiceInput()
+    dslReply()
+    messages()
+    msg()
+    toolReply()
   src/proxym/dashboard/components/accounts.jsx:
     e: AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate
     AccountRow()
@@ -676,17 +713,16 @@ Parame...
     _find_common_root(paths)
     _extract_system_text(messages)
     _from_system_prompt(text)
-  src/proxym/api/voice_actions.py:
-    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
-    vms_list()
-    vms_start(vm_id)
-    vms_stop(vm_id;force)
-    vms_snapshot(vm_id;name)
-    accounts_list(provider;tag)
-    dashboard_costs_summary()
-    logs_list(lines;level)
-    voice_tickets(status)
-    voice_diagnose()
+  src/proxym/router/strategy.py:
+    e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
+    RoutingDecision:  # Complete routing decision with audit trail...
+    CostLedger: __init__(2),_rotate_keys(0),can_spend(1),record(1)  # In-memory cost ledger with Redis persistence.
+
+Tracks spend ...
+    Router: __init__(3),route(2),_try_explicit(3),_filter_by_budget(2),_build_decision(3),record_latency(2),record_cost(1)  # Stateful router that selects the optimal model per request...
+    _find_candidates(analysis;available_providers)
+    _resolve_explicit(model_str)
+    _estimate_cost(model;estimated_output_tokens)
   src/proxym/router/__init__.py:
     e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text,_extract_system_text
     AnalysisResult:  # Result of content analysis...
@@ -704,16 +740,17 @@ Parame...
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
     _extract_system_text(messages)
-  src/proxym/router/strategy.py:
-    e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
-    RoutingDecision:  # Complete routing decision with audit trail...
-    CostLedger: __init__(2),_rotate_keys(0),can_spend(1),record(1)  # In-memory cost ledger with Redis persistence.
-
-Tracks spend ...
-    Router: __init__(3),route(2),_try_explicit(3),_filter_by_budget(2),_build_decision(3),record_latency(2),record_cost(1)  # Stateful router that selects the optimal model per request...
-    _find_candidates(analysis;available_providers)
-    _resolve_explicit(model_str)
-    _estimate_cost(model;estimated_output_tokens)
+  src/proxym/api/voice_actions.py:
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
+    vms_list()
+    vms_start(vm_id)
+    vms_stop(vm_id;force)
+    vms_snapshot(vm_id;name)
+    accounts_list(provider;tag)
+    dashboard_costs_summary()
+    logs_list(lines;level)
+    voice_tickets(status)
+    voice_diagnose()
   src/proxym/api/diagnostics.py:
     e: run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
     run_all_tests(request)
@@ -843,13 +880,13 @@ Tracks spend ...
     ToolCapability(str,Enum):  # Capabilities a tool can advertise...
     ToolDefinition: summary(0)  # Describes a registered development tool...
     ToolRegistry: __init__(0),get(0),register(1),unregister(1),get_tool(1),list_tools(2),list_available(0),summary(0)  # Singleton registry of available development tools...
-  src/proxym/virt/_state.py:
-    e: _StateMixin
-    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
   src/proxym/virt/_lifecycle.py:
     e: _LifecycleMixin,_safe_backend
     _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
     _safe_backend(orchestrator;config)
+  src/proxym/virt/_state.py:
+    e: _StateMixin
+    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
   src/proxym/cli/observability.py:
     e: cmd_obs_errors,cmd_obs_health,cmd_obs_repair,cmd_obs_logs
     cmd_obs_errors(args)
@@ -1070,12 +1107,6 @@ Parameters
   src/proxym/dashboard/components/models.jsx:
     e: ModelsTable
     ModelsTable()
-  src/proxym/dashboard/components/layout.jsx:
-    e: ALL_TAB_IDS,DashboardHeader,TabNav,isMoreActive
-    ALL_TAB_IDS()
-    DashboardHeader()
-    TabNav()
-    isMoreActive()
   scripts/proxym-voice-chat.py:
     e: check_voice_deps,install_voice_deps,main
     check_voice_deps()
@@ -1111,15 +1142,15 @@ Works...
     MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
 
 Parameters...
-  src/proxym/context/tool_selector.py:
-    e: select_tools,_detect_intent
-    select_tools(context;analysis;available_servers)
-    _detect_intent(analysis)
   src/proxym/virt/_orchestrator.py:
     e: VMOrchestrator
     VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
 
 Backend selectio...
+  src/proxym/context/tool_selector.py:
+    e: select_tools,_detect_intent
+    select_tools(context;analysis;available_servers)
+    _detect_intent(analysis)
   src/proxym/api/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -1300,6 +1331,11 @@ Populated by ``dete...
     ok()
     fail()
     accounts()
+  src/proxym/dashboard/components/layout.jsx:
+    e: ALL_TAB_IDS,DashboardHeader,TabNav
+    ALL_TAB_IDS()
+    DashboardHeader()
+    TabNav()
   src/proxym/mcp/_tools_accounts.py:
     e: AccountAddRequest,tool_account_list,tool_account_costs,tool_account_add
     AccountAddRequest(BaseModel):
@@ -1405,8 +1441,8 @@ Populated by ``dete...
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
   project/examples/quickstart.py:
-  src/proxym/__init__.py:
   project/examples/advanced_usage.py:
+  src/proxym/__init__.py:
   src/proxym/dashboard/__init__.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState

@@ -86,6 +86,9 @@ class Settings(BaseSettings):
     repair_model: str = Field("anthropic/claude-sonnet-4-20250514", alias="PROXYM_REPAIR_MODEL")
     repair_budget_daily: float = Field(2.0, alias="PROXYM_REPAIR_BUDGET_DAILY")
 
+    # --- Tools ---
+    tools_available: str = Field("", alias="PROXYM_TOOLS_AVAILABLE")
+
     # --- Development ---
     dev_port: int = Field(4001, alias="DEV_PORT")
     debug: bool = Field(False, alias="DEBUG")

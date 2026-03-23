@@ -46,19 +46,21 @@ class TestVoiceComponent:
         """Voice JSX should have start/stop listening logic."""
         content = client.get("/dashboard-voice.jsx").text
         assert "startListening" in content
-        assert "stopListening" in content
+        assert "stopAll" in content
 
     def test_voice_jsx_has_tts_controls(self, client):
         """Voice JSX should have TTS speak/stop logic."""
         content = client.get("/dashboard-voice.jsx").text
-        assert "speak" in content
-        assert "stopSpeaking" in content
+        assert "_speakTTS" in content
+        assert "stopAll" in content
 
     def test_voice_jsx_has_llm_integration(self, client):
-        """Voice JSX should call /v1/chat/completions for LLM responses."""
-        content = client.get("/dashboard-voice.jsx").text
-        assert "/v1/chat/completions" in content
-        assert "sendMessage" in content
+        """Voice JSX + engine should call /v1/chat/completions for LLM responses."""
+        voice = client.get("/dashboard-voice.jsx").text
+        engine = client.get("/dashboard-voice-engine.jsx").text
+        combined = voice + engine
+        assert "/v1/chat/completions" in combined
+        assert "processVoiceInput" in combined
 
     def test_voice_jsx_has_model_selector(self, client):
         """Voice JSX should offer model selection (cheap, balanced, local, etc)."""
