@@ -20,6 +20,7 @@ from proxym.providers import (
     get_model,
     models_for_tier,
 )
+from proxym.observability import log_call
 from proxym.router import AnalysisResult
 from proxym.config import get_settings
 
@@ -102,6 +103,7 @@ class Router:
         # Track latency per model for smart routing
         self._latency_ema: dict[str, float] = {}
 
+    @log_call(level="debug", include_result=True)
     def route(self, analysis: AnalysisResult, explicit_model: str | None = None) -> RoutingDecision:
         """Pick the best model for a request.
 

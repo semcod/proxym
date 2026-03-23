@@ -16,6 +16,7 @@ from proxym.api._pipeline import CompletionPipeline
 from proxym.api._state import get_router
 from proxym.config import get_settings
 from proxym.providers import MODELS, TaskTier
+from proxym.observability import log_call
 from proxym.router import analyze_request
 from proxym.router.strategy import CostLedger
 
@@ -147,6 +148,7 @@ def _response_to_dict(resp):
 
 
 @router.post("/v1/chat/completions")
+@log_call(level="info", slow_threshold_ms=5000)
 async def chat_completions(
     request: Request,
     x_task_tier: str | None = Header(None, alias="X-Task-Tier"),

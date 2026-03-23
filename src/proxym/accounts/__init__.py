@@ -22,6 +22,8 @@ from typing import Any
 
 import structlog
 
+from proxym.observability import log_call
+
 logger = structlog.get_logger()
 
 
@@ -235,6 +237,7 @@ class AccountManager:
         data = {"accounts": [self._account_to_dict(a) for a in self.accounts.values()]}
         self.config_path.write_text(json.dumps(data, indent=2, default=str))
 
+    @log_call()
     def add_account(self, account: Account) -> Account:
         self.accounts[account.id] = account
         self._save()
@@ -273,6 +276,7 @@ class AccountManager:
             a.limits.budget_remaining(a.usage).get("daily_remaining_usd", 999)
         ))
 
+    @log_call()
     def record_usage(self, account_id: str, tokens_in: int, tokens_out: int,
                      cost_usd: float) -> None:
         acct = self.accounts.get(account_id)
