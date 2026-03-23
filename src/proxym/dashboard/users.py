@@ -12,9 +12,13 @@ import uuid
 from pathlib import Path
 from typing import Any
 
+import structlog
 from pydantic import BaseModel, Field
 
 from proxym.storage import SQLiteNamespaceStore
+
+
+logger = structlog.get_logger()
 
 
 # ── Models ────────────────────────────────────────────────────
@@ -213,15 +217,58 @@ class UserManager:
             return True
         return False
 
+    def _resolve_git_repo_root(self) -> Path | None:
+        """Find a git repository root near this process or source tree."""
+        source_root = Path(__file__).resolve().parents[3]
+        candidates = [
+            Path.cwd(),
+            Path.cwd().parent,
+            source_root,
+            source_root.parent,
+            Path("/app"),
+        ]
+
+        seen: set[str] = set()
+        for candidate in candidates:
+            expanded = candidate.expanduser()
+            key = str(expanded)
+            if key in seen:
+                continue
+            seen.add(key)
+            if not expanded.exists() or not expanded.is_dir():
+                continue
+
+            try:
+                result = subprocess.run(
+                    ["git", "rev-parse", "--show-toplevel"],
+                    cwd=expanded,
+                    capture_output=True,
+                    text=True,
+                    timeout=3,
+                    stderr=subprocess.DEVNULL,
+                )
+            except Exception:
+                continue
+
+            if result.returncode != 0:
+                continue
+
+            root = Path(result.stdout.strip())
+            if root.exists() and root.is_dir():
+                return root
+
+        return None
+
     def sync_from_git_log(self, repo_path: Path | None = None) -> list[User]:
         """Discover users from git commit history."""
         discovered: list[User] = []
         try:
             cmd = ["git", "log", "--format=%an|%ae", "--all"]
-            if repo_path:
-                cwd = repo_path
-            else:
-                cwd = Path.cwd()
+            cwd = repo_path or self._resolve_git_repo_root() or Path.cwd()
+
+            if not cwd.exists() or not cwd.is_dir():
+                logger.warning("git_repo_root_not_found", cwd=str(cwd))
+                return []
 
             result = subprocess.check_output(
                 cmd,

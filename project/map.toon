@@ -1,12 +1,12 @@
-# proxy | 227f 33098L | python:153,javascript:66,shell:8
+# proxy | 228f 33069L | python:154,javascript:66,shell:8
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[227]:
+M[228]:
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
   project.sh,21
   project/examples/advanced_usage.py,9
-  project/examples/quickstart.py,16
+  project/examples/quickstart.py,20
   scripts/check_dashboard.sh,128
   scripts/evaluate_llm_work.sh,169
   scripts/jetson-entrypoint.sh,43
@@ -216,18 +216,19 @@ M[227]:
   src/proxym/virt/_snapshot.py,90
   src/proxym/virt/_state.py,94
   src/proxym/virt/_vm_config.py,220
-  src/proxym/virt/browser_profiles.py,302
+  src/proxym/virt/browser_profiles.py,314
   src/proxym/virt/clonebox_adapter.py,209
   src/proxym/virt/profiles/__init__.py,69
   src/proxym/virt/utils/detect_chrome_profiles.py,27
   src/proxym/watch/__init__.py,146
   src/proxym/watch/client.py,4
+  utils/validation_common.py,144
   validate_dispatch_table_refactoring.py,161
-  validate_human_task_refactoring.py,163
-  validate_refactoring.py,140
+  validate_human_task_refactoring.py,139
+  validate_refactoring.py,81
   validate_tasks_panel_refactoring.py,174
   validate_tool_health_refactoring.py,141
-  validate_tools_panel_refactoring.py,170
+  validate_tools_panel_refactoring.py,64
 D:
   src/proxym/dashboard/components/tickets.jsx:
     e: useTickets,refreshTickets,data,refreshSprints,data,refreshMilestones,data,refresh,TicketCard,handleSprintChange,handleCardClick,handleCheckboxClick,handleStatusChange,handleAssign,CreateMilestoneForm,handleSubmit,field,CreateTicketForm,handleSubmit,field,CreateSprintForm,handleSubmit,field,SprintCard,handleMilestoneChange,MilestoneCard,_ticketExportCSV,headers,escape,stringValue,_ticketExportDownload,blob,url,link,TicketExportMenu,queryString,params,fetchExport,data,downloadJSON,data,downloadCSV,data,csv,copyJSON,data,formatTimestamp,date,TicketHistoryItem,result,stdout,stderr,filesChanged,statusClass,success,execution,projectDir,promptExcerpt,promptLength,isActiveJob,resultLabel,TicketDetailPanel,jobHistory,latestJob,latestExecutionMetadata,latestProjectDir,latestPromptExcerpt,latestPromptLength,latestSuccess,latestExitCode,latestStdoutLines,latestStderrLines,latestFilesChanged,latestIsActiveJob,latestResultLabel,TicketsPanel,loadSelectedTicket,data,handleRefresh,toggleTicketSelection,newSet,selectAllTickets,clearSelection,bulkUpdateStatus,ids,bulkAssignTool,ids,bulkDeleteTickets,ids,visibleSprints,filtered,result,q,comparison,boardColumns,stats,count,selectedTicketSummary
@@ -931,11 +932,6 @@ Persists to a JSON file, with liv...
     i: react
     e: BulkAutoFix
     BulkAutoFix()
-  validate_refactoring.py:
-    e: count_complexity,validate_jsx_component,main
-    count_complexity(file_path)
-    validate_jsx_component(file_path)
-    main()
   src/proxym/tools/executor.py:
     e: JobStatus,ToolJob,ToolExecutor
     JobStatus(str,Enum):
@@ -993,11 +989,6 @@ Try...
     ToolHealthDisplay()
     summary()
     degradedCount()
-  validate_tools_panel_refactoring.py:
-    e: validate_jsx_component,count_complexity,main
-    validate_jsx_component(file_path;expected_exports)
-    count_complexity(file_path)
-    main()
   validate_tasks_panel_refactoring.py:
     e: validate_jsx_component,count_complexity,main
     validate_jsx_component(file_path;expected_exports)
@@ -1030,9 +1021,7 @@ Try...
     _handle_provider_error(exc;kwargs;body;fallback_model;settings)
     _format_response(resp;body;model;analysis;ledger)
   validate_human_task_refactoring.py:
-    e: validate_jsx_component,count_complexity,main
-    validate_jsx_component(file_path;expected_exports)
-    count_complexity(file_path)
+    e: main
     main()
   validate_dispatch_table_refactoring.py:
     e: validate_jsx_component,count_complexity,main
@@ -1255,11 +1244,15 @@ Try...
   scripts/seed_sprint8.py:
     e: main
     main()
-  src/proxym/dashboard/users.py:
-    e: UserRole,User,UserManager
-    UserRole(str):  # User roles in the system...
-    User(BaseModel): summary(0)  # A user in the system, identified by git configuration...
-    UserManager: get(1),reset(0),__init__(1),_discover_git_user(0),create_user(1),get_user(1),find_by_email(1),find_by_username(1),list_users(1),get_default_user(0),update_user(2),delete_user(1),sync_from_git_log(1),_save(0),_load(0)  # In-memory user store with SQLite persistence and git integra...
+  utils/validation_common.py:
+    e: validate_jsx_component,count_complexity,print_validation_header,print_component_validation,print_complexity_analysis,print_class_validation,print_summary_footer
+    validate_jsx_component(file_path;expected_exports)
+    count_complexity(file_path)
+    print_validation_header(title)
+    print_component_validation(components;base_path)
+    print_complexity_analysis(files;base_path)
+    print_class_validation(file_path;expected_classes)
+    print_summary_footer()
   src/proxym/dashboard/_projects_api.py:
     e: AddProjectReq,UpdateProjectReq,ScanReq,_get_registry,list_projects,get_project,add_project,update_project,remove_project,scan_directory,project_tickets,create_project_ticket
     AddProjectReq(BaseModel):  # Dodaj projekt — jedno z: path, git_url, ssh...
@@ -1274,6 +1267,11 @@ Try...
     scan_directory(req)
     project_tickets(project_id)
     create_project_ticket(project_id;req)
+  src/proxym/dashboard/users.py:
+    e: UserRole,User,UserManager
+    UserRole(str):  # User roles in the system...
+    User(BaseModel): summary(0)  # A user in the system, identified by git configuration...
+    UserManager: get(1),reset(0),__init__(1),_discover_git_user(0),create_user(1),get_user(1),find_by_email(1),find_by_username(1),list_users(1),get_default_user(0),update_user(2),delete_user(1),sync_from_git_log(1),_save(0),_load(0)  # In-memory user store with SQLite persistence and git integra...
   src/proxym/cli/observability.py:
     e: _short_value,_format_entry,cmd_obs_errors,cmd_obs_health,cmd_obs_repair,cmd_obs_logs
     _short_value(value;limit)
@@ -1375,11 +1373,13 @@ Parame...
     _docker_instance()
     _kvm_instance()
   src/proxym/virt/browser_profiles.py:
-    e: BrowserProfile,AppDataSync,detect_firefox_profiles,detect_all_profiles,generate_app_data_sync,_detect_chromium_family,_scan_cookies,_scan_firefox_cookies,_scan_chrome_cookies,_dir_size_mb,_chrome_config_dir
+    e: BrowserProfile,AppDataSync,detect_firefox_profiles,detect_all_profiles,detect_chrome_profiles,detect_chromium_profiles,generate_app_data_sync,_detect_chromium_family,_scan_cookies,_scan_firefox_cookies,_scan_chrome_cookies,_dir_size_mb,_chrome_config_dir
     BrowserProfile: to_dict(0)  # Detected browser profile on the host...
     AppDataSync:  # Configuration for syncing browser data into a VM...
     detect_firefox_profiles()
     detect_all_profiles()
+    detect_chrome_profiles()
+    detect_chromium_profiles()
     generate_app_data_sync(profile;with_passwords)
     _detect_chromium_family(base_dir;browser)
     _scan_cookies(db_path;table;column;label)
@@ -1395,6 +1395,12 @@ Parame...
     ProjectsConfig: filter_projects(1)  # Configuration for shared project mounts from the host...
     VMConfig:  # Configuration for a development VM...
     VMStatus:  # Runtime status of a VM...
+  src/proxym/cli/_client.py:
+    e: make_client,print_json,print_json_if_yaml,print_table
+    make_client(base;key)
+    print_json(data)
+    print_json_if_yaml(args;data)
+    print_table(rows;columns;widths)
   src/proxym/cli/chat.py:
     e: _fmt_status,_fmt_vms,_fmt_costs,_fmt_vm_action,_format_result,_ask_proxym_llm,_get_input,_process_input,_init_voice,_init_tts,cmd_chat,_print_help
     _fmt_status(data)
@@ -1409,12 +1415,6 @@ Parame...
     _init_tts(args)
     cmd_chat(args)
     _print_help(dsl)
-  src/proxym/cli/_client.py:
-    e: make_client,print_json,print_json_if_yaml,print_table
-    make_client(base;key)
-    print_json(data)
-    print_json_if_yaml(args;data)
-    print_table(rows;columns;widths)
   src/proxym/observability/__init__.py:
     e: get_log_buffer,get_error_summary,_emit,log_call,log_endpoint,retry_with_log,_safe_args,_truncate
     get_log_buffer(limit;level)
@@ -1638,6 +1638,10 @@ Tracks spend ...
   src/proxym/virt/_state.py:
     e: _StateMixin
     _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
+    _safe_backend(orchestrator;config)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -1658,10 +1662,6 @@ Tracks spend ...
     cmd_context_stats(args)
     cmd_sessions_list(args)
     cmd_mcp_servers(args)
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-    _safe_backend(orchestrator;config)
   src/proxym/observability/watchdog.py:
     e: HealthWatchdog
     HealthWatchdog: __init__(3),start(0),stop(0),_loop(0),_run_checks(0),_check_proxy_health(0),_check_providers(0),_check_vscode(0),_check_budget(0),_check_error_rate(0),_emit_if_new(4),_resolve_if_active(1),_try_repair(1)  # Daemon sprawdzający zdrowie systemu w pętli.
@@ -1700,12 +1700,12 @@ Parameters
   src/proxym/tools/adapters/_vscode.py:
     e: VSCodeAdapter
     VSCodeAdapter(BaseAdapter): build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server (starts container, sen...
-  src/proxym/tools/adapters/_base.py:
-    e: BaseAdapter
-    BaseAdapter(ABC): __init__(1),build_args(5),run(7)  # Base class for tool adapters...
   src/proxym/tools/adapters/_shell.py:
     e: ShellAdapter
     ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
+  src/proxym/tools/adapters/_base.py:
+    e: BaseAdapter
+    BaseAdapter(ABC): __init__(1),build_args(5),run(7)  # Base class for tool adapters...
   src/proxym/dashboard/utils/formatters.js:
     e: formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize
     formatDate()
@@ -1734,17 +1734,23 @@ Parameters
     e: TicketFilters,handleReset
     TicketFilters()
     handleReset()
+  validate_refactoring.py:
+    e: main
+    main()
+  validate_tools_panel_refactoring.py:
+    e: main
+    main()
   src/proxym/storage.py:
     e: SQLiteNamespaceStore,is_sqlite_database
     SQLiteNamespaceStore: __init__(1),load_namespace(1),save_namespace(2),save_namespaces(1),_connect(0)
     is_sqlite_database(path)
-  src/proxym/virt/_snapshot.py:
-    e: _SnapshotMixin
-    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
   src/proxym/middleware/__init__.py:
     e: AuthMiddleware,CostTrackingMiddleware
     AuthMiddleware(BaseHTTPMiddleware): __init__(2),_accepted_tokens(0),dispatch(2)  # Simple bearer token auth (matches LiteLLM master_key pattern...
     CostTrackingMiddleware(BaseHTTPMiddleware): dispatch(2)  # Log request timing and attach cost headers to responses...
+  src/proxym/virt/_snapshot.py:
+    e: _SnapshotMixin
+    _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
   src/proxym/cli/system.py:
     e: cmd_serve,_fetch_all_status,_format_status_data,_print_status_human,cmd_status,cmd_models
     cmd_serve(args)
@@ -1821,11 +1827,6 @@ Parameters
     CloneBoxAdapter: __init__(1),is_available(0),version(0),create_vm(3),start_vm(1),stop_vm(1),snapshot(2),restore_snapshot(2),health(1),delete_vm(1),list_vms(0),detect(0),export_encrypted(2),get_profile_path(1),generate_profile_name(2),_find_bin(0),_run(2)  # Adapter wrapping the clonebox CLI for VM operations.
 
 All op...
-  src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
-    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
-
-Backend selectio...
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand:  # Result of successfully parsing a user phrase against the DSL...
@@ -1841,6 +1842,11 @@ Parameters...
     e: select_tools,_detect_intent
     select_tools(context;analysis;available_servers)
     _detect_intent(analysis)
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
+
+Backend selectio...
   src/proxym/api/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -1963,10 +1969,6 @@ Servers can be registere...
     cls()
     _diagWarnBadge()
     _diagRow()
-  src/proxym/dashboard/components/tools/ProviderConfigPanel.jsx:
-    i: react
-    e: ProviderConfigPanel
-    ProviderConfigPanel()
   src/proxym/dashboard/components/tools/DispatchTableRow.jsx:
     i: ./DispatchActions,./ProjectInfoResolver,./TicketStatusBadges,react
     e: DispatchTableRow,statusBadges,projectResolver,currentTool,toolInfo,projectInfo,projectDir
@@ -1977,14 +1979,14 @@ Servers can be registere...
     toolInfo()
     projectInfo()
     projectDir()
+  src/proxym/dashboard/components/tools/ProviderConfigPanel.jsx:
+    i: react
+    e: ProviderConfigPanel
+    ProviderConfigPanel()
   src/proxym/dashboard/components/tools/ToolAvailabilityAlert.jsx:
     i: react
     e: ToolAvailabilityAlert
     ToolAvailabilityAlert()
-  src/proxym/config.py:
-    e: Settings,get_settings
-    Settings(BaseSettings): available_providers(0),resolve_model_alias(1)  # All settings with sensible defaults. Override via env vars o...
-    get_settings()
   src/proxym/dashboard/_accounts.py:
     e: CreateAccountReq,BindToolReq,list_accounts,create_account,get_account,delete_account,bind_tool
     CreateAccountReq(BaseModel):
@@ -1994,6 +1996,10 @@ Servers can be registere...
     get_account(account_id)
     delete_account(account_id)
     bind_tool(account_id;req)
+  src/proxym/config.py:
+    e: Settings,get_settings
+    Settings(BaseSettings): available_providers(0),resolve_model_alias(1)  # All settings with sensible defaults. Override via env vars o...
+    get_settings()
   src/proxym/virt/_check.py:
     e: _check_clonebox
     _check_clonebox()
@@ -2226,8 +2232,8 @@ Populated by ``dete...
     i: react
     e: HumanTaskStats
     HumanTaskStats()
-  project/examples/advanced_usage.py:
   project/examples/quickstart.py:
+  project/examples/advanced_usage.py:
   src/proxym/__init__.py:
   src/proxym/dashboard/__init__.py:
   src/proxym/virt/_enums.py:
@@ -2253,8 +2259,8 @@ Populated by ``dete...
     e: check,skip
     check()
     skip()
-  scripts/setup.sh:
   scripts/jetson-entrypoint.sh:
+  scripts/setup.sh:
   scripts/check_dashboard.sh:
     e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
     usage()
@@ -2265,7 +2271,6 @@ Populated by ``dete...
     check_contains()
     check_status()
     main()
-  scripts/proxym-voice-server.sh:
   scripts/validate_system.sh:
     e: api,parse_response,phase_health,phase_tools,phase_executor,dispatch_and_monitor,phase_lifecycle,phase_queue_logs,phase_tickets,phase_healthcheck,summary
     api()
@@ -2284,3 +2289,4 @@ Populated by ``dete...
     print()
     print()
     print()
+  scripts/proxym-voice-server.sh:

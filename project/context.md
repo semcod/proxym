@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 204
-- **Lines**: 49562
-- **Functions**: 1688
+- **Files**: 205
+- **Lines**: 49529
+- **Functions**: 1691
 - **Classes**: 134
 - **Avg CC**: 4.3
-- **Critical (CC≥10)**: 144
+- **Critical (CC≥10)**: 143
 
 ## Architecture
 
@@ -25,13 +25,13 @@
 
 - `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
 
-### root/ (7 files, 970L, 18 functions)
+### root/ (7 files, 781L, 12 functions)
 
-- `validate_refactoring.py` — 140L, 3 methods, CC↑14
 - `validate_tasks_panel_refactoring.py` — 174L, 3 methods, CC↑13
-- `validate_tools_panel_refactoring.py` — 170L, 3 methods, CC↑13
 - `validate_dispatch_table_refactoring.py` — 161L, 3 methods, CC↑12
-- `validate_human_task_refactoring.py` — 163L, 3 methods, CC↑12
+- `validate_human_task_refactoring.py` — 139L, 1 methods, CC↑12
+- `validate_tool_health_refactoring.py` — 141L, 3 methods, CC↑10
+- `validate_refactoring.py` — 81L, 1 methods, CC↑6
 - _2 more files_
 
 ### scripts/ (8 files, 1330L, 25 functions)
@@ -254,11 +254,11 @@
 - `get_settings.py` — 12L, 1 methods, CC↑2
 - `__init__.py` — 1L, 0 methods, CC↑0
 
-### src/proxym/virt/ (13 files, 1578L, 68 functions)
+### src/proxym/virt/ (13 files, 1590L, 70 functions)
 
 - `_config.py` — 94L, 1 methods, CC↑9
 - `_vm_config.py` — 220L, 7 methods, CC↑9
-- `browser_profiles.py` — 302L, 10 methods, CC↑9
+- `browser_profiles.py` — 314L, 12 methods, CC↑9
 - `_lifecycle.py` — 236L, 12 methods, CC↑7
 - `_state.py` — 94L, 5 methods, CC↑7
 - _8 more files_
@@ -275,6 +275,10 @@
 
 - `__init__.py` — 146L, 5 methods, CC↑5
 - `client.py` — 4L, 0 methods, CC↑0
+
+### utils/ (1 files, 144L, 7 functions)
+
+- `validation_common.py` — 144L, 7 methods, CC↑10
 
 ## Key Exports
 

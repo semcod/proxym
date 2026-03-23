@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T21:05:32Z'
+  analyzed_at: '2026-03-23T21:20:01Z'
   tool: code2llm
   stats:
-    files: 204
-    lines: 49562
-    functions: 1688
+    files: 205
+    lines: 49529
+    functions: 1691
     classes: 134
 health:
   cc_avg: 4.3
-  critical_count: 144
+  critical_count: 143
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -2280,22 +2280,6 @@ modules:
     - name: _sync_ticket_execution
       cc: 14
       fan_out: 15
-- path: validate_refactoring.py
-  lines: 140
-  classes: 0
-  methods: 3
-  cc_max: 14
-  inbound_deps: 0
-  exports:
-  - name: count_complexity
-    type: function
-    cc: 3
-  - name: validate_jsx_component
-    type: function
-    cc: 5
-  - name: main
-    type: function
-    cc: 14
 - path: src/proxym/api/completions.py
   lines: 262
   classes: 0
@@ -2352,23 +2336,6 @@ modules:
     fan_out: 14
 - path: validate_tasks_panel_refactoring.py
   lines: 174
-  classes: 0
-  methods: 3
-  cc_max: 13
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 7
-  - name: count_complexity
-    type: function
-    cc: 3
-  - name: main
-    type: function
-    cc: 13
-    fan_out: 11
-- path: validate_tools_panel_refactoring.py
-  lines: 170
   classes: 0
   methods: 3
   cc_max: 13
@@ -2743,18 +2710,12 @@ modules:
     cc: 12
     fan_out: 10
 - path: validate_human_task_refactoring.py
-  lines: 163
+  lines: 139
   classes: 0
-  methods: 3
+  methods: 1
   cc_max: 12
   inbound_deps: 0
   exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 7
-  - name: count_complexity
-    type: function
-    cc: 3
   - name: main
     type: function
     cc: 12
@@ -3211,12 +3172,40 @@ modules:
     - name: sync_from_git_log
       cc: 10
       fan_out: 15
+- path: utils/validation_common.py
+  lines: 144
+  classes: 0
+  methods: 7
+  cc_max: 10
+  inbound_deps: 2
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 10
+  - name: count_complexity
+    type: function
+    cc: 6
+  - name: print_validation_header
+    type: function
+    cc: 1
+  - name: print_component_validation
+    type: function
+    cc: 5
+  - name: print_complexity_analysis
+    type: function
+    cc: 4
+  - name: print_class_validation
+    type: function
+    cc: 5
+  - name: print_summary_footer
+    type: function
+    cc: 1
 - path: validate_tool_health_refactoring.py
   lines: 141
   classes: 0
   methods: 3
   cc_max: 10
-  inbound_deps: 0
+  inbound_deps: 3
   exports:
   - name: validate_jsx_component
     type: function
@@ -3746,9 +3735,9 @@ modules:
       cc: 9
       fan_out: 11
 - path: src/proxym/virt/browser_profiles.py
-  lines: 302
+  lines: 314
   classes: 2
-  methods: 10
+  methods: 12
   cc_max: 9
   inbound_deps: 2
   exports:
@@ -3763,6 +3752,12 @@ modules:
     cc: 9
     fan_out: 17
   - name: detect_all_profiles
+    type: function
+    cc: 1
+  - name: detect_chrome_profiles
+    type: function
+    cc: 1
+  - name: detect_chromium_profiles
     type: function
     cc: 1
   - name: generate_app_data_sync
@@ -4497,6 +4492,28 @@ modules:
     - name: delete_vm
       cc: 6
       fan_out: 11
+- path: validate_refactoring.py
+  lines: 81
+  classes: 0
+  methods: 1
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 6
+    fan_out: 11
+- path: validate_tools_panel_refactoring.py
+  lines: 64
+  classes: 0
+  methods: 1
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 6
+    fan_out: 11
 - path: scripts/proxym-voice-chat.py
   lines: 73
   classes: 0
@@ -5630,7 +5647,7 @@ modules:
   classes: 0
   methods: 3
   cc_max: 1
-  inbound_deps: 1
+  inbound_deps: 0
   exports:
   - name: detect_chrome_profiles
     type: function
@@ -5757,7 +5774,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 21
+  inbound_deps: 22
   exports:
   - name: print
     type: function
@@ -5972,6 +5989,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.3
-  critical: 144
-  lines: 49562
+  critical: 143
+  lines: 49529
   note: Automated analysis
