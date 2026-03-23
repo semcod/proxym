@@ -37,16 +37,28 @@ def _reset_state():
     """Reset all global state between tests."""
     import proxym.main as main_mod
     import proxym.config as config_mod
-    import proxym.dashboard as dash
+    import proxym.api._state as state_mod
+    import proxym.dashboard._tickets_api as tickets_mod
     main_mod._router = None
     main_mod._delta_buffer = None
     main_mod._context_payload = ""
-    config_mod._settings = None
-    dash._ticket_mgr = None
+    state_mod._router = None
+    state_mod._delta_buffer = None
     from proxym.dashboard.tickets import TicketManager
-    dash._ticket_mgr = TicketManager()
-    yield
-    dash._ticket_mgr = None
+    tickets_mod._ticket_mgr = TicketManager()
+    with patch.dict("os.environ", {
+        "AI_PROXY_MASTER_KEY": "sk-test-project-e2e",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "OPENAI_API_KEY": "sk-test",
+        "DEEPSEEK_API_KEY": "sk-ds-test",
+        "GOOGLE_AI_KEY": "AI-test",
+        "OPENROUTER_API_KEY": "sk-or-test",
+        "GROQ_API_KEY": "gsk-test",
+        "REDIS_URL": "redis://localhost:6379/0",
+    }):
+        config_mod._settings = None
+        yield
+    tickets_mod._ticket_mgr = None
 
 
 @pytest.fixture

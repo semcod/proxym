@@ -128,6 +128,29 @@ def cmd_vm_delete(args):
         sys.exit(1)
 
 
+def cmd_vm_console(args):
+    """Open web console for a VM (prints noVNC URL)."""
+    import webbrowser
+    c = make_client(args.proxy, args.key)
+    response = c.get(f"/api/v1/vms/{args.vm_id}/console")
+    if response.status_code == 404:
+        print(f"\033[31mVM '{args.vm_id}' not found.\033[0m")
+        sys.exit(1)
+    if response.status_code == 409:
+        print(f"\033[31mVM '{args.vm_id}' is not running.\033[0m")
+        sys.exit(1)
+    data = response.json()
+    url = data.get("novnc_url", "")
+    proxy_url = f"http://{c._base_url.host}:{c._base_url.port}" if hasattr(c, '_base_url') else ""
+    full_url = f"{proxy_url}{url}" if url.startswith("/") else url
+    print(f"  VM console: {full_url}")
+    if full_url:
+        try:
+            webbrowser.open(full_url)
+        except Exception:
+            pass
+
+
 def cmd_vm_bulk_delete(args):
     """Delete multiple VMs."""
     c = make_client(args.proxy, args.key)

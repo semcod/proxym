@@ -1,4 +1,4 @@
-# proxy | 133f 24944L | python:113/javascript:20
+# proxy | 133f 25404L | python:113/javascript:20
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[133]:
   TODO/seed_sprint8.py,202
@@ -24,16 +24,16 @@ M[133]:
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,29
-  src/proxym/cli/accounts.py,102
+  src/proxym/cli/accounts.py,110
   src/proxym/cli/browser.py,54
   src/proxym/cli/chat.py,173
   src/proxym/cli/context.py,93
   src/proxym/cli/diagnostics.py,121
-  src/proxym/cli/dsl.py,220
+  src/proxym/cli/dsl.py,254
   src/proxym/cli/system.py,162
   src/proxym/cli/tickets.py,253
   src/proxym/cli/tts.py,65
-  src/proxym/cli/vms.py,122
+  src/proxym/cli/vms.py,143
   src/proxym/cli/voice.py,64
   src/proxym/cli/vscode.py,59
   src/proxym/config.py,87
@@ -42,7 +42,7 @@ M[133]:
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,207
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,552
+  src/proxym/ctl.py,699
   src/proxym/dashboard/__init__.py,20
   src/proxym/dashboard/_accounts.py,81
   src/proxym/dashboard/_costs.py,57
@@ -74,7 +74,7 @@ M[133]:
   src/proxym/mcp/client.py,126
   src/proxym/mcp/registry.py,91
   src/proxym/mcp/router.py,74
-  src/proxym/mcp/self_server.py,291
+  src/proxym/mcp/self_server.py,455
   src/proxym/middleware/__init__.py,50
   src/proxym/providers/__init__.py,271
   src/proxym/router/__init__.py,282
@@ -114,7 +114,7 @@ M[133]:
   tests/test_context.py,211
   tests/test_context_session.py,131
   tests/test_dashboard.py,167
-  tests/test_dashboard_api.py,182
+  tests/test_dashboard_api.py,201
   tests/test_dashboard_gui.py,388
   tests/test_dashboard_integration.py,399
   tests/test_dashboard_live.py,63
@@ -124,12 +124,12 @@ M[133]:
   tests/test_e2e.py,323
   tests/test_lifecycle.py,169
   tests/test_mcp.py,182
-  tests/test_project_e2e.py,427
+  tests/test_project_e2e.py,439
   tests/test_router.py,221
   tests/test_routing_status.py,18
   tests/test_self_mcp.py,61
   tests/test_tickets.py,379
-  tests/test_tickets_api.py,308
+  tests/test_tickets_api.py,307
   tests/test_tool_health.py,272
   tests/test_vm_config.py,90
   tests/test_vm_console_endpoint.py,4
@@ -280,10 +280,11 @@ D:
     print_table(rows:list[dict];columns:list[str];widths:Any=None)
   src/proxym/cli/accounts.py:
     i: proxym.cli._client.{make_client,print_table}
-    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_delete,cmd_accounts_bind_tool
+    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_get,cmd_accounts_delete,cmd_accounts_bind_tool
     cmd_accounts_list(args)
     cmd_accounts_add(args)
     cmd_accounts_costs(args)
+    cmd_accounts_get(args)
     cmd_accounts_delete(args)
     cmd_accounts_bind_tool(args)
   src/proxym/cli/browser.py:
@@ -476,7 +477,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _key,_debug,_api,_headers
+    e: _api,_headers,_key,_debug
     _api()
     _key()
     _debug()
@@ -485,7 +486,7 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountsPanel,AccountRow
+    e: AccountsPanel,NewAccountForm,AccountRow
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -497,7 +498,7 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -509,16 +510,16 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagBadge,_diagRow
+    e: _diagBadge,_diagWarnBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,LogPanel,useLogFilter
+    e: LogRow,useLogFilter,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -526,14 +527,14 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,OverviewTab,CostSummary,ProvidersCard,SystemCard
+    e: ProvidersCard,CostSummary,SystemCard,BudgetCards,OverviewTab
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateSprintForm,SprintCard,TicketsPanel,CreateTicketForm,useTickets,TicketCard
+    e: CreateTicketForm,CreateSprintForm,TicketsPanel,SprintCard,TicketCard,useTickets
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -541,13 +542,13 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,CostBar,Card,StateBadge
+    e: StateBadge,Card,CostBar,StatusBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByCreated,useVMSort,useVMSelection,_compareByState,_compareByLastStarted,_compareByName,_compareBySize,VMCard
+    e: useVMSort,_compareBySize,VMCard,useVMSelection,_compareByState,VMsPanel,_compareByCreated,_compareByName
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -557,7 +558,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: matchDSL,apiCall,executeDSL,VoiceChat
+    e: matchDSL,executeDSL,VoiceChat,apiCall
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -567,7 +568,7 @@ D:
     stopSpeaking()
     stopAll()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useHealth,useResources,useDashboardData,useProviders,useLogs,useModels
+    e: useHealth,useProviders,useResources,useModels,useDashboardData,useBudget,useLogs
     useHealth()
     useBudget()
     useModels()
@@ -613,20 +614,20 @@ D:
     MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate M...
   src/proxym/mcp/self_server.py:
     i: structlog,fastapi.{APIRouter,Query},pydantic.{BaseModel,Field},typing.{Annotated,Any}
-    e: _VM_ID_DESC,VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,tool_vm_list,tool_vm_create
+    e: _VM_ID_DESC,VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,TicketCreateRequest,TicketAssignRequest
     VMCreateRequest: 
     VMActionRequest: 
     VMSnapshotRequest: 
     VMSwitchRequest: 
     AccountAddRequest: 
     _get_dashboard()
+    _get_tickets()
     _get_orchestrator()
     tool_vm_list()->dict[str, Any]
     tool_vm_create(req:VMCreateRequest)->dict[str, Any]
     tool_vm_start(req:VMActionRequest)->dict[str, Any]
     tool_vm_stop(req:VMActionRequest)->dict[str, Any]
     tool_vm_snapshot(req:VMSnapshotRequest)->dict[str, Any]
-    tool_vm_switch_project(req:VMSwitchRequest)->dict[str, Any]
   src/proxym/middleware/__init__.py:
     i: time,structlog,proxym.config.get_settings,starlette.middleware.base.{BaseHTTPMiddleware,RequestResponseEndpoint},starlette.requests.Request,starlette.responses.Response
     e: AuthMiddleware,CostTrackingMiddleware
@@ -883,7 +884,7 @@ D:
   tests/test_dashboard_api.py:
     i: pytest,httpx,fastapi.testclient.TestClient,unittest.mock.{AsyncMock,patch}
     e: TestDashboardGUI
-    TestDashboardGUI: setup_method(0),test_dashboard_ui_serves_html(0),test_dashboard_jsx_serves_javascript(0),test_dashboard_api_no_auth_required(0),test_dashboard_system_status_structure(0)  # Test suite for dashboard GUI function...
+    TestDashboardGUI: setup_method(1),test_dashboard_ui_serves_html(0),test_dashboard_jsx_serves_javascript(0),test_dashboard_api_no_auth_required(0),test_dashboard_system_status_structure(0)  # Test suite for dashboard GUI function...
   tests/test_dashboard_gui.py:
     i: pytest,fastapi.testclient.TestClient,playwright.async_api.async_playwright,unittest.mock.patch
     e: AUTH,event_loop,browser,page,test_client,server,TestDashboardGUI,expect
