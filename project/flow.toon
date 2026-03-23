@@ -439,16 +439,16 @@ DATA_TYPES (by cross-function usage) [579 annotated, 11 inferred / 1035 function
   dict                 consumed:26  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:17  produced:12   !! HUB-TYPE → split interface
   float                consumed:22  produced:3    !! HUB-TYPE → split interface
-  list[dict]           consumed:9   produced:8  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:9   produced:8  
   AnalysisResult       consumed:5   produced:9  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Path                 consumed:9   produced:1    input-heavy (read-only flow)
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
+  Path                 consumed:9   produced:1    input-heavy (read-only flow)
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  Project              consumed:2   produced:4  
   list[str] | None     consumed:6   produced:0    input-heavy (read-only flow)
+  Project              consumed:2   produced:4  
   list[Ticket]         consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):

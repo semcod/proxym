@@ -1,4 +1,4 @@
-# proxy | 137f 19686L | python:107,javascript:25,shell:5
+# proxy | 137f 19724L | python:107,javascript:25,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[137]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -70,7 +70,7 @@ M[137]:
   src/proxym/dashboard/__init__.py,31
   src/proxym/dashboard/_accounts.py,106
   src/proxym/dashboard/_costs.py,75
-  src/proxym/dashboard/_projects_api.py,190
+  src/proxym/dashboard/_projects_api.py,203
   src/proxym/dashboard/_system.py,139
   src/proxym/dashboard/_tickets_api.py,292
   src/proxym/dashboard/_tools_api.py,178
@@ -99,7 +99,7 @@ M[137]:
   src/proxym/dashboard/panel.jsx,38
   src/proxym/dashboard/tickets.py,370
   src/proxym/dashboard/utils/formatters.js,34
-  src/proxym/main.py,189
+  src/proxym/main.py,214
   src/proxym/mcp/__init__.py,24
   src/proxym/mcp/_helpers.py,21
   src/proxym/mcp/_tools_accounts.py,71
@@ -550,9 +550,6 @@ Persists to a JSON file, with liv...
     DeltaBuffer: __init__(4),scan(0),compute_delta(0),_make_full_payload(4),_classify_changes(1),_build_diff_text(4),_build_full_context(1),_estimate_tokens(1),get_stats(0)  # Maintains file snapshots and computes minimal diffs.
 
 Parame...
-  src/proxym/virt/_vm_config.py:
-    e: _ConfigMixin
-    _ConfigMixin: _generate_vm_key(2),_get_git_config(0),_render_template(2),_load_profile_cloud_init(1),_inject_vm_config(1),_save_vm_key_mapping(2),resolve_vm_key_account(1)  # VM configuration injection: API keys, templates, cloud-init ...
   src/proxym/virt/browser_profiles.py:
     e: BrowserProfile,AppDataSync,detect_firefox_profiles,detect_chrome_profiles,detect_chromium_profiles,detect_all_profiles,generate_app_data_sync,_detect_chromium_family,_scan_firefox_cookies,_scan_chrome_cookies,_dir_size_mb,_chrome_config_dir
     BrowserProfile: to_dict(0)  # Detected browser profile on the host...
@@ -567,16 +564,14 @@ Parame...
     _scan_chrome_cookies(cookies_file)
     _dir_size_mb(path)
     _chrome_config_dir(browser)
+  src/proxym/virt/_vm_config.py:
+    e: _ConfigMixin
+    _ConfigMixin: _generate_vm_key(2),_get_git_config(0),_render_template(2),_load_profile_cloud_init(1),_inject_vm_config(1),_save_vm_key_mapping(2),resolve_vm_key_account(1)  # VM configuration injection: API keys, templates, cloud-init ...
   src/proxym/virt/_config.py:
     e: ProjectsConfig,VMConfig,VMStatus
     ProjectsConfig: filter_projects(1)  # Configuration for shared project mounts from the host...
     VMConfig:  # Configuration for a development VM...
     VMStatus:  # Runtime status of a VM...
-  src/proxym/cli/_client.py:
-    e: make_client,print_json,print_table
-    make_client(base;key)
-    print_json(data)
-    print_table(rows;columns;widths)
   src/proxym/cli/chat.py:
     e: _fmt_status,_fmt_vms,_fmt_costs,_fmt_vm_action,_format_result,_ask_proxym_llm,_get_input,_process_input,_init_voice,_init_tts,cmd_chat,_print_help
     _fmt_status(data)
@@ -591,6 +586,11 @@ Parame...
     _init_tts(args)
     cmd_chat(args)
     _print_help(dsl)
+  src/proxym/cli/_client.py:
+    e: make_client,print_json,print_table
+    make_client(base;key)
+    print_json(data)
+    print_table(rows;columns;widths)
   src/proxym/context/detector.py:
     e: detect_project,_from_directory,_get_git_remote,_detect_stack,_detect_frameworks,_extract_paths,_find_common_root,_extract_system_text,_from_system_prompt
     detect_project(messages;headers)
@@ -602,6 +602,17 @@ Parame...
     _find_common_root(paths)
     _extract_system_text(messages)
     _from_system_prompt(text)
+  src/proxym/api/voice_actions.py:
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
+    vms_list()
+    vms_start(vm_id)
+    vms_stop(vm_id;force)
+    vms_snapshot(vm_id;name)
+    accounts_list(provider;tag)
+    dashboard_costs_summary()
+    logs_list(lines;level)
+    voice_tickets(status)
+    voice_diagnose()
   src/proxym/router/strategy.py:
     e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
     RoutingDecision:  # Complete routing decision with audit trail...
@@ -629,17 +640,6 @@ Tracks spend ...
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
     _extract_system_text(messages)
-  src/proxym/api/voice_actions.py:
-    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
-    vms_list()
-    vms_start(vm_id)
-    vms_stop(vm_id;force)
-    vms_snapshot(vm_id;name)
-    accounts_list(provider;tag)
-    dashboard_costs_summary()
-    logs_list(lines;level)
-    voice_tickets(status)
-    voice_diagnose()
   src/proxym/api/diagnostics.py:
     e: run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
     run_all_tests(request)
@@ -751,6 +751,17 @@ Tracks spend ...
     cmd_obs_health(args)
     cmd_obs_repair(args)
     cmd_obs_logs(args)
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
+    _safe_backend(orchestrator;config)
+  src/proxym/cli/context.py:
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -764,17 +775,6 @@ Tracks spend ...
     cmd_vm_delete(args)
     cmd_vm_console(args)
     cmd_vm_bulk_delete(args)
-  src/proxym/cli/context.py:
-    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
-    cmd_context_delta(args)
-    cmd_context_detect(args)
-    cmd_context_stats(args)
-    cmd_sessions_list(args)
-    cmd_mcp_servers(args)
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-    _safe_backend(orchestrator;config)
   src/proxym/observability/__init__.py:
     e: get_log_buffer,get_error_summary,_emit,log_call,log_endpoint,retry_with_log,_safe_args,_truncate
     get_log_buffer(limit;level)
@@ -979,17 +979,17 @@ All op...
     JobStatus(str,Enum):
     ToolJob: summary(0)  # A single tool execution job...
     ToolExecutor: __init__(1),get(0),start(0),stop(0),enqueue(5),get_job(1),list_jobs(2),cancel_job(1),queue_summary(0),_worker_loop(0),_execute_job(1)  # Async executor for tool jobs with a bounded queue...
-  src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
-    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
-
-Backend selectio...
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand:  # Result of successfully parsing a user phrase against the DSL...
     DSLParser: __init__(1),_load_dsl(0),_compile_patterns(0),parse(1),_resolve_default(0),_build_command(4),execute(1),list_patterns(0)  # Parse natural language phrases into proxym API calls.
 
 Works...
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
+
+Backend selectio...
   src/proxym/mcp/router.py:
     e: MCPRouter
     MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
@@ -1279,14 +1279,6 @@ Populated by ``dete...
     vscode_logs(ctx)
     vscode_status_cmd(ctx)
     vscode_build(ctx)
-  src/proxym/cli/_groups/browser_ctl.py:
-    e: _make_args,browser,browser_list,browser_assign,browser_sync,browser_snapshot
-    _make_args(ctx)
-    browser()
-    browser_list(ctx)
-    browser_assign(ctx;profile;account)
-    browser_sync(ctx;vm_id)
-    browser_snapshot(ctx;vm_id)
   src/proxym/cli/_groups/vms_ctl.py:
     e: _make_args,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,vm_delete,vm_bulk_delete,vm_console
     _make_args(ctx)
@@ -1305,6 +1297,14 @@ Populated by ``dete...
     vm_delete(ctx;vm_id)
     vm_bulk_delete(ctx;vm_ids)
     vm_console(ctx;vm_id)
+  src/proxym/cli/_groups/browser_ctl.py:
+    e: _make_args,browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    _make_args(ctx)
+    browser()
+    browser_list(ctx)
+    browser_assign(ctx;profile;account)
+    browser_sync(ctx;vm_id)
+    browser_snapshot(ctx;vm_id)
   docs/open-webui-tools/proxym_tools.py:
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
@@ -1327,9 +1327,9 @@ Populated by ``dete...
   src/proxym/cli/_groups/__init__.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
+  scripts/setup.sh:
   scripts/jetson-entrypoint.sh:
   scripts/proxym-voice-server.sh:
-  scripts/setup.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()

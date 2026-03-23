@@ -1,7 +1,5 @@
 """System endpoints: health, models, budget — extracted from main.py."""
 
-from __future__ import annotations
-
 import structlog
 from fastapi import APIRouter, Header, Request
 from fastapi.responses import Response

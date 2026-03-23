@@ -188,6 +188,7 @@ from proxym.cli._groups.diagnostics_ctl import tests, diagnose  # noqa: E402
 from proxym.cli._groups.context_ctl import context         # noqa: E402
 from proxym.cli._groups.observability_ctl import obs       # noqa: E402
 from proxym.cli._groups.tools_ctl import tools             # noqa: E402
+from proxym.cli._groups.do_ctl import do_cmd               # noqa: E402
 
 cli.add_command(accounts)
 cli.add_command(vm)
@@ -201,6 +202,76 @@ cli.add_command(diagnose)
 cli.add_command(context)
 cli.add_command(obs)
 cli.add_command(tools)
+cli.add_command(do_cmd)
+
+
+# ── Convenience aliases ──────────────────────────────────────
+
+@cli.command("fix")
+@click.argument("description")
+@click.option("--on", "project_name", default=None, help="Project name")
+@click.pass_context
+def fix_cmd(ctx, description, project_name):
+    """Shortcut: fix a bug.  = proxym do "..." --type bug"""
+    ctx.invoke(do_cmd, task=description, project_name=project_name, task_type="bug")
+
+
+@cli.command("refactor")
+@click.argument("description")
+@click.option("--on", "project_name", default=None, help="Project name")
+@click.pass_context
+def refactor_cmd(ctx, description, project_name):
+    """Shortcut: refactor code.  = proxym do "..." --type refactor --with claude-code"""
+    ctx.invoke(do_cmd, task=description, project_name=project_name,
+               task_type="refactor", tool_name="claude-code")
+
+
+@cli.command("q")
+@click.pass_context
+def queue_shortcut(ctx):
+    """Shortcut: show task queue.  = proxym tools queue"""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.get("/dashboard/tools/queue")
+    data = r.json()
+    if args.format == "yaml":
+        print_json(data)
+        return
+    click.echo(f"\n  Queue: {data.get('queue_size', 0)} pending  |  "
+               f"Total: {data.get('total_jobs', 0)}  |  "
+               f"{'● Running' if data.get('running') else '○ Stopped'}")
+    by = data.get("by_status", {})
+    if by:
+        parts = [f"{k}: {v}" for k, v in by.items()]
+        click.echo(f"  Status: {', '.join(parts)}")
+    for j in (data.get("recent_jobs") or [])[:5]:
+        icon = {"done": "✅", "failed": "❌", "running": "⏳", "queued": "○"}.get(j.get("status"), "?")
+        click.echo(f"  {icon} {j.get('id','?'):8s}  {j.get('tool','?'):12s}  {j.get('status','?')}")
+    click.echo()
+
+
+@cli.command("web")
+@click.argument("tab", required=False, default="")
+@click.pass_context
+def web_cmd(ctx, tab):
+    """Open dashboard in browser.  proxym web [home|projects|tasks|system|voice]"""
+    import webbrowser
+    args = _make_args(ctx)
+    url = f"{args.proxy}/dashboard-ui"
+    if tab:
+        url += f"#{tab}"
+    webbrowser.open(url)
+    click.echo(f"  Opening {url}")
+
+
+@cli.command("log")
+@click.option("-n", "--lines", default=20, type=int)
+@click.pass_context
+def log_shortcut(ctx, lines):
+    """Shortcut: show recent logs.  = proxym logs -n 20"""
+    ctx.invoke(logs_cmd, lines=lines, level=None)
+
 
 # CLI entry point
 main = cli

@@ -1,7 +1,5 @@
 """Context, session, and MCP endpoints — extracted from main.py."""
 
-from __future__ import annotations
-
 import structlog
 from fastapi import APIRouter, HTTPException, Request
 

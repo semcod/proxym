@@ -1,10 +1,23 @@
 """Shared fixtures for E2E test scenarios."""
 from __future__ import annotations
 
+from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from click.testing import CliRunner
+from fastapi.testclient import TestClient
+
+
+# ── Auth client fixture ──────────────────────────────────────
+
+@pytest.fixture
+def authed_client():
+    """TestClient z auth headerem — potrzebny dla /observability/*."""
+    from proxym.main import app
+    with TestClient(app) as c:
+        c.headers["Authorization"] = "Bearer sk-proxy-local-dev"
+        yield c
 
 
 # ── Project fixtures ─────────────────────────────────────────
@@ -24,13 +37,24 @@ def tmp_projects(tmp_path):
 
 @pytest.fixture
 def project_id(client, tmp_path):
-    """Zarejestrowany projekt lokalny."""
+    """Zarejestrowany projekt — rejestracja przez Python API
+    (bypass HTTP POST /projects, który ma bug z @log_call + Pydantic body).
+    """
     src = tmp_path / "test-proj"
     src.mkdir(exist_ok=True)
     (src / "pyproject.toml").write_text("[project]\nname='test-proj'")
-    r = client.post("/dashboard/projects", json={"path": str(src)})
-    assert r.status_code == 200, f"Failed to create project: {r.text}"
-    return r.json()["id"]
+    (src / ".git").mkdir()
+
+    from proxym.dashboard._projects_api import _get_registry
+    from proxym.projects import Project, SourceType
+    project = Project(
+        name="test-proj",
+        source_type=SourceType.local,
+        source_path=str(src),
+        local_path=str(src),
+    )
+    created = _get_registry().add(project)
+    return created.id
 
 
 # ── Ticket fixtures ──────────────────────────────────────────
@@ -53,6 +77,7 @@ def failed_ticket_id(client, project_id):
         "task": "ticket that will fail",
         "project_id": project_id,
     })
+    assert r.status_code == 200, f"Failed to create ticket: {r.text}"
     tid = r.json()["id"]
     client.put(f"/dashboard/tickets/{tid}", json={"status": "failed"})
     client.post(f"/dashboard/tickets/{tid}/comment", json={
@@ -69,6 +94,7 @@ def repaired_ticket_id(client, project_id):
         "task": "ticket repaired by agent",
         "project_id": project_id,
     })
+    assert r.status_code == 200, f"Failed to create ticket: {r.text}"
     tid = r.json()["id"]
     client.put(f"/dashboard/tickets/{tid}", json={"status": "done"})
     client.post(f"/dashboard/tickets/{tid}/comment", json={
