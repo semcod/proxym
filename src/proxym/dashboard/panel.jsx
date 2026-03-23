@@ -18,14 +18,18 @@ function Dashboard() {
       <DashboardHeader connected={data.connected} lastRefresh={data.lastRefresh} health={data.health} onRefresh={data.refresh} />
       <TabNav tab={data.tab} onTabChange={data.setTab} />
       <main className="max-w-7xl mx-auto px-6 py-6">
-        {data.tab === "overview" && <OverviewTab {...data} />}
+        {/* Main tabs */}
+        {data.tab === "home" && <HomeTab health={data.health} connected={data.connected} budget={data.budget} costs={data.costs} />}
         {data.tab === "projects" && <ProjectsPanel />}
+        {data.tab === "tasks" && <TasksPanel />}
+        {data.tab === "system" && <SystemPanel />}
+        {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
+        {/* More dropdown tabs (legacy, still accessible) */}
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
         {data.tab === "tickets" && <TicketsPanel />}
         {data.tab === "tools" && <ToolsPanel />}
-        {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
         {data.tab === "diagnostics" && <DiagnosticsPanel />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />

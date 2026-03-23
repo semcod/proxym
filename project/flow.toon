@@ -1,4 +1,4 @@
-# proxy/flow | 1035 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1091 func | 12 pipelines | 11 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
@@ -106,20 +106,20 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
 
 TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=54   !! mutation-heavy
+  do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run) fan=29   !! side-effects
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
   useDashboardData()                                      fan=20   !! side-effects
   AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
   LogPanel()                                              fan=19   fan=19
+  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=18   fan=18
   TicketsPanel()                                          fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
   analyze_request(messages:list[dict] | str) → AnalysisResult fan=17   fan=17
   ollama_status()                                         fan=17   fan=17
   VMsPanel()                                              fan=17   fan=17
-  ProjectCard() → AnalysisResult                          fan=17   fan=17
-  scan_directory(root:str) → list[Project]                fan=15   PIPELINE:ProjectRegistry.entry
 
 CONTRACTS:
   Pipeline: Src
@@ -429,36 +429,36 @@ CONTRACTS:
       OUT: None
 
 
-DATA_TYPES (by cross-function usage) [579 annotated, 11 inferred / 1035 functions]:
-  str                  consumed:300 produced:43   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1091 functions]:
+  str                  consumed:303 produced:47   !! HUB-TYPE → split interface
   click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
-  str | None           consumed:74  produced:7    !! HUB-TYPE → split interface
+  str | None           consumed:77  produced:7    !! HUB-TYPE → split interface
   int                  consumed:49  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:15  produced:29   !! HUB-TYPE → split interface
   dict                 consumed:26  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:17  produced:12   !! HUB-TYPE → split interface
   float                consumed:22  produced:3    !! HUB-TYPE → split interface
+  list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  list[dict]           consumed:9   produced:8  
   AnalysisResult       consumed:5   produced:9  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
+  list[Ticket]         consumed:2   produced:4  
   list[str] | None     consumed:6   produced:0    input-heavy (read-only flow)
   Project              consumed:2   produced:4  
-  list[Ticket]         consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):
-    str → 300 consumers → split into:
+    str → 303 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 101 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 74 consumers → split into:
+    str | None → 77 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 49 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -476,8 +476,8 @@ DATA_TYPES (by cross-function usage) [579 annotated, 11 inferred / 1035 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save, ProjectRegistry._load
-  Cache:     ct, get, post, put, r, apiCall, r, processInput, ctrl, res
+  IO:        install_voice_deps, main, main, web_cmd, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save
+  Cache:     ct, get, post, put, r, processInput, ctrl, res, stored_list, apiCall
   Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__, TicketManager.add_comment
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 

@@ -1,7 +1,5 @@
 """Frontend-serving endpoints: dashboard UI, JSX, JS, config — extracted from main.py."""
 
-from __future__ import annotations
-
 import os
 
 import structlog
@@ -268,6 +266,33 @@ async def dashboard_tools_jsx():
     """Serve ToolsPanel component (tool registry, dispatch, job queue)."""
     return _serve_file(
         [os.path.join(_SRC_ROOT, "dashboard", "components", "tools.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-home.jsx")
+async def dashboard_home_jsx():
+    """Serve HomeTab: QuickDo, health/budget/queue cards, recent activity."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "home.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-tasks.jsx")
+async def dashboard_tasks_jsx():
+    """Serve TasksPanel: unified tickets + tools board with inline logs."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "tasks.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-system.jsx")
+async def dashboard_system_jsx():
+    """Serve SystemPanel: merged models + providers + diagnostics."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "system.jsx")],
         _MIME_JS, _MIME_JS_UTF8,
     )
 

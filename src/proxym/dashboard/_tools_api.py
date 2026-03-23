@@ -3,8 +3,6 @@
 Exposes tool registry, prompt building, job queue, and execution via REST.
 """
 
-from __future__ import annotations
-
 from typing import Any
 
 import structlog

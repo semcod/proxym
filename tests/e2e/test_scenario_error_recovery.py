@@ -195,7 +195,7 @@ class TestTicketErrorIntegration:
         """
         r = client.get(f"/dashboard/tickets/{failed_ticket_id}")
         t = r.json()
-        assert t["status"] in ("failed", "error")
+        assert t["status"] == "cancelled"  # TicketStatus has no 'failed'
         comments = t.get("comments", [])
         assert any(
             "❌" in c.get("content", "") or "failed" in c.get("content", "").lower()
