@@ -185,6 +185,20 @@ class VSCodeAdapter(BaseAdapter):
         logger.info("vscode_adapter_run", ticket_id=ticket_id, project_dir=project_dir)
         t0 = time.monotonic()
 
+        # Check docker is available before attempting
+        if not shutil.which("docker"):
+            duration = time.monotonic() - t0
+            logger.warning("vscode_adapter_no_docker", ticket_id=ticket_id)
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=127,
+                stderr=(
+                    "docker not found on PATH. VS Code Web requires docker compose. "
+                    "Run from host: docker compose --profile vscode up -d"
+                ),
+                duration_s=duration,
+            )
+
         # Find docker-compose.yml directory
         compose_dir = self._find_compose_dir(project_dir)
         args = self.build_args(prompt, project_dir, mode, model, files)
@@ -217,6 +231,14 @@ class VSCodeAdapter(BaseAdapter):
             return ToolResult(
                 tool=self.tool.name, ticket_id=ticket_id,
                 exit_code=-1, stderr=f"Timeout after {timeout}s", duration_s=duration,
+            )
+        except FileNotFoundError:
+            duration = time.monotonic() - t0
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=127,
+                stderr="docker binary not found. Run from host: docker compose --profile vscode up -d",
+                duration_s=duration,
             )
         except Exception as exc:
             duration = time.monotonic() - t0

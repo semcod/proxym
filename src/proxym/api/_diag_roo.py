@@ -57,6 +57,10 @@ async def check_roo_cline_config() -> dict[str, Any]:
                     result["details"]["docker_error"] = proc.stderr.strip()
             except Exception as e:
                 result["details"]["docker_error"] = str(e)
+        else:
+            result["status"] = "skipped"
+            result["details"]["skipped"] = "settings.json not found and docker not on PATH"
+            return result
 
     if data is not None:
         result["api_provider"] = data.get("roo-cline.apiProvider")

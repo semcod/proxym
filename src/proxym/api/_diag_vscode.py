@@ -77,7 +77,11 @@ async def check_vscode_status() -> dict[str, Any]:
             "password" in response.text.lower() or response.status_code in (401, 403)
         )
     else:
-        result["details"]["error"] = err or "All connection attempts failed"
+        if not settings.vscode_enabled:
+            result["status"] = "skipped"
+            result["details"]["skipped"] = "VS Code Web not enabled (VSCODE_ENABLED=false)"
+        else:
+            result["details"]["error"] = err or "All connection attempts failed"
 
     return result
 
@@ -96,7 +100,8 @@ async def check_extensions() -> dict[str, Any]:
 
     docker_bin = shutil.which("docker")
     if not docker_bin:
-        result["details"]["error"] = "docker not found on PATH"
+        result["status"] = "skipped"
+        result["details"]["skipped"] = "docker not found on PATH"
         return result
 
     try:

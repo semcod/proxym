@@ -1,4 +1,4 @@
-# proxy | 202f 34801L | python:175/javascript:27
+# proxy | 202f 35537L | python:175/javascript:27
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[202]:
   docs/open-webui-tools/proxym_tools.py,75
@@ -69,8 +69,8 @@ M[202]:
   src/proxym/dashboard/_costs.py,57
   src/proxym/dashboard/_projects_api.py,145
   src/proxym/dashboard/_system.py,105
-  src/proxym/dashboard/_tickets_api.py,293
-  src/proxym/dashboard/_tools_api.py,127
+  src/proxym/dashboard/_tickets_api.py,270
+  src/proxym/dashboard/_tools_api.py,128
   src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,66
@@ -83,13 +83,13 @@ M[202]:
   src/proxym/dashboard/components/home.jsx,239
   src/proxym/dashboard/components/layout.jsx,52
   src/proxym/dashboard/components/logs.jsx,138
-  src/proxym/dashboard/components/models.jsx,37
+  src/proxym/dashboard/components/models.jsx,171
   src/proxym/dashboard/components/overview.jsx,93
-  src/proxym/dashboard/components/projects.jsx,402
+  src/proxym/dashboard/components/projects.jsx,409
   src/proxym/dashboard/components/system.jsx,120
-  src/proxym/dashboard/components/tasks.jsx,344
-  src/proxym/dashboard/components/tickets.jsx,433
-  src/proxym/dashboard/components/tools.jsx,372
+  src/proxym/dashboard/components/tasks.jsx,476
+  src/proxym/dashboard/components/tickets.jsx,440
+  src/proxym/dashboard/components/tools.jsx,522
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,244
   src/proxym/dashboard/components/voice.jsx,206
@@ -97,9 +97,9 @@ M[202]:
   src/proxym/dashboard/components/voice_schemas.jsx,182
   src/proxym/dashboard/hooks/useDashboardData.js,235
   src/proxym/dashboard/panel.jsx,39
-  src/proxym/dashboard/tickets.py,308
+  src/proxym/dashboard/tickets.py,323
   src/proxym/dashboard/utils/formatters.js,28
-  src/proxym/main.py,162
+  src/proxym/main.py,168
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/_helpers.py,15
   src/proxym/mcp/_tools_accounts.py,51
@@ -120,8 +120,8 @@ M[202]:
   src/proxym/router/__init__.py,284
   src/proxym/router/strategy.py,207
   src/proxym/tools/__init__.py,226
-  src/proxym/tools/adapters.py,154
-  src/proxym/tools/executor.py,192
+  src/proxym/tools/adapters.py,280
+  src/proxym/tools/executor.py,222
   src/proxym/tools/prompt_builder.py,113
   src/proxym/virt/__init__.py,32
   src/proxym/virt/_check.py,13
@@ -149,7 +149,7 @@ M[202]:
   tests/e2e/test_scenario_projects.py,157
   tests/e2e/test_scenario_ticket_lifecycle.py,179
   tests/e2e/test_scenario_tool_execution.py,137
-  tests/gui/conftest.py,20
+  tests/gui/conftest.py,38
   tests/gui/test_gui_accounts.py,196
   tests/gui/test_gui_base.py,183
   tests/gui/test_gui_components.py,277
@@ -197,7 +197,7 @@ M[202]:
   tests/test_tickets.py,379
   tests/test_tickets_api.py,307
   tests/test_tool_adapters.py,113
-  tests/test_tool_health.py,272
+  tests/test_tool_health.py,314
   tests/test_tools_api.py,92
   tests/test_tools_registry.py,113
   tests/test_vm_config.py,90
@@ -708,12 +708,12 @@ D:
     CreateSprintReq: 
     _tickets()->TicketManager
     list_tickets(sprint_id:Any=None;status:Any=None;priority:Any=None;tool:Any=None;tag:Any=None)
-    _get_jobs_by_ticket(ticket_ids:list[str])->dict[str, dict | None]
     create_ticket(task:str=Body('');title:str=Body('');project_id:Any=Body(None);description:str=Body('');status:str=Body('todo');priority:str=Body('medium');...+1)
     _default_project_dir(project_id:Any=None)->str
     ticket_board(sprint_id:Any=None)
     get_ticket(ticket_id:str)
     update_ticket(ticket_id:str;task:Any=Body(None);title:Any=Body(None);project_id:Any=Body(None);description:Any=Body(None);status:Any=Body(None);...+1)
+    delete_ticket(ticket_id:str)
   src/proxym/dashboard/_tools_api.py:
     i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.tools.{ToolCategory,ToolRegistry},pydantic.{BaseModel,Field},typing.Any
     e: DispatchRequest,PreviewPromptRequest,list_tools,tools_summary,preview_prompt,dispatch_job,queue_status,list_jobs
@@ -741,7 +741,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _headers,_debug,_key,_api
+    e: _debug,_api,_headers,_key
     _api()
     _key()
     _debug()
@@ -759,15 +759,15 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentTest,DiagAgentSetup
+    e: DiagAgentSetup,DiagAgentTest
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagProviders,DiagRooConfig
+    e: DiagRooConfig,DiagProviders
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagExtensions,DiagCopilot
+    e: DiagCopilot,DiagExtensions
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
@@ -775,12 +775,12 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagBadge,_diagRow
+    e: _diagBadge,_diagRow,_diagWarnBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: _fmtTime,ActivityRow,RecentActivity,_ticketToEvent,HealthCard,HomeTab,_jobToEvent,QuickDo
+    e: _jobToEvent,HealthCard,HomeTab,_ticketToEvent,QuickDoCompact,_fmtTime,ActivityRow,RecentActivity
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -794,22 +794,23 @@ D:
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,LogPanel,LogRow
+    e: LogPanel,useLogFilter,LogRow
     useLogFilter(logs)
     LogRow()
     LogPanel()
   src/proxym/dashboard/components/models.jsx:
-    e: ModelsTable
+    e: ModelsTable,TableExport
+    TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: ProvidersCard,BudgetCards,SystemCard,CostSummary,OverviewTab
+    e: CostSummary,BudgetCards,ProvidersCard,OverviewTab,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: ProjectMeta,ProjectTicketList,useProjects,ProjectQuickTask,ProjectHeader,ProjectTicketRow,AddProjectForm,ProjectCard
+    e: useProjects,ProjectQuickTask,ProjectTicketList,AddProjectForm,ProjectCard,ProjectsPanel,ProjectTicketRow,ProjectMeta
     useProjects()
     ProjectHeader()
     ProjectMeta()
@@ -823,7 +824,8 @@ D:
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: QueueBar,TaskJobError,TaskTicketCard,useTasksData,TasksPanel,TaskJobBadge,TaskJobResult,TaskCardMeta
+    e: TaskTicketCard,QueueBar,TaskJobResult,TaskJobBadge,TaskCardHeader,useTasksData,TaskInlineLogs,TaskJobError
+    TableExport()
     useTasksData()
     TaskCardHeader()
     TaskCardMeta()
@@ -831,9 +833,8 @@ D:
     TaskInlineLogs()
     TaskJobError()
     TaskJobResult()
-    TaskStatusActions()
   src/proxym/dashboard/components/tickets.jsx:
-    e: TicketsPanel,CreateSprintForm,useTickets,TicketCard,SprintCard,CreateTicketForm
+    e: CreateSprintForm,CreateTicketForm,TicketsPanel,SprintCard,useTickets,TicketCard
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -841,8 +842,8 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/tools.jsx:
-    i: react
-    e: QueueSummary,useTools,JobRow,TicketDispatchTable,ToolCard,ToolsPanel
+    e: ToolsPanel,TicketDispatchTable,useTools,JobRow,TableExport,QueueSummary,ToolCard
+    TableExport()
     useTools()
     ToolCard()
     JobRow()
@@ -850,13 +851,13 @@ D:
     QueueSummary()
     ToolsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,StatusBadge,CostBar,StateBadge
+    e: Card,StateBadge,CostBar,StatusBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByName,_compareByCreated,_compareByState,_compareByLastStarted,useVMSelection,_compareBySize,VMCard,useVMSort
+    e: VMCard,_compareByLastStarted,_compareByName,useVMSort,_compareByCreated,useVMSelection,VMsPanel,_compareBySize
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -866,7 +867,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: _speakTTS,VoiceCommands,VoiceBubbles,_roleLabelStyle,_createRecognizer,VoiceHistoryBox,_bubbleStyle,VoiceHeader
+    e: VoiceCommands,_speakTTS,VoiceBubbles,_roleLabelStyle,VoiceChat,_bubbleStyle,VoiceHistoryBox,_createRecognizer
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -876,7 +877,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: executeDSL,setVoiceCredentials,_handleToolCalls,matchDSL,apiCall,_buildMessages,_callLLM,_handleDSL
+    e: formatToolResult,setVoiceCredentials,executeDSL,apiCall,processVoiceInput,_buildMessages,_handleDSL,_handleToolCalls
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -886,7 +887,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useProviders,useDashboardData,useHealth,useLogs,useResources,useBudget,useModels
+    e: useLogs,useResources,useBudget,useDashboardData,useModels,useProviders,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -901,14 +902,14 @@ D:
     _startDashboard()
   src/proxym/dashboard/tickets.py:
     i: json,time,uuid,enum.Enum,pathlib.Path,pydantic.{BaseModel,Field},typing.Any
-    e: TicketStatus,TicketPriority,TicketType,SprintStatus,ToolAssignment,TicketComment,Ticket,Sprint
+    e: TicketStatus,TicketPriority,TicketType,SprintStatus,ToolAssignment,JobExecution,TicketComment,Ticket
     TicketStatus: 
     TicketPriority: 
     TicketType: 
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDuration,formatSize,formatDate
+    e: formatDuration,formatDate,formatSize
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -1051,11 +1052,12 @@ D:
     ToolRegistry: __init__(0),_apply_env_overrides(0),get(0),register(1),unregister(1)  # Singleton registry of available devel...
   src/proxym/tools/adapters.py:
     i: asyncio,shutil,subprocess,structlog,abc.{ABC,abstractmethod},dataclasses.{dataclass,field},pathlib.Path,typing.Any
-    e: ToolResult,BaseAdapter,AiderAdapter,ClaudeCodeAdapter,_ADAPTER_MAP,get_adapter,register_adapter
+    e: ToolResult,BaseAdapter,AiderAdapter,ClaudeCodeAdapter,VSCodeAdapter,ShellAdapter,_ADAPTER_MAP,get_adapter
     ToolResult: success(0),summary(0)  # Result of a tool execution.
     BaseAdapter: __init__(1),build_args(5),run(7)  # Base class for tool adapters.
     AiderAdapter: build_args(5)  # Adapter for aider CLI.
     ClaudeCodeAdapter: build_args(5)  # Adapter for claude CLI (Anthropic Cla...
+    VSCodeAdapter: build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server...
     get_adapter(tool_name:str)->BaseAdapter | None
     register_adapter(tool_name:str;adapter_cls:type[BaseAdapter])->None
   src/proxym/tools/executor.py:
@@ -1204,10 +1206,12 @@ D:
     TestJobExecution: test_successful_job_updates_ticket(3),test_failed_job_updates_ticket_with_error(3),test_timeout_job_is_marked_as_failed(3)  # S3.3: Faktyczne wykonanie joba (z moc...
     TestToolLogs: test_queue_endpoint_returns_status(1),test_jobs_list_endpoint(1),test_nonexistent_job_returns_404(1)  # S3.4: Logi narzędzia przy wykonywaniu.
   tests/gui/conftest.py:
-    i: pytest
-    e: DASHBOARD_URL,dashboard_url,project_name
+    i: pytest,playwright.async_api.{PlaywrightError,async_playwright}
+    e: DASHBOARD_URL,dashboard_url,project_name,browser,page
     dashboard_url()
     project_name()
+    browser()
+    page(browser)
   tests/gui/test_gui_accounts.py:
     i: asyncio,pytest,playwright.async_api.{PlaywrightError,async_playwright}
     e: browser,page,server,TestDashboardAccounts
@@ -1568,14 +1572,16 @@ D:
     reset_registry()
   tests/test_tool_health.py:
     i: shutil,subprocess,os,pytest
-    e: PROXY_BASE,VSCODE_BASE,PROXY_KEY,TestLocalTools,TestProxyRunning,TestVSCodeWebRunning,TestProviderConfig,TestDockerContainers
+    e: PROXY_BASE,VSCODE_BASE,TestLocalTools,TestProxyRunning,TestVSCodeWebRunning,TestProviderConfig,TestDockerContainers,TestChatCompletion
     TestLocalTools: test_python_version(0),test_docker_available(0),test_docker_compose_available(0),test_git_available(0),test_ruff_available(0)  # Sprawdź czy wymagane CLI narzędzia są...
     TestProxyRunning: _require_proxy(0),test_health_ok(0),test_models_registered(0),test_budget_endpoint(0),test_dashboard_html_loads(0)  # Sprawdź czy proxym proxy działa.
     TestVSCodeWebRunning: _require_vscode(0),test_login_page_loads(0),test_healthz(0)  # Sprawdź czy VS Code Web odpowiada.
     TestProviderConfig: _require_proxy(0),test_at_least_one_provider(0),test_routing_dry_run(0)  # Sprawdź czy co najmniej jeden provide...
     TestDockerContainers: _require_docker(0),_running_containers(0),test_proxy_container_running(0),test_vscode_container_running(0)  # Sprawdź status kontenerów Docker.
     _is_port_open(host:str;port:int;timeout:float=2.0)->bool
-    _http_get(url:str;timeout:float=3.0)
+    _http_get(url:str;timeout:float=3.0;auth:bool=False)
+    _get_master_key()->str
+    _auth_headers()->dict[str, str]
   tests/test_tools_api.py:
     i: pytest,fastapi.FastAPI,fastapi.testclient.TestClient,proxym.tools.{ToolCategory,ToolRegistry},proxym.tools.executor.{JobStatus,ToolExecutor},unittest.mock.{MagicMock,patch}
     e: reset_singletons,client,TestListTools,TestGetTool,TestQueueEndpoints,TestDispatch,TestPromptPreview
