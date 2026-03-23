@@ -461,9 +461,6 @@ function EnvironmentsPanel() {
                   const currentEnvironmentId = tool.environment_id || toolAssignments[tool.name] || "";
                   const currentEnvironment = currentEnvironmentId ? environmentMap[currentEnvironmentId] : null;
                   const currentInstanceName = currentEnvironment?.tool_instance_assignments?.[tool.name] || _toolCurrentInstanceName(tool);
-                  const currentInstance = tool.environment?.tool_instance
-                    || (Array.isArray(tool.instances) ? tool.instances.find((instance) => instance.name === currentInstanceName) : null)
-                    || null;
                   const toolInstances = Array.isArray(tool.instances) ? tool.instances : [];
                   const toolInstanceOptions = toolInstances.length > 0
                     ? toolInstances

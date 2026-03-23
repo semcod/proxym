@@ -86,7 +86,9 @@ FILES:
       score: 1.00
     ✓ tests/test_dashboard_api.py
       verdict: pass
-      score: 1.00
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 18.0 (threshold: 20)
     ✓ tests/test_api_context.py
       verdict: pass
       score: 1.00
@@ -275,7 +277,7 @@ FILES:
       score: 0.96
       issues: 2
         [warning] complexity.cyclomatic: test_tests_status_endpoint has cyclomatic complexity 16 (max: 15)@151
-        [warning] complexity.maintainability: Low maintainability index: 19.4 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 19.2 (threshold: 20)
     ✓ tests/gui/test_gui_execution_logs.py
       verdict: pass
       score: 1.00
@@ -336,7 +338,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 17 (max: 15)@183
+        [warning] complexity.lizard_cc: create_ticket: CC=17 exceeds limit 15@183
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -344,7 +349,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 14.9 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 7.4 (threshold: 20)
     ✓ src/proxym/dashboard/_accounts.py
       verdict: pass
       score: 1.00
@@ -365,7 +370,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/tools/executor.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 21 (max: 15)@252
+        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=21 exceeds limit 15@252
     ✓ src/proxym/tools/prompt_builder.py
       verdict: pass
       score: 1.00
@@ -818,9 +826,9 @@ FILES:
       score: 0.68
       issues: 4
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@50
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@184
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@354
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@60
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@194
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@369
     ✗ src/proxym/dashboard/components/voice_engine.jsx
       verdict: review
       score: 0.71
@@ -853,27 +861,28 @@ FILES:
     ✗ src/proxym/dashboard/components/tools.jsx
       verdict: review
       score: 0.56
-      issues: 8
+      issues: 9
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@267
-        [warning] complexity.lizard_cc: (anonymous): CC=53 exceeds limit 15@425
-        [warning] complexity.lizard_length: (anonymous): 116 lines exceeds limit 100@425
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@933
-        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@864
-        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@864
+        [warning] complexity.lizard_cc: (anonymous): CC=16 exceeds limit 15@202
+        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@279
+        [warning] complexity.lizard_cc: (anonymous): CC=73 exceeds limit 15@442
+        [warning] complexity.lizard_length: (anonymous): 128 lines exceeds limit 100@442
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@975
+        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@906
+        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@906
     ✗ src/proxym/dashboard/components/tickets.jsx
       verdict: review
       score: 0.56
       issues: 8
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=22 exceeds limit 15@136
-        [warning] complexity.lizard_length: (anonymous): 112 lines exceeds limit 100@136
-        [warning] complexity.lizard_cc: (anonymous): CC=71 exceeds limit 15@439
-        [warning] complexity.lizard_length: (anonymous): 265 lines exceeds limit 100@439
-        [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@788
-        [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@788
-        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@1076
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@136
+        [warning] complexity.lizard_length: (anonymous): 117 lines exceeds limit 100@136
+        [warning] complexity.lizard_cc: (anonymous): CC=71 exceeds limit 15@444
+        [warning] complexity.lizard_length: (anonymous): 265 lines exceeds limit 100@444
+        [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@793
+        [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@793
+        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@1081
     ✗ src/proxym/dashboard/components/overview.jsx
       verdict: review
       score: 0.74

@@ -27,8 +27,8 @@ function useSystemData() {
   return { models, providers, health, loading, refresh };
 }
 
-function SystemPanel({ initialSection = "overview" }) {
-  const { models, providers, health, loading, refresh } = useSystemData();
+function SystemPanel() {
+  const { models, providers, health, loading } = useSystemData();
   const section = "overview";
 
   if (loading) {
