@@ -173,6 +173,24 @@ async def dashboard_logs_jsx():
     )
 
 
+@router.get("/dashboard-voice-schemas.jsx")
+async def dashboard_voice_schemas_jsx():
+    """Serve VoiceChat action/tool schemas."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "voice_schemas.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-voice-engine.jsx")
+async def dashboard_voice_engine_jsx():
+    """Serve VoiceChat engine helpers (apiCall, matchDSL, etc.)."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "voice_engine.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/dashboard-voice.jsx")
 async def dashboard_voice_jsx():
     """Serve VoiceChat component (Web Speech API STT/TTS + LLM chat)."""

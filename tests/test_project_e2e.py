@@ -166,6 +166,24 @@ class TestProjectHealth:
             r = client.get(endpoint)
             assert r.status_code == 200, f"{endpoint} should be accessible without auth"
 
+    def test_project_ticket_create_endpoint(self, client, tmp_path):
+        r = client.post("/dashboard/projects", json={"path": str(tmp_path), "name": "tmp"})
+        assert r.status_code == 200
+        project_id = r.json()["id"]
+
+        r2 = client.post(f"/dashboard/projects/{project_id}/tickets", json={"task": "Test ticket"})
+        assert r2.status_code == 200
+        t = r2.json()
+        assert t.get("project_id") == project_id
+
+    def test_project_ticket_create_requires_task_or_title(self, client, tmp_path):
+        r = client.post("/dashboard/projects", json={"path": str(tmp_path), "name": "tmp"})
+        assert r.status_code == 200
+        project_id = r.json()["id"]
+
+        r2 = client.post(f"/dashboard/projects/{project_id}/tickets", json={})
+        assert r2.status_code == 400
+
 
 # ══════════════════════════════════════════════════════════════
 # 2. VSCODE CHAT — chat completions via proxy

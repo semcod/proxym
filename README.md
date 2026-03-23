@@ -100,6 +100,19 @@ Use these as the `model` parameter for explicit routing:
 | `free` | Gemini 2.5 Flash | Planning, analysis (free tier) |
 | `local` | Qwen 3B (Ollama) | Offline, privacy, autocomplete |
 
+### Configuring Model Aliases
+
+Aliases are configurable via environment variables (see `.env.example`):
+
+```env
+PROXYM_ALIAS_CHEAP=anthropic:claude-3-5-haiku-20241022
+PROXYM_ALIAS_BALANCED=anthropic:claude-3-5-sonnet-20241022
+PROXYM_ALIAS_PREMIUM=anthropic:claude-3-opus-20240229
+PROXYM_ALIAS_FREE=google:gemini-1.5-flash
+```
+
+Format: `provider:model-name` or just `provider` (uses provider default). The corresponding API key must also be set (e.g., `ANTHROPIC_API_KEY` for anthropic provider).
+
 ### Automatic Routing
 
 Without a model alias, the proxy analyzes your message:
