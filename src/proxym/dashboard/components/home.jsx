@@ -59,6 +59,7 @@ function QuickDoCompact({ projectId, onCreated }) {
         <option value="auto">Auto</option>
         <option value="aider">Aider</option>
         <option value="claude-code">Claude Code</option>
+        <option value="human">Human</option>
       </select>
       <button onClick={q.submit} disabled={!q.canSubmit}
         className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap">
@@ -87,6 +88,7 @@ function QuickDo({ projectId, onCreated, compact }) {
           <option value="auto">Tool: Auto</option>
           <option value="aider">Aider</option>
           <option value="claude-code">Claude Code</option>
+          <option value="human">Human</option>
           <option value="windsurf">Windsurf</option>
           <option value="cursor">Cursor</option>
         </select>

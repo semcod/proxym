@@ -1184,6 +1184,8 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
         </div>
       </Card>
 
+      <ToolHealthPanel />
+
       <Card title="Dispatch">
         <TicketDispatchTable tools={tools} onDispatch={refresh} />
       </Card>

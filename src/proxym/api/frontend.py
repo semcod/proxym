@@ -135,6 +135,15 @@ async def dashboard_accounts_jsx():
     )
 
 
+@router.get("/dashboard-users.jsx")
+async def dashboard_users_jsx():
+    """Serve UsersPanel component."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "users.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/dashboard-layout.jsx")
 async def dashboard_layout_jsx():
     """Serve layout components: DashboardHeader, TabNav."""
@@ -320,6 +329,16 @@ async def dashboard_setup_jsx():
     """Serve SetupPanel: guided checklist for first-time project setup."""
     return _serve_file(
         [os.path.join(_SRC_ROOT, "dashboard", "components", "setup.jsx")],
+        _MIME_JS,
+        _MIME_JS_UTF8,
+    )
+
+
+@router.get("/dashboard-users.jsx")
+async def dashboard_users_jsx():
+    """Serve UsersPanel: git-based user management."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "users.jsx")],
         _MIME_JS,
         _MIME_JS_UTF8,
     )

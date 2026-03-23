@@ -74,12 +74,41 @@ class TestDashboardGUI:
         assert "SETUP_STEPS" in response.text
         assert "HumanTaskPanel" in response.text
 
+    def test_dashboard_tasks_jsx_serves_javascript(self):
+        """Test that tasks panel JSX file serves the human task panel."""
+        response = self.client.get("/dashboard-tasks.jsx")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "function TasksPanel" in response.text
+        assert "HumanTaskPanel" in response.text
+        assert "Create human task" in response.text
+
+    def test_dashboard_home_jsx_serves_javascript(self):
+        """Test that home JSX file exposes human in QuickDo selectors."""
+        response = self.client.get("/dashboard-home.jsx")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "QuickDo" in response.text
+        assert 'value="human"' in response.text
+
+    def test_dashboard_users_jsx_serves_javascript(self):
+        """Test that users JSX file serves the UsersPanel component."""
+        response = self.client.get("/dashboard-users.jsx")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "function UsersPanel" in response.text
+        assert "UsersPanel" in response.text
+
     def test_dashboard_api_no_auth_required(self):
         """Test that dashboard API endpoints don't require authentication."""
         endpoints = [
             "/dashboard/",
             "/dashboard/system",
             "/dashboard/accounts",
+            "/dashboard/users",
             "/dashboard/costs",
             "/dashboard/vms"
         ]
