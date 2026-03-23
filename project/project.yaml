@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T20:02:08Z'
+  analyzed_at: '2026-03-23T20:05:06Z'
   tool: code2llm
   stats:
-    files: 184
-    lines: 48004
-    functions: 1639
+    files: 199
+    lines: 49126
+    functions: 1671
     classes: 134
 health:
-  cc_avg: 4.2
-  critical_count: 134
+  cc_avg: 4.3
+  critical_count: 142
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -68,6 +68,16 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
+    target: TasksRecentJobs
+    value: 37
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: HumanJobsList
+    value: 37
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
     target: LogPanel
     value: 34
     limit: 15
@@ -103,18 +113,8 @@ health:
     limit: 10
     severity: critical
   - type: cc_exceeded
-    target: DiagRooConfig
-    value: 29
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
     target: TicketCard
     value: 29
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: _apply_runtime_health
-    value: 28
     limit: 15
     severity: critical
 modules:
@@ -985,6 +985,28 @@ modules:
   - name: handleStartStop
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/human/HumanJobsList.jsx
+  lines: 81
+  classes: 0
+  methods: 1
+  cc_max: 37
+  inbound_deps: 0
+  exports:
+  - name: HumanJobsList
+    type: function
+    cc: 37
+    flag: split
+- path: src/proxym/dashboard/components/tasks/TasksRecentJobs.jsx
+  lines: 81
+  classes: 0
+  methods: 1
+  cc_max: 37
+  inbound_deps: 0
+  exports:
+  - name: TasksRecentJobs
+    type: function
+    cc: 37
+    flag: split
 - path: src/proxym/dashboard/components/logs.jsx
   lines: 158
   classes: 0
@@ -2295,6 +2317,23 @@ modules:
     type: function
     cc: 13
     fan_out: 14
+- path: validate_tasks_panel_refactoring.py
+  lines: 174
+  classes: 0
+  methods: 3
+  cc_max: 13
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 7
+  - name: count_complexity
+    type: function
+    cc: 3
+  - name: main
+    type: function
+    cc: 13
+    fan_out: 11
 - path: src/proxym/cli/tickets.py
   lines: 307
   classes: 0
@@ -2653,6 +2692,23 @@ modules:
     type: function
     cc: 12
     fan_out: 10
+- path: validate_human_task_refactoring.py
+  lines: 163
+  classes: 0
+  methods: 3
+  cc_max: 12
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 7
+  - name: count_complexity
+    type: function
+    cc: 3
+  - name: main
+    type: function
+    cc: 12
+    fan_out: 10
 - path: src/proxym/cli/diagnostics.py
   lines: 148
   classes: 0
@@ -2722,6 +2778,58 @@ modules:
   - name: skipped
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx
+  lines: 140
+  classes: 0
+  methods: 9
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: HumanTaskPanelRefactored
+    type: function
+    cc: 11
+    fan_out: 11
+  - name: filtered
+    type: function
+    cc: 2
+  - name: boardColumns
+    type: function
+    cc: 2
+  - name: humanJobs
+    type: function
+    cc: 2
+  - name: stats
+    type: function
+    cc: 2
+  - name: handleStartStop
+    type: function
+    cc: 2
+  - name: handleViewChange
+    type: function
+    cc: 1
+  - name: handleFilterChange
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/components/human/HumanTaskTable.jsx
+  lines: 95
+  classes: 0
+  methods: 1
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: HumanTaskTable
+    type: function
+    cc: 11
+- path: src/proxym/dashboard/components/tasks/TasksTable.jsx
+  lines: 95
+  classes: 0
+  methods: 1
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: TasksTable
+    type: function
+    cc: 11
 - path: src/proxym/dashboard/components/voice_engine.jsx
   lines: 150
   classes: 0
@@ -2940,6 +3048,32 @@ modules:
   - name: DiagProxy
     type: function
     cc: 7
+- path: src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx
+  lines: 102
+  classes: 0
+  methods: 6
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: TasksPanelRefactored
+    type: function
+    cc: 10
+    fan_out: 11
+  - name: filtered
+    type: function
+    cc: 2
+  - name: boardColumns
+    type: function
+    cc: 2
+  - name: handleStartStop
+    type: function
+    cc: 2
+  - name: handleViewChange
+    type: function
+    cc: 1
+  - name: handleFilterChange
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/tools/DispatchTableHeader.jsx
   lines: 34
   classes: 0
@@ -3562,7 +3696,7 @@ modules:
       cc: 9
       fan_out: 11
 - path: src/proxym/virt/browser_profiles.py
-  lines: 303
+  lines: 302
   classes: 2
   methods: 10
   cc_max: 9
@@ -4378,6 +4512,46 @@ modules:
   - name: select_tools
     type: function
     cc: 5
+- path: src/proxym/dashboard/components/human/HumanTaskBoard.jsx
+  lines: 34
+  classes: 0
+  methods: 1
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: HumanTaskBoard
+    type: function
+    cc: 5
+- path: src/proxym/dashboard/components/human/HumanViewControls.jsx
+  lines: 67
+  classes: 0
+  methods: 1
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: HumanViewControls
+    type: function
+    cc: 5
+- path: src/proxym/dashboard/components/tasks/TasksBoard.jsx
+  lines: 34
+  classes: 0
+  methods: 1
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: TasksBoard
+    type: function
+    cc: 5
+- path: src/proxym/dashboard/components/tasks/TasksViewControls.jsx
+  lines: 67
+  classes: 0
+  methods: 1
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: TasksViewControls
+    type: function
+    cc: 5
 - path: src/proxym/dashboard/components/tools/DispatchActions.jsx
   lines: 46
   classes: 0
@@ -5062,6 +5236,26 @@ modules:
   - name: shared_vms
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/human/HumanTaskList.jsx
+  lines: 24
+  classes: 0
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: HumanTaskList
+    type: function
+    cc: 2
+- path: src/proxym/dashboard/components/tasks/TasksList.jsx
+  lines: 24
+  classes: 0
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: TasksList
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/tickets/TicketStats.jsx
   lines: 46
   classes: 0
@@ -5280,6 +5474,16 @@ modules:
   - name: vscode
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/human/HumanTaskStats.jsx
+  lines: 33
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: HumanTaskStats
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/tools/_lifecycle.py
   lines: 21
   classes: 0
@@ -5464,7 +5668,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 18
+  inbound_deps: 20
   exports:
   - name: print
     type: function
@@ -5638,26 +5842,6 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split JobDetailsPanel (CC=62 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split TicketDispatchTable (CC=52 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolHealthPanel (CC=73 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolsPanel (CC=49 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split DiagRooConfig (CC=29 → target CC<10)
-    impact: high
-    effort: low
-    module: DiagConfig.jsx
   - action: Split TicketCard (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -5666,6 +5850,26 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketsPanel (CC=87 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split filtered (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split JobDetailsPanel (CC=62 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split TicketDispatchTable (CC=52 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -5678,7 +5882,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 4.2
-  critical: 134
-  lines: 48004
+  cc_avg: 4.3
+  critical: 142
+  lines: 49126
   note: Automated analysis

@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 184
-- **Lines**: 48004
-- **Functions**: 1639
+- **Files**: 199
+- **Lines**: 49126
+- **Functions**: 1671
 - **Classes**: 134
-- **Avg CC**: 4.2
-- **Critical (CC≥10)**: 134
+- **Avg CC**: 4.3
+- **Critical (CC≥10)**: 142
 
 ## Architecture
 
@@ -25,12 +25,14 @@
 
 - `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
 
-### root/ (4 files, 462L, 9 functions)
+### root/ (6 files, 799L, 15 functions)
 
 - `validate_refactoring.py` — 140L, 3 methods, CC↑14
+- `validate_tasks_panel_refactoring.py` — 174L, 3 methods, CC↑13
 - `validate_dispatch_table_refactoring.py` — 161L, 3 methods, CC↑12
+- `validate_human_task_refactoring.py` — 163L, 3 methods, CC↑12
 - `validate_tool_health_refactoring.py` — 141L, 3 methods, CC↑10
-- `project.sh` — 20L, 0 methods, CC↑0
+- _1 more files_
 
 ### scripts/ (8 files, 1330L, 25 functions)
 
@@ -125,6 +127,24 @@
 - `DiagAgent.jsx` — 51L, 3 methods, CC↑11
 - `DiagInfrastructure.jsx` — 28L, 2 methods, CC↑10
 - `helpers.jsx` — 22L, 4 methods, CC↑4
+
+### src/proxym/dashboard/components/human/ (7 files, 474L, 15 functions)
+
+- `HumanJobsList.jsx` — 81L, 1 methods, CC↑37
+- `HumanTaskPanelRefactored.jsx` — 140L, 9 methods, CC↑11
+- `HumanTaskTable.jsx` — 95L, 1 methods, CC↑11
+- `HumanTaskBoard.jsx` — 34L, 1 methods, CC↑5
+- `HumanViewControls.jsx` — 67L, 1 methods, CC↑5
+- _2 more files_
+
+### src/proxym/dashboard/components/tasks/ (6 files, 403L, 11 functions)
+
+- `TasksRecentJobs.jsx` — 81L, 1 methods, CC↑37
+- `TasksTable.jsx` — 95L, 1 methods, CC↑11
+- `TasksPanelRefactored.jsx` — 102L, 6 methods, CC↑10
+- `TasksBoard.jsx` — 34L, 1 methods, CC↑5
+- `TasksViewControls.jsx` — 67L, 1 methods, CC↑5
+- _1 more files_
 
 ### src/proxym/dashboard/components/tickets/ (5 files, 771L, 43 functions)
 
@@ -234,11 +254,11 @@
 - `get_settings.py` — 12L, 1 methods, CC↑2
 - `__init__.py` — 1L, 0 methods, CC↑0
 
-### src/proxym/virt/ (13 files, 1579L, 68 functions)
+### src/proxym/virt/ (13 files, 1578L, 68 functions)
 
 - `_config.py` — 94L, 1 methods, CC↑9
 - `_vm_config.py` — 220L, 7 methods, CC↑9
-- `browser_profiles.py` — 303L, 10 methods, CC↑9
+- `browser_profiles.py` — 302L, 10 methods, CC↑9
 - `_lifecycle.py` — 236L, 12 methods, CC↑7
 - `_state.py` — 94L, 5 methods, CC↑7
 - _8 more files_
@@ -278,6 +298,8 @@
 - **TaskJobBadge** (function, CC=25) ⚠ split
 - **QuickTaskCreator** (function, CC=27) ⚠ split
 - **TasksPanel** (function, CC=64) ⚠ split
+- **HumanJobsList** (function, CC=37) ⚠ split
+- **TasksRecentJobs** (function, CC=37) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **useTicketFilters** (function, CC=31) ⚠ split
@@ -352,8 +374,8 @@ Extra headers:
 | 6 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |
-| 9 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
-| 10 | Split TicketDispatchTable (CC=52 → target CC<10) | high | low |
+| 9 | Split TicketCard (CC=29 → target CC<10) | high | low |
+| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
 
 ## Context for LLM
 

@@ -1,4 +1,4 @@
-# proxy/flow | 1639 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1671 func | 12 pipelines | 14 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [IO]: args → list[str]
@@ -460,22 +460,22 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
 
-DATA_TYPES (by cross-function usage) [686 annotated, 51 inferred / 1639 functions]:
+DATA_TYPES (by cross-function usage) [690 annotated, 51 inferred / 1671 functions]:
   str                  consumed:393 produced:58   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:33  produced:108  !! HUB-TYPE → split interface
   str | None           consumed:106 produced:7    !! HUB-TYPE → split interface
-  bool                 consumed:18  produced:36   !! HUB-TYPE → split interface
   int                  consumed:50  produced:4    !! HUB-TYPE → split interface
+  bool                 consumed:18  produced:36   !! HUB-TYPE → split interface
   click.Context        consumed:51  produced:0    !! HUB-TYPE → split interface
   dict                 consumed:26  produced:17   !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:36 
   list[str]            consumed:18  produced:18   !! HUB-TYPE → split interface
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  list[dict]           consumed:8   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:8   produced:9  
   list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
+  Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
@@ -489,9 +489,9 @@ DATA_TYPES (by cross-function usage) [686 annotated, 51 inferred / 1639 function
       - (analyze consumers to suggest sub-interfaces)
     str | None → 106 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    bool → 18 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     int → 50 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    bool → 18 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 51 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -505,17 +505,17 @@ DATA_TYPES (by cross-function usage) [686 annotated, 51 inferred / 1639 function
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    Path → 11 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     list[str] | None → 12 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    Path → 11 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     Request → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        validate_jsx_component, count_complexity, main, main, install_voice_deps, main, validate_jsx_component, count_complexity, main, count_complexity
-  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
+  IO:        count_complexity, validate_jsx_component, main, validate_jsx_component, count_complexity, main, validate_jsx_component, count_complexity, main, install_voice_deps
+  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
+  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
