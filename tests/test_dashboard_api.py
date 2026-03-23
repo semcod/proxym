@@ -86,6 +86,9 @@ class TestDashboardGUI:
         assert "function TasksPanel" in response.text
         assert "QuickTaskCreator" in response.text
         assert "Quick Create" in response.text
+        assert "TaskBulkEditBar" in response.text
+        assert "Select all visible" in response.text
+        assert "Apply bulk edit" in response.text
 
     def test_dashboard_users_jsx_serves_javascript(self):
         """Test that users panel JSX file serves as JavaScript."""

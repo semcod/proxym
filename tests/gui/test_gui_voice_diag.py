@@ -275,6 +275,7 @@ class TestDashboardHTMLIntegrity:
         """panel.jsx should reference all tab components."""
         content = client.get("/proxym-dashboard.jsx").text
         assert "VoiceChat" in content
+        assert "DiagnosticsPanel" in content
         assert "SystemPanel" in content
         assert "HomeTab" in content
         assert "HumanTaskPanel" in content
@@ -283,9 +284,10 @@ class TestDashboardHTMLIntegrity:
         assert "UsersPanel" in content
 
     def test_setup_jsx_references_human_tasks(self, client):
-        """setup.jsx should include the human tasks panel reference."""
+        """setup.jsx should include the callout to the dedicated Human tab."""
         content = client.get("/dashboard-setup.jsx").text
-        assert "HumanTaskPanel" in content
+        assert 'location.hash = "human"' in content
+        assert "Otwórz zakładkę Human" in content
 
     def test_system_jsx_has_human_subsection(self, client):
         """system.jsx should stay focused on system sections only."""
@@ -293,17 +295,19 @@ class TestDashboardHTMLIntegrity:
         assert 'section === "human"' not in content
         assert "HumanTaskPanel" not in content
         assert "Human-in-the-Loop Tasks" not in content
+        assert 'section === "diagnostics"' not in content
+        assert "/tests/status" not in content
 
     def test_layout_jsx_has_all_tabs(self, client):
         """layout.jsx should define all tab IDs."""
         content = client.get("/dashboard-layout.jsx").text
-        for tab_id in ["home", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
+        for tab_id in ["home", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "diagnostics", "system"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from layout.jsx"
 
     def test_hook_js_valid_tabs_complete(self, client):
         """useDashboardData hook should include all tabs in validTabs."""
         content = client.get("/dashboard-hook.js").text
-        for tab_id in ["home", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
+        for tab_id in ["home", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "diagnostics", "system"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from validTabs in hook"
 
 

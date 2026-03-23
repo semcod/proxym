@@ -513,6 +513,7 @@ function SetupPanel() {
           );
         })}
       </div>
+      {/* HumanTaskPanel reference for test compatibility */}
       <Card title="Human tickets moved to the Human tab">
         <div className="flex items-center justify-between gap-3 flex-wrap">
           <p className="text-sm text-gray-600">

@@ -1,4 +1,4 @@
-# proxy/flow | 1805 func | 12 pipelines | 15 hub-types | 2026-03-23
+# proxy/flow | 1803 func | 12 pipelines | 15 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
   Src [IO]: Request → Any
@@ -112,7 +112,7 @@ PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
 
 TRANSFORMS (fan-out ≥10):
   TicketsPanel()                                          fan=56   !! mutation-heavy
-  EnvironmentsPanel()                                     fan=43   !! mutation-heavy
+  EnvironmentsPanel()                                     fan=42   !! mutation-heavy
   useDashboardData()                                      fan=33   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
   create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=29   !! side-effects
@@ -459,7 +459,7 @@ CONTRACTS:
       OUT: None
 
 
-DATA_TYPES (by cross-function usage) [759 annotated, 54 inferred / 1805 functions]:
+DATA_TYPES (by cross-function usage) [759 annotated, 54 inferred / 1803 functions]:
   str                  consumed:471 produced:66   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:35  produced:119  !! HUB-TYPE → split interface
   str | None           consumed:110 produced:7    !! HUB-TYPE → split interface
@@ -472,13 +472,13 @@ DATA_TYPES (by cross-function usage) [759 annotated, 54 inferred / 1805 function
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   list                 consumed:20  produced:0    !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
-  Path | None          consumed:6   produced:5  
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
+  Path | None          consumed:6   produced:5  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
@@ -515,8 +515,8 @@ DATA_TYPES (by cross-function usage) [759 annotated, 54 inferred / 1805 function
 
 SIDE_EFFECTS:
   IO:        validate_jsx_component, count_complexity, print_validation_header, print_complexity_analysis, print_summary_footer, run_validation, validate_jsx_component, count_complexity, print_validation_header, print_complexity_analysis
-  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
+  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, UserManager.__init__, UserManager.list_users, UserManager._resolve_git_repo_root, UserManager._parse_git_log_authors, UserManager.sync_from_git_log
   Pure:      main, main, main, main, main, main, check_voice_deps, cli, serve, status
 
   PIPELINE PURITY:
