@@ -59,6 +59,7 @@ services:
       - DEFAULT_PROXY_URL=http://localhost:${DEV_PORT:-4001}
       - PYTHONPATH=/app/src
       - HOT_RELOAD=true
+      - PROXYM_TOOLS_AVAILABLE=*
     command: ["--host", "0.0.0.0", "--port", "4000", "--reload"]
     depends_on:
       redis:

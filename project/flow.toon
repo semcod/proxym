@@ -1,4 +1,4 @@
-# proxy/flow | 1113 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1142 func | 12 pipelines | 11 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
@@ -55,14 +55,6 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: compute_delta(CC=5)
 
-  Src [Unknown]: ? → bool
-              → list_vms() → list[VMStatus]             CC=3    pure ▶
-              → get_status(vm_id:str) → VMStatus | None CC=6    pure
-              → _refresh_state_clonebox(vm:VMConfig) → None CC=7    pure
-              → _get_clonebox()                         CC=3    mutation
-              → _check_clonebox() → bool                CC=3    mutation ■
-              PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
-
   Src [IO]: VMConfig → Path | None
               → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
               → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
@@ -70,6 +62,14 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
               → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
+
+  Src [Unknown]: ? → bool
+              → list_vms() → list[VMStatus]             CC=3    pure ▶
+              → get_status(vm_id:str) → VMStatus | None CC=6    pure
+              → _refresh_state_clonebox(vm:VMConfig) → None CC=7    pure
+              → _get_clonebox()                         CC=3    mutation
+              → _check_clonebox() → bool                CC=3    mutation ■
+              PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
   Src [IO]: args → float
               → cmd_browser_list(args)                  CC=6    IO ▶
@@ -96,16 +96,16 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               PURITY: 5/5 pure  BOTTLENECK: resolve_project(CC=13)
 
   Src [Unknown]: ? → ?
-              → VoiceChat()                             CC=70   IO  !! ▶
-              → h()                                     CC=8    pure
-              → processInput()                          CC=20   cache  !!
-              → label()                                 CC=2    pure
-              → finish()                                CC=6    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: VoiceChat(CC=70)
+              → VoiceChat()                             CC=24   IO  !! ▶
+              → startListening()                        CC=8    pure
+              → handleInput()                           CC=5    pure
+              → finish()                                CC=3    pure
+              → _speakTTS()                             CC=3    pure ■
+              PURITY: 4/5 pure  BOTTLENECK: VoiceChat(CC=24)
 
 
 TRANSFORMS (fan-out ≥10):
-  VoiceChat()                                             fan=54   !! mutation-heavy
+  VoiceChat()                                             fan=31   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
@@ -287,6 +287,29 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
+    create_vm(config:VMConfig) → VMConfig
+      IN:  config:VMConfig
+      OUT: VMConfig
+
+    _create_vm_clonebox(config:VMConfig) → None
+      IN:  config:VMConfig
+      OUT: None
+      SIDE-EFFECT: IO(unlink)
+
+    _inject_vm_config(config:VMConfig) → dict[str, Any]
+      IN:  config:VMConfig
+      OUT: dict[str, Any]
+      SIDE-EFFECT: IO(loads, dumps)
+
+    _load_profile_cloud_init(tool:str) → dict[str, Any]
+      IN:  tool:str
+      OUT: dict[str, Any]
+
+    get_builtin_profile(tool:str) → Path | None
+      IN:  tool:str
+      OUT: Path | None
+
+  Pipeline: Src
     list_vms() → list[VMStatus]
       IN:  ()
       OUT: list[VMStatus]
@@ -309,29 +332,6 @@ CONTRACTS:
       OUT: bool
       SIDE-EFFECT: global(_CLONEBOX_AVAILABLE)
       INVARIANT: raises on invalid input
-
-  Pipeline: Src
-    create_vm(config:VMConfig) → VMConfig
-      IN:  config:VMConfig
-      OUT: VMConfig
-
-    _create_vm_clonebox(config:VMConfig) → None
-      IN:  config:VMConfig
-      OUT: None
-      SIDE-EFFECT: IO(unlink)
-
-    _inject_vm_config(config:VMConfig) → dict[str, Any]
-      IN:  config:VMConfig
-      OUT: dict[str, Any]
-      SIDE-EFFECT: IO(loads, dumps)
-
-    _load_profile_cloud_init(tool:str) → dict[str, Any]
-      IN:  tool:str
-      OUT: dict[str, Any]
-
-    get_builtin_profile(tool:str) → Path | None
-      IN:  tool:str
-      OUT: Path | None
 
   Pipeline: Src
     cmd_browser_list(args)
@@ -410,19 +410,13 @@ CONTRACTS:
       IN:  ()
       OUT: None
       SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=70 → split
+      SMELL: CC=24 → split
 
-    h()
+    startListening()
       IN:  ()
       OUT: None
 
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=20 → split
-
-    label()
+    handleInput()
       IN:  ()
       OUT: None
 
@@ -430,9 +424,13 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
+    _speakTTS()
+      IN:  ()
+      OUT: None
 
-DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1113 functions]:
-  str                  consumed:303 produced:47   !! HUB-TYPE → split interface
+
+DATA_TYPES (by cross-function usage) [588 annotated, 15 inferred / 1142 functions]:
+  str                  consumed:303 produced:46   !! HUB-TYPE → split interface
   click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
   str | None           consumed:77  produced:7    !! HUB-TYPE → split interface
@@ -441,17 +439,17 @@ DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1113 function
   dict                 consumed:26  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:17  produced:12   !! HUB-TYPE → split interface
   float                consumed:22  produced:3    !! HUB-TYPE → split interface
+  AnalysisResult       consumed:5   produced:14 
   list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:9  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   list[Ticket]         consumed:2   produced:4  
-  Project              consumed:2   produced:4  
   list[str] | None     consumed:6   produced:0    input-heavy (read-only flow)
+  Project              consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):
     str → 303 consumers → split into:
@@ -478,8 +476,8 @@ DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1113 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, web_cmd, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save
-  Cache:     ct, get, post, put, r, processInput, ctrl, res, apiCall, r
+  IO:        main, install_voice_deps, main, web_cmd, get_logs, list_tools, TicketManager._save, TicketManager._load, remove_project, ProjectRegistry._enrich_local
+  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
   Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__, TicketManager.add_comment
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
@@ -495,4 +493,4 @@ SIDE_EFFECTS:
     Src             █░░░ 40% pure
     Src             ██░░ 60% pure
     Src             ████ 100% pure
-    Src             ██░░ 60% pure
+    Src             ███░ 80% pure

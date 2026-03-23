@@ -78,6 +78,30 @@ function useLogs() {
   return { logs, logsError, logsSource, refresh };
 }
 
+// Helper functions for URL parameters
+const getUrlParams = () => {
+  const params = new URLSearchParams(window.location.search);
+  return {
+    projectId: params.get('project') || null,
+    ticketId: params.get('ticket') || null,
+  };
+};
+
+const updateUrlParams = (projectId, ticketId) => {
+  const url = new URL(window.location);
+  if (projectId) {
+    url.searchParams.set('project', projectId);
+  } else {
+    url.searchParams.delete('project');
+  }
+  if (ticketId) {
+    url.searchParams.set('ticket', ticketId);
+  } else {
+    url.searchParams.delete('ticket');
+  }
+  window.history.replaceState({}, '', url);
+};
+
 function useDashboardData() {
   // Read initial tab from URL hash
   const getInitialTab = () => {
@@ -89,6 +113,8 @@ function useDashboardData() {
 
   const [tab, setTabState] = useState(getInitialTab);
   const [lastRefresh, setLastRefresh] = useState(null);
+  const [selectedProject, setSelectedProject] = useState(getUrlParams().projectId);
+  const [selectedTicket, setSelectedTicket] = useState(getUrlParams().ticketId);
 
   // Sync tab changes to URL
   const setTab = useCallback((newTab) => {
@@ -96,7 +122,19 @@ function useDashboardData() {
     window.location.hash = newTab;
   }, []);
 
-  // Listen to browser back/forward
+  // Sync project selection to URL
+  const setSelectedProjectWithUrl = useCallback((projectId) => {
+    setSelectedProject(projectId);
+    updateUrlParams(projectId, selectedTicket);
+  }, [selectedTicket]);
+
+  // Sync ticket selection to URL
+  const setSelectedTicketWithUrl = useCallback((ticketId) => {
+    setSelectedTicket(ticketId);
+    updateUrlParams(selectedProject, ticketId);
+  }, [selectedProject]);
+
+  // Listen to browser back/forward for hash changes
   useEffect(() => {
     const handleHashChange = () => {
       let newTab = window.location.hash.replace("#", "") || "home";
@@ -108,6 +146,17 @@ function useDashboardData() {
     };
     window.addEventListener("hashchange", handleHashChange);
     return () => window.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  // Listen to browser back/forward for URL parameter changes
+  useEffect(() => {
+    const handlePopState = () => {
+      const params = getUrlParams();
+      setSelectedProject(params.projectId);
+      setSelectedTicket(params.ticketId);
+    };
+    window.addEventListener("popstate", handlePopState);
+    return () => window.removeEventListener("popstate", handlePopState);
   }, []);
 
   const healthHook = useHealth();
@@ -133,6 +182,8 @@ function useDashboardData() {
 
   return {
     tab, setTab,
+    selectedProject, setSelectedProject: setSelectedProjectWithUrl,
+    selectedTicket, setSelectedTicket: setSelectedTicketWithUrl,
     health: healthHook.health,
     connected: healthHook.connected,
     budget: budgetHook.budget,

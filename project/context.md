@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 125
-- **Lines**: 35347
-- **Functions**: 1113
+- **Lines**: 35477
+- **Functions**: 1142
 - **Classes**: 106
-- **Avg CC**: 3.7
-- **Critical (CC≥10)**: 71
+- **Avg CC**: 3.5
+- **Critical (CC≥10)**: 64
 
 ## Architecture
 
@@ -29,11 +29,11 @@
 
 - `project.sh` — 14L, 0 methods, CC↑0
 
-### scripts/ (6 files, 617L, 6 functions)
+### scripts/ (6 files, 673L, 6 functions)
 
 - `seed_sprint8.py` — 229L, 1 methods, CC↑10
 - `proxym-voice-chat.py` — 73L, 3 methods, CC↑5
-- `evaluate_llm_work.sh` — 115L, 2 methods, CC↑0
+- `evaluate_llm_work.sh` — 171L, 2 methods, CC↑0
 - `jetson-entrypoint.sh` — 43L, 0 methods, CC↑0
 - `proxym-voice-server.sh` — 64L, 0 methods, CC↑0
 - _1 more files_
@@ -101,13 +101,13 @@
 - `_vms.py` — 175L, 12 methods, CC↑7
 - _6 more files_
 
-### src/proxym/dashboard/components/ (17 files, 3333L, 230 functions)
+### src/proxym/dashboard/components/ (17 files, 3407L, 259 functions)
 
-- `voice.jsx` — 298L, 31 methods, CC↑70
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
-- `projects.jsx` — 406L, 15 methods, CC↑30
 - `diagnostics.jsx` — 149L, 8 methods, CC↑26
+- `voice.jsx` — 245L, 25 methods, CC↑24
+- `projects.jsx` — 440L, 21 methods, CC↑21
 - _12 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
@@ -185,30 +185,23 @@
 
 ## Key Exports
 
-- **VoiceChat** (function, CC=70) ⚠ split
-- **processInput** (function, CC=20) ⚠ split
-- **formatToolResult** (function, CC=19) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
-- **ProjectCard** (function, CC=30) ⚠ split
-- **AddProjectForm** (function, CC=21) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
-- **QuickDo** (function, CC=23) ⚠ split
-- **load** (function, CC=16) ⚠ split
-- **RecentActivity** (function, CC=21) ⚠ split
+- **VoiceChat** (function, CC=24) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
 - **no_rows** (function, CC=21) ⚠ split
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
+- **AddProjectForm** (function, CC=21) ⚠ split
 - **TasksPanel** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=4.9)
   - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **TicketsPanel** (function, CC=20) ⚠ split
-- **formatToolResult** (function, CC=19) ⚠ split
 - **Sprint** (class, CC̄=7.0)
 - **TicketManager** (class, CC̄=3.9)
   - `_apply_filters` CC=17 ⚠ split
@@ -222,7 +215,7 @@
 
 ## Hotspots (High Fan-Out)
 
-- **VoiceChat** — fan-out=54: Orchestrates 54 calls
+- **VoiceChat** — fan-out=31: Orchestrates 31 calls
 - **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
 - **chat_completions** — fan-out=27: OpenAI-compatible chat completions with intelligent routing.
 
@@ -238,15 +231,15 @@ Extra headers:
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
 | 1 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
-| 2 | Split VoiceChat (CC=70 → target CC<10) | high | low |
-| 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 5 | Split ProjectCard (CC=30 → target CC<10) | high | low |
-| 6 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
-| 7 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 8 | Split TicketManager._apply_filters (CC=17 → target CC<10) | medium | low |
-| 9 | Split ProjectRegistry._enrich_local (CC=21 → target CC<10) | medium | low |
-| 10 | Split check_providers_config (CC=15 → target CC<10) | medium | low |
+| 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
+| 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
+| 4 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 5 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 6 | Split TicketManager._apply_filters (CC=17 → target CC<10) | medium | low |
+| 7 | Split ProjectRegistry._enrich_local (CC=21 → target CC<10) | medium | low |
+| 8 | Split check_providers_config (CC=15 → target CC<10) | medium | low |
+| 9 | Split VoiceChat (CC=24 → target CC<10) | medium | low |
+| 10 | Split TasksPanel (CC=21 → target CC<10) | medium | low |
 
 ## Context for LLM
 

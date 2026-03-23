@@ -1,10 +1,12 @@
 flowchart TD
+    docs_open_webui_tools["docs.open-webui-tools<br/>9 funcs"]
     scripts_evaluate_llm_work["scripts.evaluate_llm_work<br/>2 funcs"]
     scripts_proxym_voice_chat["scripts.proxym-voice-chat<br/>3 funcs"]
     scripts_seed_sprint8["scripts.seed_sprint8<br/>1 funcs"]
     services_vscode["services.vscode<br/>1 funcs"]
-    src_proxym["src.proxym<br/>1032 funcs"]
+    src_proxym["src.proxym<br/>1061 funcs"]
     src_proxym ==>|178| services_vscode
-    scripts_proxym_voice_chat ==>|11| services_vscode
     scripts_seed_sprint8 ==>|11| services_vscode
+    scripts_proxym_voice_chat ==>|11| services_vscode
     src_proxym -->|1| scripts_evaluate_llm_work
+    docs_open_webui_tools -->|1| src_proxym

@@ -107,7 +107,30 @@ async def list_tickets(
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
     tickets = mgr.list_tickets(sprint_id=sprint_id, status=st, priority=pr, tool=tool, tag=tag)
-    return {"tickets": [t.summary() for t in tickets]}
+
+    # Enrich each ticket with its latest job execution data
+    jobs_by_ticket = _get_jobs_by_ticket([t.id for t in tickets])
+    enriched = []
+    for t in tickets:
+        data = t.summary()
+        data["last_job"] = jobs_by_ticket.get(t.id)
+        enriched.append(data)
+    return {"tickets": enriched}
+
+
+def _get_jobs_by_ticket(ticket_ids: list[str]) -> dict[str, dict | None]:
+    """Return latest job summary for each ticket_id."""
+    try:
+        from proxym.tools.executor import ToolExecutor
+        executor = ToolExecutor.get()
+    except Exception:
+        return {}
+    result = {}
+    for tid in ticket_ids:
+        jobs = executor.get_jobs_for_ticket(tid)
+        if jobs:
+            result[tid] = jobs[0].summary()
+    return result
 
 
 @router.post("/tickets")

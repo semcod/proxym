@@ -133,6 +133,12 @@ class ToolExecutor:
     def get_job(self, job_id: str) -> ToolJob | None:
         return self._jobs.get(job_id)
 
+    def get_jobs_for_ticket(self, ticket_id: str) -> list[ToolJob]:
+        """Return all jobs for a ticket, most recent first."""
+        jobs = [j for j in self._jobs.values() if j.ticket_id == ticket_id]
+        jobs.sort(key=lambda j: j.created_at, reverse=True)
+        return jobs
+
     def list_jobs(
         self, status: JobStatus | None = None, limit: int = 50,
     ) -> list[ToolJob]:

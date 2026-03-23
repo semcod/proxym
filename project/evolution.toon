@@ -1,9 +1,9 @@
-# code2llm/evolution | 1113 func | 125f | 2026-03-23
+# code2llm/evolution | 1142 func | 125f | 2026-03-23
 
 NEXT[10] (ranked by impact):
-  [1] !! SPLIT-FUNC      VoiceChat  CC=70  fan=54
-      WHY: CC=70 exceeds 15
-      EFFORT: ~1h  IMPACT: 3780
+  [1] !  SPLIT-FUNC      VoiceChat  CC=24  fan=31
+      WHY: CC=24 exceeds 15
+      EFFORT: ~1h  IMPACT: 744
 
   [2] !! SPLIT-FUNC      LogPanel  CC=34  fan=19
       WHY: CC=34 exceeds 15
@@ -17,27 +17,27 @@ NEXT[10] (ranked by impact):
       WHY: CC=32 exceeds 15
       EFFORT: ~1h  IMPACT: 544
 
-  [5] !! SPLIT-FUNC      ProjectCard  CC=30  fan=17
-      WHY: CC=30 exceeds 15
-      EFFORT: ~1h  IMPACT: 510
-
-  [6] !  SPLIT-FUNC      AddProjectForm  CC=21  fan=20
+  [5] !  SPLIT-FUNC      AddProjectForm  CC=21  fan=20
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 420
 
-  [7] !  SPLIT-FUNC      TicketsPanel  CC=20  fan=18
+  [6] !  SPLIT-FUNC      TicketsPanel  CC=20  fan=18
       WHY: CC=20 exceeds 15
       EFFORT: ~1h  IMPACT: 360
 
-  [8] !  SPLIT-FUNC      TasksPanel  CC=21  fan=15
+  [7] !  SPLIT-FUNC      TasksPanel  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [9] !  SPLIT-FUNC      table  CC=21  fan=15
+  [8] !  SPLIT-FUNC      table  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [10] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
+  [9] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
+      WHY: CC=21 exceeds 15
+      EFFORT: ~1h  IMPACT: 315
+
+  [10] !  SPLIT-FUNC      no_rows  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
@@ -48,11 +48,11 @@ RISKS[3]:
   ⚠ Splitting tests/test_dashboard_integration.py may break 0 import paths
 
 METRICS-TARGET:
-  CC̄:          3.7 → ≤2.6
-  max-CC:      70 → ≤20
+  CC̄:          3.5 → ≤2.4
+  max-CC:      34 → ≤17
   god-modules: 3 → 0
-  high-CC(≥15): 25 → ≤12
+  high-CC(≥15): 18 → ≤9
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.8 → now CC̄=3.7
+  prev CC̄=3.7 → now CC̄=3.5

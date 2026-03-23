@@ -6,6 +6,7 @@ and dispatched to via the ToolRegistry singleton.
 
 from __future__ import annotations
 
+import os
 import shutil
 from dataclasses import dataclass, field
 from enum import Enum
@@ -48,10 +49,18 @@ class ToolDefinition:
     modes: list[str] = field(default_factory=list)  # e.g. ["code", "architect", "ask"]
     config: dict[str, Any] = field(default_factory=dict)
     description: str = ""
+    force_available: bool | None = None
 
     @property
     def is_available(self) -> bool:
-        """Check if the tool binary is on PATH."""
+        """Check tool availability.
+
+        Uses *force_available* override first (set via PROXYM_TOOLS_AVAILABLE
+        env var for containerised deployments), then falls back to binary
+        detection on PATH.
+        """
+        if self.force_available is not None:
+            return self.force_available
         if not self.binary:
             return False
         return shutil.which(self.binary) is not None
@@ -178,7 +187,29 @@ class ToolRegistry:
         self._tools: dict[str, ToolDefinition] = {}
         for t in _BUILTINS:
             self._tools[t.name] = t
-        logger.info("tool_registry_init", count=len(self._tools))
+        self._apply_env_overrides()
+        logger.info("tool_registry_init", count=len(self._tools),
+                    available=len(self.list_available()))
+
+    def _apply_env_overrides(self) -> None:
+        """Mark tools available via PROXYM_TOOLS_AVAILABLE env var.
+
+        Value: comma-separated tool names, or ``*`` for all.
+        Useful when the server runs inside a container but dispatches
+        to host-side binaries.
+        """
+        raw = os.environ.get("PROXYM_TOOLS_AVAILABLE", "").strip()
+        if not raw:
+            return
+        if raw == "*":
+            names = set(self._tools.keys())
+        else:
+            names = {n.strip() for n in raw.split(",") if n.strip()}
+        for name in names:
+            tool = self._tools.get(name)
+            if tool:
+                tool.force_available = True
+                logger.debug("tool_force_available", name=name)
 
     @classmethod
     def get(cls) -> ToolRegistry:

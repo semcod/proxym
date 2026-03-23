@@ -1,4 +1,4 @@
-# proxy | 202f 34173L | python:175/javascript:27
+# proxy | 202f 34251L | python:175/javascript:27
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[202]:
   docs/open-webui-tools/proxym_tools.py,75
@@ -80,20 +80,20 @@ M[202]:
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,47
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
-  src/proxym/dashboard/components/home.jsx,229
+  src/proxym/dashboard/components/home.jsx,239
   src/proxym/dashboard/components/layout.jsx,52
   src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
-  src/proxym/dashboard/components/projects.jsx,366
+  src/proxym/dashboard/components/projects.jsx,383
   src/proxym/dashboard/components/system.jsx,120
   src/proxym/dashboard/components/tasks.jsx,274
   src/proxym/dashboard/components/tickets.jsx,421
   src/proxym/dashboard/components/tools.jsx,215
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,244
-  src/proxym/dashboard/components/voice.jsx,271
-  src/proxym/dashboard/components/voice_engine.jsx,67
+  src/proxym/dashboard/components/voice.jsx,206
+  src/proxym/dashboard/components/voice_engine.jsx,130
   src/proxym/dashboard/components/voice_schemas.jsx,182
   src/proxym/dashboard/hooks/useDashboardData.js,130
   src/proxym/dashboard/panel.jsx,39
@@ -741,7 +741,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _key,_api,_debug,_headers
+    e: _headers,_key,_api,_debug
     _api()
     _key()
     _debug()
@@ -759,11 +759,11 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentSetup,DiagAgentTest
+    e: DiagAgentTest,DiagAgentSetup
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagProviders,DiagRooConfig
+    e: DiagRooConfig,DiagProviders
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -771,16 +771,16 @@ D:
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagProxy,DiagVSCode
+    e: DiagVSCode,DiagProxy
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagBadge,_diagRow
+    e: _diagRow,_diagWarnBadge,_diagBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: HomeTab,QueueMiniCard,RecentActivity,QuickDoFeedback,QuickDo,HealthCard,BudgetMiniCard,QuickDoCompact
+    e: QuickDoCompact,useQuickDo,ActivityRow,HomeTab,QueueMiniCard,BudgetMiniCard,HealthCard,_jobToEvent
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -788,13 +788,13 @@ D:
     HealthCard()
     BudgetMiniCard()
     QueueMiniCard()
-    RecentActivity()
+    _jobIcon(status)
   src/proxym/dashboard/components/layout.jsx:
     e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogPanel,LogRow,useLogFilter
+    e: LogRow,LogPanel,useLogFilter
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -802,24 +802,28 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: CostSummary,BudgetCards,OverviewTab,ProvidersCard,SystemCard
+    e: CostSummary,OverviewTab,ProvidersCard,SystemCard,BudgetCards
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: AddProjectForm,ProjectsPanel,ProjectCard,useProjects
+    e: ProjectTicketRow,ProjectsPanel,useProjects,ProjectCard,ProjectHeader,ProjectQuickTask,ProjectMeta,AddProjectForm
     useProjects()
+    ProjectHeader()
+    ProjectMeta()
+    ProjectQuickTask()
+    ProjectTicketRow()
+    ProjectTicketList()
     ProjectCard()
     AddProjectForm()
-    ProjectsPanel()
   src/proxym/dashboard/components/system.jsx:
     e: SystemPanel,useSystemData
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskTicketCard,TasksPanel,TaskCardHeader,useTasksData,TaskStatusActions,TaskCardMeta,TaskInlineLogs,QueueBar
+    e: QueueBar,TasksPanel,TaskCardMeta,TaskJobError,TaskCardHeader,TaskStatusActions,TaskTicketCard,TaskInlineLogs
     useTasksData()
     TaskCardHeader()
     TaskCardMeta()
@@ -829,7 +833,7 @@ D:
     TaskTicketCard()
     QueueBar()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateTicketForm,CreateSprintForm,SprintCard,TicketsPanel,useTickets,TicketCard
+    e: CreateSprintForm,SprintCard,useTickets,TicketCard,CreateTicketForm,TicketsPanel
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -837,7 +841,7 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/tools.jsx:
-    e: QueueSummary,ToolCard,JobRow,useTools,DispatchForm,ToolsPanel
+    e: QueueSummary,ToolsPanel,useTools,DispatchForm,ToolCard,JobRow
     useTools()
     ToolCard()
     JobRow()
@@ -845,13 +849,13 @@ D:
     QueueSummary()
     ToolsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: CostBar,StatusBadge,Card,StateBadge
+    e: StateBadge,CostBar,Card,StatusBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareBySize,_compareByLastStarted,useVMSort,_compareByCreated,_compareByState,VMCard,VMsPanel,useVMSelection
+    e: _compareByCreated,_compareBySize,useVMSelection,VMsPanel,_compareByLastStarted,_compareByName,_compareByState,useVMSort
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -861,23 +865,27 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: VoiceChat
-    VoiceChat()
-    startListening()
-    stopListening()
-    stopSpeaking()
-    stopAll()
-    sendMessage(text)
-    processInput(text)
-    formatToolResult(name;data)
+    e: VoiceCommands,_roleLabelStyle,VoiceChat,VoiceHeader,VoiceHistoryBox,_bubbleStyle,_createRecognizer,_speakTTS
+    _bubbleStyle(role)
+    _roleLabelStyle(role)
+    VoiceHeader()
+    VoiceBubbles()
+    VoiceCommands()
+    VoiceHistoryBox()
+    _speakTTS(text;lang;onEnd)
+    _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: executeDSL,matchDSL,formatToolResult,apiCall
+    e: setVoiceCredentials,formatToolResult,executeDSL,apiCall,_handleDSL,_callLLM,processVoiceInput,_buildMessages
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
+    setVoiceCredentials(base;key)
     formatToolResult(name;data)
+    _handleDSL(text;onStatus)
+    _buildMessages(text;history;lang)
+    _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useLogs,useBudget,useDashboardData,useModels,useResources,useProviders,useHealth
+    e: useModels,useHealth,useBudget,useResources,useDashboardData,useProviders,useLogs
     useHealth()
     useBudget()
     useModels()
@@ -898,7 +906,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDate,formatSize,formatDuration
+    e: formatDuration,formatDate,formatSize
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)

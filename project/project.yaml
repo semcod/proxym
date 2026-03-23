@@ -3,30 +3,20 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T10:45:14Z'
+  analyzed_at: '2026-03-23T11:05:55Z'
   tool: code2llm
   stats:
     files: 125
-    lines: 35347
-    functions: 1113
+    lines: 35477
+    functions: 1142
     classes: 106
 health:
-  cc_avg: 3.7
-  critical_count: 71
+  cc_avg: 3.5
+  critical_count: 64
   critical_limit: 10
   duplicates: 0
   cycles: 0
   alerts:
-  - type: cc_exceeded
-    target: VoiceChat
-    value: 70
-    limit: 15
-    severity: critical
-  - type: high_fan_out
-    target: VoiceChat
-    value: 54
-    limit: 10
-    severity: critical
   - type: cc_exceeded
     target: LogPanel
     value: 34
@@ -37,10 +27,10 @@ health:
     value: 32
     limit: 15
     severity: critical
-  - type: cc_exceeded
-    target: ProjectCard
-    value: 30
-    limit: 15
+  - type: high_fan_out
+    target: VoiceChat
+    value: 31
+    limit: 10
     severity: critical
   - type: cc_exceeded
     target: DiagRooConfig
@@ -78,8 +68,8 @@ health:
     limit: 10
     severity: critical
   - type: cc_exceeded
-    target: QuickDo
-    value: 23
+    target: VoiceChat
+    value: 24
     limit: 15
     severity: error
   - type: cc_exceeded
@@ -117,117 +107,17 @@ health:
     value: 21
     limit: 15
     severity: error
+  - type: cc_exceeded
+    target: filter_handler
+    value: 21
+    limit: 15
+    severity: error
+  - type: cc_exceeded
+    target: AddProjectForm
+    value: 21
+    limit: 15
+    severity: error
 modules:
-- path: src/proxym/dashboard/components/voice.jsx
-  lines: 298
-  classes: 0
-  methods: 31
-  cc_max: 70
-  inbound_deps: 0
-  exports:
-  - name: VoiceChat
-    type: function
-    cc: 70
-    flag: split
-    fan_out: 54
-  - name: h
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: recRef
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: abortRef
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: startListening
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: SR
-    type: function
-    cc: 1
-  - name: r
-    type: function
-    cc: 1
-  - name: text
-    type: function
-    cc: 2
-  - name: stopListening
-    type: function
-    cc: 2
-  - name: stopSpeaking
-    type: function
-    cc: 2
-  - name: stopAll
-    type: function
-    cc: 2
-  - name: sendMessage
-    type: function
-    cc: 1
-  - name: processInput
-    type: function
-    cc: 20
-    flag: split
-    fan_out: 15
-  - name: dsl
-    type: function
-    cc: 5
-  - name: label
-    type: function
-    cc: 2
-  - name: reply
-    type: function
-    cc: 2
-  - name: ctrl
-    type: function
-    cc: 14
-    fan_out: 10
-  - name: res
-    type: function
-    cc: 1
-  - name: data
-    type: function
-    cc: 8
-  - name: msg
-    type: function
-    cc: 8
-  - name: name
-    type: function
-    cc: 1
-  - name: toolResult
-    type: function
-    cc: 2
-  - name: toolReply
-    type: function
-    cc: 2
-  - name: textReply
-    type: function
-    cc: 2
-  - name: formatToolResult
-    type: function
-    cc: 19
-    flag: split
-  - name: vms
-    type: function
-    cc: 2
-  - name: logs
-    type: function
-    cc: 3
-  - name: finish
-    type: function
-    cc: 6
-  - name: u
-    type: function
-    cc: 1
-  - name: onKey
-    type: function
-    cc: 4
-  - name: sc
-    type: function
-    cc: 4
 - path: src/proxym/dashboard/components/logs.jsx
   lines: 158
   classes: 0
@@ -347,63 +237,6 @@ modules:
   - name: pausedCount
     type: function
     cc: 3
-- path: src/proxym/dashboard/components/projects.jsx
-  lines: 406
-  classes: 0
-  methods: 15
-  cc_max: 30
-  inbound_deps: 0
-  exports:
-  - name: useProjects
-    type: function
-    cc: 3
-  - name: refresh
-    type: function
-    cc: 3
-  - name: data
-    type: function
-    cc: 1
-  - name: ProjectCard
-    type: function
-    cc: 30
-    flag: split
-    fan_out: 17
-  - name: handleQuickTask
-    type: function
-    cc: 3
-  - name: loadTickets
-    type: function
-    cc: 4
-  - name: icon
-    type: function
-    cc: 2
-  - name: AddProjectForm
-    type: function
-    cc: 21
-    flag: split
-    fan_out: 20
-  - name: handleAdd
-    type: function
-    cc: 14
-  - name: ProjectsPanel
-    type: function
-    cc: 12
-    fan_out: 13
-  - name: filtered
-    type: function
-    cc: 2
-  - name: stats
-    type: function
-    cc: 2
-  - name: handleScan
-    type: function
-    cc: 6
-  - name: dir
-    type: function
-    cc: 4
-  - name: result
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
   lines: 59
   classes: 0
@@ -457,94 +290,78 @@ modules:
   - name: issues
     type: function
     cc: 3
-- path: src/proxym/dashboard/components/home.jsx
-  lines: 247
+- path: src/proxym/dashboard/components/voice.jsx
+  lines: 245
   classes: 0
-  methods: 26
-  cc_max: 23
+  methods: 25
+  cc_max: 24
   inbound_deps: 0
   exports:
-  - name: QuickDo
-    type: function
-    cc: 23
-    flag: split
-    fan_out: 11
-  - name: handleSubmit
-    type: function
-    cc: 10
-  - name: r
-    type: function
-    cc: 5
-  - name: HealthCard
-    type: function
-    cc: 10
-  - name: checks
+  - name: VoiceHeader
     type: function
     cc: 3
-  - name: total
+    fan_out: 10
+  - name: h
     type: function
-    cc: 2
-  - name: ok
-    type: function
-    cc: 2
-  - name: alerts
-    type: function
-    cc: 2
-  - name: BudgetMiniCard
-    type: function
-    cc: 8
-  - name: dailyUsed
-    type: function
-    cc: 1
-  - name: monthlyUsed
-    type: function
-    cc: 1
-  - name: monthlyLimit
-    type: function
-    cc: 1
-  - name: remaining
-    type: function
-    cc: 1
-  - name: QueueMiniCard
-    type: function
-    cc: 10
-  - name: load
-    type: function
-    cc: 16
-    flag: split
-  - name: data
-    type: function
-    cc: 1
-  - name: timer
-    type: function
-    cc: 1
-  - name: qs
-    type: function
-    cc: 1
-  - name: running
-    type: function
-    cc: 1
-  - name: done
-    type: function
-    cc: 1
-  - name: RecentActivity
-    type: function
-    cc: 21
-    flag: split
-    fan_out: 14
-  - name: tickets
-    type: function
-    cc: 7
-  - name: jobs
-    type: function
-    cc: 11
-  - name: fmtTime
+    cc: 3
+  - name: VoiceBubbles
     type: function
     cc: 4
-  - name: d
+  - name: VoiceCommands
     type: function
     cc: 1
-  - name: HomeTab
+  - name: VoiceHistoryBox
+    type: function
+    cc: 4
+  - name: u
+    type: function
+    cc: 1
+  - name: SR
+    type: function
+    cc: 1
+  - name: r
+    type: function
+    cc: 2
+  - name: VoiceChat
+    type: function
+    cc: 24
+    flag: split
+    fan_out: 31
+  - name: recRef
+    type: function
+    cc: 3
+  - name: abortRef
+    type: function
+    cc: 3
+  - name: finish
+    type: function
+    cc: 3
+  - name: handleInput
+    type: function
+    cc: 5
+  - name: ctrl
+    type: function
+    cc: 4
+  - name: reply
+    type: function
+    cc: 1
+  - name: startListening
+    type: function
+    cc: 8
+    fan_out: 13
+  - name: text
+    type: function
+    cc: 2
+  - name: stopAll
+    type: function
+    cc: 4
+  - name: onKey
+    type: function
+    cc: 4
+  - name: sc
+    type: function
+    cc: 1
+  - name: label
     type: function
     cc: 1
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
@@ -762,6 +579,80 @@ modules:
   - name: width
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/projects.jsx
+  lines: 440
+  classes: 0
+  methods: 21
+  cc_max: 21
+  inbound_deps: 0
+  exports:
+  - name: useProjects
+    type: function
+    cc: 3
+  - name: refresh
+    type: function
+    cc: 3
+  - name: data
+    type: function
+    cc: 1
+  - name: ProjectHeader
+    type: function
+    cc: 7
+  - name: icon
+    type: function
+    cc: 1
+  - name: ProjectMeta
+    type: function
+    cc: 6
+  - name: ProjectQuickTask
+    type: function
+    cc: 8
+    fan_out: 11
+  - name: handleCreate
+    type: function
+    cc: 4
+  - name: ProjectTicketRow
+    type: function
+    cc: 4
+  - name: cls
+    type: function
+    cc: 1
+  - name: ProjectTicketList
+    type: function
+    cc: 6
+  - name: load
+    type: function
+    cc: 3
+  - name: ProjectCard
+    type: function
+    cc: 4
+  - name: AddProjectForm
+    type: function
+    cc: 21
+    flag: split
+    fan_out: 20
+  - name: handleAdd
+    type: function
+    cc: 14
+  - name: ProjectsPanel
+    type: function
+    cc: 12
+    fan_out: 13
+  - name: filtered
+    type: function
+    cc: 2
+  - name: stats
+    type: function
+    cc: 2
+  - name: handleScan
+    type: function
+    cc: 6
+  - name: dir
+    type: function
+    cc: 4
+  - name: result
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/tasks.jsx
   lines: 327
   classes: 0
@@ -957,50 +848,6 @@ modules:
   - name: count
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/voice_engine.jsx
-  lines: 72
-  classes: 0
-  methods: 12
-  cc_max: 19
-  inbound_deps: 0
-  exports:
-  - name: apiCall
-    type: function
-    cc: 6
-  - name: r
-    type: function
-    cc: 1
-  - name: err
-    type: function
-    cc: 2
-  - name: matchDSL
-    type: function
-    cc: 5
-  - name: t
-    type: function
-    cc: 5
-  - name: m
-    type: function
-    cc: 3
-  - name: captured
-    type: function
-    cc: 1
-  - name: executeDSL
-    type: function
-    cc: 4
-  - name: data
-    type: function
-    cc: 1
-  - name: formatToolResult
-    type: function
-    cc: 19
-    flag: split
-  - name: vms
-    type: function
-    cc: 2
-  - name: logs
-    type: function
-    cc: 3
 - path: src/proxym/dashboard/tickets.py
   lines: 370
   classes: 9
@@ -1263,6 +1110,117 @@ modules:
     type: function
     cc: 6
     fan_out: 10
+- path: src/proxym/dashboard/components/home.jsx
+  lines: 285
+  classes: 0
+  methods: 38
+  cc_max: 12
+  inbound_deps: 0
+  exports:
+  - name: useQuickDo
+    type: function
+    cc: 12
+    fan_out: 10
+  - name: submit
+    type: function
+    cc: 10
+  - name: r
+    type: function
+    cc: 5
+  - name: toolInfo
+    type: function
+    cc: 2
+  - name: onKey
+    type: function
+    cc: 2
+  - name: canSubmit
+    type: function
+    cc: 1
+  - name: QuickDoFeedback
+    type: function
+    cc: 4
+  - name: color
+    type: function
+    cc: 2
+  - name: QuickDoCompact
+    type: function
+    cc: 2
+  - name: q
+    type: function
+    cc: 1
+  - name: QuickDo
+    type: function
+    cc: 5
+  - name: HealthCard
+    type: function
+    cc: 10
+  - name: checks
+    type: function
+    cc: 3
+  - name: total
+    type: function
+    cc: 2
+  - name: ok
+    type: function
+    cc: 2
+  - name: alerts
+    type: function
+    cc: 2
+  - name: BudgetMiniCard
+    type: function
+    cc: 8
+  - name: dailyUsed
+    type: function
+    cc: 1
+  - name: monthlyUsed
+    type: function
+    cc: 1
+  - name: monthlyLimit
+    type: function
+    cc: 1
+  - name: remaining
+    type: function
+    cc: 1
+  - name: QueueMiniCard
+    type: function
+    cc: 10
+  - name: load
+    type: function
+    cc: 5
+  - name: data
+    type: function
+    cc: 1
+  - name: timer
+    type: function
+    cc: 1
+  - name: qs
+    type: function
+    cc: 1
+  - name: running
+    type: function
+    cc: 1
+  - name: done
+    type: function
+    cc: 1
+  - name: ms
+    type: function
+    cc: 1
+  - name: ActivityRow
+    type: function
+    cc: 2
+  - name: RecentActivity
+    type: function
+    cc: 2
+    fan_out: 11
+  - name: tickets
+    type: function
+    cc: 1
+  - name: jobs
+    type: function
+    cc: 1
+  - name: HomeTab
+    type: function
+    cc: 1
 - path: src/proxym/cli/diagnostics.py
   lines: 151
   classes: 0
@@ -1333,6 +1291,91 @@ modules:
   - name: skipped
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/voice_engine.jsx
+  lines: 150
+  classes: 0
+  methods: 30
+  cc_max: 11
+  inbound_deps: 2
+  exports:
+  - name: apiCall
+    type: function
+    cc: 6
+  - name: r
+    type: function
+    cc: 1
+  - name: err
+    type: function
+    cc: 2
+  - name: matchDSL
+    type: function
+    cc: 5
+  - name: t
+    type: function
+    cc: 5
+  - name: m
+    type: function
+    cc: 3
+  - name: captured
+    type: function
+    cc: 1
+  - name: executeDSL
+    type: function
+    cc: 4
+  - name: data
+    type: function
+    cc: 1
+  - name: setVoiceCredentials
+    type: function
+    cc: 1
+  - name: vms
+    type: function
+    cc: 2
+  - name: logs
+    type: function
+    cc: 3
+  - name: formatToolResult
+    type: function
+    cc: 2
+  - name: fn
+    type: function
+    cc: 1
+  - name: dsl
+    type: function
+    cc: 1
+  - name: label
+    type: function
+    cc: 1
+  - name: reply
+    type: function
+    cc: 1
+  - name: langHint
+    type: function
+    cc: 1
+  - name: res
+    type: function
+    cc: 1
+  - name: name
+    type: function
+    cc: 1
+  - name: result
+    type: function
+    cc: 1
+  - name: processVoiceInput
+    type: function
+    cc: 11
+  - name: dslReply
+    type: function
+    cc: 5
+  - name: messages
+    type: function
+    cc: 5
+  - name: msg
+    type: function
+    cc: 5
+  - name: toolReply
+    type: function
+    cc: 1
 - path: scripts/seed_sprint8.py
   lines: 229
   classes: 0
@@ -2644,25 +2687,6 @@ modules:
   - name: delete_sprint
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/layout.jsx
-  lines: 81
-  classes: 0
-  methods: 4
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: ALL_TAB_IDS
-    type: function
-    cc: 3
-  - name: DashboardHeader
-    type: function
-    cc: 3
-  - name: TabNav
-    type: function
-    cc: 6
-  - name: isMoreActive
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/models.jsx
   lines: 40
   classes: 0
@@ -3249,6 +3273,22 @@ modules:
   - name: put
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/layout.jsx
+  lines: 58
+  classes: 0
+  methods: 3
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: ALL_TAB_IDS
+    type: function
+    cc: 3
+  - name: DashboardHeader
+    type: function
+    cc: 3
+  - name: TabNav
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/voice_schemas.jsx
   lines: 187
   classes: 0
@@ -3620,7 +3660,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: scripts/evaluate_llm_work.sh
-  lines: 115
+  lines: 171
   classes: 0
   methods: 2
   cc_max: 0
@@ -3735,8 +3775,8 @@ modules:
   inbound_deps: 0
 hotspots:
 - name: VoiceChat
-  fan_out: 54
-  note: Orchestrates 54 calls
+  fan_out: 31
+  note: Orchestrates 31 calls
 - name: run_all_tests
   fan_out: 28
   note: Run all diagnostic tests and return comprehensive status.
@@ -3772,10 +3812,6 @@ refactoring:
     impact: high
     effort: low
     module: diagnostics.jsx
-  - action: Split VoiceChat (CC=70 → target CC<10)
-    impact: high
-    effort: low
-    module: voice.jsx
   - action: Split LogPanel (CC=34 → target CC<10)
     impact: high
     effort: low
@@ -3784,10 +3820,6 @@ refactoring:
     impact: high
     effort: low
     module: vms.jsx
-  - action: Split ProjectCard (CC=30 → target CC<10)
-    impact: high
-    effort: low
-    module: projects.jsx
   - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -3807,11 +3839,7 @@ refactoring:
     impact: medium
     effort: low
     module: _diag_providers.py
-  - action: Split processInput (CC=20 → target CC<10)
-    impact: medium
-    effort: low
-    module: voice.jsx
-  - action: Split formatToolResult (CC=19 → target CC<10)
+  - action: Split VoiceChat (CC=24 → target CC<10)
     impact: medium
     effort: low
     module: voice.jsx
@@ -3819,11 +3847,23 @@ refactoring:
     impact: medium
     effort: low
     module: tasks.jsx
-  - action: Split formatToolResult (CC=19 → target CC<10)
+  - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
-    module: voice_engine.jsx
-  - action: Split table (CC=21 → target CC<10)
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split table_body_rows (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split no_rows (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split footer (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split ratio_columns (CC=21 → target CC<10)
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
@@ -3839,7 +3879,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.7
-  critical: 71
-  lines: 35347
+  cc_avg: 3.5
+  critical: 64
+  lines: 35477
   note: Automated analysis
