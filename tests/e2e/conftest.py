@@ -27,9 +27,11 @@ def tmp_projects(tmp_path):
     """3 testowe projekty + 1 hidden."""
     (tmp_path / "python-app" / ".git").mkdir(parents=True)
     (tmp_path / "python-app" / "pyproject.toml").write_text("[project]\nname='app'")
+    (tmp_path / "js-app").mkdir()
     (tmp_path / "js-app" / "package.json").write_text(
         '{"name":"js-app","dependencies":{"react":"18"}}'
     )
+    (tmp_path / "rust-app").mkdir()
     (tmp_path / "rust-app" / "Cargo.toml").write_text('[package]\nname = "rust-app"')
     (tmp_path / ".hidden").mkdir()
     return tmp_path
@@ -72,14 +74,14 @@ def ticket_id(client, project_id):
 
 @pytest.fixture
 def failed_ticket_id(client, project_id):
-    """Ticket ze statusem failed."""
+    """Ticket ze statusem cancelled (brak 'failed' w TicketStatus enum)."""
     r = client.post("/dashboard/tickets", json={
         "task": "ticket that will fail",
         "project_id": project_id,
     })
     assert r.status_code == 200, f"Failed to create ticket: {r.text}"
     tid = r.json()["id"]
-    client.put(f"/dashboard/tickets/{tid}", json={"status": "failed"})
+    client.put(f"/dashboard/tickets/{tid}", json={"status": "cancelled"})
     client.post(f"/dashboard/tickets/{tid}/comment", json={
         "author": "aider",
         "content": "aider ❌ failed — SyntaxError: unexpected indent line 42",

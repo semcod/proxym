@@ -12,8 +12,6 @@ Covers:
   - Agent end-to-end completion test
 """
 
-from __future__ import annotations
-
 import asyncio
 import structlog
 from typing import Any

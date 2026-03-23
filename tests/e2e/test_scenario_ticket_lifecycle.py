@@ -80,8 +80,8 @@ class TestTicketStatusTransitions:
         })
         tid = r.json()["id"]
 
-        # Simulate failure update
-        client.put(f"/dashboard/tickets/{tid}", json={"status": "failed"})
+        # Simulate failure update (TicketStatus has no 'failed'; use 'cancelled')
+        client.put(f"/dashboard/tickets/{tid}", json={"status": "cancelled"})
         client.post(f"/dashboard/tickets/{tid}/comment", json={
             "author": "aider",
             "content": "aider ❌ failed — SyntaxError: unexpected indent line 42",
@@ -89,7 +89,7 @@ class TestTicketStatusTransitions:
 
         r2 = client.get(f"/dashboard/tickets/{tid}")
         t = r2.json()
-        assert t["status"] in ("failed", "error")
+        assert t["status"] == "cancelled"
         assert any(
             "failed" in c.get("content", "").lower()
             for c in t.get("comments", [])

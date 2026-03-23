@@ -173,12 +173,12 @@ function TasksPanel() {
   const [view, setView] = useState("board"); // board | list
   const [filterStatus, setFilterStatus] = useState("");
 
-  const filtered = useMemo(() => {
+  const filtered = React.useMemo(() => {
     if (!filterStatus) return tickets;
     return tickets.filter(t => t.status === filterStatus);
   }, [tickets, filterStatus]);
 
-  const boardColumns = useMemo(() => {
+  const boardColumns = React.useMemo(() => {
     const cols = {};
     // Simplified board columns: Backlog, To Do, In Progress, Done, Failed
     const boardStatuses = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled"];
