@@ -5,7 +5,7 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 111
-- **Lines**: 31381
+- **Lines**: 31879
 - **Functions**: 1025
 - **Classes**: 106
 - **Avg CC**: 3.6
@@ -94,12 +94,12 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (11 files, 1563L, 103 functions)
+### src/proxym/dashboard/ (11 files, 1588L, 103 functions)
 
 - `tickets.py` — 370L, 23 methods, CC↑17
 - `_system.py` — 139L, 6 methods, CC↑13
 - `panel.jsx` — 38L, 6 methods, CC↑12
-- `_projects_api.py` — 179L, 9 methods, CC↑10
+- `_projects_api.py` — 182L, 9 methods, CC↑10
 - `_vms.py` — 175L, 12 methods, CC↑7
 - _6 more files_
 
@@ -128,9 +128,9 @@
 
 - `formatters.js` — 34L, 12 methods, CC↑7
 
-### src/proxym/mcp/ (10 files, 1013L, 36 functions)
+### src/proxym/mcp/ (10 files, 1014L, 36 functions)
 
-- `client.py` — 150L, 4 methods, CC↑6
+- `client.py` — 151L, 4 methods, CC↑6
 - `router.py` — 95L, 4 methods, CC↑5
 - `_tools_tickets.py` — 198L, 5 methods, CC↑4
 - `_tools_vm.py` — 195L, 6 methods, CC↑4
@@ -148,24 +148,24 @@
 - `watchdog.py` — 206L, 13 methods, CC↑7
 - `health_events.py` — 93L, 7 methods, CC↑6
 
-### src/proxym/projects/ (1 files, 275L, 14 functions)
+### src/proxym/projects/ (1 files, 281L, 14 functions)
 
-- `__init__.py` — 275L, 14 methods, CC↑21
+- `__init__.py` — 281L, 14 methods, CC↑21
 
 ### src/proxym/providers/ (1 files, 331L, 4 functions)
 
 - `__init__.py` — 331L, 4 methods, CC↑8
 
-### src/proxym/router/ (2 files, 620L, 28 functions)
+### src/proxym/router/ (2 files, 622L, 28 functions)
 
-- `__init__.py` — 355L, 14 methods, CC↑9
+- `__init__.py` — 357L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 625L, 29 functions)
+### src/proxym/tools/ (3 files, 627L, 29 functions)
 
 - `__init__.py` — 227L, 9 methods, CC↑7
 - `adapters.py` — 184L, 8 methods, CC↑5
-- `executor.py` — 214L, 12 methods, CC↑5
+- `executor.py` — 216L, 12 methods, CC↑5
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 

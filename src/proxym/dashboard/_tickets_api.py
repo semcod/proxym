@@ -173,9 +173,28 @@ async def get_ticket(ticket_id: str):
 
 
 @router.put("/tickets/{ticket_id}")
-async def update_ticket(ticket_id: str, req: UpdateTicketReq):
+async def update_ticket(
+    ticket_id: str,
+    task: str | None = Body(None),
+    title: str | None = Body(None),
+    project_id: str | None = Body(None),
+    description: str | None = Body(None),
+    status: str | None = Body(None),
+    priority: str | None = Body(None),
+    type: str | None = Body(None),
+    sprint_id: str | None = Body(None),
+    tags: list[str] | None = Body(None),
+    files: list[str] | None = Body(None),
+    estimated_hours: float | None = Body(None),
+    actual_hours: float | None = Body(None),
+):
     """Update a ticket's fields."""
-    updates = {k: v for k, v in req.model_dump().items() if v is not None}
+    updates = {k: v for k, v in {
+        "task": task, "title": title, "project_id": project_id,
+        "description": description, "status": status, "priority": priority,
+        "type": type, "sprint_id": sprint_id, "tags": tags,
+        "files": files, "estimated_hours": estimated_hours, "actual_hours": actual_hours,
+    }.items() if v is not None}
     ticket = _tickets().update_ticket(ticket_id, updates)
     if not ticket:
         raise HTTPException(404, "Ticket not found")
@@ -192,18 +211,27 @@ async def delete_ticket(ticket_id: str):
 
 @router.post("/tickets/{ticket_id}/assign")
 @log_call()
-async def assign_ticket_tool(ticket_id: str, req: AssignToolReq):
+async def assign_ticket_tool(
+    ticket_id: str,
+    tool: str = Body(...),
+    agent_mode: str = Body(""),
+    model: str = Body(""),
+):
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
-    assignment = ToolAssignment(tool=req.tool, agent_mode=req.agent_mode, model=req.model)
+    assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model)
     if _tickets().assign_tool(ticket_id, assignment):
         return {"ok": True, "ticket": _tickets().get_ticket(ticket_id).summary()}
     raise HTTPException(404, "Ticket not found")
 
 
 @router.post("/tickets/{ticket_id}/comment")
-async def add_ticket_comment(ticket_id: str, req: AddCommentReq):
+async def add_ticket_comment(
+    ticket_id: str,
+    author: str = Body(""),
+    content: str = Body(...),
+):
     """Add a comment to a ticket (from any tool or user)."""
-    comment = TicketComment(author=req.author, content=req.content)
+    comment = TicketComment(author=author, content=content)
     if _tickets().add_comment(ticket_id, comment):
         return {"ok": True}
     raise HTTPException(404, "Ticket not found")

@@ -177,6 +177,14 @@ async def project_tickets(project_id: str) -> list[dict[str, Any]]:
 @router.post("/projects/{project_id}/tickets")
 async def create_project_ticket(project_id: str, req: dict[str, Any]) -> dict[str, Any]:
     """Stwórz ticket od razu powiązany z projektem."""
+    # Ensure project exists
+    project = _get_registry().get(project_id)
+    if not project:
+        raise HTTPException(404, f"Project {project_id} not found")
+
     from proxym.dashboard._tickets_api import CreateTicketReq, create_ticket
-    req["project_id"] = project_id
-    return await create_ticket(CreateTicketReq(**req))
+
+    payload = dict(req or {})
+    payload["project_id"] = project_id
+    ticket_req = CreateTicketReq(**payload)
+    return await create_ticket(**ticket_req.model_dump())

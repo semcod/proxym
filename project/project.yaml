@@ -3,11 +3,11 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T09:41:26Z'
+  analyzed_at: '2026-03-23T09:49:31Z'
   tool: code2llm
   stats:
     files: 111
-    lines: 31381
+    lines: 31879
     functions: 1025
     classes: 106
 health:
@@ -718,7 +718,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/projects/__init__.py
-  lines: 275
+  lines: 281
   classes: 4
   methods: 14
   cc_max: 21
@@ -739,10 +739,10 @@ modules:
     methods:
     - name: scan_directory
       cc: 7
-      fan_out: 14
+      fan_out: 15
     - name: add_git_repo
       cc: 3
-      fan_out: 10
+      fan_out: 11
     - name: _enrich_local
       cc: 21
       flag: split
@@ -1171,7 +1171,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/dashboard/_projects_api.py
-  lines: 179
+  lines: 182
   classes: 3
   methods: 9
   cc_max: 10
@@ -1195,7 +1195,7 @@ modules:
   - name: add_project
     type: function
     cc: 10
-    fan_out: 14
+    fan_out: 15
   - name: update_project
     type: function
     cc: 4
@@ -1422,7 +1422,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/router/__init__.py
-  lines: 355
+  lines: 357
   classes: 1
   methods: 14
   cc_max: 9
@@ -1434,7 +1434,7 @@ modules:
   - name: analyze_request
     type: function
     cc: 7
-    fan_out: 16
+    fan_out: 17
 - path: src/proxym/router/strategy.py
   lines: 265
   classes: 3
@@ -1964,7 +1964,7 @@ modules:
   classes: 0
   methods: 8
   cc_max: 7
-  inbound_deps: 9
+  inbound_deps: 13
   exports:
   - name: get_log_buffer
     type: function
@@ -2276,7 +2276,7 @@ modules:
     type: function
     cc: 6
 - path: src/proxym/mcp/client.py
-  lines: 150
+  lines: 151
   classes: 2
   methods: 4
   cc_max: 6
@@ -2439,7 +2439,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/tools/executor.py
-  lines: 214
+  lines: 216
   classes: 3
   methods: 12
   cc_max: 5
@@ -2526,7 +2526,7 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 250
+  lines: 264
   classes: 6
   methods: 14
   cc_max: 4
@@ -2556,7 +2556,7 @@ modules:
   - name: create_ticket
     type: function
     cc: 4
-    fan_out: 12
+    fan_out: 13
   - name: ticket_board
     type: function
     cc: 1
@@ -2840,7 +2840,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/_tools_api.py
-  lines: 170
+  lines: 178
   classes: 2
   methods: 13
   cc_max: 3
@@ -3459,5 +3459,5 @@ evolution:
 - date: '2026-03-23'
   cc_avg: 3.6
   critical: 58
-  lines: 31381
+  lines: 31879
   note: Automated analysis

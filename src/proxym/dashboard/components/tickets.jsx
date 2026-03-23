@@ -59,7 +59,7 @@ function TicketCard({ ticket, onUpdate, sprints }) {
   const [assigning, setAssigning] = useState(false);
 
   const handleStatusChange = async (newStatus) => {
-    await post(`/dashboard/tickets/${ticket.id}`, { status: newStatus }, "PUT");
+    await put(`/dashboard/tickets/${ticket.id}`, { status: newStatus });
     onUpdate();
   };
 
