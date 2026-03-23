@@ -1,326 +1,507 @@
-// components/voice.jsx — Voice chat panel using Web Speech API.
-// STT: SpeechRecognition (Chrome/Edge native) with MediaRecorder fallback.
-// TTS: SpeechSynthesis (native) for reading LLM responses aloud.
-// Depends on: React (global), Card (ui.jsx), _api()/_headers() (api.js)
+/**
+ * components/voice.jsx
+ *
+ * Action-first voice panel:
+ * - If ACTION_SCHEMA matches: call REST endpoint directly (no LLM)
+ * - Otherwise: call LLM with tool_calling and dispatch tool calls to REST
+ */
 
-// ── Speech support detection ───────────────────────────────────
+// ACTION SCHEMA
+const ACTION_SCHEMA = [
+  {
+    patterns: [/uruchom\s+vscode/i, /start\s+vscode/i, /włącz\s+vscode/i, /otwórz\s+vscode/i, /open\s+vscode/i],
+    action: { method: 'POST', path: '/api/v1/vscode/start' },
+    confirm: false,
+    label: 'Uruchamiam VS Code Web…',
+    success: (d) => `VS Code uruchomiony. ${d.url ? 'Otwieramy: ' + d.url : 'Dostępny na porcie 8080.'}`,
+    then: (d) => { if (d.url) window.open(d.url, '_blank'); },
+  },
+  {
+    patterns: [/zatrzymaj\s+vscode/i, /stop\s+vscode/i, /wyłącz\s+vscode/i],
+    action: { method: 'POST', path: '/api/v1/vscode/stop' },
+    label: 'Zatrzymuję VS Code Web…',
+    success: () => 'VS Code zatrzymany.',
+  },
+  {
+    patterns: [/status\s+vscode/i, /czy\s+vscode\s+działa/i],
+    action: { method: 'GET', path: '/api/v1/vscode/status' },
+    label: 'Sprawdzam VS Code…',
+    success: (d) => `VS Code: ${d.running ? `działa na porcie ${d.port}` : 'zatrzymany'}.`,
+  },
+  {
+    patterns: [/pokaż\s+(vm|maszyn)/i, /lista\s+(vm|maszyn)/i, /jakie\s+maszyny/i, /show\s+vms?/i, /list\s+vms?/i],
+    action: { method: 'GET', path: '/api/v1/vms' },
+    label: 'Pobieram listę VM-ów…',
+    success: (d) => {
+      const vms = d.vms || d || [];
+      if (!vms.length) return 'Brak VM-ów. Utwórz przez: proxym vm create.';
+      const running = vms.filter(v => v.state === 'running');
+      return `Masz ${vms.length} VM-ów, ${running.length} uruchomionych: ${running.map(v => v.vm_id || v.id).join(', ') || 'żaden'}.`;
+    },
+  },
+  {
+    patterns: [/uruchom\s+vm\s+([a-z0-9_-]+)/i, /start\s+vm\s+([a-z0-9_-]+)/i, /włącz\s+([a-z0-9_-]+)/i],
+    captureGroup: 1,
+    action: { method: 'POST', path: '/api/v1/vms/{0}/start' },
+    label: (id) => `Uruchamiam VM ${id}…`,
+    success: (d) => `VM ${d.vm_id || ''} uruchomiony.`,
+  },
+  {
+    patterns: [/zatrzymaj\s+vm\s+([a-z0-9_-]+)/i, /stop\s+vm\s+([a-z0-9_-]+)/i, /wyłącz\s+([a-z0-9_-]+)/i],
+    captureGroup: 1,
+    action: { method: 'POST', path: '/api/v1/vms/{0}/stop' },
+    label: (id) => `Zatrzymuję VM ${id}…`,
+    success: (d) => `VM ${d.vm_id || ''} zatrzymany.`,
+  },
+  {
+    patterns: [/snapshot\s+([a-z0-9_-]+)/i, /zapisz\s+stan\s+([a-z0-9_-]+)/i],
+    captureGroup: 1,
+    action: { method: 'POST', path: '/api/v1/vms/{0}/snapshot' },
+    label: (id) => `Tworzę snapshot VM ${id}…`,
+    success: () => 'Snapshot utworzony.',
+  },
+  {
+    patterns: [/ile\s+wydałem/i, /koszty/i, /budżet/i, /costs?/i, /how\s+much/i],
+    action: { method: 'GET', path: '/api/v1/dashboard/costs/summary' },
+    label: 'Sprawdzam koszty…',
+    success: (d) => {
+      const daily = (d.daily_usd || 0).toFixed(3);
+      const monthly = (d.monthly_usd || 0).toFixed(2);
+      return `Dziś: $${daily}. Miesiąc: $${monthly}.`;
+    },
+  },
+  {
+    patterns: [/^status$/i, /jak\s+idzie/i, /co\s+działa/i, /pokaż\s+stan/i, /system\s+status/i],
+    action: { method: 'GET', path: '/health' },
+    label: 'Sprawdzam status…',
+    success: (d) => `proxym ${d.status === 'ok' ? 'działa poprawnie' : 'ma problemy'}. Wersja: ${d.version || '?'}.`,
+  },
+  {
+    patterns: [/logi?/i, /błędy?/i, /co\s+się\s+stało/i, /logs?/i, /errors?/i],
+    action: { method: 'GET', path: '/api/v1/logs?lines=5&level=error' },
+    label: 'Pobieramy logi…',
+    success: (d) => {
+      const logs = d.logs || [];
+      if (!logs.length) return 'Brak błędów.';
+      return `${logs.length} błędów. Ostatni: ${logs[0].message?.slice(0, 80) || '?'}`;
+    },
+  },
+  {
+    patterns: [/jakie\s+modele/i, /dostępne\s+modele/i, /list\s+models/i, /show\s+models/i],
+    action: { method: 'GET', path: '/v1/models' },
+    label: 'Pobieramy modele…',
+    success: (d) => {
+      const ids = (d.data || []).map(m => m.id).join(', ');
+      return `Dostępne modele: ${ids}.`;
+    },
+  },
+  {
+    patterns: [/test\s+routing/i, /sprawdź\s+routing/i, /czy\s+działa\s+ollama/i, /test\s+ollama/i],
+    action: { method: 'GET', path: '/api/v1/routing/test' },
+    label: 'Testuję routing…',
+    success: (d) => {
+      const routes = d.routing || {};
+      const ok = Object.entries(routes).filter(([, v]) => v.status === 'ok').map(([k]) => k);
+      const fail = Object.entries(routes).filter(([, v]) => v.status !== 'ok').map(([k]) => k);
+      return `Działa: ${ok.join(', ') || 'żaden'}. Niedostępne: ${fail.join(', ') || 'żaden'}.`;
+    },
+  },
+  {
+    patterns: [/pokaż\s+konta/i, /lista\s+kont/i, /jakie\s+konta/i, /list\s+accounts/i],
+    action: { method: 'GET', path: '/api/v1/accounts' },
+    label: 'Pobieramy konta…',
+    success: (d) => {
+      const accounts = d.accounts || d || [];
+      return `Masz ${accounts.length} kont API: ${accounts.map(a => a.label || a.id).join(', ')}.`;
+    },
+  },
+];
 
-const _SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-const _hasSpeechAPI = !!_SpeechRecognition;
-const _hasSynthesis = !!window.speechSynthesis;
+// TOOL SCHEMA (LLM tool_calling)
+const TOOL_SCHEMA = [
+  {
+    type: 'function',
+    function: {
+      name: 'vscode_start',
+      description: 'Uruchom usługę VS Code Web',
+      parameters: { type: 'object', properties: {}, required: [] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'vm_action',
+      description: 'Zarządzaj maszyną wirtualną (start/stop/pause/snapshot)',
+      parameters: {
+        type: 'object',
+        properties: {
+          vm_id: { type: 'string', description: 'ID maszyny wirtualnej' },
+          action: { type: 'string', enum: ['start', 'stop', 'pause', 'snapshot', 'list'] },
+        },
+        required: ['action'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_costs',
+      description: 'Pobierz podsumowanie kosztów API',
+      parameters: { type: 'object', properties: {}, required: [] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_status',
+      description: 'Sprawdź status systemu proxym',
+      parameters: { type: 'object', properties: {}, required: [] },
+    },
+  },
+  {
+    type: 'function',
+    function: {
+      name: 'get_logs',
+      description: 'Pobierz ostatnie logi błędów',
+      parameters: {
+        type: 'object',
+        properties: {
+          level: { type: 'string', enum: ['all', 'error', 'warning', 'info'], default: 'error' },
+          lines: { type: 'integer', default: 10 },
+        },
+        required: [],
+      },
+    },
+  },
+];
 
-// ── VoiceChat component ────────────────────────────────────────
+const TOOL_DISPATCH = {
+  vscode_start: () => apiCall('POST', '/api/v1/vscode/start'),
+  vm_action: ({ action, vm_id }) => {
+    if (action === 'list') return apiCall('GET', '/api/v1/vms');
+    if (!vm_id) return apiCall('GET', '/api/v1/vms');
+    return apiCall('POST', `/api/v1/vms/${vm_id}/${action}`);
+  },
+  get_costs: () => apiCall('GET', '/api/v1/dashboard/costs/summary'),
+  get_status: () => apiCall('GET', '/health'),
+  get_logs: ({ level = 'error', lines = 10 } = {}) => apiCall('GET', `/api/v1/logs?lines=${lines}&level=${level}`),
+};
 
-function VoiceChat() {
-  const [messages, setMessages] = useState([]);
-  const [input, setInput] = useState("");
-  const [listening, setListening] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const [ttsEnabled, setTtsEnabled] = useState(true);
-  const [model, setModel] = useState("cheap");
-  const [lang, setLang] = useState("pl-PL");
-  const [error, setError] = useState(null);
+let _proxymBase = '', _apiKey = '';
 
-  const recognitionRef = React.useRef(null);
-  const messagesEndRef = React.useRef(null);
+async function apiCall(method, path, body = null) {
+  const opts = {
+    method,
+    headers: {
+      'Authorization': `Bearer ${_apiKey}`,
+      'Content-Type': 'application/json',
+    },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(`${_proxymBase}${path}`, opts);
+  if (!r.ok) {
+    const err = await r.json().catch(() => ({ detail: r.statusText }));
+    throw new Error(err.detail || `HTTP ${r.status}`);
+  }
+  return r.json().catch(() => ({}));
+}
 
-  // Auto-scroll to bottom
-  useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages]);
+function matchDSL(text) {
+  const t = text.trim();
+  for (const rule of ACTION_SCHEMA) {
+    for (const pattern of rule.patterns) {
+      const m = t.match(pattern);
+      if (m) {
+        const captured = rule.captureGroup != null ? m[rule.captureGroup] : null;
+        return { rule, captured };
+      }
+    }
+  }
+  return null;
+}
 
-  // ── STT: Start/stop listening ──────────────────────────────
+async function executeDSL(rule, captured) {
+  let { method, path } = rule.action;
+  if (captured) path = path.replace('{0}', captured);
+  const data = await apiCall(method, path);
+  if (rule.then) rule.then(data);
+  return typeof rule.success === 'function' ? rule.success(data) : 'Gotowe.';
+}
 
-  const startListening = useCallback(() => {
-    if (!_hasSpeechAPI) {
-      setError("SpeechRecognition niedostępne w tej przeglądarce. Użyj Chrome lub Edge.");
+function VoiceChat({ proxymBase, apiKey, model: initialModel = 'cheap' }) {
+  _proxymBase = proxymBase;
+  _apiKey = apiKey;
+
+  const h = React.createElement;
+  const [state, setState] = React.useState('idle');
+  const [transcript, setTranscript] = React.useState('');
+  const [response, setResponse] = React.useState('');
+  const [statusMsg, setStatusMsg] = React.useState('');
+  const [history, setHistory] = React.useState([]);
+  const [error, setError] = React.useState('');
+  const [ttsEnabled, setTtsEnabled] = React.useState(true);
+  const [model, setModel] = React.useState(initialModel);
+  const [lang, setLang] = React.useState('pl-PL');
+
+  const recRef = React.useRef(null);
+  const abortRef = React.useRef(null);
+
+  const hasSR = !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+  const hasTTS = !!(window.speechSynthesis);
+
+  function startListening() {
+    if (state !== 'idle') return;
+    setError('');
+    setTranscript('');
+    setResponse('');
+    setStatusMsg('');
+    if (window.speechSynthesis?.speaking) window.speechSynthesis.cancel();
+
+    if (!hasSR) {
+      setError('Brak Web Speech API. Użyj Chrome lub Edge.');
       return;
     }
-    setError(null);
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const r = new SR();
+    r.lang = lang;
+    r.continuous = false;
+    r.interimResults = true;
 
-    const recognition = new _SpeechRecognition();
-    recognition.continuous = false;
-    recognition.interimResults = true;
-    recognition.lang = lang;
-
-    recognition.onstart = () => setListening(true);
-
-    recognition.onresult = (event) => {
-      const transcript = Array.from(event.results)
-        .map(r => r[0].transcript)
-        .join("");
-      setInput(transcript);
-
-      // If final result, auto-send
-      if (event.results[event.results.length - 1].isFinal) {
-        setTimeout(() => {
-          if (transcript.trim()) sendMessage(transcript.trim());
-        }, 300);
+    r.onstart = () => setState('listening');
+    r.onerror = (e) => { setError(`Mikrofon: ${e.error}`); setState('idle'); };
+    r.onend = () => { if (state === 'listening') setState('idle'); };
+    r.onresult = (e) => {
+      const text = Array.from(e.results).map(r => r[0].transcript).join('');
+      setTranscript(text);
+      if (e.results[e.results.length - 1].isFinal) {
+        r.stop();
+        processInput(text);
       }
     };
+    recRef.current = r;
+    r.start();
+  }
 
-    recognition.onerror = (event) => {
-      if (event.error !== "aborted") {
-        setError(`STT: ${event.error}`);
+  function stopAll() {
+    recRef.current?.abort();
+    window.speechSynthesis?.cancel();
+    abortRef.current?.abort();
+    setState('idle');
+  }
+
+  async function processInput(text) {
+    if (!text.trim()) return;
+    setState('thinking');
+
+    const dsl = matchDSL(text);
+    if (dsl) {
+      const label = typeof dsl.rule.label === 'function' ? dsl.rule.label(dsl.captured) : (dsl.rule.label || 'Wykonuję…');
+      setStatusMsg(label);
+      try {
+        const reply = await executeDSL(dsl.rule, dsl.captured);
+        setResponse(reply);
+        setStatusMsg('');
+        finish(reply, text);
+      } catch (e) {
+        setError(`Błąd akcji: ${e.message}`);
+        setState('idle');
       }
-      setListening(false);
-    };
+      return;
+    }
 
-    recognition.onend = () => setListening(false);
+    setStatusMsg('Pytam model…');
+    const messages = [
+      {
+        role: 'system',
+        content:
+          'Jesteś asystentem zarządzającym proxym. ' +
+          'ZAWSZE używaj dostępnych narzędzi zamiast opisywać jak coś zrobić. ' +
+          'Gdy użytkownik pyta o status, koszty, VM-y lub VS Code — wywołaj odpowiednie narzędzie. ' +
+          'Odpowiadaj maksymalnie 1–2 zdaniami po ' + (lang === 'pl-PL' ? 'polsku' : 'angielsku') + '. ' +
+          'Nie pisz instrukcji krok po kroku — działaj.',
+      },
+      ...history,
+      { role: 'user', content: text },
+    ];
 
-    recognitionRef.current = recognition;
-    recognition.start();
-  }, [lang]);
-
-  const stopListening = useCallback(() => {
-    recognitionRef.current?.stop();
-    setListening(false);
-  }, []);
-
-  // ── TTS: Speak response ────────────────────────────────────
-
-  const speak = useCallback((text) => {
-    if (!_hasSynthesis || !ttsEnabled) return;
-
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = lang;
-    utterance.rate = 1.0;
-    utterance.onstart = () => setSpeaking(true);
-    utterance.onend = () => setSpeaking(false);
-    utterance.onerror = () => setSpeaking(false);
-    window.speechSynthesis.speak(utterance);
-  }, [lang, ttsEnabled]);
-
-  const stopSpeaking = useCallback(() => {
-    window.speechSynthesis.cancel();
-    setSpeaking(false);
-  }, []);
-
-  // ── Send message to LLM ───────────────────────────────────
-
-  const sendMessage = useCallback(async (text) => {
-    if (!text?.trim()) return;
-
-    const userMsg = { role: "user", content: text.trim(), ts: Date.now() };
-    setMessages(prev => [...prev, userMsg]);
-    setInput("");
-    setLoading(true);
-    setError(null);
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
 
     try {
-      const chatMessages = [
-        { role: "system", content: "Jesteś pomocnym asystentem AI. Odpowiadaj zwięźle po polsku." },
-        ...messages.slice(-10).map(m => ({ role: m.role, content: m.content })),
-        { role: "user", content: text.trim() },
-      ];
-
-      const r = await fetch(`${_api()}/v1/chat/completions`, {
-        method: "POST",
-        headers: _headers(),
+      const res = await fetch(`${proxymBase}/v1/chat/completions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        signal: ctrl.signal,
         body: JSON.stringify({
           model,
-          messages: chatMessages,
-          max_tokens: 1024,
-          temperature: 0.7,
+          messages,
+          tools: TOOL_SCHEMA,
+          tool_choice: 'auto',
+          stream: false,
+          max_tokens: 300,
         }),
       });
 
-      if (!r.ok) {
-        const err = await r.text();
-        throw new Error(`HTTP ${r.status}: ${err.slice(0, 100)}`);
+      const data = await res.json();
+      const msg = data.choices?.[0]?.message;
+
+      if (msg?.tool_calls?.length) {
+        for (const tc of msg.tool_calls) {
+          const name = tc.function.name;
+          let args = {};
+          try { args = JSON.parse(tc.function.arguments || '{}'); } catch {}
+
+          setStatusMsg(`Wywołuję: ${name}…`);
+          if (TOOL_DISPATCH[name]) {
+            const toolResult = await TOOL_DISPATCH[name](args);
+            const toolReply = formatToolResult(name, toolResult);
+            setResponse(toolReply);
+            setStatusMsg('');
+            finish(toolReply, text);
+            return;
+          }
+        }
       }
 
-      const data = await r.json();
-      const content = data.choices?.[0]?.message?.content || "(brak odpowiedzi)";
-      const assistantMsg = {
-        role: "assistant",
-        content,
-        ts: Date.now(),
-        model: data.model || model,
-      };
-
-      setMessages(prev => [...prev, assistantMsg]);
-
-      // TTS: read response aloud
-      if (ttsEnabled) speak(content);
-
+      const textReply = msg?.content || 'Brak odpowiedzi.';
+      setResponse(textReply);
+      setStatusMsg('');
+      finish(textReply, text);
     } catch (e) {
-      setError(e.message);
-    } finally {
-      setLoading(false);
+      if (e.name !== 'AbortError') {
+        setError(`LLM: ${e.message}`);
+        setState('idle');
+      }
     }
-  }, [messages, model, ttsEnabled, speak]);
+  }
 
-  // ── Keyboard shortcut: Space to toggle mic ─────────────────
+  function formatToolResult(name, data) {
+    switch (name) {
+      case 'vscode_start':
+        if (data.url) window.open(data.url, '_blank');
+        return `VS Code ${data.running ? 'uruchomiony' : 'jest już uruchomiony'}. ${data.url || ''}`;
+      case 'vm_action': {
+        const vms = data.vms || data || [];
+        if (Array.isArray(vms)) {
+          return `Masz ${vms.length} VM-ów, ${vms.filter(v => v.state === 'running').length} aktywnych.`;
+        }
+        return `Operacja na VM zakończona.`;
+      }
+      case 'get_costs':
+        return `Dziś: $${(data.daily_usd || 0).toFixed(3)}. Miesiąc: $${(data.monthly_usd || 0).toFixed(2)}.`;
+      case 'get_status':
+        return `proxym ${data.status === 'ok' ? 'działa' : 'ma problem'}.`;
+      case 'get_logs': {
+        const logs = data.logs || [];
+        return logs.length ? `${logs.length} błędów. Ostatni: ${logs[0].message?.slice(0, 60)}.` : 'Brak błędów.';
+      }
+      default:
+        return JSON.stringify(data).slice(0, 100);
+    }
+  }
 
-  useEffect(() => {
-    const handler = (e) => {
-      // Only if not typing in input
-      if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
-      if (e.code === "Space" && !e.repeat) {
+  function finish(text, userText) {
+    setHistory(h => [
+      ...h.slice(-10),
+      { role: 'user', content: userText },
+      { role: 'assistant', content: text },
+    ]);
+    setState(ttsEnabled && hasTTS ? 'speaking' : 'idle');
+    if (ttsEnabled && hasTTS && text) {
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = lang;
+      u.rate = 1.05;
+      u.onend = () => setState('idle');
+      u.onerror = () => setState('idle');
+      window.speechSynthesis.speak(u);
+    }
+  }
+
+  React.useEffect(() => {
+    const onKey = (e) => {
+      if (e.code === 'Space' && e.target === document.body) {
         e.preventDefault();
-        listening ? stopListening() : startListening();
+        state === 'idle' ? startListening() : stopAll();
       }
     };
-    window.addEventListener("keydown", handler);
-    return () => window.removeEventListener("keydown", handler);
-  }, [listening, startListening, stopListening]);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [state]);
 
-  // ── Clear chat ─────────────────────────────────────────────
+  const STATE_CONFIG = {
+    idle: { label: '🎤 Naciśnij aby mówić', color: '#444', icon: '🎤' },
+    listening: { label: '🔴 Słucham…', color: '#e74c3c', icon: '⏹' },
+    thinking: { label: statusMsg || '⏳ Działam…', color: '#f39c12', icon: '⏳' },
+    speaking: { label: '🔊 Mówię…', color: '#27ae60', icon: '🔊' },
+  };
+  const sc = STATE_CONFIG[state];
 
-  const clearChat = useCallback(() => {
-    setMessages([]);
-    setError(null);
-    stopSpeaking();
-  }, [stopSpeaking]);
+  const styles = {
+    container: { padding: '12px', fontFamily: '"JetBrains Mono", monospace', maxWidth: '600px' },
+    header: { display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '10px', flexWrap: 'wrap' },
+    title: { fontWeight: 'bold', fontSize: '13px', color: '#111' },
+    select: { fontSize: '11px', padding: '2px 4px', background: '#fff', color: '#111', border: '1px solid #ddd', borderRadius: '3px' },
+    toggleLabel: { fontSize: '11px', display: 'flex', gap: '4px', alignItems: 'center', color: '#555', cursor: 'pointer' },
+    clearBtn: { fontSize: '11px', padding: '2px 8px', background: '#fff', color: '#555', border: '1px solid #ddd', borderRadius: '3px', cursor: 'pointer', marginLeft: 'auto' },
+    micBtn: { display: 'block', margin: '0 auto 8px', width: '72px', height: '72px', borderRadius: '50%', border: 'none', cursor: 'pointer', fontSize: '28px', color: '#fff', transition: 'background 0.3s, transform 0.1s' },
+    stateLabel: { textAlign: 'center', fontSize: '12px', marginBottom: '4px' },
+    hint: { textAlign: 'center', fontSize: '10px', color: '#666', marginBottom: '10px' },
+    bubble: (role) => ({
+      background: role === 'user' ? '#eef2ff' : '#f3f4f6',
+      border: `1px solid ${role === 'user' ? '#c7d2fe' : '#e5e7eb'}`,
+      borderRadius: '10px',
+      padding: '10px 12px',
+      fontSize: '13px',
+      marginBottom: '6px',
+      color: '#111827',
+      lineHeight: '1.5',
+    }),
+    roleLabel: (role) => ({ color: role === 'user' ? '#4338ca' : '#065f46', fontWeight: 'bold' }),
+    error: { background: '#fee2e2', border: '1px solid #fecaca', borderRadius: '10px', padding: '8px 10px', color: '#b91c1c', fontSize: '12px', marginBottom: '6px' },
+    chipBtn: { fontSize: '10px', padding: '3px 8px', background: '#fff', color: '#555', border: '1px solid #ddd', borderRadius: '12px', cursor: 'pointer' },
+    historyBox: { marginTop: '8px', maxHeight: '120px', overflowY: 'auto', background: '#fff', border: '1px solid #eee', borderRadius: '10px', padding: '6px 8px' },
+  };
 
-  // ── Render ─────────────────────────────────────────────────
+  return h('div', { style: styles.container },
+    h('div', { style: styles.header },
+      h('span', { style: styles.title }, '🎙 Głos AI'),
+      h('span', { style: { fontSize: '10px', color: '#555', marginRight: 'auto' } },
+        'Web Speech API • STT ' + (hasSR ? '✓' : '✗') + ' • TTS ' + (hasTTS ? '✓' : '✗'),
+      ),
+      h('select', { value: model, onChange: e => setModel(e.target.value), style: styles.select },
+        [['cheap','cheap (Haiku)'],['balanced','balanced (Sonnet)'],['free','free (Gemini)'],['local','local (Ollama)'],['premium','premium (Opus)']]
+          .map(([v,l]) => h('option', { key: v, value: v }, l))
+      ),
+      h('select', { value: lang, onChange: e => setLang(e.target.value), style: styles.select },
+        [['pl-PL','Polski'],['en-US','English'],['de-DE','Deutsch']]
+          .map(([v,l]) => h('option', { key: v, value: v }, l))
+      ),
+      h('label', { style: styles.toggleLabel },
+        h('input', { type: 'checkbox', checked: ttsEnabled, onChange: e => setTtsEnabled(e.target.checked) }),
+        '🔊 TTS',
+      ),
+      h('button', { onClick: () => { setHistory([]); setResponse(''); setTranscript(''); setError(''); }, style: styles.clearBtn }, 'Wyczyść'),
+    ),
 
-  return (
-    <div className="space-y-4">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-lg font-semibold text-gray-900">Głos AI</h2>
-          <p className="text-xs text-gray-500">
-            Web Speech API • {_hasSpeechAPI ? "STT ✓" : "STT ✗"} • {_hasSynthesis ? "TTS ✓" : "TTS ✗"}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <select value={model} onChange={e => setModel(e.target.value)}
-            className="text-xs border border-gray-300 rounded px-2 py-1 bg-white">
-            <option value="cheap">cheap (Haiku)</option>
-            <option value="balanced">balanced (Sonnet)</option>
-            <option value="free">free (Gemini)</option>
-            <option value="local">local (Ollama)</option>
-            <option value="premium">premium (Opus)</option>
-          </select>
-          <select value={lang} onChange={e => setLang(e.target.value)}
-            className="text-xs border border-gray-300 rounded px-2 py-1 bg-white">
-            <option value="pl-PL">Polski</option>
-            <option value="en-US">English</option>
-            <option value="de-DE">Deutsch</option>
-          </select>
-          <button onClick={() => setTtsEnabled(!ttsEnabled)}
-            className={`text-xs px-2 py-1 rounded border ${ttsEnabled ? "bg-blue-50 border-blue-300 text-blue-700" : "bg-gray-50 border-gray-300 text-gray-500"}`}>
-            {ttsEnabled ? "🔊 TTS" : "🔇 TTS"}
-          </button>
-          <button onClick={clearChat}
-            className="text-xs px-2 py-1 rounded border border-gray-300 text-gray-500 hover:bg-gray-100">
-            Wyczyść
-          </button>
-        </div>
-      </div>
-
-      {/* Error banner */}
-      {error && (
-        <div className="p-3 bg-red-50 border border-red-200 rounded-lg text-sm text-red-700">
-          {error}
-        </div>
-      )}
-
-      {/* Chat messages */}
-      <div className="bg-white border border-gray-200 rounded-xl shadow-sm" style={{ height: "400px" }}>
-        <div className="h-full overflow-y-auto p-4 space-y-3">
-          {messages.length === 0 && (
-            <div className="flex flex-col items-center justify-center h-full text-gray-400 text-sm">
-              <p className="text-2xl mb-2">🎙️</p>
-              <p>Naciśnij mikrofon lub <kbd className="px-1.5 py-0.5 bg-gray-100 rounded text-xs font-mono">Spację</kbd> aby mówić</p>
-              <p className="text-xs mt-1">lub wpisz tekst poniżej</p>
-            </div>
-          )}
-          {messages.map((m, i) => (
-            <div key={i} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
-              <div className={`max-w-[80%] rounded-xl px-4 py-2.5 text-sm leading-relaxed ${
-                m.role === "user"
-                  ? "bg-blue-600 text-white"
-                  : "bg-gray-100 text-gray-900"
-              }`}>
-                <p className="whitespace-pre-wrap">{m.content}</p>
-                {m.model && (
-                  <p className="text-[10px] mt-1 opacity-60">{m.model}</p>
-                )}
-              </div>
-            </div>
-          ))}
-          {loading && (
-            <div className="flex justify-start">
-              <div className="bg-gray-100 rounded-xl px-4 py-2.5 text-sm text-gray-500">
-                <span className="animate-pulse">Myślę...</span>
-              </div>
-            </div>
-          )}
-          <div ref={messagesEndRef} />
-        </div>
-      </div>
-
-      {/* Input bar */}
-      <div className="flex items-center gap-2">
-        {/* Mic button */}
-        <button
-          onClick={listening ? stopListening : startListening}
-          disabled={!_hasSpeechAPI}
-          className={`flex-shrink-0 w-12 h-12 rounded-full flex items-center justify-center text-lg transition-all ${
-            listening
-              ? "bg-red-500 text-white animate-pulse shadow-lg shadow-red-200"
-              : _hasSpeechAPI
-                ? "bg-blue-600 text-white hover:bg-blue-700 shadow-md"
-                : "bg-gray-200 text-gray-400 cursor-not-allowed"
-          }`}
-          title={listening ? "Zatrzymaj nagrywanie" : "Naciśnij aby mówić (lub Spacja)"}
-        >
-          {listening ? "⏹" : "🎙️"}
-        </button>
-
-        {/* Text input */}
-        <input
-          type="text"
-          value={input}
-          onChange={e => setInput(e.target.value)}
-          onKeyDown={e => {
-            if (e.key === "Enter" && !e.shiftKey && input.trim()) {
-              e.preventDefault();
-              sendMessage(input);
-            }
-          }}
-          placeholder={listening ? "Słucham..." : "Wpisz wiadomość lub naciśnij mikrofon..."}
-          className={`flex-grow px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 ${
-            listening ? "border-red-300 bg-red-50" : "border-gray-300"
-          }`}
-          disabled={loading}
-        />
-
-        {/* Send button */}
-        <button
-          onClick={() => input.trim() && sendMessage(input)}
-          disabled={loading || !input.trim()}
-          className="flex-shrink-0 px-4 py-3 bg-blue-600 text-white rounded-xl text-sm font-medium hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {loading ? "..." : "Wyślij"}
-        </button>
-
-        {/* Stop TTS button */}
-        {speaking && (
-          <button onClick={stopSpeaking}
-            className="flex-shrink-0 w-10 h-10 rounded-full bg-amber-500 text-white flex items-center justify-center animate-pulse"
-            title="Zatrzymaj czytanie">
-            🔇
-          </button>
-        )}
-      </div>
-
-      {/* Status bar */}
-      <div className="flex items-center justify-between text-xs text-gray-400">
-        <span>
-          {listening && "🔴 Nagrywanie..."}
-          {speaking && "🔊 Czytanie odpowiedzi..."}
-          {loading && "⏳ Przetwarzanie..."}
-          {!listening && !speaking && !loading && `${messages.length} wiadomości`}
-        </span>
-        <span>Model: {model} • Język: {lang}</span>
-      </div>
-    </div>
+    h('button', { onClick: state === 'idle' ? startListening : stopAll, style: { ...styles.micBtn, background: sc.color }, title: 'Spacja = nasłuchuj' }, sc.icon),
+    h('div', { style: { ...styles.stateLabel, color: sc.color } }, sc.label),
+    h('div', { style: styles.hint }, 'Spacja = nasłuchuj / zatrzymaj'),
+    transcript && h('div', { style: styles.bubble('user') }, h('span', { style: styles.roleLabel('user') }, 'Ty: '), transcript),
+    response && h('div', { style: styles.bubble('ai') }, h('span', { style: styles.roleLabel('ai') }, 'proxym: '), response),
+    error && h('div', { style: styles.error }, '⚠ ' + error),
+    h('details', { style: { marginTop: '8px' } },
+      h('summary', { style: { fontSize: '11px', color: '#555', cursor: 'pointer' } }, 'Dostępne komendy'),
+      h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: '4px', marginTop: '6px' } },
+        ['uruchom vscode','zatrzymaj vscode','status vscode','pokaż VM-y','ile wydałem','logi','status','test routing','jakie modele','pokaż konta']
+          .map(cmd => h('button', { key: cmd, onClick: () => processInput(cmd), style: styles.chipBtn }, cmd))
+      )
+    ),
+    history.length > 0 && h('div', { style: styles.historyBox },
+      history.slice(-8).map((m, i) =>
+        h('div', { key: i, style: { color: m.role === 'user' ? '#4338ca' : '#065f46', fontSize: '11px', padding: '1px 0' } },
+          (m.role === 'user' ? 'Ty: ' : 'AI: ') + m.content
+        )
+      )
+    ),
   );
 }

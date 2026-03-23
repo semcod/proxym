@@ -1,4 +1,4 @@
-# proxy/flow | 611 func | 12 pipelines | 10 hub-types | 2026-03-22
+# proxy/flow | 615 func | 12 pipelines | 10 hub-types | 2026-03-22
 
 PIPELINES[12] (Core:3, IO:5, Unknown:4):
   Src [Unknown]: ? → ?
@@ -106,6 +106,7 @@ TRANSFORMS (fan-out ≥10):
   _SpeechRecognition()                                    fan=46   !! mutation-heavy
   useDashboardData()                                      fan=20   !! side-effects
   run_all_tests(request:Request)                          fan=19   fan=19
+  LogPanel()                                              fan=19   fan=19
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
   ollama_status()                                         fan=17   fan=17
@@ -116,7 +117,6 @@ TRANSFORMS (fan-out ≥10):
   table()                                                 fan=15   fan=15
   table_body_rows()                                       fan=15   fan=15
   no_rows()                                               fan=15   fan=15
-  footer()                                                fan=15   fan=15
 
 CONTRACTS:
   Pipeline: Src
@@ -418,7 +418,7 @@ CONTRACTS:
       SIDE-EFFECT: IO(name:print)
 
 
-DATA_TYPES (by cross-function usage) [326 annotated, 3 inferred / 611 functions]:
+DATA_TYPES (by cross-function usage) [326 annotated, 3 inferred / 615 functions]:
   str                  consumed:168 produced:37   !! HUB-TYPE → split interface
   int                  consumed:29  produced:3    !! HUB-TYPE → split interface
   dict                 consumed:19  produced:12   !! HUB-TYPE → split interface
@@ -435,10 +435,10 @@ DATA_TYPES (by cross-function usage) [326 annotated, 3 inferred / 611 functions]
   Path                 consumed:9   produced:0    input-heavy (read-only flow)
   AnalysisResult       consumed:5   produced:3  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  Path | None          consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
   ProjectContext       consumed:2   produced:3  
-  TaskTier             consumed:3   produced:1    narrow scope
+  Path | None          consumed:2   produced:3  
+  set[str] | None      consumed:4   produced:0    narrow scope
 
   HUB TYPES (consumed ≥10):
     str → 168 consumers → split into:
@@ -464,7 +464,7 @@ DATA_TYPES (by cross-function usage) [326 annotated, 3 inferred / 611 functions]
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm, _ConfigMixin._inject_vm_config
-  Cache:     stored_list, get, post, r, r
+  Cache:     get, post, r, stored_list, r
   Mutation:  _make_args, DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox, CloneBoxAdapter.__init__
   Pure:      check_voice_deps, cli, serve, status, models, chat, accounts, accounts_list, accounts_add, accounts_costs
 

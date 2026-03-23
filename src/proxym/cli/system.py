@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 
 import httpx
@@ -12,6 +13,11 @@ from proxym.cli._client import make_client, print_table
 
 def cmd_serve(args):
     """Start the proxy server (delegates to proxym.main:cli)."""
+    if args.host:
+        os.environ["AI_PROXY_HOST"] = args.host
+    if args.port:
+        os.environ["AI_PROXY_PORT"] = str(args.port)
+
     from proxym.main import cli as server_cli
     sys.argv = ["proxym-server"]
     if args.host:
@@ -107,7 +113,7 @@ def _format_status_data(raw: dict, proxy_url: str) -> dict:
 
 def _print_status_human(output: dict) -> None:
     """Print status dict in human-readable format."""
-    print(f"\033[1m=== Proxym Status ===\033[0m")
+    print("\033[1m=== Proxym Status ===\033[0m")
     print(f"  Version:  {output['version']}")
     print(f"  Budget:   ${output['budget']['daily_remaining_usd']:.2f}/day remaining, "
           f"${output['budget']['monthly_remaining_usd']:.2f}/month remaining")
@@ -118,7 +124,7 @@ def _print_status_human(output: dict) -> None:
     if output['costs']['by_provider']:
         print(f"  By provider: {', '.join(f'{k}=${v:.4f}' for k, v in output['costs']['by_provider'].items())}")
     if output['system']['libvirt_available']:
-        print(f"  Libvirt:  ✓ available")
+        print("  Libvirt:  ✓ available")
     if output['vms']['list']:
         print(f"  VMs:      {output['vms']['running']}/{output['vms']['total']} running")
 

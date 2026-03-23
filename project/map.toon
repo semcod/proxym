@@ -1,4 +1,4 @@
-# proxy | 86f 11817L | python:61,javascript:20,shell:5
+# proxy | 86f 11857L | python:61,javascript:20,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[86]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -42,7 +42,7 @@ M[86]:
   src/proxym/context/session.py,144
   src/proxym/context/tool_selector.py,101
   src/proxym/ctl.py,364
-  src/proxym/dashboard/__init__.py,401
+  src/proxym/dashboard/__init__.py,428
   src/proxym/dashboard/api.js,11
   src/proxym/dashboard/components/accounts.jsx,76
   src/proxym/dashboard/components/diagnostics.jsx,117
@@ -76,7 +76,7 @@ M[86]:
   src/proxym/virt/_config.py,94
   src/proxym/virt/_enums.py,18
   src/proxym/virt/_infra.py,118
-  src/proxym/virt/_lifecycle.py,209
+  src/proxym/virt/_lifecycle.py,222
   src/proxym/virt/_orchestrator.py,94
   src/proxym/virt/_project.py,45
   src/proxym/virt/_snapshot.py,90
@@ -108,6 +108,17 @@ D:
     content()
     handler()
     clearChat()
+  src/proxym/dashboard/components/logs.jsx:
+    e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel,handleCopy,text,ta
+    useLogFilter()
+    filtered()
+    errorCount()
+    warnCount()
+    LogRow()
+    LogPanel()
+    handleCopy()
+    text()
+    ta()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
     e: DiagRooConfig,ok,badge,DiagProviders
     DiagRooConfig()
@@ -193,14 +204,6 @@ D:
     ctxs()
     ctxs_text()
     width()
-  src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel
-    useLogFilter()
-    filtered()
-    errorCount()
-    warnCount()
-    LogRow()
-    LogPanel()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
     e: DiagExtensions,ok,DiagCopilot
     DiagExtensions()
@@ -233,7 +236,7 @@ D:
     test_agent_setup(request)
     test_agent()
   src/proxym/dashboard/__init__.py:
-    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms,dashboard_root,system_status,list_providers,get_logs
+    e: CreateAccountReq,BindToolReq,CreateVMReq,SwitchProjectReq,_accounts,_vms,list_accounts,create_account,get_account,delete_account,bind_tool,cost_summary,cost_detailed,list_tools,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms,dashboard_root,system_status,list_providers,get_logs
     CreateAccountReq(BaseModel):
     BindToolReq(BaseModel):
     CreateVMReq(BaseModel):
@@ -247,6 +250,7 @@ D:
     bind_tool(account_id;req)
     cost_summary()
     cost_detailed()
+    list_tools()
     list_vms()
     create_vm(req)
     start_vm(vm_id)
@@ -618,16 +622,16 @@ Parameters...
     e: select_tools,_detect_intent
     select_tools(context;analysis;available_servers)
     _detect_intent(analysis)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
+    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base;override)
     load_profile_yaml(path)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
-    cli()
   src/proxym/ctl.py:
     e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
@@ -780,9 +784,9 @@ Populated by ``dete...
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
+  project/examples/quickstart.py:
   project/examples/advanced_usage.py:
   src/proxym/__init__.py:
-  project/examples/quickstart.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend(str,Enum):
@@ -795,8 +799,8 @@ Populated by ``dete...
   src/proxym/watch/client.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
-  scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
+  scripts/jetson-entrypoint.sh:
   scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print

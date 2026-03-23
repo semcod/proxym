@@ -238,6 +238,13 @@ async def start_vm(vm_id: str):
     if not vm:
         raise HTTPException(404, f"VM '{vm_id}' not found")
 
+    libvirt = VMOrchestrator.check_libvirt_available()
+    if not libvirt.get("libvirt"):
+        raise HTTPException(
+            503,
+            "Libvirt is not available on this host. VM actions require virsh/libvirt to be installed and running.",
+        )
+
     try:
         success = vms.start_vm(vm_id)
         if success:
@@ -247,6 +254,14 @@ async def start_vm(vm_id: str):
             500,
             f"Failed to start VM '{vm_id}' (backend={backend}). "
             "Check server logs for details.",
+        )
+    except RuntimeError as e:
+        raise HTTPException(
+            409,
+            {
+                "error": str(e),
+                "hint": "Delete and re-create the VM (config exists, libvirt domain missing).",
+            },
         )
     except HTTPException:
         raise

@@ -251,6 +251,10 @@ Response includes `_proxy` metadata:
 }
 ```
 
+## Dashboard Guides
+
+- `docs/DASHBOARD_VOICE_NOVNC.md`
+
 ### `GET /v1/models`
 
 List all available models with pricing and capabilities.

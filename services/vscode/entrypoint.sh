@@ -43,6 +43,12 @@ settings = {
     "roo-cline.openAiApiKey":  os.environ["PROXYM_API_KEY"],
     "roo-cline.openAiModelId": os.environ.get("VSCODE_MODEL_CODE", "balanced"),
 
+    # ── VS Code built-in Chat (Copilot Chat) ─────────────────
+    # code-server uses Open VSX; GitHub Copilot Chat is NOT available there.
+    # Disable the built-in chat UI to prevent auto-install attempts.
+    "chat.enabled": False,
+    "chat.commandCenter.enabled": False,
+
     # Sticky models per tryb (każdy tryb używa innego aliasu modelu)
     "roo-cline.modeApiConfigs": {
         "code": {
@@ -194,6 +200,10 @@ except:
 
 # Wyłącz workspace trust (folder automatycznie trusted)
 settings["security.workspace.trust.enabled"] = False
+
+# Wyłącz wbudowany Chat (Copilot Chat) — nie działa w code-server (Open VSX)
+settings["chat.enabled"] = False
+settings["chat.commandCenter.enabled"] = False
 
 # Ustaw ciemniejszy theme (Dark+ zamiast Default Dark Modern)
 settings["workbench.colorTheme"] = "Dark+"
