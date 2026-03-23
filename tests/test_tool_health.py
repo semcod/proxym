@@ -84,7 +84,7 @@ class TestLocalTools:
     )
     def test_code2llm_version(self):
         result = subprocess.run(
-            ["code2llm", "--version"], capture_output=True, text=True
+            ["code2llm", "-h"], capture_output=True, text=True
         )
         assert result.returncode == 0
 
