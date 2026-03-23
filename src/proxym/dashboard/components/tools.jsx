@@ -365,7 +365,13 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
   const isActiveJob = job.status === "queued" || job.status === "running";
   let resultLabel = "unknown";
   if (typeof resultSuccess === "boolean") {
-    resultLabel = resultSuccess ? "success" : (isActiveJob ? "pending" : "failed");
+    if (resultSuccess) {
+      resultLabel = "success";
+    } else if (isActiveJob) {
+      resultLabel = "pending";
+    } else {
+      resultLabel = "failed";
+    }
   } else if (isActiveJob) {
     resultLabel = "pending";
   }
@@ -964,7 +970,7 @@ function PredictiveAlerts({ tools, queue, jobs }) {
 
   return (
     <div className="mb-4 space-y-2">
-      {alerts.map((alert, i) => (
+      {alerts.map((alert) => (
         <div key={`${alert.type}-${alert.message}`} className={`p-3 rounded-lg border ${alert.type === "critical" ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"}`}>
           <span className={alert.type === "critical" ? "text-red-500" : "text-amber-500"}>{alert.type === "critical" ? "🚨" : "⚠️"}</span>
           <span className={`text-sm font-medium ml-2 ${alert.type === "critical" ? "text-red-900" : "text-amber-900"}`}>{alert.message}</span>
@@ -1148,16 +1154,26 @@ function ToolHealthPanel() {
         <div className="mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
           <div className="text-xs font-medium text-gray-700 mb-2">Recent Fix Results</div>
           <div className="space-y-1 max-h-32 overflow-auto">
-            {fixResults.slice(-5).map((res, i) => (
-              <div key={`${res.tool}-${res.action}-${res.time || i}`} className="text-xs flex items-center gap-2">
-                <span className={`w-2 h-2 rounded-full ${res.result?.executed ? 'bg-emerald-500' : res.result?.ticket_created ? 'bg-purple-500' : res.error ? 'bg-red-500' : 'bg-amber-500'}`} />
+            {fixResults.slice(-5).map((res) => {
+              let resultDotClass = 'bg-amber-500';
+              if (res.result?.executed) {
+                resultDotClass = 'bg-emerald-500';
+              } else if (res.result?.ticket_created) {
+                resultDotClass = 'bg-purple-500';
+              } else if (res.error) {
+                resultDotClass = 'bg-red-500';
+              }
+              return (
+              <div key={`${res.tool}-${res.action}-${res.time || ''}`} className="text-xs flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full ${resultDotClass}`} />
                 <span className="font-medium">{res.tool}</span>
                 <span className="text-gray-500">{res.action}</span>
                 {res.result?.executed && <span className="text-emerald-600">✓ fixed</span>}
                 {res.result?.ticket_created && <span className="text-purple-600">🎫 ticket created</span>}
                 {res.error && <span className="text-red-600">✗ {res.error}</span>}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       )}
@@ -1208,8 +1224,8 @@ function ToolHealthPanel() {
 
               {tool.issues.length > 0 && (
                 <div className="mt-2 space-y-1">
-                  {tool.issues.map((issue, index) => (
-                    <div key={`issue-${index}`} className="text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
+                  {tool.issues.map((issue) => (
+                    <div key={issue} className="text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
                       {issue}
                     </div>
                   ))}
@@ -1296,6 +1312,8 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
       setTimeout(() => refresh(), 500);
     } catch (e) {
       console.error("Retry failed:", e);
+      setRepairResult({ error: e?.message || "Nie udało się ponowić joba." });
+      setSelectedJobError("Nie udało się ponowić joba.");
     }
   }, [refresh]);
 

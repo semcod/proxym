@@ -142,3 +142,41 @@ def print_summary_footer():
     print("  ✅ Improved testability and maintainability")
     print("  ✅ Enhanced code reusability")
     print("  ✅ Better error handling and logging")
+
+
+def run_validation(title: str, components: dict, base_path: str, original_file: str = None, benefits_text: str = None):
+    """Common validation runner for all refactoring scripts."""
+    print_validation_header(title)
+    
+    print("1. Component Structure Validation:")
+    all_valid = True
+    
+    for component, expected_exports in components.items():
+        file_path = os.path.join(base_path, component)
+        is_valid, details = validate_jsx_component(file_path, expected_exports)
+        status = "✅" if is_valid else "❌"
+        print(f"  {status} {component} - {details}")
+        if not is_valid:
+            all_valid = False
+    
+    if components:
+        print_complexity_analysis(list(components.keys()), base_path)
+    
+    # Compare with original if provided
+    if original_file and os.path.exists(original_file):
+        original_complexity = count_complexity(original_file)
+        if original_complexity:
+            print(f"  📊 Original {os.path.basename(original_file)}: {original_complexity['lines']} lines, complexity: {original_complexity['complexity']}")
+    
+    print_summary_footer()
+    
+    print(f"\n🎯 {title} Benefits:")
+    if benefits_text:
+        print(benefits_text)
+    else:
+        print("  ✅ Separated functionality into focused components")
+        print("  ✅ Improved reusability of logic")
+        print("  ✅ Enhanced testability with isolated components")
+        print("  ✅ Better maintainability through modular design")
+    
+    return all_valid

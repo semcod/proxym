@@ -1,6 +1,6 @@
-# proxy/flow | 1750 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1746 func | 12 pipelines | 14 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
+PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
@@ -33,12 +33,12 @@ PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
 
   Src [Core]: str → T
               → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
-              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=9    pure
+              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=15   pure  !!
               → _default_project_dir(project_id:str | None) → str CC=6    pure
               → _get_registry()                         CC=3    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 4/6 pure  BOTTLENECK: create_ticket(CC=9)
+              PURITY: 4/6 pure  BOTTLENECK: create_ticket(CC=15)
 
   Src [Unknown]: ? → ?
               → start() → None                          CC=2    mutation ▶
@@ -101,13 +101,13 @@ PIPELINES[12] (Core:3, IO:2, Refactor:1, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 4/5 pure  BOTTLENECK: list_tools(CC=7)
 
-  Src [Unknown]: ? → bool
-              → list_vms() → list[VMStatus]             CC=3    pure ▶
-              → get_status(vm_id:str) → VMStatus | None CC=6    pure
-              → _refresh_state_clonebox(vm:VMConfig) → None CC=7    pure
-              → _get_clonebox()                         CC=3    mutation
-              → _check_clonebox() → bool                CC=3    mutation ■
-              PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
+  Src [IO]: VMConfig → Path | None
+              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
+              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
+              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
+              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
+              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -115,8 +115,8 @@ TRANSFORMS (fan-out ≥10):
   EnvironmentsPanel()                                     fan=37   !! mutation-heavy
   useDashboardData()                                      fan=33   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
+  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=29   !! side-effects
   run_all_tests(request:Request)                          fan=28   !! side-effects
-  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=27   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
   QuickTaskCreator()                                      fan=27   !! side-effects
   TicketDispatchTable()                                   fan=27   !! side-effects
@@ -229,6 +229,7 @@ CONTRACTS:
     create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
       IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
       OUT: None
+      SMELL: CC=15 → split
 
     _default_project_dir(project_id:str | None) → str
       IN:  project_id:str | None
@@ -436,31 +437,30 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
-    list_vms() → list[VMStatus]
-      IN:  ()
-      OUT: list[VMStatus]
+    create_vm(config:VMConfig) → VMConfig
+      IN:  config:VMConfig
+      OUT: VMConfig
 
-    get_status(vm_id:str) → VMStatus | None
-      IN:  vm_id:str
-      OUT: VMStatus | None
-
-    _refresh_state_clonebox(vm:VMConfig) → None
-      IN:  vm:VMConfig
+    _create_vm_clonebox(config:VMConfig) → None
+      IN:  config:VMConfig
       OUT: None
+      SIDE-EFFECT: IO(unlink)
 
-    _get_clonebox()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: mutates self._clonebox
+    _inject_vm_config(config:VMConfig) → dict[str, Any]
+      IN:  config:VMConfig
+      OUT: dict[str, Any]
+      SIDE-EFFECT: IO(loads, dumps)
 
-    _check_clonebox() → bool
-      IN:  ()
-      OUT: bool
-      SIDE-EFFECT: global(_CLONEBOX_AVAILABLE)
-      INVARIANT: raises on invalid input
+    _load_profile_cloud_init(tool:str) → dict[str, Any]
+      IN:  tool:str
+      OUT: dict[str, Any]
+
+    get_builtin_profile(tool:str) → Path | None
+      IN:  tool:str
+      OUT: Path | None
 
 
-DATA_TYPES (by cross-function usage) [729 annotated, 51 inferred / 1750 functions]:
+DATA_TYPES (by cross-function usage) [723 annotated, 51 inferred / 1746 functions]:
   str                  consumed:414 produced:64   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:35  produced:119  !! HUB-TYPE → split interface
   str | None           consumed:107 produced:7    !! HUB-TYPE → split interface
@@ -476,9 +476,9 @@ DATA_TYPES (by cross-function usage) [729 annotated, 51 inferred / 1750 function
   list[dict]           consumed:8   produced:9  
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
+  Ticket               consumed:8   produced:3  
   Path | None          consumed:6   produced:5  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Ticket               consumed:8   produced:3  
   dict[str, str]       consumed:5   produced:5  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
 
@@ -513,9 +513,9 @@ DATA_TYPES (by cross-function usage) [729 annotated, 51 inferred / 1750 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, validate_jsx_component, count_complexity, main, main, main, validate_jsx_component, count_complexity, main, install_voice_deps
+  IO:        main, main, main, main, main, main, install_voice_deps, main, main, validate_jsx_component
   Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
+  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, list_providers, cost_detailed, _get_registry, add_project, shared_accounts, shared_vms, _tickets
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
