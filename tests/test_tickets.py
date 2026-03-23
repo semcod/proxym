@@ -17,6 +17,8 @@ import pytest
 from pathlib import Path
 
 from proxym.dashboard.tickets import (
+    Milestone,
+    MilestoneStatus,
     Sprint,
     SprintStatus,
     Ticket,
@@ -61,6 +63,16 @@ def sample_sprint():
         goal="Fix all authentication issues",
         start_date="2026-03-23",
         end_date="2026-04-06",
+    )
+
+
+@pytest.fixture
+def sample_milestone():
+    return Milestone(
+        name="Milestone 1 - Release",
+        goal="Ship the auth improvements",
+        start_date="2026-03-23",
+        end_date="2026-04-30",
     )
 
 
@@ -124,6 +136,39 @@ class TestSprintModel:
         assert summary["tickets_done"] == 1
         assert summary["tickets_in_progress"] == 1
         assert summary["progress_pct"] == pytest.approx(33.3, abs=0.1)
+
+
+class TestMilestoneModel:
+    def test_milestone_has_auto_id(self):
+        milestone = Milestone(name="Release 1")
+        assert milestone.id.startswith("MLS-")
+
+    def test_milestone_summary_empty(self):
+        milestone = Milestone(name="Release 1", goal="Ship auth fixes")
+        summary = milestone.summary([])
+        assert summary["name"] == "Release 1"
+        assert summary["sprints_total"] == 0
+        assert summary["tickets_total"] == 0
+        assert summary["progress_pct"] == 0
+
+    def test_milestone_summary_with_groups(self):
+        milestone = Milestone(name="Release 1")
+        sprints = [
+            Sprint(name="Sprint A", milestone_id=milestone.id, status=SprintStatus.COMPLETED),
+            Sprint(name="Sprint B", milestone_id=milestone.id, status=SprintStatus.ACTIVE),
+        ]
+        tickets = [
+            Ticket(title="A", status=TicketStatus.DONE),
+            Ticket(title="B", status=TicketStatus.IN_PROGRESS),
+            Ticket(title="C", status=TicketStatus.TODO),
+        ]
+        summary = milestone.summary(sprints, tickets)
+        assert summary["sprints_total"] == 2
+        assert summary["sprints_completed"] == 1
+        assert summary["sprints_in_progress"] == 1
+        assert summary["tickets_total"] == 3
+        assert summary["tickets_done"] == 1
+        assert summary["tickets_in_progress"] == 1
 
 
 # ── TicketManager CRUD Tests ─────────────────────────────────
@@ -314,6 +359,59 @@ class TestSprintCRUD:
         assert mgr.delete_sprint("fake") is False
 
 
+class TestMilestoneCRUD:
+    def test_create_milestone(self, mgr, sample_milestone):
+        created = mgr.create_milestone(sample_milestone)
+        assert created.id == sample_milestone.id
+        assert mgr.get_milestone(created.id) is not None
+
+    def test_list_milestones(self, mgr):
+        mgr.create_milestone(Milestone(name="M1"))
+        mgr.create_milestone(Milestone(name="M2"))
+        assert len(mgr.list_milestones()) == 2
+
+    def test_update_milestone(self, mgr, sample_milestone):
+        mgr.create_milestone(sample_milestone)
+        updated = mgr.update_milestone(sample_milestone.id, {"status": "active", "goal": "New goal"})
+        assert updated.status == MilestoneStatus.ACTIVE
+        assert updated.goal == "New goal"
+
+    def test_delete_milestone(self, mgr, sample_milestone):
+        mgr.create_milestone(sample_milestone)
+        assert mgr.delete_milestone(sample_milestone.id) is True
+        assert mgr.get_milestone(sample_milestone.id) is None
+
+    def test_delete_milestone_not_found(self, mgr):
+        assert mgr.delete_milestone("fake") is False
+
+    def test_list_sprints_by_milestone(self, mgr, sample_milestone):
+        mgr.create_milestone(sample_milestone)
+        sprint_a = Sprint(name="S1", milestone_id=sample_milestone.id)
+        sprint_b = Sprint(name="S2", milestone_id="other")
+        mgr.create_sprint(sprint_a)
+        mgr.create_sprint(sprint_b)
+        result = mgr.list_sprints(milestone_id=sample_milestone.id)
+        assert len(result) == 1
+        assert result[0].id == sprint_a.id
+
+    def test_delete_sprint_clears_ticket_links(self, mgr):
+        sprint = Sprint(name="S1")
+        mgr.create_sprint(sprint)
+        ticket = Ticket(title="Linked ticket", sprint_id=sprint.id)
+        mgr.create_ticket(ticket)
+
+        assert mgr.delete_sprint(sprint.id) is True
+        assert mgr.get_ticket(ticket.id).sprint_id == ""
+
+    def test_delete_milestone_clears_sprint_links(self, mgr, sample_milestone):
+        mgr.create_milestone(sample_milestone)
+        sprint = Sprint(name="S1", milestone_id=sample_milestone.id)
+        mgr.create_sprint(sprint)
+
+        assert mgr.delete_milestone(sample_milestone.id) is True
+        assert mgr.get_sprint(sprint.id).milestone_id == ""
+
+
 # ── Sprint Stats Tests ────────────────────────────────────────
 
 class TestSprintStats:
@@ -381,12 +479,15 @@ class TestPersistence:
         path = tmp_path / "tickets.json"
         mgr1 = TicketManager(persist_path=path)
         mgr1.create_ticket(Ticket(title="Persisted ticket", tags=["test"]))
-        mgr1.create_sprint(Sprint(name="Persisted sprint"))
+        milestone = mgr1.create_milestone(Milestone(name="Persisted milestone"))
+        mgr1.create_sprint(Sprint(name="Persisted sprint", milestone_id=milestone.id))
 
         mgr2 = TicketManager(persist_path=path)
         assert len(mgr2.list_tickets()) == 1
         assert mgr2.list_tickets()[0].title == "Persisted ticket"
         assert len(mgr2.list_sprints()) == 1
+        assert mgr2.list_sprints()[0].milestone_id == milestone.id
+        assert len(mgr2.list_milestones()) == 1
 
     def test_no_persist_path(self, mgr_no_persist):
         mgr_no_persist.create_ticket(Ticket(title="Test"))

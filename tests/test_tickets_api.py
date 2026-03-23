@@ -313,6 +313,89 @@ class TestFilteringAPI:
         r = client.get("/dashboard/tickets?tag=auth")
         assert len(r.json()["tickets"]) == 2
 
+    def test_filter_by_milestone(self, client):
+        milestone = client.post("/dashboard/milestones", json={"name": "M1", "goal": "Release"}).json()
+        sprint = client.post("/dashboard/sprints", json={"name": "Sprint 1", "milestone_id": milestone["id"]}).json()
+        client.post("/dashboard/tickets", json={"title": "Inside milestone", "sprint_id": sprint["id"]})
+        client.post("/dashboard/tickets", json={"title": "Outside milestone"})
+
+        r = client.get(f"/dashboard/tickets?milestone_id={milestone['id']}")
+        data = r.json()["tickets"]
+        assert len(data) == 1
+        assert data[0]["milestone_id"] == milestone["id"]
+
+
+# ── Milestones via API ────────────────────────────────────────
+
+class TestMilestoneAPI:
+    def test_list_milestones_empty(self, client):
+        r = client.get("/dashboard/milestones")
+        assert r.status_code == 200
+        assert r.json()["milestones"] == []
+
+    def test_create_get_update_delete_milestone(self, client):
+        r = client.post("/dashboard/milestones", json={
+            "name": "Release 1",
+            "goal": "Ship the grouped browsing flow",
+            "start_date": "2026-03-23",
+            "end_date": "2026-04-30",
+        })
+        assert r.status_code == 200
+        milestone_id = r.json()["id"]
+
+        get_r = client.get(f"/dashboard/milestones/{milestone_id}")
+        assert get_r.status_code == 200
+        assert get_r.json()["name"] == "Release 1"
+        assert get_r.json()["stats"]["total_tickets"] == 0
+
+        update_r = client.put(f"/dashboard/milestones/{milestone_id}", json={
+            "status": "active",
+            "goal": "Updated release goal",
+        })
+        assert update_r.status_code == 200
+        assert update_r.json()["status"] == "active"
+        assert update_r.json()["goal"] == "Updated release goal"
+
+        delete_r = client.delete(f"/dashboard/milestones/{milestone_id}")
+        assert delete_r.status_code == 200
+        assert delete_r.json()["ok"] is True
+
+    def test_milestone_groups_sprints_and_tickets(self, client):
+        milestone = client.post("/dashboard/milestones", json={"name": "M2"}).json()
+        sprint = client.post("/dashboard/sprints", json={"name": "Sprint for milestone", "milestone_id": milestone["id"]}).json()
+        ticket = client.post("/dashboard/tickets", json={"title": "Grouped ticket", "sprint_id": sprint["id"]}).json()
+        client.post(f"/dashboard/tickets/{ticket['id']}/comment", json={"author": "aider", "content": "Working on it"})
+
+        r = client.get(f"/dashboard/milestones/{milestone['id']}")
+        data = r.json()
+        assert data["sprints_total"] == 1
+        assert data["tickets_total"] == 1
+        assert data["stats"]["total_sprints"] == 1
+        assert data["stats"]["total_tickets"] == 1
+
+
+# ── Ticket Export via API ─────────────────────────────────────
+
+class TestTicketExportAPI:
+    def test_export_full_ticket_details(self, client):
+        milestone = client.post("/dashboard/milestones", json={"name": "Export milestone"}).json()
+        sprint = client.post("/dashboard/sprints", json={"name": "Export sprint", "milestone_id": milestone["id"]}).json()
+        ticket = client.post("/dashboard/tickets", json={"title": "Export ticket", "sprint_id": sprint["id"], "tags": ["export"]}).json()
+        client.post(f"/dashboard/tickets/{ticket['id']}/comment", json={"author": "user", "content": "Need the full export"})
+
+        r = client.get(f"/dashboard/tickets/export?milestone_id={milestone['id']}&view=board&detail=true")
+        assert r.status_code == 200
+        data = r.json()
+        assert data["count"] == 1
+        assert data["view"] == "board"
+        assert data["filters"]["milestone_id"] == milestone["id"]
+        row = data["tickets"][0]
+        assert row["title"] == "Export ticket"
+        assert row["milestone_name"] == milestone["name"]
+        assert row["sprint_name"] == sprint["name"]
+        assert row["comments"]
+        assert row["board_column"] == row["status"]
+
 
 # ── Board View via API ────────────────────────────────────────
 

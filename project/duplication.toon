@@ -6,7 +6,7 @@ SUMMARY:
   dup_groups:    24
   dup_fragments: 99
   saved_lines:   382
-  scan_ms:       5248
+  scan_ms:       4963
 
 DUPLICATES[24] (ranked by impact):
   [S41868] ! STRU  dashboard_hook_js  L=6 N=19 saved=108 sim=0.87
