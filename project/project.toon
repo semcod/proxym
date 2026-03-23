@@ -1,7 +1,6 @@
-# proxy | 148f 26108L | python:128/javascript:20
+# proxy | 156f 27672L | python:135/javascript:21
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[148]:
-  src/proxym/tools/__init__.py,197
+M[156]:
   TODO/seed_sprint8.py,202
   TODO/test_tool_health.py,272
   docs/open-webui-tools/proxym_tools.py,75
@@ -18,7 +17,7 @@ M[148]:
   src/proxym/api/console.py,137
   src/proxym/api/context_api.py,130
   src/proxym/api/diagnostics.py,601
-  src/proxym/api/frontend.py,241
+  src/proxym/api/frontend.py,248
   src/proxym/api/system.py,94
   src/proxym/api/voice_actions.py,92
   src/proxym/api/vscode_api.py,161
@@ -52,11 +51,12 @@ M[148]:
   src/proxym/context/session.py,207
   src/proxym/context/tool_selector.py,76
   src/proxym/ctl.py,166
-  src/proxym/dashboard/__init__.py,20
+  src/proxym/dashboard/__init__.py,22
   src/proxym/dashboard/_accounts.py,81
   src/proxym/dashboard/_costs.py,57
   src/proxym/dashboard/_system.py,123
   src/proxym/dashboard/_tickets_api.py,178
+  src/proxym/dashboard/_tools_api.py,120
   src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,23
   src/proxym/dashboard/components/accounts.jsx,66
@@ -66,16 +66,17 @@ M[148]:
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,47
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
-  src/proxym/dashboard/components/layout.jsx,47
+  src/proxym/dashboard/components/layout.jsx,48
   src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/tickets.jsx,421
+  src/proxym/dashboard/components/tools.jsx,215
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,244
   src/proxym/dashboard/components/voice.jsx,485
   src/proxym/dashboard/hooks/useDashboardData.js,128
-  src/proxym/dashboard/panel.jsx,24
+  src/proxym/dashboard/panel.jsx,25
   src/proxym/dashboard/tickets.py,272
   src/proxym/dashboard/utils/formatters.js,28
   src/proxym/main.py,127
@@ -90,9 +91,16 @@ M[148]:
   src/proxym/mcp/router.py,74
   src/proxym/mcp/self_server.py,32
   src/proxym/middleware/__init__.py,50
+  src/proxym/observability/__init__.py,220
+  src/proxym/observability/health_events.py,71
+  src/proxym/observability/watchdog.py,179
   src/proxym/providers/__init__.py,271
   src/proxym/router/__init__.py,282
   src/proxym/router/strategy.py,205
+  src/proxym/tools/__init__.py,197
+  src/proxym/tools/adapters.py,154
+  src/proxym/tools/executor.py,185
+  src/proxym/tools/prompt_builder.py,113
   src/proxym/virt/__init__.py,32
   src/proxym/virt/_check.py,13
   src/proxym/virt/_config.py,68
@@ -150,13 +158,6 @@ M[148]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
-  src/proxym/tools/__init__.py:
-    i: shutil,structlog,dataclasses.{dataclass,field},enum.Enum,pathlib.Path,typing.Any
-    e: ToolCategory,ToolCapability,ToolDefinition,_BUILTINS,ToolRegistry
-    ToolCategory:   # High-level tool categories.
-    ToolCapability:   # Capabilities a tool can advertise.
-    ToolDefinition: is_available(0),summary(0)  # Describes a registered development tool.
-    ToolRegistry: __init__(0),get(0),register(1),unregister(1),get_tool(1)  # Singleton registry of available devel...
   TODO/seed_sprint8.py:
     i: argparse,sys,httpx
     e: BASE,KEY,HEADERS,SPRINT,TICKETS,main
@@ -560,6 +561,19 @@ D:
     update_ticket(ticket_id:str;req:UpdateTicketReq)
     delete_ticket(ticket_id:str)
     assign_ticket_tool(ticket_id:str;req:AssignToolReq)
+  src/proxym/dashboard/_tools_api.py:
+    i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.tools.{ToolCategory,ToolRegistry},proxym.tools.executor.JobStatus,pydantic.{BaseModel,Field},typing.Any
+    e: DispatchRequest,PreviewPromptRequest,list_tools,tools_summary,get_tool,preview_prompt,dispatch_job,queue_status
+    DispatchRequest: 
+    PreviewPromptRequest: 
+    list_tools(category:Any=Query(None; description='Filter by category: ide; agent_cli; browser');available_only:bool=Query(False; description='Only show tools found on PATH'))->dict[str, Any]
+    tools_summary()->dict[str, Any]
+    get_tool(tool_name:str)->dict[str, Any]
+    preview_prompt(req:PreviewPromptRequest)->dict[str, Any]
+    dispatch_job(req:DispatchRequest)->dict[str, Any]
+    queue_status()->dict[str, Any]
+    list_jobs(status:Any=Query(None; description='Filter: queued; running; done; failed; cancelled');limit:int=Query(50; ge=1; le=200))->dict[str, Any]
+    get_job(job_id:str)->dict[str, Any]
   src/proxym/dashboard/_vms.py:
     i: fastapi.{APIRouter,HTTPException},proxym.virt.{VMConfig,VMOrchestrator},pydantic.BaseModel
     e: CreateVMReq,SwitchProjectReq,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm
@@ -574,7 +588,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _debug,_api,_headers,_key
+    e: _debug,_key,_api,_headers
     _api()
     _key()
     _debug()
@@ -595,7 +609,7 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -607,12 +621,12 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagBadge,_diagRow
+    e: _diagBadge,_diagWarnBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
@@ -624,28 +638,36 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: ProvidersCard,BudgetCards,CostSummary,SystemCard,OverviewTab
+    e: BudgetCards,OverviewTab,ProvidersCard,CostSummary,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateTicketForm,TicketsPanel,TicketCard,CreateSprintForm,SprintCard,useTickets
+    e: TicketsPanel,SprintCard,TicketCard,CreateSprintForm,CreateTicketForm,useTickets
     useTickets()
     TicketCard()
     CreateTicketForm()
     CreateSprintForm()
     SprintCard()
     TicketsPanel()
+  src/proxym/dashboard/components/tools.jsx:
+    e: ToolCard,useTools,JobRow,QueueSummary,ToolsPanel,DispatchForm
+    useTools()
+    ToolCard()
+    JobRow()
+    DispatchForm()
+    QueueSummary()
+    ToolsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,CostBar,StateBadge,Card
+    e: StatusBadge,Card,StateBadge,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareBySize,_compareByName,VMsPanel,useVMSort,useVMSelection,_compareByCreated,_compareByState,_compareByLastStarted
+    e: VMCard,_compareByState,VMsPanel,useVMSelection,_compareByCreated,_compareBySize,_compareByName,useVMSort
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -655,7 +677,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: matchDSL,VoiceChat,apiCall,executeDSL
+    e: matchDSL,VoiceChat,executeDSL,apiCall
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -665,7 +687,7 @@ D:
     stopSpeaking()
     stopAll()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useResources,useDashboardData,useLogs,useProviders,useBudget,useModels,useHealth
+    e: useBudget,useModels,useLogs,useResources,useDashboardData,useProviders,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -685,7 +707,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDate,formatDuration
+    e: formatDate,formatSize,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -755,6 +777,28 @@ D:
     e: AuthMiddleware,CostTrackingMiddleware
     AuthMiddleware: __init__(2),_accepted_tokens(0),dispatch(2)  # Simple bearer token auth (matches Lit...
     CostTrackingMiddleware: dispatch(2)  # Log request timing and attach cost he...
+  src/proxym/observability/__init__.py:
+    i: asyncio,functools,time,traceback,structlog,collections.deque,typing.{Any,Callable}
+    e: _LOG_BUFFER,get_log_buffer,get_error_summary,log_call,log_endpoint,retry_with_log
+    get_log_buffer(limit:int=100;level:Any=None)->list[dict]
+    get_error_summary()->dict[str, Any]
+    _emit(level:str;source:str)->None
+    log_call()->Callable
+    log_endpoint()->Callable
+    retry_with_log(max_retries:int=3;backoff_base:float=1.0;retryable:tuple[type[Exception];Ellipsis]=(ConnectionError; TimeoutError))->Callable
+    _safe_args(args:tuple;kwargs:dict;include:bool)->dict[str, Any]
+    _truncate(value:Any;max_len:int=200)->Any
+  src/proxym/observability/health_events.py:
+    i: enum,time,uuid,collections.deque,pydantic.{BaseModel,Field},typing.Any
+    e: Severity,HealthEvent,HealthEventStore,get_health_store
+    Severity: 
+    HealthEvent:   # Jedno zdarzenie zdrowia systemu.
+    HealthEventStore: __init__(1),emit(4),resolve(2),get_active(0),get_history(2)  # In-memory store zdarzeń z persystencj...
+    get_health_store()->HealthEventStore
+  src/proxym/observability/watchdog.py:
+    i: asyncio,time,httpx,structlog,proxym.config.get_settings,proxym.observability.health_events.{HealthEventStore,Severity,get_health_store},typing.Any
+    e: HealthWatchdog
+    HealthWatchdog: __init__(3),start(0),stop(0),_loop(0),_run_checks(0)  # Daemon sprawdzający zdrowie systemu w...
   src/proxym/providers/__init__.py:
     i: dataclasses.{dataclass,field},enum.Enum
     e: TaskTier,_TIER_RANKS,Capability,ModelSpec,MODELS,models_for_tier,cheapest_model,get_model
@@ -786,6 +830,36 @@ D:
     _find_candidates(analysis:AnalysisResult;available_providers:set[str])->list[ModelSpec]
     _resolve_explicit(model_str:str)->ModelSpec | None
     _estimate_cost(model:ModelSpec;estimated_output_tokens:int)->float
+  src/proxym/tools/__init__.py:
+    i: shutil,structlog,dataclasses.{dataclass,field},enum.Enum,pathlib.Path,typing.Any
+    e: ToolCategory,ToolCapability,ToolDefinition,_BUILTINS,ToolRegistry
+    ToolCategory:   # High-level tool categories.
+    ToolCapability:   # Capabilities a tool can advertise.
+    ToolDefinition: is_available(0),summary(0)  # Describes a registered development tool.
+    ToolRegistry: __init__(0),get(0),register(1),unregister(1),get_tool(1)  # Singleton registry of available devel...
+  src/proxym/tools/adapters.py:
+    i: asyncio,shutil,subprocess,structlog,abc.{ABC,abstractmethod},dataclasses.{dataclass,field},pathlib.Path,typing.Any
+    e: ToolResult,BaseAdapter,AiderAdapter,ClaudeCodeAdapter,_ADAPTER_MAP,get_adapter,register_adapter
+    ToolResult: success(0),summary(0)  # Result of a tool execution.
+    BaseAdapter: __init__(1),build_args(5),run(7)  # Base class for tool adapters.
+    AiderAdapter: build_args(5)  # Adapter for aider CLI.
+    ClaudeCodeAdapter: build_args(5)  # Adapter for claude CLI (Anthropic Cla...
+    get_adapter(tool_name:str)->BaseAdapter | None
+    register_adapter(tool_name:str;adapter_cls:type[BaseAdapter])->None
+  src/proxym/tools/executor.py:
+    i: asyncio,time,uuid,structlog,dataclasses.{dataclass,field},enum.Enum,proxym.dashboard.tickets.Ticket,proxym.tools.ToolDefinition,typing.Any
+    e: JobStatus,ToolJob,ToolExecutor
+    JobStatus: 
+    ToolJob: summary(0)  # A single tool execution job.
+    ToolExecutor: __init__(1),get(0),start(0),stop(0),enqueue(5)  # Async executor for tool jobs with a b...
+  src/proxym/tools/prompt_builder.py:
+    i: proxym.dashboard.tickets.{Ticket,TicketPriority,TicketType},proxym.tools.ToolDefinition,typing.Any
+    e: build_prompt,build_prompt_dict
+    build_prompt(ticket:Ticket;tool:ToolDefinition;mode:str='')->str
+    _type_instructions(ticket_type:TicketType)->str
+    _tool_instructions(tool:ToolDefinition;mode:str)->str
+    _constraints(ticket:Ticket)->str
+    build_prompt_dict(ticket:Ticket;tool:ToolDefinition;mode:str='')->dict[str, Any]
   src/proxym/virt/_check.py:
     e: _CLONEBOX_AVAILABLE
     _check_clonebox()->bool

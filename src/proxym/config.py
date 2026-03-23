@@ -74,6 +74,18 @@ class Settings(BaseSettings):
     vscode_project_path: str = Field("./", alias="VSCODE_PROJECT_PATH")
     vscode_workspace_name: str = Field("proxym", alias="VSCODE_WORKSPACE_NAME")
 
+    # --- Observability ---
+    log_buffer_size: int = Field(1000, alias="PROXYM_LOG_BUFFER_SIZE")
+    watchdog_enabled: bool = Field(True, alias="PROXYM_WATCHDOG_ENABLED")
+    watchdog_interval: int = Field(60, alias="PROXYM_WATCHDOG_INTERVAL")
+
+    # --- Self-healing ---
+    repair_enabled: bool = Field(False, alias="PROXYM_REPAIR_ENABLED")
+    repair_mode: str = Field("suggest", alias="PROXYM_REPAIR_MODE")
+    repair_api_key: str = Field("", alias="PROXYM_REPAIR_API_KEY")
+    repair_model: str = Field("anthropic/claude-sonnet-4-20250514", alias="PROXYM_REPAIR_MODEL")
+    repair_budget_daily: float = Field(2.0, alias="PROXYM_REPAIR_BUDGET_DAILY")
+
     # --- Development ---
     dev_port: int = Field(4001, alias="DEV_PORT")
     debug: bool = Field(False, alias="DEBUG")

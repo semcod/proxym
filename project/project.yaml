@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T09:25:12Z'
+  analyzed_at: '2026-03-23T09:29:25Z'
   tool: code2llm
   stats:
-    files: 94
-    lines: 27217
-    functions: 846
-    classes: 80
+    files: 102
+    lines: 28773
+    functions: 934
+    classes: 97
 health:
   cc_avg: 3.6
-  critical_count: 48
+  critical_count: 49
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -315,7 +315,7 @@ modules:
   classes: 0
   methods: 30
   cc_max: 32
-  inbound_deps: 13
+  inbound_deps: 14
   exports:
   - name: useVMSort
     type: function
@@ -981,6 +981,31 @@ modules:
   - name: skipped
     type: function
     cc: 2
+- path: src/proxym/dashboard/panel.jsx
+  lines: 37
+  classes: 0
+  methods: 6
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 11
+  - name: useEffect
+    type: function
+    cc: 11
+  - name: useCallback
+    type: function
+    cc: 11
+  - name: Dashboard
+    type: function
+    cc: 11
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: TODO/seed_sprint8.py
   lines: 229
   classes: 0
@@ -1057,29 +1082,67 @@ modules:
   - name: DiagProxy
     type: function
     cc: 7
-- path: src/proxym/dashboard/panel.jsx
-  lines: 36
+- path: src/proxym/dashboard/components/tools.jsx
+  lines: 252
   classes: 0
-  methods: 6
+  methods: 18
   cc_max: 10
   inbound_deps: 0
   exports:
-  - name: useState
+  - name: useTools
     type: function
-    cc: 10
-  - name: useEffect
+    cc: 5
+    fan_out: 12
+  - name: refreshTools
     type: function
-    cc: 10
-  - name: useCallback
-    type: function
-    cc: 10
-  - name: Dashboard
-    type: function
-    cc: 10
+    cc: 3
   - name: data
     type: function
     cc: 1
-  - name: root
+  - name: refreshQueue
+    type: function
+    cc: 3
+  - name: refresh
+    type: function
+    cc: 1
+  - name: ToolCard
+    type: function
+    cc: 8
+  - name: catClass
+    type: function
+    cc: 1
+  - name: JobRow
+    type: function
+    cc: 4
+  - name: statusClass
+    type: function
+    cc: 1
+  - name: DispatchForm
+    type: function
+    cc: 10
+    fan_out: 14
+  - name: availableTools
+    type: function
+    cc: 5
+  - name: selectedTool
+    type: function
+    cc: 5
+  - name: handleDispatch
+    type: function
+    cc: 5
+  - name: QueueSummary
+    type: function
+    cc: 9
+  - name: ToolsPanel
+    type: function
+    cc: 4
+  - name: handleStartStop
+    type: function
+    cc: 2
+  - name: available
+    type: function
+    cc: 1
+  - name: unavailable
     type: function
     cc: 1
 - path: src/proxym/api/context_api.py
@@ -1666,6 +1729,59 @@ modules:
   - name: formatSize
     type: function
     cc: 4
+- path: src/proxym/observability/__init__.py
+  lines: 278
+  classes: 0
+  methods: 8
+  cc_max: 7
+  inbound_deps: 1
+  exports:
+  - name: get_log_buffer
+    type: function
+    cc: 4
+  - name: get_error_summary
+    type: function
+    cc: 5
+  - name: log_call
+    type: function
+    cc: 1
+    fan_out: 11
+  - name: log_endpoint
+    type: function
+    cc: 1
+    fan_out: 11
+  - name: retry_with_log
+    type: function
+    cc: 1
+- path: src/proxym/observability/watchdog.py
+  lines: 206
+  classes: 1
+  methods: 13
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: HealthWatchdog
+    type: class
+    cc_avg: 3.5
+- path: src/proxym/tools/__init__.py
+  lines: 227
+  classes: 4
+  methods: 9
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: ToolCategory
+    type: class
+    cc_avg: 0.0
+  - name: ToolCapability
+    type: class
+    cc_avg: 0.0
+  - name: ToolDefinition
+    type: class
+    cc_avg: 2.0
+  - name: ToolRegistry
+    type: class
+    cc_avg: 2.5
 - path: src/proxym/virt/_lifecycle.py
   lines: 233
   classes: 1
@@ -1691,7 +1807,7 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 302
+  lines: 311
   classes: 0
   methods: 24
   cc_max: 6
@@ -1880,6 +1996,25 @@ modules:
   - name: CostTrackingMiddleware
     type: class
     cc_avg: 2.0
+- path: src/proxym/observability/health_events.py
+  lines: 93
+  classes: 3
+  methods: 7
+  cc_max: 6
+  inbound_deps: 1
+  exports:
+  - name: Severity
+    type: class
+    cc_avg: 0.0
+  - name: HealthEvent
+    type: class
+    cc_avg: 0.0
+  - name: HealthEventStore
+    type: class
+    cc_avg: 3.5
+  - name: get_health_store
+    type: function
+    cc: 1
 - path: src/proxym/virt/_snapshot.py
   lines: 90
   classes: 1
@@ -1969,6 +2104,51 @@ modules:
   - name: MCPRouter
     type: class
     cc_avg: 3.0
+- path: src/proxym/tools/adapters.py
+  lines: 184
+  classes: 4
+  methods: 8
+  cc_max: 5
+  inbound_deps: 1
+  exports:
+  - name: ToolResult
+    type: class
+    cc_avg: 1.0
+  - name: BaseAdapter
+    type: class
+    cc_avg: 2.3
+    methods:
+    - name: run
+      cc: 5
+      fan_out: 11
+  - name: AiderAdapter
+    type: class
+    cc_avg: 5.0
+  - name: ClaudeCodeAdapter
+    type: class
+    cc_avg: 2.0
+  - name: get_adapter
+    type: function
+    cc: 3
+  - name: register_adapter
+    type: function
+    cc: 1
+- path: src/proxym/tools/executor.py
+  lines: 214
+  classes: 3
+  methods: 12
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: JobStatus
+    type: class
+    cc_avg: 0.0
+  - name: ToolJob
+    type: class
+    cc_avg: 3.0
+  - name: ToolExecutor
+    type: class
+    cc_avg: 2.9
 - path: src/proxym/virt/_orchestrator.py
   lines: 94
   classes: 1
@@ -2045,7 +2225,7 @@ modules:
   classes: 6
   methods: 14
   cc_max: 4
-  inbound_deps: 2
+  inbound_deps: 3
   exports:
   - name: CreateTicketReq
     type: class
@@ -2109,7 +2289,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 4
-  inbound_deps: 1
+  inbound_deps: 3
   exports:
   - name: cls
     type: function
@@ -2276,7 +2456,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 18
+  inbound_deps: 20
   exports:
   - name: Settings
     type: class
@@ -2322,6 +2502,52 @@ modules:
   - name: bind_tool
     type: function
     cc: 2
+- path: src/proxym/dashboard/_tools_api.py
+  lines: 169
+  classes: 2
+  methods: 13
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: DispatchRequest
+    type: class
+    cc_avg: 0.0
+  - name: PreviewPromptRequest
+    type: class
+    cc_avg: 0.0
+  - name: list_tools
+    type: function
+    cc: 3
+  - name: tools_summary
+    type: function
+    cc: 1
+  - name: get_tool
+    type: function
+    cc: 2
+  - name: preview_prompt
+    type: function
+    cc: 2
+  - name: dispatch_job
+    type: function
+    cc: 3
+  - name: queue_status
+    type: function
+    cc: 2
+  - name: list_jobs
+    type: function
+    cc: 3
+  - name: get_job
+    type: function
+    cc: 2
+  - name: cancel_job
+    type: function
+    cc: 2
+  - name: start_executor
+    type: function
+    cc: 1
+  - name: stop_executor
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/api.js
   lines: 30
   classes: 0
@@ -2345,7 +2571,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 52
+  lines: 53
   classes: 0
   methods: 2
   cc_max: 3
@@ -2782,7 +3008,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/dashboard/__init__.py
-  lines: 27
+  lines: 29
   classes: 0
   methods: 0
   cc_max: 0
@@ -2899,19 +3125,19 @@ refactoring:
     impact: medium
     effort: low
     module: diagnostics.py
+  - action: Split processInput (CC=20 → target CC<10)
+    impact: medium
+    effort: low
+    module: voice.jsx
+  - action: Split formatToolResult (CC=19 → target CC<10)
+    impact: medium
+    effort: low
+    module: voice.jsx
   - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
   - action: Split table_body_rows (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: coverage_html_cb_dd2e7eb5.js
-  - action: Split no_rows (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: coverage_html_cb_dd2e7eb5.js
-  - action: Split footer (CC=21 → target CC<10)
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
@@ -2928,6 +3154,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 3.6
-  critical: 48
-  lines: 27217
+  critical: 49
+  lines: 28773
   note: Automated analysis
