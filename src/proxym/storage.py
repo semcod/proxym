@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import time
 from pathlib import Path
@@ -9,7 +10,12 @@ from typing import Any
 import structlog
 
 SQLITE_HEADER = b"SQLite format 3\x00"
-DEFAULT_SQLITE_PATH = Path.home() / ".local" / "share" / "proxym" / "proxym.sqlite"
+_data_dir = os.environ.get("PROXYM_DATA_DIR")
+DEFAULT_SQLITE_PATH = (
+    Path(_data_dir).expanduser() / "proxym.sqlite"
+    if _data_dir
+    else Path.home() / ".local" / "share" / "proxym" / "proxym.sqlite"
+)
 logger = structlog.get_logger()
 
 

@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T22:33:05Z'
+  analyzed_at: '2026-03-23T22:37:09Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 51282
-    functions: 1799
+    lines: 51460
+    functions: 1806
     classes: 140
 health:
   cc_avg: 4.4
-  critical_count: 159
+  critical_count: 162
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -34,7 +34,7 @@ health:
     severity: critical
   - type: cc_exceeded
     target: TasksPanel
-    value: 78
+    value: 82
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -112,10 +112,10 @@ health:
     value: 34
     limit: 15
     severity: critical
-  - type: cc_exceeded
-    target: VMsPanel
-    value: 32
-    limit: 15
+  - type: high_fan_out
+    target: TasksPanel
+    value: 34
+    limit: 10
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
@@ -735,10 +735,10 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tasks.jsx
-  lines: 1282
+  lines: 1300
   classes: 0
-  methods: 89
-  cc_max: 78
+  methods: 91
+  cc_max: 82
   inbound_deps: 0
   exports:
   - name: assignedToolName
@@ -969,12 +969,15 @@ modules:
     cc: 2
   - name: TasksPanel
     type: function
-    cc: 78
+    cc: 82
     flag: split
-    fan_out: 32
+    fan_out: 34
   - name: filtered
     type: function
-    cc: 2
+    cc: 4
+  - name: result
+    type: function
+    cc: 1
   - name: boardColumns
     type: function
     cc: 2
@@ -1250,7 +1253,7 @@ modules:
   classes: 0
   methods: 30
   cc_max: 32
-  inbound_deps: 21
+  inbound_deps: 22
   exports:
   - name: useVMSort
     type: function
@@ -1584,7 +1587,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_manager.py
-  lines: 387
+  lines: 395
   classes: 1
   methods: 33
   cc_max: 22
@@ -1601,6 +1604,9 @@ modules:
       cc: 18
       flag: split
       fan_out: 12
+    - name: _save
+      cc: 7
+      fan_out: 15
     - name: _load
       cc: 18
       flag: split
@@ -2084,35 +2090,6 @@ modules:
     cc: 19
     flag: split
     fan_out: 15
-- path: src/proxym/dashboard/panel.jsx
-  lines: 69
-  classes: 0
-  methods: 7
-  cc_max: 18
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 18
-    flag: split
-  - name: useEffect
-    type: function
-    cc: 18
-    flag: split
-  - name: useCallback
-    type: function
-    cc: 18
-    flag: split
-  - name: Dashboard
-    type: function
-    cc: 18
-    flag: split
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
   lines: 456
   classes: 8
@@ -2300,9 +2277,9 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/dashboard/users.py
-  lines: 623
+  lines: 808
   classes: 3
-  methods: 31
+  methods: 35
   cc_max: 17
   inbound_deps: 0
   exports:
@@ -2314,7 +2291,7 @@ modules:
     cc_avg: 1.0
   - name: UserManager
     type: class
-    cc_avg: 6.2
+    cc_avg: 6.8
     methods:
     - name: _repo_root_from_candidate
       cc: 10
@@ -2327,6 +2304,14 @@ modules:
     - name: _iter_git_starting_shas
       cc: 10
       fan_out: 18
+    - name: _read_pack_index
+      cc: 13
+      fan_out: 10
+    - name: _apply_pack_delta
+      cc: 13
+    - name: _read_pack_object
+      cc: 12
+      fan_out: 10
     - name: _collect_git_authors_from_objects
       cc: 17
       flag: split
@@ -2381,6 +2366,35 @@ modules:
   - name: renderCurrentTool
     type: function
     cc: 5
+- path: src/proxym/dashboard/panel.jsx
+  lines: 67
+  classes: 0
+  methods: 7
+  cc_max: 16
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 16
+    flag: split
+  - name: useEffect
+    type: function
+    cc: 16
+    flag: split
+  - name: useCallback
+    type: function
+    cc: 16
+    flag: split
+  - name: Dashboard
+    type: function
+    cc: 16
+    flag: split
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/accounts/__init__.py
   lines: 398
   classes: 8
@@ -3480,9 +3494,9 @@ modules:
     type: class
     cc_avg: 2.4
 - path: utils/validation_common.py
-  lines: 182
+  lines: 206
   classes: 0
-  methods: 8
+  methods: 9
   cc_max: 10
   inbound_deps: 6
   exports:
@@ -3511,6 +3525,9 @@ modules:
     type: function
     cc: 9
     fan_out: 12
+  - name: run_validation_main
+    type: function
+    cc: 1
 - path: src/proxym/api/context_api.py
   lines: 152
   classes: 0
@@ -3939,7 +3956,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 299
+  lines: 301
   classes: 0
   methods: 41
   cc_max: 8
@@ -5304,7 +5321,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 62
+  lines: 60
   classes: 0
   methods: 3
   cc_max: 3
@@ -5833,7 +5850,7 @@ modules:
     type: function
     cc: 1
 - path: validate_dispatch_table_refactoring.py
-  lines: 47
+  lines: 39
   classes: 0
   methods: 1
   cc_max: 1
@@ -5843,7 +5860,7 @@ modules:
     type: function
     cc: 1
 - path: validate_human_task_refactoring.py
-  lines: 49
+  lines: 39
   classes: 0
   methods: 1
   cc_max: 1
@@ -5853,7 +5870,7 @@ modules:
     type: function
     cc: 1
 - path: validate_refactoring.py
-  lines: 47
+  lines: 37
   classes: 0
   methods: 1
   cc_max: 1
@@ -5863,7 +5880,7 @@ modules:
     type: function
     cc: 1
 - path: validate_tasks_panel_refactoring.py
-  lines: 48
+  lines: 39
   classes: 0
   methods: 1
   cc_max: 1
@@ -5873,7 +5890,7 @@ modules:
     type: function
     cc: 1
 - path: validate_tool_health_refactoring.py
-  lines: 47
+  lines: 39
   classes: 0
   methods: 1
   cc_max: 1
@@ -5883,7 +5900,7 @@ modules:
     type: function
     cc: 1
 - path: validate_tools_panel_refactoring.py
-  lines: 47
+  lines: 37
   classes: 0
   methods: 1
   cc_max: 1
@@ -6132,10 +6149,10 @@ hotspots:
 - name: EnvironmentsPanel
   fan_out: 42
   note: Orchestrates 42 calls
-- name: useDashboardData
-  fan_out: 32
-  note: Orchestrates 32 calls
 - name: TasksPanel
+  fan_out: 34
+  note: Orchestrates 34 calls
+- name: useDashboardData
   fan_out: 32
   note: Orchestrates 32 calls
 - name: VoiceChat
@@ -6171,14 +6188,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split HumanTaskPanel (CC=65 → target CC<10)
-    impact: high
-    effort: low
-    module: human.jsx
   - action: Split VMsPanel (CC=32 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split HumanTaskPanel (CC=65 → target CC<10)
+    impact: high
+    effort: low
+    module: human.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6199,23 +6216,23 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TasksPanel (CC=78 → target CC<10)
+  - action: Split TasksPanel (CC=82 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
+  - action: Split EnvironmentsPanel (CC=59 → target CC<10)
+    impact: high
+    effort: low
+    module: environments.jsx
+  - action: Split useTicketFilters (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: TicketsPanelRefactored.jsx
   - action: Split TicketCard (CC=42 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
   - action: Split TicketHistoryItem (CC=42 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketsPanel (CC=87 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
@@ -6232,6 +6249,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.4
-  critical: 159
-  lines: 51282
+  critical: 162
+  lines: 51460
   note: Automated analysis

@@ -92,12 +92,9 @@ const getUrlParams = () => {
 };
 
 const DASHBOARD_TAB_ALIASES = {
-  system: "overview",
-  tickets: "tasks",
-  human: "tasks",
 };
 
-const DASHBOARD_VALID_TABS = new Set(["home", "overview", "projects", "tasks", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "diagnostics"]);
+const DASHBOARD_VALID_TABS = new Set(["home", "overview", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "environments", "users", "setup", "diagnostics", "system"]);
 
 const normalizeDashboardTab = (tab) => {
   const normalized = DASHBOARD_TAB_ALIASES[tab] || tab || "home";

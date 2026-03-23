@@ -71,10 +71,15 @@ def cmd_context_stats(args):
     print()
 
 
+def _cmd_list(args, endpoint: str, item_name: str, columns: list, widths: list, empty_msg: str):
+    """Generic list command wrapper."""
+    from proxym.cli.utils.cmd_sessions_list import cmd_list_items as _cmd_list_items
+    _cmd_list_items(args, endpoint, item_name, columns, widths, empty_msg)
+
+
 def cmd_sessions_list(args):
     """List active agent sessions."""
-    from proxym.cli.utils.cmd_sessions_list import cmd_list_items as _cmd_list_items
-    _cmd_list_items(
+    _cmd_list(
         args,
         "/v1/sessions",
         "sessions",
@@ -86,8 +91,7 @@ def cmd_sessions_list(args):
 
 def cmd_mcp_servers(args):
     """List registered MCP servers."""
-    from proxym.cli.utils.cmd_sessions_list import cmd_list_items as _cmd_list_items
-    _cmd_list_items(
+    _cmd_list(
         args,
         "/v1/mcp/servers",
         "servers",
