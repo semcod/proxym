@@ -1,6 +1,6 @@
 """Delete utilities for tickets and sprints."""
 
-from ._delete_item import _delete_item
+from proxym.dashboard.utils._delete_item import _delete_item
 
 
 def delete_item(delete_func, item_id: str, not_found_msg: str):

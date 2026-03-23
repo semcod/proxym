@@ -103,7 +103,7 @@ async def repair_job(job_id: str) -> dict[str, Any]:
 
 # ── Repair helpers ────────────────────────────────────────
 
-from .utils._aider_install_fix import _aider_install_fix
+from proxym.dashboard.tools.utils._aider_install_fix import _aider_install_fix
 
 
 def _suggest_quick_fixes(job) -> list[dict[str, str]]:

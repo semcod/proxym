@@ -307,7 +307,7 @@ async def update_ticket(
 @router.delete("/tickets/{ticket_id}")
 async def delete_ticket(ticket_id: str):
     """Delete a ticket."""
-    from .utils.delete_ticket import delete_item
+    from proxym.dashboard.utils.delete_ticket import delete_item
     return delete_item(_tickets().delete_ticket, ticket_id, TICKET_NOT_FOUND)
 
 
@@ -390,7 +390,7 @@ async def update_sprint(sprint_id: str, req: UpdateSprintReq):
 @router.delete("/sprints/{sprint_id}")
 async def delete_sprint(sprint_id: str):
     """Delete a sprint."""
-    from .utils.delete_ticket import delete_item
+    from proxym.dashboard.utils.delete_ticket import delete_item
     return delete_item(_tickets().delete_sprint, sprint_id, SPRINT_NOT_FOUND)
 
 
@@ -444,5 +444,5 @@ async def update_milestone(milestone_id: str, req: UpdateMilestoneReq):
 @router.delete("/milestones/{milestone_id}")
 async def delete_milestone(milestone_id: str):
     """Delete a milestone."""
-    from .utils.delete_milestone import delete_milestone as delete_milestone_util
+    from proxym.dashboard.utils.delete_milestone import delete_milestone as delete_milestone_util
     return delete_milestone_util(_tickets().delete_milestone, milestone_id)

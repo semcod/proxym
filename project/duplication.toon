@@ -6,7 +6,7 @@ SUMMARY:
   dup_groups:    1
   dup_fragments: 2
   saved_lines:   11
-  scan_ms:       1037
+  scan_ms:       1143
 
 DUPLICATES[1] (ranked by impact):
   [fc931fe75897eb75]   STRU  cmd_sessions_list  L=11 N=2 saved=11 sim=1.00

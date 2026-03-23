@@ -1,6 +1,6 @@
 """Delete utilities for milestones and VMs."""
 
-from ._delete_item import _delete_item
+from proxym.dashboard.utils._delete_item import _delete_item
 
 
 def delete_milestone(delete_func, item_id: str):

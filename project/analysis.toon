@@ -1,5 +1,5 @@
-# code2llm | 190f 30115L | python:146,javascript:36,shell:8 | 2026-03-23
-# CC̄=4.2 | critical:128/1566 | dups:0 | cycles:0
+# code2llm | 205f 31424L | python:148,javascript:49,shell:8 | 2026-03-23
+# CC̄=4.2 | critical:134/1639 | dups:0 | cycles:0
 
 HEALTH[20]:
   🟡 CC    _enrich_local CC=21 (limit:15)
@@ -27,27 +27,33 @@ REFACTOR[1]:
   1. split 20 high-CC methods  (CC>15)
 
 COUPLING:
-                               services.vscode             src.proxym   validate_refactoring                scripts  docs.open-webui-tools
-        services.vscode                     ──                   ←171                    ←33                    ←22                         hub
-             src.proxym                    171                     ──                                                                   ←1  !! fan-out
-   validate_refactoring                     33                                            ──                                                !! fan-out
-                scripts                     22                                                                   ──                         !! fan-out
-  docs.open-webui-tools                                             1                                                                   ──
+                                                           services.vscode                           src.proxym  validate_dispatch_table_refactoring                 validate_refactoring     validate_tool_health_refactoring                              scripts                docs.open-webui-tools
+                      services.vscode                                   ──                                 ←171                                  ←37                                  ←33                                  ←33                                  ←22                                       hub
+                           src.proxym                                  171                                   ──                                                                                                                                                                                       ←1  !! fan-out
+  validate_dispatch_table_refactoring                                   37                                                                        ──                                                                                                                                                      !! fan-out
+                 validate_refactoring                                   33                                                                                                             ──                                                                                                                 !! fan-out
+     validate_tool_health_refactoring                                   33                                                                                                                                                  ──                                                                            !! fan-out
+                              scripts                                   22                                                                                                                                                                                       ──                                       !! fan-out
+                docs.open-webui-tools                                                                         1                                                                                                                                                                                       ──
   CYCLES: none
-  HUB: services.vscode/ (fan-in=226)
+  HUB: services.vscode/ (fan-in=296)
+  SMELL: validate_tool_health_refactoring/ fan-out=33 → split needed
   SMELL: scripts/ fan-out=22 → split needed
+  SMELL: validate_dispatch_table_refactoring/ fan-out=37 → split needed
   SMELL: validate_refactoring/ fan-out=33 → split needed
   SMELL: src.proxym/ fan-out=171 → split needed
 
 LAYERS:
-  ./                              CC̄=7.3    ←in:0  →out:0
+  ./                              CC̄=7.1    ←in:0  →out:0
+  │ !  validate_dispatch_table_refactoring   161L  0C    3m  CC=12     ←0
+  │ !  validate_tool_health_refactoring   141L  0C    3m  CC=10     ←0
   │ !  validate_refactoring       140L  0C    3m  CC=14     ←0
-  │ project.sh                  18L  0C    0m  CC=0.0    ←0
+  │ project.sh                  20L  0C    0m  CC=0.0    ←0
   │
   htmlcov/                        CC̄=4.6    ←in:0  →out:0
   │ !! coverage_html_cb_dd2e7eb5.js   735L  0C   65m  CC=21     ←0
   │
-  src/                            CC̄=4.2    ←in:0  →out:0
+  src/                            CC̄=4.3    ←in:0  →out:0
   │ !! tickets.jsx               1420L  0C   84m  CC=94     ←0
   │ !! tools.jsx                 1400L  0C  106m  CC=73     ←0
   │ !! tasks.jsx                  899L  0C   63m  CC=64     ←0
@@ -58,15 +64,15 @@ LAYERS:
   │ !! users.jsx                  411L  0C   18m  CC=21     ←0
   │ !! __init__                   398L  8C   20m  CC=15     ←0
   │ !! _manager                   387L  1C   33m  CC=22     ←0
+  │ !! human.jsx                  369L  0C   18m  CC=65     ←0
   │ __init__                   352L  1C   13m  CC=9      ←2
   │ !  repair_agent               341L  1C    9m  CC=14     ←0
   │ __init__                   333L  3C   10m  CC=9      ←1
   │ __init__                   331L  3C    4m  CC=8      ←3
-  │ !! human.jsx                  320L  0C   17m  CC=31     ←0
+  │ useDashboardData.js        320L  0C   43m  CC=9      ←0
   │ !  executor                   317L  3C   14m  CC=14     ←6
   │ __init__                   308L  0C    8m  CC=9      ←13
   │ !  tickets                    307L  0C   14m  CC=12     ←1
-  │ !  useDashboardData.js        304L  0C   38m  CC=12     ←0
   │ browser_profiles           303L  2C   10m  CC=9      ←2
   │ !! __init__                   299L  4C   14m  CC=21     ←0
   │ _pipeline                  299L  1C   16m  CC=7      ←0
@@ -111,6 +117,7 @@ LAYERS:
   │ !  console                    177L  0C    4m  CC=10     ←0
   │ _users_api                 168L  2C    9m  CC=8      ←0
   │ vms                        168L  0C   11m  CC=7      ←0
+  │ !! ToolHealthPanelRefactored.jsx   168L  0C   14m  CC=31     ←0
   │ _vms                       164L  2C   11m  CC=7      ←0
   │ !! logs.jsx                   158L  0C    9m  CC=34     ←0
   │ !! BulkOperations.jsx         157L  0C    7m  CC=20     ←0
@@ -126,6 +133,7 @@ LAYERS:
   │ !  observability              147L  0C    6m  CC=10     ←0
   │ __init__                   146L  1C    5m  CC=5      ←0
   │ !  _diag_vscode               143L  0C    2m  CC=14     ←1
+  │ !  TicketDispatchTableRefactored.jsx   141L  0C    9m  CC=10     ←0
   │ storage                    130L  1C    6m  CC=6      ←3
   │ system                     125L  0C    7m  CC=6      ←0
   │ accounts                   124L  0C    6m  CC=8      ←0
@@ -149,6 +157,8 @@ LAYERS:
   │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ health_events               93L  3C    7m  CC=6      ←3
   │ _snapshot                   90L  1C    4m  CC=6      ←0
+  │ !! DiagnosticActions.jsx       86L  0C    3m  CC=17     ←0
+  │ !  ToolHealthCard.jsx          86L  0C    3m  CC=12     ←0
   │ tts                         85L  1C    5m  CC=6      ←0
   │ _state                      84L  0C    6m  CC=2      ←4
   │ _shared                     84L  0C    7m  CC=2      ←0
@@ -157,7 +167,9 @@ LAYERS:
   │ vscode                      81L  0C    8m  CC=3      ←0
   │ !  _diag_roo                   81L  0C    1m  CC=14     ←2
   │ observability_api           81L  1C    7m  CC=3      ←0
+  │ !  ToolHealthDisplay.jsx       80L  0C    3m  CC=14     ←0
   │ !  accounts.jsx                76L  0C    6m  CC=11     ←0
+  │ !! TicketStatusBadges.jsx      75L  0C   11m  CC=16     ←0
   │ _tools_accounts             71L  1C    3m  CC=2      ←0
   │ __init__                    70L  2C    4m  CC=6      ←0
   │ __init__                    69L  0C    4m  CC=5      ←2
@@ -167,11 +179,13 @@ LAYERS:
   │ browser                     65L  0C    5m  CC=6      ←0
   │ __init__                    65L  0C    2m  CC=3      ←1
   │ !  _diag_proxy                 62L  0C    1m  CC=10     ←2
+  │ !! BulkAutoFix.jsx             62L  0C    1m  CC=15     ←0
   │ !! _diag_providers             60L  0C    1m  CC=19     ←2
-  │ layout.jsx                  59L  0C    3m  CC=3      ←0
+  │ layout.jsx                  60L  0C    3m  CC=3      ←0
   │ !! DiagConfig.jsx              59L  0C    4m  CC=29     ←0
   │ ui.jsx                      57L  0C    7m  CC=4      ←0
   │ _providers                  55L  1C    2m  CC=4      ←0
+  │ DispatchTableRow.jsx        55L  0C    7m  CC=4      ←0
   │ !! panel.jsx                   54L  0C    7m  CC=15     ←0
   │ _human                      53L  1C    2m  CC=1      ←0
   │ _helpers                    52L  0C    3m  CC=6      ←3
@@ -181,15 +195,19 @@ LAYERS:
   │ _client                     47L  0C    4m  CC=9      ←16
   │ context_ctl                 46L  0C    3m  CC=1      ←0
   │ TicketStats.jsx             46L  0C    1m  CC=2      ←0
+  │ DispatchActions.jsx         46L  0C    1m  CC=5      ←0
   │ self_server                 46L  0C    0m  CC=0.0    ←0
   │ _project                    45L  1C    2m  CC=3      ←0
+  │ ProjectInfoResolver.jsx     44L  0C    6m  CC=9      ←0
   │ __init__                    41L  0C    0m  CC=0.0    ←0
   │ _result                     38L  1C    1m  CC=2      ←0
   │ api.js                      38L  0C   11m  CC=3      ←0
+  │ ProviderConfigPanel.jsx     38L  0C    1m  CC=4      ←0
   │ _registry                   37L  0C    3m  CC=3      ←0
   │ browser_ctl                 36L  0C    2m  CC=1      ←0
   │ __init__                    36L  0C    0m  CC=0.0    ←0
   │ formatters.js               34L  0C   12m  CC=7      ←0
+  │ !  DispatchTableHeader.jsx     34L  0C    1m  CC=10     ←0
   │ _context                    33L  1C    1m  CC=3      ←1
   │ __init__                    33L  0C    0m  CC=0.0    ←0
   │ _aider_install_fix          31L  0C    1m  CC=4      ←3
@@ -199,6 +217,7 @@ LAYERS:
   │ delete_ticket               25L  0C    1m  CC=2      ←1
   │ vscode_ctl                  24L  0C    1m  CC=1      ←0
   │ start_executor              24L  0C    3m  CC=3      ←0
+  │ ToolAvailabilityAlert.jsx    24L  0C    1m  CC=4      ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
@@ -239,7 +258,7 @@ LAYERS:
   │ jetson-entrypoint.sh        43L  0C    0m  CC=0.0    ←0
   │
   services/                       CC̄=0.0    ←in:0  →out:0
-  │ entrypoint.sh              333L  0C    1m  CC=0.0    ←16
+  │ entrypoint.sh              333L  0C    1m  CC=0.0    ←18
   │
   frontend/                       CC̄=0.0    ←in:0  →out:0
   │ proxym-dashboard.jsx         6L  0C    0m  CC=0.0    ←0
@@ -247,10 +266,11 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 128 of 1566):
+FUNCTIONS (CC≥10, 134 of 1639):
    94.0  TicketDetailPanel                           0n            !! split
    87.0  TicketsPanel                                0n            !! split
    73.0  ToolHealthPanel                             0n            !! split
+   65.0  HumanTaskPanel                              0n            !! split
    64.0  TasksPanel                                  0n            !! split
    62.0  JobDetailsPanel                             0n            !! split
    52.0  TicketDispatchTable                         0n            !! split
@@ -258,11 +278,11 @@ FUNCTIONS (CC≥10, 128 of 1566):
    42.0  TicketHistoryItem                           0n            !! split
    34.0  LogPanel                                    0n            !! split
    32.0  VMsPanel                                    0n            !! split
-   31.0  HumanTaskPanel                              0n            !! split
    31.0  filtered                                    0n            !! split
    31.0  useTicketFilters                            0n            !! split
-   29.0  TicketCard                                  0n            !! split
+   31.0  ToolHealthPanelRefactored                   0n            !! split
    29.0  DiagRooConfig                               0n            !! split
+   29.0  TicketCard                                  0n            !! split
    28.0  _apply_runtime_health                      32n   2exit  loops+cond+ret  !! split
    27.0  QuickTaskCreator                            0n            !! split
    26.0  DiagnosticsPanel                            0n            !! split
@@ -285,14 +305,13 @@ FUNCTIONS (CC≥10, 128 of 1566):
    19.0  SprintCard                                  0n            !! split
    18.0  TicketManager.update_ticket                23n   3exit  loops+cond+ret  !! split
    18.0  TicketManager._load                         5n   2exit  cond+ret  !! split
+   18.0  useHumanTasks                               0n            !! split
    17.0  TableExport                                 0n            !! split
    17.0  TaskCardMeta                                0n            !! split
-   16.0  useState                                    0n            !! split
-   16.0  useCallback                                 0n            !! split
-   16.0  useEffect                                   0n            !! split
-   16.0  useHumanTasks                               0n            !! split
-   16.0  SetupPanel                                  0n            !! split
+   17.0  DiagnosticActions                           0n            !! split
    16.0  TableExport                                 0n            !! split
+   16.0  SetupPanel                                  0n            !! split
+   16.0  TicketStatusBadges                          0n            !! split
    15.0  AccountManager._load                       11n   3exit  loops+cond+ret  !! split
    15.0  useState                                    0n            !! split
    15.0  useEffect                                   0n            !! split
@@ -300,8 +319,8 @@ FUNCTIONS (CC≥10, 128 of 1566):
    15.0  Dashboard                                   0n            !! split
 
   summary:
-    critical(≥10): 128 | high(5-10): 305 | medium(2-5): 650 | low(<2): 483
-    8% CC≥10  28% CC≥5
+    critical(≥10): 134 | high(5-10): 316 | medium(2-5): 683 | low(<2): 506
+    8% CC≥10  27% CC≥5
 
 HOTSPOTS:
   #1  TicketsPanel                         fan=56   "calls 56 functions"
@@ -340,8 +359,8 @@ CLASSES:
   HealthCheckerRefactored        ████                       6m  CC̄=2.5   max=5   
   SQLiteNamespaceStore           ███                        5m  CC̄=3.6   max=6   
   _StateMixin                    ███                        5m  CC̄=5.0   max=7   
-  TTSEngine                      ███                        5m  CC̄=3.0   max=6   
   VMOrchestrator                 ███                        5m  CC̄=2.8   max=5   
+  TTSEngine                      ███                        5m  CC̄=3.0   max=6   
   _InfraMixin                    ██                         4m  CC̄=3.2   max=4   
   _SnapshotMixin                 ██                         4m  CC̄=5.0   max=6   
   MCPClient                      ██                         4m  CC̄=4.0   max=6   
@@ -361,14 +380,14 @@ CLASSES:
   AgentSession                   █                          2m  CC̄=4.0   max=7   
   HumanAdapter                   █                          2m  CC̄=1.0   max=1   
   ShellAdapter                   █                          2m  CC̄=5.5   max=7   
-  Ticket                         █                          2m  CC̄=5.5   max=8   
   TicketValidator                █                          2m  CC̄=8.5   max=10  
+  Ticket                         █                          2m  CC̄=5.5   max=8   
   BinaryHealthCheck              █                          2m  CC̄=3.5   max=4   
   FileSnapshot                                              1m  CC̄=2.0   max=2   
   User                                                      1m  CC̄=1.0   max=1   
-  CostTrackingMiddleware                                    1m  CC̄=2.0   max=2   
   ToolDefinition                                            1m  CC̄=3.0   max=3   
   BrowserProfile                                            1m  CC̄=1.0   max=1   
+  CostTrackingMiddleware                                    1m  CC̄=2.0   max=2   
   ProjectsConfig                                            1m  CC̄=9.0   max=9   
   ToolJob                                                   1m  CC̄=3.0   max=3   
   AccountCredentials                                        1m  CC̄=5.0   max=5   
@@ -398,19 +417,19 @@ CLASSES:
   BindToolReq                                               0m  CC̄=0.0   max=0.0 
   CreateVMReq                                               0m  CC̄=0.0   max=0.0 
   SwitchProjectReq                                          0m  CC̄=0.0   max=0.0 
-  AddProjectReq                                             0m  CC̄=0.0   max=0.0 
-  UpdateProjectReq                                          0m  CC̄=0.0   max=0.0 
-  ScanReq                                                   0m  CC̄=0.0   max=0.0 
   SourceType                                                0m  CC̄=0.0   max=0.0 
   ProjectStatus                                             0m  CC̄=0.0   max=0.0 
   Project                                                   0m  CC̄=0.0   max=0.0 
   DeltaPayload                                              0m  CC̄=0.0   max=0.0 
+  AddProjectReq                                             0m  CC̄=0.0   max=0.0 
+  UpdateProjectReq                                          0m  CC̄=0.0   max=0.0 
+  ScanReq                                                   0m  CC̄=0.0   max=0.0 
   UserRole                                                  0m  CC̄=0.0   max=0.0 
   ToolCategory                                              0m  CC̄=0.0   max=0.0 
   ToolCapability                                            0m  CC̄=0.0   max=0.0 
+  AppDataSync                                               0m  CC̄=0.0   max=0.0 
   VMBackend                                                 0m  CC̄=0.0   max=0.0 
   VMState                                                   0m  CC̄=0.0   max=0.0 
-  AppDataSync                                               0m  CC̄=0.0   max=0.0 
   CloneBoxResult                                            0m  CC̄=0.0   max=0.0 
   VMConfig                                                  0m  CC̄=0.0   max=0.0 
   VMStatus                                                  0m  CC̄=0.0   max=0.0 
@@ -421,20 +440,20 @@ CLASSES:
   ModelSpec                                                 0m  CC̄=0.0   max=0.0 
   MCPTransport                                              0m  CC̄=0.0   max=0.0 
   MCPServerSpec                                             0m  CC̄=0.0   max=0.0 
-  MCPToolResult                                             0m  CC̄=0.0   max=0.0 
   AccountAddRequest                                         0m  CC̄=0.0   max=0.0 
+  MCPToolResult                                             0m  CC̄=0.0   max=0.0 
   TicketCreateRequest                                       0m  CC̄=0.0   max=0.0 
   TicketAssignRequest                                       0m  CC̄=0.0   max=0.0 
   SprintCreateRequest                                       0m  CC̄=0.0   max=0.0 
-  ProviderType                                              0m  CC̄=0.0   max=0.0 
-  ToolType                                                  0m  CC̄=0.0   max=0.0 
-  ToolBinding                                               0m  CC̄=0.0   max=0.0 
   VMCreateRequest                                           0m  CC̄=0.0   max=0.0 
   VMActionRequest                                           0m  CC̄=0.0   max=0.0 
   VMSnapshotRequest                                         0m  CC̄=0.0   max=0.0 
   VMSwitchRequest                                           0m  CC̄=0.0   max=0.0 
   Severity                                                  0m  CC̄=0.0   max=0.0 
   HealthEvent                                               0m  CC̄=0.0   max=0.0 
+  ProviderType                                              0m  CC̄=0.0   max=0.0 
+  ToolType                                                  0m  CC̄=0.0   max=0.0 
+  ToolBinding                                               0m  CC̄=0.0   max=0.0 
   AnalysisResult                                            0m  CC̄=0.0   max=0.0 
   RoutingDecision                                           0m  CC̄=0.0   max=0.0 
   RepairRequest                                             0m  CC̄=0.0   max=0.0 
@@ -675,6 +694,26 @@ D:
     data()
     available()
     unavailable()
+  src/proxym/dashboard/components/human.jsx:
+    e: useState,useCallback,useEffect,useMemo,_isHumanTicket,useHumanTasks,refresh,allTickets,createTask,result,completeTask,addComment,HumanTaskPanel,filtered,boardColumns,humanJobs,stats,handleStartStop
+    useState()
+    useCallback()
+    useEffect()
+    useMemo()
+    _isHumanTicket()
+    useHumanTasks()
+    refresh()
+    allTickets()
+    createTask()
+    result()
+    completeTask()
+    addComment()
+    HumanTaskPanel()
+    filtered()
+    boardColumns()
+    humanJobs()
+    stats()
+    handleStartStop()
   src/proxym/dashboard/components/tasks.jsx:
     e: TableExport,convertToCSV,headers,csvHeaders,csvRows,value,downloadCSV,csv,blob,link,url,downloadJSON,json,blob,link,url,copyToClipboard,button,originalText,useTasksData,refresh,timer,TaskCardHeader,statusColor,priorityColor,typeIcon,TaskCardMeta,job,resultSuccess,resultLabel,TaskJobBadge,duration,filesChanged,hasOutput,resultSuccess,resultLabel,TaskInlineLogs,timer,j,TaskJobError,TaskJobResult,output,files,preview,TaskStatusActions,handleStatusChange,TaskTicketCard,liveJob,job,isActive,isDone,isFailed,QueueBar,byStatus,_extractTags,lower,_humanRequestLabel,QuickTaskCreator,availableSprints,handleSubmit,r,toolInfo,onKey,canSubmit,toolOptions,seen,TasksPanel,filtered,boardColumns,handleStartStop
     TableExport()
@@ -790,25 +829,6 @@ D:
     runningCount()
     stoppedCount()
     pausedCount()
-  src/proxym/dashboard/components/human.jsx:
-    e: useState,useCallback,useEffect,useHumanTasks,refresh,data,allTickets,humanTasks,createTask,result,completeTask,addComment,HumanTaskPanel,handleCreate,handleComplete,resolution,content
-    useState()
-    useCallback()
-    useEffect()
-    useHumanTasks()
-    refresh()
-    data()
-    allTickets()
-    humanTasks()
-    createTask()
-    result()
-    completeTask()
-    addComment()
-    HumanTaskPanel()
-    handleCreate()
-    handleComplete()
-    resolution()
-    content()
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx:
     i: ../../api.js,./BulkOperations,./TicketFilters,./TicketList,./TicketStats,react
     e: useTicketFilters,result,q,comparison,useTicketStats,count,useTicketsData,refreshTickets,data,refreshSprints,data,refreshMilestones,data,refresh,TicketsPanelRefactored,filtered,stats,handleRefresh,toggleTicketSelection,newSet,visibleSprints
@@ -833,6 +853,24 @@ D:
     toggleTicketSelection()
     newSet()
     visibleSprints()
+  src/proxym/dashboard/components/tools/ToolHealthPanelRefactored.jsx:
+    i: ../../api.js,../Card,./BulkAutoFix,./ToolHealthCard,./ToolHealthDisplay,react
+    e: ToolHealthPanelRefactored,loadHealth,data,handleProviderChange,handleAutoFix,action,result,handleBulkAutoFix,result,executed,humanRequired,failed,summary,tools,degradedCount
+    ToolHealthPanelRefactored()
+    loadHealth()
+    data()
+    handleProviderChange()
+    handleAutoFix()
+    action()
+    result()
+    handleBulkAutoFix()
+    result()
+    executed()
+    humanRequired()
+    failed()
+    summary()
+    tools()
+    degradedCount()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
     e: DiagRooConfig,ok,badge,DiagProviders
     DiagRooConfig()
@@ -1047,6 +1085,12 @@ D:
   src/proxym/api/_diag_providers.py:
     e: check_providers_config
     check_providers_config()
+  src/proxym/dashboard/components/tools/DiagnosticActions.jsx:
+    i: react
+    e: DiagnosticActions,isAutoFixable,requiresHuman
+    DiagnosticActions()
+    isAutoFixable()
+    requiresHuman()
   src/proxym/dashboard/components/setup.jsx:
     e: useState,useEffect,useMemo,EMPTY_COMPLETED,_setupReadStorage,raw,parsed,parsedValues,_setupWriteStorage,_setupCommandBlock,_setupEnvSnippet,SetupPanel,persisted,checkedCount,autoCount,manualCount,rootCount,toggleStep,setField,setSecretField,copyText,copyAllCommands,text,envSnippet,oneLineSummary,hasCommands,hasSudoCommands
     useState()
@@ -1076,6 +1120,20 @@ D:
     oneLineSummary()
     hasCommands()
     hasSudoCommands()
+  src/proxym/dashboard/components/tools/TicketStatusBadges.jsx:
+    i: react
+    e: TicketStatusBadges,getStatusBadgeClass,getPriorityBadgeClass,getToolCategoryClass,renderStatusBadge,statusClass,displayStatus,renderPriorityBadge,priorityClass,displayPriority,renderCurrentTool
+    TicketStatusBadges()
+    getStatusBadgeClass()
+    getPriorityBadgeClass()
+    getToolCategoryClass()
+    renderStatusBadge()
+    statusClass()
+    displayStatus()
+    renderPriorityBadge()
+    priorityClass()
+    displayPriority()
+    renderCurrentTool()
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType
@@ -1106,6 +1164,10 @@ Persists to a JSON file, with liv...
     data()
     _startDashboard()
     root()
+  src/proxym/dashboard/components/tools/BulkAutoFix.jsx:
+    i: react
+    e: BulkAutoFix
+    BulkAutoFix()
   validate_refactoring.py:
     e: count_complexity,validate_jsx_component,main
     count_complexity(file_path)
@@ -1166,6 +1228,12 @@ Try...
     refresh()
     SystemPanel()
     activeProviders()
+  src/proxym/dashboard/components/tools/ToolHealthDisplay.jsx:
+    i: react
+    e: ToolHealthDisplay,summary,degradedCount
+    ToolHealthDisplay()
+    summary()
+    degradedCount()
   src/proxym/dashboard/_system.py:
     e: dashboard_root,system_status,list_providers,get_logs
     dashboard_root()
@@ -1192,6 +1260,11 @@ Try...
     _try_providers(kwargs,body,fallback_model,settings)
     _handle_provider_error(exc,kwargs,body,fallback_model,settings)
     _format_response(resp,body,model,analysis,ledger)
+  validate_dispatch_table_refactoring.py:
+    e: validate_jsx_component,count_complexity,main
+    validate_jsx_component(file_path,expected_exports)
+    count_complexity(file_path)
+    main()
   src/proxym/cli/tickets.py:
     e: cmd_ticket_list,cmd_ticket_create,cmd_ticket_show,cmd_ticket_update,cmd_ticket_assign,cmd_ticket_comment,_delete_entity,cmd_ticket_delete,cmd_sprint_list,cmd_sprint_create,cmd_sprint_show,cmd_sprint_update,cmd_sprint_delete,cmd_board
     cmd_ticket_list(args)
@@ -1225,6 +1298,16 @@ Try...
         → __init__(0)  CC=8.0
     Sprint
       summary(1)  CC=7.0
+  src/proxym/dashboard/tools/_queue.py:
+    e: queue_status,list_jobs,get_job,cancel_job,retry_job,repair_job,_suggest_quick_fixes,_finalize_repair_diagnosis
+    queue_status()
+    list_jobs(status,limit)
+    get_job(job_id)
+    cancel_job(job_id)
+    retry_job(job_id)
+    repair_job(job_id)
+    _suggest_quick_fixes(job)
+    _finalize_repair_diagnosis(job_id,job,quick_fixes,diagnosis)
   src/proxym/dashboard/tools/HealthCheckerRefactored.py:
     e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
     HealthCheck  # Base class for specific health checks....
@@ -1244,16 +1327,6 @@ Try...
       calculate_status(0)  CC=12.0
     HealthCheckerRefactored  # Main health checker that orchestrates specific checks....
       __init__(0)  CC=1.0
-  src/proxym/dashboard/tools/_queue.py:
-    e: queue_status,list_jobs,get_job,cancel_job,retry_job,repair_job,_suggest_quick_fixes,_finalize_repair_diagnosis
-    queue_status()
-    list_jobs(status,limit)
-    get_job(job_id)
-    cancel_job(job_id)
-    retry_job(job_id)
-    repair_job(job_id)
-    _suggest_quick_fixes(job)
-    _finalize_repair_diagnosis(job_id,job,quick_fixes,diagnosis)
   src/proxym/dashboard/tools/_autofix.py:
     e: AutoFixRequest,execute_autofix,bulk_autofix,_create_human_action_ticket,_get_default_user
     AutoFixRequest
@@ -1261,53 +1334,6 @@ Try...
     bulk_autofix()
     _create_human_action_ticket(tool_name,action,command)
     _get_default_user()
-  src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useLogs,refresh,l,getUrlParams,params,updateUrlParams,url,useDashboardData,getInitialRoute,hash,systemSection,tab,initialRoute,setTab,setSelectedProjectWithUrl,setSelectedTicketWithUrl,setSelectedToolWithUrl,setViewModeWithUrl,setContextWithUrl,handleHashChange,newTab,handlePopState,params,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,logsHook,refresh,isUp,i
-    useHealth()
-    refresh()
-    h()
-    useBudget()
-    refresh()
-    useModels()
-    refresh()
-    m()
-    useProviders()
-    refresh()
-    p()
-    useResources()
-    refresh()
-    useLogs()
-    refresh()
-    l()
-    getUrlParams()
-    params()
-    updateUrlParams()
-    url()
-    useDashboardData()
-    getInitialRoute()
-    hash()
-    systemSection()
-    tab()
-    initialRoute()
-    setTab()
-    setSelectedProjectWithUrl()
-    setSelectedTicketWithUrl()
-    setSelectedToolWithUrl()
-    setViewModeWithUrl()
-    setContextWithUrl()
-    handleHashChange()
-    newTab()
-    handlePopState()
-    params()
-    healthHook()
-    budgetHook()
-    modelsHook()
-    providersHook()
-    resourcesHook()
-    logsHook()
-    refresh()
-    isUp()
-    i()
   src/proxym/dashboard/components/home.jsx:
     e: useQuickDo,submit,r,toolInfo,onKey,canSubmit,QuickDoFeedback,color,QuickDoCompact,q,QuickDo,q,HealthCard,checks,total,ok,alerts,BudgetMiniCard,dailyUsed,monthlyUsed,monthlyLimit,remaining,QueueMiniCard,load,data,timer,qs,running,done,_jobIcon,_fmtTime,ms,_ticketToEvent,_jobToEvent,ActivityRow,RecentActivity,load,tickets,jobs,timer,HomeTab
     useQuickDo()
@@ -1371,6 +1397,12 @@ Try...
     url()
     link()
     TicketList()
+  src/proxym/dashboard/components/tools/ToolHealthCard.jsx:
+    i: ./DiagnosticActions,./ProviderConfigPanel,react
+    e: ToolHealthCard,statusClass,isHuman
+    ToolHealthCard()
+    statusClass()
+    isHuman()
   src/proxym/cli/diagnostics.py:
     e: cmd_tests_status,cmd_test_vscode,cmd_test_proxy,cmd_test_providers,cmd_test_extensions,cmd_test_agent_setup,cmd_test_agent
     cmd_tests_status(args)
@@ -1438,6 +1470,11 @@ Try...
   scripts/seed_sprint8.py:
     e: main
     main()
+  validate_tool_health_refactoring.py:
+    e: validate_jsx_component,count_complexity,main
+    validate_jsx_component(file_path,expected_exports)
+    count_complexity(file_path)
+    main()
   src/proxym/dashboard/_projects_api.py:
     e: AddProjectReq,UpdateProjectReq,ScanReq,_get_registry,list_projects,get_project,add_project,update_project,remove_project,scan_directory,project_tickets,create_project_ticket
     AddProjectReq  # Dodaj projekt — jedno z: path, git_url, ssh....
@@ -1496,6 +1533,23 @@ Try...
     e: DiagVSCode,DiagProxy
     DiagVSCode()
     DiagProxy()
+  src/proxym/dashboard/components/tools/DispatchTableHeader.jsx:
+    i: ./TableExport,react
+    e: DispatchTableHeader
+    DispatchTableHeader()
+  src/proxym/dashboard/components/tools/TicketDispatchTableRefactored.jsx:
+    i: ../../api.js,./DispatchTableHeader,./DispatchTableRow,./ProjectInfoResolver,./TableExport,./TicketStatusBadges,./ToolAvailabilityAlert,react
+    e: TicketDispatchTableRefactored,availableTools,unavailableTools,dispatchableTickets,projectResolver,loadTickets,data,loadProjects,data,handleToolSelect
+    TicketDispatchTableRefactored()
+    availableTools()
+    unavailableTools()
+    dispatchableTickets()
+    projectResolver()
+    loadTickets()
+    data()
+    loadProjects()
+    data()
+    handleToolSelect()
   src/proxym/dashboard/_tickets_api.py:
     e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,CreateMilestoneReq,UpdateMilestoneReq,_tickets,list_tickets,export_tickets,create_ticket,ticket_board,get_ticket,update_ticket,delete_ticket,assign_ticket_tool,add_ticket_comment,list_sprints,create_sprint,get_sprint,update_sprint,delete_sprint,list_milestones,create_milestone,get_milestone,update_milestone,delete_milestone
     CreateTicketReq
@@ -1553,10 +1607,6 @@ Parame...
     _host_instance(binary,description)
     _docker_instance()
     _kvm_instance()
-  src/proxym/virt/_vm_config.py:
-    e: _ConfigMixin
-    _ConfigMixin  # VM configuration injection: API keys, templates, cloud-init ...
-      _generate_vm_key(2)  CC=1.0
   src/proxym/virt/browser_profiles.py:
     e: BrowserProfile,AppDataSync,detect_firefox_profiles,detect_all_profiles,generate_app_data_sync,_detect_chromium_family,_scan_cookies,_scan_firefox_cookies,_scan_chrome_cookies,_dir_size_mb,_chrome_config_dir
     BrowserProfile  # Detected browser profile on the host....
@@ -1571,6 +1621,10 @@ Parame...
     _scan_chrome_cookies(cookies_file)
     _dir_size_mb(path)
     _chrome_config_dir(browser)
+  src/proxym/virt/_vm_config.py:
+    e: _ConfigMixin
+    _ConfigMixin  # VM configuration injection: API keys, templates, cloud-init ...
+      _generate_vm_key(2)  CC=1.0
   src/proxym/virt/_config.py:
     e: ProjectsConfig,VMConfig,VMStatus
     ProjectsConfig  # Configuration for shared project mounts from the host....
@@ -1633,6 +1687,17 @@ Parame...
     _select_tier(tier_scores,signals,text_len)
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
+  src/proxym/api/voice_actions.py:
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
+    vms_list()
+    vms_start(vm_id)
+    vms_stop(vm_id,force)
+    vms_snapshot(vm_id,name)
+    accounts_list(provider,tag)
+    dashboard_costs_summary()
+    logs_list(lines,level)
+    voice_tickets(status)
+    voice_diagnose()
   src/proxym/router/strategy.py:
     e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
     RoutingDecision  # Complete routing decision with audit trail....
@@ -1646,17 +1711,6 @@ Tracks spend ...
     _find_candidates(analysis,available_providers)
     _resolve_explicit(model_str)
     _estimate_cost(model,estimated_output_tokens)
-  src/proxym/api/voice_actions.py:
-    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
-    vms_list()
-    vms_start(vm_id)
-    vms_stop(vm_id,force)
-    vms_snapshot(vm_id,name)
-    accounts_list(provider,tag)
-    dashboard_costs_summary()
-    logs_list(lines,level)
-    voice_tickets(status)
-    voice_diagnose()
   src/proxym/api/diagnostics.py:
     e: run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
     run_all_tests(request)
@@ -1677,6 +1731,68 @@ Tracks spend ...
     list_sessions()
     list_mcp_servers()
     context_stats()
+  src/proxym/dashboard/hooks/useDashboardData.js:
+    e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useLogs,refresh,l,getUrlParams,params,DASHBOARD_VALID_TABS,normalizeDashboardTab,normalized,updateUrlParams,url,useDashboardData,getInitialRoute,hash,systemSection,tab,initialRoute,setTab,normalizedTab,setSelectedProjectWithUrl,setSelectedTicketWithUrl,setSelectedToolWithUrl,setViewModeWithUrl,setContextWithUrl,handleHashChange,newTab,normalizedTab,rawHash,handlePopState,params,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,logsHook,refresh,isUp,i
+    useHealth()
+    refresh()
+    h()
+    useBudget()
+    refresh()
+    useModels()
+    refresh()
+    m()
+    useProviders()
+    refresh()
+    p()
+    useResources()
+    refresh()
+    useLogs()
+    refresh()
+    l()
+    getUrlParams()
+    params()
+    DASHBOARD_VALID_TABS()
+    normalizeDashboardTab()
+    normalized()
+    updateUrlParams()
+    url()
+    useDashboardData()
+    getInitialRoute()
+    hash()
+    systemSection()
+    tab()
+    initialRoute()
+    setTab()
+    normalizedTab()
+    setSelectedProjectWithUrl()
+    setSelectedTicketWithUrl()
+    setSelectedToolWithUrl()
+    setViewModeWithUrl()
+    setContextWithUrl()
+    handleHashChange()
+    newTab()
+    normalizedTab()
+    rawHash()
+    handlePopState()
+    params()
+    healthHook()
+    budgetHook()
+    modelsHook()
+    providersHook()
+    resourcesHook()
+    logsHook()
+    refresh()
+    isUp()
+    i()
+  src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx:
+    i: react
+    e: ProjectInfoResolver,getProjectInfo,project,path,renderProjectInfo,projectInfo
+    ProjectInfoResolver()
+    getProjectInfo()
+    project()
+    path()
+    renderProjectInfo()
+    projectInfo()
   src/proxym/dashboard/_users_api.py:
     e: CreateUserRequest,UpdateUserRequest,_users,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user,update_user,delete_user
     CreateUserRequest
@@ -1758,16 +1874,6 @@ Tracks spend ...
     delete_vm(vm_id)
     delete_vm_post(vm_id)
     bulk_delete_vms(req)
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin  # VM creation, start, stop, pause, resume....
-      create_vm(1)  CC=4.0
-        → _create_vm_clonebox(1)  CC=7.0
-        → _prepare_clonebox_args(2)  CC=4.0
-        → _write_cloud_init_file(1)  CC=3.0
-        → create_vm(1)  CC=4.0
-        → _create_vm_virsh(1)  CC=4.0
-    _safe_backend(orchestrator,config)
   src/proxym/virt/_state.py:
     e: _StateMixin
     _StateMixin  # VM status queries and state refresh....
@@ -1775,6 +1881,13 @@ Tracks spend ...
         → _refresh_state_clonebox(1)  CC=7.0
         → _refresh_state_virsh(1)  CC=2.0
         → _get_vm_ip(1)  CC=7.0
+  src/proxym/cli/context.py:
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -1788,13 +1901,16 @@ Tracks spend ...
     cmd_vm_delete(args)
     cmd_vm_console(args)
     cmd_vm_bulk_delete(args)
-  src/proxym/cli/context.py:
-    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
-    cmd_context_delta(args)
-    cmd_context_detect(args)
-    cmd_context_stats(args)
-    cmd_sessions_list(args)
-    cmd_mcp_servers(args)
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin  # VM creation, start, stop, pause, resume....
+      create_vm(1)  CC=4.0
+        → _create_vm_clonebox(1)  CC=7.0
+        → _prepare_clonebox_args(2)  CC=4.0
+        → _write_cloud_init_file(1)  CC=3.0
+        → create_vm(1)  CC=4.0
+        → _create_vm_virsh(1)  CC=4.0
+    _safe_backend(orchestrator,config)
   src/proxym/observability/watchdog.py:
     e: HealthWatchdog
     HealthWatchdog  # Daemon sprawdzający zdrowie systemu w pętli.
@@ -1836,6 +1952,10 @@ Parameters
     sprint_create(ctx,name,goal,start,end)
     sprint_update(ctx,sprint_id,name,status,goal)
     sprint_board(ctx,sprint)
+  src/proxym/tools/adapters/_shell.py:
+    e: ShellAdapter
+    ShellAdapter  # Generic shell adapter — runs tool binary with prompt via std...
+      build_args(5)  CC=4.0
   src/proxym/tools/adapters/_vscode.py:
     e: VSCodeAdapter
     VSCodeAdapter  # Adapter for VS Code Web / code-server (starts container, sen...
@@ -1844,10 +1964,6 @@ Parameters
     e: BaseAdapter
     BaseAdapter  # Base class for tool adapters....
       __init__(1)  CC=1.0
-  src/proxym/tools/adapters/_shell.py:
-    e: ShellAdapter
-    ShellAdapter  # Generic shell adapter — runs tool binary with prompt via std...
-      build_args(5)  CC=4.0
   src/proxym/dashboard/utils/formatters.js:
     e: formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize
     formatDate()
@@ -1893,13 +2009,6 @@ Parameters
     _SnapshotMixin  # VM snapshots: create, restore, delete VM....
       snapshot_vm(2)  CC=5.0
         → _snapshot_clonebox(2)  CC=3.0
-  src/proxym/cli/browser.py:
-    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
-    cmd_browser_list(args)
-    cmd_browser_assign(args)
-    _vm_browser_action(args,endpoint,ok_msg,fail_msg)
-    cmd_browser_sync(args)
-    cmd_browser_snapshot(args)
   src/proxym/cli/system.py:
     e: cmd_serve,_fetch_all_status,_format_status_data,_print_status_human,cmd_status,cmd_models
     cmd_serve(args)
@@ -1908,6 +2017,13 @@ Parameters
     _print_status_human(output)
     cmd_status(args)
     cmd_models(args)
+  src/proxym/cli/browser.py:
+    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
+    cmd_browser_list(args)
+    cmd_browser_assign(args)
+    _vm_browser_action(args,endpoint,ok_msg,fail_msg)
+    cmd_browser_sync(args)
+    cmd_browser_snapshot(args)
   src/proxym/cli/tts.py:
     e: TTSEngine
     TTSEngine  # Text-to-speech engine with pluggable backends.
@@ -1974,6 +2090,13 @@ Parameters
 
 All op...
       __init__(1)  CC=1.0
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator  # Manages VMs for isolated dev environments.
+
+Backend selectio...
+      __init__(5)  CC=1.0
+        → _load_configs(0)  CC=5.0
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand  # Result of successfully parsing a user phrase against the DSL...
@@ -2006,13 +2129,6 @@ Parameters...
     vscode_restart()
     vscode_logs(lines)
     vscode_build()
-  src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
-    VMOrchestrator  # Manages VMs for isolated dev environments.
-
-Backend selectio...
-      __init__(5)  CC=1.0
-        → _load_configs(0)  CC=5.0
   src/proxym/watch/__init__.py:
     e: DeltaWatchClient,cli
     DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
@@ -2034,6 +2150,10 @@ Backend selectio...
     PreviewPromptRequest
     preview_prompt(req)
     dispatch_job(req)
+  src/proxym/dashboard/components/tools/DispatchActions.jsx:
+    i: react
+    e: DispatchActions
+    DispatchActions()
   src/proxym/dashboard/_costs.py:
     e: cost_summary,cost_detailed,list_tools
     cost_summary()
@@ -2106,6 +2226,24 @@ Servers can be registere...
     cls()
     _diagWarnBadge()
     _diagRow()
+  src/proxym/dashboard/components/tools/DispatchTableRow.jsx:
+    i: ./DispatchActions,./ProjectInfoResolver,./TicketStatusBadges,react
+    e: DispatchTableRow,statusBadges,projectResolver,currentTool,toolInfo,projectInfo,projectDir
+    DispatchTableRow()
+    statusBadges()
+    projectResolver()
+    currentTool()
+    toolInfo()
+    projectInfo()
+    projectDir()
+  src/proxym/dashboard/components/tools/ProviderConfigPanel.jsx:
+    i: react
+    e: ProviderConfigPanel
+    ProviderConfigPanel()
+  src/proxym/dashboard/components/tools/ToolAvailabilityAlert.jsx:
+    i: react
+    e: ToolAvailabilityAlert
+    ToolAvailabilityAlert()
   src/proxym/config.py:
     e: Settings,get_settings
     Settings  # All settings with sensible defaults. Override via env vars o...
@@ -2295,10 +2433,6 @@ Populated by ``dete...
   src/proxym/cli/_groups/vscode_ctl.py:
     e: vscode
     vscode()
-  src/proxym/cli/_groups/browser_ctl.py:
-    e: browser,browser_assign
-    browser()
-    browser_assign(ctx,profile,account)
   src/proxym/cli/_groups/vms_ctl.py:
     e: vm,vm_create,vm_stop,vm_snapshot,vm_switch,vm_ssh,vm_bulk_delete
     vm()
@@ -2308,6 +2442,10 @@ Populated by ``dete...
     vm_switch(ctx,vm_id,project)
     vm_ssh(ctx,vm_id,user)
     vm_bulk_delete(ctx,vm_ids)
+  src/proxym/cli/_groups/browser_ctl.py:
+    e: browser,browser_assign
+    browser()
+    browser_assign(ctx,profile,account)
   src/proxym/virt/utils/detect_chrome_profiles.py:
     e: _detect_browser_profile,detect_chrome_profiles,detect_chromium_profiles
     _detect_browser_profile(browser_name,config_path)
@@ -2337,11 +2475,11 @@ Populated by ``dete...
   project/examples/advanced_usage.py:
   src/proxym/__init__.py:
   src/proxym/dashboard/__init__.py:
+  src/proxym/virt/__init__.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
     VMBackend
     VMState
-  src/proxym/virt/__init__.py:
   src/proxym/cli/__init__.py:
   src/proxym/utils/__init__.py:
   src/proxym/mcp/__init__.py:
@@ -2356,18 +2494,12 @@ Populated by ``dete...
   src/proxym/dashboard/tools/utils/__init__.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
+  scripts/jetson-entrypoint.sh:
   scripts/evaluate_llm_work.sh:
     e: check,skip
     check()
     skip()
-  scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
-  scripts/proxym-voice-server.sh:
-  services/vscode/entrypoint.sh:
-    e: print,print,print
-    print()
-    print()
-    print()
   scripts/check_dashboard.sh:
     e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
     usage()
@@ -2378,6 +2510,12 @@ Populated by ``dete...
     check_contains()
     check_status()
     main()
+  scripts/proxym-voice-server.sh:
+  services/vscode/entrypoint.sh:
+    e: print,print,print
+    print()
+    print()
+    print()
   scripts/validate_system.sh:
     e: api,parse_response,phase_health,phase_tools,phase_executor,dispatch_and_monitor,phase_lifecycle,phase_queue_logs,phase_tickets,phase_healthcheck,summary
     api()

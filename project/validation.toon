@@ -1,0 +1,74 @@
+Using .gitignore from .
+Excluded 26703 files by .gitignore
+# vallm batch | 0f | 239✓ 3220✗
+
+SUMMARY:
+  total: 0
+  passed: 239
+  failed: 3220
+
+FILES:
+  [json]
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+  [yaml]
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+  [python]
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 1.00
+    ✓ unknown
+      verdict: pass
+      score: 0.97
+      issues: 1

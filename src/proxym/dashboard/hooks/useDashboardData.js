@@ -91,6 +91,19 @@ const getUrlParams = () => {
   };
 };
 
+const DASHBOARD_TAB_ALIASES = {
+  overview: "home",
+  diagnostics: "system",
+  tasks: "tickets",
+};
+
+const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tickets", "voice", "accounts", "models", "vms", "tools", "users", "setup", "system", "human"]);
+
+const normalizeDashboardTab = (tab) => {
+  const normalized = DASHBOARD_TAB_ALIASES[tab] || tab || "home";
+  return DASHBOARD_VALID_TABS.has(normalized) ? normalized : "home";
+};
+
 const updateUrlParams = (projectId, ticketId, toolId, lastAction, viewMode, context) => {
   const url = new URL(globalThis.location);
   
@@ -143,13 +156,11 @@ function useDashboardData() {
   // Read initial tab from URL hash
   const getInitialRoute = () => {
     let hash = globalThis.location.hash.replace("#", "");
-    if (hash === "overview") hash = "home";
 
     const systemSection = hash === "diagnostics" ? "diagnostics" : "overview";
-    const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system", "human"];
     const tab = hash === "diagnostics"
       ? "system"
-      : (validTabs.includes(hash) ? hash : "home");
+      : normalizeDashboardTab(hash);
 
     return { tab, systemSection };
   };
@@ -170,15 +181,16 @@ function useDashboardData() {
 
   // Sync tab changes to URL
   const setTab = useCallback((newTab) => {
-    setTabState(newTab);
+    const normalizedTab = normalizeDashboardTab(newTab);
+    setTabState(normalizedTab);
     setSystemSection("overview");
-    setLastAction(`navigate_to_${newTab}`);
-    setContext(newTab);
-    globalThis.location.hash = newTab;
+    setLastAction(`navigate_to_${normalizedTab}`);
+    setContext(normalizedTab);
+    globalThis.location.hash = normalizedTab;
     
     // Update navigation history
     setNavigationHistory(prev => [...prev.slice(-9), {
-      tab: newTab,
+      tab: normalizedTab,
       timestamp: new Date().toISOString(),
       projectId: selectedProject,
       ticketId: selectedTicket,
@@ -224,21 +236,25 @@ function useDashboardData() {
   useEffect(() => {
     const handleHashChange = () => {
       let newTab = globalThis.location.hash.replace("#", "") || "home";
-      if (newTab === "overview") newTab = "home";
       if (newTab === "diagnostics") {
         setTabState("system");
         setSystemSection("diagnostics");
         return;
       }
 
-      const validTabs = ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system", "human"];
-      if (validTabs.includes(newTab)) {
-        setTabState(newTab);
-        setSystemSection("overview");
-      }
+      const normalizedTab = normalizeDashboardTab(newTab);
+      setTabState(normalizedTab);
+      setSystemSection("overview");
     };
     globalThis.addEventListener("hashchange", handleHashChange);
     return () => globalThis.removeEventListener("hashchange", handleHashChange);
+  }, []);
+
+  useEffect(() => {
+    const rawHash = globalThis.location.hash.replace("#", "");
+    if (rawHash === "tasks") {
+      globalThis.location.hash = "tickets";
+    }
   }, []);
 
   // Listen to browser back/forward for URL parameter changes
