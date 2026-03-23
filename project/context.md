@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 125
-- **Lines**: 36032
-- **Functions**: 1171
-- **Classes**: 106
+- **Lines**: 36761
+- **Functions**: 1233
+- **Classes**: 109
 - **Avg CC**: 3.5
-- **Critical (CC≥10)**: 69
+- **Critical (CC≥10)**: 73
 
 ## Architecture
 
@@ -42,9 +42,9 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 632L, 20 functions)
+### src/proxym/ (4 files, 642L, 20 functions)
 
-- `main.py` — 214L, 2 methods, CC↑10
+- `main.py` — 224L, 2 methods, CC↑11
 - `ctl.py` — 277L, 15 methods, CC↑7
 - `config.py` — 138L, 3 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
@@ -92,22 +92,22 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (11 files, 1722L, 107 functions)
+### src/proxym/dashboard/ (11 files, 1716L, 106 functions)
 
-- `tickets.py` — 370L, 23 methods, CC↑17
+- `tickets.py` — 387L, 23 methods, CC↑17
 - `panel.jsx` — 53L, 7 methods, CC↑14
 - `_system.py` — 139L, 6 methods, CC↑13
 - `_projects_api.py` — 196L, 9 methods, CC↑10
-- `_tickets_api.py` — 357L, 16 methods, CC↑8
+- `_tickets_api.py` — 331L, 15 methods, CC↑7
 - _6 more files_
 
-### src/proxym/dashboard/components/ (17 files, 3701L, 275 functions)
+### src/proxym/dashboard/components/ (17 files, 4179L, 332 functions)
 
+- `tools.jsx` — 593L, 46 methods, CC↑35
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
 - `diagnostics.jsx` — 149L, 8 methods, CC↑26
-- `voice.jsx` — 245L, 25 methods, CC↑24
-- `tools.jsx` — 400L, 22 methods, CC↑23
+- `tasks.jsx` — 557L, 49 methods, CC↑24
 - _12 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
@@ -159,11 +159,11 @@
 - `__init__.py` — 357L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 665L, 31 functions)
+### src/proxym/tools/ (3 files, 843L, 37 functions)
 
 - `__init__.py` — 259L, 10 methods, CC↑7
-- `adapters.py` — 184L, 8 methods, CC↑5
-- `executor.py` — 222L, 13 methods, CC↑5
+- `executor.py` — 253L, 14 methods, CC↑7
+- `adapters.py` — 331L, 13 methods, CC↑5
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
@@ -185,12 +185,14 @@
 
 ## Key Exports
 
+- **TicketDispatchTable** (function, CC=35) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
+- **TaskJobBadge** (function, CC=17) ⚠ split
+- **TasksPanel** (function, CC=24) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
-- **TicketDispatchTable** (function, CC=23) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
 - **no_rows** (function, CC=21) ⚠ split
@@ -198,15 +200,15 @@
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
 - **AddProjectForm** (function, CC=21) ⚠ split
-- **TaskJobBadge** (function, CC=17) ⚠ split
-- **TasksPanel** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=4.9)
   - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
+- **TicketCard** (function, CC=16) ⚠ split
 - **TicketsPanel** (function, CC=20) ⚠ split
 - **Sprint** (class, CC̄=7.0)
-- **TicketManager** (class, CC̄=3.9)
+- **TicketManager** (class, CC̄=4.0)
   - `_apply_filters` CC=17 ⚠ split
+  - `update_ticket` CC=16 ⚠ split
 - **check_providers_config** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
 - **AccountCredentials** (class, CC̄=5.0)
@@ -224,9 +226,9 @@
 
 Extra headers:
   X
-- **DiagnosticsPanel** — fan-out=22: Orchestrates 22 calls
-- **AddProjectForm** — fan-out=20: Orchestrates 20 calls
-- **LogPanel** — fan-out=19: Orchestrates 19 calls
+- **create_ticket** — fan-out=24: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
+- **TableExport** — fan-out=23: Export with 23 outputs
+- **TableExport** — fan-out=23: Export with 23 outputs
 
 ## Refactoring Priorities
 
@@ -235,13 +237,13 @@ Extra headers:
 | 1 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 4 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
-| 5 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 6 | Split god module src/proxym/dashboard/components/tickets.jsx (517L, 0 classes) | high | high |
-| 7 | Split TicketManager._apply_filters (CC=17 → target CC<10) | medium | low |
-| 8 | Split ProjectRegistry._enrich_local (CC=21 → target CC<10) | medium | low |
-| 9 | Split check_providers_config (CC=15 → target CC<10) | medium | low |
-| 10 | Split VoiceChat (CC=24 → target CC<10) | medium | low |
+| 4 | Split TicketDispatchTable (CC=35 → target CC<10) | high | low |
+| 5 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 6 | Split god module src/proxym/dashboard/components/tools.jsx (593L, 0 classes) | high | high |
+| 7 | Split god module src/proxym/dashboard/components/tasks.jsx (557L, 0 classes) | high | high |
+| 8 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 9 | Split TicketManager._apply_filters (CC=17 → target CC<10) | medium | low |
+| 10 | Split TicketManager.update_ticket (CC=16 → target CC<10) | medium | low |
 
 ## Context for LLM
 

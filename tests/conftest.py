@@ -31,12 +31,28 @@ def clear_settings_cache():
     costs_mod._acct_mgr = _empty_acct
     vms_mod._vm_orch = VMOrchestrator()
     projects_mod._registry = None
+    
+    # Reset ToolExecutor singleton and stop any running worker
+    from proxym.tools.executor import ToolExecutor
+    executor = ToolExecutor._instance
+    if executor:
+        executor._running = False
+        executor._jobs = {}
+        try:
+            executor._queue = asyncio.Queue(maxsize=100)
+        except Exception:
+            pass
+        if executor._worker_task:
+            executor._worker_task.cancel()
+    ToolExecutor._instance = None
+    
     yield
     tickets_mod._ticket_mgr = None
     accounts_mod._acct_mgr = None
     costs_mod._acct_mgr = None
     vms_mod._vm_orch = None
     projects_mod._registry = None
+    ToolExecutor._instance = None
 
 
 @pytest.fixture

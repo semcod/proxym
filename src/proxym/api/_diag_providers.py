@@ -21,7 +21,10 @@ async def check_providers_config() -> dict[str, Any]:
         })
 
     # Check model aliases resolve to available providers.
+    # OpenRouter acts as a universal gateway — if configured, it can serve
+    # models from anthropic, google, openai, deepseek, mistral, etc.
     from proxym.providers import MODELS, get_model
+    has_openrouter = "openrouter" in providers
     alias_status = []
     for alias, model_name in settings.model_aliases.items():
         spec = get_model(model_name)
@@ -36,12 +39,15 @@ async def check_providers_config() -> dict[str, Any]:
             provider = model_name.split("/")[0] if "/" in model_name else "anthropic"
             if provider == "gemini":
                 provider = "google"
-        available = provider in providers
+        # Model is available if its direct provider is configured OR if openrouter
+        # is configured (openrouter can proxy anthropic, google, openai, etc.)
+        available = provider in providers or (has_openrouter and provider != "ollama")
         alias_status.append({
             "alias": alias,
             "model": model_name,
             "provider": provider,
             "available": available,
+            "via_openrouter": available and provider not in providers and has_openrouter,
         })
 
     return {

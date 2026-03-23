@@ -1,6 +1,6 @@
-# proxy/flow | 1171 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1233 func | 12 pipelines | 12 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:2, IO:4, Unknown:6):
+PIPELINES[12] (Core:1, IO:4, Unknown:7):
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
@@ -63,14 +63,6 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 4/5 pure  BOTTLENECK: list_tools(CC=7)
 
-  Src [Core]: str → Settings
-              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
-              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=6    pure
-              → _default_project_dir(project_id:str | None) → str CC=6    pure
-              → _get_registry()                         CC=3    mutation
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 3/5 pure  BOTTLENECK: create_ticket(CC=6)
-
   Src [IO]: VMConfig → Path | None
               → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
               → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
@@ -103,23 +95,31 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
 
+  Src [Unknown]: ctx → ?
+              → do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run) CC=8    pure ▶
+              → _resolve_all(client, task, project_name, tool_name, task_type, priority) → Entity CC=3    pure
+              → resolve_project(projects:list[dict[str, Any]], explicit:str | None) → dict[str, Any] | None CC=13   pure
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 5/5 pure  BOTTLENECK: resolve_project(CC=13)
+
 
 TRANSFORMS (fan-out ≥10):
   useDashboardData()                                      fan=31   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
+  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=24   !! side-effects
+  TableExport()                                           fan=23   !! side-effects
+  TableExport()                                           fan=23   !! side-effects
+  TableExport()                                           fan=23   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
+  TicketDispatchTable()                                   fan=22   !! side-effects
   AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
   LogPanel()                                              fan=19   fan=19
-  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=18   fan=18
   log_call() → Callable                                   fan=18   fan=18
   TicketsPanel()                                          fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
-  _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
-  analyze_request(messages:list[dict] | str) → AnalysisResult fan=17   fan=17
-  ollama_status()                                         fan=17   fan=17
-  VMsPanel()                                              fan=17   fan=17
 
 CONTRACTS:
   Pipeline: Src
@@ -310,29 +310,6 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
-    create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
-      IN:  project_id:str, req:dict[str, Any]
-      OUT: dict[str, Any]
-
-    create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
-      IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
-      OUT: None
-
-    _default_project_dir(project_id:str | None) → str
-      IN:  project_id:str | None
-      OUT: str
-
-    _get_registry()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: global(_registry)
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-  Pipeline: Src
     create_vm(config:VMConfig) → VMConfig
       IN:  config:VMConfig
       OUT: VMConfig
@@ -427,31 +404,55 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
+  Pipeline: Src
+    do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run)
+      IN:  ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run
+      OUT: None
 
-DATA_TYPES (by cross-function usage) [591 annotated, 18 inferred / 1171 functions]:
-  str                  consumed:304 produced:46   !! HUB-TYPE → split interface
+    _resolve_all(client, task, project_name, tool_name, task_type, priority) → Entity
+      IN:  client, task, project_name, tool_name, task_type, priority
+      OUT: Entity
+      INVARIANT: all entities exist in analysis
+
+    resolve_project(projects:list[dict[str, Any]], explicit:str | None) → dict[str, Any] | None
+      IN:  projects:list[dict[str, Any]], explicit:str | None
+      OUT: dict[str, Any] | None
+      INVARIANT: all entities exist in analysis
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
+
+
+DATA_TYPES (by cross-function usage) [596 annotated, 21 inferred / 1233 functions]:
+  str                  consumed:323 produced:50   !! HUB-TYPE → split interface
   click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
   str | None           consumed:77  produced:7    !! HUB-TYPE → split interface
   int                  consumed:49  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:15  produced:29   !! HUB-TYPE → split interface
   dict                 consumed:26  produced:14   !! HUB-TYPE → split interface
-  list[str]            consumed:18  produced:12   !! HUB-TYPE → split interface
-  float                consumed:22  produced:3    !! HUB-TYPE → split interface
+  list[str]            consumed:17  produced:14   !! HUB-TYPE → split interface
+  float                consumed:24  produced:3    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:17 
   list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  list[str] | None     consumed:10  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  list[str] | None     consumed:6   produced:0    input-heavy (read-only flow)
-  list[Ticket]         consumed:2   produced:4  
   Project              consumed:2   produced:4  
+  list[Ticket]         consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):
-    str → 304 consumers → split into:
+    str → 323 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 101 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -465,19 +466,21 @@ DATA_TYPES (by cross-function usage) [591 annotated, 18 inferred / 1171 function
       - (analyze consumers to suggest sub-interfaces)
     dict → 26 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    list[str] → 18 consumers → split into:
+    list[str] → 17 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    float → 22 consumers → split into:
+    float → 24 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     Request → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
+    list[str] | None → 10 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, web_cmd, main, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save
-  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, _tickets, list_tickets, _accounts
+  IO:        install_voice_deps, main, main, web_cmd, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save
+  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
+  Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__, TicketManager.add_comment
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
@@ -490,6 +493,6 @@ SIDE_EFFECTS:
     Src             ███░ 80% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
-    Src             ██░░ 60% pure
     Src             █░░░ 40% pure
     Src             ██░░ 60% pure
+    Src             ████ 100% pure

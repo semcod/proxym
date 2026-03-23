@@ -14,6 +14,7 @@ from proxym.api._diag_providers import check_providers_config
 from proxym.api._diag_roo import check_roo_cline_config
 from proxym.api._diag_vscode import CONFLICTING_EXTENSIONS
 from proxym.config import get_settings
+from proxym.providers import TaskTier, cheapest_model
 
 
 async def check_copilot_conflict() -> dict[str, Any]:
@@ -169,6 +170,12 @@ async def test_agent_completion() -> dict[str, Any]:
         result["details"]["skipped"] = "No LLM providers configured"
         return result
 
+    available_provider_names = set(settings.available_providers().keys())
+    model_spec = cheapest_model(TaskTier.TRIVIAL, available_providers=available_provider_names)
+    if model_spec is None:
+        result["details"]["skipped"] = "No trivial-tier model available for agent test"
+        return result
+
     try:
         import time
         start = time.time()
@@ -179,7 +186,7 @@ async def test_agent_completion() -> dict[str, Any]:
                 "Content-Type": "application/json",
             }
 
-            test_model = "cheap"
+            test_model = model_spec.id
 
             payload = {
                 "model": test_model,
@@ -204,6 +211,7 @@ async def test_agent_completion() -> dict[str, Any]:
                 result["success"] = "OK" in content.upper() or len(content) > 0
                 result["details"]["response"] = content[:100]
                 result["details"]["model_used"] = data.get("model")
+                result["details"]["requested_model"] = test_model
             else:
                 result["details"]["error"] = f"HTTP {response.status_code}: {response.text[:200]}"
 

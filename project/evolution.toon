@@ -1,43 +1,43 @@
-# code2llm/evolution | 1171 func | 125f | 2026-03-23
+# code2llm/evolution | 1233 func | 125f | 2026-03-23
 
 NEXT[10] (ranked by impact):
-  [1] !  SPLIT-FUNC      VoiceChat  CC=24  fan=31
+  [1] !! SPLIT-FUNC      TicketDispatchTable  CC=35  fan=22
+      WHY: CC=35 exceeds 15
+      EFFORT: ~1h  IMPACT: 770
+
+  [2] !  SPLIT-FUNC      VoiceChat  CC=24  fan=31
       WHY: CC=24 exceeds 15
       EFFORT: ~1h  IMPACT: 744
 
-  [2] !! SPLIT-FUNC      LogPanel  CC=34  fan=19
+  [3] !! SPLIT-FUNC      LogPanel  CC=34  fan=19
       WHY: CC=34 exceeds 15
       EFFORT: ~1h  IMPACT: 646
 
-  [3] !! SPLIT-FUNC      DiagnosticsPanel  CC=26  fan=22
+  [4] !! SPLIT-FUNC      DiagnosticsPanel  CC=26  fan=22
       WHY: CC=26 exceeds 15
       EFFORT: ~1h  IMPACT: 572
 
-  [4] !! SPLIT-FUNC      VMsPanel  CC=32  fan=17
+  [5] !! SPLIT-FUNC      VMsPanel  CC=32  fan=17
       WHY: CC=32 exceeds 15
       EFFORT: ~1h  IMPACT: 544
 
-  [5] !  SPLIT-FUNC      AddProjectForm  CC=21  fan=20
+  [6] !  SPLIT-FUNC      AddProjectForm  CC=21  fan=20
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 420
 
-  [6] !  SPLIT-FUNC      TicketDispatchTable  CC=23  fan=17
-      WHY: CC=23 exceeds 15
-      EFFORT: ~1h  IMPACT: 391
+  [7] !  SPLIT-FUNC      TasksPanel  CC=24  fan=16
+      WHY: CC=24 exceeds 15
+      EFFORT: ~1h  IMPACT: 384
 
-  [7] !  SPLIT-FUNC      TicketsPanel  CC=20  fan=18
+  [8] !  SPLIT-FUNC      TicketsPanel  CC=20  fan=18
       WHY: CC=20 exceeds 15
       EFFORT: ~1h  IMPACT: 360
 
-  [8] !  SPLIT-FUNC      table  CC=21  fan=15
+  [9] !  SPLIT-FUNC      table  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
-  [9] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
-      WHY: CC=21 exceeds 15
-      EFFORT: ~1h  IMPACT: 315
-
-  [10] !  SPLIT-FUNC      no_rows  CC=21  fan=15
+  [10] !  SPLIT-FUNC      table_body_rows  CC=21  fan=15
       WHY: CC=21 exceeds 15
       EFFORT: ~1h  IMPACT: 315
 
@@ -49,9 +49,9 @@ RISKS[3]:
 
 METRICS-TARGET:
   CC̄:          3.5 → ≤2.4
-  max-CC:      34 → ≤17
+  max-CC:      35 → ≤17
   god-modules: 3 → 0
-  high-CC(≥15): 20 → ≤10
+  high-CC(≥15): 22 → ≤11
   hub-types:   0 → ≤0
 
 HISTORY:

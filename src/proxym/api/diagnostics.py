@@ -69,6 +69,11 @@ async def run_all_tests(request: Request):
     def _is_passing(r: dict) -> bool:
         if r.get("status") == "error":
             return False
+        if r.get("status") == "skipped":
+            return True
+        details = r.get("details") or {}
+        if isinstance(details, dict) and details.get("skipped"):
+            return True
         return bool(
             r.get(
                 "reachable",
@@ -91,6 +96,9 @@ async def run_all_tests(request: Request):
     def _as_issues(r: dict) -> list[str]:
         issues: list[str] = []
 
+        if r.get("status") == "skipped":
+            return issues
+
         if r.get("status") == "error" and r.get("error"):
             issues.append(str(r.get("error")))
             return issues
@@ -101,8 +109,6 @@ async def run_all_tests(request: Request):
                 issues.append(str(details["error"]))
             if details.get("docker_error"):
                 issues.append(str(details["docker_error"]))
-            if details.get("skipped"):
-                issues.append(f"skipped: {details['skipped']}")
 
         if r.get("service") == "extensions":
             for e in r.get("missing_required") or []:
