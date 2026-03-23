@@ -30,6 +30,7 @@ function Dashboard() {
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
         {data.tab === "tickets" && <TicketsPanel />}
         {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
+        {data.tab === "environments" && <EnvironmentsPanel />}
         {data.tab === "users" && <UsersPanel />}
         {data.tab === "setup" && <SetupPanel />}
       </main>

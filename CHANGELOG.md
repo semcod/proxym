@@ -33,6 +33,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
 
+## [0.1.66] - 2026-03-23
+
+### Other
+- Update frontend/dashboard.html
+- Update src/proxym/dashboard/panel.jsx
+
 ## [0.1.65] - 2026-03-23
 
 ### Docs
