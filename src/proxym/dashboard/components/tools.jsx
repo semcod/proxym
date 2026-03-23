@@ -124,11 +124,11 @@ function TableExport({ data, filename, title }) {
       
       {/* Close menu when clicking outside */}
       {showMenu && (
-        <div
+        <button
+          type="button"
           className="fixed inset-0 z-0"
+          aria-label="Close export menu"
           onClick={() => setShowMenu(false)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setShowMenu(false); }}
-          tabIndex={-1}
         />
       )}
     </div>
@@ -240,11 +240,22 @@ function ToolCard({ tool, isSelected, onSelect }) {
 
 // ── JobRow ──────────────────────────────────────────────────
 
-function JobRow({ job }) {
+function JobRow({ job, onClick, isSelected, onRetry, onRepair }) {
   const statusClass = JOB_STATUS_COLORS[job.status] || JOB_STATUS_COLORS.queued;
+  const hasLogs = job.result?.stdout || job.result?.stderr || job.error;
+  const isFailed = job.status === "failed";
   return (
-    <tr className="border-b border-gray-100 hover:bg-gray-50">
-      <td className="py-2 px-3 text-xs font-mono text-gray-500">{job.id}</td>
+    <tr className={`border-b border-gray-100 hover:bg-gray-50 ${isSelected ? "bg-blue-50" : ""}`}>
+      <td className="py-2 px-3 text-xs font-mono text-gray-500">
+        <button
+          type="button"
+          onClick={() => onClick?.(job)}
+          className="text-left hover:text-blue-600"
+          title="Kliknij, aby zobaczyć logi joba"
+        >
+          {job.id}
+        </button>
+      </td>
       <td className="py-2 px-3 text-sm">{job.ticket_id}</td>
       <td className="py-2 px-3 text-sm font-medium">{job.tool}</td>
       <td className="py-2 px-3 text-xs">{job.mode}</td>
@@ -255,7 +266,198 @@ function JobRow({ job }) {
         {job.duration_s > 0 ? `${job.duration_s}s` : "—"}
       </td>
       <td className="py-2 px-3 text-xs text-red-500 truncate max-w-[200px]">{job.error || ""}</td>
+      <td className="py-2 px-3">
+        <button
+          type="button"
+          onClick={() => onClick?.(job)}
+          className={`text-xs px-2 py-0.5 rounded ${
+            hasLogs ? "bg-blue-50 text-blue-600 hover:bg-blue-100" : "bg-gray-50 text-gray-400"
+          }`}
+          title={hasLogs ? "View stdout/stderr logs" : "No logs available"}
+        >
+          {hasLogs ? "View Logs" : "No Logs"}
+        </button>
+      </td>
+      <td className="py-2 px-3">
+        <div className="flex items-center gap-1">
+          {isFailed && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onRetry?.(job); }}
+              className="text-xs px-2 py-0.5 rounded bg-amber-50 text-amber-600 hover:bg-amber-100"
+              title="Retry this job"
+            >
+              Retry
+            </button>
+          )}
+          {isFailed && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onRepair?.(job); }}
+              className="text-xs px-2 py-0.5 rounded bg-purple-50 text-purple-600 hover:bg-purple-100"
+              title="Diagnose and suggest fix"
+            >
+              Repair
+            </button>
+          )}
+          {job.status === "queued" && (
+            <span className="text-xs text-gray-400">Waiting...</span>
+          )}
+          {job.status === "running" && (
+            <span className="text-xs text-blue-500 animate-pulse">Running</span>
+          )}
+          {job.status === "done" && (
+            <span className="text-xs text-emerald-500">OK</span>
+          )}
+        </div>
+      </td>
     </tr>
+  );
+}
+
+function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repairResult }) {
+  if (!job) return null;
+
+  const result = job.result || null;
+  const stdout = result?.stdout || "";
+  const stderr = result?.stderr || "";
+  const filesChanged = result?.files_changed || [];
+  const isFailed = job.status === "failed";
+
+  return (
+    <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-4">
+      <div className="flex items-start justify-between gap-4">
+        <div>
+          <div className="text-sm font-semibold text-gray-800">Job details</div>
+          <div className="text-xs text-gray-500 font-mono mt-1">{job.id} · {job.tool} · {job.status}</div>
+        </div>
+        <div className="flex items-center gap-2">
+          {isFailed && (
+            <button
+              type="button"
+              onClick={() => onRetry?.(job)}
+              className="text-xs px-3 py-1 rounded bg-amber-100 text-amber-700 hover:bg-amber-200 font-medium"
+            >
+              Retry Job
+            </button>
+          )}
+          {isFailed && (
+            <button
+              type="button"
+              onClick={() => onRepair?.(job)}
+              className="text-xs px-3 py-1 rounded bg-purple-100 text-purple-700 hover:bg-purple-200 font-medium"
+            >
+              Auto-Repair
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            className="text-xs px-2 py-1 rounded bg-white border border-gray-200 text-gray-600 hover:bg-gray-100"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+        <div className="rounded-lg bg-white border border-gray-200 p-3">
+          <div className="text-gray-400 uppercase">Ticket</div>
+          <div className="font-medium text-gray-800 mt-1">{job.ticket_id}</div>
+        </div>
+        <div className="rounded-lg bg-white border border-gray-200 p-3">
+          <div className="text-gray-400 uppercase">Duration</div>
+          <div className="font-medium text-gray-800 mt-1">{job.duration_s > 0 ? `${job.duration_s}s` : "—"}</div>
+        </div>
+        <div className="rounded-lg bg-white border border-gray-200 p-3">
+          <div className="text-gray-400 uppercase">Exit code</div>
+          <div className="font-medium text-gray-800 mt-1">{result?.exit_code ?? "—"}</div>
+        </div>
+        <div className="rounded-lg bg-white border border-gray-200 p-3">
+          <div className="text-gray-400 uppercase">Files changed</div>
+          <div className="font-medium text-gray-800 mt-1">{filesChanged.length || 0}</div>
+        </div>
+      </div>
+
+      {loading && <p className="text-xs text-gray-500">Loading job logs...</p>}
+      {error && <p className="text-xs text-red-600">{error}</p>}
+
+      {/* Repair results panel */}
+      {repairResult && (
+        <div className="rounded-lg border border-purple-200 bg-purple-50 p-4 space-y-3">
+          <div className="text-sm font-semibold text-purple-800 flex items-center gap-2">
+            Auto-Repair Results
+            {repairResult.error && <span className="text-xs text-red-500 font-normal">(error)</span>}
+          </div>
+
+          {repairResult.error && (
+            <p className="text-xs text-red-600">{repairResult.error}</p>
+          )}
+
+          {repairResult.diagnosis && (
+            <div>
+              <div className="text-xs font-medium text-purple-700 mb-1">Diagnosis</div>
+              <p className="text-xs text-gray-700 bg-white rounded p-2 border border-purple-100">
+                {repairResult.diagnosis}
+              </p>
+            </div>
+          )}
+
+          {repairResult.suggestion && (
+            <div>
+              <div className="text-xs font-medium text-purple-700 mb-1">Suggestion</div>
+              <p className="text-xs text-gray-700 bg-white rounded p-2 border border-purple-100">
+                {repairResult.suggestion}
+              </p>
+            </div>
+          )}
+
+          {repairResult.quick_fixes && repairResult.quick_fixes.length > 0 && (
+            <div>
+              <div className="text-xs font-medium text-purple-700 mb-1">Quick Fixes</div>
+              <div className="space-y-2">
+                {repairResult.quick_fixes.map((fix, i) => (
+                  <div key={fix.label} className="flex items-start gap-2 bg-white rounded p-2 border border-purple-100">
+                    <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
+                      fix.action === "install" ? "bg-emerald-100 text-emerald-700" :
+                      fix.action === "retry" ? "bg-amber-100 text-amber-700" :
+                      fix.action === "start_container" ? "bg-blue-100 text-blue-700" :
+                      "bg-gray-100 text-gray-600"
+                    }`}>
+                      {fix.action}
+                    </span>
+                    <div className="flex-1">
+                      <div className="text-xs font-medium text-gray-800">{fix.label}</div>
+                      <div className="text-xs text-gray-500">{fix.description}</div>
+                      {fix.command && (
+                        <pre className="mt-1 text-[11px] bg-gray-900 text-green-300 rounded px-2 py-1 font-mono overflow-x-auto">
+                          {fix.command}
+                        </pre>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <div>
+          <div className="text-xs font-medium text-gray-600 mb-1">stdout</div>
+          <pre className="max-h-72 overflow-auto rounded-lg bg-gray-900 p-3 text-[11px] leading-tight text-green-300 whitespace-pre-wrap">
+            {stdout || "No stdout captured for this job."}
+          </pre>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-gray-600 mb-1">stderr</div>
+          <pre className="max-h-48 overflow-auto rounded-lg bg-gray-900 p-3 text-[11px] leading-tight text-red-300 whitespace-pre-wrap">
+            {stderr || "No stderr captured for this job."}
+          </pre>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -505,11 +707,72 @@ function QueueSummary({ queue, onStartStop }) {
 
 function ToolsPanel({ selectedTool, setSelectedTool }) {
   const { tools, queue, jobs, loading, refresh } = useTools();
+  const [selectedJobId, setSelectedJobId] = useState(null);
+  const [selectedJob, setSelectedJob] = useState(null);
+  const [selectedJobLoading, setSelectedJobLoading] = useState(false);
+  const [selectedJobError, setSelectedJobError] = useState("");
+  const [repairResult, setRepairResult] = useState(null);
 
   const handleStartStop = async (start) => {
     await post(`/dashboard/tools/queue/${start ? "start" : "stop"}`, {});
     refresh();
   };
+
+  const handleRetryJob = useCallback(async (job) => {
+    try {
+      await post(`/dashboard/tools/queue/jobs/${job.id}/retry`, {});
+      setRepairResult(null);
+      setTimeout(() => refresh(), 500);
+    } catch (e) {
+      console.error("Retry failed:", e);
+    }
+  }, [refresh]);
+
+  const handleRepairJob = useCallback(async (job) => {
+    setRepairResult(null);
+    try {
+      const data = await post(`/dashboard/tools/queue/jobs/${job.id}/repair`, {});
+      setRepairResult(data);
+      // Auto-select this job to show repair results
+      if (selectedJobId !== job.id) {
+        setSelectedJobId(job.id);
+        setSelectedJob(job);
+        try {
+          const details = await get(`/dashboard/tools/queue/jobs/${job.id}`);
+          setSelectedJob(details);
+        } catch (_) { /* keep current job data */ }
+      }
+    } catch (e) {
+      setRepairResult({ error: `Repair request failed: ${e.message || e}` });
+    }
+  }, [selectedJobId]);
+
+  const handleSelectJob = useCallback(async (job) => {
+    if (!job) return;
+    if (selectedJobId === job.id) {
+      setSelectedJobId(null);
+      setSelectedJob(null);
+      setSelectedJobError("");
+      setRepairResult(null);
+      return;
+    }
+
+    setSelectedJobId(job.id);
+    setSelectedJob(job);
+    setSelectedJobLoading(true);
+    setSelectedJobError("");
+    setRepairResult(null);
+
+    try {
+      const data = await get(`/dashboard/tools/queue/jobs/${job.id}`);
+      setSelectedJob(data);
+    } catch (e) {
+      console.error("Failed to load job details:", e);
+      setSelectedJobError("Nie udało się pobrać logów joba.");
+    } finally {
+      setSelectedJobLoading(false);
+    }
+  }, [selectedJobId]);
 
   if (loading) {
     return <Card title="Tools"><p className="text-gray-400 text-sm">Loading...</p></Card>;
@@ -576,13 +839,38 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
                     <th className="py-2 px-3">Status</th>
                     <th className="py-2 px-3">Duration</th>
                     <th className="py-2 px-3">Error</th>
+                    <th className="py-2 px-3">Logs</th>
+                    <th className="py-2 px-3">Actions</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {jobs.map(j => <JobRow key={j.id} job={j} />)}
+                  {jobs.map(j => (
+                    <JobRow
+                      key={j.id}
+                      job={j}
+                      onClick={handleSelectJob}
+                      isSelected={selectedJobId === j.id}
+                      onRetry={handleRetryJob}
+                      onRepair={handleRepairJob}
+                    />
+                  ))}
                 </tbody>
               </table>
             </div>
+            <JobDetailsPanel
+              job={selectedJob}
+              loading={selectedJobLoading}
+              error={selectedJobError}
+              onClose={() => {
+                setSelectedJobId(null);
+                setSelectedJob(null);
+                setSelectedJobError("");
+                setRepairResult(null);
+              }}
+              onRetry={handleRetryJob}
+              onRepair={handleRepairJob}
+              repairResult={repairResult}
+            />
           </div>
         ) : (
           <p className="mt-3 text-sm text-gray-400">No jobs yet. Dispatch a tool to a ticket to start.</p>

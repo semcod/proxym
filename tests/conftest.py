@@ -38,12 +38,12 @@ def clear_settings_cache():
     if executor:
         executor._running = False
         executor._jobs = {}
+        # Don't try to cancel tasks across event loops - just reset the instance
+        executor._worker_task = None
         try:
             executor._queue = asyncio.Queue(maxsize=100)
         except Exception:
             pass
-        if executor._worker_task:
-            executor._worker_task.cancel()
     ToolExecutor._instance = None
     
     yield

@@ -41,10 +41,42 @@ async def dashboard_root():
 
 @router.get("/system")
 async def system_status():
-    """Full system overview: accounts + VMs + costs + libvirt + providers."""
+    """Full system overview: accounts + VMs + costs + libvirt + providers + watchdog + repair."""
     settings = get_settings()
     libvirt = VMOrchestrator.check_libvirt_available()
     configured = settings.available_providers()
+
+    # Watchdog status
+    from proxym.observability.health_events import get_health_store
+    store = get_health_store()
+    active_events = store.get_active()
+    watchdog_status = {
+        "enabled": settings.watchdog_enabled,
+        "interval_s": settings.watchdog_interval,
+        "active_alerts": len(active_events),
+        "alerts": [
+            {"source": e.source, "severity": e.severity.value, "title": e.title,
+             "detail": e.detail, "since": e.timestamp}
+            for e in active_events
+        ],
+    }
+
+    # Repair agent status
+    repair_status = {
+        "enabled": settings.repair_enabled,
+        "mode": settings.repair_mode,
+        "has_api_key": bool(settings.repair_api_key or settings.openrouter_api_key),
+        "budget_daily_usd": settings.repair_budget_daily,
+    }
+
+    # Tool executor status
+    try:
+        from proxym.tools.executor import ToolExecutor
+        executor = ToolExecutor.get()
+        executor_status = executor.queue_summary()
+    except Exception:
+        executor_status = {"running": False, "error": "not initialized"}
+
     return {
         "accounts": _accounts().get_cost_summary(),
         "vms": {
@@ -58,6 +90,9 @@ async def system_status():
                 1 for m in MODELS.values() if m.provider in configured
             ),
         },
+        "watchdog": watchdog_status,
+        "repair": repair_status,
+        "executor": executor_status,
     }
 
 

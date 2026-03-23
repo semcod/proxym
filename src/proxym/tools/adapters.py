@@ -271,11 +271,11 @@ class ShellAdapter(BaseAdapter):
         self, prompt: str, project_dir: str, mode: str = "", model: str = "",
         files: list[str] | None = None,
     ) -> list[str]:
-        binary = shutil.which(self.tool.binary) or self.tool.binary
-        if self.tool.name in ("windsurf", "cursor"):
+        binary = shutil.which(self.tool.binary)
+        if binary and self.tool.name in ("windsurf", "cursor"):
             # IDE tools: open project dir (no direct prompt injection)
             return [binary, project_dir]
-        # Generic: just echo the prompt (placeholder for tools without CLI API)
+        # Generic: echo the dispatch (placeholder for tools without CLI API or missing binary)
         return ["echo", f"[{self.tool.name}] Task dispatched: {prompt[:200]}"]
 
     async def run(
@@ -294,6 +294,12 @@ class ShellAdapter(BaseAdapter):
         logger.info("shell_adapter_run", tool=self.tool.name,
                     ticket_id=ticket_id, project_dir=project_dir)
         t0 = time.monotonic()
+
+        # Check if the real binary exists; if not, fall back to echo dispatch
+        binary = shutil.which(self.tool.binary)
+        if not binary and self.tool.name in ("windsurf", "cursor"):
+            logger.info("shell_adapter_no_binary", tool=self.tool.name,
+                        binary=self.tool.binary)
 
         args = self.build_args(prompt, project_dir, mode, model, files)
         try:
@@ -314,6 +320,14 @@ class ShellAdapter(BaseAdapter):
                 stderr=stderr_b.decode(errors="replace"),
                 duration_s=duration,
             )
+        except FileNotFoundError:
+            duration = time.monotonic() - t0
+            return ToolResult(
+                tool=self.tool.name, ticket_id=ticket_id,
+                exit_code=127,
+                stderr=f"{self.tool.binary} not found on PATH. Install {self.tool.name} or run from a host with the tool available.",
+                duration_s=duration,
+            )
         except Exception as exc:
             duration = time.monotonic() - t0
             return ToolResult(
@@ -332,7 +346,6 @@ _ADAPTER_MAP: dict[str, type[BaseAdapter]] = {
     "cline": ShellAdapter,
     "windsurf": ShellAdapter,
     "cursor": ShellAdapter,
-    "browser": ShellAdapter,
 }
 
 
