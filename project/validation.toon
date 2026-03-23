@@ -1,10 +1,10 @@
-# vallm batch | 374f | 249✓ 125✗
+# vallm batch | 375f | 244✓ 131✗
 
 SUMMARY:
-  total: 374
-  passed: 249
-  failed: 125
-  success: 66.6%
+  total: 375
+  passed: 244
+  failed: 131
+  success: 65.1%
 
 FILES:
   [json]
@@ -43,27 +43,39 @@ FILES:
       verdict: pass
       score: 1.00
   [python]
-    ✓ validate_refactoring.py
-      verdict: pass
-      score: 1.00
-    ✓ validate_human_task_refactoring.py
-      verdict: pass
-      score: 1.00
-    ✓ validate_tasks_panel_refactoring.py
-      verdict: pass
-      score: 1.00
+    ✗ validate_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✗ validate_human_task_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✗ validate_tasks_panel_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
     ✓ test_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ validate_dispatch_table_refactoring.py
-      verdict: pass
-      score: 1.00
-    ✓ validate_tool_health_refactoring.py
-      verdict: pass
-      score: 1.00
-    ✓ validate_tools_panel_refactoring.py
-      verdict: pass
-      score: 1.00
+    ✗ validate_dispatch_table_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✗ validate_tool_health_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✗ validate_tools_panel_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
     ✓ tests/test_browser_profiles.py
       verdict: pass
       score: 1.00
@@ -88,7 +100,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 18.0 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 17.4 (threshold: 20)
     ✓ tests/test_api_context.py
       verdict: pass
       score: 1.00
@@ -130,6 +142,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ tests/test_executor.py
+      verdict: pass
+      score: 1.00
+    ✓ tests/test_users_git_fallback.py
       verdict: pass
       score: 1.00
     ✓ tests/test_project_e2e.py
@@ -277,7 +292,7 @@ FILES:
       score: 0.96
       issues: 2
         [warning] complexity.cyclomatic: test_tests_status_endpoint has cyclomatic complexity 16 (max: 15)@151
-        [warning] complexity.maintainability: Low maintainability index: 19.2 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 18.3 (threshold: 20)
     ✓ tests/gui/test_gui_execution_logs.py
       verdict: pass
       score: 1.00
@@ -320,7 +335,11 @@ FILES:
       score: 1.00
     ✓ src/proxym/dashboard/users.py
       verdict: pass
-      score: 1.00
+      score: 0.96
+      issues: 3
+        [warning] complexity.cyclomatic: _collect_git_authors_from_objects has cyclomatic complexity 17 (max: 15)@464
+        [warning] complexity.maintainability: Low maintainability index: 0.0 (threshold: 20)
+        [warning] complexity.lizard_cc: _collect_git_authors_from_objects: CC=17 exceeds limit 15@464
     ✓ src/proxym/dashboard/__init__.py
       verdict: pass
       score: 1.00
@@ -690,11 +709,11 @@ FILES:
       issues: 7
         [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 22 (max: 15)@70
         [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@101
-        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@357
-        [warning] complexity.maintainability: Low maintainability index: 11.5 (threshold: 20)
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@365
+        [warning] complexity.maintainability: Low maintainability index: 11.0 (threshold: 20)
         [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@70
         [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@101
-        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@357
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@365
     ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
@@ -1171,9 +1190,12 @@ FAILED:
   ✗ validation-summary.toon: Unsupported file type
   ✗ DISPATCH_TABLE_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ Dockerfile.jetson: Unsupported file type
+  ✗ validate_refactoring.py: Validation fail
+  ✗ validate_human_task_refactoring.py: Validation fail
   ✗ Makefile: Unsupported file type
   ✗ tmp_python_validation.txt: Unsupported file type
   ✗ docker-compose.yml: Unsupported file type
+  ✗ validate_tasks_panel_refactoring.py: Validation fail
   ✗ VERSION: Unsupported file type
   ✗ TASKS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ docker-compose.prod.yml: Unsupported file type
@@ -1183,9 +1205,12 @@ FAILED:
   ✗ CURRENT_STATUS_REPORT.md: Unsupported file type
   ✗ REFACTORING_GUIDE.md: Unsupported file type
   ✗ Dockerfile: Unsupported file type
+  ✗ validate_dispatch_table_refactoring.py: Validation fail
   ✗ REFACTORING_EXECUTION_SUMMARY.md: Unsupported file type
   ✗ .env.example: Unsupported file type
   ✗ README.md: Unsupported file type
+  ✗ validate_tool_health_refactoring.py: Validation fail
+  ✗ validate_tools_panel_refactoring.py: Validation fail
   ✗ traefik/traefik.yml: Unsupported file type
   ✗ quadlet/proxym.network: Unsupported file type
   ✗ quadlet/ollama.container: Unsupported file type

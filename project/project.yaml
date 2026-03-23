@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T22:17:43Z'
+  analyzed_at: '2026-03-23T22:33:05Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 51257
-    functions: 1803
+    lines: 51282
+    functions: 1799
     classes: 140
 health:
   cc_avg: 4.4
-  critical_count: 155
+  critical_count: 159
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -33,6 +33,11 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
+    target: TasksPanel
+    value: 78
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
     target: JobDetailsPanel
     value: 77
     limit: 15
@@ -45,11 +50,6 @@ health:
   - type: cc_exceeded
     target: HumanTaskPanel
     value: 65
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: TasksPanel
-    value: 64
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -112,10 +112,10 @@ health:
     value: 34
     limit: 15
     severity: critical
-  - type: high_fan_out
-    target: useDashboardData
-    value: 33
-    limit: 10
+  - type: cc_exceeded
+    target: VMsPanel
+    value: 32
+    limit: 15
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
@@ -734,74 +734,11 @@ modules:
   - name: unavailable
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/human.jsx
-  lines: 366
-  classes: 0
-  methods: 18
-  cc_max: 65
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 3
-  - name: useCallback
-    type: function
-    cc: 3
-  - name: useEffect
-    type: function
-    cc: 3
-  - name: useMemo
-    type: function
-    cc: 3
-  - name: useHumanTasks
-    type: function
-    cc: 18
-    flag: split
-    fan_out: 18
-  - name: refresh
-    type: function
-    cc: 12
-    fan_out: 13
-  - name: allTickets
-    type: function
-    cc: 2
-  - name: createTask
-    type: function
-    cc: 4
-  - name: result
-    type: function
-    cc: 3
-  - name: completeTask
-    type: function
-    cc: 3
-  - name: addComment
-    type: function
-    cc: 2
-  - name: HumanTaskPanel
-    type: function
-    cc: 65
-    flag: split
-    fan_out: 19
-  - name: filtered
-    type: function
-    cc: 2
-  - name: boardColumns
-    type: function
-    cc: 2
-  - name: humanJobs
-    type: function
-    cc: 2
-  - name: stats
-    type: function
-    cc: 2
-  - name: handleStartStop
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/tasks.jsx
-  lines: 978
+  lines: 1282
   classes: 0
-  methods: 69
-  cc_max: 64
+  methods: 89
+  cc_max: 78
   inbound_deps: 0
   exports:
   - name: assignedToolName
@@ -867,7 +804,7 @@ modules:
     fan_out: 11
   - name: timer
     type: function
-    cc: 9
+    cc: 1
   - name: TaskCardHeader
     type: function
     cc: 6
@@ -886,7 +823,7 @@ modules:
     flag: split
   - name: job
     type: function
-    cc: 4
+    cc: 5
   - name: resultSuccess
     type: function
     cc: 6
@@ -942,21 +879,60 @@ modules:
   - name: handleStatusChange
     type: function
     cc: 2
+  - name: TaskSelectionCheckbox
+    type: function
+    cc: 2
+  - name: TaskBulkEditBar
+    type: function
+    cc: 30
+    flag: split
+    fan_out: 22
+  - name: selectAllRef
+    type: function
+    cc: 2
+  - name: visibleIds
+    type: function
+    cc: 3
+  - name: selectedVisibleCount
+    type: function
+    cc: 2
+  - name: allVisibleSelected
+    type: function
+    cc: 3
+  - name: someVisibleSelected
+    type: function
+    cc: 2
+  - name: toolOptions
+    type: function
+    cc: 2
+  - name: seen
+    type: function
+    cc: 2
+  - name: name
+    type: function
+    cc: 2
+  - name: handleApply
+    type: function
+    cc: 13
+  - name: count
+    type: function
+    cc: 8
   - name: TaskTicketCard
     type: function
-    cc: 14
+    cc: 16
+    flag: split
   - name: liveJob
     type: function
-    cc: 4
+    cc: 5
   - name: isActive
     type: function
-    cc: 4
+    cc: 5
   - name: isDone
     type: function
-    cc: 4
+    cc: 5
   - name: isFailed
     type: function
-    cc: 4
+    cc: 5
   - name: QueueBar
     type: function
     cc: 11
@@ -991,21 +967,108 @@ modules:
   - name: canSubmit
     type: function
     cc: 2
-  - name: toolOptions
-    type: function
-    cc: 2
-  - name: seen
-    type: function
-    cc: 2
   - name: TasksPanel
     type: function
-    cc: 64
+    cc: 78
+    flag: split
+    fan_out: 32
+  - name: filtered
+    type: function
+    cc: 2
+  - name: boardColumns
+    type: function
+    cc: 2
+  - name: handleStartStop
+    type: function
+    cc: 2
+  - name: validIds
+    type: function
+    cc: 2
+  - name: changed
+    type: function
+    cc: 2
+  - name: next
+    type: function
+    cc: 1
+  - name: toggleTicketSelection
+    type: function
+    cc: 2
+  - name: toggleVisibleSelection
+    type: function
+    cc: 4
+  - name: visibleSet
+    type: function
+    cc: 3
+  - name: clearSelection
+    type: function
+    cc: 1
+  - name: handleBulkUpdate
+    type: function
+    cc: 7
+  - name: ids
+    type: function
+    cc: 1
+  - name: toolPayload
+    type: function
+    cc: 2
+- path: src/proxym/dashboard/components/human.jsx
+  lines: 366
+  classes: 0
+  methods: 18
+  cc_max: 65
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 3
+  - name: useCallback
+    type: function
+    cc: 3
+  - name: useEffect
+    type: function
+    cc: 3
+  - name: useMemo
+    type: function
+    cc: 3
+  - name: useHumanTasks
+    type: function
+    cc: 18
+    flag: split
+    fan_out: 18
+  - name: refresh
+    type: function
+    cc: 12
+    fan_out: 13
+  - name: allTickets
+    type: function
+    cc: 2
+  - name: createTask
+    type: function
+    cc: 4
+  - name: result
+    type: function
+    cc: 3
+  - name: completeTask
+    type: function
+    cc: 3
+  - name: addComment
+    type: function
+    cc: 2
+  - name: HumanTaskPanel
+    type: function
+    cc: 65
     flag: split
     fan_out: 19
   - name: filtered
     type: function
     cc: 2
   - name: boardColumns
+    type: function
+    cc: 2
+  - name: humanJobs
+    type: function
+    cc: 2
+  - name: stats
     type: function
     cc: 2
   - name: handleStartStop
@@ -1913,7 +1976,7 @@ modules:
   classes: 4
   methods: 14
   cc_max: 21
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: SourceType
     type: class
@@ -2022,7 +2085,7 @@ modules:
     flag: split
     fan_out: 15
 - path: src/proxym/dashboard/panel.jsx
-  lines: 57
+  lines: 69
   classes: 0
   methods: 7
   cc_max: 18
@@ -2141,28 +2204,11 @@ modules:
   - name: delete_milestone
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/tools/DiagnosticActions.jsx
-  lines: 86
-  classes: 0
-  methods: 3
-  cc_max: 17
-  inbound_deps: 0
-  exports:
-  - name: DiagnosticActions
-    type: function
-    cc: 17
-    flag: split
-  - name: isAutoFixable
-    type: function
-    cc: 3
-  - name: requiresHuman
-    type: function
-    cc: 3
 - path: src/proxym/dashboard/components/setup.jsx
-  lines: 532
+  lines: 533
   classes: 0
   methods: 27
-  cc_max: 16
+  cc_max: 17
   inbound_deps: 0
   exports:
   - name: useState
@@ -2188,7 +2234,7 @@ modules:
     cc: 5
   - name: SetupPanel
     type: function
-    cc: 16
+    cc: 17
     flag: split
     fan_out: 21
   - name: persisted
@@ -2236,6 +2282,64 @@ modules:
   - name: hasSudoCommands
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/tools/DiagnosticActions.jsx
+  lines: 86
+  classes: 0
+  methods: 3
+  cc_max: 17
+  inbound_deps: 0
+  exports:
+  - name: DiagnosticActions
+    type: function
+    cc: 17
+    flag: split
+  - name: isAutoFixable
+    type: function
+    cc: 3
+  - name: requiresHuman
+    type: function
+    cc: 3
+- path: src/proxym/dashboard/users.py
+  lines: 623
+  classes: 3
+  methods: 31
+  cc_max: 17
+  inbound_deps: 0
+  exports:
+  - name: UserRole
+    type: class
+    cc_avg: 0.0
+  - name: User
+    type: class
+    cc_avg: 1.0
+  - name: UserManager
+    type: class
+    cc_avg: 6.2
+    methods:
+    - name: _repo_root_from_candidate
+      cc: 10
+    - name: _resolve_git_dir
+      cc: 11
+      fan_out: 13
+    - name: _read_git_ref
+      cc: 14
+      fan_out: 16
+    - name: _iter_git_starting_shas
+      cc: 10
+      fan_out: 18
+    - name: _collect_git_authors_from_objects
+      cc: 17
+      flag: split
+      fan_out: 18
+    - name: _discover_git_user
+      cc: 14
+      fan_out: 12
+    - name: _resolve_git_repo_root
+      cc: 11
+      fan_out: 15
+    - name: sync_from_git_log
+      cc: 14
+      fan_out: 13
 - path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
   lines: 75
   classes: 0
@@ -3380,7 +3484,7 @@ modules:
   classes: 0
   methods: 8
   cc_max: 10
-  inbound_deps: 0
+  inbound_deps: 6
   exports:
   - name: validate_jsx_component
     type: function
@@ -3407,180 +3511,6 @@ modules:
     type: function
     cc: 9
     fan_out: 12
-- path: validate_dispatch_table_refactoring.py
-  lines: 149
-  classes: 0
-  methods: 7
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 10
-  - name: count_complexity
-    type: function
-    cc: 6
-  - name: print_validation_header
-    type: function
-    cc: 1
-  - name: print_complexity_analysis
-    type: function
-    cc: 4
-  - name: print_summary_footer
-    type: function
-    cc: 1
-  - name: run_validation
-    type: function
-    cc: 9
-    fan_out: 12
-  - name: main
-    type: function
-    cc: 1
-- path: validate_human_task_refactoring.py
-  lines: 167
-  classes: 0
-  methods: 7
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 10
-  - name: count_complexity
-    type: function
-    cc: 6
-  - name: print_validation_header
-    type: function
-    cc: 1
-  - name: print_complexity_analysis
-    type: function
-    cc: 4
-  - name: print_summary_footer
-    type: function
-    cc: 1
-  - name: run_validation
-    type: function
-    cc: 9
-    fan_out: 12
-  - name: main
-    type: function
-    cc: 1
-- path: validate_refactoring.py
-  lines: 165
-  classes: 0
-  methods: 7
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 10
-  - name: count_complexity
-    type: function
-    cc: 6
-  - name: print_validation_header
-    type: function
-    cc: 1
-  - name: print_complexity_analysis
-    type: function
-    cc: 4
-  - name: print_summary_footer
-    type: function
-    cc: 1
-  - name: run_validation
-    type: function
-    cc: 9
-    fan_out: 12
-  - name: main
-    type: function
-    cc: 1
-- path: validate_tasks_panel_refactoring.py
-  lines: 159
-  classes: 0
-  methods: 7
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 10
-  - name: count_complexity
-    type: function
-    cc: 6
-  - name: print_validation_header
-    type: function
-    cc: 1
-  - name: print_complexity_analysis
-    type: function
-    cc: 4
-  - name: print_summary_footer
-    type: function
-    cc: 1
-  - name: run_validation
-    type: function
-    cc: 9
-    fan_out: 12
-  - name: main
-    type: function
-    cc: 1
-- path: validate_tool_health_refactoring.py
-  lines: 149
-  classes: 0
-  methods: 7
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 10
-  - name: count_complexity
-    type: function
-    cc: 6
-  - name: print_validation_header
-    type: function
-    cc: 1
-  - name: print_complexity_analysis
-    type: function
-    cc: 4
-  - name: print_summary_footer
-    type: function
-    cc: 1
-  - name: run_validation
-    type: function
-    cc: 9
-    fan_out: 12
-  - name: main
-    type: function
-    cc: 1
-- path: validate_tools_panel_refactoring.py
-  lines: 165
-  classes: 0
-  methods: 7
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 10
-  - name: count_complexity
-    type: function
-    cc: 6
-  - name: print_validation_header
-    type: function
-    cc: 1
-  - name: print_complexity_analysis
-    type: function
-    cc: 4
-  - name: print_summary_footer
-    type: function
-    cc: 1
-  - name: run_validation
-    type: function
-    cc: 9
-    fan_out: 12
-  - name: main
-    type: function
-    cc: 1
 - path: src/proxym/api/context_api.py
   lines: 152
   classes: 0
@@ -3764,29 +3694,6 @@ modules:
   - name: projectInfo
     type: function
     cc: 2
-- path: src/proxym/dashboard/users.py
-  lines: 349
-  classes: 3
-  methods: 19
-  cc_max: 9
-  inbound_deps: 0
-  exports:
-  - name: UserRole
-    type: class
-    cc_avg: 0.0
-  - name: User
-    type: class
-    cc_avg: 1.0
-  - name: UserManager
-    type: class
-    cc_avg: 4.8
-    methods:
-    - name: _resolve_git_repo_root
-      cc: 9
-      fan_out: 13
-    - name: sync_from_git_log
-      cc: 9
-      fan_out: 10
 - path: src/proxym/observability/__init__.py
   lines: 308
   classes: 0
@@ -4032,7 +3939,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 303
+  lines: 299
   classes: 0
   methods: 41
   cc_max: 8
@@ -4095,7 +4002,7 @@ modules:
   - name: useDashboardData
     type: function
     cc: 5
-    fan_out: 33
+    fan_out: 32
   - name: getInitialRoute
     type: function
     cc: 1
@@ -5925,6 +5832,66 @@ modules:
   - name: detect_chromium_profiles
     type: function
     cc: 1
+- path: validate_dispatch_table_refactoring.py
+  lines: 47
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 1
+- path: validate_human_task_refactoring.py
+  lines: 49
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 1
+- path: validate_refactoring.py
+  lines: 47
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 1
+- path: validate_tasks_panel_refactoring.py
+  lines: 48
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 1
+- path: validate_tool_health_refactoring.py
+  lines: 47
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 1
+- path: validate_tools_panel_refactoring.py
+  lines: 47
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 1
 - path: frontend/proxym-dashboard.jsx
   lines: 6
   classes: 0
@@ -6044,7 +6011,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 22
+  inbound_deps: 16
   exports:
   - name: print
     type: function
@@ -6166,8 +6133,11 @@ hotspots:
   fan_out: 42
   note: Orchestrates 42 calls
 - name: useDashboardData
-  fan_out: 33
-  note: Orchestrates 33 calls
+  fan_out: 32
+  note: Orchestrates 32 calls
+- name: TasksPanel
+  fan_out: 32
+  note: Orchestrates 32 calls
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
@@ -6187,9 +6157,6 @@ hotspots:
 - name: TicketDispatchTable
   fan_out: 27
   note: 27-way dispatch
-- name: ToolHealthPanel
-  fan_out: 26
-  note: Orchestrates 26 calls
 refactoring:
   priorities:
   - action: Split _apply_runtime_health (CC=28 → target CC<10)
@@ -6204,14 +6171,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=32 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
     module: human.jsx
+  - action: Split VMsPanel (CC=32 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6224,11 +6191,15 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
+  - action: Split TaskBulkEditBar (CC=30 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
   - action: Split QuickTaskCreator (CC=27 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TasksPanel (CC=64 → target CC<10)
+  - action: Split TasksPanel (CC=78 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
@@ -6248,10 +6219,6 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
-  - action: Split filtered (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -6265,6 +6232,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.4
-  critical: 155
-  lines: 51257
+  critical: 159
+  lines: 51282
   note: Automated analysis

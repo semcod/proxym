@@ -180,3 +180,27 @@ def run_validation(title: str, components: dict, base_path: str, original_file: 
         print("  ✅ Better maintainability through modular design")
     
     return all_valid
+
+
+def run_validation_main(title: str, components: dict, base_path: str, original_file: str, benefits_bullet: str):
+    """Generic main() for validation scripts.
+    
+    Args:
+        title: Validation title
+        components: Dict of component filenames to expected exports
+        base_path: Path to components directory
+        original_file: Path to original monolithic file
+        benefits_bullet: The specific benefit bullet point (e.g., "ticket management")
+    """
+    benefits_text = f"""  ✅ Separated {benefits_bullet} into focused components
+  ✅ Improved reusability of {benefits_bullet.split()[0]} logic
+  ✅ Enhanced testability with isolated components
+  ✅ Better maintainability through modular design"""
+    
+    return run_validation(
+        title=title,
+        components=components,
+        base_path=base_path,
+        original_file=original_file,
+        benefits_text=benefits_text
+    )

@@ -14,33 +14,23 @@ from utils.validation_common import (
     print_complexity_analysis,
     print_summary_footer,
     run_validation,
+    run_validation_main,
 )
 
 
 def main():
     """Validate ToolsPanel refactoring."""
-    # Components to validate
-    components = {
-        'ToolsRegistry.jsx': ['ToolsRegistry'],
-        'ToolsJobQueue.jsx': ['ToolsJobQueue'],
-        'ToolsDispatch.jsx': ['ToolsDispatch'],
-        'ToolsPanelRefactored.jsx': ['ToolsPanelRefactored']
-    }
-    
-    base_path = 'src/proxym/dashboard/components/tools'
-    original_file = 'src/proxym/dashboard/components/tools.jsx'
-    
-    benefits_text = """  ✅ Separated concerns into focused components
-  ✅ Improved reusability of tool management logic
-  ✅ Enhanced testability with isolated components
-  ✅ Better maintainability through modular design"""
-    
-    return run_validation(
+    return run_validation_main(
         title="ToolsPanel Refactoring",
-        components=components,
-        base_path=base_path,
-        original_file=original_file,
-        benefits_text=benefits_text
+        components={
+            'ToolsRegistry.jsx': ['ToolsRegistry'],
+            'ToolsJobQueue.jsx': ['ToolsJobQueue'],
+            'ToolsDispatch.jsx': ['ToolsDispatch'],
+            'ToolsPanelRefactored.jsx': ['ToolsPanelRefactored']
+        },
+        base_path='src/proxym/dashboard/components/tools',
+        original_file='src/proxym/dashboard/components/tools.jsx',
+        benefits_bullet='tool management'
     )
 
 if __name__ == "__main__":
