@@ -3,9 +3,8 @@
 The endpoint is a thin wrapper; all logic lives in _pipeline.py.
 """
 
-from __future__ import annotations
-
 import json
+from typing import Any
 
 import httpx
 import litellm

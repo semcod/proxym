@@ -18,7 +18,7 @@ import pytest
 class TestErrorDetection:
     """S4.1: Wykrywanie błędów."""
 
-    def test_tool_error_appears_in_observability(self, client):
+    def test_tool_error_appears_in_observability(self, authed_client):
         """Błąd narzędzia widoczny w /observability/errors.
 
         MUSI:
@@ -30,13 +30,13 @@ class TestErrorDetection:
         - Error zniknąć po restarcie (ring buffer ok, ale musi trwać w sesji)
         - Zawierać API keys w error detail
         """
-        r = client.get("/observability/errors")
+        r = authed_client.get("/observability/errors")
         assert r.status_code == 200
         data = r.json()
         assert "total_errors" in data
         assert "by_source" in data
 
-    def test_health_events_track_issues(self, client):
+    def test_health_events_track_issues(self, authed_client):
         """Health events śledzą aktywne problemy.
 
         MUSI:
@@ -47,24 +47,24 @@ class TestErrorDetection:
         NIE MOŻE:
         - Duplikować ten sam event wielokrotnie
         """
-        r = client.get("/observability/health-summary")
+        r = authed_client.get("/observability/health-summary")
         assert r.status_code == 200
         data = r.json()
         assert "active_issues" in data
         assert "critical" in data
 
-    def test_health_events_list(self, client):
+    def test_health_events_list(self, authed_client):
         """Lista health events.
 
         MUSI:
         - GET /observability/health-events → lista
         - Filtrowanie po severity
         """
-        r = client.get("/observability/health-events?limit=20")
+        r = authed_client.get("/observability/health-events?limit=20")
         assert r.status_code == 200
         assert isinstance(r.json(), list)
 
-    def test_error_summary_structure(self, client):
+    def test_error_summary_structure(self, authed_client):
         """Struktura error summary.
 
         MUSI:
@@ -73,7 +73,7 @@ class TestErrorDetection:
         - by_source: dict
         - recent_errors: list
         """
-        r = client.get("/observability/errors")
+        r = authed_client.get("/observability/errors")
         assert r.status_code == 200
         data = r.json()
         assert isinstance(data["total_errors"], int)
@@ -85,7 +85,7 @@ class TestErrorDetection:
 class TestAutoRepair:
     """S4.2: Automatyczna naprawa."""
 
-    def test_repair_suggest_mode(self, client):
+    def test_repair_suggest_mode(self, authed_client):
         """Tryb suggest — diagnoza bez zmian.
 
         MUSI:
@@ -98,7 +98,7 @@ class TestAutoRepair:
         - Stosować patch
         - Commitować do git
         """
-        r = client.post("/observability/repair", json={
+        r = authed_client.post("/observability/repair", json={
             "error_text": "AttributeError: 'NoneType' has no attribute 'model_dump'",
             "file_path": "src/proxym/dashboard/_tickets_api.py",
             "mode": "suggest",
@@ -112,7 +112,7 @@ class TestAutoRepair:
         else:
             assert "disabled" in data["error"].lower() or "key" in data["error"].lower()
 
-    def test_repair_blocked_on_blacklisted_file(self, client):
+    def test_repair_blocked_on_blacklisted_file(self, authed_client):
         """Naprawa config.py zablokowana.
 
         MUSI:
@@ -123,7 +123,7 @@ class TestAutoRepair:
         - Modyfikować config.py
         - Modyfikować .env
         """
-        r = client.post("/observability/repair", json={
+        r = authed_client.post("/observability/repair", json={
             "error_text": "some error",
             "file_path": "src/proxym/config.py",
             "mode": "apply",
@@ -133,7 +133,7 @@ class TestAutoRepair:
         # Either repair disabled or blacklist hit — must NOT apply
         assert data.get("applied") is not True
 
-    def test_circuit_breaker_limits_retries(self, client):
+    def test_circuit_breaker_limits_retries(self, authed_client):
         """Max 3 próby na ten sam błąd.
 
         MUSI:
@@ -144,7 +144,7 @@ class TestAutoRepair:
         - Nieskończone próby naprawy
         """
         for i in range(5):
-            r = client.post("/observability/repair", json={
+            r = authed_client.post("/observability/repair", json={
                 "error_text": "same error repeated",
                 "mode": "suggest",
             })
@@ -154,7 +154,7 @@ class TestAutoRepair:
                 # Circuit breaker should have kicked in
                 pass  # OK if repair disabled
 
-    def test_repair_from_logs_diagnoses_top_error(self, client):
+    def test_repair_from_logs_diagnoses_top_error(self, authed_client):
         """Auto-diagnoza z ring buffer.
 
         MUSI:
@@ -164,16 +164,16 @@ class TestAutoRepair:
         NIE MOŻE:
         - Crashować na pustym buforze
         """
-        r = client.post("/observability/repair-from-logs")
+        r = authed_client.post("/observability/repair-from-logs")
         assert r.status_code == 200
 
-    def test_repair_history_endpoint(self, client):
+    def test_repair_history_endpoint(self, authed_client):
         """Historia napraw.
 
         MUSI:
         - GET /observability/repair-history → lista
         """
-        r = client.get("/observability/repair-history")
+        r = authed_client.get("/observability/repair-history")
         assert r.status_code == 200
         assert isinstance(r.json(), list)
 

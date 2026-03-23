@@ -5,7 +5,7 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 119
-- **Lines**: 32040
+- **Lines**: 34018
 - **Functions**: 1035
 - **Classes**: 106
 - **Avg CC**: 3.6
@@ -41,9 +41,9 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 533L, 15 functions)
+### src/proxym/ (4 files, 558L, 15 functions)
 
-- `main.py` — 189L, 2 methods, CC↑10
+- `main.py` — 214L, 2 methods, CC↑10
 - `ctl.py` — 206L, 10 methods, CC↑6
 - `config.py` — 135L, 3 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
@@ -91,12 +91,12 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (11 files, 1632L, 104 functions)
+### src/proxym/dashboard/ (11 files, 1645L, 104 functions)
 
 - `tickets.py` — 370L, 23 methods, CC↑17
 - `_system.py` — 139L, 6 methods, CC↑13
 - `panel.jsx` — 38L, 6 methods, CC↑12
-- `_projects_api.py` — 190L, 9 methods, CC↑10
+- `_projects_api.py` — 203L, 9 methods, CC↑10
 - `_vms.py` — 175L, 12 methods, CC↑7
 - _6 more files_
 

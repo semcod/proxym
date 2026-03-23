@@ -3,11 +3,11 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T09:58:24Z'
+  analyzed_at: '2026-03-23T10:06:46Z'
   tool: code2llm
   stats:
     files: 119
-    lines: 32040
+    lines: 34018
     functions: 1035
     classes: 106
 health:
@@ -1203,7 +1203,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/dashboard/_projects_api.py
-  lines: 190
+  lines: 203
   classes: 3
   methods: 9
   cc_max: 10
@@ -1320,7 +1320,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/main.py
-  lines: 189
+  lines: 214
   classes: 0
   methods: 2
   cc_max: 10
@@ -3580,5 +3580,5 @@ evolution:
 - date: '2026-03-23'
   cc_avg: 3.6
   critical: 59
-  lines: 32040
+  lines: 34018
   note: Automated analysis

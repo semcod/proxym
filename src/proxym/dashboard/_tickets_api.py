@@ -152,7 +152,35 @@ async def create_ticket(
         assignment = ToolAssignment(tool=tool)
         mgr.assign_tool(created.id, assignment)
 
+        # Auto-dispatch: enqueue job immediately so user doesn't need a second step
+        try:
+            from proxym.tools import ToolRegistry
+            from proxym.tools.executor import ToolExecutor
+            tool_def = ToolRegistry.get().get_tool(tool)
+            if tool_def:
+                executor = ToolExecutor.get()
+                executor.enqueue(created, tool_def, _default_project_dir(project_id))
+        except Exception:
+            pass  # dispatch is best-effort; ticket is still created
+
     return created.summary()
+
+
+def _default_project_dir(project_id: str | None = None) -> str:
+    """Return project directory for dispatch."""
+    if project_id:
+        try:
+            from proxym.dashboard._projects_api import _get_registry
+            p = _get_registry().get(project_id)
+            if p and p.local_path:
+                return p.local_path
+        except Exception:
+            pass
+    try:
+        from proxym.config import get_settings
+        return str(getattr(get_settings(), "projects_root", "~/github"))
+    except Exception:
+        return "~/github"
 
 
 @router.get("/tickets/board/view")
