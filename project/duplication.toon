@@ -1,212 +1,288 @@
-# redup/duplication | 24 groups | 113f 18721L | 2026-03-23
+# redup/duplication | 41 groups | 121f 19156L | 2026-03-23
 
 SUMMARY:
-  files_scanned: 113
-  total_lines:   18721
-  dup_groups:    24
-  dup_fragments: 99
-  saved_lines:   382
-  scan_ms:       4417
+  files_scanned: 121
+  total_lines:   19156
+  dup_groups:    41
+  dup_fragments: 107
+  saved_lines:   640
+  scan_ms:       5308
 
-DUPLICATES[24] (ranked by impact):
-  [S42097] ! STRU  dashboard_hook_js  L=6 N=19 saved=108 sim=0.87
-      src/proxym/api/frontend.py:85-90  (dashboard_hook_js)
-      src/proxym/api/frontend.py:103-108  (dashboard_formatters_js)
-      src/proxym/api/frontend.py:112-117  (dashboard_ui_jsx)
-      src/proxym/api/frontend.py:121-126  (dashboard_models_jsx)
-      src/proxym/api/frontend.py:130-135  (dashboard_accounts_jsx)
-      src/proxym/api/frontend.py:139-144  (dashboard_layout_jsx)
-      src/proxym/api/frontend.py:148-153  (dashboard_overview_jsx)
-      src/proxym/api/frontend.py:157-162  (dashboard_vms_jsx)
-      src/proxym/api/frontend.py:166-171  (dashboard_logs_jsx)
-      src/proxym/api/frontend.py:175-180  (dashboard_voice_schemas_jsx)
-      src/proxym/api/frontend.py:184-189  (dashboard_voice_engine_jsx)
-      src/proxym/api/frontend.py:193-198  (dashboard_voice_jsx)
-      src/proxym/api/frontend.py:202-207  (dashboard_projects_jsx)
-      src/proxym/api/frontend.py:211-216  (dashboard_tickets_jsx)
-      src/proxym/api/frontend.py:265-270  (dashboard_tools_jsx)
-      src/proxym/api/frontend.py:274-279  (dashboard_home_jsx)
-      src/proxym/api/frontend.py:283-288  (dashboard_tasks_jsx)
-      src/proxym/api/frontend.py:292-297  (dashboard_system_jsx)
-      src/proxym/api/frontend.py:319-325  (dashboard_setup_jsx)
-  [S45100] ! STRU  tests_vscode  L=4 N=13 saved=48 sim=0.86
-      src/proxym/cli/_groups/diagnostics_ctl.py:33-36  (tests_vscode)
-      src/proxym/cli/_groups/diagnostics_ctl.py:41-44  (tests_proxy)
-      src/proxym/cli/_groups/diagnostics_ctl.py:67-70  (tests_agent_setup)
-      src/proxym/cli/_groups/diagnostics_ctl.py:75-78  (tests_agent)
-      src/proxym/cli/_groups/diagnostics_ctl.py:100-103  (diagnose_proxy)
-      src/proxym/cli/_groups/diagnostics_ctl.py:108-111  (diagnose_vscode)
-      src/proxym/cli/_groups/diagnostics_ctl.py:125-128  (diagnose_agent)
-      src/proxym/cli/_groups/vscode_ctl.py:22-25  (vscode_start)
-      src/proxym/cli/_groups/vscode_ctl.py:30-33  (vscode_stop)
-      src/proxym/cli/_groups/vscode_ctl.py:38-41  (vscode_open)
-      src/proxym/cli/_groups/vscode_ctl.py:46-49  (vscode_logs)
-      src/proxym/cli/_groups/vscode_ctl.py:54-57  (vscode_status_cmd)
-      src/proxym/cli/_groups/vscode_ctl.py:62-65  (vscode_build)
+DUPLICATES[41] (ranked by impact):
+  [E4081] ! EXAC  _suggest_quick_fixes  L=71 N=2 saved=71 sim=1.00
+      src/proxym/dashboard/_tools_api.py:605-675  (_suggest_quick_fixes)
+      src/proxym/dashboard/tools/_queue.py:150-220  (_suggest_quick_fixes)
+  [S4318] ! STRU  bulk_autofix  L=63 N=2 saved=63 sim=0.95
+      src/proxym/dashboard/_tools_api.py:540-602  (bulk_autofix)
+      src/proxym/dashboard/tools/_autofix.py:83-147  (bulk_autofix)
+  [E4079] ! EXAC  _create_human_action_ticket  L=47 N=2 saved=47 sim=1.00
+      src/proxym/dashboard/_tools_api.py:478-524  (_create_human_action_ticket)
+      src/proxym/dashboard/tools/_autofix.py:150-193  (_create_human_action_ticket)
+  [S50227] ! STRU  tests_vscode  L=4 N=13 saved=48 sim=0.86
+      src/proxym/cli/_groups/diagnostics_ctl.py:29-32  (tests_vscode)
+      src/proxym/cli/_groups/diagnostics_ctl.py:37-40  (tests_proxy)
+      src/proxym/cli/_groups/diagnostics_ctl.py:63-66  (tests_agent_setup)
+      src/proxym/cli/_groups/diagnostics_ctl.py:71-74  (tests_agent)
+      src/proxym/cli/_groups/diagnostics_ctl.py:96-99  (diagnose_proxy)
+      src/proxym/cli/_groups/diagnostics_ctl.py:104-107  (diagnose_vscode)
+      src/proxym/cli/_groups/diagnostics_ctl.py:121-124  (diagnose_agent)
+      src/proxym/cli/_groups/vscode_ctl.py:18-21  (vscode_start)
+      src/proxym/cli/_groups/vscode_ctl.py:26-29  (vscode_stop)
+      src/proxym/cli/_groups/vscode_ctl.py:34-37  (vscode_open)
+      src/proxym/cli/_groups/vscode_ctl.py:42-45  (vscode_logs)
+      src/proxym/cli/_groups/vscode_ctl.py:50-53  (vscode_status_cmd)
+      src/proxym/cli/_groups/vscode_ctl.py:58-61  (vscode_build)
   [S1560] ! STRU  status  L=4 N=10 saved=36 sim=0.85
       src/proxym/ctl.py:68-71  (status)
       src/proxym/ctl.py:77-80  (models)
-      src/proxym/cli/_groups/diagnostics_ctl.py:25-28  (tests_status)
-      src/proxym/cli/_groups/diagnostics_ctl.py:50-53  (tests_providers)
-      src/proxym/cli/_groups/diagnostics_ctl.py:59-62  (tests_extensions)
-      src/proxym/cli/_groups/diagnostics_ctl.py:92-95  (diagnose_all)
-      src/proxym/cli/_groups/diagnostics_ctl.py:117-120  (diagnose_providers)
-      src/proxym/cli/_groups/context_ctl.py:48-51  (context_stats)
-      src/proxym/cli/_groups/context_ctl.py:57-60  (context_sessions)
-      src/proxym/cli/_groups/context_ctl.py:66-69  (context_mcp)
-  [E42385]   EXAC  _make_args  L=3 N=10 saved=27 sim=1.00
-      src/proxym/cli/_groups/tickets_ctl.py:14-16  (_make_args)
-      src/proxym/cli/_groups/projects_ctl.py:7-9  (_make_args)
-      src/proxym/cli/_groups/diagnostics_ctl.py:9-11  (_make_args)
-      src/proxym/cli/_groups/accounts_ctl.py:9-11  (_make_args)
-      src/proxym/cli/_groups/tools_ctl.py:7-9  (_make_args)
-      src/proxym/cli/_groups/context_ctl.py:9-11  (_make_args)
-      src/proxym/cli/_groups/observability_ctl.py:9-11  (_make_args)
-      src/proxym/cli/_groups/vms_ctl.py:9-11  (_make_args)
-      src/proxym/cli/_groups/vscode_ctl.py:9-11  (_make_args)
-      src/proxym/cli/_groups/browser_ctl.py:9-11  (_make_args)
-  [S42098]   STRU  dashboard_diag_helpers_jsx  L=6 N=5 saved=24 sim=0.91
-      src/proxym/api/frontend.py:220-225  (dashboard_diag_helpers_jsx)
-      src/proxym/api/frontend.py:229-234  (dashboard_diag_infrastructure_jsx)
-      src/proxym/api/frontend.py:238-243  (dashboard_diag_config_jsx)
-      src/proxym/api/frontend.py:247-252  (dashboard_diag_extensions_jsx)
-      src/proxym/api/frontend.py:256-261  (dashboard_diag_agent_jsx)
-  [S17810]   STRU  _scan_firefox_cookies  L=17 N=2 saved=17 sim=0.85
-      src/proxym/virt/browser_profiles.py:276-292  (_scan_firefox_cookies)
-      src/proxym/virt/browser_profiles.py:295-311  (_scan_chrome_cookies)
-  [S45896]   STRU  tools_cancel  L=7 N=3 saved=14 sim=0.95
-      src/proxym/cli/_groups/tools_ctl.py:127-133  (tools_cancel)
-      src/proxym/cli/_groups/tools_ctl.py:139-145  (tools_retry)
-      src/proxym/cli/_groups/tools_ctl.py:151-157  (tools_repair)
-  [S31015]   STRU  tool_vm_start  L=10 N=2 saved=10 sim=0.96
-      src/proxym/mcp/_tools_vm.py:71-80  (tool_vm_start)
-      src/proxym/mcp/_tools_vm.py:84-93  (tool_vm_stop)
-  [S24424]   STRU  cmd_ticket_delete  L=9 N=2 saved=9 sim=0.89
-      src/proxym/cli/tickets.py:177-185  (cmd_ticket_delete)
-      src/proxym/cli/tickets.py:280-288  (cmd_sprint_delete)
-  [S46576]   STRU  vm_start  L=4 N=3 saved=8 sim=0.93
-      src/proxym/cli/_groups/vms_ctl.py:49-52  (vm_start)
-      src/proxym/cli/_groups/vms_ctl.py:68-71  (vm_pause)
-      src/proxym/cli/_groups/vms_ctl.py:77-80  (vm_resume)
-  [E32166]   EXAC  _extract_system_text  L=7 N=2 saved=7 sim=1.00
-      src/proxym/context/detector.py:184-190  (_extract_system_text)
-      src/proxym/router/__init__.py:352-357  (_extract_system_text)
-  [S43942]   STRU  ticket_show  L=4 N=3 saved=8 sim=0.87
-      src/proxym/cli/_groups/tickets_ctl.py:99-102  (ticket_show)
-      src/proxym/cli/_groups/tickets_ctl.py:146-149  (ticket_delete)
-      src/proxym/cli/_groups/tickets_ctl.py:193-196  (sprint_show)
-  [S45897]   STRU  tools_start  L=7 N=2 saved=7 sim=0.98
-      src/proxym/cli/_groups/tools_ctl.py:162-168  (tools_start)
-      src/proxym/cli/_groups/tools_ctl.py:173-179  (tools_stop)
-  [S23246]   STRU  cmd_browser_sync  L=8 N=2 saved=8 sim=0.83
-      src/proxym/cli/browser.py:48-55  (cmd_browser_sync)
-      src/proxym/cli/browser.py:58-65  (cmd_browser_snapshot)
-  [S45895]   STRU  tools_show  L=7 N=2 saved=7 sim=0.90
-      src/proxym/cli/_groups/tools_ctl.py:45-51  (tools_show)
-      src/proxym/cli/_groups/tools_ctl.py:115-121  (tools_job)
-  [S17809]   STRU  detect_chrome_profiles  L=6 N=2 saved=6 sim=0.94
-      src/proxym/virt/browser_profiles.py:174-179  (detect_chrome_profiles)
-      src/proxym/virt/browser_profiles.py:182-187  (detect_chromium_profiles)
-  [S43941]   STRU  ticket  L=3 N=3 saved=6 sim=0.83
-      src/proxym/cli/_groups/tickets_ctl.py:22-24  (ticket)
-      src/proxym/cli/_groups/diagnostics_ctl.py:17-19  (tests)
-      src/proxym/cli/_groups/context_ctl.py:15-17  (context)
-  [E7574]   EXAC  _accounts  L=5 N=2 saved=5 sim=1.00
-      src/proxym/dashboard/_system.py:21-25  (_accounts)
-      src/proxym/dashboard/_costs.py:14-18  (_accounts)
-  [E7575]   EXAC  _vms  L=5 N=2 saved=5 sim=1.00
-      src/proxym/dashboard/_system.py:28-32  (_vms)
-      src/proxym/dashboard/_vms.py:15-19  (_vms)
-  [S4305]   STRU  start_executor  L=5 N=2 saved=5 sim=0.95
+      src/proxym/cli/_groups/diagnostics_ctl.py:21-24  (tests_status)
+      src/proxym/cli/_groups/diagnostics_ctl.py:46-49  (tests_providers)
+      src/proxym/cli/_groups/diagnostics_ctl.py:55-58  (tests_extensions)
+      src/proxym/cli/_groups/diagnostics_ctl.py:88-91  (diagnose_all)
+      src/proxym/cli/_groups/diagnostics_ctl.py:113-116  (diagnose_providers)
+      src/proxym/cli/_groups/context_ctl.py:44-47  (context_stats)
+      src/proxym/cli/_groups/context_ctl.py:53-56  (context_sessions)
+      src/proxym/cli/_groups/context_ctl.py:62-65  (context_mcp)
+  [E4071]   EXAC  dispatch_job  L=29 N=2 saved=29 sim=1.00
+      src/proxym/dashboard/_tools_api.py:234-262  (dispatch_job)
+      src/proxym/dashboard/tools/_dispatch.py:41-69  (dispatch_job)
+  [S4304]   STRU  _aider_install_fix  L=26 N=2 saved=26 sim=0.98
+      src/proxym/dashboard/_tools_api.py:20-45  (_aider_install_fix)
+      src/proxym/dashboard/tools/_queue.py:123-147  (_aider_install_fix)
+  [E4082]   EXAC  _finalize_repair_diagnosis  L=24 N=2 saved=24 sim=1.00
+      src/proxym/dashboard/_tools_api.py:678-701  (_finalize_repair_diagnosis)
+      src/proxym/dashboard/tools/_queue.py:223-246  (_finalize_repair_diagnosis)
+  [E4078]   EXAC  repair_job  L=22 N=2 saved=22 sim=1.00
+      src/proxym/dashboard/_tools_api.py:352-373  (repair_job)
+      src/proxym/dashboard/tools/_queue.py:97-118  (repair_job)
+  [E4077]   EXAC  retry_job  L=18 N=2 saved=18 sim=1.00
+      src/proxym/dashboard/_tools_api.py:331-348  (retry_job)
+      src/proxym/dashboard/tools/_queue.py:76-93  (retry_job)
+  [E4087]   EXAC  _default_project_dir  L=18 N=2 saved=18 sim=1.00
+      src/proxym/dashboard/_tools_api.py:838-855  (_default_project_dir)
+      src/proxym/dashboard/tools/_helpers.py:16-33  (_default_project_dir)
+  [E4072]   EXAC  _job_snapshot  L=15 N=2 saved=15 sim=1.00
+      src/proxym/dashboard/_tools_api.py:270-284  (_job_snapshot)
+      src/proxym/dashboard/tools/_queue.py:15-29  (_job_snapshot)
+  [S4321]   STRU  start_executor  L=5 N=4 saved=15 sim=0.97
       src/proxym/dashboard/_tools_api.py:705-709  (start_executor)
       src/proxym/dashboard/_tools_api.py:713-717  (stop_executor)
-  [S9638]   STRU  delete_ticket  L=5 N=2 saved=5 sim=0.86
+      src/proxym/dashboard/tools/_lifecycle.py:11-15  (start_executor)
+      src/proxym/dashboard/tools/_lifecycle.py:19-23  (stop_executor)
+  [S23730]   STRU  _scan_firefox_cookies  L=17 N=2 saved=17 sim=0.85
+      src/proxym/virt/browser_profiles.py:276-292  (_scan_firefox_cookies)
+      src/proxym/virt/browser_profiles.py:295-311  (_scan_chrome_cookies)
+  [S51020]   STRU  tools_cancel  L=7 N=3 saved=14 sim=0.95
+      src/proxym/cli/_groups/tools_ctl.py:124-130  (tools_cancel)
+      src/proxym/cli/_groups/tools_ctl.py:136-142  (tools_retry)
+      src/proxym/cli/_groups/tools_ctl.py:148-154  (tools_repair)
+  [E4074]   EXAC  list_jobs  L=10 N=2 saved=10 sim=1.00
+      src/proxym/dashboard/_tools_api.py:299-308  (list_jobs)
+      src/proxym/dashboard/tools/_queue.py:44-53  (list_jobs)
+  [S36935]   STRU  tool_vm_start  L=10 N=2 saved=10 sim=0.96
+      src/proxym/mcp/_tools_vm.py:71-80  (tool_vm_start)
+      src/proxym/mcp/_tools_vm.py:84-93  (tool_vm_stop)
+  [E4068]   EXAC  list_tools  L=9 N=2 saved=9 sim=1.00
+      src/proxym/dashboard/_tools_api.py:200-208  (list_tools)
+      src/proxym/dashboard/tools/_registry.py:13-21  (list_tools)
+  [E4070]   EXAC  preview_prompt  L=9 N=2 saved=9 sim=1.00
+      src/proxym/dashboard/_tools_api.py:220-228  (preview_prompt)
+      src/proxym/dashboard/tools/_dispatch.py:29-37  (preview_prompt)
+  [S30344]   STRU  cmd_ticket_delete  L=9 N=2 saved=9 sim=0.89
+      src/proxym/cli/tickets.py:177-185  (cmd_ticket_delete)
+      src/proxym/cli/tickets.py:280-288  (cmd_sprint_delete)
+  [E4073]   EXAC  queue_status  L=8 N=2 saved=8 sim=1.00
+      src/proxym/dashboard/_tools_api.py:288-295  (queue_status)
+      src/proxym/dashboard/tools/_queue.py:33-40  (queue_status)
+  [E4080]   EXAC  _get_default_user  L=8 N=2 saved=8 sim=1.00
+      src/proxym/dashboard/_tools_api.py:527-534  (_get_default_user)
+      src/proxym/dashboard/tools/_autofix.py:196-203  (_get_default_user)
+  [E4086]   EXAC  _get_ticket  L=8 N=2 saved=8 sim=1.00
+      src/proxym/dashboard/_tools_api.py:828-835  (_get_ticket)
+      src/proxym/dashboard/tools/_helpers.py:6-13  (_get_ticket)
+  [S51699]   STRU  vm_start  L=4 N=3 saved=8 sim=0.93
+      src/proxym/cli/_groups/vms_ctl.py:45-48  (vm_start)
+      src/proxym/cli/_groups/vms_ctl.py:64-67  (vm_pause)
+      src/proxym/cli/_groups/vms_ctl.py:73-76  (vm_resume)
+  [E4075]   EXAC  get_job  L=7 N=2 saved=7 sim=1.00
+      src/proxym/dashboard/_tools_api.py:312-318  (get_job)
+      src/proxym/dashboard/tools/_queue.py:57-63  (get_job)
+  [E38258]   EXAC  _extract_system_text  L=7 N=2 saved=7 sim=1.00
+      src/proxym/context/detector.py:184-190  (_extract_system_text)
+      src/proxym/router/__init__.py:352-357  (_extract_system_text)
+  [S49077]   STRU  ticket_show  L=4 N=3 saved=8 sim=0.87
+      src/proxym/cli/_groups/tickets_ctl.py:95-98  (ticket_show)
+      src/proxym/cli/_groups/tickets_ctl.py:142-145  (ticket_delete)
+      src/proxym/cli/_groups/tickets_ctl.py:189-192  (sprint_show)
+  [S51021]   STRU  tools_start  L=7 N=2 saved=7 sim=0.98
+      src/proxym/cli/_groups/tools_ctl.py:159-165  (tools_start)
+      src/proxym/cli/_groups/tools_ctl.py:170-176  (tools_stop)
+  [S29166]   STRU  cmd_browser_sync  L=8 N=2 saved=8 sim=0.83
+      src/proxym/cli/browser.py:48-55  (cmd_browser_sync)
+      src/proxym/cli/browser.py:58-65  (cmd_browser_snapshot)
+  [S51019]   STRU  tools_show  L=7 N=2 saved=7 sim=0.90
+      src/proxym/cli/_groups/tools_ctl.py:42-48  (tools_show)
+      src/proxym/cli/_groups/tools_ctl.py:112-118  (tools_job)
+  [E4076]   EXAC  cancel_job  L=6 N=2 saved=6 sim=1.00
+      src/proxym/dashboard/_tools_api.py:322-327  (cancel_job)
+      src/proxym/dashboard/tools/_queue.py:67-72  (cancel_job)
+  [E4085]   EXAC  get_tool  L=6 N=2 saved=6 sim=1.00
+      src/proxym/dashboard/_tools_api.py:818-823  (get_tool)
+      src/proxym/dashboard/tools/_registry.py:32-37  (get_tool)
+  [S23729]   STRU  detect_chrome_profiles  L=6 N=2 saved=6 sim=0.94
+      src/proxym/virt/browser_profiles.py:174-179  (detect_chrome_profiles)
+      src/proxym/virt/browser_profiles.py:182-187  (detect_chromium_profiles)
+  [S49076]   STRU  ticket  L=3 N=3 saved=6 sim=0.83
+      src/proxym/cli/_groups/tickets_ctl.py:18-20  (ticket)
+      src/proxym/cli/_groups/diagnostics_ctl.py:13-15  (tests)
+      src/proxym/cli/_groups/context_ctl.py:11-13  (context)
+  [E13663]   EXAC  _accounts  L=5 N=2 saved=5 sim=1.00
+      src/proxym/dashboard/_system.py:21-25  (_accounts)
+      src/proxym/dashboard/_costs.py:14-18  (_accounts)
+  [E13664]   EXAC  _vms  L=5 N=2 saved=5 sim=1.00
+      src/proxym/dashboard/_system.py:28-32  (_vms)
+      src/proxym/dashboard/_vms.py:15-19  (_vms)
+  [S15558]   STRU  delete_ticket  L=5 N=2 saved=5 sim=0.86
       src/proxym/dashboard/_tickets_api.py:338-342  (delete_ticket)
       src/proxym/dashboard/_tickets_api.py:422-426  (delete_sprint)
-  [S9639]   STRU  delete_milestone  L=5 N=2 saved=5 sim=0.81
+  [S15559]   STRU  delete_milestone  L=5 N=2 saved=5 sim=0.81
       src/proxym/dashboard/_tickets_api.py:477-481  (delete_milestone)
       src/proxym/dashboard/_vms.py:155-159  (delete_vm_post)
-  [S46577]   STRU  vm_switch  L=4 N=2 saved=4 sim=0.86
-      src/proxym/cli/_groups/vms_ctl.py:97-100  (vm_switch)
-      src/proxym/cli/_groups/vms_ctl.py:116-119  (vm_ssh)
-  [S40051]   STRU  test_proxy  L=3 N=2 saved=3 sim=0.87
+  [S51700]   STRU  vm_switch  L=4 N=2 saved=4 sim=0.86
+      src/proxym/cli/_groups/vms_ctl.py:93-96  (vm_switch)
+      src/proxym/cli/_groups/vms_ctl.py:112-115  (vm_ssh)
+  [E4069]   EXAC  tools_summary  L=3 N=2 saved=3 sim=1.00
+      src/proxym/dashboard/_tools_api.py:212-214  (tools_summary)
+      src/proxym/dashboard/tools/_registry.py:25-27  (tools_summary)
+  [S45971]   STRU  test_proxy  L=3 N=2 saved=3 sim=0.87
       src/proxym/api/diagnostics.py:191-193  (test_proxy)
       src/proxym/api/diagnostics.py:221-223  (test_agent_setup)
 
-REFACTOR[24] (ranked by priority):
-  [1] ○ extract_function   → src/proxym/api/utils/dashboard_hook_js.py
-      WHY: 19 occurrences of 6-line block across 1 files — saves 108 lines
-      FILES: src/proxym/api/frontend.py
-  [2] ○ extract_function   → src/proxym/cli/_groups/utils/tests_vscode.py
+REFACTOR[41] (ranked by priority):
+  [1] ◐ extract_module     → src/proxym/dashboard/utils/_suggest_quick_fixes.py
+      WHY: 2 occurrences of 71-line block across 2 files — saves 71 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [2] ◐ extract_module     → src/proxym/dashboard/utils/bulk_autofix.py
+      WHY: 2 occurrences of 63-line block across 2 files — saves 63 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_autofix.py
+  [3] ◐ extract_function   → src/proxym/dashboard/utils/_create_human_action_ticket.py
+      WHY: 2 occurrences of 47-line block across 2 files — saves 47 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_autofix.py
+  [4] ○ extract_function   → src/proxym/cli/_groups/utils/tests_vscode.py
       WHY: 13 occurrences of 4-line block across 2 files — saves 48 lines
       FILES: src/proxym/cli/_groups/diagnostics_ctl.py, src/proxym/cli/_groups/vscode_ctl.py
-  [3] ○ extract_function   → src/proxym/utils/status.py
+  [5] ○ extract_function   → src/proxym/utils/status.py
       WHY: 10 occurrences of 4-line block across 3 files — saves 36 lines
       FILES: src/proxym/cli/_groups/context_ctl.py, src/proxym/cli/_groups/diagnostics_ctl.py, src/proxym/ctl.py
-  [4] ○ extract_function   → src/proxym/cli/_groups/utils/_make_args.py
-      WHY: 10 occurrences of 3-line block across 10 files — saves 27 lines
-      FILES: src/proxym/cli/_groups/accounts_ctl.py, src/proxym/cli/_groups/browser_ctl.py, src/proxym/cli/_groups/context_ctl.py, src/proxym/cli/_groups/diagnostics_ctl.py, src/proxym/cli/_groups/observability_ctl.py +5 more
-  [5] ○ extract_function   → src/proxym/api/utils/dashboard_diag_helpers_jsx.py
-      WHY: 5 occurrences of 6-line block across 1 files — saves 24 lines
-      FILES: src/proxym/api/frontend.py
-  [6] ○ extract_function   → src/proxym/virt/utils/_scan_firefox_cookies.py
+  [6] ○ extract_function   → src/proxym/dashboard/utils/dispatch_job.py
+      WHY: 2 occurrences of 29-line block across 2 files — saves 29 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_dispatch.py
+  [7] ○ extract_function   → src/proxym/dashboard/utils/_aider_install_fix.py
+      WHY: 2 occurrences of 26-line block across 2 files — saves 26 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [8] ○ extract_function   → src/proxym/dashboard/utils/_finalize_repair_diagnosis.py
+      WHY: 2 occurrences of 24-line block across 2 files — saves 24 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [9] ○ extract_function   → src/proxym/dashboard/utils/repair_job.py
+      WHY: 2 occurrences of 22-line block across 2 files — saves 22 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [10] ○ extract_function   → src/proxym/dashboard/utils/retry_job.py
+      WHY: 2 occurrences of 18-line block across 2 files — saves 18 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [11] ○ extract_function   → src/proxym/dashboard/utils/_default_project_dir.py
+      WHY: 2 occurrences of 18-line block across 2 files — saves 18 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_helpers.py
+  [12] ○ extract_function   → src/proxym/dashboard/utils/_job_snapshot.py
+      WHY: 2 occurrences of 15-line block across 2 files — saves 15 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [13] ○ extract_function   → src/proxym/dashboard/utils/start_executor.py
+      WHY: 4 occurrences of 5-line block across 2 files — saves 15 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_lifecycle.py
+  [14] ○ extract_function   → src/proxym/virt/utils/_scan_firefox_cookies.py
       WHY: 2 occurrences of 17-line block across 1 files — saves 17 lines
       FILES: src/proxym/virt/browser_profiles.py
-  [7] ○ extract_function   → src/proxym/cli/_groups/utils/tools_cancel.py
+  [15] ○ extract_function   → src/proxym/cli/_groups/utils/tools_cancel.py
       WHY: 3 occurrences of 7-line block across 1 files — saves 14 lines
       FILES: src/proxym/cli/_groups/tools_ctl.py
-  [8] ○ extract_function   → src/proxym/mcp/utils/tool_vm_start.py
+  [16] ○ extract_function   → src/proxym/dashboard/utils/list_jobs.py
+      WHY: 2 occurrences of 10-line block across 2 files — saves 10 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [17] ○ extract_function   → src/proxym/mcp/utils/tool_vm_start.py
       WHY: 2 occurrences of 10-line block across 1 files — saves 10 lines
       FILES: src/proxym/mcp/_tools_vm.py
-  [9] ○ extract_function   → src/proxym/cli/utils/cmd_ticket_delete.py
+  [18] ○ extract_function   → src/proxym/dashboard/utils/list_tools.py
+      WHY: 2 occurrences of 9-line block across 2 files — saves 9 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_registry.py
+  [19] ○ extract_function   → src/proxym/dashboard/utils/preview_prompt.py
+      WHY: 2 occurrences of 9-line block across 2 files — saves 9 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_dispatch.py
+  [20] ○ extract_function   → src/proxym/cli/utils/cmd_ticket_delete.py
       WHY: 2 occurrences of 9-line block across 1 files — saves 9 lines
       FILES: src/proxym/cli/tickets.py
-  [10] ○ extract_function   → src/proxym/cli/_groups/utils/vm_start.py
+  [21] ○ extract_function   → src/proxym/dashboard/utils/queue_status.py
+      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [22] ○ extract_function   → src/proxym/dashboard/utils/_get_default_user.py
+      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_autofix.py
+  [23] ○ extract_function   → src/proxym/dashboard/utils/_get_ticket.py
+      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_helpers.py
+  [24] ○ extract_function   → src/proxym/cli/_groups/utils/vm_start.py
       WHY: 3 occurrences of 4-line block across 1 files — saves 8 lines
       FILES: src/proxym/cli/_groups/vms_ctl.py
-  [11] ○ extract_function   → src/proxym/utils/_extract_system_text.py
+  [25] ○ extract_function   → src/proxym/dashboard/utils/get_job.py
+      WHY: 2 occurrences of 7-line block across 2 files — saves 7 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [26] ○ extract_function   → src/proxym/utils/_extract_system_text.py
       WHY: 2 occurrences of 7-line block across 2 files — saves 7 lines
       FILES: src/proxym/context/detector.py, src/proxym/router/__init__.py
-  [12] ○ extract_function   → src/proxym/cli/_groups/utils/ticket_show.py
+  [27] ○ extract_function   → src/proxym/cli/_groups/utils/ticket_show.py
       WHY: 3 occurrences of 4-line block across 1 files — saves 8 lines
       FILES: src/proxym/cli/_groups/tickets_ctl.py
-  [13] ○ extract_function   → src/proxym/cli/_groups/utils/tools_start.py
+  [28] ○ extract_function   → src/proxym/cli/_groups/utils/tools_start.py
       WHY: 2 occurrences of 7-line block across 1 files — saves 7 lines
       FILES: src/proxym/cli/_groups/tools_ctl.py
-  [14] ○ extract_function   → src/proxym/cli/utils/cmd_browser_sync.py
+  [29] ○ extract_function   → src/proxym/cli/utils/cmd_browser_sync.py
       WHY: 2 occurrences of 8-line block across 1 files — saves 8 lines
       FILES: src/proxym/cli/browser.py
-  [15] ○ extract_function   → src/proxym/cli/_groups/utils/tools_show.py
+  [30] ○ extract_function   → src/proxym/cli/_groups/utils/tools_show.py
       WHY: 2 occurrences of 7-line block across 1 files — saves 7 lines
       FILES: src/proxym/cli/_groups/tools_ctl.py
-  [16] ○ extract_function   → src/proxym/virt/utils/detect_chrome_profiles.py
+  [31] ○ extract_function   → src/proxym/dashboard/utils/cancel_job.py
+      WHY: 2 occurrences of 6-line block across 2 files — saves 6 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_queue.py
+  [32] ○ extract_function   → src/proxym/dashboard/utils/get_tool.py
+      WHY: 2 occurrences of 6-line block across 2 files — saves 6 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_registry.py
+  [33] ○ extract_function   → src/proxym/virt/utils/detect_chrome_profiles.py
       WHY: 2 occurrences of 6-line block across 1 files — saves 6 lines
       FILES: src/proxym/virt/browser_profiles.py
-  [17] ○ extract_function   → src/proxym/cli/_groups/utils/ticket.py
+  [34] ○ extract_function   → src/proxym/cli/_groups/utils/ticket.py
       WHY: 3 occurrences of 3-line block across 3 files — saves 6 lines
       FILES: src/proxym/cli/_groups/context_ctl.py, src/proxym/cli/_groups/diagnostics_ctl.py, src/proxym/cli/_groups/tickets_ctl.py
-  [18] ○ extract_function   → src/proxym/dashboard/utils/_accounts.py
+  [35] ○ extract_function   → src/proxym/dashboard/utils/_accounts.py
       WHY: 2 occurrences of 5-line block across 2 files — saves 5 lines
       FILES: src/proxym/dashboard/_costs.py, src/proxym/dashboard/_system.py
-  [19] ○ extract_function   → src/proxym/dashboard/utils/_vms.py
+  [36] ○ extract_function   → src/proxym/dashboard/utils/_vms.py
       WHY: 2 occurrences of 5-line block across 2 files — saves 5 lines
       FILES: src/proxym/dashboard/_system.py, src/proxym/dashboard/_vms.py
-  [20] ○ extract_function   → src/proxym/dashboard/utils/start_executor.py
-      WHY: 2 occurrences of 5-line block across 1 files — saves 5 lines
-      FILES: src/proxym/dashboard/_tools_api.py
-  [21] ○ extract_function   → src/proxym/dashboard/utils/delete_ticket.py
+  [37] ○ extract_function   → src/proxym/dashboard/utils/delete_ticket.py
       WHY: 2 occurrences of 5-line block across 1 files — saves 5 lines
       FILES: src/proxym/dashboard/_tickets_api.py
-  [22] ○ extract_function   → src/proxym/dashboard/utils/delete_milestone.py
+  [38] ○ extract_function   → src/proxym/dashboard/utils/delete_milestone.py
       WHY: 2 occurrences of 5-line block across 2 files — saves 5 lines
       FILES: src/proxym/dashboard/_tickets_api.py, src/proxym/dashboard/_vms.py
-  [23] ○ extract_function   → src/proxym/cli/_groups/utils/vm_switch.py
+  [39] ○ extract_function   → src/proxym/cli/_groups/utils/vm_switch.py
       WHY: 2 occurrences of 4-line block across 1 files — saves 4 lines
       FILES: src/proxym/cli/_groups/vms_ctl.py
-  [24] ○ extract_function   → src/proxym/api/utils/test_proxy.py
+  [40] ○ extract_function   → src/proxym/dashboard/utils/tools_summary.py
+      WHY: 2 occurrences of 3-line block across 2 files — saves 3 lines
+      FILES: src/proxym/dashboard/_tools_api.py, src/proxym/dashboard/tools/_registry.py
+  [41] ○ extract_function   → src/proxym/api/utils/test_proxy.py
       WHY: 2 occurrences of 3-line block across 1 files — saves 3 lines
       FILES: src/proxym/api/diagnostics.py
 
 METRICS-TARGET:
-  dup_groups:  24 → 0
-  saved_lines: 382 lines recoverable
+  dup_groups:  41 → 0
+  saved_lines: 640 lines recoverable

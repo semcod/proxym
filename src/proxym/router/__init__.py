@@ -349,9 +349,4 @@ def _extract_user_text(messages: list[dict]) -> str:
     return "\n".join(parts)
 
 
-def _extract_system_text(messages: list[dict]) -> str:
-    for msg in messages:
-        if msg.get("role") == "system":
-            content = msg.get("content", "")
-            return content if isinstance(content, str) else ""
-    return ""
+from proxym.utils.messages import extract_system_text as _extract_system_text

@@ -5,31 +5,12 @@ from pathlib import Path
 
 from fastapi import APIRouter
 
-from proxym.accounts import AccountManager
 from proxym.config import get_settings
 from proxym.providers import MODELS
 from proxym.virt import VMOrchestrator
-from proxym.dashboard._accounts import _accounts as _shared_accounts
+from proxym.dashboard._shared import shared_accounts as _accounts, shared_vms as _vms
 
 router = APIRouter(tags=["system"])
-
-# Singletons
-_acct_mgr: AccountManager | None = None
-_vm_orch: VMOrchestrator | None = None
-
-
-def _accounts() -> AccountManager:
-    global _acct_mgr
-    if _acct_mgr is not None:
-        return _acct_mgr
-    return _shared_accounts()
-
-
-def _vms() -> VMOrchestrator:
-    global _vm_orch
-    if _vm_orch is None:
-        _vm_orch = VMOrchestrator()
-    return _vm_orch
 
 
 # ── System status ────────────────────────────────────────────

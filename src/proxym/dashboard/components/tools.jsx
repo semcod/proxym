@@ -839,7 +839,7 @@ function ToolHealthPanel() {
     setLoading(true);
     try {
       const data = await get("/dashboard/tools/healthcheck");
-      setHealth(data);
+      setHealth(data || null);
       setProviders(data?.tool_providers || {});
       setAvailableProviders(data?.providers_configured || []);
     } catch (e) {
@@ -932,8 +932,27 @@ function ToolHealthPanel() {
     return <Card title="Tool Health"><p className="text-sm text-red-500">Healthcheck failed</p></Card>;
   }
 
-  const { summary } = health;
-  const degradedCount = summary.degraded + summary.unavailable;
+  const summary = health?.summary;
+  const tools = Array.isArray(health?.tools) ? health.tools : [];
+
+  if (!summary) {
+    return (
+      <Card title="Tool Health">
+        <div className="space-y-2">
+          <p className="text-sm text-red-500">
+            Healthcheck failed{health?.status ? ` (HTTP ${health.status})` : ""}
+          </p>
+          {health?.body && (
+            <pre className="max-h-40 overflow-auto rounded bg-gray-50 px-3 py-2 text-xs text-gray-700 whitespace-pre-wrap">
+              {typeof health.body === "string" ? health.body : JSON.stringify(health.body, null, 2)}
+            </pre>
+          )}
+        </div>
+      </Card>
+    );
+  }
+
+  const degradedCount = (summary.degraded || 0) + (summary.unavailable || 0);
 
   return (
     <Card title={`Tool Health (${summary.ok} ok, ${summary.degraded} degraded, ${summary.unavailable} unavailable)`}>
@@ -979,7 +998,7 @@ function ToolHealthPanel() {
       )}
 
       <div className="space-y-3">
-        {health.tools.map(tool => {
+        {tools.map(tool => {
           const statusClass = HEALTH_STATUS_COLORS[tool.status] || HEALTH_STATUS_COLORS.unavailable;
           const isHuman = tool.name === "human" || tool.category === "human";
           const isFixing = fixing[tool.name];

@@ -13,19 +13,9 @@ from proxym.accounts import (
     ToolBinding,
     ToolType,
 )
-from proxym.storage import DEFAULT_SQLITE_PATH
+from proxym.dashboard._shared import shared_accounts as _accounts
 
 router = APIRouter(prefix="/accounts", tags=["accounts"])
-
-# Singleton
-_acct_mgr: AccountManager | None = None
-
-
-def _accounts() -> AccountManager:
-    global _acct_mgr
-    if _acct_mgr is None:
-        _acct_mgr = AccountManager(config_path=DEFAULT_SQLITE_PATH)
-    return _acct_mgr
 
 
 # ── Pydantic models ──────────────────────────────────────────

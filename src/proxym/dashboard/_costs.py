@@ -3,19 +3,9 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from proxym.accounts import AccountManager
-from proxym.dashboard._accounts import _accounts as _shared_accounts
+from proxym.dashboard._shared import shared_accounts as _accounts
 
 router = APIRouter(tags=["costs"])
-
-_acct_mgr: AccountManager | None = None
-
-
-def _accounts() -> AccountManager:
-    global _acct_mgr
-    if _acct_mgr is not None:
-        return _acct_mgr
-    return _shared_accounts()
 
 
 # ── Cost endpoints ───────────────────────────────────────────
