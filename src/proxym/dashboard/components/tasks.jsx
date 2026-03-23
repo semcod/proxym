@@ -41,98 +41,125 @@ function useTasksData() {
   return { tickets, sprints, queue, jobs, tools, loading, refresh };
 }
 
-// ── TaskTicketCard — ticket card with inline job logs ────────
+// ── TaskCardHeader — title + priority + status badges ────────
 
-function TaskTicketCard({ ticket, jobs, onRefresh }) {
-  const [expanded, setExpanded] = useState(false);
+function TaskCardHeader({ ticket }) {
+  const statusColor = STATUS_COLORS[ticket.status] || "bg-gray-100 text-gray-600";
+  const priorityColor = PRIORITY_COLORS[ticket.priority] || "bg-gray-100 text-gray-600";
+  const typeIcon = TYPE_ICONS[ticket.type] || "📋";
+  return (
+    <div className="flex items-start justify-between gap-2">
+      <div className="flex items-center gap-1.5 min-w-0">
+        <span title={ticket.type}>{typeIcon}</span>
+        <span className="font-medium text-gray-900 truncate">{ticket.task || ticket.title}</span>
+      </div>
+      <div className="flex items-center gap-1 shrink-0">
+        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${priorityColor}`}>{ticket.priority}</span>
+        <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${statusColor}`}>{ticket.status?.replace("_", " ")}</span>
+      </div>
+    </div>
+  );
+}
+
+// ── TaskCardMeta — ticket id + tool + job badge ──────────────
+
+function TaskCardMeta({ ticket, ticketJob }) {
+  return (
+    <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-400">
+      <span className="font-mono">{ticket.id?.slice(0, 12)}</span>
+      {ticket.assigned_tool && (
+        <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">{ticket.assigned_tool.tool}</span>
+      )}
+      {ticketJob && (
+        <span className={`px-1.5 py-0.5 rounded ${JOB_STATUS_COLORS[ticketJob.status] || "bg-gray-100 text-gray-500"}`}>
+          job: {ticketJob.status}
+        </span>
+      )}
+    </div>
+  );
+}
+
+// ── TaskInlineLogs — poll + display stdout for running jobs ──
+
+function TaskInlineLogs({ jobId, onDone }) {
   const [logs, setLogs] = useState("");
 
-  const ticketJob = jobs.find(j => j.ticket_id === ticket.id);
-  const hasRunningJob = ticketJob && (ticketJob.status === "running" || ticketJob.status === "queued");
-
-  // Poll logs for running jobs
   useEffect(() => {
-    if (!hasRunningJob || !ticketJob) return;
+    if (!jobId) return;
     const timer = setInterval(async () => {
-      const j = await get(`/dashboard/tools/queue/jobs/${ticketJob.id}`);
+      const j = await get(`/dashboard/tools/queue/jobs/${jobId}`);
       if (j?.result?.stdout) setLogs(j.result.stdout.slice(-500));
       if (j?.status === "done" || j?.status === "failed") {
         clearInterval(timer);
-        if (onRefresh) onRefresh();
+        if (onDone) onDone();
       }
     }, 3000);
     return () => clearInterval(timer);
-  }, [hasRunningJob, ticketJob?.id]);
+  }, [jobId]);
+
+  return (
+    <pre className="mt-2 p-2 bg-gray-900 text-green-300 text-[11px] rounded overflow-auto max-h-[120px] font-mono leading-tight">
+      {logs || "Waiting for output..."}
+    </pre>
+  );
+}
+
+// ── TaskJobError — show error for failed jobs ────────────────
+
+function TaskJobError({ error }) {
+  if (!error) return null;
+  return (
+    <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs text-red-700 truncate">
+      {error}
+    </div>
+  );
+}
+
+// ── TaskStatusActions — expandable status change buttons ─────
+
+function TaskStatusActions({ ticket, onRefresh }) {
+  const [expanded, setExpanded] = useState(false);
 
   const handleStatusChange = async (newStatus) => {
     await put(`/dashboard/tickets/${ticket.id}`, { status: newStatus });
     if (onRefresh) onRefresh();
   };
 
-  const statusColor = STATUS_COLORS[ticket.status] || "bg-gray-100 text-gray-600";
-  const priorityColor = PRIORITY_COLORS[ticket.priority] || "bg-gray-100 text-gray-600";
-  const typeIcon = TYPE_ICONS[ticket.type] || "📋";
-
   return (
-    <div className={`bg-white rounded-lg border p-3 text-sm transition-shadow hover:shadow-sm ${
-      hasRunningJob ? "border-amber-300 ring-1 ring-amber-100" : "border-gray-200"
-    }`}>
-      {/* Header */}
-      <div className="flex items-start justify-between gap-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <span title={ticket.type}>{typeIcon}</span>
-          <span className="font-medium text-gray-900 truncate">{ticket.task || ticket.title}</span>
-        </div>
-        <div className="flex items-center gap-1 shrink-0">
-          <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${priorityColor}`}>{ticket.priority}</span>
-          <span className={`text-[10px] px-1.5 py-0.5 rounded-full ${statusColor}`}>{ticket.status?.replace("_", " ")}</span>
-        </div>
-      </div>
-
-      {/* Meta row: tool + ticket id */}
-      <div className="flex items-center gap-2 mt-1.5 text-xs text-gray-400">
-        <span className="font-mono">{ticket.id?.slice(0, 12)}</span>
-        {ticket.assigned_tool && (
-          <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">{ticket.assigned_tool.tool}</span>
-        )}
-        {ticketJob && (
-          <span className={`px-1.5 py-0.5 rounded ${JOB_STATUS_COLORS[ticketJob.status] || "bg-gray-100 text-gray-500"}`}>
-            job: {ticketJob.status}
-          </span>
-        )}
-      </div>
-
-      {/* Inline live logs for running jobs */}
-      {hasRunningJob && (
-        <pre className="mt-2 p-2 bg-gray-900 text-green-300 text-[11px] rounded overflow-auto max-h-[120px] font-mono leading-tight">
-          {logs || "⏳ Waiting for output…"}
-        </pre>
-      )}
-
-      {/* Error for failed jobs */}
-      {ticketJob?.status === "failed" && ticketJob.error && (
-        <div className="mt-2 p-2 bg-red-50 border border-red-200 rounded text-xs text-red-700 truncate">
-          ❌ {ticketJob.error}
-        </div>
-      )}
-
-      {/* Expand button */}
+    <div>
       <button onClick={() => setExpanded(!expanded)}
         className="mt-1.5 text-xs text-gray-400 hover:text-gray-600">
         {expanded ? "▴ Less" : "▸ Actions"}
       </button>
-
-      {/* Expanded actions */}
       {expanded && (
         <div className="mt-2 pt-2 border-t border-gray-100 flex flex-wrap gap-1">
           {TICKET_STATUSES.filter(s => s !== ticket.status).map(s => (
             <button key={s} onClick={() => handleStatusChange(s)}
-              className={`text-[11px] px-2 py-0.5 rounded border border-gray-200 hover:bg-gray-50`}>
-              → {s.replace("_", " ")}
+              className="text-[11px] px-2 py-0.5 rounded border border-gray-200 hover:bg-gray-50">
+              {s.replace("_", " ")}
             </button>
           ))}
         </div>
       )}
+    </div>
+  );
+}
+
+// ── TaskTicketCard — thin shell composing sub-components ─────
+
+function TaskTicketCard({ ticket, jobs, onRefresh }) {
+  const ticketJob = jobs.find(j => j.ticket_id === ticket.id);
+  const isActive = ticketJob && (ticketJob.status === "running" || ticketJob.status === "queued");
+
+  return (
+    <div className={`bg-white rounded-lg border p-3 text-sm transition-shadow hover:shadow-sm ${
+      isActive ? "border-amber-300 ring-1 ring-amber-100" : "border-gray-200"
+    }`}>
+      <TaskCardHeader ticket={ticket} />
+      <TaskCardMeta ticket={ticket} ticketJob={ticketJob} />
+      {isActive && <TaskInlineLogs jobId={ticketJob.id} onDone={onRefresh} />}
+      {ticketJob?.status === "failed" && <TaskJobError error={ticketJob.error} />}
+      <TaskStatusActions ticket={ticket} onRefresh={onRefresh} />
     </div>
   );
 }

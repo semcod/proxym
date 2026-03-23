@@ -152,7 +152,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-        ├── quickstart    ├── seed_sprint8    ├── proxym-voice-chat    ├── proxym/        ├── advanced_usage        ├── ctl        ├── dashboard/        ├── config            ├── _system            ├── _costs            ├── tickets            ├── _tickets_api            ├── _accounts            ├── _vms        ├── projects/            ├── _projects_api        ├── cache/            ├── _tools_api            ├── adapters        ├── tools/        ├── middleware/            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── browser_profiles            ├── _project            ├── clonebox_adapter            ├── _config            ├── executor            ├── _state            ├── system            ├── browser            ├── observability            ├── _lifecycle            ├── diagnostics        ├── cli/            ├── vms            ├── context            ├── chat            ├── tickets            ├── _client            ├── voice            ├── smart_defaults            ├── tts            ├── dsl            ├── vscode            ├── accounts        ├── providers/            ├── _helpers            ├── registry        ├── mcp/            ├── client            ├── _tools_accounts        ├── accounts/            ├── _orchestrator            ├── _tools_tickets            ├── router            ├── self_server            ├── _tools_system            ├── _tools_vm            ├── health_events        ├── observability/            ├── watchdog        ├── context/            ├── repair_agent            ├── detector            ├── tool_selector            ├── _context        ├── router/            ├── session            ├── _diag_common            ├── _diag_proxy            ├── voice_actions            ├── _diag_roo            ├── strategy            ├── system            ├── completions            ├── observability_api            ├── vscode_api        ├── api/            ├── _diag_agent            ├── diagnostics            ├── console            ├── _diag_vscode            ├── _diag_providers            ├── _pipeline            ├── context_api            ├── _state            ├── client            ├── frontend        ├── watch/                ├── diagnostics_ctl            ├── _groups/                ├── tickets_ctl                ├── accounts_ctl                ├── projects_ctl                ├── observability_ctl                ├── context_ctl                ├── tools_ctl                ├── vscode_ctl                ├── browser_ctl                ├── vms_ctl            ├── profiles/        ├── proxym_tools            ├── api                ├── formatters    ├── proxym-dashboard                ├── do_ctl            ├── panel                ├── useDashboardData                ├── diagnostics                ├── voice_engine                ├── logs                ├── tasks                ├── ui                ├── voice                ├── vms                ├── tools                ├── models                ├── overview                ├── tickets                ├── voice_schemas                ├── home                ├── projects                ├── system                ├── layout                    ├── DiagConfig                ├── accounts                    ├── helpers                    ├── DiagExtensions                    ├── DiagInfrastructure├── project                    ├── DiagAgent    ├── jetson-entrypoint    ├── setup    ├── proxym-voice-server        ├── entrypoint        ├── main```
+        ├── advanced_usage        ├── quickstart    ├── proxym-voice-chat    ├── proxym/    ├── seed_sprint8        ├── ctl        ├── dashboard/        ├── config            ├── _system            ├── _costs            ├── tickets            ├── _tickets_api            ├── _accounts            ├── _vms        ├── projects/            ├── _projects_api        ├── cache/            ├── _tools_api            ├── adapters        ├── tools/        ├── middleware/            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── browser_profiles            ├── _project            ├── clonebox_adapter            ├── _config            ├── executor            ├── _state            ├── system            ├── browser            ├── observability            ├── diagnostics            ├── _lifecycle        ├── cli/            ├── vms            ├── context            ├── chat            ├── tickets            ├── _client            ├── voice            ├── smart_defaults            ├── tts            ├── dsl            ├── vscode            ├── accounts        ├── providers/            ├── _helpers            ├── registry        ├── mcp/            ├── client            ├── _tools_accounts            ├── _tools_tickets        ├── accounts/            ├── router            ├── _tools_system            ├── self_server            ├── _tools_vm        ├── observability/            ├── health_events            ├── _orchestrator            ├── watchdog        ├── context/            ├── repair_agent            ├── _context            ├── detector            ├── tool_selector            ├── session            ├── _diag_proxy            ├── _diag_common            ├── voice_actions            ├── strategy        ├── router/            ├── _diag_roo            ├── observability_api            ├── completions            ├── system            ├── vscode_api        ├── api/            ├── _diag_agent            ├── diagnostics            ├── console            ├── _diag_vscode            ├── _diag_providers            ├── _pipeline            ├── context_api            ├── _state            ├── client            ├── frontend        ├── watch/                ├── tickets_ctl            ├── _groups/                ├── diagnostics_ctl                ├── projects_ctl                ├── accounts_ctl                ├── observability_ctl                ├── context_ctl                ├── tools_ctl                ├── vscode_ctl                ├── browser_ctl                ├── vms_ctl            ├── profiles/        ├── proxym_tools            ├── api                ├── do_ctl                ├── formatters    ├── proxym-dashboard            ├── panel                ├── useDashboardData                ├── diagnostics                ├── voice_engine                ├── tasks                ├── logs                ├── ui                ├── voice                ├── vms                ├── tools                ├── models                ├── overview                ├── tickets                ├── voice_schemas                ├── home                ├── projects                ├── system                ├── layout                    ├── DiagConfig                    ├── DiagExtensions                ├── accounts                    ├── helpers                    ├── DiagInfrastructure├── project    ├── jetson-entrypoint    ├── setup                    ├── DiagAgent    ├── proxym-voice-server        ├── entrypoint        ├── main```
 
 ## API Overview
 
@@ -225,6 +225,9 @@ proxy/
 - **`MCPToolResult`** — Result of an MCP tool invocation.
 - **`MCPClient`** — HTTP client for MCP server communication.
 - **`AccountAddRequest`** — —
+- **`TicketCreateRequest`** — —
+- **`TicketAssignRequest`** — —
+- **`SprintCreateRequest`** — —
 - **`ProviderType`** — —
 - **`ToolType`** — —
 - **`AccountCredentials`** — Credentials for a single provider account.
@@ -233,10 +236,6 @@ proxy/
 - **`ToolBinding`** — Binds an account to a specific tool/IDE instance.
 - **`Account`** — Single provider account with all associated data.
 - **`AccountManager`** — Central account registry.
-- **`VMOrchestrator`** — Manages VMs for isolated dev environments.
-- **`TicketCreateRequest`** — —
-- **`TicketAssignRequest`** — —
-- **`SprintCreateRequest`** — —
 - **`MCPRouter`** — Routes tool requests to appropriate MCP servers.
 - **`VMCreateRequest`** — —
 - **`VMActionRequest`** — —
@@ -245,15 +244,16 @@ proxy/
 - **`Severity`** — —
 - **`HealthEvent`** — Jedno zdarzenie zdrowia systemu.
 - **`HealthEventStore`** — In-memory store zdarzeń z persystencją opcjonalną.
+- **`VMOrchestrator`** — Manages VMs for isolated dev environments.
 - **`HealthWatchdog`** — Daemon sprawdzający zdrowie systemu w pętli.
 - **`RepairAgent`** — Agent naprawiający błędy w kodzie proxym za pomocą LLM.
 - **`ProjectContext`** — Detected project context for a request.
-- **`AnalysisResult`** — Result of content analysis.
 - **`AgentSession`** — Stateful session for an agent working on a project.
 - **`SessionStore`** — In-memory session store with TTL-based expiry.
 - **`RoutingDecision`** — Complete routing decision with audit trail.
 - **`CostLedger`** — In-memory cost ledger with Redis persistence.
 - **`Router`** — Stateful router that selects the optimal model per request.
+- **`AnalysisResult`** — Result of content analysis.
 - **`RepairRequest`** — —
 - **`CompletionPipeline`** — Structured pipeline for processing a chat completion request.
 - **`DeltaWatchClient`** — Watches a directory and pushes context deltas to the proxy server.
@@ -261,9 +261,9 @@ proxy/
 
 ### Functions
 
-- `main()` — —
 - `check_voice_deps()` — Sprawdź czy zależności głosowe są zainstalowane.
 - `install_voice_deps()` — Zainstaluj zależności głosowe.
+- `main()` — —
 - `main()` — —
 - `cli(ctx, proxy, key, fmt)` — Proxym — intelligent AI proxy with VM isolation.
 - `serve(host, port, reload)` — Start the proxy server.
@@ -428,15 +428,14 @@ proxy/
 - `tool_vm_stop(req)` — Stop a running VM.
 - `tool_vm_snapshot(req)` — Create a VM snapshot.
 - `tool_vm_switch_project(req)` — Switch project in a running VM.
-- `get_health_store()` — —
 - `get_log_buffer(limit, level)` — Pobierz ostatnie logi z bufora.
 - `get_error_summary()` — Podsumowanie błędów z ostatnich logów.
 - `log_call()` — Dekorator logujący wywołanie, czas i błędy.
 - `log_endpoint()` — Dekorator dla FastAPI endpointów — loguje request/response + timing.
 - `retry_with_log(max_retries, backoff_base, retryable)` — Retry z exponential backoff i logowaniem każdej próby.
+- `get_health_store()` — —
 - `detect_project(messages, headers)` — Detect project context from request data.
 - `select_tools(context, analysis, available_servers)` — Select MCP servers for a given project and task analysis.
-- `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
 - `check_llm_proxy(base_url)` — Check LLM proxy connectivity and available models.
 - `vms_list()` — List VMs (alias for GET /dashboard/vms).
 - `vms_start(vm_id)` — Start VM (alias for POST /dashboard/vms/{vm_id}/start).
@@ -447,14 +446,8 @@ proxy/
 - `logs_list(lines, level)` — Recent logs (alias for GET /dashboard/logs).
 - `voice_tickets(status)` — List tickets — voice-friendly summary.
 - `voice_diagnose()` — Run diagnostics — voice-friendly summary.
+- `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
 - `check_roo_cline_config()` — Check if Roo Code is configured in VS Code settings.
-- `get_cost_ledger()` — —
-- `favicon()` — Return empty favicon to prevent 401 errors.
-- `health(request, authorization, x_api_key)` — Health check with optional VM identification.
-- `list_models()` — List available models (OpenAI-compatible) including model aliases.
-- `budget_status()` — Return current budget usage.
-- `completion()` — —
-- `chat_completions(request, x_task_tier)` — OpenAI-compatible chat completions with intelligent routing.
 - `obs_logs(limit, level)` — Ring buffer logs — ostatnie N wpisów z dekoratorów.
 - `obs_errors()` — Podsumowanie błędów z ring buffer.
 - `obs_health_events(limit, severity)` — Historia zdarzeń zdrowia systemu.
@@ -462,6 +455,13 @@ proxy/
 - `obs_repair(req)` — Uruchom LLM repair agent na wskazanym błędzie.
 - `obs_repair_from_logs()` — Auto-diagnozuj najczęstszy błąd z ring buffer.
 - `obs_repair_history(limit)` — Historia napraw wykonanych przez repair agent.
+- `completion()` — —
+- `chat_completions(request, x_task_tier)` — OpenAI-compatible chat completions with intelligent routing.
+- `get_cost_ledger()` — —
+- `favicon()` — Return empty favicon to prevent 401 errors.
+- `health(request, authorization, x_api_key)` — Health check with optional VM identification.
+- `list_models()` — List available models (OpenAI-compatible) including model aliases.
+- `budget_status()` — Return current budget usage.
 - `vscode_status()` — —
 - `vscode_start()` — —
 - `vscode_stop()` — —
@@ -529,21 +529,6 @@ proxy/
 - `dashboard_jsx()` — Serve the React dashboard JSX entry point.
 - `get_frontend_config(request)` — Return configuration for frontend.
 - `cli()` — CLI entry point for proxym-client.
-- `tests()` — Run system diagnostics.
-- `tests_status(ctx, fmt)` — Run all diagnostic tests.
-- `tests_vscode(ctx)` — Test VS Code Web connectivity.
-- `tests_proxy(ctx)` — Test LLM proxy connectivity.
-- `tests_providers(ctx, fmt)` — Check configured LLM providers.
-- `tests_extensions(ctx, fmt)` — Check installed VS Code extensions.
-- `tests_agent_setup(ctx)` — Comprehensive agent readiness check.
-- `tests_agent(ctx)` — Test agent with a simple completion.
-- `diagnose()` — Run diagnostics to verify system health (alias for 'tests').
-- `diagnose_all(ctx, fmt)` — Run all diagnostic tests.
-- `diagnose_proxy(ctx)` — Test proxy connectivity.
-- `diagnose_vscode(ctx)` — Test VS Code Web status.
-- `diagnose_providers(ctx, fmt)` — Test provider configuration.
-- `diagnose_agent(ctx)` — Test agent setup + completion.
-- `diagnose_one(ctx, test_name)` — Run a specific test (vscode|proxy|roo|extensions|providers|copilot|agent-setup|agent).
 - `ticket()` — Manage tickets (task tracking for multi-tool workflows).
 - `ticket_list(ctx, status, tool, sprint)` — List tickets.
 - `ticket_add(ctx, task, project, tool)` — Create a ticket (minimalistic). Example: proxym ticket add 'fix the router bug'
@@ -561,13 +546,21 @@ proxy/
 - `sprint_update(ctx, sprint_id, name, status)` — Update a sprint.
 - `sprint_delete(ctx, sprint_id)` — Delete a sprint.
 - `sprint_board(ctx, sprint)` — Show kanban board view.
-- `accounts()` — Manage accounts.
-- `accounts_list(ctx)` — List accounts.
-- `accounts_add(ctx, name, provider, api_key)` — Add account.
-- `accounts_costs(ctx)` — Show cost breakdown.
-- `accounts_get(ctx, account_id)` — Show single account details.
-- `accounts_delete(ctx, account_id)` — Delete an account.
-- `accounts_bind_tool(ctx, account_id, tool_type, tool_name)` — Bind a tool to an account.
+- `tests()` — Run system diagnostics.
+- `tests_status(ctx, fmt)` — Run all diagnostic tests.
+- `tests_vscode(ctx)` — Test VS Code Web connectivity.
+- `tests_proxy(ctx)` — Test LLM proxy connectivity.
+- `tests_providers(ctx, fmt)` — Check configured LLM providers.
+- `tests_extensions(ctx, fmt)` — Check installed VS Code extensions.
+- `tests_agent_setup(ctx)` — Comprehensive agent readiness check.
+- `tests_agent(ctx)` — Test agent with a simple completion.
+- `diagnose()` — Run diagnostics to verify system health (alias for 'tests').
+- `diagnose_all(ctx, fmt)` — Run all diagnostic tests.
+- `diagnose_proxy(ctx)` — Test proxy connectivity.
+- `diagnose_vscode(ctx)` — Test VS Code Web status.
+- `diagnose_providers(ctx, fmt)` — Test provider configuration.
+- `diagnose_agent(ctx)` — Test agent setup + completion.
+- `diagnose_one(ctx, test_name)` — Run a specific test (vscode|proxy|roo|extensions|providers|copilot|agent-setup|agent).
 - `project()` — Manage projects (local, git, SSH, FTP).
 - `project_list(ctx, source_type, status)` — List registered projects.
 - `project_add(ctx, path_or_url, git, ssh)` — Add a project. Accepts local path, --git URL, or --ssh user@host:/path.
@@ -575,6 +568,13 @@ proxy/
 - `project_show(ctx, project_id)` — Show project details.
 - `project_remove(ctx, project_id)` — Remove a project from the registry.
 - `project_task(ctx, project_name, task_text, tool)` — Create a ticket for a project (shortcut for 'ticket add --project').
+- `accounts()` — Manage accounts.
+- `accounts_list(ctx)` — List accounts.
+- `accounts_add(ctx, name, provider, api_key)` — Add account.
+- `accounts_costs(ctx)` — Show cost breakdown.
+- `accounts_get(ctx, account_id)` — Show single account details.
+- `accounts_delete(ctx, account_id)` — Delete an account.
+- `accounts_bind_tool(ctx, account_id, tool_type, tool_name)` — Bind a tool to an account.
 - `obs()` — Observability: logs, errors, health, repair.
 - `obs_errors(ctx)` — Show error summary from ring buffer.
 - `obs_health(ctx)` — Show health summary and active issues.
@@ -633,6 +633,7 @@ proxy/
 - `post()` — —
 - `payload()` — —
 - `put()` — —
+- `do_cmd(ctx, task, project_name, tool_name)` — One command to rule them all.
 - `formatDate()` — —
 - `date()` — —
 - `now()` — —
@@ -645,7 +646,6 @@ proxy/
 - `hours()` — —
 - `days()` — —
 - `formatSize()` — —
-- `do_cmd(ctx, task, project_name, tool_name)` — One command to rule them all.
 - `useState()` — —
 - `useEffect()` — —
 - `useCallback()` — —
@@ -697,15 +697,6 @@ proxy/
 - `formatToolResult()` — —
 - `vms()` — —
 - `logs()` — —
-- `useLogFilter()` — —
-- `filtered()` — —
-- `errorCount()` — —
-- `warnCount()` — —
-- `LogRow()` — —
-- `LogPanel()` — —
-- `handleCopy()` — —
-- `text()` — —
-- `ta()` — —
 - `useTasksData()` — —
 - `refresh()` — —
 - `timer()` — —
@@ -723,6 +714,15 @@ proxy/
 - `filtered()` — —
 - `boardColumns()` — —
 - `handleStartStop()` — —
+- `useLogFilter()` — —
+- `filtered()` — —
+- `errorCount()` — —
+- `warnCount()` — —
+- `LogRow()` — —
+- `LogPanel()` — —
+- `handleCopy()` — —
+- `text()` — —
+- `ta()` — —
 - `StatusBadge()` — —
 - `CostBar()` — —
 - `pct()` — —
@@ -893,6 +893,9 @@ proxy/
 - `ok()` — —
 - `badge()` — —
 - `DiagProviders()` — —
+- `DiagExtensions()` — —
+- `ok()` — —
+- `DiagCopilot()` — —
 - `AccountRow()` — —
 - `a()` — —
 - `NewAccountForm()` — —
@@ -900,9 +903,6 @@ proxy/
 - `AccountsPanel()` — —
 - `handleCreate()` — —
 - `cls()` — —
-- `DiagExtensions()` — —
-- `ok()` — —
-- `DiagCopilot()` — —
 - `DiagVSCode()` — —
 - `DiagProxy()` — —
 - `DiagAgentSetup()` — —

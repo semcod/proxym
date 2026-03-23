@@ -1,4 +1,4 @@
-# code2llm/evolution | 1091 func | 123f | 2026-03-23
+# code2llm/evolution | 1098 func | 124f | 2026-03-23
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT-FUNC      VoiceChat  CC=70  fan=54
@@ -55,4 +55,4 @@ METRICS-TARGET:
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=3.6 → now CC̄=3.8
+  prev CC̄=3.8 → now CC̄=3.8

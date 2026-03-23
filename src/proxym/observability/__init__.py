@@ -5,6 +5,7 @@ import asyncio
 import functools
 import time
 import traceback
+import typing
 from collections import deque
 from typing import Any, Callable
 
@@ -137,7 +138,27 @@ def log_call(
                       traceback=traceback.format_exc()[-800:])
                 raise
 
-        return async_wrapper if is_async else sync_wrapper
+        wrapper = async_wrapper if is_async else sync_wrapper
+        # Resolve string annotations (from __future__ import annotations)
+        # to actual types so FastAPI can identify Pydantic body params.
+        # Without this, wrapper.__globals__ points to *this* module,
+        # not the original function's module, breaking type resolution.
+        try:
+            import inspect
+            hints = typing.get_type_hints(fn, include_extras=True)
+            wrapper.__annotations__ = hints
+            sig = inspect.signature(fn)
+            resolved = []
+            for p in sig.parameters.values():
+                ann = hints.get(p.name, p.annotation)
+                resolved.append(p.replace(annotation=ann))
+            ret = hints.get("return", sig.return_annotation)
+            wrapper.__signature__ = sig.replace(
+                parameters=resolved, return_annotation=ret,
+            )
+        except Exception:
+            pass  # keep string annotations as fallback
+        return wrapper
 
     return decorator
 

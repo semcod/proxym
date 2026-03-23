@@ -1,7 +1,6 @@
-# proxy | 202f 34109L | javascript:27/python:175
+# proxy | 202f 34116L | python:175/javascript:27
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[202]:
-  src/proxym/dashboard/components/system.jsx,120
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -23,8 +22,8 @@ M[202]:
   src/proxym/api/completions.py,223
   src/proxym/api/console.py,137
   src/proxym/api/context_api.py,129
-  src/proxym/api/diagnostics.py,178
-  src/proxym/api/frontend.py,290
+  src/proxym/api/diagnostics.py,177
+  src/proxym/api/frontend.py,289
   src/proxym/api/observability_api.py,59
   src/proxym/api/system.py,93
   src/proxym/api/voice_actions.py,92
@@ -71,7 +70,7 @@ M[202]:
   src/proxym/dashboard/_projects_api.py,145
   src/proxym/dashboard/_system.py,105
   src/proxym/dashboard/_tickets_api.py,261
-  src/proxym/dashboard/_tools_api.py,122
+  src/proxym/dashboard/_tools_api.py,121
   src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,66
@@ -87,6 +86,7 @@ M[202]:
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/projects.jsx,366
+  src/proxym/dashboard/components/system.jsx,120
   src/proxym/dashboard/components/tasks.jsx,256
   src/proxym/dashboard/components/tickets.jsx,421
   src/proxym/dashboard/components/tools.jsx,215
@@ -142,7 +142,7 @@ M[202]:
   tests/conftest.py,217
   tests/e2e/__init__.py,0
   tests/e2e/conftest.py,161
-  tests/e2e/test_scenario_cli_parity.py,69
+  tests/e2e/test_scenario_cli_parity.py,81
   tests/e2e/test_scenario_error_recovery.py,178
   tests/e2e/test_scenario_multi_tool.py,129
   tests/e2e/test_scenario_observability.py,120
@@ -204,10 +204,6 @@ M[202]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
-  src/proxym/dashboard/components/system.jsx:
-    e: useSystemData,SystemPanel
-    useSystemData()
-    SystemPanel()
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
@@ -749,7 +745,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountsPanel,AccountRow
+    e: NewAccountForm,AccountRow,AccountsPanel
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -761,7 +757,7 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -778,7 +774,7 @@ D:
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: RecentActivity,BudgetMiniCard,QuickDo,HealthCard,QueueMiniCard,HomeTab
+    e: QueueMiniCard,RecentActivity,HomeTab,BudgetMiniCard,QuickDo,HealthCard
     QuickDo()
     HealthCard()
     BudgetMiniCard()
@@ -790,7 +786,7 @@ D:
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,LogRow,LogPanel
+    e: LogRow,useLogFilter,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -798,26 +794,30 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: CostSummary,SystemCard,BudgetCards,ProvidersCard,OverviewTab
+    e: BudgetCards,CostSummary,ProvidersCard,OverviewTab,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: AddProjectForm,useProjects,ProjectsPanel,ProjectCard
+    e: ProjectsPanel,ProjectCard,useProjects,AddProjectForm
     useProjects()
     ProjectCard()
     AddProjectForm()
     ProjectsPanel()
+  src/proxym/dashboard/components/system.jsx:
+    e: SystemPanel,useSystemData
+    useSystemData()
+    SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TasksPanel,useTasksData,TaskTicketCard,QueueBar
+    e: TaskTicketCard,TasksPanel,QueueBar,useTasksData
     useTasksData()
     TaskTicketCard()
     QueueBar()
     TasksPanel()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateSprintForm,useTickets,TicketCard,SprintCard,CreateTicketForm,TicketsPanel
+    e: TicketsPanel,useTickets,CreateTicketForm,TicketCard,CreateSprintForm,SprintCard
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -825,7 +825,7 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/tools.jsx:
-    e: DispatchForm,ToolsPanel,ToolCard,useTools,QueueSummary,JobRow
+    e: ToolsPanel,useTools,DispatchForm,JobRow,QueueSummary,ToolCard
     useTools()
     ToolCard()
     JobRow()
@@ -833,13 +833,13 @@ D:
     QueueSummary()
     ToolsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,StateBadge,CostBar,Card
+    e: StatusBadge,Card,StateBadge,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: useVMSelection,VMsPanel,_compareByLastStarted,_compareByCreated,_compareBySize,_compareByState,_compareByName,useVMSort
+    e: VMCard,_compareByName,useVMSelection,_compareByState,_compareByLastStarted,_compareByCreated,VMsPanel,_compareBySize
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -859,13 +859,13 @@ D:
     processInput(text)
     formatToolResult(name;data)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: formatToolResult,matchDSL,apiCall,executeDSL
+    e: apiCall,matchDSL,formatToolResult,executeDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
     formatToolResult(name;data)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useHealth,useDashboardData,useBudget,useProviders,useLogs,useModels,useResources
+    e: useBudget,useResources,useModels,useProviders,useDashboardData,useHealth,useLogs
     useHealth()
     useBudget()
     useModels()
@@ -885,7 +885,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDate,formatSize,formatDuration
+    e: formatDuration,formatDate,formatSize
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -1145,6 +1145,7 @@ D:
     TestCLITicketParity: test_ticket_add_minimal_cli(2),test_ticket_add_with_project_and_tool(2),test_ticket_list_cli(2),test_ticket_board_cli(2)  # S7.2: proxym ticket = REST /dashboard...
     TestCLIToolsParity: test_tools_list_cli(2),test_tools_dispatch_cli(2),test_tools_queue_cli(2)  # S7.3: proxym tools = REST /dashboard/...
     TestCLIDiagnoseParity: test_diagnose_all_cli(2),test_obs_health_cli(2),test_obs_errors_cli(2),test_obs_logs_cli(2)  # S7.4: proxym diagnose = REST /tests/*.
+    _cli_ok_or_connection_error(result)
   tests/e2e/test_scenario_error_recovery.py:
     i: pytest
     e: TestErrorDetection,TestAutoRepair,TestTicketErrorIntegration

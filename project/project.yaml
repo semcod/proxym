@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T10:21:13Z'
+  analyzed_at: '2026-03-23T10:35:54Z'
   tool: code2llm
   stats:
-    files: 123
-    lines: 35133
-    functions: 1091
+    files: 124
+    lines: 35171
+    functions: 1098
     classes: 106
 health:
   cc_avg: 3.8
-  critical_count: 73
+  critical_count: 74
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -1097,6 +1097,31 @@ modules:
     type: function
     cc: 14
     fan_out: 11
+- path: src/proxym/dashboard/panel.jsx
+  lines: 42
+  classes: 0
+  methods: 6
+  cc_max: 14
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 14
+  - name: useEffect
+    type: function
+    cc: 14
+  - name: useCallback
+    type: function
+    cc: 14
+  - name: Dashboard
+    type: function
+    cc: 14
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/observability/repair_agent.py
   lines: 341
   classes: 1
@@ -1170,6 +1195,26 @@ modules:
     type: function
     cc: 13
     fan_out: 14
+- path: src/proxym/dashboard/components/system.jsx
+  lines: 137
+  classes: 0
+  methods: 4
+  cc_max: 13
+  inbound_deps: 0
+  exports:
+  - name: useSystemData
+    type: function
+    cc: 5
+    fan_out: 10
+  - name: refresh
+    type: function
+    cc: 5
+  - name: SystemPanel
+    type: function
+    cc: 13
+  - name: activeProviders
+    type: function
+    cc: 1
 - path: src/proxym/cli/tickets.py
   lines: 311
   classes: 0
@@ -1217,31 +1262,6 @@ modules:
     type: function
     cc: 6
     fan_out: 10
-- path: src/proxym/dashboard/panel.jsx
-  lines: 38
-  classes: 0
-  methods: 6
-  cc_max: 12
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 12
-  - name: useEffect
-    type: function
-    cc: 12
-  - name: useCallback
-    type: function
-    cc: 12
-  - name: Dashboard
-    type: function
-    cc: 12
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: src/proxym/cli/diagnostics.py
   lines: 151
   classes: 0
@@ -1547,7 +1567,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/api/diagnostics.py
-  lines: 225
+  lines: 223
   classes: 0
   methods: 9
   cc_max: 9
@@ -2347,9 +2367,9 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 338
+  lines: 363
   classes: 0
-  methods: 28
+  methods: 31
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -2420,6 +2440,15 @@ modules:
     type: function
     cc: 1
   - name: dashboard_tools_jsx
+    type: function
+    cc: 1
+  - name: dashboard_home_jsx
+    type: function
+    cc: 1
+  - name: dashboard_tasks_jsx
+    type: function
+    cc: 1
+  - name: dashboard_system_jsx
     type: function
     cc: 1
   - name: dashboard_diagnostics_jsx
@@ -3135,7 +3164,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/_tools_api.py
-  lines: 178
+  lines: 176
   classes: 2
   methods: 13
   cc_max: 3
@@ -3715,14 +3744,14 @@ refactoring:
     impact: high
     effort: low
     module: diagnostics.jsx
-  - action: Split TaskTicketCard (CC=36 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
   - action: Split VoiceChat (CC=70 → target CC<10)
     impact: high
     effort: low
     module: voice.jsx
+  - action: Split TaskTicketCard (CC=36 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
   - action: Split LogPanel (CC=34 → target CC<10)
     impact: high
     effort: low
@@ -3758,10 +3787,6 @@ refactoring:
     impact: medium
     effort: low
     module: do_ctl.py
-  - action: Split TasksPanel (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: tasks.jsx
   - action: Split processInput (CC=20 → target CC<10)
     impact: medium
     effort: low
@@ -3770,6 +3795,10 @@ refactoring:
     impact: medium
     effort: low
     module: voice.jsx
+  - action: Split TasksPanel (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: tasks.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -3783,6 +3812,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 3.8
-  critical: 73
-  lines: 35133
+  critical: 74
+  lines: 35171
   note: Automated analysis

@@ -479,7 +479,7 @@ class TestDashboardRealEndpoints:
         content = response.text
         # panel.jsx is the entry point; components are in separate files
         assert "function Dashboard" in content
-        assert "OverviewTab" in content
+        assert "HomeTab" in content
         assert "VoiceChat" in content
         assert "DiagnosticsPanel" in content
 
