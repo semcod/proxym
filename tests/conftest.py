@@ -20,17 +20,20 @@ def clear_settings_cache():
     import proxym.dashboard._tickets_api as tickets_mod
     import proxym.dashboard._accounts as accounts_mod
     import proxym.dashboard._costs as costs_mod
+    import proxym.dashboard._system as system_mod
     import proxym.dashboard._vms as vms_mod
     import proxym.dashboard._projects_api as projects_mod
     from proxym.dashboard.tickets import TicketManager
     from proxym.accounts import AccountManager
+    from proxym.projects import ProjectRegistry
     from proxym.virt import VMOrchestrator
-    _empty_acct = AccountManager(config_path="/tmp/.proxym-test-nonexistent/accounts.json")
+    _empty_acct = AccountManager()
     tickets_mod._ticket_mgr = TicketManager()
     accounts_mod._acct_mgr = _empty_acct
     costs_mod._acct_mgr = _empty_acct
+    system_mod._acct_mgr = _empty_acct
     vms_mod._vm_orch = VMOrchestrator()
-    projects_mod._registry = None
+    projects_mod._registry = ProjectRegistry()
     
     # Reset ToolExecutor singleton and stop any running worker
     from proxym.tools.executor import ToolExecutor
@@ -50,6 +53,7 @@ def clear_settings_cache():
     tickets_mod._ticket_mgr = None
     accounts_mod._acct_mgr = None
     costs_mod._acct_mgr = None
+    system_mod._acct_mgr = None
     vms_mod._vm_orch = None
     projects_mod._registry = None
     ToolExecutor._instance = None

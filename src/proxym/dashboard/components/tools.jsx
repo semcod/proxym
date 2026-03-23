@@ -19,11 +19,11 @@ function TableExport({ data, filename, title }) {
         if (typeof value === 'object' && value !== null) {
           return `"${JSON.stringify(value).replaceAll('"', '""')}"`;
         }
-        // Escape commas and quotes in strings
-        if (typeof value === 'string' && (value.includes(',') || value.includes('"'))) {
+        // Escape commas, quotes, and newlines in strings
+        if (typeof value === 'string' && (value.includes(',') || value.includes('"') || value.includes('\n') || value.includes('\r'))) {
           return `"${value.replaceAll('"', '""')}"`;
         }
-        return value;
+        return value ?? '';
       }).join(',');
     });
     
@@ -323,6 +323,13 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
   const stderr = result?.stderr || "";
   const filesChanged = result?.files_changed || [];
   const isFailed = job.status === "failed";
+  const ticketTitle = job.ticket?.title || job.ticket?.task || job.ticket_id || "—";
+  const ticketStatus = job.ticket?.status || "—";
+  const repairActionClass = {
+    install: "bg-emerald-100 text-emerald-700",
+    retry: "bg-amber-100 text-amber-700",
+    start_container: "bg-blue-100 text-blue-700",
+  };
 
   return (
     <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-4">
@@ -363,7 +370,9 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
         <div className="rounded-lg bg-white border border-gray-200 p-3">
           <div className="text-gray-400 uppercase">Ticket</div>
-          <div className="font-medium text-gray-800 mt-1">{job.ticket_id}</div>
+          <div className="font-medium text-gray-800 mt-1">{ticketTitle}</div>
+          <div className="text-gray-500 mt-1 font-mono">{job.ticket_id}</div>
+          <div className="text-gray-400 mt-1">{ticketStatus}</div>
         </div>
         <div className="rounded-lg bg-white border border-gray-200 p-3">
           <div className="text-gray-400 uppercase">Duration</div>
@@ -418,12 +427,7 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
               <div className="space-y-2">
                 {repairResult.quick_fixes.map((fix) => (
                   <div key={fix.label} className="flex items-start gap-2 bg-white rounded p-2 border border-purple-100">
-                    <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${
-                      fix.action === "install" ? "bg-emerald-100 text-emerald-700" :
-                      fix.action === "retry" ? "bg-amber-100 text-amber-700" :
-                      fix.action === "start_container" ? "bg-blue-100 text-blue-700" :
-                      "bg-gray-100 text-gray-600"
-                    }`}>
+                    <span className={`text-xs px-1.5 py-0.5 rounded font-medium ${repairActionClass[fix.action] || "bg-gray-100 text-gray-600"}`}>
                       {fix.action}
                     </span>
                     <div className="flex-1">
@@ -465,6 +469,7 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
 
 function TicketDispatchTable({ tools, onDispatch }) {
   const [tickets, setTickets] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [dispatching, setDispatching] = useState(null);
 
@@ -482,17 +487,28 @@ function TicketDispatchTable({ tools, onDispatch }) {
         setLoading(false);
       }
     };
+
+    const loadProjects = async () => {
+      try {
+        const data = await get("/dashboard/projects");
+        setProjects(Array.isArray(data) ? data : []);
+      } catch (e) {
+        console.error("Failed to load projects:", e);
+      }
+    };
+
     loadTickets();
+    loadProjects();
   }, []);
 
-  const handleToolSelect = async (ticketId, toolName, mode = "") => {
+  const handleToolSelect = async (ticketId, toolName, mode = "", projectDir = "") => {
     setDispatching(ticketId);
     try {
       await post("/dashboard/tools/dispatch", {
         ticket_id: ticketId,
         tool: toolName,
         mode: mode,
-        project_dir: "",
+        project_dir: projectDir,
       });
       if (onDispatch) onDispatch();
     } catch (e) {
@@ -519,6 +535,24 @@ function TicketDispatchTable({ tools, onDispatch }) {
     if (category === 'agent_cli') return 'bg-purple-100 text-purple-700';
     if (category === 'ide') return 'bg-blue-100 text-blue-700';
     return 'bg-amber-100 text-amber-700';
+  };
+
+  const getProjectInfo = (projectId) => {
+    if (!projectId) {
+      return { label: "—", path: "", project: null };
+    }
+
+    const project = projects.find(p => p.id === projectId) || null;
+    if (!project) {
+      return { label: projectId, path: "", project: null };
+    }
+
+    const path = project.local_path || project.source_path || "";
+    return {
+      label: project.name || projectId,
+      path,
+      project,
+    };
   };
 
   const renderCurrentTool = (currentTool, toolInfo) => {
@@ -590,6 +624,8 @@ function TicketDispatchTable({ tools, onDispatch }) {
             data={tickets.map(ticket => ({
               id: ticket.id,
               title: ticket.title,
+              project: getProjectInfo(ticket.project_id).label,
+              project_path: getProjectInfo(ticket.project_id).path,
               status: ticket.status?.replace('_', ' ') || 'todo',
               priority: ticket.priority || 'medium',
               current_tool: ticket.assigned_tool?.tool || 'None',
@@ -607,6 +643,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
             <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
               <th className="text-left py-2 px-3">Ticket</th>
               <th className="text-left py-2 px-3">Title</th>
+              <th className="text-left py-2 px-3">Project</th>
               <th className="text-left py-2 px-3">Status</th>
               <th className="text-left py-2 px-3">Priority</th>
               <th className="text-left py-2 px-3">Current Tool</th>
@@ -617,6 +654,8 @@ function TicketDispatchTable({ tools, onDispatch }) {
             {tickets.map(ticket => {
               const currentTool = ticket.assigned_tool;
               const toolInfo = currentTool ? tools.find(t => t.name === currentTool.tool) : null;
+              const projectInfo = getProjectInfo(ticket.project_id);
+              const projectDir = projectInfo.project?.local_path || "";
               
               return (
                 <tr key={ticket.id} className="border-b border-gray-100 hover:bg-gray-50">
@@ -624,6 +663,16 @@ function TicketDispatchTable({ tools, onDispatch }) {
                   <td className="py-2 px-3">
                     <div className="max-w-[200px] truncate" title={ticket.title}>
                       {ticket.title}
+                    </div>
+                  </td>
+                  <td className="py-2 px-3">
+                    <div className="max-w-[240px] flex flex-col gap-0.5" title={projectInfo.path || projectInfo.label}>
+                      <span className="text-xs font-medium text-gray-700 truncate">
+                        {projectInfo.label}
+                      </span>
+                      <span className="text-xs font-mono text-gray-400 truncate">
+                        {projectInfo.path || projectInfo.label}
+                      </span>
                     </div>
                   </td>
                   <td className="py-2 px-3">
@@ -642,7 +691,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
                         onChange={(e) => {
                           if (e.target.value) {
                             const [toolName, mode] = e.target.value.split(':');
-                            handleToolSelect(ticket.id, toolName, mode);
+                            handleToolSelect(ticket.id, toolName, mode, projectDir);
                             e.target.value = '';
                           }
                         }}
@@ -700,6 +749,137 @@ function QueueSummary({ queue, onStartStop }) {
         {queue.running ? "Stop" : "Start"}
       </button>
     </div>
+  );
+}
+
+// ── ToolHealthPanel ──────────────────────────────────────────
+
+const HEALTH_STATUS_COLORS = {
+  ok: "bg-emerald-100 text-emerald-700",
+  degraded: "bg-amber-100 text-amber-700",
+  unavailable: "bg-red-100 text-red-600",
+};
+
+function ToolHealthPanel() {
+  const [health, setHealth] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [providers, setProviders] = useState({});
+  const [availableProviders, setAvailableProviders] = useState([]);
+  const [saving, setSaving] = useState(null);
+  const fixActionClass = {
+    install: "bg-emerald-100 text-emerald-700",
+    config: "bg-blue-100 text-blue-700",
+    start_container: "bg-purple-100 text-purple-700",
+  };
+
+  const loadHealth = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await get("/dashboard/tools/healthcheck");
+      setHealth(data);
+      setProviders(data?.tool_providers || {});
+      setAvailableProviders(data?.providers_configured || []);
+    } catch (e) {
+      console.error("Healthcheck failed:", e);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => { loadHealth(); }, [loadHealth]);
+
+  const handleProviderChange = async (toolName, provider) => {
+    setSaving(toolName);
+    try {
+      await post("/dashboard/tools/provider", { tool: toolName, provider });
+      setProviders(prev => ({ ...prev, [toolName]: provider }));
+    } catch (e) {
+      console.error("Provider change failed:", e);
+    } finally {
+      setSaving(null);
+    }
+  };
+
+  if (loading) {
+    return <Card title="Tool Health"><p className="text-sm text-gray-400">Running diagnostics...</p></Card>;
+  }
+
+  if (!health) {
+    return <Card title="Tool Health"><p className="text-sm text-red-500">Healthcheck failed</p></Card>;
+  }
+
+  const { summary } = health;
+
+  return (
+    <Card title={`Tool Health (${summary.ok} ok, ${summary.degraded} degraded, ${summary.unavailable} unavailable)`}>
+      <div className="space-y-3">
+        {health.tools.map(tool => {
+          const statusClass = HEALTH_STATUS_COLORS[tool.status] || HEALTH_STATUS_COLORS.unavailable;
+          return (
+            <div key={tool.name} className="border border-gray-200 rounded-lg p-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="font-medium text-sm text-gray-900">{tool.name}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${statusClass}`}>{tool.status}</span>
+                  <span className="text-xs text-gray-400">{tool.category}</span>
+                  {tool.binary_found && <span className="text-xs text-emerald-600">binary OK</span>}
+                  {tool.docker_instance && <span className="text-xs text-blue-600">docker OK</span>}
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs text-gray-500">LLM Provider:</span>
+                  <select
+                    value={providers[tool.name] || "openrouter"}
+                    onChange={(e) => handleProviderChange(tool.name, e.target.value)}
+                    disabled={saving === tool.name}
+                    className="text-xs border rounded px-2 py-1 disabled:opacity-50"
+                  >
+                    {availableProviders.map(p => (
+                      <option key={p} value={p}>{p}</option>
+                    ))}
+                  </select>
+                  {saving === tool.name && <span className="text-xs text-blue-500">Saving...</span>}
+                </div>
+              </div>
+
+              {tool.issues.length > 0 && (
+                <div className="mt-2 space-y-1">
+                  {tool.issues.map((issue, i) => (
+                    <div key={issue} className="text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
+                      {issue}
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              {tool.fixes.length > 0 && (
+                <div className="mt-2 space-y-1">
+                  {tool.fixes.map((fix) => (
+                    <div key={fix.label} className="flex items-start gap-2 text-xs bg-gray-50 rounded px-2 py-1.5">
+                      <span className={`px-1.5 py-0.5 rounded font-medium ${fixActionClass[fix.action] || "bg-gray-100 text-gray-600"}`}>{fix.action}</span>
+                      <div className="flex-1">
+                        <span className="font-medium text-gray-800">{fix.label}</span>
+                        <span className="text-gray-500 ml-1">— {fix.description}</span>
+                        {fix.command && (
+                          <pre className="mt-1 bg-gray-900 text-green-300 rounded px-2 py-1 font-mono text-[11px] overflow-x-auto">{fix.command}</pre>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+      <div className="mt-3 flex justify-end">
+        <button
+          onClick={loadHealth}
+          className="text-xs px-3 py-1 rounded bg-blue-100 text-blue-700 hover:bg-blue-200 font-medium"
+        >
+          Re-run Diagnostics
+        </button>
+      </div>
+    </Card>
   );
 }
 
@@ -804,6 +984,8 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
         </div>
       </Card>
 
+      <ToolHealthPanel />
+
       <Card title="Dispatch">
         <TicketDispatchTable tools={tools} onDispatch={refresh} />
       </Card>
@@ -816,13 +998,23 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
               <span className="text-xs text-gray-500">Recent jobs ({jobs.length})</span>
               <TableExport 
                 data={jobs.map(job => ({
-                  id: job.id,
-                  ticket: job.ticket_id,
-                  tool: job.tool,
-                  mode: job.mode || '',
-                  status: job.status,
-                  duration: job.duration_s > 0 ? `${job.duration_s}s` : '—',
-                  error: job.error || ''
+                  ...job,
+                  ticket_title: job.ticket?.title || job.ticket?.task || '',
+                  ticket_status: job.ticket?.status || '',
+                  ticket_priority: job.ticket?.priority || '',
+                  ticket_type: job.ticket?.type || '',
+                  ticket_project_id: job.ticket?.project_id || '',
+                  ticket_assigned_tool: job.ticket?.assigned_tool?.tool || '',
+                  ticket_assigned_mode: job.ticket?.assigned_tool?.agent_mode || '',
+                  ticket_assigned_model: job.ticket?.assigned_tool?.model || '',
+                  result_success: job.result?.success ?? null,
+                  result_exit_code: job.result?.exit_code ?? null,
+                  result_duration_s: job.result?.duration_s ?? null,
+                  result_stdout_lines: job.result?.stdout_lines ?? 0,
+                  result_stderr_lines: job.result?.stderr_lines ?? 0,
+                  result_stdout: job.result?.stdout || '',
+                  result_stderr: job.result?.stderr || '',
+                  result_files_changed: Array.isArray(job.result?.files_changed) ? job.result.files_changed.join(', ') : '',
                 }))}
                 filename="job_queue"
                 title="Job Queue"

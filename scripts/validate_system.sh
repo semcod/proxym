@@ -293,21 +293,47 @@ phase_lifecycle() {
         tools_to_test="${TOOL_FILTER#--tool=}"
         tools_to_test="${tools_to_test#--tool }"
     else
-        # Test tools that are likely available: shell-based ones first
-        tools_to_test="roo-code cline"
+        # Test ALL 8 tools to verify complete system
+        tools_to_test="aider claude-code windsurf cursor vscode roo-code cline browser"
     fi
 
     local proj_idx=0
+    local tool_pass=0
+    local tool_fail=0
+    local tool_expected_fail=0
     for tool in $tools_to_test; do
         local proj="${test_projects[$((proj_idx % ${#test_projects[@]}))]}"
         local proj_name
         proj_name=$(basename "$proj")
 
-        dispatch_and_monitor "$tool" "$proj" \
-            "Analyze the project structure of ${proj_name} and list the main modules and their responsibilities"
+        if dispatch_and_monitor "$tool" "$proj" \
+            "Analyze the project structure of ${proj_name} and list the main modules and their responsibilities"; then
+            tool_pass=$((tool_pass + 1))
+        else
+            # Check if this is an expected failure (binary not in container)
+            case "$tool" in
+                aider)
+                    log_info "aider not installed in container — expected. Fix: pip install aider-chat"
+                    tool_expected_fail=$((tool_expected_fail + 1))
+                    ;;
+                claude-code)
+                    log_info "claude-code not installed in container — expected. Fix: npm install -g @anthropic-ai/claude-code"
+                    tool_expected_fail=$((tool_expected_fail + 1))
+                    ;;
+                vscode)
+                    log_info "vscode requires docker — expected in container. Fix: docker compose --profile vscode up -d"
+                    tool_expected_fail=$((tool_expected_fail + 1))
+                    ;;
+                *)
+                    tool_fail=$((tool_fail + 1))
+                    ;;
+            esac
+        fi
 
         proj_idx=$((proj_idx + 1))
     done
+
+    log_info "Tool dispatch results: ${tool_pass} passed, ${tool_expected_fail} expected failures, ${tool_fail} unexpected failures"
 }
 
 # ── Phase 5: Queue & Logs Validation ─────────────────────
@@ -418,6 +444,48 @@ phase_tickets() {
     fi
 }
 
+# ── Phase 7: Tool Health Check ────────────────────────────
+
+phase_healthcheck() {
+    log_header "Phase 7: Tool Health Check (all tools)"
+
+    log_test "Running comprehensive tool healthcheck"
+    parse_response "$(api_get /dashboard/tools/healthcheck)"
+    if [ "$HTTP_CODE" != "200" ]; then
+        log_fail "Healthcheck endpoint failed (HTTP ${HTTP_CODE})"
+        return
+    fi
+
+    local total ok degraded unavailable
+    total=$(jq_field '.summary.total')
+    ok=$(jq_field '.summary.ok')
+    degraded=$(jq_field '.summary.degraded')
+    unavailable=$(jq_field '.summary.unavailable')
+
+    log_pass "Healthcheck returned (${total} tools: ${ok} ok, ${degraded} degraded, ${unavailable} unavailable)"
+
+    # Show per-tool status
+    echo "$BODY" | jq -r '.tools[] | "\(.name)|\(.status)|\(.provider)|\(.issues | length)"' 2>/dev/null | while IFS='|' read -r name status provider issues; do
+        case "$status" in
+            ok)         echo -e "    ${GREEN}✅ ${name}${NC} — provider: ${provider}" ;;
+            degraded)   echo -e "    ${YELLOW}⚠️  ${name}${NC} — provider: ${provider} (${issues} issue(s))" ;;
+            unavailable) echo -e "    ${RED}❌ ${name}${NC} — provider: ${provider} (${issues} issue(s))" ;;
+        esac
+    done
+
+    # Show tool → provider mappings
+    log_test "Checking tool → provider mappings"
+    parse_response "$(api_get /dashboard/tools/providers)"
+    if [ "$HTTP_CODE" = "200" ]; then
+        local providers
+        providers=$(jq_field '.available_providers | join(", ")')
+        log_pass "Configured providers: ${providers}"
+        echo "$BODY" | jq -r '.tool_providers | to_entries[] | "    \(.key) → \(.value)"' 2>/dev/null
+    else
+        log_warn "Tool providers endpoint failed"
+    fi
+}
+
 # ── Summary ───────────────────────────────────────────────
 
 summary() {
@@ -458,5 +526,6 @@ phase_executor
 phase_lifecycle
 phase_queue_logs
 phase_tickets
+phase_healthcheck
 set -e
 summary

@@ -8,6 +8,8 @@ from fastapi import APIRouter, HTTPException, Body
 from pydantic import BaseModel
 
 from proxym.observability import log_call
+from proxym.storage import DEFAULT_SQLITE_PATH
+from proxym.tools.executor import ToolExecutor
 from proxym.dashboard.tickets import (
     Sprint,
     SprintStatus,
@@ -22,6 +24,9 @@ from proxym.dashboard.tickets import (
 
 router = APIRouter(tags=["tickets"])
 
+TICKET_NOT_FOUND = "Ticket not found"
+SPRINT_NOT_FOUND = "Sprint not found"
+
 # Singleton
 _ticket_mgr: TicketManager | None = None
 
@@ -29,7 +34,7 @@ _ticket_mgr: TicketManager | None = None
 def _tickets() -> TicketManager:
     global _ticket_mgr
     if _ticket_mgr is None:
-        persist = Path.home() / ".local" / "share" / "proxym" / "tickets.json"
+        persist = DEFAULT_SQLITE_PATH
         _ticket_mgr = TicketManager(persist_path=persist)
     return _ticket_mgr
 
@@ -192,6 +197,18 @@ def _default_project_dir(project_id: str | None = None) -> str:
         return "~/github"
 
 
+def _job_snapshot(job) -> dict[str, object]:
+    """Return a rich job payload for ticket details."""
+    data = job.summary()
+    if job.result:
+        data["result"] = {
+            **job.result.summary(),
+            "stdout": job.result.stdout,
+            "stderr": job.result.stderr,
+        }
+    return data
+
+
 @router.get("/tickets/board/view")
 async def ticket_board(sprint_id: str | None = None):
     """Kanban board view: tickets grouped by status columns."""
@@ -203,9 +220,10 @@ async def get_ticket(ticket_id: str):
     """Get ticket details including comments."""
     ticket = _tickets().get_ticket(ticket_id)
     if not ticket:
-        raise HTTPException(404, "Ticket not found")
+        raise HTTPException(404, TICKET_NOT_FOUND)
     result = ticket.summary()
     result["comments"] = [c.model_dump() for c in ticket.comments]
+    result["job_history"] = [_job_snapshot(job) for job in ToolExecutor.get().get_jobs_for_ticket(ticket_id)]
     return result
 
 
@@ -234,7 +252,7 @@ async def update_ticket(
     }.items() if v is not None}
     ticket = _tickets().update_ticket(ticket_id, updates)
     if not ticket:
-        raise HTTPException(404, "Ticket not found")
+        raise HTTPException(404, TICKET_NOT_FOUND)
     return ticket.summary()
 
 
@@ -243,7 +261,7 @@ async def delete_ticket(ticket_id: str):
     """Delete a ticket."""
     if _tickets().delete_ticket(ticket_id):
         return {"ok": True}
-    raise HTTPException(404, "Ticket not found")
+    raise HTTPException(404, TICKET_NOT_FOUND)
 
 
 @router.post("/tickets/{ticket_id}/assign")
@@ -258,7 +276,7 @@ async def assign_ticket_tool(
     assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model)
     if _tickets().assign_tool(ticket_id, assignment):
         return {"ok": True, "ticket": _tickets().get_ticket(ticket_id).summary()}
-    raise HTTPException(404, "Ticket not found")
+    raise HTTPException(404, TICKET_NOT_FOUND)
 
 
 @router.post("/tickets/{ticket_id}/comment")
@@ -271,7 +289,7 @@ async def add_ticket_comment(
     comment = TicketComment(author=author, content=content)
     if _tickets().add_comment(ticket_id, comment):
         return {"ok": True}
-    raise HTTPException(404, "Ticket not found")
+    raise HTTPException(404, TICKET_NOT_FOUND)
 
 
 # ── Sprint endpoints ─────────────────────────────────────────
@@ -304,7 +322,7 @@ async def get_sprint(sprint_id: str):
     mgr = _tickets()
     sprint = mgr.get_sprint(sprint_id)
     if not sprint:
-        raise HTTPException(404, "Sprint not found")
+        raise HTTPException(404, SPRINT_NOT_FOUND)
     result = sprint.summary(mgr.sprint_tickets(sprint_id))
     result["stats"] = mgr.sprint_stats(sprint_id)
     return result
@@ -316,7 +334,7 @@ async def update_sprint(sprint_id: str, req: UpdateSprintReq):
     updates = {k: v for k, v in req.model_dump().items() if v is not None}
     sprint = _tickets().update_sprint(sprint_id, updates)
     if not sprint:
-        raise HTTPException(404, "Sprint not found")
+        raise HTTPException(404, SPRINT_NOT_FOUND)
     mgr = _tickets()
     return sprint.summary(mgr.sprint_tickets(sprint_id))
 
@@ -326,4 +344,4 @@ async def delete_sprint(sprint_id: str):
     """Delete a sprint."""
     if _tickets().delete_sprint(sprint_id):
         return {"ok": True}
-    raise HTTPException(404, "Sprint not found")
+    raise HTTPException(404, SPRINT_NOT_FOUND)

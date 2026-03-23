@@ -227,8 +227,12 @@ class AccountManager:
             if config_dir is not None:
                 config_path = Path(config_dir).expanduser() / "proxym.sqlite"
         self.config_path = Path(config_path).expanduser() if config_path is not None else None
-        self._use_sqlite = self.config_path is not None and self.config_path.suffix.lower() != ".json"
-        self._store = SQLiteNamespaceStore(self.config_path) if self._use_sqlite and self.config_path is not None else None
+        self._use_sqlite = self.config_path is not None
+        self._store = (
+            SQLiteNamespaceStore(self.config_path)
+            if self._use_sqlite and self.config_path is not None
+            else None
+        )
         self.accounts: dict[str, Account] = {}
         self._load()
 
@@ -274,18 +278,12 @@ class AccountManager:
     def _save(self) -> None:
         if self.config_path is None:
             return
-        if self._use_sqlite:
-            if self._store is None:
-                self._store = SQLiteNamespaceStore(self.config_path)
-            self._store.save_namespace(
-                "accounts",
-                {acct.id: self._account_to_dict(acct) for acct in self.accounts.values()},
-            )
-            return
-
-        self.config_path.parent.mkdir(parents=True, exist_ok=True)
-        data = {"accounts": [self._account_to_dict(a) for a in self.accounts.values()]}
-        self.config_path.write_text(json.dumps(data, indent=2, default=str))
+        if self._store is None:
+            self._store = SQLiteNamespaceStore(self.config_path)
+        self._store.save_namespace(
+            "accounts",
+            {acct.id: self._account_to_dict(acct) for acct in self.accounts.values()},
+        )
 
     @log_call()
     def add_account(self, account: Account) -> Account:

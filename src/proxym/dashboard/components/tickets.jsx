@@ -15,6 +15,14 @@ const STATUS_COLORS = {
   cancelled: "bg-red-100 text-red-600",
 };
 
+const JOB_STATUS_COLORS = {
+  queued: "bg-gray-100 text-gray-600",
+  running: "bg-amber-100 text-amber-700",
+  done: "bg-emerald-100 text-emerald-700",
+  failed: "bg-red-100 text-red-600",
+  cancelled: "bg-gray-200 text-gray-500",
+};
+
 const PRIORITY_COLORS = {
   critical: "bg-red-200 text-red-800",
   high: "bg-orange-100 text-orange-700",
@@ -297,6 +305,173 @@ function SprintCard({ sprint, onSelect, selected }) {
   );
 }
 
+function formatTimestamp(ts) {
+  if (!ts) return "—";
+  const date = new Date(ts * 1000);
+  if (Number.isNaN(date.getTime())) return "—";
+  return date.toLocaleString();
+}
+
+function TicketHistoryItem({ job, index }) {
+  const result = job.result || null;
+  const stdout = result?.stdout || "";
+  const stderr = result?.stderr || "";
+  const filesChanged = result?.files_changed || [];
+  const statusClass = JOB_STATUS_COLORS[job.status] || JOB_STATUS_COLORS.queued;
+
+  return (
+    <div className="rounded-lg border border-gray-200 bg-white p-3 space-y-2">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-xs font-mono text-gray-400">#{index + 1}</span>
+            <span className="text-xs font-mono text-gray-500">{job.id}</span>
+            <span className={`text-xs px-2 py-0.5 rounded-full ${statusClass}`}>{job.status}</span>
+          </div>
+          <div className="text-sm font-medium text-gray-800 mt-1">{job.tool} {job.mode ? `· ${job.mode}` : ""}</div>
+          <div className="text-xs text-gray-500 mt-1">
+            Started: {formatTimestamp(job.started_at)} · Finished: {formatTimestamp(job.finished_at)} · Duration: {job.duration_s > 0 ? `${job.duration_s}s` : "—"}
+          </div>
+        </div>
+        <div className="text-right text-xs text-gray-500 shrink-0">
+          {result?.exit_code !== undefined && (
+            <div>Exit code: <span className="font-mono">{result.exit_code}</span></div>
+          )}
+          {job.error && <div className="mt-1 text-red-600 max-w-[240px] truncate" title={job.error}>{job.error}</div>}
+        </div>
+      </div>
+
+      {filesChanged.length > 0 && (
+        <div className="text-xs text-gray-600">
+          <span className="font-medium text-gray-500">Files:</span>{" "}
+          {filesChanged.join(", ")}
+        </div>
+      )}
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+        <div>
+          <div className="text-xs font-medium text-gray-500 mb-1">stdout</div>
+          <pre className="max-h-56 overflow-auto rounded bg-gray-900 p-3 text-[11px] leading-tight text-green-300 whitespace-pre-wrap">
+            {stdout || "No stdout captured."}
+          </pre>
+        </div>
+        <div>
+          <div className="text-xs font-medium text-gray-500 mb-1">stderr</div>
+          <pre className="max-h-56 overflow-auto rounded bg-gray-900 p-3 text-[11px] leading-tight text-red-300 whitespace-pre-wrap">
+            {stderr || "No stderr captured."}
+          </pre>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function TicketDetailPanel({ ticket, loading, error, onRefresh }) {
+  if (!ticket) return null;
+
+  const jobHistory = Array.isArray(ticket.job_history) ? [...ticket.job_history].sort((a, b) => (a.created_at || 0) - (b.created_at || 0)) : [];
+  const latestJob = jobHistory.at(-1) || ticket.last_job;
+
+  return (
+    <Card title={`Ticket details: ${ticket.title || ticket.id}`}>
+      <div className="space-y-4">
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+          <div className="rounded-lg bg-white border border-gray-200 p-3">
+            <div className="text-gray-400 uppercase">Ticket</div>
+            <div className="font-medium text-gray-800 mt-1">{ticket.title || ticket.task || ticket.id}</div>
+            <div className="text-gray-500 mt-1 font-mono">{ticket.id}</div>
+            <div className="text-gray-400 mt-1">{ticket.status}</div>
+          </div>
+          <div className="rounded-lg bg-white border border-gray-200 p-3">
+            <div className="text-gray-400 uppercase">Assignment</div>
+            <div className="font-medium text-gray-800 mt-1">{ticket.assigned_tool?.tool || "—"}</div>
+            <div className="text-gray-400 mt-1">{ticket.assigned_tool?.agent_mode || ""}</div>
+          </div>
+          <div className="rounded-lg bg-white border border-gray-200 p-3">
+            <div className="text-gray-400 uppercase">Latest job</div>
+            <div className="font-medium text-gray-800 mt-1">{latestJob?.status || "—"}</div>
+            <div className="text-gray-400 mt-1">{latestJob?.tool || "—"}</div>
+          </div>
+          <div className="rounded-lg bg-white border border-gray-200 p-3">
+            <div className="text-gray-400 uppercase">Progress</div>
+            <div className="font-medium text-gray-800 mt-1">{ticket.actual_hours > 0 ? `${ticket.actual_hours}h spent` : "—"}</div>
+            <div className="text-gray-400 mt-1">{ticket.completed_at ? `Done: ${formatTimestamp(ticket.completed_at)}` : `Updated: ${formatTimestamp(ticket.updated_at)}`}</div>
+          </div>
+        </div>
+
+        {ticket.description && (
+          <div>
+            <div className="text-xs font-medium text-gray-500 mb-1">Description</div>
+            <p className="text-sm text-gray-700 whitespace-pre-wrap">{ticket.description}</p>
+          </div>
+        )}
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+          <div className="rounded-lg border border-gray-200 bg-white p-3">
+            <div className="text-xs font-medium text-gray-500 mb-2">Project metadata</div>
+            <div className="space-y-1 text-xs text-gray-600">
+              <div><span className="font-medium text-gray-500">Project:</span> {ticket.project_id || "—"}</div>
+              <div><span className="font-medium text-gray-500">Sprint:</span> {ticket.sprint_id || "—"}</div>
+              <div><span className="font-medium text-gray-500">Priority:</span> {ticket.priority}</div>
+              <div><span className="font-medium text-gray-500">Type:</span> {ticket.type}</div>
+              <div><span className="font-medium text-gray-500">Created:</span> {formatTimestamp(ticket.created_at)}</div>
+              <div><span className="font-medium text-gray-500">Updated:</span> {formatTimestamp(ticket.updated_at)}</div>
+            </div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 bg-white p-3">
+            <div className="text-xs font-medium text-gray-500 mb-2">Artifacts</div>
+            <div className="space-y-2 text-xs text-gray-600">
+              <div><span className="font-medium text-gray-500">Tags:</span> {ticket.tags?.length ? ticket.tags.join(", ") : "—"}</div>
+              <div><span className="font-medium text-gray-500">Files:</span> {ticket.files?.length ? ticket.files.join(", ") : "—"}</div>
+              <div><span className="font-medium text-gray-500">Estimated hours:</span> {ticket.estimated_hours || "—"}</div>
+              <div><span className="font-medium text-gray-500">Actual hours:</span> {ticket.actual_hours || "—"}</div>
+            </div>
+          </div>
+        </div>
+
+        {ticket.comments?.length > 0 && (
+          <div>
+            <div className="text-xs font-medium text-gray-500 mb-2">Comments</div>
+            <div className="space-y-2">
+              {ticket.comments.map(comment => (
+                <div key={comment.id} className="rounded-lg border border-gray-200 bg-white p-3">
+                  <div className="flex items-center justify-between gap-2 text-xs text-gray-400">
+                    <span className="font-medium text-gray-700">{comment.author || "user"}</span>
+                    <span>{formatTimestamp(comment.created_at)}</span>
+                  </div>
+                  <p className="mt-2 text-sm text-gray-700 whitespace-pre-wrap">{comment.content}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        <div>
+          <div className="flex items-center justify-between gap-2 mb-2">
+            <div className="text-xs font-medium text-gray-500">Realization timeline</div>
+            {onRefresh && (
+              <button onClick={onRefresh} className="text-xs px-2 py-1 rounded bg-gray-100 text-gray-600 hover:bg-gray-200">
+                Refresh details
+              </button>
+            )}
+          </div>
+          {loading && <p className="text-xs text-gray-500">Loading ticket history...</p>}
+          {error && <p className="text-xs text-red-600">{error}</p>}
+          {!loading && !error && jobHistory.length === 0 && (
+            <p className="text-xs text-gray-500">No job history yet.</p>
+          )}
+          <div className="space-y-3">
+            {jobHistory.map((job, index) => (
+              <TicketHistoryItem key={job.id} job={job} index={index} />
+            ))}
+          </div>
+        </div>
+      </div>
+    </Card>
+  );
+}
+
 // ── TicketsPanel (main) ──────────────────────────────────────
 function TicketsPanel({ selectedTicket, setSelectedTicket }) {
   const { tickets, sprints, loading, refresh } = useTickets();
@@ -306,6 +481,40 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
   const [filterStatus, setFilterStatus] = useState("");
   const [filterTool, setFilterTool] = useState("");
   const [view, setView] = useState("list"); // list | board
+  const [selectedTicketDetails, setSelectedTicketDetails] = useState(null);
+  const [selectedTicketLoading, setSelectedTicketLoading] = useState(false);
+  const [selectedTicketError, setSelectedTicketError] = useState("");
+
+  const loadSelectedTicket = useCallback(async (ticketId) => {
+    if (!ticketId) {
+      setSelectedTicketDetails(null);
+      setSelectedTicketError("");
+      setSelectedTicketLoading(false);
+      return;
+    }
+    setSelectedTicketLoading(true);
+    setSelectedTicketError("");
+    try {
+      const data = await get(`/dashboard/tickets/${ticketId}`);
+      setSelectedTicketDetails(data);
+    } catch (err) {
+      setSelectedTicketDetails(null);
+      setSelectedTicketError(err?.message || "Failed to load ticket details");
+    } finally {
+      setSelectedTicketLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadSelectedTicket(selectedTicket);
+  }, [selectedTicket, loadSelectedTicket]);
+
+  const handleRefresh = useCallback(async () => {
+    await refresh();
+    if (selectedTicket) {
+      await loadSelectedTicket(selectedTicket);
+    }
+  }, [refresh, selectedTicket, loadSelectedTicket]);
 
   const filtered = React.useMemo(() => {
     let result = tickets;
@@ -337,6 +546,8 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
   if (loading) {
     return <Card title="Tickets & Sprints"><p className="text-gray-500">Loading...</p></Card>;
   }
+
+  const selectedTicketSummary = selectedTicketDetails || tickets.find(t => t.id === selectedTicket) || null;
 
   return (
     <div className="space-y-4">
@@ -424,18 +635,27 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
             className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
             + New Ticket
           </button>
-          <button onClick={refresh}
+          <button onClick={handleRefresh}
             className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200">
             ↻ Refresh
           </button>
         </div>
       </div>
 
+      {selectedTicketSummary && (
+        <TicketDetailPanel
+          ticket={selectedTicketSummary}
+          loading={selectedTicketLoading}
+          error={selectedTicketError}
+          onRefresh={handleRefresh}
+        />
+      )}
+
       {/* Create form */}
       {showCreateTicket && (
         <CreateTicketForm
           sprints={sprints}
-          onCreated={() => { setShowCreateTicket(false); refresh(); }}
+          onCreated={() => { setShowCreateTicket(false); handleRefresh(); }}
           onCancel={() => setShowCreateTicket(false)}
         />
       )}
@@ -449,11 +669,11 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
                 {status.replace("_", " ")} ({boardColumns[status]?.length || 0})
               </h5>
               <div className="space-y-2">
-                {(boardColumns[status] || []).map(t => (
+                {(boardColumns[status] || []).map((t) => (
                   <TicketCard 
                     key={t.id} 
                     ticket={t} 
-                    onUpdate={refresh} 
+                    onUpdate={handleRefresh} 
                     sprints={sprints}
                     isSelected={selectedTicket === t.id}
                     onSelect={setSelectedTicket}
@@ -477,7 +697,7 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
               <TicketCard 
                 key={t.id} 
                 ticket={t} 
-                onUpdate={refresh} 
+                onUpdate={handleRefresh} 
                 sprints={sprints}
                 isSelected={selectedTicket === t.id}
                 onSelect={setSelectedTicket}

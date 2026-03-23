@@ -11,6 +11,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from proxym.observability import log_call
+from proxym.storage import SQLiteNamespaceStore, is_sqlite_database
 
 
 class SourceType(str, enum.Enum):
@@ -65,6 +66,11 @@ class ProjectRegistry:
     def __init__(self, persist_path: Path | None = None) -> None:
         self._projects: dict[str, Project] = {}
         self._persist_path = persist_path
+        self._store = (
+            SQLiteNamespaceStore(self._persist_path)
+            if self._persist_path is not None
+            else None
+        )
         if persist_path and persist_path.exists():
             self._load()
 
@@ -266,16 +272,28 @@ class ProjectRegistry:
     def _save(self) -> None:
         if not self._persist_path:
             return
-        self._persist_path.parent.mkdir(parents=True, exist_ok=True)
-        data = {pid: p.model_dump() for pid, p in self._projects.items()}
-        self._persist_path.write_text(json.dumps(data, indent=2, default=str))
+        if self._store is None:
+            self._store = SQLiteNamespaceStore(self._persist_path)
+        self._store.save_namespace(
+            "projects",
+            {pid: p.model_dump() for pid, p in self._projects.items()},
+        )
 
     def _load(self) -> None:
         if not self._persist_path or not self._persist_path.exists():
             return
         try:
+            if is_sqlite_database(self._persist_path):
+                data = self._store.load_namespace("projects") if self._store else {}
+                for pid, d in data.items():
+                    self._projects[pid] = Project(**d)
+                return
+
             data = json.loads(self._persist_path.read_text())
-            for pid, d in data.items():
-                self._projects[pid] = Project(**d)
+            if isinstance(data, dict):
+                for pid, d in data.items():
+                    self._projects[pid] = Project(**d)
+                if self._projects:
+                    self._save()
         except Exception:
             pass

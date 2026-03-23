@@ -64,13 +64,13 @@
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">1,265</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">1,268</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">111</div><div class="label">Classes</div></div>
   <div class="card"><div class="value">127</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">38,539</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">38,671</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">3.6</div><div class="label">Avg CC</div></div>
-  <div class="card"><div class="value">77</div><div class="label">Critical (CC≥10)</div></div>
+  <div class="card"><div class="value">79</div><div class="label">Critical (CC≥10)</div></div>
   <div class="card"><div class="value">0</div><div class="label">Duplicates</div></div>
   <div class="card"><div class="value">0</div><div class="label">Cycles</div></div>
 </div>
@@ -158,6 +158,14 @@
                 <td style="text-align:right">7</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>__init__.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/accounts</td>
+                <td style="text-align:right">400</td>
+                <td style="text-align:right">20</td>
+                <td style="text-align:right">8</td>
+                <td style="text-align:right">15</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>tickets.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard</td>
                 <td style="text-align:right">387</td>
@@ -168,7 +176,7 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>adapters.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/tools</td>
-                <td style="text-align:right">366</td>
+                <td style="text-align:right">367</td>
                 <td style="text-align:right">13</td>
                 <td style="text-align:right">6</td>
                 <td style="text-align:right">7</td>
@@ -188,14 +196,6 @@
                 <td style="text-align:right">14</td>
                 <td style="text-align:right">1</td>
                 <td style="text-align:right">9</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>__init__.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/accounts</td>
-                <td style="text-align:right">350</td>
-                <td style="text-align:right">20</td>
-                <td style="text-align:right">8</td>
-                <td style="text-align:right">10</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>repair_agent.py</td>
@@ -469,19 +469,19 @@ Extra headers:
             </tr>
             <tr>
                 <td>4</td>
-                <td>Split JobDetailsPanel (CC=34 → target CC<10)</td>
+                <td>Split DiagRooConfig (CC=29 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>5</td>
-                <td>Split TicketDispatchTable (CC=35 → target CC<10)</td>
+                <td>Split JobDetailsPanel (CC=34 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>6</td>
-                <td>Split DiagRooConfig (CC=29 → target CC<10)</td>
+                <td>Split TicketDispatchTable (CC=35 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
@@ -523,19 +523,19 @@ Extra headers:
             </tr>
             <tr>
                 <td>13</td>
-                <td>Split check_providers_config (CC=19 → target CC<10)</td>
+                <td>Split AccountManager._load (CC=15 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>14</td>
-                <td>Split VoiceChat (CC=24 → target CC<10)</td>
+                <td>Split check_providers_config (CC=19 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>15</td>
-                <td>Split table (CC=21 → target CC<10)</td>
+                <td>Split VoiceChat (CC=24 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr></tbody>
@@ -544,7 +544,7 @@ Extra headers:
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-23 11:54</footer>
+<footer>Generated by code2llm on 2026-03-23 11:59</footer>
 
 <script>
 const evoCtx = document.getElementById('evoChart').getContext('2d');
@@ -554,7 +554,7 @@ new Chart(evoCtx, {
     labels: ['2026-03-21', '2026-03-22', '2026-03-23'],
     datasets: [
       { label: 'CC avg', data: [3.3, 3.6, 3.6], borderColor: '#3b82f6', tension: .3, yAxisID: 'y' },
-      { label: 'Critical', data: [12, 31, 77], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
+      { label: 'Critical', data: [12, 31, 79], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
     ]
   },
   options: {
@@ -593,8 +593,8 @@ const modLinesCtx = document.getElementById('modLinesChart').getContext('2d');
 new Chart(modLinesCtx, {
   type: 'bar',
   data: {
-    labels: ['tools.jsx', 'coverage_html_cb_dd2e7eb5.js', 'tasks.jsx', 'tickets.jsx', 'projects.jsx', 'validate_system.sh', '__init__.py', 'tickets.py', 'adapters.py', 'frontend.py', '__init__.py', '__init__.py', 'repair_agent.py', '__init__.py', 'entrypoint.sh'],
-    datasets: [{ label: 'Lines', data: [881, 735, 557, 491, 467, 462, 421, 387, 366, 363, 357, 350, 341, 333, 333],
+    labels: ['tools.jsx', 'coverage_html_cb_dd2e7eb5.js', 'tasks.jsx', 'tickets.jsx', 'projects.jsx', 'validate_system.sh', '__init__.py', '__init__.py', 'tickets.py', 'adapters.py', 'frontend.py', '__init__.py', 'repair_agent.py', '__init__.py', 'entrypoint.sh'],
+    datasets: [{ label: 'Lines', data: [881, 735, 557, 491, 467, 462, 421, 400, 387, 367, 363, 357, 341, 333, 333],
       backgroundColor: '#3b82f6'
     }]
   },
