@@ -233,6 +233,23 @@ function ToolCard({ tool, isSelected, onSelect }) {
           ))}
         </div>
       )}
+      {tool.environment && (
+        <div className="mt-2 space-y-1">
+          <div className="flex flex-wrap gap-1">
+            <span className="text-xs bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded border border-emerald-100">
+              env: {tool.environment.name}
+            </span>
+            <span className="text-xs bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded border border-emerald-100">
+              {tool.environment.kind?.replace("_", " ")}
+            </span>
+          </div>
+          {tool.environment.target && (
+            <div className="text-[11px] text-emerald-600 truncate" title={tool.environment.target}>
+              {tool.environment.target}
+            </div>
+          )}
+        </div>
+      )}
       {tool.binary && (
         <div className="mt-1 text-xs text-gray-400">binary: <code className="bg-gray-50 px-1 rounded">{tool.binary}</code></div>
       )}
@@ -259,7 +276,16 @@ function JobRow({ job, onClick, isSelected, onRetry, onRepair }) {
         </button>
       </td>
       <td className="py-2 px-3 text-sm">{job.ticket_id}</td>
-      <td className="py-2 px-3 text-sm font-medium">{job.tool}</td>
+      <td className="py-2 px-3 text-sm font-medium">
+        <div className="flex flex-col gap-1">
+          <span>{job.tool}</span>
+          {job.environment && (
+            <span className="text-[11px] text-emerald-600 truncate" title={job.environment.target || job.environment.name}>
+              {job.environment.name}{job.environment.kind ? ` · ${job.environment.kind.replace("_", " ")}` : ""}
+            </span>
+          )}
+        </div>
+      </td>
       <td className="py-2 px-3 text-xs">{job.mode}</td>
       <td className="py-2 px-3">
         <span className={`text-xs px-2 py-0.5 rounded-full ${statusClass}`}>{job.status}</span>
@@ -337,9 +363,18 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
   const projectDir = job.project_dir || "";
   const resultSuccess = result?.success;
   const isActiveJob = job.status === "queued" || job.status === "running";
-  const resultLabel = typeof resultSuccess === "boolean"
-    ? (resultSuccess ? "success" : (isActiveJob ? "pending" : "failed"))
-    : (isActiveJob ? "pending" : "unknown");
+  let resultLabel = "unknown";
+  if (typeof resultSuccess === "boolean") {
+    resultLabel = resultSuccess ? "success" : (isActiveJob ? "pending" : "failed");
+  } else if (isActiveJob) {
+    resultLabel = "pending";
+  }
+  let resultLabelClass = "text-gray-500";
+  if (resultLabel === "success") {
+    resultLabelClass = "text-emerald-600";
+  } else if (resultLabel === "failed") {
+    resultLabelClass = "text-red-600";
+  }
   const stdoutLines = result?.stdout_lines ?? 0;
   const stderrLines = result?.stderr_lines ?? 0;
 
@@ -394,11 +429,19 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
           <div className="text-gray-400 mt-1">
             {job.mode || "—"}{job.model ? ` · ${job.model}` : ""}
           </div>
+          {job.environment && (
+            <div className="mt-2 space-y-1">
+              <div className="text-gray-500">Environment: <span className="font-medium text-gray-800">{job.environment.name}</span></div>
+              <div className="text-gray-400 truncate" title={job.environment.target || ""}>
+                {job.environment.target || job.environment.kind || ""}
+              </div>
+            </div>
+          )}
           <div className="text-gray-400 mt-1">Prompt: {job.prompt_length || 0} chars</div>
         </div>
         <div className="rounded-lg bg-white border border-gray-200 p-3">
           <div className="text-gray-400 uppercase">Execution result</div>
-          <div className={`font-medium mt-1 ${resultLabel === "success" ? "text-emerald-600" : resultLabel === "failed" ? "text-red-600" : "text-gray-500"}`}>
+          <div className={`font-medium mt-1 ${resultLabelClass}`}>
             {resultLabel}
           </div>
           <div className="text-gray-400 mt-1">Exit code: {result?.exit_code ?? "—"}</div>
@@ -604,16 +647,33 @@ function TicketDispatchTable({ tools, onDispatch }) {
       return <span className="text-xs text-gray-400">None</span>;
     }
 
+    const environmentName = toolInfo?.environment?.name || "";
+    const environmentTarget = toolInfo?.environment?.target || "";
+
     return (
-      <div className="flex items-center gap-1">
-        <span className="text-xs font-medium">{currentTool.tool}</span>
-        {currentTool.agent_mode && (
-          <span className="text-xs text-gray-400">({currentTool.agent_mode})</span>
-        )}
-        {toolInfo && (
-          <span className={`text-xs px-1.5 py-0.5 rounded ${getToolCategoryClass(toolInfo.category)}`}>
-            {toolInfo.category?.replace('_', ' ')}
-          </span>
+      <div className="flex flex-col gap-1">
+        <div className="flex items-center gap-1 flex-wrap">
+          <span className="text-xs font-medium">{currentTool.tool}</span>
+          {currentTool.agent_mode && (
+            <span className="text-xs text-gray-400">({currentTool.agent_mode})</span>
+          )}
+          {toolInfo && (
+            <span className={`text-xs px-1.5 py-0.5 rounded ${getToolCategoryClass(toolInfo.category)}`}>
+              {toolInfo.category?.replace('_', ' ')}
+            </span>
+          )}
+        </div>
+        {toolInfo?.environment && (
+          <div className="flex flex-wrap gap-1">
+            <span className="text-[11px] px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-100">
+              env: {environmentName}
+            </span>
+            {environmentTarget && (
+              <span className="text-[11px] text-emerald-600 truncate max-w-[220px]" title={environmentTarget}>
+                {environmentTarget}
+              </span>
+            )}
+          </div>
         )}
       </div>
     );
@@ -674,6 +734,8 @@ function TicketDispatchTable({ tools, onDispatch }) {
               priority: ticket.priority || 'medium',
               current_tool: ticket.assigned_tool?.tool || 'None',
               tool_mode: ticket.assigned_tool?.agent_mode || '',
+              current_tool_environment: tools.find(tool => tool.name === ticket.assigned_tool?.tool)?.environment?.name || '',
+              current_tool_environment_kind: tools.find(tool => tool.name === ticket.assigned_tool?.tool)?.environment?.kind || '',
               description: ticket.description || ''
             }))}
             filename="tickets"
@@ -759,11 +821,11 @@ function TicketDispatchTable({ tools, onDispatch }) {
                         {availableTools.map(tool => (
                           <optgroup key={tool.name} label={tool.name}>
                             <option value={`${tool.name}`}>
-                              {tool.name} (default mode)
+                              {tool.name} (default mode){tool.environment?.name ? ` · env: ${tool.environment.name}` : ''}
                             </option>
                             {tool.modes?.map(mode => (
                               <option key={mode} value={`${tool.name}:${mode}`}>
-                                {tool.name} ({mode})
+                                {tool.name} ({mode}){tool.environment?.name ? ` · env: ${tool.environment.name}` : ''}
                               </option>
                             ))}
                           </optgroup>
@@ -903,7 +965,7 @@ function PredictiveAlerts({ tools, queue, jobs }) {
   return (
     <div className="mb-4 space-y-2">
       {alerts.map((alert, i) => (
-        <div key={i} className={`p-3 rounded-lg border ${alert.type === "critical" ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"}`}>
+        <div key={`${alert.type}-${alert.message}`} className={`p-3 rounded-lg border ${alert.type === "critical" ? "bg-red-50 border-red-200" : "bg-amber-50 border-amber-200"}`}>
           <span className={alert.type === "critical" ? "text-red-500" : "text-amber-500"}>{alert.type === "critical" ? "🚨" : "⚠️"}</span>
           <span className={`text-sm font-medium ml-2 ${alert.type === "critical" ? "text-red-900" : "text-amber-900"}`}>{alert.message}</span>
         </div>
@@ -1087,7 +1149,7 @@ function ToolHealthPanel() {
           <div className="text-xs font-medium text-gray-700 mb-2">Recent Fix Results</div>
           <div className="space-y-1 max-h-32 overflow-auto">
             {fixResults.slice(-5).map((res, i) => (
-              <div key={i} className="text-xs flex items-center gap-2">
+              <div key={`${res.tool}-${res.action}-${res.time || i}`} className="text-xs flex items-center gap-2">
                 <span className={`w-2 h-2 rounded-full ${res.result?.executed ? 'bg-emerald-500' : res.result?.ticket_created ? 'bg-purple-500' : res.error ? 'bg-red-500' : 'bg-amber-500'}`} />
                 <span className="font-medium">{res.tool}</span>
                 <span className="text-gray-500">{res.action}</span>
@@ -1105,6 +1167,7 @@ function ToolHealthPanel() {
           const statusClass = HEALTH_STATUS_COLORS[tool.status] || HEALTH_STATUS_COLORS.unavailable;
           const isHuman = tool.name === "human" || tool.category === "human";
           const isFixing = fixing[tool.name];
+          const providerIsConfigured = tool.provider_configured !== false;
           return (
             <div key={tool.name} className="border border-gray-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
@@ -1112,6 +1175,9 @@ function ToolHealthPanel() {
                   <span className="font-medium text-sm text-gray-900">{tool.name}</span>
                   <span className={`text-xs px-2 py-0.5 rounded-full ${statusClass}`}>{tool.status}</span>
                   <span className="text-xs text-gray-400">{tool.category}</span>
+                  <span className={`text-xs px-2 py-0.5 rounded-full ${providerIsConfigured ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500'}`}>
+                    {providerIsConfigured ? 'provider ok' : 'provider missing'}
+                  </span>
                   {tool.binary_found && <span className="text-xs text-emerald-600">binary OK</span>}
                   {tool.docker_instance && <span className="text-xs text-blue-600">docker OK</span>}
                   {tool.kvm_instance && <span className="text-xs text-purple-600">kvm OK</span>}
@@ -1142,8 +1208,8 @@ function ToolHealthPanel() {
 
               {tool.issues.length > 0 && (
                 <div className="mt-2 space-y-1">
-                  {tool.issues.map((issue, i) => (
-                    <div key={issue} className="text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
+                  {tool.issues.map((issue, index) => (
+                    <div key={`issue-${index}`} className="text-xs text-amber-700 bg-amber-50 rounded px-2 py-1">
                       {issue}
                     </div>
                   ))}
@@ -1153,7 +1219,7 @@ function ToolHealthPanel() {
               {tool.fixes.length > 0 && (
                 <div className="mt-2 space-y-1">
                   {tool.fixes.map((fix) => (
-                    <div key={fix.label} className="flex items-start gap-2 text-xs bg-gray-50 rounded px-2 py-1.5">
+                    <div key={`${fix.label}-${fix.action}`} className="flex items-start gap-2 text-xs bg-gray-50 rounded px-2 py-1.5">
                       <span className={`px-1.5 py-0.5 rounded font-medium ${fixActionClass[fix.action] || "bg-gray-100 text-gray-600"}`}>{fix.action}</span>
                       <div className="flex-1">
                         <span className="font-medium text-gray-800">{fix.label}</span>

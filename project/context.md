@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 205
-- **Lines**: 49627
-- **Functions**: 1694
-- **Classes**: 134
+- **Files**: 207
+- **Lines**: 50595
+- **Functions**: 1750
+- **Classes**: 140
 - **Avg CC**: 4.3
-- **Critical (CC≥10)**: 145
+- **Critical (CC≥10)**: 146
 
 ## Architecture
 
@@ -102,23 +102,23 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (12 files, 1781L, 98 functions)
+### src/proxym/dashboard/ (13 files, 2172L, 129 functions)
 
 - `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 156L, 4 methods, CC↑13
-- `users.py` — 336L, 17 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
 - `_tickets_api.py` — 448L, 20 methods, CC↑9
-- _7 more files_
+- `users.py` — 349L, 19 methods, CC↑9
+- _8 more files_
 
-### src/proxym/dashboard/components/ (20 files, 7582L, 535 functions)
+### src/proxym/dashboard/components/ (21 files, 8125L, 558 functions)
 
 - `tickets.jsx` — 1420L, 84 methods, CC↑94
 - `tools.jsx` — 1400L, 106 methods, CC↑73
-- `human.jsx` — 369L, 18 methods, CC↑65
+- `human.jsx` — 366L, 18 methods, CC↑65
 - `tasks.jsx` — 899L, 63 methods, CC↑64
-- `logs.jsx` — 158L, 9 methods, CC↑34
-- _15 more files_
+- `environments.jsx` — 541L, 22 methods, CC↑50
+- _16 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -167,10 +167,10 @@
 
 - `useDashboardData.js` — 320L, 43 methods, CC↑9
 
-### src/proxym/dashboard/tickets/ (4 files, 946L, 63 functions)
+### src/proxym/dashboard/tickets/ (4 files, 950L, 63 functions)
 
 - `_manager.py` — 387L, 33 methods, CC↑22
-- `_models.py` — 227L, 4 methods, CC↑12
+- `_models.py` — 231L, 4 methods, CC↑12
 - `TicketManagerRefactored.py` — 296L, 26 methods, CC↑10
 - `__init__.py` — 36L, 0 methods, CC↑0
 
@@ -178,13 +178,13 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1162L, 44 functions)
+### src/proxym/dashboard/tools/ (10 files, 1186L, 46 functions)
 
 - `_health.py` — 199L, 5 methods, CC↑28
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
-- `_autofix.py` — 243L, 4 methods, CC↑12
+- `_autofix.py` — 243L, 5 methods, CC↑12
 - `_queue.py` — 205L, 8 methods, CC↑12
-- `_helpers.py` — 52L, 3 methods, CC↑6
+- `_dispatch.py` — 71L, 2 methods, CC↑7
 - _5 more files_
 
 ### src/proxym/dashboard/tools/utils/ (3 files, 56L, 4 functions)
@@ -234,9 +234,9 @@
 - `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (2 files, 809L, 29 functions)
+### src/proxym/tools/ (2 files, 815L, 29 functions)
 
-- `executor.py` — 317L, 14 methods, CC↑14
+- `executor.py` — 323L, 14 methods, CC↑15
 - `__init__.py` — 492L, 15 methods, CC↑9
 
 ### src/proxym/tools/adapters/ (9 files, 744L, 18 functions)
@@ -302,6 +302,7 @@
 - **TaskJobBadge** (function, CC=25) ⚠ split
 - **QuickTaskCreator** (function, CC=27) ⚠ split
 - **TasksPanel** (function, CC=64) ⚠ split
+- **EnvironmentsPanel** (function, CC=50) ⚠ split
 - **ToolsJobQueue** (function, CC=48) ⚠ split
 - **HumanJobsList** (function, CC=37) ⚠ split
 - **TasksRecentJobs** (function, CC=37) ⚠ split
@@ -340,8 +341,9 @@
 - **useEffect** (function, CC=15) ⚠ split
 - **useCallback** (function, CC=15) ⚠ split
 - **Dashboard** (function, CC=15) ⚠ split
+- **ToolExecutor** (class, CC̄=4.3)
+  - `_sync_ticket_execution` CC=15 ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
-- **UserManager** (class, CC̄=5.1)
 - **Milestone** (class, CC̄=12.0)
 - **Ticket** (class, CC̄=5.5)
 - **Sprint** (class, CC̄=7.0)
@@ -358,6 +360,7 @@
 ## Hotspots (High Fan-Out)
 
 - **TicketsPanel** — fan-out=56: Orchestrates 56 calls
+- **EnvironmentsPanel** — fan-out=37: Orchestrates 37 calls
 - **useDashboardData** — fan-out=33: Orchestrates 33 calls
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
 - **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
@@ -366,7 +369,6 @@
 
 Extra headers:
   X
-- **QuickTaskCreator** — fan-out=27: Orchestrates 27 calls
 
 ## Refactoring Priorities
 
@@ -375,8 +377,8 @@ Extra headers:
 | 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 5 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 6 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |

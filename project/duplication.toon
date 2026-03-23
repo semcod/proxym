@@ -1,17 +1,17 @@
-# redup/duplication | 4 groups | 136f 19466L | 2026-03-23
+# redup/duplication | 4 groups | 137f 19895L | 2026-03-23
 
 SUMMARY:
-  files_scanned: 136
-  total_lines:   19466
+  files_scanned: 137
+  total_lines:   19895
   dup_groups:    4
   dup_fragments: 12
-  saved_lines:   512
-  scan_ms:       2397
+  saved_lines:   479
+  scan_ms:       1784
 
 DUPLICATES[4] (ranked by impact):
-  [9fa003614c376583] !! STRU  main  L=129 N=4 saved=387 sim=1.00
-      validate_tasks_panel_refactoring.py:42-170  (main)
+  [9fa003614c376583] !! STRU  main  L=118 N=4 saved=354 sim=1.00
       validate_human_task_refactoring.py:18-135  (main)
+      validate_tasks_panel_refactoring.py:42-170  (main)
       validate_tool_health_refactoring.py:42-137  (main)
       validate_dispatch_table_refactoring.py:42-157  (main)
   [73caa9177344f781] ! STRU  main  L=59 N=2 saved=59 sim=1.00
@@ -28,7 +28,7 @@ DUPLICATES[4] (ranked by impact):
 
 REFACTOR[4] (ranked by priority):
   [1] ◐ extract_module     → utils/main.py
-      WHY: 4 occurrences of 129-line block across 4 files — saves 387 lines
+      WHY: 4 occurrences of 118-line block across 4 files — saves 354 lines
       FILES: validate_dispatch_table_refactoring.py, validate_human_task_refactoring.py, validate_tasks_panel_refactoring.py, validate_tool_health_refactoring.py
   [2] ◐ extract_module     → utils/main.py
       WHY: 2 occurrences of 59-line block across 2 files — saves 59 lines
@@ -42,4 +42,4 @@ REFACTOR[4] (ranked by priority):
 
 METRICS-TARGET:
   dup_groups:  4 → 0
-  saved_lines: 512 lines recoverable
+  saved_lines: 479 lines recoverable
