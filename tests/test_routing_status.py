@@ -1,8 +1,8 @@
 from __future__ import annotations
 
 
-def test_routing_test_endpoint_status_only(client):
-    r = client.get("/api/v1/routing/test")
+def test_routing_test_endpoint_status_only(authed_client):
+    r = authed_client.get("/api/v1/routing/test")
     assert r.status_code == 200
     data = r.json()
 

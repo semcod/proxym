@@ -124,8 +124,4 @@ async def budget_status():
     }
 
 
-@router.get("/v1/context/stats")
-async def context_stats():
-    """Return delta buffer statistics."""
-    buf = get_delta_buffer()
-    return buf.get_stats()
+## /v1/context/stats is served by context_api.py router

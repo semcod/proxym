@@ -96,10 +96,13 @@ def client():
 
 
 @pytest.fixture
-def authed_client(client):
-    """Client with authorization header."""
-    client.headers["Authorization"] = "Bearer sk-proxy-local-dev"
-    return client
+def authed_client():
+    """Client with authorization header (separate instance)."""
+    import proxym.config
+    proxym.config._settings = None
+    with TestClient(app) as c:
+        c.headers["Authorization"] = "Bearer sk-proxy-local-dev"
+        yield c
 
 
 # ─── Account fixtures ────────────────────────────────────────

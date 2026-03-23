@@ -179,7 +179,14 @@ class TestStartVM:
     def test_start_virsh_failure(self, orch):
         config = VMConfig(name="test", id="vm-1", state=VMState.STOPPED, backend="virsh")
         orch.vms["vm-1"] = config
-        orch._run = lambda cmd, check=True: SimpleNamespace(returncode=1, stderr="error")
+        # First call is dominfo (success), second is start (failure)
+        call_count = [0]
+        def mock_run(cmd, check=True):
+            call_count[0] += 1
+            if "dominfo" in cmd:
+                return SimpleNamespace(returncode=0, stderr="")
+            return SimpleNamespace(returncode=1, stderr="error")
+        orch._run = mock_run
         assert orch.start_vm("vm-1") is False
 
 

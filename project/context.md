@@ -4,19 +4,18 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 78
-- **Lines**: 24991
+- **Files**: 83
+- **Lines**: 26068
 - **Functions**: 813
 - **Classes**: 77
-- **Avg CC**: 3.8
-- **Critical (CC≥10)**: 49
+- **Avg CC**: 3.7
+- **Critical (CC≥10)**: 47
 
 ## Architecture
 
-### TODO/ (2 files, 840L, 53 functions)
+### TODO/ (1 files, 229L, 1 functions)
 
-- `voice_fixed.jsx` — 613L, 42 methods, CC↑68
-- `vscode_api.py` — 227L, 11 methods, CC↑5
+- `seed_sprint8.py` — 229L, 1 methods, CC↑10
 
 ### docs/open-webui-tools/ (1 files, 90L, 9 functions)
 
@@ -45,9 +44,9 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 634L, 39 functions)
+### src/proxym/ (4 files, 979L, 71 functions)
 
-- `ctl.py` — 362L, 34 methods, CC↑4
+- `ctl.py` — 707L, 66 methods, CC↑4
 - `config.py` — 123L, 3 methods, CC↑3
 - `main.py` — 146L, 2 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
@@ -56,27 +55,27 @@
 
 - `__init__.py` — 346L, 20 methods, CC↑10
 
-### src/proxym/api/ (11 files, 2267L, 108 functions)
+### src/proxym/api/ (11 files, 2373L, 108 functions)
 
-- `completions.py` — 193L, 7 methods, CC↑23
-- `diagnostics.py` — 628L, 18 methods, CC↑14
+- `completions.py` — 215L, 8 methods, CC↑21
+- `diagnostics.py` — 715L, 18 methods, CC↑14
 - `console.py` — 177L, 4 methods, CC↑10
+- `context_api.py` — 154L, 7 methods, CC↑9
 - `_pipeline.py` — 299L, 16 methods, CC↑7
-- `context_api.py` — 153L, 7 methods, CC↑7
 - _6 more files_
 
 ### src/proxym/cache/ (1 files, 333L, 10 functions)
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (12 files, 1505L, 73 functions)
+### src/proxym/cli/ (14 files, 1847L, 89 functions)
 
 - `tickets.py` — 311L, 13 methods, CC↑12
+- `diagnostics.py` — 151L, 7 methods, CC↑11
 - `_client.py` — 39L, 3 methods, CC↑9
 - `chat.py` — 215L, 12 methods, CC↑9
-- `accounts.py` — 75L, 3 methods, CC↑7
-- `browser.py` — 65L, 4 methods, CC↑6
-- _7 more files_
+- `accounts.py` — 114L, 5 methods, CC↑8
+- _9 more files_
 
 ### src/proxym/context/ (5 files, 613L, 24 functions)
 
@@ -86,12 +85,14 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (4 files, 1055L, 75 functions)
+### src/proxym/dashboard/ (9 files, 1170L, 79 functions)
 
 - `tickets.py` — 329L, 20 methods, CC↑17
-- `__init__.py` — 660L, 39 methods, CC↑13
+- `_system.py` — 162L, 7 methods, CC↑13
 - `panel.jsx` — 36L, 6 methods, CC↑10
-- `api.js` — 30L, 10 methods, CC↑3
+- `_vms.py` — 175L, 12 methods, CC↑7
+- `_costs.py` — 75L, 4 methods, CC↑4
+- _4 more files_
 
 ### src/proxym/dashboard/components/ (10 files, 1899L, 136 functions)
 
@@ -162,21 +163,17 @@
 - **VoiceChat** (function, CC=70) ⚠ split
 - **processInput** (function, CC=20) ⚠ split
 - **formatToolResult** (function, CC=19) ⚠ split
-- **VoiceChat** (function, CC=68) ⚠ split
-- **processInput** (function, CC=21) ⚠ split
-- **ctrl** (function, CC=15) ⚠ split
-- **formatToolResult** (function, CC=19) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
-- **chat_completions** (function, CC=23) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
 - **no_rows** (function, CC=21) ⚠ split
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
+- **chat_completions** (function, CC=21) ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **TicketsPanel** (function, CC=20) ⚠ split
 - **Sprint** (class, CC̄=7.0)
@@ -190,30 +187,30 @@
 ## Hotspots (High Fan-Out)
 
 - **VoiceChat** — fan-out=54: Orchestrates 54 calls
-- **VoiceChat** — fan-out=52: Orchestrates 52 calls
-- **chat_completions** — fan-out=33: OpenAI-compatible chat completions with intelligent routing.
+- **chat_completions** — fan-out=32: OpenAI-compatible chat completions with intelligent routing.
 
 Extra headers:
   X
+- **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
 - **DiagnosticsPanel** — fan-out=22: Orchestrates 22 calls
 - **useDashboardData** — fan-out=20: Orchestrates 20 calls
-- **run_all_tests** — fan-out=19: Run all diagnostic tests and return comprehensive status.
 - **LogPanel** — fan-out=19: Orchestrates 19 calls
+- **TicketsPanel** — fan-out=18: Orchestrates 18 calls
 
 ## Refactoring Priorities
 
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
-| 1 | Split VoiceChat (CC=68 → target CC<10) | high | low |
-| 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
-| 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 5 | Split VoiceChat (CC=70 → target CC<10) | high | low |
-| 6 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
-| 7 | Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes) | high | high |
-| 8 | Split god module TODO/voice_fixed.jsx (613L, 0 classes) | high | high |
-| 9 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 10 | Split god module src/proxym/api/diagnostics.py (628L, 0 classes) | high | high |
+| 1 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
+| 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
+| 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
+| 4 | Split VoiceChat (CC=70 → target CC<10) | high | low |
+| 5 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 6 | Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes) | high | high |
+| 7 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 8 | Split god module src/proxym/api/diagnostics.py (715L, 0 classes) | high | high |
+| 9 | Split god module src/proxym/ctl.py (707L, 0 classes) | high | high |
+| 10 | Split TicketManager.list_tickets (CC=17 → target CC<10) | medium | low |
 
 ## Context for LLM
 

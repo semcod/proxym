@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T08:37:57Z'
+  analyzed_at: '2026-03-23T09:02:17Z'
   tool: code2llm
   stats:
-    files: 78
-    lines: 24991
+    files: 83
+    lines: 26068
     functions: 813
     classes: 77
 health:
-  cc_avg: 3.8
-  critical_count: 49
+  cc_avg: 3.7
+  critical_count: 47
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -22,19 +22,9 @@ health:
     value: 70
     limit: 15
     severity: critical
-  - type: cc_exceeded
-    target: VoiceChat
-    value: 68
-    limit: 15
-    severity: critical
   - type: high_fan_out
     target: VoiceChat
     value: 54
-    limit: 10
-    severity: critical
-  - type: high_fan_out
-    target: VoiceChat
-    value: 52
     limit: 10
     severity: critical
   - type: cc_exceeded
@@ -42,20 +32,25 @@ health:
     value: 34
     limit: 15
     severity: critical
-  - type: high_fan_out
-    target: chat_completions
-    value: 33
-    limit: 10
-    severity: critical
   - type: cc_exceeded
     target: VMsPanel
     value: 32
     limit: 15
     severity: critical
+  - type: high_fan_out
+    target: chat_completions
+    value: 32
+    limit: 10
+    severity: critical
   - type: cc_exceeded
     target: DiagRooConfig
     value: 29
     limit: 15
+    severity: critical
+  - type: high_fan_out
+    target: run_all_tests
+    value: 28
+    limit: 10
     severity: critical
   - type: cc_exceeded
     target: DiagnosticsPanel
@@ -74,7 +69,7 @@ health:
     severity: critical
   - type: cc_exceeded
     target: chat_completions
-    value: 23
+    value: 21
     limit: 15
     severity: error
   - type: cc_exceeded
@@ -109,11 +104,16 @@ health:
     severity: error
   - type: cc_exceeded
     target: processInput
-    value: 21
+    value: 20
     limit: 15
     severity: error
   - type: cc_exceeded
-    target: processInput
+    target: DiagExtensions
+    value: 20
+    limit: 15
+    severity: error
+  - type: cc_exceeded
+    target: TicketsPanel
     value: 20
     limit: 15
     severity: error
@@ -273,149 +273,6 @@ modules:
   - name: sc
     type: function
     cc: 4
-- path: TODO/voice_fixed.jsx
-  lines: 613
-  classes: 0
-  methods: 42
-  cc_max: 68
-  inbound_deps: 0
-  exports:
-  - name: vms
-    type: function
-    cc: 2
-  - name: running
-    type: function
-    cc: 2
-  - name: daily
-    type: function
-    cc: 1
-  - name: monthly
-    type: function
-    cc: 1
-  - name: logs
-    type: function
-    cc: 3
-  - name: ids
-    type: function
-    cc: 1
-  - name: routes
-    type: function
-    cc: 2
-  - name: ok
-    type: function
-    cc: 3
-  - name: fail
-    type: function
-    cc: 3
-  - name: accounts
-    type: function
-    cc: 2
-  - name: apiCall
-    type: function
-    cc: 6
-  - name: r
-    type: function
-    cc: 1
-  - name: err
-    type: function
-    cc: 2
-  - name: matchDSL
-    type: function
-    cc: 5
-  - name: t
-    type: function
-    cc: 5
-  - name: m
-    type: function
-    cc: 3
-  - name: captured
-    type: function
-    cc: 1
-  - name: executeDSL
-    type: function
-    cc: 5
-  - name: label
-    type: function
-    cc: 2
-  - name: data
-    type: function
-    cc: 9
-  - name: VoiceChat
-    type: function
-    cc: 68
-    flag: split
-    fan_out: 52
-  - name: recRef
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: abortRef
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: startListening
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: SR
-    type: function
-    cc: 1
-  - name: text
-    type: function
-    cc: 2
-  - name: stopAll
-    type: function
-    cc: 4
-  - name: processInput
-    type: function
-    cc: 21
-    flag: split
-    fan_out: 15
-  - name: dsl
-    type: function
-    cc: 5
-  - name: reply
-    type: function
-    cc: 2
-  - name: ctrl
-    type: function
-    cc: 15
-    flag: split
-    fan_out: 10
-  - name: res
-    type: function
-    cc: 1
-  - name: msg
-    type: function
-    cc: 9
-  - name: name
-    type: function
-    cc: 1
-  - name: toolResult
-    type: function
-    cc: 2
-  - name: toolReply
-    type: function
-    cc: 2
-  - name: textReply
-    type: function
-    cc: 2
-  - name: formatToolResult
-    type: function
-    cc: 19
-    flag: split
-  - name: finish
-    type: function
-    cc: 6
-  - name: u
-    type: function
-    cc: 1
-  - name: onKey
-    type: function
-    cc: 4
-  - name: sc
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/logs.jsx
   lines: 158
   classes: 0
@@ -588,21 +445,6 @@ modules:
   - name: issues
     type: function
     cc: 3
-- path: src/proxym/api/completions.py
-  lines: 193
-  classes: 0
-  methods: 7
-  cc_max: 23
-  inbound_deps: 0
-  exports:
-  - name: completion
-    type: function
-    cc: 2
-  - name: chat_completions
-    type: function
-    cc: 23
-    flag: split
-    fan_out: 33
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
   lines: 735
   classes: 0
@@ -818,6 +660,21 @@ modules:
   - name: width
     type: function
     cc: 2
+- path: src/proxym/api/completions.py
+  lines: 215
+  classes: 0
+  methods: 8
+  cc_max: 21
+  inbound_deps: 0
+  exports:
+  - name: completion
+    type: function
+    cc: 2
+  - name: chat_completions
+    type: function
+    cc: 21
+    flag: split
+    fan_out: 32
 - path: src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx
   lines: 51
   classes: 0
@@ -948,7 +805,7 @@ modules:
       cc: 14
       fan_out: 11
 - path: src/proxym/api/diagnostics.py
-  lines: 628
+  lines: 715
   classes: 0
   methods: 18
   cc_max: 14
@@ -956,8 +813,8 @@ modules:
   exports:
   - name: run_all_tests
     type: function
-    cc: 6
-    fan_out: 19
+    cc: 9
+    fan_out: 28
   - name: test_vscode
     type: function
     cc: 1
@@ -982,100 +839,13 @@ modules:
   - name: test_agent
     type: function
     cc: 1
-- path: src/proxym/dashboard/__init__.py
-  lines: 660
-  classes: 10
-  methods: 39
+- path: src/proxym/dashboard/_system.py
+  lines: 162
+  classes: 0
+  methods: 7
   cc_max: 13
   inbound_deps: 2
   exports:
-  - name: CreateAccountReq
-    type: class
-    cc_avg: 0.0
-  - name: BindToolReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateVMReq
-    type: class
-    cc_avg: 0.0
-  - name: SwitchProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateTicketReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateTicketReq
-    type: class
-    cc_avg: 0.0
-  - name: AssignToolReq
-    type: class
-    cc_avg: 0.0
-  - name: AddCommentReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateSprintReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateSprintReq
-    type: class
-    cc_avg: 0.0
-  - name: list_accounts
-    type: function
-    cc: 3
-  - name: create_account
-    type: function
-    cc: 1
-  - name: get_account
-    type: function
-    cc: 2
-  - name: delete_account
-    type: function
-    cc: 2
-  - name: bind_tool
-    type: function
-    cc: 2
-  - name: cost_summary
-    type: function
-    cc: 1
-  - name: cost_detailed
-    type: function
-    cc: 2
-  - name: list_tools
-    type: function
-    cc: 4
-  - name: list_vms
-    type: function
-    cc: 2
-  - name: create_vm
-    type: function
-    cc: 1
-  - name: start_vm
-    type: function
-    cc: 7
-  - name: stop_vm
-    type: function
-    cc: 2
-  - name: pause_vm
-    type: function
-    cc: 2
-  - name: resume_vm
-    type: function
-    cc: 2
-  - name: snapshot_vm
-    type: function
-    cc: 2
-  - name: switch_project
-    type: function
-    cc: 2
-  - name: delete_vm
-    type: function
-    cc: 2
-  - name: delete_vm_post
-    type: function
-    cc: 2
-  - name: bulk_delete_vms
-    type: function
-    cc: 4
   - name: dashboard_root
     type: function
     cc: 1
@@ -1090,51 +860,16 @@ modules:
     type: function
     cc: 13
     fan_out: 14
-  - name: list_tickets
+  - name: list_available_projects
     type: function
-    cc: 4
-  - name: create_ticket
-    type: function
-    cc: 1
-  - name: ticket_board
-    type: function
-    cc: 1
-  - name: get_ticket
-    type: function
-    cc: 3
-  - name: update_ticket
-    type: function
-    cc: 4
-  - name: delete_ticket
-    type: function
-    cc: 2
-  - name: assign_ticket_tool
-    type: function
-    cc: 2
-  - name: add_ticket_comment
-    type: function
-    cc: 2
-  - name: list_sprints
-    type: function
-    cc: 3
-  - name: create_sprint
-    type: function
-    cc: 1
-  - name: get_sprint
-    type: function
-    cc: 2
-  - name: update_sprint
-    type: function
-    cc: 4
-  - name: delete_sprint
-    type: function
-    cc: 2
+    cc: 6
+    fan_out: 14
 - path: src/proxym/cli/tickets.py
   lines: 311
   classes: 0
   methods: 13
   cc_max: 12
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: cmd_ticket_list
     type: function
@@ -1176,6 +911,35 @@ modules:
     type: function
     cc: 6
     fan_out: 10
+- path: src/proxym/cli/diagnostics.py
+  lines: 151
+  classes: 0
+  methods: 7
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: cmd_tests_status
+    type: function
+    cc: 7
+  - name: cmd_test_vscode
+    type: function
+    cc: 5
+  - name: cmd_test_proxy
+    type: function
+    cc: 4
+  - name: cmd_test_providers
+    type: function
+    cc: 11
+    fan_out: 10
+  - name: cmd_test_extensions
+    type: function
+    cc: 7
+  - name: cmd_test_agent_setup
+    type: function
+    cc: 7
+  - name: cmd_test_agent
+    type: function
+    cc: 8
 - path: src/proxym/dashboard/components/accounts.jsx
   lines: 76
   classes: 0
@@ -1217,6 +981,17 @@ modules:
   - name: skipped
     type: function
     cc: 2
+- path: TODO/seed_sprint8.py
+  lines: 229
+  classes: 0
+  methods: 1
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 10
+    fan_out: 13
 - path: src/proxym/accounts/__init__.py
   lines: 346
   classes: 8
@@ -1307,6 +1082,35 @@ modules:
   - name: root
     type: function
     cc: 1
+- path: src/proxym/api/context_api.py
+  lines: 154
+  classes: 0
+  methods: 7
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: get_context_store
+    type: function
+    cc: 1
+  - name: get_mcp_registry
+    type: function
+    cc: 1
+  - name: receive_delta
+    type: function
+    cc: 9
+    fan_out: 11
+  - name: detect_context
+    type: function
+    cc: 5
+  - name: list_sessions
+    type: function
+    cc: 3
+  - name: list_mcp_servers
+    type: function
+    cc: 4
+  - name: context_stats
+    type: function
+    cc: 3
 - path: src/proxym/cache/__init__.py
   lines: 333
   classes: 3
@@ -1332,7 +1136,7 @@ modules:
   classes: 0
   methods: 3
   cc_max: 9
-  inbound_deps: 5
+  inbound_deps: 7
   exports:
   - name: make_client
     type: function
@@ -1453,6 +1257,30 @@ modules:
   - name: generate_app_data_sync
     type: function
     cc: 8
+- path: src/proxym/cli/accounts.py
+  lines: 114
+  classes: 0
+  methods: 5
+  cc_max: 8
+  inbound_deps: 0
+  exports:
+  - name: cmd_accounts_list
+    type: function
+    cc: 6
+    fan_out: 10
+  - name: cmd_accounts_add
+    type: function
+    cc: 8
+  - name: cmd_accounts_costs
+    type: function
+    cc: 5
+    fan_out: 11
+  - name: cmd_accounts_delete
+    type: function
+    cc: 3
+  - name: cmd_accounts_bind_tool
+    type: function
+    cc: 6
 - path: src/proxym/dashboard/hooks/useDashboardData.js
   lines: 148
   classes: 0
@@ -1575,53 +1403,28 @@ modules:
     - name: _make_non_stream_response
       cc: 5
       fan_out: 12
-- path: src/proxym/api/context_api.py
-  lines: 153
+- path: src/proxym/cli/context.py
+  lines: 120
   classes: 0
-  methods: 7
+  methods: 5
   cc_max: 7
   inbound_deps: 0
   exports:
-  - name: get_context_store
-    type: function
-    cc: 1
-  - name: get_mcp_registry
-    type: function
-    cc: 1
-  - name: receive_delta
+  - name: cmd_context_delta
     type: function
     cc: 7
-    fan_out: 11
-  - name: detect_context
-    type: function
-    cc: 5
-  - name: list_sessions
-    type: function
-    cc: 3
-  - name: list_mcp_servers
-    type: function
-    cc: 4
-  - name: context_stats
-    type: function
-    cc: 3
-- path: src/proxym/cli/accounts.py
-  lines: 75
-  classes: 0
-  methods: 3
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: cmd_accounts_list
-    type: function
-    cc: 6
-    fan_out: 10
-  - name: cmd_accounts_add
+  - name: cmd_context_detect
     type: function
     cc: 7
-  - name: cmd_accounts_costs
+  - name: cmd_context_stats
     type: function
-    cc: 5
-    fan_out: 11
+    cc: 2
+  - name: cmd_sessions_list
+    type: function
+    cc: 3
+  - name: cmd_mcp_servers
+    type: function
+    cc: 3
 - path: src/proxym/context/session.py
   lines: 247
   classes: 2
@@ -1635,6 +1438,52 @@ modules:
   - name: SessionStore
     type: class
     cc_avg: 3.4
+- path: src/proxym/dashboard/_vms.py
+  lines: 175
+  classes: 2
+  methods: 12
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: CreateVMReq
+    type: class
+    cc_avg: 0.0
+  - name: SwitchProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: list_vms
+    type: function
+    cc: 2
+  - name: create_vm
+    type: function
+    cc: 1
+  - name: start_vm
+    type: function
+    cc: 7
+  - name: stop_vm
+    type: function
+    cc: 2
+  - name: pause_vm
+    type: function
+    cc: 2
+  - name: resume_vm
+    type: function
+    cc: 2
+  - name: snapshot_vm
+    type: function
+    cc: 2
+  - name: switch_project
+    type: function
+    cc: 2
+  - name: delete_vm
+    type: function
+    cc: 2
+  - name: delete_vm_post
+    type: function
+    cc: 2
+  - name: bulk_delete_vms
+    type: function
+    cc: 4
 - path: src/proxym/dashboard/components/overview.jsx
   lines: 100
   classes: 0
@@ -1804,9 +1653,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/api/system.py
-  lines: 131
+  lines: 127
   classes: 0
-  methods: 8
+  methods: 7
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -1823,9 +1672,6 @@ modules:
     type: function
     cc: 4
   - name: budget_status
-    type: function
-    cc: 1
-  - name: context_stats
     type: function
     cc: 1
 - path: src/proxym/cli/browser.py
@@ -1875,9 +1721,9 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/cli/vms.py
-  lines: 113
+  lines: 145
   classes: 0
-  methods: 8
+  methods: 10
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -1902,6 +1748,12 @@ modules:
   - name: cmd_vm_logs
     type: function
     cc: 1
+  - name: cmd_vm_delete
+    type: function
+    cc: 3
+  - name: cmd_vm_bulk_delete
+    type: function
+    cc: 6
 - path: src/proxym/dashboard/components/models.jsx
   lines: 40
   classes: 0
@@ -1952,31 +1804,6 @@ modules:
     - name: delete_vm
       cc: 6
       fan_out: 11
-- path: TODO/vscode_api.py
-  lines: 227
-  classes: 0
-  methods: 11
-  cc_max: 5
-  inbound_deps: 0
-  exports:
-  - name: vscode_status
-    type: function
-    cc: 2
-  - name: vscode_start
-    type: function
-    cc: 5
-  - name: vscode_stop
-    type: function
-    cc: 3
-  - name: vscode_restart
-    type: function
-    cc: 3
-  - name: vscode_logs
-    type: function
-    cc: 2
-  - name: vscode_build
-    type: function
-    cc: 1
 - path: scripts/proxym-voice-chat.py
   lines: 73
   classes: 0
@@ -2108,9 +1935,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/ctl.py
-  lines: 362
+  lines: 707
   classes: 0
-  methods: 34
+  methods: 66
   cc_max: 4
   inbound_deps: 0
   exports:
@@ -2139,6 +1966,12 @@ modules:
     type: function
     cc: 1
   - name: accounts_costs
+    type: function
+    cc: 1
+  - name: accounts_delete
+    type: function
+    cc: 1
+  - name: accounts_bind_tool
     type: function
     cc: 1
   - name: vm
@@ -2177,6 +2010,9 @@ modules:
   - name: vm_logs
     type: function
     cc: 1
+  - name: vm_delete
+    type: function
+    cc: 1
   - name: browser
     type: function
     cc: 1
@@ -2213,6 +2049,173 @@ modules:
   - name: vscode_build
     type: function
     cc: 1
+  - name: ticket
+    type: function
+    cc: 1
+  - name: ticket_list
+    type: function
+    cc: 1
+  - name: ticket_create
+    type: function
+    cc: 1
+  - name: ticket_show
+    type: function
+    cc: 1
+  - name: ticket_update
+    type: function
+    cc: 1
+  - name: ticket_assign
+    type: function
+    cc: 1
+  - name: ticket_comment
+    type: function
+    cc: 1
+  - name: ticket_delete
+    type: function
+    cc: 1
+  - name: sprint
+    type: function
+    cc: 1
+  - name: sprint_list
+    type: function
+    cc: 1
+  - name: sprint_create
+    type: function
+    cc: 1
+  - name: sprint_show
+    type: function
+    cc: 1
+  - name: sprint_update
+    type: function
+    cc: 1
+  - name: sprint_delete
+    type: function
+    cc: 1
+  - name: sprint_board
+    type: function
+    cc: 1
+  - name: context
+    type: function
+    cc: 1
+  - name: context_delta
+    type: function
+    cc: 1
+  - name: context_detect
+    type: function
+    cc: 1
+  - name: context_stats
+    type: function
+    cc: 1
+  - name: context_sessions
+    type: function
+    cc: 1
+  - name: context_mcp
+    type: function
+    cc: 1
+  - name: tests
+    type: function
+    cc: 1
+  - name: tests_status
+    type: function
+    cc: 1
+  - name: tests_vscode
+    type: function
+    cc: 1
+  - name: tests_proxy
+    type: function
+    cc: 1
+  - name: tests_providers
+    type: function
+    cc: 1
+  - name: tests_extensions
+    type: function
+    cc: 1
+  - name: tests_agent_setup
+    type: function
+    cc: 1
+  - name: tests_agent
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/_costs.py
+  lines: 75
+  classes: 0
+  methods: 4
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: cost_summary
+    type: function
+    cc: 1
+  - name: cost_detailed
+    type: function
+    cc: 2
+  - name: list_tools
+    type: function
+    cc: 4
+- path: src/proxym/dashboard/_tickets_api.py
+  lines: 230
+  classes: 6
+  methods: 14
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: CreateTicketReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateTicketReq
+    type: class
+    cc_avg: 0.0
+  - name: AssignToolReq
+    type: class
+    cc_avg: 0.0
+  - name: AddCommentReq
+    type: class
+    cc_avg: 0.0
+  - name: CreateSprintReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateSprintReq
+    type: class
+    cc_avg: 0.0
+  - name: list_tickets
+    type: function
+    cc: 4
+  - name: create_ticket
+    type: function
+    cc: 1
+  - name: ticket_board
+    type: function
+    cc: 1
+  - name: get_ticket
+    type: function
+    cc: 3
+  - name: update_ticket
+    type: function
+    cc: 4
+  - name: delete_ticket
+    type: function
+    cc: 2
+  - name: assign_ticket_tool
+    type: function
+    cc: 2
+  - name: add_ticket_comment
+    type: function
+    cc: 2
+  - name: list_sprints
+    type: function
+    cc: 3
+  - name: create_sprint
+    type: function
+    cc: 1
+  - name: get_sprint
+    type: function
+    cc: 2
+  - name: update_sprint
+    type: function
+    cc: 4
+  - name: delete_sprint
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/diagnostics/helpers.jsx
   lines: 22
   classes: 0
@@ -2375,7 +2378,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 19
+  inbound_deps: 18
   exports:
   - name: Settings
     type: class
@@ -2393,6 +2396,34 @@ modules:
   - name: ProjectContext
     type: class
     cc_avg: 3.0
+- path: src/proxym/dashboard/_accounts.py
+  lines: 106
+  classes: 2
+  methods: 6
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: CreateAccountReq
+    type: class
+    cc_avg: 0.0
+  - name: BindToolReq
+    type: class
+    cc_avg: 0.0
+  - name: list_accounts
+    type: function
+    cc: 3
+  - name: create_account
+    type: function
+    cc: 1
+  - name: get_account
+    type: function
+    cc: 2
+  - name: delete_account
+    type: function
+    cc: 2
+  - name: bind_tool
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/api.js
   lines: 30
   classes: 0
@@ -2555,7 +2586,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 10
+  inbound_deps: 13
   exports:
   - name: print
     type: function
@@ -2580,6 +2611,12 @@ modules:
   inbound_deps: 0
 - path: src/proxym/context/__init__.py
   lines: 24
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: src/proxym/dashboard/__init__.py
+  lines: 27
   classes: 0
   methods: 0
   cc_max: 0
@@ -2619,22 +2656,19 @@ hotspots:
 - name: VoiceChat
   fan_out: 54
   note: Orchestrates 54 calls
-- name: VoiceChat
-  fan_out: 52
-  note: Orchestrates 52 calls
 - name: chat_completions
-  fan_out: 33
+  fan_out: 32
   note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
     \  X"
+- name: run_all_tests
+  fan_out: 28
+  note: Run all diagnostic tests and return comprehensive status.
 - name: DiagnosticsPanel
   fan_out: 22
   note: Orchestrates 22 calls
 - name: useDashboardData
   fan_out: 20
   note: Orchestrates 20 calls
-- name: run_all_tests
-  fan_out: 19
-  note: Run all diagnostic tests and return comprehensive status.
 - name: LogPanel
   fan_out: 19
   note: Orchestrates 19 calls
@@ -2647,12 +2681,11 @@ hotspots:
 - name: _detect_chromium_family
   fan_out: 17
   note: Detect profiles for Chrome/Chromium from Local State file.
+- name: ollama_status
+  fan_out: 17
+  note: Check Ollama connectivity and list available local models.
 refactoring:
   priorities:
-  - action: Split VoiceChat (CC=68 → target CC<10)
-    impact: high
-    effort: low
-    module: voice_fixed.jsx
   - action: Split DiagnosticsPanel (CC=26 → target CC<10)
     impact: high
     effort: low
@@ -2676,22 +2709,23 @@ refactoring:
   - action: Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module TODO/voice_fixed.jsx (613L, 0 classes)
-    impact: high
-    effort: high
   - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/api/diagnostics.py (628L, 0 classes)
+  - action: Split god module src/proxym/api/diagnostics.py (715L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/dashboard/__init__.py (660L, 10 classes)
+  - action: Split god module src/proxym/ctl.py (707L, 0 classes)
     impact: high
     effort: high
   - action: Split TicketManager.list_tickets (CC=17 → target CC<10)
     impact: medium
     effort: low
     module: tickets.py
+  - action: Split chat_completions (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: completions.py
   - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
@@ -2701,6 +2735,10 @@ refactoring:
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
   - action: Split no_rows (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split footer (CC=21 → target CC<10)
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
@@ -2716,7 +2754,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.8
-  critical: 49
-  lines: 24991
+  cc_avg: 3.7
+  critical: 47
+  lines: 26068
   note: Automated analysis
