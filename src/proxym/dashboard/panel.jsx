@@ -22,7 +22,7 @@ function Dashboard() {
         {data.tab === "home" && <HomeTab health={data.health} connected={data.connected} budget={data.budget} costs={data.costs} />}
         {data.tab === "projects" && <ProjectsPanel selectedProject={data.selectedProject} setSelectedProject={data.setSelectedProject} />}
         {data.tab === "tasks" && <TasksPanel />}
-        {data.tab === "system" && <SystemPanel />}
+        {data.tab === "system" && <SystemPanel initialSection={data.systemSection} />}
         {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
         {/* More dropdown tabs (legacy, still accessible) */}
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
@@ -30,7 +30,6 @@ function Dashboard() {
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
         {data.tab === "tickets" && <TicketsPanel selectedTicket={data.selectedTicket} setSelectedTicket={data.setSelectedTicket} />}
         {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
-        {data.tab === "diagnostics" && <DiagnosticsPanel />}
         {data.tab === "setup" && <SetupPanel />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />

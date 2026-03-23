@@ -25,6 +25,7 @@ class ToolCategory(str, Enum):
     AGENT_CLI = "agent_cli"
     BROWSER = "browser"
     CUSTOM = "custom"
+    HUMAN = "human"
 
 
 class ToolCapability(str, Enum):
@@ -37,6 +38,7 @@ class ToolCapability(str, Enum):
     REFACTOR = "refactor"
     DEBUG = "debug"
     ARCHITECT = "architect"
+    MANUAL = "manual"
 
 
 @dataclass
@@ -335,6 +337,15 @@ _BUILTINS: list[ToolDefinition] = [
             ),
         ],
         description="Browser-based chat (Open WebUI, ChatGPT, etc.)",
+    ),
+    ToolDefinition(
+        name="human",
+        category=ToolCategory.HUMAN,
+        binary="",
+        capabilities=[ToolCapability.MANUAL],
+        default_instance="manual",
+        force_available=True,
+        description="Human-in-the-loop collaborator for tokens, installs, approvals, clicking, and onboarding steps",
     ),
 ]
 

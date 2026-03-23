@@ -4,7 +4,7 @@
 const TICKET_STATUSES = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled"];
 const TICKET_PRIORITIES = ["critical", "high", "medium", "low"];
 const TICKET_TYPES = ["task", "bug", "feature", "refactor", "test", "docs"];
-const TOOLS = ["vscode", "aider", "claude-code", "windsurf", "cursor", "roo-code", "continue", "copilot"];
+const TOOLS = ["vscode", "aider", "claude-code", "windsurf", "cursor", "roo-code", "continue", "copilot", "human"];
 
 const STATUS_COLORS = {
   backlog: "bg-gray-100 text-gray-600",
