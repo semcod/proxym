@@ -68,7 +68,7 @@ async def preview_prompt(req: PreviewPromptRequest) -> dict[str, Any]:
     return build_prompt_dict(ticket, tool, req.mode)
 
 
-# ── Job queue endpoints ──────────────────────────────────
+# ── Job dispatch ─────────────────────────────────────────
 
 @router.post("/dispatch")
 async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
@@ -85,7 +85,12 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
     return {"job": job.summary(), "message": f"Job {job.id} enqueued for {tool.name}"}
 
 
-@router.get("/queue")
+# ── Job queue endpoints (sub-router to avoid /{tool_name} shadow) ──
+
+queue_router = APIRouter(prefix="/queue", tags=["tools"])
+
+
+@queue_router.get("")
 async def queue_status() -> dict[str, Any]:
     """Get queue summary and recent jobs."""
     executor = ToolExecutor.get()
@@ -95,7 +100,7 @@ async def queue_status() -> dict[str, Any]:
     return summary
 
 
-@router.get("/queue/jobs")
+@queue_router.get("/jobs")
 async def list_jobs(
     status: str | None = Query(None, description="Filter: queued, running, done, failed, cancelled"),
     limit: int = Query(50, ge=1, le=200),
@@ -107,7 +112,7 @@ async def list_jobs(
     return {"jobs": [j.summary() for j in jobs], "count": len(jobs)}
 
 
-@router.get("/queue/jobs/{job_id}")
+@queue_router.get("/jobs/{job_id}")
 async def get_job(job_id: str) -> dict[str, Any]:
     """Get details for a specific job."""
     job = ToolExecutor.get().get_job(job_id)
@@ -116,7 +121,7 @@ async def get_job(job_id: str) -> dict[str, Any]:
     return job.summary()
 
 
-@router.post("/queue/jobs/{job_id}/cancel")
+@queue_router.post("/jobs/{job_id}/cancel")
 async def cancel_job(job_id: str) -> dict[str, Any]:
     """Cancel a queued job."""
     if ToolExecutor.get().cancel_job(job_id):
@@ -124,21 +129,24 @@ async def cancel_job(job_id: str) -> dict[str, Any]:
     raise HTTPException(400, "Job not found or not in queued state")
 
 
-@router.post("/queue/start")
+@queue_router.post("/start")
 async def start_executor() -> dict[str, Any]:
     """Start the background executor loop."""
     await ToolExecutor.get().start()
     return {"ok": True, "message": "Executor started"}
 
 
-@router.post("/queue/stop")
+@queue_router.post("/stop")
 async def stop_executor() -> dict[str, Any]:
     """Stop the background executor loop."""
     await ToolExecutor.get().stop()
     return {"ok": True, "message": "Executor stopped"}
 
 
-# NOTE: Keep dynamic route LAST so it doesn't shadow e.g. /queue.
+router.include_router(queue_router)
+
+
+# NOTE: Dynamic route MUST be after include_router(queue_router).
 @router.get("/{tool_name}")
 async def get_tool(tool_name: str) -> dict[str, Any]:
     """Get details for a specific tool."""

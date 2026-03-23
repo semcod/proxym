@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass, field
 
 from proxym.providers import Capability, TaskTier
+from proxym.observability import log_call
 
 # ── Signal patterns ──────────────────────────────────────────
 
@@ -95,6 +96,7 @@ class AnalysisResult:
     signals: list[str] = field(default_factory=list)
 
 
+@log_call(level="debug", include_result=True)
 def analyze_request(
     messages: list[dict] | str,
     *,
