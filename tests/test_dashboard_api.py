@@ -93,22 +93,12 @@ class TestDashboardGUI:
         assert "QuickDo" in response.text
         assert 'value="human"' in response.text
 
-    def test_dashboard_users_jsx_serves_javascript(self):
-        """Test that users JSX file serves the UsersPanel component."""
-        response = self.client.get("/dashboard-users.jsx")
-
-        assert response.status_code == 200
-        assert "javascript" in response.headers["content-type"]
-        assert "function UsersPanel" in response.text
-        assert "UsersPanel" in response.text
-
     def test_dashboard_api_no_auth_required(self):
         """Test that dashboard API endpoints don't require authentication."""
         endpoints = [
             "/dashboard/",
             "/dashboard/system",
             "/dashboard/accounts",
-            "/dashboard/users",
             "/dashboard/costs",
             "/dashboard/vms"
         ]

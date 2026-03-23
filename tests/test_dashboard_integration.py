@@ -482,7 +482,6 @@ class TestDashboardRealEndpoints:
         assert "HomeTab" in content
         assert "VoiceChat" in content
         assert "SystemPanel" in content
-        assert "UsersPanel" in content
 
     def test_dashboard_hook_js_loadable(self, client):
         """/dashboard-hook.js should contain useProviders."""
