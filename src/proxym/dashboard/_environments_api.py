@@ -14,7 +14,7 @@ from proxym.storage import DEFAULT_SQLITE_PATH, SQLiteNamespaceStore
 from proxym.tools import ToolRegistry
 
 logger = structlog.get_logger()
-router = APIRouter(tags=["environments"])
+router = APIRouter(prefix="/environments", tags=["environments"])
 
 _ENV_NAMESPACE = "environments"
 _ENV_ASSIGNMENT_NAMESPACE = "environment_tool_assignments"
@@ -41,6 +41,7 @@ class Environment(BaseModel):
     proxmox_vm_id: str = ""
     notes: str = ""
     active: bool = True
+    tool_instance_assignments: dict[str, str] = Field(default_factory=dict)
     created_at: float = Field(default_factory=time.time)
     updated_at: float = Field(default_factory=time.time)
 
@@ -101,6 +102,8 @@ class Environment(BaseModel):
             "proxmox_vm_id": self.proxmox_vm_id,
             "notes": self.notes,
             "active": self.active,
+            "tool_instance_assignments": dict(sorted(self.tool_instance_assignments.items())),
+            "tool_instance_count": len(self.tool_instance_assignments),
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "target": self.target_label(),
@@ -121,6 +124,7 @@ class EnvironmentCreateRequest(BaseModel):
     proxmox_vm_id: str = ""
     notes: str = ""
     active: bool = True
+    tool_instance_assignments: dict[str, str] = Field(default_factory=dict)
 
 
 class EnvironmentUpdateRequest(BaseModel):
@@ -135,11 +139,13 @@ class EnvironmentUpdateRequest(BaseModel):
     proxmox_vm_id: str | None = None
     notes: str | None = None
     active: bool | None = None
+    tool_instance_assignments: dict[str, str] | None = None
 
 
 class ToolEnvironmentAssignRequest(BaseModel):
     tool: str = Field(..., description="Tool name")
     environment_id: str = Field("", description="Environment ID (empty to unassign)")
+    instance_name: str = Field("", description="Tool instance name (host, docker, vm, manual, ...)")
 
 
 class EnvironmentRegistry:
@@ -192,6 +198,26 @@ class EnvironmentRegistry:
             tool_names.sort()
         return mapping
 
+    def _resolve_tool_instance_name(self, tool_name: str, requested_instance: str | None = None) -> str:
+        tool = ToolRegistry.get().get_tool(tool_name)
+        if not tool:
+            return (requested_instance or "").strip()
+
+        candidate = (requested_instance or "").strip()
+        valid_instances = {instance.name for instance in tool.instances}
+        if candidate and candidate in valid_instances:
+            return candidate
+
+        default_instance = (tool.default_instance or "").strip()
+        if default_instance:
+            if not valid_instances or default_instance in valid_instances:
+                return default_instance
+
+        if tool.instances:
+            return tool.instances[0].name
+
+        return candidate or default_instance
+
     def list_environments(self) -> list[Environment]:
         return sorted(self.environments.values(), key=lambda env: env.name.lower())
 
@@ -234,13 +260,42 @@ class EnvironmentRegistry:
         return True
 
     def assign_tool(self, tool_name: str, environment_id: str | None) -> Environment | None:
+        return self.assign_tool_to_environment(tool_name, environment_id, None)
+
+    def assign_tool_to_environment(
+        self,
+        tool_name: str,
+        environment_id: str | None,
+        instance_name: str | None = None,
+    ) -> Environment | None:
+        current_environment_id = self.tool_assignments.get(tool_name, "")
+        current_environment = self.environments.get(current_environment_id) if current_environment_id else None
+
         if environment_id:
             if environment_id not in self.environments:
                 return None
+            if current_environment_id and current_environment_id != environment_id and current_environment:
+                current_environment.tool_instance_assignments.pop(tool_name, None)
+                current_environment.updated_at = time.time()
+
+            environment = self.environments[environment_id]
+            resolved_instance_name = self._resolve_tool_instance_name(
+                tool_name,
+                instance_name if instance_name is not None and instance_name.strip() else environment.tool_instance_assignments.get(tool_name),
+            )
             self.tool_assignments[tool_name] = environment_id
+            if resolved_instance_name:
+                environment.tool_instance_assignments[tool_name] = resolved_instance_name
+            else:
+                environment.tool_instance_assignments.pop(tool_name, None)
+            environment.updated_at = time.time()
             self._save()
-            return self.environments[environment_id]
+            return environment
+
         self.tool_assignments.pop(tool_name, None)
+        if current_environment:
+            current_environment.tool_instance_assignments.pop(tool_name, None)
+            current_environment.updated_at = time.time()
         self._save()
         return None
 
@@ -251,13 +306,35 @@ class EnvironmentRegistry:
         environment_id = self.get_tool_environment_id(tool_name)
         return self.environments.get(environment_id) if environment_id else None
 
+    def get_tool_instance_name(self, tool_name: str) -> str:
+        environment = self.get_tool_environment(tool_name)
+        if not environment:
+            return ""
+        instance_name = environment.tool_instance_assignments.get(tool_name, "")
+        if instance_name:
+            return instance_name
+        tool = ToolRegistry.get().get_tool(tool_name)
+        if tool:
+            return self._resolve_tool_instance_name(tool_name, tool.default_instance)
+        return ""
+
+    def get_tool_instance(self, tool_name: str):
+        tool = ToolRegistry.get().get_tool(tool_name)
+        if not tool:
+            return None
+        instance_name = self.get_tool_instance_name(tool_name)
+        return tool.get_instance(instance_name) if instance_name else None
+
     def summary(self) -> dict[str, Any]:
         by_kind: dict[str, int] = {}
+        assigned_instances = 0
         for environment in self.environments.values():
             by_kind[environment.kind.value] = by_kind.get(environment.kind.value, 0) + 1
+            assigned_instances += len(environment.tool_instance_assignments)
         return {
             "total": len(self.environments),
             "assigned_tools": len(self.tool_assignments),
+            "assigned_instances": assigned_instances,
             "by_kind": by_kind,
         }
 
@@ -278,10 +355,15 @@ def get_tool_environment_snapshot(tool_name: str) -> dict[str, Any] | None:
         return None
     registry = get_environment_registry()
     tools_by_environment = registry._tools_by_environment()
-    return environment.summary(tools_by_environment.get(environment.id, []))
+    snapshot = environment.summary(tools_by_environment.get(environment.id, []))
+    instance_name = registry.get_tool_instance_name(tool_name)
+    instance = registry.get_tool_instance(tool_name)
+    snapshot["tool_instance_name"] = instance_name
+    snapshot["tool_instance"] = instance.summary() if instance else None
+    return snapshot
 
 
-@router.get("/environments")
+@router.get("")
 async def list_environments() -> dict[str, Any]:
     registry = get_environment_registry()
     return {
@@ -291,7 +373,7 @@ async def list_environments() -> dict[str, Any]:
     }
 
 
-@router.get("/environments/assignments")
+@router.get("/assignments")
 async def list_environment_assignments() -> dict[str, Any]:
     registry = get_environment_registry()
     tools_by_environment = registry._tools_by_environment()
@@ -310,7 +392,7 @@ async def list_environment_assignments() -> dict[str, Any]:
     }
 
 
-@router.get("/environments/{environment_id}")
+@router.get("/{environment_id}")
 async def get_environment(environment_id: str) -> dict[str, Any]:
     registry = get_environment_registry()
     environment = registry.get(environment_id)
@@ -320,7 +402,7 @@ async def get_environment(environment_id: str) -> dict[str, Any]:
     return environment.summary(tools_by_environment.get(environment.id, []))
 
 
-@router.post("/environments")
+@router.post("")
 async def create_environment(req: EnvironmentCreateRequest) -> dict[str, Any]:
     registry = get_environment_registry()
     environment = Environment(**req.model_dump())
@@ -329,7 +411,7 @@ async def create_environment(req: EnvironmentCreateRequest) -> dict[str, Any]:
     return created.summary()
 
 
-@router.put("/environments/{environment_id}")
+@router.put("/{environment_id}")
 async def update_environment(environment_id: str, req: EnvironmentUpdateRequest) -> dict[str, Any]:
     registry = get_environment_registry()
     updates = {key: value for key, value in req.model_dump().items() if value is not None}
@@ -341,7 +423,7 @@ async def update_environment(environment_id: str, req: EnvironmentUpdateRequest)
     return environment.summary(tools_by_environment.get(environment.id, []))
 
 
-@router.delete("/environments/{environment_id}")
+@router.delete("/{environment_id}")
 async def delete_environment(environment_id: str) -> dict[str, Any]:
     registry = get_environment_registry()
     if not registry.delete(environment_id):
@@ -350,7 +432,7 @@ async def delete_environment(environment_id: str) -> dict[str, Any]:
     return {"ok": True, "environment_id": environment_id}
 
 
-@router.post("/environments/assign")
+@router.post("/assign")
 async def assign_tool_to_environment(req: ToolEnvironmentAssignRequest) -> dict[str, Any]:
     tool = ToolRegistry.get().get_tool(req.tool)
     if not tool:
@@ -360,17 +442,19 @@ async def assign_tool_to_environment(req: ToolEnvironmentAssignRequest) -> dict[
     if req.environment_id and not registry.get(req.environment_id):
         raise HTTPException(404, f"Environment '{req.environment_id}' not found")
 
-    environment = registry.assign_tool(req.tool, req.environment_id or None)
+    environment = registry.assign_tool_to_environment(req.tool, req.environment_id or None, req.instance_name or None)
     logger.info(
         "tool_environment_assigned",
         tool=req.tool,
         environment=req.environment_id or None,
+        instance=req.instance_name or None,
     )
     tools_by_environment = registry._tools_by_environment()
     return {
         "ok": True,
         "tool": req.tool,
         "environment_id": req.environment_id or "",
+        "instance_name": registry.get_tool_instance_name(req.tool),
         "environment": environment.summary(tools_by_environment.get(environment.id, [])) if environment else None,
         "tool_assignments": registry.tool_assignments,
     }

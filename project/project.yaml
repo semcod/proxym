@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T21:39:10Z'
+  analyzed_at: '2026-03-23T21:55:50Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 50921
-    functions: 1783
+    lines: 51011
+    functions: 1792
     classes: 140
 health:
   cc_avg: 4.3
-  critical_count: 150
+  critical_count: 151
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -108,27 +108,27 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: filtered
+    target: TicketCard
     value: 31
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: useTicketFilters
+    target: filtered
     value: 31
     limit: 15
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
-  lines: 1420
+  lines: 1444
   classes: 0
-  methods: 84
+  methods: 87
   cc_max: 94
   inbound_deps: 0
   exports:
   - name: useTickets
     type: function
-    cc: 7
-    fan_out: 13
+    cc: 9
+    fan_out: 15
   - name: refreshTickets
     type: function
     cc: 3
@@ -141,14 +141,20 @@ modules:
   - name: refreshMilestones
     type: function
     cc: 3
+  - name: refreshTools
+    type: function
+    cc: 3
   - name: refresh
     type: function
     cc: 1
   - name: TicketCard
     type: function
-    cc: 29
+    cc: 31
     flag: split
-    fan_out: 16
+    fan_out: 17
+  - name: assignedEnvironment
+    type: function
+    cc: 3
   - name: handleSprintChange
     type: function
     cc: 3
@@ -383,7 +389,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1484
+  lines: 1486
   classes: 0
   methods: 108
   cc_max: 76
@@ -704,7 +710,7 @@ modules:
     type: function
     cc: 51
     flag: split
-    fan_out: 19
+    fan_out: 20
   - name: handleStartStop
     type: function
     cc: 2
@@ -790,15 +796,18 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/tasks.jsx
-  lines: 899
+  lines: 963
   classes: 0
-  methods: 63
+  methods: 69
   cc_max: 64
   inbound_deps: 0
   exports:
+  - name: assignedToolName
+    type: function
+    cc: 1
   - name: TableExport
     type: function
-    cc: 17
+    cc: 16
     flag: split
     fan_out: 23
   - name: convertToCSV
@@ -871,30 +880,39 @@ modules:
     cc: 1
   - name: TaskCardMeta
     type: function
-    cc: 17
+    cc: 24
     flag: split
   - name: job
     type: function
     cc: 4
   - name: resultSuccess
     type: function
-    cc: 4
+    cc: 6
   - name: resultLabel
     type: function
-    cc: 4
+    cc: 7
+  - name: isActiveJob
+    type: function
+    cc: 2
+  - name: environment
+    type: function
+    cc: 2
   - name: TaskJobBadge
     type: function
     cc: 25
     flag: split
+  - name: statusIcon
+    type: function
+    cc: 2
   - name: duration
     type: function
     cc: 2
   - name: filesChanged
     type: function
-    cc: 4
+    cc: 6
   - name: hasOutput
     type: function
-    cc: 4
+    cc: 6
   - name: TaskInlineLogs
     type: function
     cc: 12
@@ -6169,14 +6187,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=32 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
     module: human.jsx
+  - action: Split VMsPanel (CC=32 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split TaskJobBadge (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6189,7 +6207,27 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TicketCard (CC=29 → target CC<10)
+  - action: Split JobRow (CC=26 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split JobDetailsPanel (CC=67 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split TicketDispatchTable (CC=73 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolHealthPanel (CC=76 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolsPanel (CC=51 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split TicketCard (CC=31 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
@@ -6197,26 +6235,6 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketsPanel (CC=87 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split filtered (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split EnvironmentsPanel (CC=50 → target CC<10)
-    impact: high
-    effort: low
-    module: environments.jsx
-  - action: Split JobRow (CC=26 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -6230,6 +6248,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.3
-  critical: 150
-  lines: 50921
+  critical: 151
+  lines: 51011
   note: Automated analysis

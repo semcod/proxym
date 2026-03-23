@@ -290,8 +290,9 @@ class TestDashboardHTMLIntegrity:
     def test_system_jsx_has_human_subsection(self, client):
         """system.jsx should stay focused on system sections only."""
         content = client.get("/dashboard-system.jsx").text
-        assert 'section === "human"' in content
-        assert "HumanTaskPanel" in content
+        assert 'section === "human"' not in content
+        assert "HumanTaskPanel" not in content
+        assert "Human-in-the-Loop Tasks" not in content
 
     def test_layout_jsx_has_all_tabs(self, client):
         """layout.jsx should define all tab IDs."""

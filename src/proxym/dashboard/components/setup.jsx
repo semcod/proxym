@@ -1,6 +1,6 @@
 // components/setup.jsx — SetupPanel: guided checklist for first-time project setup.
 // Depends on: React (useState, useEffect, useMemo), Card, StatusBadge.
-// Includes: HumanTaskPanel for human-in-the-loop task management
+// Includes: callout linking to the dedicated Human tab
 
 const useState = React.useState;
 const useEffect = React.useEffect;
@@ -513,7 +513,20 @@ function SetupPanel() {
           );
         })}
       </div>
-      <HumanTaskPanel />
+      <Card title="Human tickets moved to the Human tab">
+        <div className="flex items-center justify-between gap-3 flex-wrap">
+          <p className="text-sm text-gray-600">
+            Wszystkie tickety dla ludzi są teraz w dedykowanej zakładce Human.
+          </p>
+          <button
+            type="button"
+            onClick={() => { globalThis.location.hash = "human"; }}
+            className="rounded-lg bg-gray-100 px-3 py-1.5 text-sm text-gray-700 hover:bg-gray-200"
+          >
+            Otwórz zakładkę Human
+          </button>
+        </div>
+      </Card>
     </div>
   );
 }

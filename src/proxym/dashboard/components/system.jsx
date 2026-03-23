@@ -29,11 +29,7 @@ function useSystemData() {
 
 function SystemPanel({ initialSection = "overview" }) {
   const { models, providers, health, loading, refresh } = useSystemData();
-  const [section, setSection] = useState(initialSection); // overview | models | diagnostics | human
-
-  useEffect(() => {
-    setSection(initialSection);
-  }, [initialSection]);
+  const section = "overview";
 
   if (loading) {
     return <Card title="System"><p className="text-gray-400 text-sm">Loading…</p></Card>;
@@ -43,27 +39,6 @@ function SystemPanel({ initialSection = "overview" }) {
 
   return (
     <div className="space-y-4">
-      {/* Section switcher */}
-      <div className="flex items-center gap-2">
-        {[
-          { id: "overview", label: "Overview" },
-          { id: "models", label: `Models (${models.length})` },
-          { id: "diagnostics", label: "Diagnostics" },
-          { id: "human", label: "Human Tasks" },
-        ].map(s => (
-          <button key={s.id} onClick={() => setSection(s.id)}
-            className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
-              section === s.id
-                ? "bg-blue-600 text-white"
-                : "bg-gray-100 text-gray-600 hover:bg-gray-200"
-            }`}>{s.label}</button>
-        ))}
-        <button onClick={refresh} className="ml-auto text-xs px-3 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200">
-          ↻ Refresh
-        </button>
-      </div>
-
-      {/* Overview section */}
       {section === "overview" && (
         <div className="space-y-4">
           {/* Health summary */}
@@ -118,8 +93,12 @@ function SystemPanel({ initialSection = "overview" }) {
               ))}
             </div>
             {models.length > 10 && (
-              <button onClick={() => setSection("models")} className="mt-2 text-xs text-blue-600 hover:text-blue-700">
-                Show all {models.length} models →
+              <button
+                type="button"
+                onClick={() => { globalThis.location.hash = "models"; }}
+                className="mt-2 text-xs text-blue-600 hover:text-blue-700"
+              >
+                Open full models tab →
               </button>
             )}
           </Card>
@@ -127,22 +106,6 @@ function SystemPanel({ initialSection = "overview" }) {
         </div>
       )}
 
-      {/* Models section — full table */}
-      {section === "models" && (
-        <Card title={`All Models (${models.length})`}>
-          <ModelsTable models={models} />
-        </Card>
-      )}
-
-      {/* Diagnostics section — reuse existing panel */}
-      {section === "diagnostics" && (
-        <DiagnosticsPanel />
-      )}
-
-      {/* Human section — human-in-the-loop task management */}
-      {section === "human" && (
-        <HumanTaskPanel />
-      )}
     </div>
   );
 }

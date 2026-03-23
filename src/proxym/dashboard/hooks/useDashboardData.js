@@ -94,10 +94,9 @@ const getUrlParams = () => {
 const DASHBOARD_TAB_ALIASES = {
   overview: "home",
   diagnostics: "system",
-  tasks: "tickets",
 };
 
-const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tickets", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "system", "human"]);
+const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tasks", "tickets", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "system", "human"]);
 
 const normalizeDashboardTab = (tab) => {
   const normalized = DASHBOARD_TAB_ALIASES[tab] || tab || "home";
@@ -248,13 +247,6 @@ function useDashboardData() {
     };
     globalThis.addEventListener("hashchange", handleHashChange);
     return () => globalThis.removeEventListener("hashchange", handleHashChange);
-  }, []);
-
-  useEffect(() => {
-    const rawHash = globalThis.location.hash.replace("#", "");
-    if (rawHash === "tasks") {
-      globalThis.location.hash = "tickets";
-    }
   }, []);
 
   // Listen to browser back/forward for URL parameter changes

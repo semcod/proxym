@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 207
-- **Lines**: 50921
-- **Functions**: 1783
+- **Lines**: 51011
+- **Functions**: 1792
 - **Classes**: 140
 - **Avg CC**: 4.3
-- **Critical (CC≥10)**: 150
+- **Critical (CC≥10)**: 151
 
 ## Architecture
 
@@ -111,12 +111,12 @@
 - `users.py` — 349L, 19 methods, CC↑9
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 8210L, 560 functions)
+### src/proxym/dashboard/components/ (21 files, 8300L, 569 functions)
 
-- `tickets.jsx` — 1420L, 84 methods, CC↑94
-- `tools.jsx` — 1484L, 108 methods, CC↑76
+- `tickets.jsx` — 1444L, 87 methods, CC↑94
+- `tools.jsx` — 1486L, 108 methods, CC↑76
 - `human.jsx` — 366L, 18 methods, CC↑65
-- `tasks.jsx` — 899L, 63 methods, CC↑64
+- `tasks.jsx` — 963L, 69 methods, CC↑64
 - `environments.jsx` — 541L, 22 methods, CC↑50
 - _16 more files_
 
@@ -283,7 +283,7 @@
 
 ## Key Exports
 
-- **TicketCard** (function, CC=29) ⚠ split
+- **TicketCard** (function, CC=31) ⚠ split
 - **SprintCard** (function, CC=19) ⚠ split
 - **TicketHistoryItem** (function, CC=42) ⚠ split
 - **TicketDetailPanel** (function, CC=94) ⚠ split
@@ -298,8 +298,8 @@
 - **ToolsPanel** (function, CC=51) ⚠ split
 - **useHumanTasks** (function, CC=18) ⚠ split
 - **HumanTaskPanel** (function, CC=65) ⚠ split
-- **TableExport** (function, CC=17) ⚠ split
-- **TaskCardMeta** (function, CC=17) ⚠ split
+- **TableExport** (function, CC=16) ⚠ split
+- **TaskCardMeta** (function, CC=24) ⚠ split
 - **TaskJobBadge** (function, CC=25) ⚠ split
 - **QuickTaskCreator** (function, CC=27) ⚠ split
 - **TasksPanel** (function, CC=64) ⚠ split
@@ -379,13 +379,13 @@ Extra headers:
 | 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 5 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 6 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |
-| 9 | Split TicketCard (CC=29 → target CC<10) | high | low |
-| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
+| 9 | Split JobRow (CC=26 → target CC<10) | high | low |
+| 10 | Split JobDetailsPanel (CC=67 → target CC<10) | high | low |
 
 ## Context for LLM
 

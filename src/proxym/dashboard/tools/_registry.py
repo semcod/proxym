@@ -4,17 +4,17 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
 
-from proxym.dashboard._environments_api import get_environment_registry
+from proxym.dashboard._environments_api import get_environment_registry, get_tool_environment_snapshot
 from proxym.tools import ToolCategory, ToolRegistry
 
 router = APIRouter(tags=["tools"])
 
 
-def _tool_payload(tool, tools_by_environment: dict[str, list[str]], registry) -> dict[str, Any]:
+def _tool_payload(tool, registry) -> dict[str, Any]:
     payload = tool.summary()
     environment = registry.get_tool_environment(tool.name)
     payload["environment_id"] = environment.id if environment else ""
-    payload["environment"] = environment.summary(tools_by_environment.get(environment.id, [])) if environment else None
+    payload["environment"] = get_tool_environment_snapshot(tool.name)
     return payload
 
 
@@ -28,8 +28,7 @@ async def list_tools(
     env_registry = get_environment_registry()
     cat = ToolCategory(category) if category else None
     tools = reg.list_tools(category=cat, available_only=available_only)
-    tools_by_environment = env_registry._tools_by_environment()
-    return {"tools": [_tool_payload(t, tools_by_environment, env_registry) for t in tools], "count": len(tools)}
+    return {"tools": [_tool_payload(t, env_registry) for t in tools], "count": len(tools)}
 
 
 @router.get("/summary")
@@ -38,11 +37,10 @@ async def tools_summary() -> dict[str, Any]:
     reg = ToolRegistry.get()
     env_registry = get_environment_registry()
     tools = reg.list_tools()
-    tools_by_environment = env_registry._tools_by_environment()
     return {
         "total": len(tools),
         "available": len([tool for tool in tools if tool.is_available]),
-        "tools": [_tool_payload(tool, tools_by_environment, env_registry) for tool in tools],
+        "tools": [_tool_payload(tool, env_registry) for tool in tools],
         "environments": env_registry.summary(),
     }
 
@@ -55,5 +53,4 @@ async def get_tool(tool_name: str) -> dict[str, Any]:
     if not tool:
         raise HTTPException(404, f"Tool '{tool_name}' not found")
     env_registry = get_environment_registry()
-    tools_by_environment = env_registry._tools_by_environment()
-    return _tool_payload(tool, tools_by_environment, env_registry)
+    return _tool_payload(tool, env_registry)

@@ -73,6 +73,8 @@ class JobExecution(BaseModel):
     environment_name: str = ""
     environment_kind: str = ""
     environment_target: str = ""
+    environment_tool_instance_name: str = ""
+    environment_tool_instance: dict[str, Any] = Field(default_factory=dict)
     prompt_excerpt: str = ""
     prompt_length: int = 0
     status: str = "queued"  # queued, running, done, failed, cancelled

@@ -251,6 +251,8 @@ async def create_ticket(
                     environment_name=environment_snapshot.get("name", "") if environment_snapshot else "",
                     environment_kind=environment_snapshot.get("kind", "") if environment_snapshot else "",
                     environment_target=environment_snapshot.get("target", "") if environment_snapshot else "",
+                    environment_tool_instance_name=environment_snapshot.get("tool_instance_name", "") if environment_snapshot else "",
+                    environment_tool_instance=environment_snapshot.get("tool_instance", {}) if environment_snapshot else {},
                     prompt_excerpt=job.prompt[:400].strip(),
                     prompt_length=len(job.prompt),
                     status=job.status.value,

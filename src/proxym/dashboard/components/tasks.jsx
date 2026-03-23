@@ -22,15 +22,25 @@ function _resolveJobEnvironment(ticket, job, tools) {
       name: job.environment.name || "",
       kind: job.environment.kind || "",
       target: job.environment.target || "",
+      tool_instance_name: job.environment.tool_instance_name || "",
+      tool_instance: job.environment.tool_instance || null,
     };
   }
 
-  if (job.environment_name || job.environment_kind || job.environment_target) {
+  if (
+    job.environment_name
+    || job.environment_kind
+    || job.environment_target
+    || job.environment_tool_instance_name
+    || job.environment_tool_instance
+  ) {
     return {
       id: job.environment_id || "",
       name: job.environment_name || "",
       kind: job.environment_kind || "",
       target: job.environment_target || "",
+      tool_instance_name: job.environment_tool_instance_name || "",
+      tool_instance: job.environment_tool_instance || null,
     };
   }
 
@@ -258,6 +268,11 @@ function TaskCardMeta({ ticket, ticketJob, tools }) {
         {environment && (
           <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 rounded border border-emerald-100" title={environment.target || environment.name}>
             env: {environment.name}{environment.kind ? ` · ${environment.kind.replace("_", " ")}` : ""}
+          </span>
+        )}
+        {(environment?.tool_instance_name || environment?.tool_instance?.name) && (
+          <span className="px-1.5 py-0.5 bg-blue-50 text-blue-700 rounded border border-blue-100" title={environment.tool_instance?.description || ""}>
+            instance: {environment.tool_instance_name || environment.tool_instance?.name}{environment.tool_instance?.kind ? ` · ${environment.tool_instance.kind}` : ""}
           </span>
         )}
       </div>

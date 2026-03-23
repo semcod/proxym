@@ -159,6 +159,15 @@ class ToolDefinition:
             "description": self.description,
         }
 
+    def get_instance(self, instance_name: str) -> ToolInstance | None:
+        instance_name = (instance_name or "").strip()
+        if not instance_name:
+            return None
+        for instance in self.instances:
+            if instance.name == instance_name:
+                return instance
+        return None
+
 
 # ── Built-in tool definitions ────────────────────────────
 
