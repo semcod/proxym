@@ -1,4 +1,4 @@
-# proxy | 202f 34116L | python:175/javascript:27
+# proxy | 202f 34173L | python:175/javascript:27
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[202]:
   docs/open-webui-tools/proxym_tools.py,75
@@ -36,7 +36,7 @@ M[202]:
   src/proxym/cli/_groups/browser_ctl.py,39
   src/proxym/cli/_groups/context_ctl.py,53
   src/proxym/cli/_groups/diagnostics_ctl.py,102
-  src/proxym/cli/_groups/do_ctl.py,130
+  src/proxym/cli/_groups/do_ctl.py,147
   src/proxym/cli/_groups/observability_ctl.py,40
   src/proxym/cli/_groups/projects_ctl.py,166
   src/proxym/cli/_groups/tickets_ctl.py,181
@@ -70,7 +70,7 @@ M[202]:
   src/proxym/dashboard/_projects_api.py,145
   src/proxym/dashboard/_system.py,105
   src/proxym/dashboard/_tickets_api.py,261
-  src/proxym/dashboard/_tools_api.py,121
+  src/proxym/dashboard/_tools_api.py,127
   src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,66
@@ -80,14 +80,14 @@ M[202]:
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,47
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
-  src/proxym/dashboard/components/home.jsx,219
-  src/proxym/dashboard/components/layout.jsx,76
+  src/proxym/dashboard/components/home.jsx,229
+  src/proxym/dashboard/components/layout.jsx,52
   src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,37
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/projects.jsx,366
   src/proxym/dashboard/components/system.jsx,120
-  src/proxym/dashboard/components/tasks.jsx,256
+  src/proxym/dashboard/components/tasks.jsx,274
   src/proxym/dashboard/components/tickets.jsx,421
   src/proxym/dashboard/components/tools.jsx,215
   src/proxym/dashboard/components/ui.jsx,50
@@ -96,7 +96,7 @@ M[202]:
   src/proxym/dashboard/components/voice_engine.jsx,67
   src/proxym/dashboard/components/voice_schemas.jsx,182
   src/proxym/dashboard/hooks/useDashboardData.js,130
-  src/proxym/dashboard/panel.jsx,30
+  src/proxym/dashboard/panel.jsx,39
   src/proxym/dashboard/tickets.py,308
   src/proxym/dashboard/utils/formatters.js,28
   src/proxym/main.py,162
@@ -111,7 +111,7 @@ M[202]:
   src/proxym/mcp/router.py,74
   src/proxym/mcp/self_server.py,32
   src/proxym/middleware/__init__.py,50
-  src/proxym/observability/__init__.py,221
+  src/proxym/observability/__init__.py,238
   src/proxym/observability/health_events.py,71
   src/proxym/observability/repair_agent.py,271
   src/proxym/observability/watchdog.py,179
@@ -146,7 +146,7 @@ M[202]:
   tests/e2e/test_scenario_error_recovery.py,178
   tests/e2e/test_scenario_multi_tool.py,129
   tests/e2e/test_scenario_observability.py,120
-  tests/e2e/test_scenario_projects.py,172
+  tests/e2e/test_scenario_projects.py,157
   tests/e2e/test_scenario_ticket_lifecycle.py,179
   tests/e2e/test_scenario_tool_execution.py,137
   tests/gui/conftest.py,20
@@ -431,6 +431,12 @@ D:
     i: sys,time,click,proxym.cli._client.make_client,proxym.cli.smart_defaults.{default_priority,detect_ticket_type,resolve_project,resolve_tool}
     e: do_cmd
     _fetch_projects(client)->list[dict]
+    _resolve_all(client;task;project_name;tool_name;task_type;priority)
+    _print_plan(task;project;tool;task_type;priority)
+    _create_ticket(client;task;project;tool;task_type;priority)
+    _dispatch(client;ticket_id;tool)
+    _print_done(job)
+    _follow_job(client;job_id;poll_interval=5;max_polls=120)
     do_cmd(ctx;task;project_name;tool_name;priority;task_type;...+1)
   src/proxym/cli/_groups/observability_ctl.py:
     i: click,proxym.cli.obs_cli
@@ -709,7 +715,7 @@ D:
     update_ticket(ticket_id:str;task:Any=Body(None);title:Any=Body(None);project_id:Any=Body(None);description:Any=Body(None);status:Any=Body(None);...+1)
     delete_ticket(ticket_id:str)
   src/proxym/dashboard/_tools_api.py:
-    i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.tools.{ToolCategory,ToolRegistry},proxym.tools.executor.JobStatus,pydantic.{BaseModel,Field},typing.Any
+    i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.tools.{ToolCategory,ToolRegistry},pydantic.{BaseModel,Field},typing.Any
     e: DispatchRequest,PreviewPromptRequest,list_tools,tools_summary,preview_prompt,dispatch_job,queue_status,list_jobs
     DispatchRequest: 
     PreviewPromptRequest: 
@@ -745,7 +751,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountRow,AccountsPanel
+    e: AccountRow,AccountsPanel,NewAccountForm
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -753,7 +759,7 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentTest,DiagAgentSetup
+    e: DiagAgentSetup,DiagAgentTest
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
@@ -761,32 +767,34 @@ D:
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagExtensions,DiagCopilot
+    e: DiagCopilot,DiagExtensions
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagVSCode,DiagProxy
+    e: DiagProxy,DiagVSCode
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagRow,_diagBadge,_diagWarnBadge
+    e: _diagWarnBadge,_diagBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: QueueMiniCard,RecentActivity,HomeTab,BudgetMiniCard,QuickDo,HealthCard
+    e: HomeTab,QueueMiniCard,RecentActivity,QuickDoFeedback,QuickDo,HealthCard,BudgetMiniCard,QuickDoCompact
+    useQuickDo()
+    QuickDoFeedback()
+    QuickDoCompact()
     QuickDo()
     HealthCard()
     BudgetMiniCard()
     QueueMiniCard()
     RecentActivity()
-    HomeTab()
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,useLogFilter,LogPanel
+    e: LogPanel,LogRow,useLogFilter
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -794,14 +802,14 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,CostSummary,ProvidersCard,OverviewTab,SystemCard
+    e: CostSummary,BudgetCards,OverviewTab,ProvidersCard,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: ProjectsPanel,ProjectCard,useProjects,AddProjectForm
+    e: AddProjectForm,ProjectsPanel,ProjectCard,useProjects
     useProjects()
     ProjectCard()
     AddProjectForm()
@@ -811,13 +819,17 @@ D:
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskTicketCard,TasksPanel,QueueBar,useTasksData
+    e: TaskTicketCard,TasksPanel,TaskCardHeader,useTasksData,TaskStatusActions,TaskCardMeta,TaskInlineLogs,QueueBar
     useTasksData()
+    TaskCardHeader()
+    TaskCardMeta()
+    TaskInlineLogs()
+    TaskJobError()
+    TaskStatusActions()
     TaskTicketCard()
     QueueBar()
-    TasksPanel()
   src/proxym/dashboard/components/tickets.jsx:
-    e: TicketsPanel,useTickets,CreateTicketForm,TicketCard,CreateSprintForm,SprintCard
+    e: CreateTicketForm,CreateSprintForm,SprintCard,TicketsPanel,useTickets,TicketCard
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -825,7 +837,7 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/tools.jsx:
-    e: ToolsPanel,useTools,DispatchForm,JobRow,QueueSummary,ToolCard
+    e: QueueSummary,ToolCard,JobRow,useTools,DispatchForm,ToolsPanel
     useTools()
     ToolCard()
     JobRow()
@@ -833,13 +845,13 @@ D:
     QueueSummary()
     ToolsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,Card,StateBadge,CostBar
+    e: CostBar,StatusBadge,Card,StateBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: VMCard,_compareByName,useVMSelection,_compareByState,_compareByLastStarted,_compareByCreated,VMsPanel,_compareBySize
+    e: _compareBySize,_compareByLastStarted,useVMSort,_compareByCreated,_compareByState,VMCard,VMsPanel,useVMSelection
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -859,13 +871,13 @@ D:
     processInput(text)
     formatToolResult(name;data)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: apiCall,matchDSL,formatToolResult,executeDSL
+    e: executeDSL,matchDSL,formatToolResult,apiCall
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
     formatToolResult(name;data)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useResources,useModels,useProviders,useDashboardData,useHealth,useLogs
+    e: useLogs,useBudget,useDashboardData,useModels,useResources,useProviders,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -876,6 +888,7 @@ D:
   src/proxym/dashboard/panel.jsx:
     e: Dashboard
     Dashboard()
+    _startDashboard()
   src/proxym/dashboard/tickets.py:
     i: json,time,uuid,enum.Enum,pathlib.Path,pydantic.{BaseModel,Field},typing.Any
     e: TicketStatus,TicketPriority,TicketType,SprintStatus,ToolAssignment,TicketComment,Ticket,Sprint
@@ -885,7 +898,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDuration,formatDate,formatSize
+    e: formatDate,formatSize,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -956,7 +969,7 @@ D:
     AuthMiddleware: __init__(2),_accepted_tokens(0),dispatch(2)  # Simple bearer token auth (matches Lit...
     CostTrackingMiddleware: dispatch(2)  # Log request timing and attach cost he...
   src/proxym/observability/__init__.py:
-    i: asyncio,functools,time,traceback,structlog,collections.deque,typing.{Any,Callable}
+    i: asyncio,functools,time,traceback,typing,structlog,collections.deque,typing.{Any,Callable}
     e: _LOG_BUFFER,get_log_buffer,get_error_summary,log_call,log_endpoint,retry_with_log
     get_log_buffer(limit:int=100;level:Any=None)->list[dict]
     get_error_summary()->dict[str, Any]

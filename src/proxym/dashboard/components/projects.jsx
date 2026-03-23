@@ -27,150 +27,184 @@ function useProjects() {
   return { projects, loading, refresh };
 }
 
-// ── ProjectCard ──────────────────────────────────────────────
-function ProjectCard({ project, onRefresh }) {
-  const [showQuickTask, setShowQuickTask] = useState(false);
-  const [task, setTask] = useState("");
-  const [tool, setTool] = useState(project.default_tool || "aider");
-  const [priority, setPriority] = useState("medium");
-  const [creating, setCreating] = useState(false);
-  const [tickets, setTickets] = useState(null);
-  const [showTickets, setShowTickets] = useState(false);
+// ── ProjectHeader — name, type badge, stack tags, status ─────
 
-  const handleQuickTask = async () => {
-    if (!task.trim()) return;
-    setCreating(true);
-    try {
-      await post(`/dashboard/projects/${project.id}/tickets`, {
-        task: task.trim(),
-        tool: tool,
-        priority: priority,
-      });
-      setTask("");
-      setShowQuickTask(false);
-      onRefresh();
-    } catch (e) {
-      console.error("Failed to create task:", e);
-    }
-    setCreating(false);
-  };
-
-  const loadTickets = async () => {
-    if (showTickets) { setShowTickets(false); return; }
-    try {
-      const data = await get(`/dashboard/projects/${project.id}/tickets`);
-      setTickets(Array.isArray(data) ? data : []);
-      setShowTickets(true);
-    } catch (e) {
-      console.error("Failed to load tickets:", e);
-    }
-  };
-
-  const icon = SOURCE_ICONS[project.source_type] || "\u{1F4C1}";
-
+function ProjectHeader({ project }) {
+  const icon = SOURCE_ICONS[project.source_type] || "📁";
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow">
-      {/* Header */}
-      <div className="flex items-start justify-between">
-        <div className="flex-1 min-w-0">
-          <div className="flex items-center gap-2 mb-1">
-            <span className="text-lg">{icon}</span>
-            <h4 className="font-semibold text-gray-900 truncate">{project.name}</h4>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{project.source_type}</span>
-            {project.has_git && <span className="text-xs px-1.5 py-0.5 bg-emerald-50 text-emerald-600 rounded">git</span>}
-          </div>
-          {/* Stack tags */}
-          <div className="flex flex-wrap gap-1 mb-1">
-            {(project.stack || []).map(s => (
-              <span key={s} className="text-xs px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded">{s}</span>
-            ))}
-            {(project.frameworks || []).map(f => (
-              <span key={f} className="text-xs px-1.5 py-0.5 bg-purple-50 text-purple-600 rounded">{f}</span>
-            ))}
-          </div>
+    <div className="flex items-start justify-between">
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center gap-2 mb-1">
+          <span className="text-lg">{icon}</span>
+          <h4 className="font-semibold text-gray-900 truncate">{project.name}</h4>
+          <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-500">{project.source_type}</span>
+          {project.has_git && <span className="text-xs px-1.5 py-0.5 bg-emerald-50 text-emerald-600 rounded">git</span>}
         </div>
-        <div className="flex items-center gap-1">
-          {project.status === "error" && <span className="text-xs px-2 py-0.5 bg-red-100 text-red-600 rounded">error</span>}
-          {project.status === "archived" && <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded">archived</span>}
+        <div className="flex flex-wrap gap-1 mb-1">
+          {(project.stack || []).map(s => (
+            <span key={s} className="text-xs px-1.5 py-0.5 bg-blue-50 text-blue-600 rounded">{s}</span>
+          ))}
+          {(project.frameworks || []).map(f => (
+            <span key={f} className="text-xs px-1.5 py-0.5 bg-purple-50 text-purple-600 rounded">{f}</span>
+          ))}
         </div>
       </div>
+      <div className="flex items-center gap-1">
+        {project.status === "error" && <span className="text-xs px-2 py-0.5 bg-red-100 text-red-600 rounded">error</span>}
+        {project.status === "archived" && <span className="text-xs px-2 py-0.5 bg-gray-100 text-gray-500 rounded">archived</span>}
+      </div>
+    </div>
+  );
+}
 
-      {/* Path */}
+// ── ProjectMeta — path + stats row ──────────────────────────
+
+function ProjectMeta({ project }) {
+  return (
+    <div>
       <div className="text-xs text-gray-400 mt-1 truncate font-mono">
         {project.source_path}
         {project.local_path && project.local_path !== project.source_path && (
           <span> &rarr; {project.local_path}</span>
         )}
       </div>
-
-      {/* Stats row */}
       <div className="flex items-center gap-3 mt-2 text-xs text-gray-500">
         <span>{project.ticket_count || 0} tickets</span>
         {project.default_tool && <span>tool: <span className="font-medium text-indigo-600">{project.default_tool}</span></span>}
         {project.description && <span className="truncate">{project.description}</span>}
       </div>
+    </div>
+  );
+}
 
-      {/* Actions */}
+// ── ProjectQuickTask — inline task creation form ─────────────
+
+function ProjectQuickTask({ projectId, defaultTool, onCreated }) {
+  const [task, setTask] = useState("");
+  const [tool, setTool] = useState(defaultTool || "aider");
+  const [priority, setPriority] = useState("medium");
+  const [creating, setCreating] = useState(false);
+
+  const handleCreate = async () => {
+    if (!task.trim()) return;
+    setCreating(true);
+    try {
+      await post(`/dashboard/projects/${projectId}/tickets`, {
+        task: task.trim(), tool, priority,
+      });
+      setTask("");
+      if (onCreated) onCreated();
+    } catch (e) {
+      console.error("Failed to create task:", e);
+    }
+    setCreating(false);
+  };
+
+  return (
+    <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
+      <div className="flex gap-2">
+        <input value={task} onChange={e => setTask(e.target.value)}
+          placeholder="What to do?"
+          className="flex-1 px-3 py-1.5 border rounded text-sm bg-white"
+          onKeyDown={e => e.key === "Enter" && handleCreate()}
+          autoFocus />
+        <select value={tool} onChange={e => setTool(e.target.value)}
+          className="px-2 py-1.5 border rounded text-xs bg-white">
+          {PROJECT_TOOLS.map(t => <option key={t} value={t}>{t}</option>)}
+        </select>
+        <select value={priority} onChange={e => setPriority(e.target.value)}
+          className="px-2 py-1.5 border rounded text-xs bg-white">
+          <option value="low">low</option>
+          <option value="medium">medium</option>
+          <option value="high">high</option>
+          <option value="critical">critical</option>
+        </select>
+        <button onClick={handleCreate} disabled={creating || !task.trim()}
+          className="px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 disabled:opacity-50">
+          {creating ? "..." : "Create"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+// ── ProjectTicketRow — single ticket in list ─────────────────
+
+const _TICKET_STATUS_CLASS = {
+  done: "bg-emerald-100 text-emerald-700",
+  in_progress: "bg-amber-100 text-amber-700",
+};
+
+function ProjectTicketRow({ ticket }) {
+  const cls = _TICKET_STATUS_CLASS[ticket.status] || "bg-gray-100 text-gray-600";
+  return (
+    <div className="flex items-center gap-2 text-xs p-2 bg-gray-50 rounded">
+      <span className="font-mono text-gray-400">{ticket.id}</span>
+      <span className={`px-1.5 py-0.5 rounded ${cls}`}>{ticket.status}</span>
+      <span className="truncate text-gray-700">{ticket.title || ticket.task}</span>
+      {ticket.assigned_tool && <span className="text-indigo-500">{ticket.assigned_tool.tool}</span>}
+    </div>
+  );
+}
+
+// ── ProjectTicketList — load + display tickets ───────────────
+
+function ProjectTicketList({ projectId }) {
+  const [tickets, setTickets] = useState(null);
+
+  useEffect(() => {
+    const load = async () => {
+      try {
+        const data = await get(`/dashboard/projects/${projectId}/tickets`);
+        setTickets(Array.isArray(data) ? data : []);
+      } catch (e) {
+        console.error("Failed to load tickets:", e);
+      }
+    };
+    load();
+  }, [projectId]);
+
+  if (tickets === null) return <p className="text-xs text-gray-400 mt-2">Loading...</p>;
+  if (tickets.length === 0) return <p className="text-xs text-gray-400 italic mt-3">No tickets for this project.</p>;
+
+  return (
+    <div className="mt-3 space-y-1">
+      {tickets.map(t => <ProjectTicketRow key={t.id} ticket={t} />)}
+    </div>
+  );
+}
+
+// ── ProjectCard — thin composition shell ─────────────────────
+
+function ProjectCard({ project, onRefresh }) {
+  const [showQuickTask, setShowQuickTask] = useState(false);
+  const [showTickets, setShowTickets] = useState(false);
+
+  return (
+    <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow">
+      <ProjectHeader project={project} />
+      <ProjectMeta project={project} />
+
       <div className="flex items-center gap-2 mt-3">
         <button onClick={() => setShowQuickTask(!showQuickTask)}
           className="text-xs px-2.5 py-1 bg-blue-600 text-white rounded hover:bg-blue-700">
           + Quick task
         </button>
-        <button onClick={loadTickets}
+        <button onClick={() => setShowTickets(!showTickets)}
           className="text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200">
           {showTickets ? "Hide tickets" : "Tickets"}
         </button>
       </div>
 
-      {/* Quick task form (inline) */}
       {showQuickTask && (
-        <div className="mt-3 p-3 bg-blue-50 rounded-lg border border-blue-100">
-          <div className="flex gap-2">
-            <input
-              value={task} onChange={e => setTask(e.target.value)}
-              placeholder="What to do?"
-              className="flex-1 px-3 py-1.5 border rounded text-sm bg-white"
-              onKeyDown={e => e.key === "Enter" && handleQuickTask()}
-              autoFocus
-            />
-            <select value={tool} onChange={e => setTool(e.target.value)}
-              className="px-2 py-1.5 border rounded text-xs bg-white">
-              {PROJECT_TOOLS.map(t => <option key={t} value={t}>{t}</option>)}
-            </select>
-            <select value={priority} onChange={e => setPriority(e.target.value)}
-              className="px-2 py-1.5 border rounded text-xs bg-white">
-              <option value="low">low</option>
-              <option value="medium">medium</option>
-              <option value="high">high</option>
-              <option value="critical">critical</option>
-            </select>
-            <button onClick={handleQuickTask} disabled={creating || !task.trim()}
-              className="px-3 py-1.5 bg-blue-600 text-white text-xs rounded hover:bg-blue-700 disabled:opacity-50">
-              {creating ? "..." : "Create"}
-            </button>
-          </div>
-        </div>
+        <ProjectQuickTask
+          projectId={project.id}
+          defaultTool={project.default_tool}
+          onCreated={() => { setShowQuickTask(false); onRefresh(); }}
+        />
       )}
 
-      {/* Tickets list */}
-      {showTickets && tickets && (
-        <div className="mt-3 space-y-1">
-          {tickets.length === 0 ? (
-            <p className="text-xs text-gray-400 italic">No tickets for this project.</p>
-          ) : tickets.map(t => (
-            <div key={t.id} className="flex items-center gap-2 text-xs p-2 bg-gray-50 rounded">
-              <span className="font-mono text-gray-400">{t.id}</span>
-              <span className={`px-1.5 py-0.5 rounded ${
-                t.status === "done" ? "bg-emerald-100 text-emerald-700" :
-                t.status === "in_progress" ? "bg-amber-100 text-amber-700" :
-                "bg-gray-100 text-gray-600"
-              }`}>{t.status}</span>
-              <span className="truncate text-gray-700">{t.title || t.task}</span>
-              {t.assigned_tool && <span className="text-indigo-500">{t.assigned_tool.tool}</span>}
-            </div>
-          ))}
-        </div>
-      )}
+      {showTickets && <ProjectTicketList projectId={project.id} />}
     </div>
   );
 }

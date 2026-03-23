@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T10:35:54Z'
+  analyzed_at: '2026-03-23T10:45:14Z'
   tool: code2llm
   stats:
-    files: 124
-    lines: 35171
-    functions: 1098
+    files: 125
+    lines: 35347
+    functions: 1113
     classes: 106
 health:
-  cc_avg: 3.8
-  critical_count: 74
+  cc_avg: 3.7
+  critical_count: 71
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -26,11 +26,6 @@ health:
     target: VoiceChat
     value: 54
     limit: 10
-    severity: critical
-  - type: cc_exceeded
-    target: TaskTicketCard
-    value: 36
-    limit: 15
     severity: critical
   - type: cc_exceeded
     target: LogPanel
@@ -51,11 +46,6 @@ health:
     target: DiagRooConfig
     value: 29
     limit: 15
-    severity: critical
-  - type: high_fan_out
-    target: do_cmd
-    value: 29
-    limit: 10
     severity: critical
   - type: high_fan_out
     target: run_all_tests
@@ -88,11 +78,6 @@ health:
     limit: 10
     severity: critical
   - type: cc_exceeded
-    target: do_cmd
-    value: 24
-    limit: 15
-    severity: error
-  - type: cc_exceeded
     target: QuickDo
     value: 23
     limit: 15
@@ -114,6 +99,21 @@ health:
     severity: error
   - type: cc_exceeded
     target: table_body_rows
+    value: 21
+    limit: 15
+    severity: error
+  - type: cc_exceeded
+    target: no_rows
+    value: 21
+    limit: 15
+    severity: error
+  - type: cc_exceeded
+    target: footer
+    value: 21
+    limit: 15
+    severity: error
+  - type: cc_exceeded
+    target: ratio_columns
     value: 21
     limit: 15
     severity: error
@@ -228,69 +228,6 @@ modules:
   - name: sc
     type: function
     cc: 4
-- path: src/proxym/dashboard/components/tasks.jsx
-  lines: 300
-  classes: 0
-  methods: 17
-  cc_max: 36
-  inbound_deps: 0
-  exports:
-  - name: useTasksData
-    type: function
-    cc: 9
-    fan_out: 14
-  - name: refresh
-    type: function
-    cc: 9
-  - name: timer
-    type: function
-    cc: 9
-  - name: TaskTicketCard
-    type: function
-    cc: 36
-    flag: split
-    fan_out: 15
-  - name: ticketJob
-    type: function
-    cc: 12
-  - name: hasRunningJob
-    type: function
-    cc: 12
-  - name: j
-    type: function
-    cc: 1
-  - name: handleStatusChange
-    type: function
-    cc: 2
-  - name: statusColor
-    type: function
-    cc: 2
-  - name: priorityColor
-    type: function
-    cc: 2
-  - name: typeIcon
-    type: function
-    cc: 2
-  - name: QueueBar
-    type: function
-    cc: 11
-  - name: byStatus
-    type: function
-    cc: 2
-  - name: TasksPanel
-    type: function
-    cc: 21
-    flag: split
-    fan_out: 15
-  - name: filtered
-    type: function
-    cc: 2
-  - name: boardColumns
-    type: function
-    cc: 2
-  - name: handleStartStop
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/logs.jsx
   lines: 158
   classes: 0
@@ -520,18 +457,6 @@ modules:
   - name: issues
     type: function
     cc: 3
-- path: src/proxym/cli/_groups/do_ctl.py
-  lines: 163
-  classes: 0
-  methods: 2
-  cc_max: 24
-  inbound_deps: 0
-  exports:
-  - name: do_cmd
-    type: function
-    cc: 24
-    flag: split
-    fan_out: 29
 - path: src/proxym/dashboard/components/home.jsx
   lines: 247
   classes: 0
@@ -837,6 +762,82 @@ modules:
   - name: width
     type: function
     cc: 2
+- path: src/proxym/dashboard/components/tasks.jsx
+  lines: 327
+  classes: 0
+  methods: 22
+  cc_max: 21
+  inbound_deps: 0
+  exports:
+  - name: useTasksData
+    type: function
+    cc: 9
+    fan_out: 14
+  - name: refresh
+    type: function
+    cc: 9
+  - name: timer
+    type: function
+    cc: 9
+  - name: TaskCardHeader
+    type: function
+    cc: 6
+  - name: statusColor
+    type: function
+    cc: 1
+  - name: priorityColor
+    type: function
+    cc: 1
+  - name: typeIcon
+    type: function
+    cc: 1
+  - name: TaskCardMeta
+    type: function
+    cc: 5
+  - name: TaskInlineLogs
+    type: function
+    cc: 12
+  - name: j
+    type: function
+    cc: 1
+  - name: TaskJobError
+    type: function
+    cc: 2
+  - name: TaskStatusActions
+    type: function
+    cc: 4
+  - name: handleStatusChange
+    type: function
+    cc: 2
+  - name: TaskTicketCard
+    type: function
+    cc: 7
+  - name: ticketJob
+    type: function
+    cc: 2
+  - name: isActive
+    type: function
+    cc: 2
+  - name: QueueBar
+    type: function
+    cc: 11
+  - name: byStatus
+    type: function
+    cc: 2
+  - name: TasksPanel
+    type: function
+    cc: 21
+    flag: split
+    fan_out: 15
+  - name: filtered
+    type: function
+    cc: 2
+  - name: boardColumns
+    type: function
+    cc: 2
+  - name: handleStartStop
+    type: function
+    cc: 2
 - path: src/proxym/projects/__init__.py
   lines: 281
   classes: 4
@@ -1098,9 +1099,9 @@ modules:
     cc: 14
     fan_out: 11
 - path: src/proxym/dashboard/panel.jsx
-  lines: 42
+  lines: 53
   classes: 0
-  methods: 6
+  methods: 7
   cc_max: 14
   inbound_deps: 0
   exports:
@@ -1781,6 +1782,17 @@ modules:
   - name: generate_app_data_sync
     type: function
     cc: 8
+- path: src/proxym/cli/_groups/do_ctl.py
+  lines: 182
+  classes: 0
+  methods: 8
+  cc_max: 8
+  inbound_deps: 0
+  exports:
+  - name: do_cmd
+    type: function
+    cc: 8
+    fan_out: 12
 - path: src/proxym/cli/_groups/projects_ctl.py
   lines: 205
   classes: 0
@@ -2284,7 +2296,7 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/observability/__init__.py
-  lines: 279
+  lines: 300
   classes: 0
   methods: 8
   cc_max: 7
@@ -2299,7 +2311,7 @@ modules:
   - name: log_call
     type: function
     cc: 1
-    fan_out: 11
+    fan_out: 18
   - name: log_endpoint
     type: function
     cc: 1
@@ -2633,12 +2645,15 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 84
+  lines: 81
   classes: 0
-  methods: 3
+  methods: 4
   cc_max: 6
   inbound_deps: 0
   exports:
+  - name: ALL_TAB_IDS
+    type: function
+    cc: 3
   - name: DashboardHeader
     type: function
     cc: 3
@@ -3164,7 +3179,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/_tools_api.py
-  lines: 176
+  lines: 182
   classes: 2
   methods: 13
   cc_max: 3
@@ -3604,6 +3619,19 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: scripts/evaluate_llm_work.sh
+  lines: 115
+  classes: 0
+  methods: 2
+  cc_max: 0
+  inbound_deps: 1
+  exports:
+  - name: check
+    type: function
+    cc: 0
+  - name: skip
+    type: function
+    cc: 0
 - path: scripts/jetson-entrypoint.sh
   lines: 43
   classes: 0
@@ -3709,10 +3737,6 @@ hotspots:
 - name: VoiceChat
   fan_out: 54
   note: Orchestrates 54 calls
-- name: do_cmd
-  fan_out: 29
-  note: "One command to rule them all.\n\n\b\nExamples:\n  proxym do \"fix crash in\
-    \ /health end"
 - name: run_all_tests
   fan_out: 28
   note: Run all diagnostic tests and return comprehensive status.
@@ -3735,6 +3759,10 @@ hotspots:
 - name: create_ticket
   fan_out: 18
   note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
+- name: log_call
+  fan_out: 18
+  note: "Dekorator logujący wywołanie, czas i błędy.\n\nUżycie:\n    @log_call()\n\
+    \    def my_"
 - name: TicketsPanel
   fan_out: 18
   note: Orchestrates 18 calls
@@ -3748,10 +3776,6 @@ refactoring:
     impact: high
     effort: low
     module: voice.jsx
-  - action: Split TaskTicketCard (CC=36 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
   - action: Split LogPanel (CC=34 → target CC<10)
     impact: high
     effort: low
@@ -3783,10 +3807,6 @@ refactoring:
     impact: medium
     effort: low
     module: _diag_providers.py
-  - action: Split do_cmd (CC=24 → target CC<10)
-    impact: medium
-    effort: low
-    module: do_ctl.py
   - action: Split processInput (CC=20 → target CC<10)
     impact: medium
     effort: low
@@ -3799,6 +3819,14 @@ refactoring:
     impact: medium
     effort: low
     module: tasks.jsx
+  - action: Split formatToolResult (CC=19 → target CC<10)
+    impact: medium
+    effort: low
+    module: voice_engine.jsx
+  - action: Split table (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: coverage_html_cb_dd2e7eb5.js
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -3811,7 +3839,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.8
-  critical: 74
-  lines: 35171
+  cc_avg: 3.7
+  critical: 71
+  lines: 35347
   note: Automated analysis

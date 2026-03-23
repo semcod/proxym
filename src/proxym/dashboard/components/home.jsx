@@ -1,15 +1,15 @@
 // components/home.jsx — HomeTab: Quick Action bar, health/budget/queue cards, recent activity.
 // Depends on: React (useState, useEffect, useCallback), Card, StatusBadge, CostBar, get, post
 
-// ── QuickDo — reusable "what to do?" form ────────────────────
+// ── useQuickDo — shared submit logic ─────────────────────────
 
-function QuickDo({ projectId, projectName, onCreated, compact }) {
+function useQuickDo({ projectId, onCreated }) {
   const [task, setTask] = useState("");
   const [tool, setTool] = useState("auto");
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
 
-  const handleSubmit = async () => {
+  const submit = async () => {
     if (!task.trim() || submitting) return;
     setSubmitting(true);
     setFeedback(null);
@@ -18,8 +18,9 @@ function QuickDo({ projectId, projectName, onCreated, compact }) {
     if (tool !== "auto") payload.tool = tool;
     try {
       const r = await post("/dashboard/tickets", payload);
-      if (r && r.id) {
-        setFeedback({ ok: true, text: `✅ ${r.id} created` + (r.assigned_tool ? ` → ${r.assigned_tool.tool}` : "") });
+      if (r?.id) {
+        const toolInfo = r.assigned_tool ? ` -> ${r.assigned_tool.tool}` : "";
+        setFeedback({ ok: true, text: `${r.id} created${toolInfo}` });
         setTask("");
         if (onCreated) onCreated(r);
       } else {
@@ -32,36 +33,56 @@ function QuickDo({ projectId, projectName, onCreated, compact }) {
     setTimeout(() => setFeedback(null), 4000);
   };
 
-  if (compact) {
-    return (
-      <div className="flex gap-2 items-center">
-        <input value={task} onChange={e => setTask(e.target.value)}
-          onKeyDown={e => e.key === "Enter" && handleSubmit()}
-          placeholder="Quick task…" className="flex-1 px-3 py-1.5 border rounded text-sm" />
-        <select value={tool} onChange={e => setTool(e.target.value)}
-          className="px-2 py-1.5 border rounded text-sm text-gray-600">
-          <option value="auto">Auto</option>
-          <option value="aider">Aider</option>
-          <option value="claude-code">Claude Code</option>
-        </select>
-        <button onClick={handleSubmit} disabled={!task.trim() || submitting}
-          className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap">
-          {submitting ? "…" : "▶ Go"}
-        </button>
-        {feedback && <span className={`text-xs ${feedback.ok ? "text-emerald-600" : "text-red-500"}`}>{feedback.text}</span>}
-      </div>
-    );
-  }
+  const onKey = (e) => { if (e.key === "Enter") submit(); };
+  const canSubmit = task.trim() && !submitting;
+  return { task, setTask, tool, setTool, submitting, feedback, submit, onKey, canSubmit };
+}
 
+// ── QuickDoFeedback — feedback text ──────────────────────────
+
+function QuickDoFeedback({ feedback, className }) {
+  if (!feedback) return null;
+  const color = feedback.ok ? "text-emerald-600" : "text-red-500";
+  return <span className={`${color} ${className || "text-xs"}`}>{feedback.text}</span>;
+}
+
+// ── QuickDoCompact — inline version for Tasks tab ────────────
+
+function QuickDoCompact({ projectId, onCreated }) {
+  const q = useQuickDo({ projectId, onCreated });
+  return (
+    <div className="flex gap-2 items-center">
+      <input value={q.task} onChange={e => q.setTask(e.target.value)} onKeyDown={q.onKey}
+        placeholder="Quick task..." className="flex-1 px-3 py-1.5 border rounded text-sm" />
+      <select value={q.tool} onChange={e => q.setTool(e.target.value)}
+        className="px-2 py-1.5 border rounded text-sm text-gray-600">
+        <option value="auto">Auto</option>
+        <option value="aider">Aider</option>
+        <option value="claude-code">Claude Code</option>
+      </select>
+      <button onClick={q.submit} disabled={!q.canSubmit}
+        className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap">
+        {q.submitting ? "..." : "Go"}
+      </button>
+      <QuickDoFeedback feedback={q.feedback} />
+    </div>
+  );
+}
+
+// ── QuickDo — full version with gradient card ────────────────
+
+function QuickDo({ projectId, onCreated, compact }) {
+  if (compact) return <QuickDoCompact projectId={projectId} onCreated={onCreated} />;
+
+  const q = useQuickDo({ projectId, onCreated });
   return (
     <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
       <h3 className="text-sm font-semibold text-blue-900 mb-3">Quick Action</h3>
       <div className="flex gap-3 items-center">
-        <input value={task} onChange={e => setTask(e.target.value)}
-          onKeyDown={e => e.key === "Enter" && handleSubmit()}
+        <input value={q.task} onChange={e => q.setTask(e.target.value)} onKeyDown={q.onKey}
           placeholder="What to do?  e.g. fix crash in /health endpoint"
           className="flex-1 px-4 py-2.5 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none" autoFocus />
-        <select value={tool} onChange={e => setTool(e.target.value)}
+        <select value={q.tool} onChange={e => q.setTool(e.target.value)}
           className="px-3 py-2.5 border border-blue-200 rounded-lg text-sm text-gray-600">
           <option value="auto">Tool: Auto</option>
           <option value="aider">Aider</option>
@@ -69,14 +90,12 @@ function QuickDo({ projectId, projectName, onCreated, compact }) {
           <option value="windsurf">Windsurf</option>
           <option value="cursor">Cursor</option>
         </select>
-        <button onClick={handleSubmit} disabled={!task.trim() || submitting}
+        <button onClick={q.submit} disabled={!q.canSubmit}
           className="px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap">
-          {submitting ? "Creating…" : "▶ Go"}
+          {q.submitting ? "Creating..." : "Go"}
         </button>
       </div>
-      {feedback && (
-        <div className={`mt-2 text-sm ${feedback.ok ? "text-emerald-700" : "text-red-600"}`}>{feedback.text}</div>
-      )}
+      <QuickDoFeedback feedback={q.feedback} className="mt-2 text-sm" />
     </div>
   );
 }
@@ -172,6 +191,49 @@ function QueueMiniCard() {
   );
 }
 
+// ── RecentActivity helpers ───────────────────────────────────
+
+const _JOB_ICONS = { done: "ok", failed: "x", running: ">", queued: "o" };
+
+function _jobIcon(status) { return _JOB_ICONS[status] || "?"; }
+
+function _fmtTime(ts) {
+  if (!ts) return "";
+  const ms = (typeof ts === "number" && ts < 1e12) ? ts * 1000 : ts;
+  return new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+
+function _ticketToEvent(t) {
+  return {
+    ts: t.created_at || 0,
+    icon: "T",
+    text: `${t.id?.slice(0, 12) || "?"} "${t.title || t.task || "?"}"`,
+    sub: t.status,
+  };
+}
+
+function _jobToEvent(j) {
+  return {
+    ts: j.started_at || j.created_at || 0,
+    icon: _jobIcon(j.status),
+    text: `${j.tool || "?"} ${j.status} ${j.ticket_id?.slice(0, 12) || ""}`,
+    sub: j.duration_s > 0 ? `${j.duration_s}s` : "",
+  };
+}
+
+// ── ActivityRow ──────────────────────────────────────────────
+
+function ActivityRow({ event }) {
+  return (
+    <div className="flex items-center gap-3 text-sm">
+      <span className="text-xs text-gray-400 w-12 text-right font-mono">{_fmtTime(event.ts)}</span>
+      <span className="w-4 text-center">{event.icon}</span>
+      <span className="text-gray-700 truncate flex-1">{event.text}</span>
+      {event.sub && <span className="text-xs text-gray-400">{event.sub}</span>}
+    </div>
+  );
+}
+
 // ── RecentActivity ───────────────────────────────────────────
 
 function RecentActivity() {
@@ -183,20 +245,9 @@ function RecentActivity() {
         get("/dashboard/tickets?limit=10"),
         get("/dashboard/tools/queue"),
       ]);
-      const tickets = (ticketData?.tickets || []).map(t => ({
-        ts: t.created_at || 0, icon: "📋",
-        text: `${t.id?.slice(0, 12) || "?"} "${t.title || t.task || "?"}"`,
-        sub: t.status,
-      }));
-      const jobs = (jobData?.recent_jobs || []).map(j => ({
-        ts: j.started_at || j.created_at || 0,
-        icon: j.status === "done" ? "✅" : j.status === "failed" ? "❌" : j.status === "running" ? "🚀" : "○",
-        text: `${j.tool || "?"} ${j.status} ${j.ticket_id?.slice(0, 12) || ""}`,
-        sub: j.duration_s > 0 ? `${j.duration_s}s` : "",
-      }));
-      const merged = [...tickets, ...jobs]
-        .sort((a, b) => b.ts - a.ts)
-        .slice(0, 10);
+      const tickets = (ticketData?.tickets || []).map(_ticketToEvent);
+      const jobs = (jobData?.recent_jobs || []).map(_jobToEvent);
+      const merged = [...tickets, ...jobs].sort((a, b) => b.ts - a.ts).slice(0, 10);
       setEvents(merged);
     };
     load();
@@ -204,26 +255,13 @@ function RecentActivity() {
     return () => clearInterval(timer);
   }, []);
 
-  const fmtTime = (ts) => {
-    if (!ts) return "";
-    const d = new Date(typeof ts === "number" && ts < 1e12 ? ts * 1000 : ts);
-    return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-  };
-
   return (
     <Card title="Recent Activity">
       {events.length === 0 ? (
         <p className="text-sm text-gray-400">No recent activity. Use Quick Action above to start.</p>
       ) : (
         <div className="space-y-1.5">
-          {events.map((e, i) => (
-            <div key={i} className="flex items-center gap-3 text-sm">
-              <span className="text-xs text-gray-400 w-12 text-right font-mono">{fmtTime(e.ts)}</span>
-              <span>{e.icon}</span>
-              <span className="text-gray-700 truncate flex-1">{e.text}</span>
-              {e.sub && <span className="text-xs text-gray-400">{e.sub}</span>}
-            </div>
-          ))}
+          {events.map((e, i) => <ActivityRow key={`${e.ts}-${i}`} event={e} />)}
         </div>
       )}
     </Card>

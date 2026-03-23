@@ -77,16 +77,72 @@ check "e2e scenarios (all)"    "$PYTEST tests/e2e/"
 
 echo ""
 echo "=== Poziom 4: REST API (jeśli serwer działa) ==="
-if curl -sf http://localhost:4000/health >/dev/null 2>&1; then
-  check "GET /health"               "curl -sf http://localhost:4000/health"
-  check "GET /v1/models"            "curl -sf http://localhost:4000/v1/models"
-  check "GET /dashboard"            "curl -sf http://localhost:4000/dashboard"
-  check "GET /dashboard/projects"   "curl -sf http://localhost:4000/dashboard/projects"
-  check "GET /dashboard/tickets"    "curl -sf http://localhost:4000/dashboard/tickets"
-  check "GET /dashboard/tools"      "curl -sf http://localhost:4000/dashboard/tools"
-  check "GET /observability/health-summary" "curl -sf -H 'Authorization: Bearer sk-proxy-local-dev' http://localhost:4000/observability/health-summary"
+BASE="http://localhost:4000"
+AUTH="Authorization: Bearer sk-proxy-local-dev"
+if curl -sf $BASE/health >/dev/null 2>&1; then
+  check "GET /health"               "curl -sf $BASE/health"
+  check "GET /v1/models"            "curl -sf $BASE/v1/models"
+  check "GET /dashboard"            "curl -sf $BASE/dashboard"
+  check "GET /dashboard/projects"   "curl -sf $BASE/dashboard/projects"
+  check "GET /dashboard/tickets"    "curl -sf $BASE/dashboard/tickets"
+  check "GET /dashboard/tools"      "curl -sf $BASE/dashboard/tools"
+  check "GET /observability/health-summary" "curl -sf -H '$AUTH' $BASE/observability/health-summary"
+  check "GET /observability/errors"  "curl -sf -H '$AUTH' $BASE/observability/errors"
+  check "GET /observability/logs"    "curl -sf -H '$AUTH' $BASE/observability/logs"
 else
   skip "REST API tests" "server not running (start with: make up)"
+fi
+
+echo ""
+echo "=== Poziom 5: CLI workflow (jeśli serwer działa) ==="
+PROXYM=".venv/bin/proxym"
+if curl -sf $BASE/health >/dev/null 2>&1 && [ -x "$PROXYM" ]; then
+  # 5a. Skanuj projekty z /home/tom/github/wronai
+  check "proxym project scan"       "$PROXYM project scan /home/tom/github/wronai"
+  check "proxym project list"       "$PROXYM project list"
+
+  # 5b. Utwórz ticket testowy na projekcie proxym
+  TICKET_OUT=$($PROXYM ticket add 'Evaluate: test ticket — auto-created by evaluate_llm_work.sh' -p proxym --type task 2>&1)
+  TICKET_ID=$(echo "$TICKET_OUT" | grep -oP '[a-f0-9]{8}' | head -1)
+  if [ -n "$TICKET_ID" ]; then
+    echo "  ✅ ticket created: $TICKET_ID"
+    PASS=$((PASS+1))
+  else
+    echo "  ❌ ticket create failed: $TICKET_OUT"
+    FAIL=$((FAIL+1))
+  fi
+
+  check "proxym ticket list"         "$PROXYM ticket list"
+  check "proxym ticket board"        "$PROXYM ticket board"
+
+  # 5c. Observability
+  check "proxym obs errors"          "$PROXYM obs errors"
+  check "proxym obs health"          "$PROXYM obs health"
+  check "proxym obs logs -n 5"       "$PROXYM obs logs -n 5"
+
+  # 5d. Queue
+  check "proxym q (queue)"           "$PROXYM q"
+
+  # 5e. Dry-run dispatch
+  check "proxym do --dry-run"        "$PROXYM do 'evaluate test task' --on proxym --dry-run"
+
+  # 5f. Multi-project ticket creation
+  for proj in clonebox code2llm stts toonic devix; do
+    OUT=$($PROXYM ticket add "Evaluate: auto-test docs update for $proj" -p $proj --type docs 2>&1)
+    TID=$(echo "$OUT" | grep -oP '[a-f0-9]{8}' | head -1)
+    if [ -n "$TID" ]; then
+      echo "  ✅ ticket $proj: $TID"
+      PASS=$((PASS+1))
+    else
+      echo "  ❌ ticket $proj failed: $OUT"
+      FAIL=$((FAIL+1))
+    fi
+  done
+
+  # 5g. Cleanup — delete test tickets (optional, tickety nie zaśmiecają)
+  # proxym ticket delete $TICKET_ID
+else
+  skip "CLI workflow tests" "server not running or proxym not installed"
 fi
 
 echo ""

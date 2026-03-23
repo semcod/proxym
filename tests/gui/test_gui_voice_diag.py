@@ -272,20 +272,20 @@ class TestDashboardHTMLIntegrity:
         content = client.get("/proxym-dashboard.jsx").text
         assert "VoiceChat" in content
         assert "DiagnosticsPanel" in content
-        assert "OverviewTab" in content
+        assert "HomeTab" in content
         assert "AccountsPanel" in content
         assert "VMsPanel" in content
 
     def test_layout_jsx_has_all_tabs(self, client):
         """layout.jsx should define all tab IDs."""
         content = client.get("/dashboard-layout.jsx").text
-        for tab_id in ["overview", "accounts", "models", "vms", "voice", "diagnostics"]:
+        for tab_id in ["home", "accounts", "models", "vms", "voice", "diagnostics"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from layout.jsx"
 
     def test_hook_js_valid_tabs_complete(self, client):
         """useDashboardData hook should include all tabs in validTabs."""
         content = client.get("/dashboard-hook.js").text
-        for tab_id in ["overview", "accounts", "models", "vms", "voice", "diagnostics"]:
+        for tab_id in ["home", "accounts", "models", "vms", "voice", "diagnostics"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from validTabs in hook"
 
 

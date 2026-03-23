@@ -1,15 +1,12 @@
 // components/layout.jsx — DashboardHeader, TabNav.
 // Depends on: React (global), StatusBadge
 
-const MAIN_TABS = [
+const ALL_TABS = [
   { id: "home", label: "Home" },
   { id: "projects", label: "Projects" },
   { id: "tasks", label: "Tasks" },
   { id: "system", label: "System" },
   { id: "voice", label: "Voice" },
-];
-
-const MORE_TABS = [
   { id: "accounts", label: "Accounts" },
   { id: "models", label: "Models" },
   { id: "vms", label: "VMs" },
@@ -18,7 +15,7 @@ const MORE_TABS = [
   { id: "diagnostics", label: "Tests" },
 ];
 
-const ALL_TAB_IDS = [...MAIN_TABS, ...MORE_TABS].map(t => t.id);
+const ALL_TAB_IDS = ALL_TABS.map(t => t.id);
 
 function DashboardHeader({ connected, lastRefresh, health, onRefresh }) {
   return (
@@ -44,40 +41,17 @@ function DashboardHeader({ connected, lastRefresh, health, onRefresh }) {
 }
 
 function TabNav({ tab, onTabChange }) {
-  const [moreOpen, setMoreOpen] = useState(false);
-  const isMoreActive = MORE_TABS.some(t => t.id === tab);
-
   return (
     <nav className="bg-white border-b border-gray-200 px-6">
-      <div className="flex gap-1 max-w-7xl mx-auto items-center">
-        {MAIN_TABS.map(t => (
-          <button key={t.id} onClick={() => { onTabChange(t.id); setMoreOpen(false); }}
-            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
+      <div className="flex gap-1 max-w-7xl mx-auto items-center overflow-x-auto">
+        {ALL_TABS.map(t => (
+          <button key={t.id} onClick={() => onTabChange(t.id)}
+            className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
               tab === t.id
                 ? "border-blue-600 text-blue-600"
                 : "border-transparent text-gray-500 hover:text-gray-700"
             }`}>{t.label}</button>
         ))}
-        <div className="relative ml-auto">
-          <button onClick={() => setMoreOpen(!moreOpen)}
-            className={`px-3 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-1 ${
-              isMoreActive
-                ? "border-blue-600 text-blue-600"
-                : "border-transparent text-gray-400 hover:text-gray-600"
-            }`}>
-            ⚙ More <span className="text-xs">{moreOpen ? "▴" : "▾"}</span>
-          </button>
-          {moreOpen && (
-            <div className="absolute right-0 top-full mt-1 bg-white border border-gray-200 rounded-lg shadow-lg py-1 z-50 min-w-[160px]">
-              {MORE_TABS.map(t => (
-                <button key={t.id} onClick={() => { onTabChange(t.id); setMoreOpen(false); }}
-                  className={`block w-full text-left px-4 py-2 text-sm hover:bg-gray-50 ${
-                    tab === t.id ? "text-blue-600 font-medium" : "text-gray-700"
-                  }`}>{t.label}</button>
-              ))}
-            </div>
-          )}
-        </div>
       </div>
     </nav>
   );
