@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T09:08:15Z'
+  analyzed_at: '2026-03-23T09:10:37Z'
   tool: code2llm
   stats:
     files: 83
-    lines: 26416
-    functions: 835
+    lines: 26684
+    functions: 838
     classes: 80
 health:
   cc_avg: 3.6
@@ -1111,6 +1111,40 @@ modules:
   - name: context_stats
     type: function
     cc: 3
+- path: src/proxym/api/voice_actions.py
+  lines: 118
+  classes: 0
+  methods: 9
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: vms_list
+    type: function
+    cc: 1
+  - name: vms_start
+    type: function
+    cc: 1
+  - name: vms_stop
+    type: function
+    cc: 1
+  - name: vms_snapshot
+    type: function
+    cc: 1
+  - name: accounts_list
+    type: function
+    cc: 1
+  - name: dashboard_costs_summary
+    type: function
+    cc: 1
+  - name: logs_list
+    type: function
+    cc: 1
+  - name: voice_tickets
+    type: function
+    cc: 6
+  - name: voice_diagnose
+    type: function
+    cc: 9
 - path: src/proxym/cache/__init__.py
   lines: 333
   classes: 3
@@ -1479,9 +1513,9 @@ modules:
     type: class
     cc_avg: 3.4
 - path: src/proxym/ctl.py
-  lines: 886
+  lines: 895
   classes: 0
-  methods: 80
+  methods: 81
   cc_max: 7
   inbound_deps: 0
   exports:
@@ -1624,6 +1658,9 @@ modules:
     type: function
     cc: 1
   - name: ticket_delete
+    type: function
+    cc: 1
+  - name: ticket_board
     type: function
     cc: 1
   - name: sprint
@@ -2100,7 +2137,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/cli/dsl.py
-  lines: 254
+  lines: 287
   classes: 2
   methods: 8
   cc_max: 5
@@ -2208,7 +2245,7 @@ modules:
   classes: 6
   methods: 14
   cc_max: 4
-  inbound_deps: 1
+  inbound_deps: 2
   exports:
   - name: CreateTicketReq
     type: class
@@ -2322,7 +2359,7 @@ modules:
     type: class
     cc_avg: 2.2
 - path: src/proxym/mcp/self_server.py
-  lines: 455
+  lines: 533
   classes: 8
   methods: 20
   cc_max: 4
@@ -2598,34 +2635,6 @@ modules:
   - name: ProxymTools
     type: class
     cc_avg: 1.0
-- path: src/proxym/api/voice_actions.py
-  lines: 78
-  classes: 0
-  methods: 7
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: vms_list
-    type: function
-    cc: 1
-  - name: vms_start
-    type: function
-    cc: 1
-  - name: vms_stop
-    type: function
-    cc: 1
-  - name: vms_snapshot
-    type: function
-    cc: 1
-  - name: accounts_list
-    type: function
-    cc: 1
-  - name: dashboard_costs_summary
-    type: function
-    cc: 1
-  - name: logs_list
-    type: function
-    cc: 1
 - path: frontend/proxym-dashboard.jsx
   lines: 6
   classes: 0
@@ -2769,14 +2778,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VoiceChat (CC=70 → target CC<10)
-    impact: high
-    effort: low
-    module: voice.jsx
   - action: Split VMsPanel (CC=32 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split VoiceChat (CC=70 → target CC<10)
+    impact: high
+    effort: low
+    module: voice.jsx
   - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -2790,7 +2799,10 @@ refactoring:
   - action: Split god module src/proxym/api/diagnostics.py (715L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/ctl.py (886L, 0 classes)
+  - action: Split god module src/proxym/ctl.py (895L, 0 classes)
+    impact: high
+    effort: high
+  - action: Split god module src/proxym/mcp/self_server.py (533L, 8 classes)
     impact: high
     effort: high
   - action: Split TicketManager.list_tickets (CC=17 → target CC<10)
@@ -2813,10 +2825,6 @@ refactoring:
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
-  - action: Split footer (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: coverage_html_cb_dd2e7eb5.js
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -2831,5 +2839,5 @@ evolution:
 - date: '2026-03-23'
   cc_avg: 3.6
   critical: 47
-  lines: 26416
+  lines: 26684
   note: Automated analysis

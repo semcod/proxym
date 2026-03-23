@@ -13,10 +13,27 @@ from proxym.router.strategy import CostLedger, Router
 
 @pytest.fixture(autouse=True)
 def clear_settings_cache():
-    """Clear settings cache before each test to ensure fresh config."""
+    """Clear settings cache and dashboard singletons before each test."""
     import proxym.config
     proxym.config._settings = None
+    # Reset dashboard singletons to prevent state leaking between test files
+    import proxym.dashboard._tickets_api as tickets_mod
+    import proxym.dashboard._accounts as accounts_mod
+    import proxym.dashboard._costs as costs_mod
+    import proxym.dashboard._vms as vms_mod
+    from proxym.dashboard.tickets import TicketManager
+    from proxym.accounts import AccountManager
+    from proxym.virt import VMOrchestrator
+    _empty_acct = AccountManager(config_path="/tmp/.proxym-test-nonexistent/accounts.json")
+    tickets_mod._ticket_mgr = TicketManager()
+    accounts_mod._acct_mgr = _empty_acct
+    costs_mod._acct_mgr = _empty_acct
+    vms_mod._vm_orch = VMOrchestrator()
     yield
+    tickets_mod._ticket_mgr = None
+    accounts_mod._acct_mgr = None
+    costs_mod._acct_mgr = None
+    vms_mod._vm_orch = None
 
 
 @pytest.fixture

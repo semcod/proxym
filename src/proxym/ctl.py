@@ -536,6 +536,15 @@ def ticket_delete(ctx: click.Context, ticket_id):
     cmd_ticket_delete(args)
 
 
+@ticket.command(name="board")
+@click.option("--sprint", default=None, help="Filter board by sprint ID")
+@click.pass_context
+def ticket_board(ctx: click.Context, sprint):
+    """Show kanban board view."""
+    args = _make_args(ctx, sprint=sprint)
+    cmd_board(args)
+
+
 # ── Sprint commands ───────────────────────────────────────────
 
 @cli.group(name="sprint")
