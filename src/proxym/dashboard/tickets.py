@@ -54,6 +54,13 @@ class SprintStatus(str, Enum):
     CANCELLED = "cancelled"
 
 
+class MilestoneStatus(str, Enum):
+    PLANNING = "planning"
+    ACTIVE = "active"
+    COMPLETED = "completed"
+    CANCELLED = "cancelled"
+
+
 # ── Models ────────────────────────────────────────────────────
 
 class ToolAssignment(BaseModel):
@@ -96,6 +103,48 @@ class TicketComment(BaseModel):
     created_at: float = Field(default_factory=time.time)
 
 
+class Milestone(BaseModel):
+    id: str = Field(default_factory=lambda: f"MLS-{uuid.uuid4().hex[:6].upper()}")
+    name: str
+    goal: str = ""
+    status: MilestoneStatus = MilestoneStatus.PLANNING
+    start_date: str = ""  # ISO date
+    end_date: str = ""
+    created_at: float = Field(default_factory=time.time)
+    updated_at: float = Field(default_factory=time.time)
+
+    def summary(
+        self,
+        sprints: list["Sprint"] | None = None,
+        tickets: list["Ticket"] | None = None,
+    ) -> dict[str, Any]:
+        milestone_sprints = sprints or []
+        milestone_tickets = tickets or []
+        total_sprints = len(milestone_sprints)
+        completed_sprints = sum(1 for sprint in milestone_sprints if sprint.status == SprintStatus.COMPLETED)
+        active_sprints = sum(1 for sprint in milestone_sprints if sprint.status == SprintStatus.ACTIVE)
+        total_tickets = len(milestone_tickets)
+        tickets_done = sum(1 for ticket in milestone_tickets if ticket.status == TicketStatus.DONE)
+        tickets_in_progress = sum(1 for ticket in milestone_tickets if ticket.status == TicketStatus.IN_PROGRESS)
+        return {
+            "id": self.id,
+            "name": self.name,
+            "goal": self.goal,
+            "status": self.status.value,
+            "start_date": self.start_date,
+            "end_date": self.end_date,
+            "sprints_total": total_sprints,
+            "sprints_completed": completed_sprints,
+            "sprints_in_progress": active_sprints,
+            "tickets_total": total_tickets,
+            "tickets_done": tickets_done,
+            "tickets_in_progress": tickets_in_progress,
+            "progress_pct": round(completed_sprints / total_sprints * 100, 1) if total_sprints else 0,
+            "created_at": self.created_at,
+            "updated_at": self.updated_at,
+        }
+
+
 class Ticket(BaseModel):
     id: str = Field(default_factory=lambda: f"TKT-{uuid.uuid4().hex[:6].upper()}")
     task: str = ""                                 # "co zrobić" — główne pole
@@ -121,6 +170,8 @@ class Ticket(BaseModel):
         # Backward compat: if title provided but no task, use title as task
         if data.get("title") and not data.get("task"):
             data["task"] = data["title"]
+        if "last_job" in data and "last_execution" not in data:
+            data["last_execution"] = data["last_job"]
         super().__init__(**data)
         # Auto-generate title from task if not provided
         if not self.title and self.task:
@@ -157,6 +208,7 @@ class Sprint(BaseModel):
     id: str = Field(default_factory=lambda: f"SPR-{uuid.uuid4().hex[:6].upper()}")
     name: str
     goal: str = ""
+    milestone_id: str = ""
     status: SprintStatus = SprintStatus.PLANNING
     start_date: str = ""  # ISO date
     end_date: str = ""
@@ -172,6 +224,7 @@ class Sprint(BaseModel):
             "id": self.id,
             "name": self.name,
             "goal": self.goal,
+            "milestone_id": self.milestone_id,
             "status": self.status.value,
             "start_date": self.start_date,
             "end_date": self.end_date,
@@ -192,6 +245,7 @@ class TicketManager:
     def __init__(self, persist_path: Path | None = None):
         self.tickets: dict[str, Ticket] = {}
         self.sprints: dict[str, Sprint] = {}
+        self.milestones: dict[str, Milestone] = {}
         self._persist_path = persist_path
         self._store = SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
         if persist_path and persist_path.exists():
@@ -210,6 +264,7 @@ class TicketManager:
     def list_tickets(
         self,
         sprint_id: str | None = None,
+        milestone_id: str | None = None,
         status: TicketStatus | None = None,
         priority: TicketPriority | None = None,
         tool: str | None = None,
@@ -219,6 +274,7 @@ class TicketManager:
         result = self._apply_filters(
             list(self.tickets.values()),
             sprint_id=sprint_id,
+            milestone_id=milestone_id,
             status=status,
             priority=priority,
             tool=tool,
@@ -230,6 +286,7 @@ class TicketManager:
         self,
         tickets: list[Ticket],
         sprint_id: str | None = None,
+        milestone_id: str | None = None,
         status: TicketStatus | None = None,
         priority: TicketPriority | None = None,
         tool: str | None = None,
@@ -239,6 +296,9 @@ class TicketManager:
         result = tickets
         if sprint_id:
             result = [t for t in result if t.sprint_id == sprint_id]
+        if milestone_id:
+            sprint_ids = {s.id for s in self.sprints.values() if s.milestone_id == milestone_id}
+            result = [t for t in result if t.sprint_id in sprint_ids]
         if status:
             result = [t for t in result if t.status == status]
         if priority:
@@ -257,6 +317,8 @@ class TicketManager:
         ticket = self.tickets.get(ticket_id)
         if not ticket:
             return None
+        if "last_job" in updates and "last_execution" not in updates:
+            updates = {**updates, "last_execution": updates["last_job"]}
         for key, value in updates.items():
             if key == "status" and isinstance(value, str):
                 value = TicketStatus(value)
@@ -304,6 +366,121 @@ class TicketManager:
         self._save()
         return True
 
+    def ticket_context(self, ticket: Ticket) -> dict[str, Any]:
+        sprint = self.get_sprint(ticket.sprint_id) if ticket.sprint_id else None
+        milestone = self.get_milestone(sprint.milestone_id) if sprint and sprint.milestone_id else None
+        return {
+            "sprint_name": sprint.name if sprint else "",
+            "sprint_status": sprint.status.value if sprint else "",
+            "milestone_id": sprint.milestone_id if sprint else "",
+            "milestone_name": milestone.name if milestone else "",
+            "milestone_status": milestone.status.value if milestone else "",
+        }
+
+    def ticket_overview(self, ticket: Ticket) -> dict[str, Any]:
+        data = ticket.summary()
+        data.update(self.ticket_context(ticket))
+        return data
+
+    def ticket_detail(self, ticket: Ticket) -> dict[str, Any]:
+        data = self.ticket_overview(ticket)
+        data["comments"] = [comment.model_dump() for comment in ticket.comments]
+        return data
+
+    def sprint_overview(self, sprint: Sprint) -> dict[str, Any]:
+        data = sprint.summary(self.sprint_tickets(sprint.id))
+        milestone = self.get_milestone(sprint.milestone_id) if sprint.milestone_id else None
+        data["milestone_name"] = milestone.name if milestone else ""
+        data["milestone_status"] = milestone.status.value if milestone else ""
+        return data
+
+    def milestone_overview(self, milestone: Milestone) -> dict[str, Any]:
+        return milestone.summary(self.milestone_sprints(milestone.id), self.milestone_tickets(milestone.id))
+
+    # ── Milestones ────────────────────────────────────────────
+
+    def create_milestone(self, milestone: Milestone) -> Milestone:
+        self.milestones[milestone.id] = milestone
+        self._save()
+        return milestone
+
+    def get_milestone(self, milestone_id: str) -> Milestone | None:
+        return self.milestones.get(milestone_id)
+
+    def list_milestones(self, status: MilestoneStatus | None = None) -> list[Milestone]:
+        result = list(self.milestones.values())
+        if status:
+            result = [m for m in result if m.status == status]
+        return sorted(result, key=lambda m: m.created_at, reverse=True)
+
+    def update_milestone(self, milestone_id: str, updates: dict[str, Any]) -> Milestone | None:
+        milestone = self.milestones.get(milestone_id)
+        if not milestone:
+            return None
+        for key, value in updates.items():
+            if key == "status" and isinstance(value, str):
+                value = MilestoneStatus(value)
+            if hasattr(milestone, key):
+                setattr(milestone, key, value)
+        milestone.updated_at = time.time()
+        self._save()
+        return milestone
+
+    def delete_milestone(self, milestone_id: str) -> bool:
+        if milestone_id in self.milestones:
+            del self.milestones[milestone_id]
+            for sprint in self.sprints.values():
+                if sprint.milestone_id == milestone_id:
+                    sprint.milestone_id = ""
+                    sprint.updated_at = time.time()
+            self._save()
+            return True
+        return False
+
+    def milestone_sprints(self, milestone_id: str) -> list[Sprint]:
+        return sorted(
+            [s for s in self.sprints.values() if s.milestone_id == milestone_id],
+            key=lambda s: s.created_at,
+            reverse=True,
+        )
+
+    def milestone_tickets(self, milestone_id: str) -> list[Ticket]:
+        sprint_ids = {s.id for s in self.sprints.values() if s.milestone_id == milestone_id}
+        return [t for t in self.tickets.values() if t.sprint_id in sprint_ids]
+
+    def milestone_stats(self, milestone_id: str) -> dict[str, Any]:
+        sprints = self.milestone_sprints(milestone_id)
+        tickets = self.milestone_tickets(milestone_id)
+        sprint_status_counts: dict[str, int] = {}
+        by_status: dict[str, int] = {}
+        by_tool: dict[str, int] = {}
+        total_estimated = 0.0
+        total_actual = 0.0
+        for sprint in sprints:
+            sprint_status_counts[sprint.status.value] = sprint_status_counts.get(sprint.status.value, 0) + 1
+        for ticket in tickets:
+            by_status[ticket.status.value] = by_status.get(ticket.status.value, 0) + 1
+            if ticket.assigned_tool:
+                tool_name = ticket.assigned_tool.tool
+                by_tool[tool_name] = by_tool.get(tool_name, 0) + 1
+            total_estimated += ticket.estimated_hours
+            total_actual += ticket.actual_hours
+        completed_sprints = sprint_status_counts.get(SprintStatus.COMPLETED.value, 0)
+        return {
+            "milestone_id": milestone_id,
+            "total_sprints": len(sprints),
+            "total_tickets": len(tickets),
+            "sprint_status_counts": sprint_status_counts,
+            "by_status": by_status,
+            "by_tool": by_tool,
+            "tickets_done": by_status.get(TicketStatus.DONE.value, 0),
+            "tickets_in_progress": by_status.get(TicketStatus.IN_PROGRESS.value, 0),
+            "sprints_completed": completed_sprints,
+            "total_estimated_hours": round(total_estimated, 1),
+            "total_actual_hours": round(total_actual, 1),
+            "progress_pct": round(completed_sprints / len(sprints) * 100, 1) if sprints else 0,
+        }
+
     # ── Sprints ───────────────────────────────────────────────
 
     def create_sprint(self, sprint: Sprint) -> Sprint:
@@ -314,10 +491,12 @@ class TicketManager:
     def get_sprint(self, sprint_id: str) -> Sprint | None:
         return self.sprints.get(sprint_id)
 
-    def list_sprints(self, status: SprintStatus | None = None) -> list[Sprint]:
+    def list_sprints(self, status: SprintStatus | None = None, milestone_id: str | None = None) -> list[Sprint]:
         result = list(self.sprints.values())
         if status:
             result = [s for s in result if s.status == status]
+        if milestone_id:
+            result = [s for s in result if s.milestone_id == milestone_id]
         return sorted(result, key=lambda s: s.created_at, reverse=True)
 
     def update_sprint(self, sprint_id: str, updates: dict[str, Any]) -> Sprint | None:
@@ -336,6 +515,10 @@ class TicketManager:
     def delete_sprint(self, sprint_id: str) -> bool:
         if sprint_id in self.sprints:
             del self.sprints[sprint_id]
+            for ticket in self.tickets.values():
+                if ticket.sprint_id == sprint_id:
+                    ticket.sprint_id = ""
+                    ticket.updated_at = time.time()
             self._save()
             return True
         return False
@@ -367,12 +550,12 @@ class TicketManager:
 
     # ── Board view ────────────────────────────────────────────
 
-    def board(self, sprint_id: str | None = None) -> dict[str, list[dict]]:
+    def board(self, sprint_id: str | None = None, milestone_id: str | None = None) -> dict[str, list[dict]]:
         """Kanban board view: columns by status."""
-        tickets = self.list_tickets(sprint_id=sprint_id)
+        tickets = self.list_tickets(sprint_id=sprint_id, milestone_id=milestone_id)
         columns: dict[str, list[dict]] = {s.value: [] for s in TicketStatus}
         for t in tickets:
-            columns[t.status.value].append(t.summary())
+            columns[t.status.value].append(self.ticket_overview(t))
         return columns
 
     # ── Persistence ───────────────────────────────────────────
@@ -385,6 +568,7 @@ class TicketManager:
         self._store.save_namespaces({
             "tickets": {tid: t.model_dump() for tid, t in self.tickets.items()},
             "sprints": {sid: s.model_dump() for sid, s in self.sprints.items()},
+            "milestones": {mid: m.model_dump() for mid, m in self.milestones.items()},
         })
 
     def _load(self):
@@ -394,10 +578,13 @@ class TicketManager:
             if is_sqlite_database(self._persist_path):
                 tickets_data = self._store.load_namespace("tickets") if self._store else {}
                 sprints_data = self._store.load_namespace("sprints") if self._store else {}
+                milestones_data = self._store.load_namespace("milestones") if self._store else {}
                 for tid, tdata in tickets_data.items():
                     self.tickets[tid] = Ticket(**tdata)
                 for sid, sdata in sprints_data.items():
                     self.sprints[sid] = Sprint(**sdata)
+                for mid, mdata in milestones_data.items():
+                    self.milestones[mid] = Milestone(**mdata)
                 return
 
             data = json.loads(self._persist_path.read_text())
@@ -406,7 +593,9 @@ class TicketManager:
                     self.tickets[tid] = Ticket(**tdata)
                 for sid, sdata in data.get("sprints", {}).items():
                     self.sprints[sid] = Sprint(**sdata)
-                if self.tickets or self.sprints:
+                for mid, mdata in data.get("milestones", {}).items():
+                    self.milestones[mid] = Milestone(**mdata)
+                if self.tickets or self.sprints or self.milestones:
                     self._save()
         except Exception:
             pass

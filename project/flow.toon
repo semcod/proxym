@@ -1,4 +1,4 @@
-# proxy/flow | 1441 func | 12 pipelines | 13 hub-types | 2026-03-23
+# proxy/flow | 1452 func | 12 pipelines | 13 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:3, Refactor:1, Unknown:6):
   Src [IO]: Request → Any
@@ -445,30 +445,30 @@ CONTRACTS:
       OUT: float
 
 
-DATA_TYPES (by cross-function usage) [651 annotated, 37 inferred / 1441 functions]:
-  str                  consumed:349 produced:53   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [654 annotated, 37 inferred / 1452 functions]:
+  str                  consumed:358 produced:53   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:16  produced:95   !! HUB-TYPE → split interface
   click.Context        consumed:103 produced:0    !! HUB-TYPE → split interface
   str | None           consumed:79  produced:7    !! HUB-TYPE → split interface
   int                  consumed:50  produced:4    !! HUB-TYPE → split interface
-  bool                 consumed:17  produced:31   !! HUB-TYPE → split interface
+  bool                 consumed:17  produced:32   !! HUB-TYPE → split interface
   dict                 consumed:26  produced:17   !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:29 
-  list[str]            consumed:17  produced:14   !! HUB-TYPE → split interface
-  float                consumed:26  produced:3    !! HUB-TYPE → split interface
+  list[str]            consumed:17  produced:15   !! HUB-TYPE → split interface
+  float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  Path | None          consumed:7   produced:4  
+  list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:10  produced:1    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
+  Path | None          consumed:7   produced:4  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  list[str] | None     consumed:10  produced:0    !! HUB-TYPE → split interface
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   dict[str, str]       consumed:3   produced:4  
-  list[Ticket]         consumed:2   produced:4  
+  Project              consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):
-    str → 349 consumers → split into:
+    str → 358 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -484,20 +484,20 @@ DATA_TYPES (by cross-function usage) [651 annotated, 37 inferred / 1441 function
       - replace with typed alternatives (dataclass/TypedDict)
     list[str] → 17 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    float → 26 consumers → split into:
+    float → 27 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list[str] | None → 12 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     Path → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     Request → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list[str] | None → 10 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, web_cmd, main, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, remove_project
-  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
+  IO:        install_voice_deps, main, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, remove_project
+  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, add_project, _accounts, _vms, list_providers, _accounts, cost_detailed
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 

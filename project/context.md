@@ -4,10 +4,10 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 131
-- **Lines**: 42561
-- **Functions**: 1441
-- **Classes**: 118
+- **Files**: 132
+- **Lines**: 42856
+- **Functions**: 1452
+- **Classes**: 119
 - **Avg CC**: 3.9
 - **Critical (CC≥10)**: 99
 
@@ -25,18 +25,18 @@
 
 - `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
 
-### root/ (1 files, 14L, 0 functions)
+### root/ (1 files, 16L, 0 functions)
 
-- `project.sh` — 14L, 0 methods, CC↑0
+- `project.sh` — 16L, 0 methods, CC↑0
 
-### scripts/ (7 files, 1202L, 17 functions)
+### scripts/ (8 files, 1330L, 25 functions)
 
 - `seed_sprint8.py` — 229L, 1 methods, CC↑10
 - `proxym-voice-chat.py` — 73L, 3 methods, CC↑5
+- `check_dashboard.sh` — 128L, 8 methods, CC↑0
 - `evaluate_llm_work.sh` — 169L, 2 methods, CC↑0
 - `jetson-entrypoint.sh` — 43L, 0 methods, CC↑0
-- `proxym-voice-server.sh` — 64L, 0 methods, CC↑0
-- _2 more files_
+- _3 more files_
 
 ### services/vscode/ (1 files, 333L, 1 functions)
 
@@ -93,20 +93,20 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 2893L, 149 functions)
+### src/proxym/dashboard/ (13 files, 2896L, 149 functions)
 
-- `tickets.py` — 412L, 23 methods, CC↑17
+- `tickets.py` — 416L, 23 methods, CC↑18
 - `_tools_api.py` — 807L, 30 methods, CC↑15
-- `panel.jsx` — 54L, 7 methods, CC↑15
+- `panel.jsx` — 53L, 7 methods, CC↑14
 - `_system.py` — 175L, 6 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
 - _8 more files_
 
-### src/proxym/dashboard/components/ (19 files, 6439L, 468 functions)
+### src/proxym/dashboard/components/ (19 files, 6507L, 468 functions)
 
 - `tickets.jsx` — 807L, 51 methods, CC↑90
-- `tools.jsx` — 1271L, 88 methods, CC↑62
-- `tasks.jsx` — 881L, 67 methods, CC↑51
+- `tasks.jsx` — 946L, 67 methods, CC↑63
+- `tools.jsx` — 1273L, 88 methods, CC↑62
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
 - _14 more files_
@@ -160,11 +160,11 @@
 - `__init__.py` — 357L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 1365L, 41 functions)
+### src/proxym/tools/ (3 files, 1447L, 44 functions)
 
-- `adapters.py` — 616L, 14 methods, CC↑24
+- `adapters.py` — 661L, 16 methods, CC↑24
 - `executor.py` — 317L, 14 methods, CC↑14
-- `__init__.py` — 432L, 13 methods, CC↑7
+- `__init__.py` — 469L, 14 methods, CC↑9
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
@@ -190,17 +190,17 @@
 - **TicketHistoryItem** (function, CC=42) ⚠ split
 - **TicketDetailPanel** (function, CC=90) ⚠ split
 - **TicketsPanel** (function, CC=28) ⚠ split
+- **TableExport** (function, CC=17) ⚠ split
+- **TaskCardMeta** (function, CC=17) ⚠ split
+- **TaskJobBadge** (function, CC=25) ⚠ split
+- **HumanTaskPanel** (function, CC=31) ⚠ split
+- **TasksPanel** (function, CC=63) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **JobRow** (function, CC=23) ⚠ split
 - **JobDetailsPanel** (function, CC=62) ⚠ split
 - **TicketDispatchTable** (function, CC=52) ⚠ split
 - **ToolHealthPanel** (function, CC=58) ⚠ split
 - **ToolsPanel** (function, CC=49) ⚠ split
-- **TableExport** (function, CC=17) ⚠ split
-- **TaskCardMeta** (function, CC=17) ⚠ split
-- **TaskJobBadge** (function, CC=25) ⚠ split
-- **HumanTaskPanel** (function, CC=31) ⚠ split
-- **TasksPanel** (function, CC=51) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
@@ -220,20 +220,18 @@
   - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **check_providers_config** (function, CC=19) ⚠ split
+- **Ticket** (class, CC̄=5.5)
 - **Sprint** (class, CC̄=7.0)
-- **TicketManager** (class, CC̄=4.5)
+- **TicketManager** (class, CC̄=4.6)
   - `_apply_filters` CC=17 ⚠ split
-  - `update_ticket` CC=16 ⚠ split
+  - `update_ticket` CC=18 ⚠ split
 - **SetupPanel** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
 - **execute_autofix** (function, CC=15) ⚠ split
-- **useState** (function, CC=15) ⚠ split
-- **useEffect** (function, CC=15) ⚠ split
-- **useCallback** (function, CC=15) ⚠ split
-- **Dashboard** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
+- **ToolInstance** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
 - **_StateMixin** (class, CC̄=5.0)
 - **_SnapshotMixin** (class, CC̄=5.0)
@@ -260,7 +258,7 @@ Extra headers:
 | 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 4 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 5 | Split HumanTaskPanel (CC=31 → target CC<10) | high | low |
-| 6 | Split TasksPanel (CC=51 → target CC<10) | high | low |
+| 6 | Split TasksPanel (CC=63 → target CC<10) | high | low |
 | 7 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
 | 8 | Split TicketDetailPanel (CC=90 → target CC<10) | high | low |
 | 9 | Split TicketsPanel (CC=28 → target CC<10) | high | low |

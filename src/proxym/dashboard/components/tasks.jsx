@@ -721,7 +721,7 @@ function HumanTaskPanel({ onChanged }) {
 
 function TasksPanel() {
   const { tickets, queue, jobs, loading, refresh } = useTasksData();
-  const [view, setView] = useState("board"); // board | list
+  const [view, setView] = useState("board"); // board | list | table
   const [filterStatus, setFilterStatus] = useState("");
 
   const filtered = React.useMemo(() => {
@@ -771,6 +771,10 @@ function TasksPanel() {
               className={`px-3 py-1 text-xs font-medium ${view === "list" ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}>
               List
             </button>
+            <button onClick={() => setView("table")}
+              className={`px-3 py-1 text-xs font-medium ${view === "table" ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}>
+              Table
+            </button>
           </div>
           <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
             className="text-xs px-2 py-1 border rounded text-gray-600">
@@ -813,6 +817,67 @@ function TasksPanel() {
             ))
           )}
         </div>
+      )}
+
+      {/* Table view */}
+      {view === "table" && (
+        <Card title={`Tasks Table (${filtered.length})`}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
+                  <th className="py-2 px-3">ID</th>
+                  <th className="py-2 px-3">Type</th>
+                  <th className="py-2 px-3">Title</th>
+                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3">Priority</th>
+                  <th className="py-2 px-3">Tool</th>
+                  <th className="py-2 px-3">Project</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="py-4 px-3 text-center text-gray-400">No tasks found</td>
+                  </tr>
+                ) : (
+                  filtered.map(t => (
+                    <tr key={t.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-2 px-3 text-xs font-mono text-gray-400">{t.id?.slice(0, 10)}</td>
+                      <td className="py-2 px-3">
+                        <span className="text-sm">{TYPE_ICONS[t.type] || "📋"}</span>
+                      </td>
+                      <td className="py-2 px-3">
+                        <div className="font-medium text-gray-900">{t.task || t.title}</div>
+                        {t.description && (
+                          <div className="text-xs text-gray-500 truncate max-w-[300px]">{t.description}</div>
+                        )}
+                      </td>
+                      <td className="py-2 px-3">
+                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${STATUS_COLORS[t.status] || "bg-gray-100"}`}>
+                          {t.status?.replace("_", " ")}
+                        </span>
+                      </td>
+                      <td className="py-2 px-3">
+                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${PRIORITY_COLORS[t.priority] || "bg-gray-100"}`}>
+                          {t.priority}
+                        </span>
+                      </td>
+                      <td className="py-2 px-3 text-xs">
+                        {t.assigned_tool ? (
+                          <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded">{t.assigned_tool.tool}</span>
+                        ) : (
+                          <span className="text-gray-400">—</span>
+                        )}
+                      </td>
+                      <td className="py-2 px-3 text-xs text-gray-500">{t.project_id || "—"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       )}
 
       {/* Recent jobs table (collapsed) */}

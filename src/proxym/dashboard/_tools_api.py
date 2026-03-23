@@ -56,6 +56,8 @@ def _health_diag_base(tool, tool_providers: dict[str, str]) -> dict[str, Any]:
         "provider_configured": False,
         "api_key_present": False,
         "docker_instance": False,
+        "kvm_instance": False,
+        "vm_instance": False,
         "status": "unknown",
         "issues": [],
         "fixes": [],
@@ -119,6 +121,34 @@ def _apply_runtime_health(diag: dict[str, Any], tool) -> None:
         if inst.kind == "docker" and inst.is_available:
             diag["docker_instance"] = True
             break
+        if inst.kind == "kvm" and inst.is_available:
+            diag["kvm_instance"] = True
+            break
+        if inst.kind == "vm" and inst.is_available:
+            diag["vm_instance"] = True
+            break
+
+    # Check for KVM/VM-based tools that need VM access
+    has_vm_instance = any(inst.kind in ("kvm", "vm") for inst in tool.instances)
+    if has_vm_instance and not (diag["kvm_instance"] or diag["vm_instance"]):
+        vm_inst = next((i for i in tool.instances if i.kind in ("kvm", "vm")), None)
+        if vm_inst:
+            if vm_inst.vm_name:
+                diag["issues"].append(f"KVM VM '{vm_inst.vm_name}' not running")
+                diag["fixes"].append({
+                    "action": "start_vm",
+                    "label": f"Start {vm_inst.vm_name} VM",
+                    "command": f"virsh start {vm_inst.vm_name}" if shutil.which("virsh") else f"# Start VM {vm_inst.vm_name} via your hypervisor",
+                    "description": f"Start the KVM virtual machine '{vm_inst.vm_name}' for {tool.name}",
+                })
+            elif vm_inst.vm_host:
+                diag["issues"].append(f"VM at {vm_inst.vm_host} not reachable via SSH")
+                diag["fixes"].append({
+                    "action": "info",
+                    "label": "Check VM SSH access",
+                    "command": f"# Ensure VM at {vm_inst.vm_host} is running and accessible via SSH",
+                    "description": f"VM host {vm_inst.vm_host} not reachable. Check VM status and SSH connectivity.",
+                })
 
     if tool.name in ("vscode", "roo-code", "cline") and not diag["docker_instance"]:
         diag["issues"].append("Docker-backed VS Code container not running")

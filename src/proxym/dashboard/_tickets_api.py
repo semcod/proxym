@@ -11,6 +11,8 @@ from proxym.observability import log_call
 from proxym.storage import DEFAULT_SQLITE_PATH
 from proxym.tools.executor import ToolExecutor
 from proxym.dashboard.tickets import (
+    Milestone,
+    MilestoneStatus,
     Sprint,
     SprintStatus,
     Ticket,
@@ -85,11 +87,28 @@ class AddCommentReq(BaseModel):
 class CreateSprintReq(BaseModel):
     name: str
     goal: str = ""
+    milestone_id: str = ""
     start_date: str = ""
     end_date: str = ""
 
 
 class UpdateSprintReq(BaseModel):
+    name: str | None = None
+    goal: str | None = None
+    milestone_id: str | None = None
+    status: str | None = None
+    start_date: str | None = None
+    end_date: str | None = None
+
+
+class CreateMilestoneReq(BaseModel):
+    name: str
+    goal: str = ""
+    start_date: str = ""
+    end_date: str = ""
+
+
+class UpdateMilestoneReq(BaseModel):
     name: str | None = None
     goal: str | None = None
     status: str | None = None
@@ -102,6 +121,7 @@ class UpdateSprintReq(BaseModel):
 @router.get("/tickets")
 async def list_tickets(
     sprint_id: str | None = None,
+    milestone_id: str | None = None,
     status: str | None = None,
     priority: str | None = None,
     tool: str | None = None,
@@ -111,8 +131,44 @@ async def list_tickets(
     mgr = _tickets()
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
-    tickets = mgr.list_tickets(sprint_id=sprint_id, status=st, priority=pr, tool=tool, tag=tag)
-    return {"tickets": [t.summary() for t in tickets]}
+    tickets = mgr.list_tickets(sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag)
+    return {"tickets": [mgr.ticket_overview(t) for t in tickets]}
+
+
+@router.get("/tickets/export")
+async def export_tickets(
+    sprint_id: str | None = None,
+    milestone_id: str | None = None,
+    status: str | None = None,
+    priority: str | None = None,
+    tool: str | None = None,
+    tag: str | None = None,
+    view: str = "list",
+    detail: bool = True,
+):
+    """Export ticket data for grouped dashboard views."""
+    mgr = _tickets()
+    st = TicketStatus(status) if status else None
+    pr = TicketPriority(priority) if priority else None
+    tickets = mgr.list_tickets(sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag)
+    rows = [mgr.ticket_detail(ticket) if detail else mgr.ticket_overview(ticket) for ticket in tickets]
+    if view == "board":
+        for row in rows:
+            row["board_column"] = row.get("status", "")
+    return {
+        "tickets": rows,
+        "count": len(rows),
+        "view": view,
+        "detail": detail,
+        "filters": {
+            "sprint_id": sprint_id,
+            "milestone_id": milestone_id,
+            "status": status,
+            "priority": priority,
+            "tool": tool,
+            "tag": tag,
+        },
+    }
 
 
 @router.post("/tickets")
@@ -126,6 +182,7 @@ async def create_ticket(
     priority: str = Body("medium"),
     type: str = Body("task"),
     sprint_id: str = Body(""),
+    milestone_id: str = Body(""),
     tags: list[str] = Body(default_factory=list),
     files: list[str] = Body(default_factory=list),
     estimated_hours: float = Body(0),
@@ -226,9 +283,9 @@ def _job_snapshot(job) -> dict[str, object]:
 
 
 @router.get("/tickets/board/view")
-async def ticket_board(sprint_id: str | None = None):
+async def ticket_board(sprint_id: str | None = None, milestone_id: str | None = None):
     """Kanban board view: tickets grouped by status columns."""
-    return _tickets().board(sprint_id=sprint_id)
+    return _tickets().board(sprint_id=sprint_id, milestone_id=milestone_id)
 
 
 @router.get("/tickets/{ticket_id}")
@@ -237,8 +294,7 @@ async def get_ticket(ticket_id: str):
     ticket = _tickets().get_ticket(ticket_id)
     if not ticket:
         raise HTTPException(404, TICKET_NOT_FOUND)
-    result = ticket.summary()
-    result["comments"] = [c.model_dump() for c in ticket.comments]
+    result = _tickets().ticket_detail(ticket)
     result["job_history"] = [_job_snapshot(job) for job in ToolExecutor.get().get_jobs_for_ticket(ticket_id)]
     return result
 
@@ -254,6 +310,7 @@ async def update_ticket(
     priority: str | None = Body(None),
     type: str | None = Body(None),
     sprint_id: str | None = Body(None),
+    milestone_id: str | None = Body(None),
     tags: list[str] | None = Body(None),
     files: list[str] | None = Body(None),
     estimated_hours: float | None = Body(None),
@@ -311,12 +368,12 @@ async def add_ticket_comment(
 # ── Sprint endpoints ─────────────────────────────────────────
 
 @router.get("/sprints")
-async def list_sprints(status: str | None = None):
+async def list_sprints(status: str | None = None, milestone_id: str | None = None):
     """List sprints."""
     st = SprintStatus(status) if status else None
-    sprints = _tickets().list_sprints(status=st)
+    sprints = _tickets().list_sprints(status=st, milestone_id=milestone_id)
     mgr = _tickets()
-    return {"sprints": [s.summary(mgr.sprint_tickets(s.id)) for s in sprints]}
+    return {"sprints": [mgr.sprint_overview(s) for s in sprints]}
 
 
 @router.post("/sprints")
@@ -325,11 +382,12 @@ async def create_sprint(req: CreateSprintReq):
     sprint = Sprint(
         name=req.name,
         goal=req.goal,
+        milestone_id=req.milestone_id,
         start_date=req.start_date,
         end_date=req.end_date,
     )
     created = _tickets().create_sprint(sprint)
-    return created.summary()
+    return _tickets().sprint_overview(created)
 
 
 @router.get("/sprints/{sprint_id}")
@@ -339,7 +397,7 @@ async def get_sprint(sprint_id: str):
     sprint = mgr.get_sprint(sprint_id)
     if not sprint:
         raise HTTPException(404, SPRINT_NOT_FOUND)
-    result = sprint.summary(mgr.sprint_tickets(sprint_id))
+    result = mgr.sprint_overview(sprint)
     result["stats"] = mgr.sprint_stats(sprint_id)
     return result
 
@@ -352,7 +410,7 @@ async def update_sprint(sprint_id: str, req: UpdateSprintReq):
     if not sprint:
         raise HTTPException(404, SPRINT_NOT_FOUND)
     mgr = _tickets()
-    return sprint.summary(mgr.sprint_tickets(sprint_id))
+    return mgr.sprint_overview(sprint)
 
 
 @router.delete("/sprints/{sprint_id}")
@@ -361,3 +419,58 @@ async def delete_sprint(sprint_id: str):
     if _tickets().delete_sprint(sprint_id):
         return {"ok": True}
     raise HTTPException(404, SPRINT_NOT_FOUND)
+
+
+# ── Milestone endpoints ──────────────────────────────────────
+
+@router.get("/milestones")
+async def list_milestones(status: str | None = None):
+    """List milestones."""
+    st = MilestoneStatus(status) if status else None
+    mgr = _tickets()
+    milestones = mgr.list_milestones(status=st)
+    return {"milestones": [mgr.milestone_overview(m) for m in milestones]}
+
+
+@router.post("/milestones")
+async def create_milestone(req: CreateMilestoneReq):
+    """Create a new milestone."""
+    milestone = Milestone(
+        name=req.name,
+        goal=req.goal,
+        start_date=req.start_date,
+        end_date=req.end_date,
+    )
+    created = _tickets().create_milestone(milestone)
+    return _tickets().milestone_overview(created)
+
+
+@router.get("/milestones/{milestone_id}")
+async def get_milestone(milestone_id: str):
+    """Get milestone details with ticket stats."""
+    mgr = _tickets()
+    milestone = mgr.get_milestone(milestone_id)
+    if not milestone:
+        raise HTTPException(404, "Milestone not found")
+    result = mgr.milestone_overview(milestone)
+    result["stats"] = mgr.milestone_stats(milestone_id)
+    return result
+
+
+@router.put("/milestones/{milestone_id}")
+async def update_milestone(milestone_id: str, req: UpdateMilestoneReq):
+    """Update milestone fields."""
+    updates = {k: v for k, v in req.model_dump().items() if v is not None}
+    milestone = _tickets().update_milestone(milestone_id, updates)
+    if not milestone:
+        raise HTTPException(404, "Milestone not found")
+    mgr = _tickets()
+    return mgr.milestone_overview(milestone)
+
+
+@router.delete("/milestones/{milestone_id}")
+async def delete_milestone(milestone_id: str):
+    """Delete a milestone."""
+    if _tickets().delete_milestone(milestone_id):
+        return {"ok": True}
+    raise HTTPException(404, "Milestone not found")
