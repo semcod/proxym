@@ -1,6 +1,16 @@
-# proxy/flow | 1469 func | 12 pipelines | 13 hub-types | 2026-03-23
+# proxy/flow | 1565 func | 12 pipelines | 14 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
+  Src [IO]: args → list[str]
+              → cmd_browser_list(args)                  CC=6    IO ▶
+              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
+              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
+              → _detect_browser_profile(browser_name:str, config_path:str) → list[BrowserProfile] CC=1    pure
+              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
+              → _scan_chrome_cookies(cookies_file:Path) → list[str] CC=1    pure
+              → _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str] CC=4    IO ■
+              PURITY: 3/7 pure  BOTTLENECK: _detect_chromium_family(CC=9)
+
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
@@ -31,6 +41,15 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → useState()                              CC=16   IO  !! ■
               PURITY: 3/7 pure  BOTTLENECK: HumanTaskPanel(CC=31)
 
+  Src [Core]: str → T
+              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
+              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=9    pure
+              → _default_project_dir(project_id:str | None) → str CC=6    pure
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 4/6 pure  BOTTLENECK: create_ticket(CC=9)
+
   Src [Unknown]: ? → ?
               → start() → None                          CC=2    mutation ▶
               → _worker_loop() → None                   CC=4    pure
@@ -39,15 +58,6 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → get(cls) → ToolRegistry                 CC=2    pure
               → cls()                                   CC=1    pure ■
               PURITY: 5/6 pure  BOTTLENECK: _execute_job(CC=8)
-
-  Src [IO]: args → list[str]
-              → cmd_browser_list(args)                  CC=6    IO ▶
-              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
-              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
-              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
-              → _scan_chrome_cookies(cookies_file:Path) → list[str] CC=1    pure
-              → _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str] CC=4    IO ■
-              PURITY: 2/6 pure  BOTTLENECK: _detect_chromium_family(CC=9)
 
   Src [Core]: Request → ?
               → run_all_tests(request:Request)          CC=9    mutation ▶
@@ -76,15 +86,6 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → cmp()                                   CC=2    pure ■
               PURITY: 4/6 pure  BOTTLENECK: detect_project(CC=8)
 
-  Src [Refactor]: ? → ?
-              → bulk_autofix() → dict[str, Any]         CC=10   mutation ▶
-              → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=12   pure
-              → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=3    pure
-              → _get_default_user() → dict[str, Any] | None CC=2    pure
-              → get(cls, persist_path:Path | None) → UserManager CC=2    pure
-              → cls()                                   CC=1    pure ■
-              PURITY: 5/6 pure  BOTTLENECK: execute_autofix(CC=12)
-
   Src [Unknown]: ? → ?
               → handleCreate()                          CC=5    pure ▶
               → createTask()                            CC=4    pure
@@ -94,6 +95,15 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → useState()                              CC=16   IO  !! ■
               PURITY: 2/6 pure  BOTTLENECK: useCallback(CC=16)
 
+  Src [Refactor]: ? → ?
+              → bulk_autofix() → dict[str, Any]         CC=10   mutation ▶
+              → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=12   pure
+              → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=3    pure
+              → _get_default_user() → dict[str, Any] | None CC=2    pure
+              → get(cls, persist_path:Path | None) → UserManager CC=2    pure
+              → cls()                                   CC=1    pure ■
+              PURITY: 5/6 pure  BOTTLENECK: execute_autofix(CC=12)
+
   Src [IO]: ? → ?
               → compute_delta() → DeltaPayload          CC=5    mutation ▶
               → _make_full_payload(current:dict[str, FileSnapshot], modified:int, added:int, removed:int) → DeltaPayload CC=1    pure
@@ -101,14 +111,6 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: compute_delta(CC=5)
-
-  Src [Core]: str → Settings
-              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
-              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=9    pure
-              → _default_project_dir(project_id:str | None) → str CC=6    pure
-              → _get_registry()                         CC=3    mutation
-              → get_settings() → Settings               CC=2    mutation ■
-              PURITY: 3/5 pure  BOTTLENECK: create_ticket(CC=9)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -129,6 +131,39 @@ TRANSFORMS (fan-out ≥10):
   AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
 
 CONTRACTS:
+  Pipeline: Src
+    cmd_browser_list(args)
+      IN:  args
+      OUT: None
+      SIDE-EFFECT: IO(print, print)
+
+    detect_all_profiles() → list[BrowserProfile]
+      IN:  ()
+      OUT: list[BrowserProfile]
+      SIDE-EFFECT: pure
+
+    detect_chromium_profiles() → list[BrowserProfile]
+      IN:  ()
+      OUT: list[BrowserProfile]
+
+    _detect_browser_profile(browser_name:str, config_path:str) → list[BrowserProfile]
+      IN:  browser_name:str, config_path:str
+      OUT: list[BrowserProfile]
+
+    _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile]
+      IN:  base_dir:Path, browser:str
+      OUT: list[BrowserProfile]
+      SIDE-EFFECT: IO(loads, read_text)
+
+    _scan_chrome_cookies(cookies_file:Path) → list[str]
+      IN:  cookies_file:Path
+      OUT: list[str]
+
+    _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str]
+      IN:  db_path:Path, table:str, column:str, label:str
+      OUT: list[str]
+      SIDE-EFFECT: IO(connect, conn.close, execute)
+
   Pipeline: Src
     chat_completions(request:Request, x_task_tier:str | None)
       IN:  request:Request, x_task_tier:str | None
@@ -230,6 +265,33 @@ CONTRACTS:
       SMELL: CC=16 → split
 
   Pipeline: Src
+    create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
+      IN:  project_id:str, req:dict[str, Any]
+      OUT: dict[str, Any]
+
+    create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
+      IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
+      OUT: None
+
+    _default_project_dir(project_id:str | None) → str
+      IN:  project_id:str | None
+      OUT: str
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
     start() → None
       IN:  ()
       OUT: None
@@ -254,35 +316,6 @@ CONTRACTS:
     cls()
       IN:  ()
       OUT: None
-
-  Pipeline: Src
-    cmd_browser_list(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print, print)
-
-    detect_all_profiles() → list[BrowserProfile]
-      IN:  ()
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: pure
-
-    detect_chromium_profiles() → list[BrowserProfile]
-      IN:  ()
-      OUT: list[BrowserProfile]
-
-    _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile]
-      IN:  base_dir:Path, browser:str
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: IO(loads, read_text)
-
-    _scan_chrome_cookies(cookies_file:Path) → list[str]
-      IN:  cookies_file:Path
-      OUT: list[str]
-
-    _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str]
-      IN:  db_path:Path, table:str, column:str, label:str
-      OUT: list[str]
-      SIDE-EFFECT: IO(connect, conn.close, execute)
 
   Pipeline: Src
     run_all_tests(request:Request)
@@ -370,32 +403,6 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
-    bulk_autofix() → dict[str, Any]
-      IN:  ()
-      OUT: dict[str, Any]
-      SIDE-EFFECT: pure
-
-    execute_autofix(req:AutoFixRequest) → dict[str, Any]
-      IN:  req:AutoFixRequest
-      OUT: dict[str, Any]
-
-    _create_human_action_ticket(tool_name:str, action:str, command:str) → Any
-      IN:  tool_name:str, action:str, command:str
-      OUT: Any
-
-    _get_default_user() → dict[str, Any] | None
-      IN:  ()
-      OUT: dict[str, Any] | None
-
-    get(cls, persist_path:Path | None) → UserManager
-      IN:  cls, persist_path:Path | None
-      OUT: UserManager
-
-    cls()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
     handleCreate()
       IN:  ()
       OUT: None
@@ -428,6 +435,32 @@ CONTRACTS:
       SMELL: CC=16 → split
 
   Pipeline: Src
+    bulk_autofix() → dict[str, Any]
+      IN:  ()
+      OUT: dict[str, Any]
+      SIDE-EFFECT: pure
+
+    execute_autofix(req:AutoFixRequest) → dict[str, Any]
+      IN:  req:AutoFixRequest
+      OUT: dict[str, Any]
+
+    _create_human_action_ticket(tool_name:str, action:str, command:str) → Any
+      IN:  tool_name:str, action:str, command:str
+      OUT: Any
+
+    _get_default_user() → dict[str, Any] | None
+      IN:  ()
+      OUT: dict[str, Any] | None
+
+    get(cls, persist_path:Path | None) → UserManager
+      IN:  cls, persist_path:Path | None
+      OUT: UserManager
+
+    cls()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
     compute_delta() → DeltaPayload
       IN:  ()
       OUT: DeltaPayload
@@ -451,58 +484,35 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
-  Pipeline: Src
-    create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
-      IN:  project_id:str, req:dict[str, Any]
-      OUT: dict[str, Any]
 
-    create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
-      IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
-      OUT: None
-
-    _default_project_dir(project_id:str | None) → str
-      IN:  project_id:str | None
-      OUT: str
-
-    _get_registry()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: global(_registry)
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-
-DATA_TYPES (by cross-function usage) [631 annotated, 35 inferred / 1469 functions]:
-  str                  consumed:376 produced:51   !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:17  produced:103  !! HUB-TYPE → split interface
-  str | None           consumed:93  produced:7    !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [681 annotated, 35 inferred / 1565 functions]:
+  str                  consumed:392 produced:52   !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:33  produced:108  !! HUB-TYPE → split interface
+  str | None           consumed:106 produced:7    !! HUB-TYPE → split interface
   int                  consumed:50  produced:4    !! HUB-TYPE → split interface
-  bool                 consumed:18  produced:34   !! HUB-TYPE → split interface
+  bool                 consumed:18  produced:35   !! HUB-TYPE → split interface
   click.Context        consumed:51  produced:0    !! HUB-TYPE → split interface
   dict                 consumed:26  produced:17   !! HUB-TYPE → split interface
-  list[str]            consumed:17  produced:16   !! HUB-TYPE → split interface
+  list[str]            consumed:18  produced:18   !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:26 
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
-  list[dict]           consumed:8   produced:9  
+  list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:8   produced:9  
   list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
+  Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Path | None          consumed:6   produced:4  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  dict[str, str]       consumed:3   produced:5  
-  list[Ticket]         consumed:2   produced:5  
-  dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
+  dict[str, str]       consumed:5   produced:5  
 
   HUB TYPES (consumed ≥10):
-    str → 376 consumers → split into:
+    str → 392 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict[str, Any] → 17 consumers → split into:
+    dict[str, Any] → 33 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 93 consumers → split into:
+    str | None → 106 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 50 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -512,9 +522,11 @@ DATA_TYPES (by cross-function usage) [631 annotated, 35 inferred / 1469 function
       - (analyze consumers to suggest sub-interfaces)
     dict → 26 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    list[str] → 17 consumers → split into:
+    list[str] → 18 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     float → 27 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -526,21 +538,21 @@ DATA_TYPES (by cross-function usage) [631 annotated, 35 inferred / 1469 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, get_logs
-  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
+  IO:        install_voice_deps, main, main, count_complexity, validate_jsx_component, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace
+  Cache:     ct, get, post, put, stored_list, r, apiCall, r, _callLLM, res
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
+    Src             █░░░ 42% pure
     Src             ██░░ 71% pure
     Src             ██░░ 71% pure
     Src             █░░░ 42% pure
+    Src             ██░░ 66% pure
     Src             ███░ 83% pure
-    Src             █░░░ 33% pure
     Src             ██░░ 50% pure
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure
-    Src             ███░ 83% pure
     Src             █░░░ 33% pure
-    Src             ██░░ 60% pure
+    Src             ███░ 83% pure
     Src             ██░░ 60% pure

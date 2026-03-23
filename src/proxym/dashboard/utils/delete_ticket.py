@@ -1,10 +1,8 @@
 """Delete utilities for tickets and sprints."""
 
-from fastapi import HTTPException
+from ._delete_item import _delete_item
 
 
 def delete_item(delete_func, item_id: str, not_found_msg: str):
     """Generic delete function for tickets and sprints."""
-    if delete_func(item_id):
-        return {"ok": True}
-    raise HTTPException(404, not_found_msg)
+    return _delete_item(delete_func, item_id, not_found_msg)

@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 clear
+.venv/bin/pip install vallm --upgrade
 .venv/bin/pip install redup --upgrade
 .venv/bin/pip install glon --upgrade
 .venv/bin/pip install goal --upgrade
@@ -14,3 +15,4 @@ rm project/analysis.yaml
 .venv/bin/pip install code2docs --upgrade
 .venv/bin/code2docs ./ --readme-only
 .venv/bin/redup scan . --format toon --output ./project
+.venv/bin/vallm batch ./src --recursive --semantic --model qwen2.5-coder:7b --parallel

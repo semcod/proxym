@@ -1,4 +1,4 @@
-# code2llm/evolution | 1469 func | 152f | 2026-03-23
+# code2llm/evolution | 1565 func | 168f | 2026-03-23
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT-FUNC      TicketsPanel  CC=87  fan=56
@@ -51,7 +51,7 @@ METRICS-TARGET:
   CC̄:          4.2 → ≤2.9
   max-CC:      94 → ≤20
   god-modules: 6 → 0
-  high-CC(≥15): 49 → ≤24
+  high-CC(≥15): 51 → ≤25
   hub-types:   0 → ≤0
 
 HISTORY:

@@ -74,24 +74,10 @@ def cmd_context_stats(args):
 def cmd_sessions_list(args):
     """List active agent sessions."""
     from .utils.cmd_sessions_list import cmd_list_items
-    cmd_list_items(
-        args,
-        "/v1/sessions",
-        "sessions",
-        ["id", "project_id", "age_seconds", "idle_seconds", "history_length"],
-        [20, 25, 12, 12, 14],
-        "No active sessions."
-    )
+    cmd_list_items(args, "sessions")
 
 
 def cmd_mcp_servers(args):
     """List registered MCP servers."""
     from .utils.cmd_sessions_list import cmd_list_items
-    cmd_list_items(
-        args,
-        "/v1/mcp/servers",
-        "servers",
-        ["name", "url", "transport", "enabled", "priority"],
-        [20, 40, 10, 8, 8],
-        "No MCP servers registered."
-    )
+    cmd_list_items(args, "servers")

@@ -124,11 +124,8 @@ class TicketManager:
         return ticket
 
     def delete_ticket(self, ticket_id: str) -> bool:
-        if ticket_id in self.tickets:
-            del self.tickets[ticket_id]
-            self._save()
-            return True
-        return False
+        from .utils.delete_ticket import delete_ticket_from_dict
+        return delete_ticket_from_dict(self.tickets, ticket_id, self._save)
 
     def add_comment(self, ticket_id: str, comment: TicketComment) -> bool:
         ticket = self.tickets.get(ticket_id)
