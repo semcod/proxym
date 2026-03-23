@@ -29,7 +29,7 @@ function useSystemData() {
 
 function SystemPanel({ initialSection = "overview" }) {
   const { models, providers, health, loading, refresh } = useSystemData();
-  const [section, setSection] = useState(initialSection); // overview | models | diagnostics
+  const [section, setSection] = useState(initialSection); // overview | models | diagnostics | human
 
   useEffect(() => {
     setSection(initialSection);
@@ -49,6 +49,7 @@ function SystemPanel({ initialSection = "overview" }) {
           { id: "overview", label: "Overview" },
           { id: "models", label: `Models (${models.length})` },
           { id: "diagnostics", label: "Diagnostics" },
+          { id: "human", label: "Human Tasks" },
         ].map(s => (
           <button key={s.id} onClick={() => setSection(s.id)}
             className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
@@ -136,6 +137,11 @@ function SystemPanel({ initialSection = "overview" }) {
       {/* Diagnostics section — reuse existing panel */}
       {section === "diagnostics" && (
         <DiagnosticsPanel />
+      )}
+
+      {/* Human section — human-in-the-loop task management */}
+      {section === "human" && (
+        <HumanTaskPanel />
       )}
     </div>
   );

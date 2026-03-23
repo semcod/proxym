@@ -4,7 +4,7 @@ from __future__ import annotations
 import click
 
 from proxym.cli import context as context_cli
-from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import make_args as _make_args, passthrough_fmt
 
 
 @click.group(name="context")
@@ -38,28 +38,9 @@ def context_detect(ctx: click.Context, message, system_prompt, paths):
     context_cli.cmd_context_detect(args)
 
 
-@context.command(name="stats")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def context_stats(ctx: click.Context, fmt: str):
-    """Show context store statistics."""
-    args = _make_args(ctx, format=fmt)
-    context_cli.cmd_context_stats(args)
-
-
-@context.command(name="sessions")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def context_sessions(ctx: click.Context, fmt: str):
-    """List active agent sessions."""
-    args = _make_args(ctx, format=fmt)
-    context_cli.cmd_sessions_list(args)
-
-
-@context.command(name="mcp")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def context_mcp(ctx: click.Context, fmt: str):
-    """List registered MCP servers."""
-    args = _make_args(ctx, format=fmt)
-    context_cli.cmd_mcp_servers(args)
+for _name, _handler, _help in [
+    ("stats",    context_cli.cmd_context_stats, "Show context store statistics."),
+    ("sessions", context_cli.cmd_sessions_list, "List active agent sessions."),
+    ("mcp",      context_cli.cmd_mcp_servers,   "List registered MCP servers."),
+]:
+    context.add_command(passthrough_fmt(_name, _handler, _help))

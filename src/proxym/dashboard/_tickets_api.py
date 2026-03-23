@@ -23,6 +23,7 @@ from proxym.dashboard.tickets import (
     TicketType,
     ToolAssignment,
 )
+from proxym.dashboard.tools._helpers import _default_project_dir, _job_snapshot
 
 router = APIRouter(tags=["tickets"])
 
@@ -256,37 +257,6 @@ async def create_ticket(
             structlog.get_logger().warning("auto_dispatch_failed", ticket=created.id, error=str(exc))
 
     return created.summary()
-
-
-def _default_project_dir(project_id: str | None = None) -> str:
-    """Return project directory for dispatch."""
-    if project_id:
-        try:
-            from proxym.dashboard._projects_api import _get_registry
-            p = _get_registry().get(project_id)
-            if p and p.local_path:
-                return p.local_path
-        except Exception:
-            pass
-    try:
-        from proxym.config import get_settings
-        return str(getattr(get_settings(), "projects_root", "~/github"))
-    except Exception:
-        return "~/github"
-
-
-def _job_snapshot(job) -> dict[str, object]:
-    """Return a rich job payload for ticket details."""
-    data = job.summary()
-    if job.result:
-        data["result"] = {
-            **job.result.summary(),
-            "stdout": job.result.stdout,
-            "stderr": job.result.stderr,
-        }
-    return data
-
-
 @router.get("/tickets/board/view")
 async def ticket_board(sprint_id: str | None = None, milestone_id: str | None = None):
     """Kanban board view: tickets grouped by status columns."""
@@ -337,9 +307,8 @@ async def update_ticket(
 @router.delete("/tickets/{ticket_id}")
 async def delete_ticket(ticket_id: str):
     """Delete a ticket."""
-    if _tickets().delete_ticket(ticket_id):
-        return {"ok": True}
-    raise HTTPException(404, TICKET_NOT_FOUND)
+    from .utils.delete_ticket import delete_item
+    return delete_item(_tickets().delete_ticket, ticket_id, TICKET_NOT_FOUND)
 
 
 @router.post("/tickets/{ticket_id}/assign")
@@ -421,9 +390,8 @@ async def update_sprint(sprint_id: str, req: UpdateSprintReq):
 @router.delete("/sprints/{sprint_id}")
 async def delete_sprint(sprint_id: str):
     """Delete a sprint."""
-    if _tickets().delete_sprint(sprint_id):
-        return {"ok": True}
-    raise HTTPException(404, SPRINT_NOT_FOUND)
+    from .utils.delete_ticket import delete_item
+    return delete_item(_tickets().delete_sprint, sprint_id, SPRINT_NOT_FOUND)
 
 
 # ── Milestone endpoints ──────────────────────────────────────
@@ -476,6 +444,5 @@ async def update_milestone(milestone_id: str, req: UpdateMilestoneReq):
 @router.delete("/milestones/{milestone_id}")
 async def delete_milestone(milestone_id: str):
     """Delete a milestone."""
-    if _tickets().delete_milestone(milestone_id):
-        return {"ok": True}
-    raise HTTPException(404, "Milestone not found")
+    from .utils.delete_milestone import delete_milestone as delete_milestone_util
+    return delete_milestone_util(_tickets().delete_milestone, milestone_id)

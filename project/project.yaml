@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T17:01:36Z'
+  analyzed_at: '2026-03-23T19:09:20Z'
   tool: code2llm
   stats:
     files: 152
-    lines: 44704
-    functions: 1476
+    lines: 44848
+    functions: 1469
     classes: 123
 health:
-  cc_avg: 4.1
-  critical_count: 113
+  cc_avg: 4.2
+  critical_count: 118
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -20,6 +20,11 @@ health:
   - type: cc_exceeded
     target: TicketDetailPanel
     value: 94
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: TicketsPanel
+    value: 87
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -37,6 +42,11 @@ health:
     value: 62
     limit: 15
     severity: critical
+  - type: high_fan_out
+    target: TicketsPanel
+    value: 56
+    limit: 10
+    severity: critical
   - type: cc_exceeded
     target: TicketDispatchTable
     value: 52
@@ -45,11 +55,6 @@ health:
   - type: cc_exceeded
     target: ToolsPanel
     value: 49
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: TicketsPanel
-    value: 43
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -72,13 +77,13 @@ health:
     value: 32
     limit: 15
     severity: critical
-  - type: high_fan_out
-    target: TicketsPanel
-    value: 32
-    limit: 10
-    severity: critical
   - type: cc_exceeded
     target: HumanTaskPanel
+    value: 31
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: filtered
     value: 31
     limit: 15
     severity: critical
@@ -86,6 +91,11 @@ health:
     target: VoiceChat
     value: 31
     limit: 10
+    severity: critical
+  - type: cc_exceeded
+    target: TicketCard
+    value: 29
+    limit: 15
     severity: critical
   - type: cc_exceeded
     target: DiagRooConfig
@@ -107,21 +117,11 @@ health:
     value: 27
     limit: 15
     severity: critical
-  - type: high_fan_out
-    target: create_ticket
-    value: 27
-    limit: 10
-    severity: critical
-  - type: high_fan_out
-    target: chat_completions
-    value: 27
-    limit: 10
-    severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
-  lines: 1201
+  lines: 1420
   classes: 0
-  methods: 73
+  methods: 84
   cc_max: 94
   inbound_deps: 0
   exports:
@@ -146,15 +146,18 @@ modules:
     cc: 1
   - name: TicketCard
     type: function
-    cc: 26
+    cc: 29
     flag: split
-    fan_out: 15
+    fan_out: 16
   - name: handleSprintChange
     type: function
     cc: 3
   - name: handleCardClick
     type: function
     cc: 1
+  - name: handleCheckboxClick
+    type: function
+    cc: 2
   - name: handleStatusChange
     type: function
     cc: 1
@@ -241,7 +244,7 @@ modules:
     flag: split
   - name: result
     type: function
-    cc: 1
+    cc: 11
   - name: stdout
     type: function
     cc: 6
@@ -320,21 +323,53 @@ modules:
     cc: 2
   - name: TicketsPanel
     type: function
-    cc: 43
+    cc: 87
     flag: split
-    fan_out: 32
+    fan_out: 56
   - name: loadSelectedTicket
     type: function
     cc: 5
   - name: handleRefresh
     type: function
     cc: 2
+  - name: toggleTicketSelection
+    type: function
+    cc: 2
+  - name: newSet
+    type: function
+    cc: 2
+  - name: selectAllTickets
+    type: function
+    cc: 1
+  - name: clearSelection
+    type: function
+    cc: 1
+  - name: bulkUpdateStatus
+    type: function
+    cc: 5
+  - name: ids
+    type: function
+    cc: 2
+  - name: bulkAssignTool
+    type: function
+    cc: 5
+  - name: bulkDeleteTickets
+    type: function
+    cc: 6
+    fan_out: 10
   - name: visibleSprints
     type: function
     cc: 2
   - name: filtered
     type: function
-    cc: 6
+    cc: 31
+    flag: split
+  - name: q
+    type: function
+    cc: 1
+  - name: comparison
+    type: function
+    cc: 14
   - name: boardColumns
     type: function
     cc: 2
@@ -348,9 +383,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1295
+  lines: 1400
   classes: 0
-  methods: 90
+  methods: 106
   cc_max: 73
   inbound_deps: 0
   exports:
@@ -559,6 +594,56 @@ modules:
   - name: QueueSummary
     type: function
     cc: 9
+  - name: HealthTrends
+    type: function
+    cc: 15
+    flag: split
+    fan_out: 11
+  - name: metrics
+    type: function
+    cc: 7
+  - name: now
+    type: function
+    cc: 6
+  - name: oneHourAgo
+    type: function
+    cc: 6
+  - name: oneDayAgo
+    type: function
+    cc: 6
+  - name: recentChecks
+    type: function
+    cc: 6
+  - name: dayChecks
+    type: function
+    cc: 6
+  - name: toolHistory
+    type: function
+    cc: 6
+  - name: statuses
+    type: function
+    cc: 1
+  - name: wasOk
+    type: function
+    cc: 1
+  - name: nowDegraded
+    type: function
+    cc: 1
+  - name: PredictiveAlerts
+    type: function
+    cc: 14
+  - name: alerts
+    type: function
+    cc: 9
+  - name: queuedJobs
+    type: function
+    cc: 2
+  - name: failingTools
+    type: function
+    cc: 2
+  - name: stuckJobs
+    type: function
+    cc: 2
   - name: ToolHealthPanel
     type: function
     cc: 73
@@ -1602,7 +1687,7 @@ modules:
     flag: split
     fan_out: 15
 - path: src/proxym/dashboard/components/setup.jsx
-  lines: 517
+  lines: 519
   classes: 0
   methods: 27
   cc_max: 16
@@ -1852,6 +1937,26 @@ modules:
   - name: exportData
     type: function
     cc: 6
+- path: src/proxym/dashboard/components/system.jsx
+  lines: 148
+  classes: 0
+  methods: 4
+  cc_max: 14
+  inbound_deps: 0
+  exports:
+  - name: useSystemData
+    type: function
+    cc: 5
+    fan_out: 10
+  - name: refresh
+    type: function
+    cc: 5
+  - name: SystemPanel
+    type: function
+    cc: 14
+  - name: activeProviders
+    type: function
+    cc: 1
 - path: src/proxym/observability/repair_agent.py
   lines: 341
   classes: 1
@@ -1945,30 +2050,10 @@ modules:
     type: function
     cc: 13
     fan_out: 14
-- path: src/proxym/dashboard/components/system.jsx
-  lines: 142
-  classes: 0
-  methods: 4
-  cc_max: 13
-  inbound_deps: 0
-  exports:
-  - name: useSystemData
-    type: function
-    cc: 5
-    fan_out: 10
-  - name: refresh
-    type: function
-    cc: 5
-  - name: SystemPanel
-    type: function
-    cc: 13
-  - name: activeProviders
-    type: function
-    cc: 1
 - path: src/proxym/cli/tickets.py
-  lines: 311
+  lines: 307
   classes: 0
-  methods: 13
+  methods: 14
   cc_max: 12
   inbound_deps: 1
   exports:
@@ -1992,7 +2077,7 @@ modules:
     cc: 3
   - name: cmd_ticket_delete
     type: function
-    cc: 2
+    cc: 1
   - name: cmd_sprint_list
     type: function
     cc: 4
@@ -2007,7 +2092,7 @@ modules:
     cc: 6
   - name: cmd_sprint_delete
     type: function
-    cc: 2
+    cc: 1
   - name: cmd_board
     type: function
     cc: 6
@@ -2306,9 +2391,9 @@ modules:
     cc: 10
     fan_out: 16
 - path: src/proxym/dashboard/tools/_queue.py
-  lines: 246
+  lines: 229
   classes: 0
-  methods: 10
+  methods: 9
   cc_max: 12
   inbound_deps: 0
   exports:
@@ -2332,7 +2417,7 @@ modules:
     type: function
     cc: 5
 - path: src/proxym/cli/diagnostics.py
-  lines: 151
+  lines: 148
   classes: 0
   methods: 7
   cc_max: 11
@@ -2350,7 +2435,6 @@ modules:
   - name: cmd_test_providers
     type: function
     cc: 11
-    fan_out: 10
   - name: cmd_test_extensions
     type: function
     cc: 7
@@ -2570,7 +2654,7 @@ modules:
   classes: 3
   methods: 9
   cc_max: 10
-  inbound_deps: 3
+  inbound_deps: 2
   exports:
   - name: AddProjectReq
     type: class
@@ -2758,11 +2842,11 @@ modules:
       cc: 5
       fan_out: 11
 - path: src/proxym/cli/_client.py
-  lines: 39
+  lines: 47
   classes: 0
-  methods: 3
+  methods: 4
   cc_max: 9
-  inbound_deps: 14
+  inbound_deps: 15
   exports:
   - name: make_client
     type: function
@@ -2770,6 +2854,9 @@ modules:
   - name: print_json
     type: function
     cc: 1
+  - name: print_json_if_yaml
+    type: function
+    cc: 2
   - name: print_table
     type: function
     cc: 9
@@ -2795,9 +2882,9 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 481
+  lines: 451
   classes: 8
-  methods: 22
+  methods: 20
   cc_max: 9
   inbound_deps: 7
   exports:
@@ -2991,9 +3078,9 @@ modules:
       cc: 9
       fan_out: 11
 - path: src/proxym/virt/browser_profiles.py
-  lines: 325
+  lines: 316
   classes: 2
-  methods: 11
+  methods: 12
   cc_max: 9
   inbound_deps: 1
   exports:
@@ -3043,7 +3130,7 @@ modules:
   - name: project_list
     type: function
     cc: 6
-    fan_out: 13
+    fan_out: 12
   - name: project_add
     type: function
     cc: 8
@@ -3168,9 +3255,9 @@ modules:
       cc: 5
       fan_out: 12
 - path: src/proxym/cli/_groups/tickets_ctl.py
-  lines: 222
+  lines: 200
   classes: 0
-  methods: 17
+  methods: 13
   cc_max: 7
   inbound_deps: 0
   exports:
@@ -3187,9 +3274,6 @@ modules:
   - name: ticket_create
     type: function
     cc: 1
-  - name: ticket_show
-    type: function
-    cc: 1
   - name: ticket_update
     type: function
     cc: 1
@@ -3197,9 +3281,6 @@ modules:
     type: function
     cc: 1
   - name: ticket_comment
-    type: function
-    cc: 1
-  - name: ticket_delete
     type: function
     cc: 1
   - name: ticket_board
@@ -3214,20 +3295,14 @@ modules:
   - name: sprint_create
     type: function
     cc: 1
-  - name: sprint_show
-    type: function
-    cc: 1
   - name: sprint_update
-    type: function
-    cc: 1
-  - name: sprint_delete
     type: function
     cc: 1
   - name: sprint_board
     type: function
     cc: 1
 - path: src/proxym/cli/context.py
-  lines: 120
+  lines: 117
   classes: 0
   methods: 5
   cc_max: 7
@@ -3299,11 +3374,11 @@ modules:
     type: class
     cc_avg: 3.4
 - path: src/proxym/ctl.py
-  lines: 277
+  lines: 273
   classes: 0
   methods: 15
   cc_max: 7
-  inbound_deps: 10
+  inbound_deps: 9
   exports:
   - name: cli
     type: function
@@ -3595,9 +3670,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/cli/_groups/tools_ctl.py
-  lines: 176
+  lines: 115
   classes: 0
-  methods: 12
+  methods: 5
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -3608,9 +3683,6 @@ modules:
     type: function
     cc: 6
     fan_out: 10
-  - name: tools_show
-    type: function
-    cc: 1
   - name: tools_dispatch
     type: function
     cc: 1
@@ -3621,28 +3693,10 @@ modules:
     type: function
     cc: 4
     fan_out: 10
-  - name: tools_job
-    type: function
-    cc: 1
-  - name: tools_cancel
-    type: function
-    cc: 1
-  - name: tools_retry
-    type: function
-    cc: 1
-  - name: tools_repair
-    type: function
-    cc: 1
-  - name: tools_start
-    type: function
-    cc: 1
-  - name: tools_stop
-    type: function
-    cc: 1
 - path: src/proxym/cli/browser.py
   lines: 65
   classes: 0
-  methods: 4
+  methods: 5
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -3654,10 +3708,10 @@ modules:
     cc: 2
   - name: cmd_browser_sync
     type: function
-    cc: 2
+    cc: 1
   - name: cmd_browser_snapshot
     type: function
-    cc: 2
+    cc: 1
 - path: src/proxym/cli/system.py
   lines: 185
   classes: 0
@@ -3686,11 +3740,11 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/dashboard/tools/_helpers.py
-  lines: 33
+  lines: 52
   classes: 0
-  methods: 2
+  methods: 3
   cc_max: 6
-  inbound_deps: 2
+  inbound_deps: 3
 - path: src/proxym/mcp/client.py
   lines: 151
   classes: 2
@@ -4035,9 +4089,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/mcp/_tools_vm.py
-  lines: 195
+  lines: 194
   classes: 4
-  methods: 6
+  methods: 7
   cc_max: 4
   inbound_deps: 0
   exports:
@@ -4061,10 +4115,10 @@ modules:
     cc: 2
   - name: tool_vm_start
     type: function
-    cc: 2
+    cc: 1
   - name: tool_vm_stop
     type: function
-    cc: 2
+    cc: 1
   - name: tool_vm_snapshot
     type: function
     cc: 3
@@ -4178,7 +4232,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 31
+  inbound_deps: 30
   exports:
   - name: Settings
     type: class
@@ -4388,6 +4442,34 @@ modules:
   - name: set_context_payload
     type: function
     cc: 1
+- path: src/proxym/cli/_groups/_shared.py
+  lines: 84
+  classes: 0
+  methods: 7
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: make_args
+    type: function
+    cc: 1
+  - name: passthrough
+    type: function
+    cc: 1
+  - name: passthrough_fmt
+    type: function
+    cc: 1
+  - name: passthrough_arg
+    type: function
+    cc: 1
+  - name: api_json_cmd
+    type: function
+    cc: 1
+  - name: register_commands
+    type: function
+    cc: 2
+  - name: api_json_arg_cmd
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/_shared.py
   lines: 25
   classes: 0
@@ -4450,16 +4532,6 @@ modules:
   - name: ProxymTools
     type: class
     cc_avg: 1.0
-- path: src/proxym/cli/_groups/_shared.py
-  lines: 10
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: make_args
-    type: function
-    cc: 1
 - path: src/proxym/cli/_groups/accounts_ctl.py
   lines: 82
   classes: 0
@@ -4489,31 +4561,22 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/cli/_groups/browser_ctl.py
-  lines: 49
+  lines: 36
   classes: 0
-  methods: 5
+  methods: 2
   cc_max: 1
   inbound_deps: 0
   exports:
   - name: browser
     type: function
     cc: 1
-  - name: browser_list
-    type: function
-    cc: 1
   - name: browser_assign
     type: function
     cc: 1
-  - name: browser_sync
-    type: function
-    cc: 1
-  - name: browser_snapshot
-    type: function
-    cc: 1
 - path: src/proxym/cli/_groups/context_ctl.py
-  lines: 65
+  lines: 46
   classes: 0
-  methods: 6
+  methods: 3
   cc_max: 1
   inbound_deps: 0
   exports:
@@ -4526,62 +4589,17 @@ modules:
   - name: context_detect
     type: function
     cc: 1
-  - name: context_stats
-    type: function
-    cc: 1
-  - name: context_sessions
-    type: function
-    cc: 1
-  - name: context_mcp
-    type: function
-    cc: 1
 - path: src/proxym/cli/_groups/diagnostics_ctl.py
-  lines: 136
+  lines: 66
   classes: 0
-  methods: 15
+  methods: 3
   cc_max: 1
   inbound_deps: 0
   exports:
   - name: tests
     type: function
     cc: 1
-  - name: tests_status
-    type: function
-    cc: 1
-  - name: tests_vscode
-    type: function
-    cc: 1
-  - name: tests_proxy
-    type: function
-    cc: 1
-  - name: tests_providers
-    type: function
-    cc: 1
-  - name: tests_extensions
-    type: function
-    cc: 1
-  - name: tests_agent_setup
-    type: function
-    cc: 1
-  - name: tests_agent
-    type: function
-    cc: 1
   - name: diagnose
-    type: function
-    cc: 1
-  - name: diagnose_all
-    type: function
-    cc: 1
-  - name: diagnose_proxy
-    type: function
-    cc: 1
-  - name: diagnose_vscode
-    type: function
-    cc: 1
-  - name: diagnose_providers
-    type: function
-    cc: 1
-  - name: diagnose_agent
     type: function
     cc: 1
   - name: diagnose_one
@@ -4610,31 +4628,19 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/cli/_groups/vms_ctl.py
-  lines: 151
+  lines: 107
   classes: 0
-  methods: 15
+  methods: 7
   cc_max: 1
   inbound_deps: 0
   exports:
   - name: vm
     type: function
     cc: 1
-  - name: vm_list
-    type: function
-    cc: 1
   - name: vm_create
     type: function
     cc: 1
-  - name: vm_start
-    type: function
-    cc: 1
   - name: vm_stop
-    type: function
-    cc: 1
-  - name: vm_pause
-    type: function
-    cc: 1
-  - name: vm_resume
     type: function
     cc: 1
   - name: vm_snapshot
@@ -4643,50 +4649,20 @@ modules:
   - name: vm_switch
     type: function
     cc: 1
-  - name: vm_open
-    type: function
-    cc: 1
   - name: vm_ssh
-    type: function
-    cc: 1
-  - name: vm_logs
-    type: function
-    cc: 1
-  - name: vm_delete
     type: function
     cc: 1
   - name: vm_bulk_delete
     type: function
     cc: 1
-  - name: vm_console
-    type: function
-    cc: 1
 - path: src/proxym/cli/_groups/vscode_ctl.py
-  lines: 61
+  lines: 24
   classes: 0
-  methods: 7
+  methods: 1
   cc_max: 1
   inbound_deps: 0
   exports:
   - name: vscode
-    type: function
-    cc: 1
-  - name: vscode_start
-    type: function
-    cc: 1
-  - name: vscode_stop
-    type: function
-    cc: 1
-  - name: vscode_open
-    type: function
-    cc: 1
-  - name: vscode_logs
-    type: function
-    cc: 1
-  - name: vscode_status_cmd
-    type: function
-    cc: 1
-  - name: vscode_build
     type: function
     cc: 1
 - path: src/proxym/dashboard/tools/_lifecycle.py
@@ -4934,12 +4910,12 @@ modules:
   cc_max: 0
   inbound_deps: 0
 hotspots:
+- name: TicketsPanel
+  fan_out: 56
+  note: Orchestrates 56 calls
 - name: useDashboardData
   fan_out: 33
   note: Orchestrates 33 calls
-- name: TicketsPanel
-  fan_out: 32
-  note: Orchestrates 32 calls
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
@@ -4999,27 +4975,7 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split JobDetailsPanel (CC=62 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split TicketDispatchTable (CC=52 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolHealthPanel (CC=73 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolsPanel (CC=49 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split DiagRooConfig (CC=29 → target CC<10)
-    impact: high
-    effort: low
-    module: DiagConfig.jsx
-  - action: Split TicketCard (CC=26 → target CC<10)
+  - action: Split TicketCard (CC=29 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
@@ -5027,6 +4983,26 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketsPanel (CC=87 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split filtered (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split DiagRooConfig (CC=29 → target CC<10)
+    impact: high
+    effort: low
+    module: DiagConfig.jsx
+  - action: Split JobDetailsPanel (CC=62 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -5039,7 +5015,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 4.1
-  critical: 113
-  lines: 44704
+  cc_avg: 4.2
+  critical: 118
+  lines: 44848
   note: Automated analysis

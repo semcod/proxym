@@ -4,7 +4,11 @@ from __future__ import annotations
 import click
 
 from proxym.cli import vms as vms_cli
-from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import (
+    make_args as _make_args,
+    passthrough,
+    passthrough_arg,
+)
 
 
 @click.group(name="vm")
@@ -13,13 +17,28 @@ def vm():
     pass
 
 
-@vm.command(name="list")
-@click.pass_context
-def vm_list(ctx: click.Context):
-    """List VMs."""
-    args = _make_args(ctx)
-    vms_cli.cmd_vm_list(args)
+vm.add_command(passthrough("list", vms_cli.cmd_vm_list, "List VMs."))
 
+# ── Simple vm_id passthrough commands ────────────────────────
+
+for _name, _handler, _help in [
+    ("open",    vms_cli.cmd_vm_open,    "Open SPICE viewer."),
+    ("logs",    vms_cli.cmd_vm_logs,    "Show VM logs."),
+    ("delete",  vms_cli.cmd_vm_delete,  "Delete a VM."),
+    ("console", vms_cli.cmd_vm_console, "Open web console for a VM (prints noVNC URL)."),
+]:
+    vm.add_command(passthrough_arg(_name, _handler, _help, arg_name="vm_id"))
+
+# ── VM lifecycle actions (same handler, different action) ────
+
+for _name, _action, _help in [
+    ("start",  "start",  "Start a VM."),
+    ("pause",  "pause",  "Pause a VM."),
+    ("resume", "resume", "Resume a VM."),
+]:
+    vm.add_command(passthrough_arg(_name, vms_cli.cmd_vm_action, _help, arg_name="vm_id", action=_action))
+
+# ── Commands with extra options (kept explicit) ──────────────
 
 @vm.command(name="create")
 @click.option("--name", default="", help="VM name")
@@ -39,15 +58,6 @@ def vm_create(ctx: click.Context, name: str, tool: str, account: str,
     vms_cli.cmd_vm_create(args)
 
 
-@vm.command(name="start")
-@click.argument("vm_id")
-@click.pass_context
-def vm_start(ctx: click.Context, vm_id: str):
-    """Start a VM."""
-    args = _make_args(ctx, vm_id=vm_id, action="start")
-    vms_cli.cmd_vm_action(args)
-
-
 @vm.command(name="stop")
 @click.argument("vm_id")
 @click.option("--force", is_flag=True, help="Force stop")
@@ -55,24 +65,6 @@ def vm_start(ctx: click.Context, vm_id: str):
 def vm_stop(ctx: click.Context, vm_id: str, force: bool):
     """Stop a VM."""
     args = _make_args(ctx, vm_id=vm_id, action="stop", force=force)
-    vms_cli.cmd_vm_action(args)
-
-
-@vm.command(name="pause")
-@click.argument("vm_id")
-@click.pass_context
-def vm_pause(ctx: click.Context, vm_id: str):
-    """Pause a VM."""
-    args = _make_args(ctx, vm_id=vm_id, action="pause")
-    vms_cli.cmd_vm_action(args)
-
-
-@vm.command(name="resume")
-@click.argument("vm_id")
-@click.pass_context
-def vm_resume(ctx: click.Context, vm_id: str):
-    """Resume a VM."""
-    args = _make_args(ctx, vm_id=vm_id, action="resume")
     vms_cli.cmd_vm_action(args)
 
 
@@ -96,15 +88,6 @@ def vm_switch(ctx: click.Context, vm_id: str, project: str):
     vms_cli.cmd_vm_switch(args)
 
 
-@vm.command(name="open")
-@click.argument("vm_id")
-@click.pass_context
-def vm_open(ctx: click.Context, vm_id: str):
-    """Open SPICE viewer."""
-    args = _make_args(ctx, vm_id=vm_id)
-    vms_cli.cmd_vm_open(args)
-
-
 @vm.command(name="ssh")
 @click.argument("vm_id")
 @click.option("--user", default="dev", help="SSH user")
@@ -115,24 +98,6 @@ def vm_ssh(ctx: click.Context, vm_id: str, user: str):
     vms_cli.cmd_vm_ssh(args)
 
 
-@vm.command(name="logs")
-@click.argument("vm_id")
-@click.pass_context
-def vm_logs(ctx: click.Context, vm_id: str):
-    """Show VM logs."""
-    args = _make_args(ctx, vm_id=vm_id)
-    vms_cli.cmd_vm_logs(args)
-
-
-@vm.command(name="delete")
-@click.argument("vm_id")
-@click.pass_context
-def vm_delete(ctx: click.Context, vm_id: str):
-    """Delete a VM."""
-    args = _make_args(ctx, vm_id=vm_id)
-    vms_cli.cmd_vm_delete(args)
-
-
 @vm.command(name="bulk-delete")
 @click.option("--vm-ids", required=True, help="Comma-separated VM IDs to delete")
 @click.pass_context
@@ -140,12 +105,3 @@ def vm_bulk_delete(ctx: click.Context, vm_ids: str):
     """Delete multiple VMs."""
     args = _make_args(ctx, vm_ids=vm_ids)
     vms_cli.cmd_vm_bulk_delete(args)
-
-
-@vm.command(name="console")
-@click.argument("vm_id")
-@click.pass_context
-def vm_console(ctx: click.Context, vm_id: str):
-    """Open web console for a VM (prints noVNC URL)."""
-    args = _make_args(ctx, vm_id=vm_id)
-    vms_cli.cmd_vm_console(args)

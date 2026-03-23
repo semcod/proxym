@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 
-from proxym.cli._client import make_client, print_json, print_table
+from proxym.cli._client import make_client, print_json_if_yaml, print_table
 
 
 def cmd_context_delta(args):
@@ -61,8 +61,7 @@ def cmd_context_stats(args):
         r = c.get("/v1/context/stats")
         data = r.json()
 
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
 
     print("\n  Context Statistics\n")
@@ -74,47 +73,25 @@ def cmd_context_stats(args):
 
 def cmd_sessions_list(args):
     """List active agent sessions."""
-    with make_client() as c:
-        r = c.get("/v1/sessions")
-        data = r.json()
-
-    sessions = data.get("sessions", [])
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
-        return
-
-    print(f"\n  Sessions ({len(sessions)})\n")
-    if not sessions:
-        print("  No active sessions.\n")
-        return
-
-    print_table(
-        sessions,
+    from .utils.cmd_sessions_list import cmd_list_items
+    cmd_list_items(
+        args,
+        "/v1/sessions",
+        "sessions",
         ["id", "project_id", "age_seconds", "idle_seconds", "history_length"],
         [20, 25, 12, 12, 14],
+        "No active sessions."
     )
-    print()
 
 
 def cmd_mcp_servers(args):
     """List registered MCP servers."""
-    with make_client() as c:
-        r = c.get("/v1/mcp/servers")
-        data = r.json()
-
-    servers = data.get("servers", [])
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
-        return
-
-    print(f"\n  MCP Servers ({len(servers)})\n")
-    if not servers:
-        print("  No MCP servers registered.\n")
-        return
-
-    print_table(
-        servers,
+    from .utils.cmd_sessions_list import cmd_list_items
+    cmd_list_items(
+        args,
+        "/v1/mcp/servers",
+        "servers",
         ["name", "url", "transport", "enabled", "priority"],
         [20, 40, 10, 8, 8],
+        "No MCP servers registered."
     )
-    print()

@@ -24,6 +24,7 @@ import click
 from proxym.config import get_settings
 from proxym.cli import chat as chat_cli
 from proxym.cli import system as system_cli
+from proxym.cli._client import print_json_if_yaml
 
 
 def _make_args(ctx: click.Context, **kwargs) -> SimpleNamespace:
@@ -96,7 +97,7 @@ def chat(ctx: click.Context, voice: bool, tts: bool):
 @click.pass_context
 def logs_cmd(ctx: click.Context, lines: int, level: str | None):
     """Show proxy logs."""
-    from proxym.cli._client import make_client, print_json
+    from proxym.cli._client import make_client
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     params: dict = {"lines": lines}
@@ -104,8 +105,7 @@ def logs_cmd(ctx: click.Context, lines: int, level: str | None):
         params["level"] = level
     r = c.get("/dashboard/logs", params=params)
     data = r.json()
-    if args.format == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
     for entry in data.get("logs", []):
         ts = entry.get("timestamp", "")[:19]
@@ -118,13 +118,12 @@ def logs_cmd(ctx: click.Context, lines: int, level: str | None):
 @click.pass_context
 def providers_cmd(ctx: click.Context):
     """List configured providers and their status."""
-    from proxym.cli._client import make_client, print_json
+    from proxym.cli._client import make_client
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.get("/dashboard/providers")
     data = r.json()
-    if args.format == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
     for p in data.get("providers", []):
         icon = "\033[32m\u2713\033[0m" if p.get("has_key") else "\033[31m\u2717\033[0m"
@@ -135,13 +134,12 @@ def providers_cmd(ctx: click.Context):
 @click.pass_context
 def routing_test_cmd(ctx: click.Context):
     """Dry-run routing test — check which model would be selected."""
-    from proxym.cli._client import make_client, print_json
+    from proxym.cli._client import make_client
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.get("/api/v1/routing/test")
     data = r.json()
-    if args.format == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
     summary = data.get("summary", {})
     click.echo(f"\n  Routing: {summary.get('ok', 0)}/{summary.get('total', 0)} aliases OK\n")
@@ -156,14 +154,13 @@ def routing_test_cmd(ctx: click.Context):
 @click.pass_context
 def projects_cmd(ctx: click.Context):
     """List available projects (shortcut for 'project list')."""
-    from proxym.cli._client import make_client, print_json, print_table
+    from proxym.cli._client import make_client, print_table
     args = _make_args(ctx)
     with make_client(args.proxy, args.key) as c:
         r = c.get("/dashboard/projects")
         data = r.json()
     projects = data if isinstance(data, list) else data.get("projects", [])
-    if args.format == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
     click.echo(f"\n  Projects ({len(projects)})\n")
     if not projects:
@@ -230,13 +227,12 @@ def refactor_cmd(ctx, description, project_name):
 @click.pass_context
 def queue_shortcut(ctx):
     """Shortcut: show task queue.  = proxym tools queue"""
-    from proxym.cli._client import make_client, print_json
+    from proxym.cli._client import make_client
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.get("/dashboard/tools/queue")
     data = r.json()
-    if args.format == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
     click.echo(f"\n  Queue: {data.get('queue_size', 0)} pending  |  "
                f"Total: {data.get('total_jobs', 0)}  |  "

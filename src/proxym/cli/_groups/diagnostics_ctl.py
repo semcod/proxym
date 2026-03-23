@@ -4,7 +4,12 @@ from __future__ import annotations
 import click
 
 from proxym.cli import diagnostics as diag_cli
-from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import (
+    make_args as _make_args,
+    register_commands,
+    passthrough,
+    passthrough_fmt,
+)
 
 
 # ── Tests group ──────────────────────────────────────────────
@@ -15,63 +20,18 @@ def tests():
     pass
 
 
-@tests.command(name="status")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def tests_status(ctx: click.Context, fmt: str):
-    """Run all diagnostic tests."""
-    args = _make_args(ctx, format=fmt)
-    diag_cli.cmd_tests_status(args)
+register_commands(tests, [
+    ("vscode",      diag_cli.cmd_test_vscode,      "Test VS Code Web connectivity."),
+    ("proxy",       diag_cli.cmd_test_proxy,        "Test LLM proxy connectivity."),
+    ("agent-setup", diag_cli.cmd_test_agent_setup,  "Comprehensive agent readiness check."),
+    ("agent",       diag_cli.cmd_test_agent,         "Test agent with a simple completion."),
+], passthrough)
 
-
-@tests.command(name="vscode")
-@click.pass_context
-def tests_vscode(ctx: click.Context):
-    """Test VS Code Web connectivity."""
-    args = _make_args(ctx)
-    diag_cli.cmd_test_vscode(args)
-
-
-@tests.command(name="proxy")
-@click.pass_context
-def tests_proxy(ctx: click.Context):
-    """Test LLM proxy connectivity."""
-    args = _make_args(ctx)
-    diag_cli.cmd_test_proxy(args)
-
-
-@tests.command(name="providers")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def tests_providers(ctx: click.Context, fmt: str):
-    """Check configured LLM providers."""
-    args = _make_args(ctx, format=fmt)
-    diag_cli.cmd_test_providers(args)
-
-
-@tests.command(name="extensions")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def tests_extensions(ctx: click.Context, fmt: str):
-    """Check installed VS Code extensions."""
-    args = _make_args(ctx, format=fmt)
-    diag_cli.cmd_test_extensions(args)
-
-
-@tests.command(name="agent-setup")
-@click.pass_context
-def tests_agent_setup(ctx: click.Context):
-    """Comprehensive agent readiness check."""
-    args = _make_args(ctx)
-    diag_cli.cmd_test_agent_setup(args)
-
-
-@tests.command(name="agent")
-@click.pass_context
-def tests_agent(ctx: click.Context):
-    """Test agent with a simple completion."""
-    args = _make_args(ctx)
-    diag_cli.cmd_test_agent(args)
+register_commands(tests, [
+    ("status",     diag_cli.cmd_tests_status,     "Run all diagnostic tests."),
+    ("providers",  diag_cli.cmd_test_providers,   "Check configured LLM providers."),
+    ("extensions", diag_cli.cmd_test_extensions,  "Check installed VS Code extensions."),
+], passthrough_fmt)
 
 
 # ── Diagnose alias group ─────────────────────────────────────
@@ -82,46 +42,16 @@ def diagnose():
     pass
 
 
-@diagnose.command(name="all")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def diagnose_all(ctx: click.Context, fmt: str):
-    """Run all diagnostic tests."""
-    args = _make_args(ctx, format=fmt)
-    diag_cli.cmd_tests_status(args)
+register_commands(diagnose, [
+    ("proxy",  diag_cli.cmd_test_proxy,   "Test proxy connectivity."),
+    ("vscode", diag_cli.cmd_test_vscode,  "Test VS Code Web status."),
+    ("agent",  diag_cli.cmd_test_agent,   "Test agent setup + completion."),
+], passthrough)
 
-
-@diagnose.command(name="proxy")
-@click.pass_context
-def diagnose_proxy(ctx: click.Context):
-    """Test proxy connectivity."""
-    args = _make_args(ctx)
-    diag_cli.cmd_test_proxy(args)
-
-
-@diagnose.command(name="vscode")
-@click.pass_context
-def diagnose_vscode(ctx: click.Context):
-    """Test VS Code Web status."""
-    args = _make_args(ctx)
-    diag_cli.cmd_test_vscode(args)
-
-
-@diagnose.command(name="providers")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
-@click.pass_context
-def diagnose_providers(ctx: click.Context, fmt: str):
-    """Test provider configuration."""
-    args = _make_args(ctx, format=fmt)
-    diag_cli.cmd_test_providers(args)
-
-
-@diagnose.command(name="agent")
-@click.pass_context
-def diagnose_agent(ctx: click.Context):
-    """Test agent setup + completion."""
-    args = _make_args(ctx)
-    diag_cli.cmd_test_agent(args)
+register_commands(diagnose, [
+    ("all",       diag_cli.cmd_tests_status,   "Run all diagnostic tests."),
+    ("providers", diag_cli.cmd_test_providers, "Test provider configuration."),
+], passthrough_fmt)
 
 
 @diagnose.command(name="test")

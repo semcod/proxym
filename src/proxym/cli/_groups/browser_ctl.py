@@ -4,7 +4,12 @@ from __future__ import annotations
 import click
 
 from proxym.cli import browser as browser_cli
-from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import (
+    make_args as _make_args,
+    register_commands,
+    passthrough,
+    passthrough_arg,
+)
 
 
 @click.group(name="browser")
@@ -13,12 +18,12 @@ def browser():
     pass
 
 
-@browser.command(name="list")
-@click.pass_context
-def browser_list(ctx: click.Context):
-    """List host browser profiles."""
-    args = _make_args(ctx)
-    browser_cli.cmd_browser_list(args)
+browser.add_command(passthrough("list", browser_cli.cmd_browser_list, "List host browser profiles."))
+
+register_commands(browser, [
+    ("sync",     browser_cli.cmd_browser_sync,     "Sync browser profile host <-> VM."),
+    ("snapshot", browser_cli.cmd_browser_snapshot,  "Save browser state from VM."),
+], passthrough_arg, arg_name="vm_id")
 
 
 @browser.command(name="assign")
@@ -29,21 +34,3 @@ def browser_assign(ctx: click.Context, profile: str, account: str):
     """Assign profile to account."""
     args = _make_args(ctx, profile=profile, account=account)
     browser_cli.cmd_browser_assign(args)
-
-
-@browser.command(name="sync")
-@click.argument("vm_id")
-@click.pass_context
-def browser_sync(ctx: click.Context, vm_id: str):
-    """Sync browser profile host <-> VM."""
-    args = _make_args(ctx, vm_id=vm_id)
-    browser_cli.cmd_browser_sync(args)
-
-
-@browser.command(name="snapshot")
-@click.argument("vm_id")
-@click.pass_context
-def browser_snapshot(ctx: click.Context, vm_id: str):
-    """Save browser state from VM."""
-    args = _make_args(ctx, vm_id=vm_id)
-    browser_cli.cmd_browser_snapshot(args)

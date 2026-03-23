@@ -18,7 +18,7 @@ Usage:
 
 from __future__ import annotations
 
-from proxym.cli._client import make_client, print_json, print_table
+from proxym.cli._client import make_client, print_json_if_yaml, print_table
 
 
 def cmd_ticket_list(args):
@@ -40,8 +40,7 @@ def cmd_ticket_list(args):
         data = r.json()
 
     tickets = data.get("tickets", [])
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
 
     print(f"\n  Tickets ({len(tickets)})\n")
@@ -174,15 +173,19 @@ def cmd_ticket_comment(args):
     print(f"  ✓ Comment added to {args.ticket_id}")
 
 
+def _delete_entity(args, path: str, entity_id: str, label: str):
+    """Delete a ticket/sprint/milestone by ID."""
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
+        r = c.delete(path)
+        if r.status_code == 404:
+            print(f"  {label} {entity_id} not found.")
+            return
+    print(f"  ✓ Deleted {entity_id}")
+
+
 def cmd_ticket_delete(args):
     """Delete a ticket."""
-    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
-        r = c.delete(f"/dashboard/tickets/{args.ticket_id}")
-        if r.status_code == 404:
-            print(f"  Ticket {args.ticket_id} not found.")
-            return
-
-    print(f"  ✓ Deleted {args.ticket_id}")
+    _delete_entity(args, f"/dashboard/tickets/{args.ticket_id}", args.ticket_id, "Ticket")
 
 
 def cmd_sprint_list(args):
@@ -196,8 +199,7 @@ def cmd_sprint_list(args):
         data = r.json()
 
     sprints = data.get("sprints", [])
-    if getattr(args, "format", "table") == "yaml":
-        print_json(data)
+    if print_json_if_yaml(args, data):
         return
 
     print(f"\n  Sprints ({len(sprints)})\n")
@@ -279,13 +281,7 @@ def cmd_sprint_update(args):
 
 def cmd_sprint_delete(args):
     """Delete a sprint."""
-    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
-        r = c.delete(f"/dashboard/sprints/{args.sprint_id}")
-        if r.status_code == 404:
-            print(f"  Sprint {args.sprint_id} not found.")
-            return
-
-    print(f"  ✓ Deleted {args.sprint_id}")
+    _delete_entity(args, f"/dashboard/sprints/{args.sprint_id}", args.sprint_id, "Sprint")
 
 
 def cmd_board(args):

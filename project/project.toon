@@ -1,6 +1,7 @@
-# proxy | 233f 42850L | python:203/javascript:30
+# proxy | 234f 42978L | python:204/javascript:30
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[233]:
+M[234]:
+  src/proxym/dashboard/tools/utils/_aider_install_fix.py,26
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -30,30 +31,30 @@ M[233]:
   src/proxym/api/vscode_api.py,161
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
-  src/proxym/cli/_client.py,29
+  src/proxym/cli/_client.py,35
   src/proxym/cli/_groups/__init__.py,1
-  src/proxym/cli/_groups/_shared.py,7
+  src/proxym/cli/_groups/_shared.py,67
   src/proxym/cli/_groups/accounts_ctl.py,66
-  src/proxym/cli/_groups/browser_ctl.py,37
-  src/proxym/cli/_groups/context_ctl.py,51
-  src/proxym/cli/_groups/diagnostics_ctl.py,100
+  src/proxym/cli/_groups/browser_ctl.py,27
+  src/proxym/cli/_groups/context_ctl.py,36
+  src/proxym/cli/_groups/diagnostics_ctl.py,48
   src/proxym/cli/_groups/do_ctl.py,147
   src/proxym/cli/_groups/observability_ctl.py,38
   src/proxym/cli/_groups/projects_ctl.py,164
-  src/proxym/cli/_groups/tickets_ctl.py,179
-  src/proxym/cli/_groups/tools_ctl.py,150
-  src/proxym/cli/_groups/vms_ctl.py,119
-  src/proxym/cli/_groups/vscode_ctl.py,45
+  src/proxym/cli/_groups/tickets_ctl.py,161
+  src/proxym/cli/_groups/tools_ctl.py,98
+  src/proxym/cli/_groups/vms_ctl.py,82
+  src/proxym/cli/_groups/vscode_ctl.py,18
   src/proxym/cli/accounts.py,110
-  src/proxym/cli/browser.py,54
+  src/proxym/cli/browser.py,52
   src/proxym/cli/chat.py,173
-  src/proxym/cli/context.py,93
-  src/proxym/cli/diagnostics.py,121
+  src/proxym/cli/context.py,90
+  src/proxym/cli/diagnostics.py,118
   src/proxym/cli/dsl.py,253
   src/proxym/cli/observability.py,125
   src/proxym/cli/smart_defaults.py,79
   src/proxym/cli/system.py,162
-  src/proxym/cli/tickets.py,253
+  src/proxym/cli/tickets.py,249
   src/proxym/cli/tts.py,65
   src/proxym/cli/vms.py,143
   src/proxym/cli/voice.py,64
@@ -64,14 +65,14 @@ M[233]:
   src/proxym/context/detector.py,158
   src/proxym/context/session.py,207
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,229
+  src/proxym/ctl.py,225
   src/proxym/dashboard/__init__.py,26
   src/proxym/dashboard/_accounts.py,76
   src/proxym/dashboard/_costs.py,51
   src/proxym/dashboard/_projects_api.py,146
   src/proxym/dashboard/_shared.py,19
   src/proxym/dashboard/_system.py,121
-  src/proxym/dashboard/_tickets_api.py,398
+  src/proxym/dashboard/_tickets_api.py,374
   src/proxym/dashboard/_users_api.py,123
   src/proxym/dashboard/_vms.py,131
   src/proxym/dashboard/api.js,30
@@ -89,11 +90,11 @@ M[233]:
   src/proxym/dashboard/components/models.jsx,171
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/projects.jsx,409
-  src/proxym/dashboard/components/setup.jsx,487
-  src/proxym/dashboard/components/system.jsx,124
+  src/proxym/dashboard/components/setup.jsx,488
+  src/proxym/dashboard/components/system.jsx,129
   src/proxym/dashboard/components/tasks.jsx,791
-  src/proxym/dashboard/components/tickets.jsx,1102
-  src/proxym/dashboard/components/tools.jsx,1167
+  src/proxym/dashboard/components/tickets.jsx,1301
+  src/proxym/dashboard/components/tools.jsx,1257
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/users.jsx,368
   src/proxym/dashboard/components/vms.jsx,244
@@ -108,11 +109,11 @@ M[233]:
   src/proxym/dashboard/tools/__init__.py,19
   src/proxym/dashboard/tools/_autofix.py,167
   src/proxym/dashboard/tools/_dispatch.py,50
-  src/proxym/dashboard/tools/_health.py,186
-  src/proxym/dashboard/tools/_helpers.py,26
+  src/proxym/dashboard/tools/_health.py,164
+  src/proxym/dashboard/tools/_helpers.py,42
   src/proxym/dashboard/tools/_lifecycle.py,16
   src/proxym/dashboard/tools/_providers.py,42
-  src/proxym/dashboard/tools/_queue.py,208
+  src/proxym/dashboard/tools/_queue.py,169
   src/proxym/dashboard/tools/_registry.py,26
   src/proxym/dashboard/users.py,229
   src/proxym/dashboard/utils/formatters.js,28
@@ -122,7 +123,7 @@ M[233]:
   src/proxym/mcp/_tools_accounts.py,51
   src/proxym/mcp/_tools_system.py,86
   src/proxym/mcp/_tools_tickets.py,170
-  src/proxym/mcp/_tools_vm.py,162
+  src/proxym/mcp/_tools_vm.py,159
   src/proxym/mcp/client.py,129
   src/proxym/mcp/registry.py,91
   src/proxym/mcp/router.py,74
@@ -162,7 +163,7 @@ M[233]:
   src/proxym/virt/_snapshot.py,73
   src/proxym/virt/_state.py,78
   src/proxym/virt/_vm_config.py,158
-  src/proxym/virt/browser_profiles.py,260
+  src/proxym/virt/browser_profiles.py,249
   src/proxym/virt/clonebox_adapter.py,165
   src/proxym/virt/profiles/__init__.py,53
   src/proxym/watch/__init__.py,118
@@ -170,7 +171,7 @@ M[233]:
   tests/conftest.py,236
   tests/e2e/__init__.py,0
   tests/e2e/conftest.py,161
-  tests/e2e/test_new_features.py,294
+  tests/e2e/test_new_features.py,284
   tests/e2e/test_scenario_cli_parity.py,85
   tests/e2e/test_scenario_error_recovery.py,178
   tests/e2e/test_scenario_multi_tool.py,129
@@ -205,7 +206,7 @@ M[233]:
   tests/test_context.py,211
   tests/test_context_session.py,131
   tests/test_dashboard.py,161
-  tests/test_dashboard_api.py,226
+  tests/test_dashboard_api.py,275
   tests/test_dashboard_gui.py,393
   tests/test_dashboard_integration.py,402
   tests/test_dashboard_live.py,63
@@ -235,6 +236,9 @@ M[233]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
+  src/proxym/dashboard/tools/utils/_aider_install_fix.py:
+    i: sys,shutil
+    _aider_install_fix()->dict[str, str]
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
@@ -413,14 +417,21 @@ D:
     DeltaBuffer: __init__(4),scan(0),compute_delta(0),_make_full_payload(4),_classify_changes(2)  # Maintains file snapshots and computes...
   src/proxym/cli/_client.py:
     i: json,httpx,proxym.config.get_settings
-    e: make_client,print_json,print_table
+    e: make_client,print_json,print_json_if_yaml,print_table
     make_client(base:str=None;key:str=None)->httpx.Client
     print_json(data)
+    print_json_if_yaml(args;data)->bool
     print_table(rows:list[dict];columns:list[str];widths:Any=None)
   src/proxym/cli/_groups/_shared.py:
     i: click
-    e: make_args
+    e: make_args,passthrough,passthrough_fmt,passthrough_arg,api_json_cmd,register_commands,api_json_arg_cmd
     make_args(ctx:Any)
+    passthrough(name:str;handler;help_text:str)->click.Command
+    passthrough_fmt(name:str;handler;help_text:str)->click.Command
+    passthrough_arg(name:str;handler;help_text:str;arg_name:str='id')->click.Command
+    api_json_cmd(name:str;method:str;path:str;help_text:str)->click.Command
+    register_commands(group:click.Group;specs;factory)
+    api_json_arg_cmd(name:str;method:str;path_tpl:str;help_text:str;arg_name:str='id')->click.Command
   src/proxym/cli/_groups/accounts_ctl.py:
     i: click,proxym.cli.accounts_cli,proxym.cli._groups._shared._make_args
     e: accounts,accounts_list,accounts_add,accounts_costs,accounts_get,accounts_delete,accounts_bind_tool
@@ -432,33 +443,22 @@ D:
     accounts_delete(ctx:Any;account_id:str)
     accounts_bind_tool(ctx:Any;account_id:str;tool_type:str;tool_name:str;vm_id:str;project_path:str;...+1)
   src/proxym/cli/_groups/browser_ctl.py:
-    i: click,proxym.cli.browser_cli,proxym.cli._groups._shared._make_args
-    e: browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    i: click,proxym.cli.browser_cli,proxym.cli._groups._shared.{_make_args,passthrough,passthrough_arg,register_commands}
+    e: browser,browser_assign
     browser()
-    browser_list(ctx:Any)
     browser_assign(ctx:Any;profile:str;account:str)
-    browser_sync(ctx:Any;vm_id:str)
-    browser_snapshot(ctx:Any;vm_id:str)
   src/proxym/cli/_groups/context_ctl.py:
-    i: click,proxym.cli.context_cli,proxym.cli._groups._shared._make_args
-    e: context,context_delta,context_detect,context_stats,context_sessions,context_mcp
+    i: click,proxym.cli.context_cli,proxym.cli._groups._shared.{_make_args,passthrough_fmt}
+    e: context,context_delta,context_detect
     context()
     context_delta(ctx:Any;project_id;diff_text;file;version;token_estimate)
     context_detect(ctx:Any;message;system_prompt;paths)
-    context_stats(ctx:Any;fmt:str)
-    context_sessions(ctx:Any;fmt:str)
-    context_mcp(ctx:Any;fmt:str)
   src/proxym/cli/_groups/diagnostics_ctl.py:
-    i: click,proxym.cli.diag_cli,proxym.cli._groups._shared._make_args
-    e: tests,tests_status,tests_vscode,tests_proxy,tests_providers,tests_extensions,tests_agent_setup,tests_agent
+    i: click,proxym.cli.diag_cli,proxym.cli._groups._shared.{_make_args,passthrough,passthrough_fmt,register_commands}
+    e: tests,diagnose,diagnose_one
     tests()
-    tests_status(ctx:Any;fmt:str)
-    tests_vscode(ctx:Any)
-    tests_proxy(ctx:Any)
-    tests_providers(ctx:Any;fmt:str)
-    tests_extensions(ctx:Any;fmt:str)
-    tests_agent_setup(ctx:Any)
-    tests_agent(ctx:Any)
+    diagnose()
+    diagnose_one(ctx:Any;test_name:str)
   src/proxym/cli/_groups/do_ctl.py:
     i: sys,time,click,proxym.cli._client.make_client,proxym.cli.smart_defaults.{default_priority,detect_ticket_type,resolve_project,resolve_tool}
     e: do_cmd
@@ -479,7 +479,7 @@ D:
     obs_logs(ctx:Any;limit:int;level:Any)
     obs_repair(ctx:Any;error:str;mode:str;from_logs:bool)
   src/proxym/cli/_groups/projects_ctl.py:
-    i: click,proxym.cli._groups._shared._make_args
+    i: click,proxym.cli._client.print_json_if_yaml,proxym.cli._groups._shared._make_args
     e: project,project_list,project_add,project_scan,project_show,project_remove,project_task
     project()
     project_list(ctx:Any;source_type;status)
@@ -490,47 +490,37 @@ D:
     project_task(ctx:Any;project_name;task_text;tool;priority;ticket_type)
   src/proxym/cli/_groups/tickets_ctl.py:
     i: click,proxym.cli.tickets
-    e: ticket,ticket_list,ticket_add,ticket_create,ticket_show,ticket_update,ticket_assign,ticket_comment
+    e: ticket,ticket_list,ticket_add,ticket_create,ticket_update,ticket_assign,ticket_comment,ticket_board
     ticket()
     ticket_list(ctx:Any;status;tool;sprint;priority;tag)
     ticket_add(ctx:Any;task;project;tool;priority;ticket_type;...+1)
     ticket_create(ctx:Any;title;description;type;priority;sprint;...+1)
-    ticket_show(ctx:Any;ticket_id)
     ticket_update(ctx:Any;ticket_id;title;status;priority;type;...+1)
     ticket_assign(ctx:Any;ticket_id;tool;mode;model)
     ticket_comment(ctx:Any;ticket_id;author;content)
+    ticket_board(ctx:Any;sprint)
   src/proxym/cli/_groups/tools_ctl.py:
-    i: click,proxym.cli._groups._shared._make_args
-    e: tools,tools_list,tools_show,tools_dispatch,tools_queue,tools_jobs,tools_job,tools_cancel
+    i: click,proxym.cli._client.print_json_if_yaml,proxym.cli._groups._shared.{_make_args,api_json_arg_cmd,api_json_cmd}
+    e: tools,tools_list,tools_dispatch,tools_queue,tools_jobs
     tools()
     tools_list(ctx:Any;category:Any;available:bool)
-    tools_show(ctx:Any;tool_name:str)
     tools_dispatch(ctx:Any;ticket:str;tool:str;mode:str;model:str;project_dir:str)
     tools_queue(ctx:Any)
     tools_jobs(ctx:Any;status:Any;limit:int)
-    tools_job(ctx:Any;job_id:str)
-    tools_cancel(ctx:Any;job_id:str)
   src/proxym/cli/_groups/vms_ctl.py:
-    i: click,proxym.cli.vms_cli,proxym.cli._groups._shared._make_args
-    e: vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot
+    i: click,proxym.cli.vms_cli,proxym.cli._groups._shared.{_make_args,passthrough,passthrough_arg}
+    e: vm,vm_create,vm_stop,vm_snapshot,vm_switch,vm_ssh,vm_bulk_delete
     vm()
-    vm_list(ctx:Any)
     vm_create(ctx:Any;name:str;tool:str;account:str;mount:str;project:str;...+1)
-    vm_start(ctx:Any;vm_id:str)
     vm_stop(ctx:Any;vm_id:str;force:bool)
-    vm_pause(ctx:Any;vm_id:str)
-    vm_resume(ctx:Any;vm_id:str)
     vm_snapshot(ctx:Any;vm_id:str;name:Any)
+    vm_switch(ctx:Any;vm_id:str;project:str)
+    vm_ssh(ctx:Any;vm_id:str;user:str)
+    vm_bulk_delete(ctx:Any;vm_ids:str)
   src/proxym/cli/_groups/vscode_ctl.py:
-    i: click,proxym.cli.vscode_cli,proxym.cli._groups._shared._make_args
-    e: vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
+    i: click,proxym.cli.vscode_cli,proxym.cli._groups._shared.{passthrough,register_commands}
+    e: vscode
     vscode()
-    vscode_start(ctx:Any)
-    vscode_stop(ctx:Any)
-    vscode_open(ctx:Any)
-    vscode_logs(ctx:Any)
-    vscode_status_cmd(ctx:Any)
-    vscode_build(ctx:Any)
   src/proxym/cli/accounts.py:
     i: proxym.cli._client.{make_client,print_table}
     e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_get,cmd_accounts_delete,cmd_accounts_bind_tool
@@ -545,6 +535,7 @@ D:
     e: cmd_browser_list,cmd_browser_assign,cmd_browser_sync,cmd_browser_snapshot
     cmd_browser_list(args)
     cmd_browser_assign(args)
+    _vm_browser_action(args;endpoint:str;ok_msg:str;fail_msg:str)
     cmd_browser_sync(args)
     cmd_browser_snapshot(args)
   src/proxym/cli/chat.py:
@@ -559,7 +550,7 @@ D:
     _get_input(voice)->str | None
     _process_input(text:str;dsl:DSLParser;proxy_url:str;api_key:str)->str
   src/proxym/cli/context.py:
-    i: json,proxym.cli._client.{make_client,print_json,print_table}
+    i: json,proxym.cli._client.{make_client,print_json_if_yaml,print_table}
     e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
     cmd_context_delta(args)
     cmd_context_detect(args)
@@ -567,7 +558,7 @@ D:
     cmd_sessions_list(args)
     cmd_mcp_servers(args)
   src/proxym/cli/diagnostics.py:
-    i: proxym.cli._client.{make_client,print_json,print_table}
+    i: proxym.cli._client.{make_client,print_json_if_yaml,print_table}
     e: cmd_tests_status,cmd_test_vscode,cmd_test_proxy,cmd_test_providers,cmd_test_extensions,cmd_test_agent_setup,cmd_test_agent
     cmd_tests_status(args)
     cmd_test_vscode(args)
@@ -607,7 +598,7 @@ D:
     cmd_status(args)
     cmd_models(args)
   src/proxym/cli/tickets.py:
-    i: proxym.cli._client.{make_client,print_json,print_table}
+    i: proxym.cli._client.{make_client,print_json_if_yaml,print_table}
     e: cmd_ticket_list,cmd_ticket_create,cmd_ticket_show,cmd_ticket_update,cmd_ticket_assign,cmd_ticket_comment,cmd_ticket_delete,cmd_sprint_list
     cmd_ticket_list(args)
     cmd_ticket_create(args)
@@ -615,8 +606,8 @@ D:
     cmd_ticket_update(args)
     cmd_ticket_assign(args)
     cmd_ticket_comment(args)
+    _delete_entity(args;path:str;entity_id:str;label:str)
     cmd_ticket_delete(args)
-    cmd_sprint_list(args)
   src/proxym/cli/tts.py:
     i: shutil,subprocess,structlog
     e: TTSEngine
@@ -678,7 +669,7 @@ D:
     select_tools(context:ProjectContext;analysis:Any=None;available_servers:Any=None)->list[str]
     _detect_intent(analysis:AnalysisResult)->list[str]
   src/proxym/ctl.py:
-    i: click,proxym.cli.{chat_cli,system_cli},proxym.cli._groups.accounts_ctl.accounts,proxym.cli._groups.browser_ctl.browser,proxym.cli._groups.tickets_ctl.ticket,proxym.cli._groups.vms_ctl.vm,proxym.cli._groups.vscode_ctl.vscode,proxym.config.get_settings,types.SimpleNamespace
+    i: click,proxym.cli.{chat_cli,system_cli},proxym.cli._client.print_json_if_yaml,proxym.cli._groups.accounts_ctl.accounts,proxym.cli._groups.browser_ctl.browser,proxym.cli._groups.vms_ctl.vm,proxym.cli._groups.vscode_ctl.vscode,proxym.config.get_settings,types.SimpleNamespace
     e: cli,serve,status,models,chat,logs_cmd,providers_cmd,routing_test_cmd
     _make_args(ctx:Any)->SimpleNamespace
     cli(ctx:Any;proxy:Any;key:Any;fmt:str)
@@ -742,10 +733,10 @@ D:
     list_tickets(sprint_id:Any=None;milestone_id:Any=None;status:Any=None;priority:Any=None;tool:Any=None;tag:Any=None)
     export_tickets(sprint_id:Any=None;milestone_id:Any=None;status:Any=None;priority:Any=None;tool:Any=None;tag:Any=None;...+1)
     create_ticket(task:str=Body('');title:str=Body('');project_id:Any=Body(None);description:str=Body('');status:str=Body('todo');priority:str=Body('medium');...+1)
-    _default_project_dir(project_id:Any=None)->str
-    _job_snapshot(job)->dict[str, object]
     ticket_board(sprint_id:Any=None;milestone_id:Any=None)
     get_ticket(ticket_id:str)
+    update_ticket(ticket_id:str;task:Any=Body(None);title:Any=Body(None);project_id:Any=Body(None);description:Any=Body(None);status:Any=Body(None);...+1)
+    delete_ticket(ticket_id:str)
   src/proxym/dashboard/_users_api.py:
     i: structlog,fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.dashboard.users.{User,UserManager},pydantic.{BaseModel,Field},typing.Any
     e: CreateUserRequest,UpdateUserRequest,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user
@@ -773,7 +764,7 @@ D:
     snapshot_vm(vm_id:str;name:str='')
     switch_project(vm_id:str;req:SwitchProjectReq)
   src/proxym/dashboard/api.js:
-    e: _debug,_headers,_key,_api
+    e: _headers,_api,_debug,_key
     _api()
     _key()
     _debug()
@@ -803,16 +794,16 @@ D:
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagProxy,DiagVSCode
+    e: DiagVSCode,DiagProxy
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagBadge,_diagWarnBadge,_diagRow
+    e: _diagRow,_diagWarnBadge,_diagBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: HomeTab,_fmtTime,ActivityRow,QuickDo,QueueMiniCard,_ticketToEvent,RecentActivity,_jobToEvent
+    e: QuickDo,_ticketToEvent,_jobToEvent,HealthCard,RecentActivity,QuickDoCompact,QueueMiniCard,QuickDoFeedback
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -822,11 +813,11 @@ D:
     QueueMiniCard()
     _jobIcon(status)
   src/proxym/dashboard/components/human.jsx:
-    e: useHumanTasks,HumanTaskPanel
+    e: HumanTaskPanel,useHumanTasks
     useHumanTasks()
     HumanTaskPanel()
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
@@ -839,14 +830,14 @@ D:
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: SystemCard,BudgetCards,CostSummary,OverviewTab,ProvidersCard
+    e: SystemCard,CostSummary,ProvidersCard,OverviewTab,BudgetCards
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: ProjectHeader,ProjectCard,useProjects,ProjectTicketRow,AddProjectForm,ProjectTicketList,ProjectMeta,ProjectsPanel
+    e: ProjectTicketList,useProjects,AddProjectForm,ProjectCard,ProjectMeta,ProjectQuickTask,ProjectsPanel,ProjectTicketRow
     useProjects()
     ProjectHeader()
     ProjectMeta()
@@ -856,7 +847,7 @@ D:
     ProjectCard()
     AddProjectForm()
   src/proxym/dashboard/components/setup.jsx:
-    e: _setupEnvSnippet,_setupWriteStorage,_setupReadStorage,_setupCommandBlock,SetupPanel
+    e: _setupReadStorage,_setupCommandBlock,SetupPanel,_setupEnvSnippet,_setupWriteStorage
     _setupReadStorage()
     _setupWriteStorage(state)
     _setupCommandBlock(values)
@@ -867,7 +858,7 @@ D:
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskJobBadge,TaskCardHeader,TaskJobResult,TaskJobError,TaskStatusActions,QueueBar,_extractTags,QuickTaskCreator
+    e: TaskCardMeta,TaskInlineLogs,TaskJobError,TaskJobBadge,TaskJobResult,TasksPanel,useTasksData,TaskCardHeader
     TableExport()
     useTasksData()
     TaskCardHeader()
@@ -877,7 +868,7 @@ D:
     TaskJobError()
     TaskJobResult()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateTicketForm,SprintCard,TicketExportMenu,TicketsPanel,MilestoneCard,TicketCard,CreateMilestoneForm,_ticketExportDownload
+    e: CreateMilestoneForm,CreateSprintForm,MilestoneCard,TicketExportMenu,TicketsPanel,TicketDetailPanel,formatTimestamp,TicketCard
     useTickets()
     TicketCard()
     CreateMilestoneForm()
@@ -887,7 +878,7 @@ D:
     MilestoneCard()
     _ticketExportCSV(rows)
   src/proxym/dashboard/components/tools.jsx:
-    e: TicketDispatchTable,JobDetailsPanel,QueueSummary,ToolCard,JobRow,ToolsPanel,TableExport,useTools
+    e: JobRow,JobDetailsPanel,PredictiveAlerts,ToolsPanel,useTools,ToolHealthPanel,QueueSummary,ToolCard
     TableExport()
     useTools()
     ToolCard()
@@ -895,9 +886,9 @@ D:
     JobDetailsPanel()
     TicketDispatchTable()
     QueueSummary()
-    ToolHealthPanel()
+    HealthTrends()
   src/proxym/dashboard/components/ui.jsx:
-    e: StateBadge,StatusBadge,Card,CostBar
+    e: StatusBadge,StateBadge,CostBar,Card
     StatusBadge()
     CostBar()
     Card()
@@ -909,7 +900,7 @@ D:
     CreateUserForm()
     UsersPanel()
   src/proxym/dashboard/components/vms.jsx:
-    e: VMsPanel,_compareBySize,_compareByName,_compareByCreated,_compareByState,_compareByLastStarted,VMCard,useVMSelection
+    e: _compareByState,_compareBySize,useVMSelection,_compareByLastStarted,_compareByCreated,VMCard,_compareByName,VMsPanel
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -919,7 +910,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: _bubbleStyle,_createRecognizer,VoiceHistoryBox,VoiceChat,VoiceHeader,VoiceCommands,_roleLabelStyle,_speakTTS
+    e: VoiceBubbles,VoiceChat,VoiceHeader,_roleLabelStyle,_createRecognizer,_bubbleStyle,_speakTTS,VoiceHistoryBox
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -929,7 +920,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: _handleToolCalls,setVoiceCredentials,_handleDSL,executeDSL,apiCall,formatToolResult,processVoiceInput,matchDSL
+    e: matchDSL,processVoiceInput,formatToolResult,executeDSL,apiCall,_handleToolCalls,_handleDSL,_buildMessages
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -939,7 +930,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useLogs,useModels,useResources,useProviders,useDashboardData,useHealth
+    e: useResources,useHealth,useLogs,useProviders,useModels,useBudget,useDashboardData
     useHealth()
     useBudget()
     useModels()
@@ -980,18 +971,18 @@ D:
     preview_prompt(req:PreviewPromptRequest)->dict[str, Any]
     dispatch_job(req:DispatchRequest)->dict[str, Any]
   src/proxym/dashboard/tools/_health.py:
-    i: sys,shutil,structlog,fastapi.APIRouter,proxym.tools.ToolRegistry,typing.Any
+    i: sys,shutil,structlog,fastapi.APIRouter,proxym.tools.ToolRegistry,typing.Any,utils._aider_install_fix
     e: tools_healthcheck
-    _aider_install_fix()->dict[str, str]
     _health_diag_base(tool;tool_providers:dict[str;str])->dict[str, Any]
     _apply_provider_health(diag:dict[str;Any];configured_providers:dict[str;Any])->None
     _apply_runtime_health(diag:dict[str;Any];tool)->None
     _finalize_health_status(diag:dict[str;Any])->None
     tools_healthcheck()->dict[str, Any]
   src/proxym/dashboard/tools/_helpers.py:
-    i: fastapi.HTTPException
+    i: fastapi.HTTPException,typing.Any
     _get_ticket(ticket_id:str)
     _default_project_dir(project_id:Any=None)->str
+    _job_snapshot(job)->dict[str, Any]
   src/proxym/dashboard/tools/_lifecycle.py:
     i: fastapi.APIRouter,typing.Any
     e: start_executor,stop_executor
@@ -1004,16 +995,16 @@ D:
     set_tool_provider(req:ToolProviderRequest)->dict[str, Any]
     get_tool_providers()->dict[str, Any]
   src/proxym/dashboard/tools/_queue.py:
-    i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.dashboard.tools._helpers._get_ticket,proxym.tools.ToolRegistry,typing.Any
+    i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.dashboard.tools._helpers.{_get_ticket,_job_snapshot},proxym.tools.ToolRegistry,typing.Any,utils._aider_install_fix
     e: queue_status,list_jobs,get_job,cancel_job,retry_job,repair_job
-    _job_snapshot(job)->dict[str, Any]
     queue_status()->dict[str, Any]
     list_jobs(status:Any=Query(None; description='Filter: queued; running; done; failed; cancelled');limit:int=Query(50; ge=1; le=200))->dict[str, Any]
     get_job(job_id:str)->dict[str, Any]
     cancel_job(job_id:str)->dict[str, Any]
     retry_job(job_id:str)->dict[str, Any]
     repair_job(job_id:str)->dict[str, Any]
-    _aider_install_fix()->dict[str, str]
+    _suggest_quick_fixes(job)->list[dict[str, str]]
+    _finalize_repair_diagnosis(job_id:str;job;quick_fixes:list[dict[str;str]];diagnosis:Any)->dict[str, Any]
   src/proxym/dashboard/tools/_registry.py:
     i: fastapi.{APIRouter,HTTPException,Query},proxym.tools.{ToolCategory,ToolRegistry},typing.Any
     e: list_tools,tools_summary,get_tool
@@ -1027,7 +1018,7 @@ D:
     User: summary(0)  # A user in the system, identified by g...
     UserManager: get(1),reset(0),__init__(1),_discover_git_user(0),create_user(1)  # In-memory user store with SQLite pers...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDuration,formatDate
+    e: formatDuration,formatSize,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -1073,6 +1064,7 @@ D:
     VMSwitchRequest: 
     tool_vm_list()->dict[str, Any]
     tool_vm_create(req:VMCreateRequest)->dict[str, Any]
+    _vm_action(req:VMActionRequest;action:str)->dict[str, Any]
     tool_vm_start(req:VMActionRequest)->dict[str, Any]
     tool_vm_stop(req:VMActionRequest)->dict[str, Any]
     tool_vm_snapshot(req:VMSnapshotRequest)->dict[str, Any]
@@ -1281,8 +1273,8 @@ D:
     detect_all_profiles()->list[BrowserProfile]
     generate_app_data_sync(profile:BrowserProfile;with_passwords:bool=False)->AppDataSync
     _detect_chromium_family(base_dir:Path;browser:str)->list[BrowserProfile]
+    _scan_cookies(db_path:Path;table:str;column:str;label:str)->list[str]
     _scan_firefox_cookies(cookies_db:Path)->list[str]
-    _scan_chrome_cookies(cookies_file:Path)->list[str]
   src/proxym/virt/clonebox_adapter.py:
     i: shutil,subprocess,structlog,dataclasses.dataclass,pathlib.Path,typing.Any
     e: CloneBoxResult,CloneBoxAdapter
@@ -1324,14 +1316,13 @@ D:
     sprint_ticket_ids(client;project_id;sprint_id)
   tests/e2e/test_new_features.py:
     i: pytest
-    e: client,api_client,TestToolHealthCheck,TestAutoFix,TestHumanTool,TestJobHistory,TestKVMVMSupport,TestToolQueueOperations
+    e: api_client,TestToolHealthCheck,TestAutoFix,TestHumanTool,TestJobHistory,TestKVMVMSupport,TestToolQueueOperations,TestToolProviderAssignment
     TestToolHealthCheck: test_healthcheck_returns_all_tools(1),test_healthcheck_summary_counts(1)  # E2E tests for tool health check endpo...
     TestAutoFix: test_autofix_endpoint_exists(1),test_autofix_creates_ticket_for_human_action(1),test_bulk_autofix_endpoint(1)  # E2E tests for auto-fix endpoints.
     TestHumanTool: test_human_tool_dispatches_without_executor(1),test_human_tool_in_healthcheck(1)  # E2E tests for human tool dispatch.
     TestJobHistory: test_ticket_detail_includes_job_history(1),test_job_execution_details_in_ticket(1)  # E2E tests for job history in ticket d...
     TestKVMVMSupport: test_tool_instances_show_vm_details(1),test_healthcheck_detects_vm_availability(1)  # E2E tests for KVM/VM instance support...
-    client()
-    api_client(client)
+    api_client()
   tests/e2e/test_scenario_cli_parity.py:
     i: pytest
     e: TestCLIProjectParity,TestCLITicketParity,TestCLIToolsParity,TestCLIDiagnoseParity

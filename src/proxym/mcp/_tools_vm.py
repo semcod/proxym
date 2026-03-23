@@ -67,30 +67,29 @@ async def tool_vm_create(req: VMCreateRequest) -> dict[str, Any]:
         return {"status": "error", "error": str(exc)}
 
 
-@router.post("/tools/vm_start")
-async def tool_vm_start(req: VMActionRequest) -> dict[str, Any]:
-    """Start a stopped VM."""
+async def _vm_action(req: VMActionRequest, action: str) -> dict[str, Any]:
+    """Run a VM lifecycle action (start/stop)."""
     try:
         orch_cls = _get_orchestrator()
         orch = orch_cls()
-        orch.start_vm(req.vm_id)
-        logger.info("self_mcp_vm_started", vm_id=req.vm_id)
-        return {"status": "started", "vm_id": req.vm_id}
+        getattr(orch, f"{action}_vm")(req.vm_id)
+        past = {"start": "started", "stop": "stopped"}[action]
+        logger.info(f"self_mcp_vm_{past}", vm_id=req.vm_id)
+        return {"status": past, "vm_id": req.vm_id}
     except Exception as exc:
         return {"status": "error", "error": str(exc)}
+
+
+@router.post("/tools/vm_start")
+async def tool_vm_start(req: VMActionRequest) -> dict[str, Any]:
+    """Start a stopped VM."""
+    return await _vm_action(req, "start")
 
 
 @router.post("/tools/vm_stop")
 async def tool_vm_stop(req: VMActionRequest) -> dict[str, Any]:
     """Stop a running VM."""
-    try:
-        orch_cls = _get_orchestrator()
-        orch = orch_cls()
-        orch.stop_vm(req.vm_id)
-        logger.info("self_mcp_vm_stopped", vm_id=req.vm_id)
-        return {"status": "stopped", "vm_id": req.vm_id}
-    except Exception as exc:
-        return {"status": "error", "error": str(exc)}
+    return await _vm_action(req, "stop")
 
 
 @router.post("/tools/vm_snapshot")
