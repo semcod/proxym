@@ -5,10 +5,10 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 83
-- **Lines**: 26068
-- **Functions**: 813
-- **Classes**: 77
-- **Avg CC**: 3.7
+- **Lines**: 26416
+- **Functions**: 835
+- **Classes**: 80
+- **Avg CC**: 3.6
 - **Critical (CC≥10)**: 47
 
 ## Architecture
@@ -44,9 +44,9 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 979L, 71 functions)
+### src/proxym/ (4 files, 1158L, 85 functions)
 
-- `ctl.py` — 707L, 66 methods, CC↑4
+- `ctl.py` — 886L, 80 methods, CC↑7
 - `config.py` — 123L, 3 methods, CC↑3
 - `main.py` — 146L, 2 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
@@ -68,13 +68,13 @@
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (14 files, 1847L, 89 functions)
+### src/proxym/cli/ (14 files, 1880L, 91 functions)
 
 - `tickets.py` — 311L, 13 methods, CC↑12
 - `diagnostics.py` — 151L, 7 methods, CC↑11
 - `_client.py` — 39L, 3 methods, CC↑9
 - `chat.py` — 215L, 12 methods, CC↑9
-- `accounts.py` — 114L, 5 methods, CC↑8
+- `accounts.py` — 124L, 6 methods, CC↑8
 - _9 more files_
 
 ### src/proxym/context/ (5 files, 613L, 24 functions)
@@ -119,12 +119,12 @@
 
 - `formatters.js` — 34L, 12 methods, CC↑7
 
-### src/proxym/mcp/ (5 files, 729L, 30 functions)
+### src/proxym/mcp/ (5 files, 835L, 36 functions)
 
 - `client.py` — 148L, 4 methods, CC↑6
 - `router.py` — 95L, 4 methods, CC↑5
 - `registry.py` — 113L, 8 methods, CC↑4
-- `self_server.py` — 349L, 14 methods, CC↑4
+- `self_server.py` — 455L, 20 methods, CC↑4
 - `__init__.py` — 24L, 0 methods, CC↑0
 
 ### src/proxym/middleware/ (1 files, 70L, 4 functions)
@@ -203,13 +203,13 @@ Extra headers:
 |---|--------|--------|--------|
 | 1 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 4 | Split VoiceChat (CC=70 → target CC<10) | high | low |
+| 3 | Split VoiceChat (CC=70 → target CC<10) | high | low |
+| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 5 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
 | 6 | Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes) | high | high |
 | 7 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
 | 8 | Split god module src/proxym/api/diagnostics.py (715L, 0 classes) | high | high |
-| 9 | Split god module src/proxym/ctl.py (707L, 0 classes) | high | high |
+| 9 | Split god module src/proxym/ctl.py (886L, 0 classes) | high | high |
 | 10 | Split TicketManager.list_tickets (CC=17 → target CC<10) | medium | low |
 
 ## Context for LLM

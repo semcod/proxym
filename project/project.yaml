@@ -3,15 +3,15 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T09:02:17Z'
+  analyzed_at: '2026-03-23T09:08:15Z'
   tool: code2llm
   stats:
     files: 83
-    lines: 26068
-    functions: 813
-    classes: 77
+    lines: 26416
+    functions: 835
+    classes: 80
 health:
-  cc_avg: 3.7
+  cc_avg: 3.6
   critical_count: 47
   critical_limit: 10
   duplicates: 0
@@ -844,7 +844,7 @@ modules:
   classes: 0
   methods: 7
   cc_max: 13
-  inbound_deps: 2
+  inbound_deps: 1
   exports:
   - name: dashboard_root
     type: function
@@ -1136,7 +1136,7 @@ modules:
   classes: 0
   methods: 3
   cc_max: 9
-  inbound_deps: 7
+  inbound_deps: 8
   exports:
   - name: make_client
     type: function
@@ -1258,9 +1258,9 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/cli/accounts.py
-  lines: 114
+  lines: 124
   classes: 0
-  methods: 5
+  methods: 6
   cc_max: 8
   inbound_deps: 0
   exports:
@@ -1275,6 +1275,9 @@ modules:
     type: function
     cc: 5
     fan_out: 11
+  - name: cmd_accounts_get
+    type: function
+    cc: 2
   - name: cmd_accounts_delete
     type: function
     cc: 3
@@ -1425,6 +1428,43 @@ modules:
   - name: cmd_mcp_servers
     type: function
     cc: 3
+- path: src/proxym/cli/vms.py
+  lines: 168
+  classes: 0
+  methods: 11
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: cmd_vm_list
+    type: function
+    cc: 3
+  - name: cmd_vm_create
+    type: function
+    cc: 5
+  - name: cmd_vm_action
+    type: function
+    cc: 4
+  - name: cmd_vm_switch
+    type: function
+    cc: 2
+  - name: cmd_vm_open
+    type: function
+    cc: 2
+  - name: cmd_vm_ssh
+    type: function
+    cc: 2
+  - name: cmd_vm_logs
+    type: function
+    cc: 1
+  - name: cmd_vm_delete
+    type: function
+    cc: 3
+  - name: cmd_vm_console
+    type: function
+    cc: 7
+  - name: cmd_vm_bulk_delete
+    type: function
+    cc: 6
 - path: src/proxym/context/session.py
   lines: 247
   classes: 2
@@ -1438,6 +1478,253 @@ modules:
   - name: SessionStore
     type: class
     cc_avg: 3.4
+- path: src/proxym/ctl.py
+  lines: 886
+  classes: 0
+  methods: 80
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: cli
+    type: function
+    cc: 4
+  - name: serve
+    type: function
+    cc: 1
+  - name: status
+    type: function
+    cc: 1
+  - name: models
+    type: function
+    cc: 1
+  - name: chat
+    type: function
+    cc: 1
+  - name: accounts
+    type: function
+    cc: 1
+  - name: accounts_list
+    type: function
+    cc: 1
+  - name: accounts_add
+    type: function
+    cc: 1
+  - name: accounts_costs
+    type: function
+    cc: 1
+  - name: accounts_get
+    type: function
+    cc: 1
+  - name: accounts_delete
+    type: function
+    cc: 1
+  - name: accounts_bind_tool
+    type: function
+    cc: 1
+  - name: vm
+    type: function
+    cc: 1
+  - name: vm_list
+    type: function
+    cc: 1
+  - name: vm_create
+    type: function
+    cc: 1
+  - name: vm_start
+    type: function
+    cc: 1
+  - name: vm_stop
+    type: function
+    cc: 1
+  - name: vm_pause
+    type: function
+    cc: 1
+  - name: vm_resume
+    type: function
+    cc: 1
+  - name: vm_snapshot
+    type: function
+    cc: 1
+  - name: vm_switch
+    type: function
+    cc: 1
+  - name: vm_open
+    type: function
+    cc: 1
+  - name: vm_ssh
+    type: function
+    cc: 1
+  - name: vm_logs
+    type: function
+    cc: 1
+  - name: vm_delete
+    type: function
+    cc: 1
+  - name: vm_bulk_delete
+    type: function
+    cc: 1
+  - name: vm_console
+    type: function
+    cc: 1
+  - name: browser
+    type: function
+    cc: 1
+  - name: browser_list
+    type: function
+    cc: 1
+  - name: browser_assign
+    type: function
+    cc: 1
+  - name: browser_sync
+    type: function
+    cc: 1
+  - name: browser_snapshot
+    type: function
+    cc: 1
+  - name: vscode
+    type: function
+    cc: 1
+  - name: vscode_start
+    type: function
+    cc: 1
+  - name: vscode_stop
+    type: function
+    cc: 1
+  - name: vscode_open
+    type: function
+    cc: 1
+  - name: vscode_logs
+    type: function
+    cc: 1
+  - name: vscode_status_cmd
+    type: function
+    cc: 1
+  - name: vscode_build
+    type: function
+    cc: 1
+  - name: ticket
+    type: function
+    cc: 1
+  - name: ticket_list
+    type: function
+    cc: 1
+  - name: ticket_create
+    type: function
+    cc: 1
+  - name: ticket_show
+    type: function
+    cc: 1
+  - name: ticket_update
+    type: function
+    cc: 1
+  - name: ticket_assign
+    type: function
+    cc: 1
+  - name: ticket_comment
+    type: function
+    cc: 1
+  - name: ticket_delete
+    type: function
+    cc: 1
+  - name: sprint
+    type: function
+    cc: 1
+  - name: sprint_list
+    type: function
+    cc: 1
+  - name: sprint_create
+    type: function
+    cc: 1
+  - name: sprint_show
+    type: function
+    cc: 1
+  - name: sprint_update
+    type: function
+    cc: 1
+  - name: sprint_delete
+    type: function
+    cc: 1
+  - name: sprint_board
+    type: function
+    cc: 1
+  - name: logs_cmd
+    type: function
+    cc: 4
+    fan_out: 11
+  - name: providers_cmd
+    type: function
+    cc: 4
+  - name: routing_test_cmd
+    type: function
+    cc: 4
+    fan_out: 11
+  - name: projects_cmd
+    type: function
+    cc: 7
+    fan_out: 11
+  - name: context
+    type: function
+    cc: 1
+  - name: context_delta
+    type: function
+    cc: 1
+  - name: context_detect
+    type: function
+    cc: 1
+  - name: context_stats
+    type: function
+    cc: 1
+  - name: context_sessions
+    type: function
+    cc: 1
+  - name: context_mcp
+    type: function
+    cc: 1
+  - name: tests
+    type: function
+    cc: 1
+  - name: tests_status
+    type: function
+    cc: 1
+  - name: tests_vscode
+    type: function
+    cc: 1
+  - name: tests_proxy
+    type: function
+    cc: 1
+  - name: tests_providers
+    type: function
+    cc: 1
+  - name: tests_extensions
+    type: function
+    cc: 1
+  - name: tests_agent_setup
+    type: function
+    cc: 1
+  - name: tests_agent
+    type: function
+    cc: 1
+  - name: diagnose
+    type: function
+    cc: 1
+  - name: diagnose_all
+    type: function
+    cc: 1
+  - name: diagnose_proxy
+    type: function
+    cc: 1
+  - name: diagnose_vscode
+    type: function
+    cc: 1
+  - name: diagnose_providers
+    type: function
+    cc: 1
+  - name: diagnose_agent
+    type: function
+    cc: 1
+  - name: diagnose_one
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/_vms.py
   lines: 175
   classes: 2
@@ -1720,40 +2007,6 @@ modules:
   - name: TTSEngine
     type: class
     cc_avg: 3.0
-- path: src/proxym/cli/vms.py
-  lines: 145
-  classes: 0
-  methods: 10
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: cmd_vm_list
-    type: function
-    cc: 3
-  - name: cmd_vm_create
-    type: function
-    cc: 5
-  - name: cmd_vm_action
-    type: function
-    cc: 4
-  - name: cmd_vm_switch
-    type: function
-    cc: 2
-  - name: cmd_vm_open
-    type: function
-    cc: 2
-  - name: cmd_vm_ssh
-    type: function
-    cc: 2
-  - name: cmd_vm_logs
-    type: function
-    cc: 1
-  - name: cmd_vm_delete
-    type: function
-    cc: 3
-  - name: cmd_vm_bulk_delete
-    type: function
-    cc: 6
 - path: src/proxym/dashboard/components/models.jsx
   lines: 40
   classes: 0
@@ -1934,208 +2187,6 @@ modules:
   - name: cli
     type: function
     cc: 2
-- path: src/proxym/ctl.py
-  lines: 707
-  classes: 0
-  methods: 66
-  cc_max: 4
-  inbound_deps: 0
-  exports:
-  - name: cli
-    type: function
-    cc: 4
-  - name: serve
-    type: function
-    cc: 1
-  - name: status
-    type: function
-    cc: 1
-  - name: models
-    type: function
-    cc: 1
-  - name: chat
-    type: function
-    cc: 1
-  - name: accounts
-    type: function
-    cc: 1
-  - name: accounts_list
-    type: function
-    cc: 1
-  - name: accounts_add
-    type: function
-    cc: 1
-  - name: accounts_costs
-    type: function
-    cc: 1
-  - name: accounts_delete
-    type: function
-    cc: 1
-  - name: accounts_bind_tool
-    type: function
-    cc: 1
-  - name: vm
-    type: function
-    cc: 1
-  - name: vm_list
-    type: function
-    cc: 1
-  - name: vm_create
-    type: function
-    cc: 1
-  - name: vm_start
-    type: function
-    cc: 1
-  - name: vm_stop
-    type: function
-    cc: 1
-  - name: vm_pause
-    type: function
-    cc: 1
-  - name: vm_resume
-    type: function
-    cc: 1
-  - name: vm_snapshot
-    type: function
-    cc: 1
-  - name: vm_switch
-    type: function
-    cc: 1
-  - name: vm_open
-    type: function
-    cc: 1
-  - name: vm_ssh
-    type: function
-    cc: 1
-  - name: vm_logs
-    type: function
-    cc: 1
-  - name: vm_delete
-    type: function
-    cc: 1
-  - name: browser
-    type: function
-    cc: 1
-  - name: browser_list
-    type: function
-    cc: 1
-  - name: browser_assign
-    type: function
-    cc: 1
-  - name: browser_sync
-    type: function
-    cc: 1
-  - name: browser_snapshot
-    type: function
-    cc: 1
-  - name: vscode
-    type: function
-    cc: 1
-  - name: vscode_start
-    type: function
-    cc: 1
-  - name: vscode_stop
-    type: function
-    cc: 1
-  - name: vscode_open
-    type: function
-    cc: 1
-  - name: vscode_logs
-    type: function
-    cc: 1
-  - name: vscode_status_cmd
-    type: function
-    cc: 1
-  - name: vscode_build
-    type: function
-    cc: 1
-  - name: ticket
-    type: function
-    cc: 1
-  - name: ticket_list
-    type: function
-    cc: 1
-  - name: ticket_create
-    type: function
-    cc: 1
-  - name: ticket_show
-    type: function
-    cc: 1
-  - name: ticket_update
-    type: function
-    cc: 1
-  - name: ticket_assign
-    type: function
-    cc: 1
-  - name: ticket_comment
-    type: function
-    cc: 1
-  - name: ticket_delete
-    type: function
-    cc: 1
-  - name: sprint
-    type: function
-    cc: 1
-  - name: sprint_list
-    type: function
-    cc: 1
-  - name: sprint_create
-    type: function
-    cc: 1
-  - name: sprint_show
-    type: function
-    cc: 1
-  - name: sprint_update
-    type: function
-    cc: 1
-  - name: sprint_delete
-    type: function
-    cc: 1
-  - name: sprint_board
-    type: function
-    cc: 1
-  - name: context
-    type: function
-    cc: 1
-  - name: context_delta
-    type: function
-    cc: 1
-  - name: context_detect
-    type: function
-    cc: 1
-  - name: context_stats
-    type: function
-    cc: 1
-  - name: context_sessions
-    type: function
-    cc: 1
-  - name: context_mcp
-    type: function
-    cc: 1
-  - name: tests
-    type: function
-    cc: 1
-  - name: tests_status
-    type: function
-    cc: 1
-  - name: tests_vscode
-    type: function
-    cc: 1
-  - name: tests_proxy
-    type: function
-    cc: 1
-  - name: tests_providers
-    type: function
-    cc: 1
-  - name: tests_extensions
-    type: function
-    cc: 1
-  - name: tests_agent_setup
-    type: function
-    cc: 1
-  - name: tests_agent
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/_costs.py
   lines: 75
   classes: 0
@@ -2157,7 +2208,7 @@ modules:
   classes: 6
   methods: 14
   cc_max: 4
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: CreateTicketReq
     type: class
@@ -2271,9 +2322,9 @@ modules:
     type: class
     cc_avg: 2.2
 - path: src/proxym/mcp/self_server.py
-  lines: 349
-  classes: 5
-  methods: 14
+  lines: 455
+  classes: 8
+  methods: 20
   cc_max: 4
   inbound_deps: 0
   exports:
@@ -2290,6 +2341,15 @@ modules:
     type: class
     cc_avg: 0.0
   - name: AccountAddRequest
+    type: class
+    cc_avg: 0.0
+  - name: TicketCreateRequest
+    type: class
+    cc_avg: 0.0
+  - name: TicketAssignRequest
+    type: class
+    cc_avg: 0.0
+  - name: SprintCreateRequest
     type: class
     cc_avg: 0.0
   - name: tool_vm_list
@@ -2328,6 +2388,21 @@ modules:
   - name: tool_models
     type: function
     cc: 3
+  - name: tool_ticket_list
+    type: function
+    cc: 4
+  - name: tool_ticket_create
+    type: function
+    cc: 2
+  - name: tool_ticket_assign
+    type: function
+    cc: 3
+  - name: tool_ticket_board
+    type: function
+    cc: 2
+  - name: tool_sprint_create
+    type: function
+    cc: 2
 - path: src/proxym/virt/_infra.py
   lines: 118
   classes: 1
@@ -2694,14 +2769,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=32 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split VoiceChat (CC=70 → target CC<10)
     impact: high
     effort: low
     module: voice.jsx
+  - action: Split VMsPanel (CC=32 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -2715,7 +2790,7 @@ refactoring:
   - action: Split god module src/proxym/api/diagnostics.py (715L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/ctl.py (707L, 0 classes)
+  - action: Split god module src/proxym/ctl.py (886L, 0 classes)
     impact: high
     effort: high
   - action: Split TicketManager.list_tickets (CC=17 → target CC<10)
@@ -2754,7 +2829,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.7
+  cc_avg: 3.6
   critical: 47
-  lines: 26068
+  lines: 26416
   note: Automated analysis

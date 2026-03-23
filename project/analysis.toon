@@ -1,21 +1,21 @@
-# code2llm | 97f 15198L | python:71,javascript:21,shell:5 | 2026-03-23
-# CC̄=3.7 | critical:47/813 | dups:0 | cycles:0
+# code2llm | 97f 15516L | python:71,javascript:21,shell:5 | 2026-03-23
+# CC̄=3.6 | critical:47/835 | dups:0 | cycles:0
 
 HEALTH[17]:
   🟡 CC    list_tickets CC=17 (limit:15)
   🟡 CC    chat_completions CC=21 (limit:15)
-  🟡 CC    DiagnosticsPanel CC=26 (limit:15)
-  🟡 CC    LogPanel CC=34 (limit:15)
   🟡 CC    table CC=21 (limit:15)
   🟡 CC    table_body_rows CC=21 (limit:15)
   🟡 CC    no_rows CC=21 (limit:15)
   🟡 CC    footer CC=21 (limit:15)
   🟡 CC    ratio_columns CC=21 (limit:15)
   🟡 CC    filter_handler CC=21 (limit:15)
-  🟡 CC    VMsPanel CC=32 (limit:15)
+  🟡 CC    DiagnosticsPanel CC=26 (limit:15)
+  🟡 CC    LogPanel CC=34 (limit:15)
   🟡 CC    VoiceChat CC=70 (limit:15)
   🟡 CC    processInput CC=20 (limit:15)
   🟡 CC    formatToolResult CC=19 (limit:15)
+  🟡 CC    VMsPanel CC=32 (limit:15)
   🟡 CC    DiagRooConfig CC=29 (limit:15)
   🟡 CC    DiagExtensions CC=20 (limit:15)
   🟡 CC    TicketsPanel CC=20 (limit:15)
@@ -25,14 +25,14 @@ REFACTOR[1]:
 
 COUPLING:
                    services.vscode       src.proxym             TODO          scripts
-  services.vscode               ──             ←170              ←11              ←11  hub
-       src.proxym              170               ──                                    !! fan-out
+  services.vscode               ──             ←174              ←11              ←11  hub
+       src.proxym              174               ──                                    !! fan-out
              TODO               11                                ──                   !! fan-out
           scripts               11                                                 ──  !! fan-out
   CYCLES: none
-  HUB: services.vscode/ (fan-in=192)
+  HUB: services.vscode/ (fan-in=196)
+  SMELL: src.proxym/ fan-out=174 → split needed
   SMELL: TODO/ fan-out=11 → split needed
-  SMELL: src.proxym/ fan-out=170 → split needed
   SMELL: scripts/ fan-out=11 → split needed
 
 LAYERS:
@@ -43,12 +43,12 @@ LAYERS:
   │ !! coverage_html_cb_dd2e7eb5.js   735L  0C   65m  CC=21     ←0
   │
   src/                            CC̄=3.6    ←in:0  →out:0
+  │ !! ctl                        886L  0C   80m  CC=7      ←0
   │ !! diagnostics                715L  0C   18m  CC=14     ←0
-  │ !! ctl                        707L  0C   66m  CC=4      ←0
   │ !! voice.jsx                  521L  0C   46m  CC=70     ←0
   │ !! tickets.jsx                471L  0C   20m  CC=20     ←0
+  │ self_server                455L  8C   20m  CC=4      ←0
   │ __init__                   355L  1C   14m  CC=9      ←2
-  │ self_server                349L  5C   14m  CC=4      ←0
   │ !  __init__                   346L  8C   20m  CC=10     ←0
   │ __init__                   333L  3C   10m  CC=9      ←1
   │ __init__                   331L  3C    4m  CC=8      ←1
@@ -62,7 +62,7 @@ LAYERS:
   │ dsl                        254L  2C    8m  CC=5      ←0
   │ session                    247L  2C   12m  CC=7      ←0
   │ _lifecycle                 233L  1C   12m  CC=7      ←0
-  │ _tickets_api               230L  6C   14m  CC=4      ←0
+  │ _tickets_api               230L  6C   14m  CC=4      ←1
   │ _vm_config                 220L  1C    7m  CC=9      ←0
   │ chat                       215L  0C   12m  CC=9      ←0
   │ !! completions                215L  0C    8m  CC=21     ←0
@@ -72,7 +72,8 @@ LAYERS:
   │ system                     185L  0C    6m  CC=6      ←0
   │ !  console                    177L  0C    4m  CC=10     ←0
   │ _vms                       175L  2C   12m  CC=7      ←0
-  │ !  _system                    162L  0C    7m  CC=13     ←2
+  │ vms                        168L  0C   11m  CC=7      ←0
+  │ !  _system                    162L  0C    7m  CC=13     ←1
   │ !! logs.jsx                   158L  0C    9m  CC=34     ←0
   │ context_api                154L  0C    7m  CC=9      ←0
   │ !  diagnostics                151L  0C    7m  CC=11     ←0
@@ -81,19 +82,18 @@ LAYERS:
   │ useDashboardData.js        148L  0C   25m  CC=8      ←0
   │ __init__                   146L  1C    5m  CC=5      ←0
   │ main                       146L  0C    2m  CC=3      ←0
-  │ vms                        145L  0C   10m  CC=6      ←0
   │ system                     127L  0C    7m  CC=6      ←0
+  │ accounts                   124L  0C    6m  CC=8      ←0
   │ config                     123L  1C    3m  CC=3      ←18
   │ context                    120L  0C    5m  CC=7      ←0
   │ _infra                     118L  1C    4m  CC=4      ←0
-  │ accounts                   114L  0C    5m  CC=8      ←0
   │ registry                   113L  3C    8m  CC=4      ←0
   │ _accounts                  106L  2C    6m  CC=3      ←0
   │ tool_selector              101L  0C    2m  CC=5      ←1
   │ overview.jsx               100L  0C    7m  CC=7      ←0
   │ router                      95L  1C    4m  CC=5      ←0
-  │ _state                      94L  1C    5m  CC=7      ←0
   │ _config                     94L  3C    1m  CC=9      ←0
+  │ _state                      94L  1C    5m  CC=7      ←0
   │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ _snapshot                   90L  1C    4m  CC=6      ←0
   │ tts                         85L  1C    5m  CC=6      ←0
@@ -114,7 +114,7 @@ LAYERS:
   │ _project                    45L  1C    2m  CC=3      ←0
   │ __init__                    41L  0C    0m  CC=0.0    ←0
   │ models.jsx                  40L  0C    1m  CC=6      ←0
-  │ _client                     39L  0C    3m  CC=9      ←7
+  │ _client                     39L  0C    3m  CC=9      ←8
   │ !  panel.jsx                   36L  0C    6m  CC=10     ←0
   │ formatters.js               34L  0C   12m  CC=7      ←0
   │ _context                    33L  1C    1m  CC=3      ←1
@@ -152,7 +152,7 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 47 of 813):
+FUNCTIONS (CC≥10, 47 of 835):
    70.0  VoiceChat                                   0n            !! split
    34.0  LogPanel                                    0n            !! split
    32.0  VMsPanel                                    0n            !! split
@@ -188,8 +188,8 @@ FUNCTIONS (CC≥10, 47 of 813):
    11.0  _check_copilot_conflict                     8n   3exit  cond+ret
    11.0  sortColumn                                  0n          
    11.0  AccountRow                                  0n          
-   11.0  DiagAgentTest                               0n          
    11.0  TicketCard                                  0n          
+   11.0  DiagAgentTest                               0n          
    10.0  main                                       13n   2exit  loops+cond+ret
    10.0  cmd_ticket_show                            15n   1exit  loops+cond
    10.0  AccountManager.get_cost_summary             4n   2exit  loops+ret
@@ -202,7 +202,7 @@ FUNCTIONS (CC≥10, 47 of 813):
    10.0  DiagVSCode                                  0n          
 
   summary:
-    critical(≥10): 47 | high(5-10): 150 | medium(2-5): 367 | low(<2): 249
+    critical(≥10): 47 | high(5-10): 152 | medium(2-5): 376 | low(<2): 260
     6% CC≥10  24% CC≥5
 
 HOTSPOTS:
@@ -231,8 +231,8 @@ CLASSES:
   _ConfigMixin                   █████████                  7m  CC̄=4.0   max=9   
   Router                         █████████                  7m  CC̄=3.0   max=8   
   _StateMixin                    ██████                     5m  CC̄=5.0   max=7   
-  VMOrchestrator                 ██████                     5m  CC̄=2.8   max=5   
   TTSEngine                      ██████                     5m  CC̄=3.0   max=6   
+  VMOrchestrator                 ██████                     5m  CC̄=2.8   max=5   
   _InfraMixin                    █████                      4m  CC̄=3.2   max=4   
   _SnapshotMixin                 █████                      4m  CC̄=5.0   max=6   
   MCPClient                      █████                      4m  CC̄=4.0   max=6   
@@ -269,13 +269,13 @@ CLASSES:
   SprintStatus                                              0m  CC̄=0.0   max=0.0 
   ToolAssignment                                            0m  CC̄=0.0   max=0.0 
   TicketComment                                             0m  CC̄=0.0   max=0.0 
+  CloneBoxResult                                            0m  CC̄=0.0   max=0.0 
   CreateTicketReq                                           0m  CC̄=0.0   max=0.0 
   UpdateTicketReq                                           0m  CC̄=0.0   max=0.0 
   AssignToolReq                                             0m  CC̄=0.0   max=0.0 
   AddCommentReq                                             0m  CC̄=0.0   max=0.0 
   CreateSprintReq                                           0m  CC̄=0.0   max=0.0 
   UpdateSprintReq                                           0m  CC̄=0.0   max=0.0 
-  CloneBoxResult                                            0m  CC̄=0.0   max=0.0 
   VMConfig                                                  0m  CC̄=0.0   max=0.0 
   VMStatus                                                  0m  CC̄=0.0   max=0.0 
   ParsedCommand                                             0m  CC̄=0.0   max=0.0 
@@ -288,13 +288,16 @@ CLASSES:
   ProviderType                                              0m  CC̄=0.0   max=0.0 
   ToolType                                                  0m  CC̄=0.0   max=0.0 
   ToolBinding                                               0m  CC̄=0.0   max=0.0 
-  AnalysisResult                                            0m  CC̄=0.0   max=0.0 
-  RoutingDecision                                           0m  CC̄=0.0   max=0.0 
   VMCreateRequest                                           0m  CC̄=0.0   max=0.0 
   VMActionRequest                                           0m  CC̄=0.0   max=0.0 
   VMSnapshotRequest                                         0m  CC̄=0.0   max=0.0 
   VMSwitchRequest                                           0m  CC̄=0.0   max=0.0 
   AccountAddRequest                                         0m  CC̄=0.0   max=0.0 
+  TicketCreateRequest                                       0m  CC̄=0.0   max=0.0 
+  TicketAssignRequest                                       0m  CC̄=0.0   max=0.0 
+  SprintCreateRequest                                       0m  CC̄=0.0   max=0.0 
+  RoutingDecision                                           0m  CC̄=0.0   max=0.0 
+  AnalysisResult                                            0m  CC̄=0.0   max=0.0 
 
 D:
   src/proxym/dashboard/components/voice.jsx:
@@ -712,23 +715,6 @@ Parame...
     _find_common_root(paths)
     _extract_system_text(messages)
     _from_system_prompt(text)
-  src/proxym/router/__init__.py:
-    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text,_extract_system_text
-    AnalysisResult  # Result of content analysis....
-    analyze_request(messages)
-    _handle_explicit_tier(explicit_tier)
-    _handle_explicit_model(explicit_model)
-    _match_patterns(user_text,all_text,tier_scores,caps,signals)
-    _detect_image_blocks(messages,caps,signals)
-    _length_signals(text_len,tier_scores,signals)
-    _file_signals(file_count,tier_scores,signals)
-    _context_signals(context_tokens,tier_scores,caps,signals)
-    _keyword_signals(user_text,all_text,tier_scores,caps,signals)
-    _apply_heuristics(user_text,all_text,file_count,context_tokens,tier_scores,caps,signals)
-    _select_tier(tier_scores,signals,text_len)
-    _estimate_output_tokens(tier)
-    _extract_user_text(messages)
-    _extract_system_text(messages)
   src/proxym/router/strategy.py:
     e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
     RoutingDecision  # Complete routing decision with audit trail....
@@ -751,11 +737,29 @@ Tracks spend ...
     list_sessions()
     list_mcp_servers()
     context_stats()
+  src/proxym/router/__init__.py:
+    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text,_extract_system_text
+    AnalysisResult  # Result of content analysis....
+    analyze_request(messages)
+    _handle_explicit_tier(explicit_tier)
+    _handle_explicit_model(explicit_model)
+    _match_patterns(user_text,all_text,tier_scores,caps,signals)
+    _detect_image_blocks(messages,caps,signals)
+    _length_signals(text_len,tier_scores,signals)
+    _file_signals(file_count,tier_scores,signals)
+    _context_signals(context_tokens,tier_scores,caps,signals)
+    _keyword_signals(user_text,all_text,tier_scores,caps,signals)
+    _apply_heuristics(user_text,all_text,file_count,context_tokens,tier_scores,caps,signals)
+    _select_tier(tier_scores,signals,text_len)
+    _estimate_output_tokens(tier)
+    _extract_user_text(messages)
+    _extract_system_text(messages)
   src/proxym/cli/accounts.py:
-    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_delete,cmd_accounts_bind_tool
+    e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_get,cmd_accounts_delete,cmd_accounts_bind_tool
     cmd_accounts_list(args)
     cmd_accounts_add(args)
     cmd_accounts_costs(args)
+    cmd_accounts_get(args)
     cmd_accounts_delete(args)
     cmd_accounts_bind_tool(args)
   src/proxym/providers/__init__.py:
@@ -800,6 +804,88 @@ Tracks spend ...
     refresh()
     isUp()
     i()
+  src/proxym/ctl.py:
+    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,accounts_get,accounts_delete,accounts_bind_tool,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,vm_delete,vm_bulk_delete,vm_console,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build,ticket,ticket_list,ticket_create,ticket_show,ticket_update,ticket_assign,ticket_comment,ticket_delete,sprint,sprint_list,sprint_create,sprint_show,sprint_update,sprint_delete,sprint_board,logs_cmd,providers_cmd,routing_test_cmd,projects_cmd,context,context_delta,context_detect,context_stats,context_sessions,context_mcp,tests,tests_status,tests_vscode,tests_proxy,tests_providers,tests_extensions,tests_agent_setup,tests_agent,diagnose,diagnose_all,diagnose_proxy,diagnose_vscode,diagnose_providers,diagnose_agent,diagnose_one
+    _make_args(ctx)
+    cli(ctx,proxy,key,fmt)
+    serve(host,port,reload)
+    status(ctx,fmt)
+    models(ctx,fmt)
+    chat(ctx,voice,tts)
+    accounts()
+    accounts_list(ctx)
+    accounts_add(ctx,name,provider,api_key,email,daily_budget,monthly_budget,tags)
+    accounts_costs(ctx)
+    accounts_get(ctx,account_id)
+    accounts_delete(ctx,account_id)
+    accounts_bind_tool(ctx,account_id,tool_type,tool_name,vm_id,project_path,browser_profile)
+    vm()
+    vm_list(ctx)
+    vm_create(ctx,name,tool,account,mount,project,cpus,memory,image)
+    vm_start(ctx,vm_id)
+    vm_stop(ctx,vm_id,force)
+    vm_pause(ctx,vm_id)
+    vm_resume(ctx,vm_id)
+    vm_snapshot(ctx,vm_id,name)
+    vm_switch(ctx,vm_id,project)
+    vm_open(ctx,vm_id)
+    vm_ssh(ctx,vm_id,user)
+    vm_logs(ctx,vm_id)
+    vm_delete(ctx,vm_id)
+    vm_bulk_delete(ctx,vm_ids)
+    vm_console(ctx,vm_id)
+    browser()
+    browser_list(ctx)
+    browser_assign(ctx,profile,account)
+    browser_sync(ctx,vm_id)
+    browser_snapshot(ctx,vm_id)
+    vscode()
+    vscode_start(ctx)
+    vscode_stop(ctx)
+    vscode_open(ctx)
+    vscode_logs(ctx)
+    vscode_status_cmd(ctx)
+    vscode_build(ctx)
+    ticket()
+    ticket_list(ctx,status,tool,sprint,priority,tag)
+    ticket_create(ctx,title,description,type,priority,sprint,tags,files,hours)
+    ticket_show(ctx,ticket_id)
+    ticket_update(ctx,ticket_id,title,status,priority,type,hours)
+    ticket_assign(ctx,ticket_id,tool,mode,model)
+    ticket_comment(ctx,ticket_id,author,content)
+    ticket_delete(ctx,ticket_id)
+    sprint()
+    sprint_list(ctx,status)
+    sprint_create(ctx,name,goal,start,end)
+    sprint_show(ctx,sprint_id)
+    sprint_update(ctx,sprint_id,name,status,goal)
+    sprint_delete(ctx,sprint_id)
+    sprint_board(ctx,sprint)
+    logs_cmd(ctx,lines,level)
+    providers_cmd(ctx)
+    routing_test_cmd(ctx)
+    projects_cmd(ctx)
+    context()
+    context_delta(ctx,project_id,diff_text,file,version,token_estimate)
+    context_detect(ctx,message,system_prompt,paths)
+    context_stats(ctx,fmt)
+    context_sessions(ctx,fmt)
+    context_mcp(ctx,fmt)
+    tests()
+    tests_status(ctx,fmt)
+    tests_vscode(ctx)
+    tests_proxy(ctx)
+    tests_providers(ctx,fmt)
+    tests_extensions(ctx,fmt)
+    tests_agent_setup(ctx)
+    tests_agent(ctx)
+    diagnose()
+    diagnose_all(ctx,fmt)
+    diagnose_proxy(ctx)
+    diagnose_vscode(ctx)
+    diagnose_providers(ctx,fmt)
+    diagnose_agent(ctx)
+    diagnose_one(ctx,test_name)
   src/proxym/dashboard/_vms.py:
     e: CreateVMReq,SwitchProjectReq,_vms,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm,snapshot_vm,switch_project,delete_vm,delete_vm_post,bulk_delete_vms
     CreateVMReq
@@ -833,6 +919,19 @@ Tracks spend ...
         → _refresh_state_clonebox(1)  CC=7.0
         → _refresh_state_virsh(1)  CC=2.0
         → _get_vm_ip(1)  CC=7.0
+  src/proxym/cli/vms.py:
+    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
+    cmd_vm_list(args)
+    cmd_vm_create(args)
+    cmd_vm_action(args)
+    cmd_vm_switch(args)
+    cmd_vm_open(args)
+    _find_vm(args)
+    cmd_vm_ssh(args)
+    cmd_vm_logs(args)
+    cmd_vm_delete(args)
+    cmd_vm_console(args)
+    cmd_vm_bulk_delete(args)
   src/proxym/cli/context.py:
     e: cmd_context_delta,cmd_context_detect,cmd_context_stats,cmd_sessions_list,cmd_mcp_servers
     cmd_context_delta(args)
@@ -840,6 +939,14 @@ Tracks spend ...
     cmd_context_stats(args)
     cmd_sessions_list(args)
     cmd_mcp_servers(args)
+  src/proxym/api/_pipeline.py:
+    e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
+    CompletionPipeline  # Structured pipeline for processing a chat completion request...
+      __init__(3)  CC=2.0
+    _set_provider_keys(kwargs,model)
+    _calculate_cost(model,prompt_tokens,completion_tokens)
+    _inject_context(messages)
+    _resolve_model_alias(requested_model)
   src/proxym/context/session.py:
     e: AgentSession,SessionStore
     AgentSession  # Stateful session for an agent working on a project....
@@ -851,14 +958,6 @@ Parameters
       __init__(4)  CC=4.0
         → _load_sessions(0)  CC=6.0
         → get(1)  CC=3.0
-  src/proxym/api/_pipeline.py:
-    e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
-    CompletionPipeline  # Structured pipeline for processing a chat completion request...
-      __init__(3)  CC=2.0
-    _set_provider_keys(kwargs,model)
-    _calculate_cost(model,prompt_tokens,completion_tokens)
-    _inject_context(messages)
-    _resolve_model_alias(requested_model)
   src/proxym/dashboard/utils/formatters.js:
     e: formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize
     formatDate()
@@ -924,18 +1023,6 @@ Parameters
 Parameters
 ------...
       __init__(2)  CC=1.0
-  src/proxym/cli/vms.py:
-    e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_bulk_delete
-    cmd_vm_list(args)
-    cmd_vm_create(args)
-    cmd_vm_action(args)
-    cmd_vm_switch(args)
-    cmd_vm_open(args)
-    _find_vm(args)
-    cmd_vm_ssh(args)
-    cmd_vm_logs(args)
-    cmd_vm_delete(args)
-    cmd_vm_bulk_delete(args)
   src/proxym/api/system.py:
     e: get_cost_ledger,_extract_api_key,_resolve_vm_from_key,favicon,health,list_models,budget_status
     get_cost_ledger()
@@ -986,13 +1073,6 @@ Parameters
 
 All op...
       __init__(1)  CC=1.0
-  src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
-    VMOrchestrator  # Manages VMs for isolated dev environments.
-
-Backend selectio...
-      __init__(5)  CC=1.0
-        → _load_configs(0)  CC=5.0
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand  # Result of successfully parsing a user phrase against the DSL...
@@ -1008,6 +1088,13 @@ Works...
 
 Parameters...
       __init__(1)  CC=1.0
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator  # Manages VMs for isolated dev environments.
+
+Backend selectio...
+      __init__(5)  CC=1.0
+        → _load_configs(0)  CC=5.0
   src/proxym/context/tool_selector.py:
     e: select_tools,_detect_intent
     select_tools(context,analysis,available_servers)
@@ -1042,74 +1129,6 @@ Parameters...
     cost_summary()
     cost_detailed()
     list_tools()
-  src/proxym/ctl.py:
-    e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,accounts_delete,accounts_bind_tool,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,vm_delete,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build,ticket,ticket_list,ticket_create,ticket_show,ticket_update,ticket_assign,ticket_comment,ticket_delete,sprint,sprint_list,sprint_create,sprint_show,sprint_update,sprint_delete,sprint_board,context,context_delta,context_detect,context_stats,context_sessions,context_mcp,tests,tests_status,tests_vscode,tests_proxy,tests_providers,tests_extensions,tests_agent_setup,tests_agent
-    _make_args(ctx)
-    cli(ctx,proxy,key,fmt)
-    serve(host,port,reload)
-    status(ctx,fmt)
-    models(ctx,fmt)
-    chat(ctx,voice,tts)
-    accounts()
-    accounts_list(ctx)
-    accounts_add(ctx,name,provider,api_key,email,daily_budget,monthly_budget,tags)
-    accounts_costs(ctx)
-    accounts_delete(ctx,account_id)
-    accounts_bind_tool(ctx,account_id,tool_type,tool_name,vm_id,project_path,browser_profile)
-    vm()
-    vm_list(ctx)
-    vm_create(ctx,name,tool,account,mount,project,cpus,memory,image)
-    vm_start(ctx,vm_id)
-    vm_stop(ctx,vm_id,force)
-    vm_pause(ctx,vm_id)
-    vm_resume(ctx,vm_id)
-    vm_snapshot(ctx,vm_id,name)
-    vm_switch(ctx,vm_id,project)
-    vm_open(ctx,vm_id)
-    vm_ssh(ctx,vm_id,user)
-    vm_logs(ctx,vm_id)
-    vm_delete(ctx,vm_id)
-    browser()
-    browser_list(ctx)
-    browser_assign(ctx,profile,account)
-    browser_sync(ctx,vm_id)
-    browser_snapshot(ctx,vm_id)
-    vscode()
-    vscode_start(ctx)
-    vscode_stop(ctx)
-    vscode_open(ctx)
-    vscode_logs(ctx)
-    vscode_status_cmd(ctx)
-    vscode_build(ctx)
-    ticket()
-    ticket_list(ctx,status,tool,sprint,priority,tag)
-    ticket_create(ctx,title,description,type,priority,sprint,tags,files,hours)
-    ticket_show(ctx,ticket_id)
-    ticket_update(ctx,ticket_id,title,status,priority,type,hours)
-    ticket_assign(ctx,ticket_id,tool,mode,model)
-    ticket_comment(ctx,ticket_id,author,content)
-    ticket_delete(ctx,ticket_id)
-    sprint()
-    sprint_list(ctx,status)
-    sprint_create(ctx,name,goal,start,end)
-    sprint_show(ctx,sprint_id)
-    sprint_update(ctx,sprint_id,name,status,goal)
-    sprint_delete(ctx,sprint_id)
-    sprint_board(ctx,sprint)
-    context()
-    context_delta(ctx,project_id,diff_text,file,version,token_estimate)
-    context_detect(ctx,message,system_prompt,paths)
-    context_stats(ctx,fmt)
-    context_sessions(ctx,fmt)
-    context_mcp(ctx,fmt)
-    tests()
-    tests_status(ctx,fmt)
-    tests_vscode(ctx)
-    tests_proxy(ctx)
-    tests_providers(ctx,fmt)
-    tests_extensions(ctx,fmt)
-    tests_agent_setup(ctx)
-    tests_agent(ctx)
   src/proxym/virt/_infra.py:
     e: _InfraMixin
     _InfraMixin  # Low-level helpers: shell commands and libvirt XML generation...
@@ -1148,13 +1167,17 @@ Attributes
 Servers can be registere...
       __init__(0)  CC=1.0
   src/proxym/mcp/self_server.py:
-    e: VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,_get_dashboard,_get_orchestrator,tool_vm_list,tool_vm_create,tool_vm_start,tool_vm_stop,tool_vm_snapshot,tool_vm_switch_project,tool_account_list,tool_account_costs,tool_account_add,tool_status,tool_logs,tool_models
+    e: VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,TicketCreateRequest,TicketAssignRequest,SprintCreateRequest,_get_dashboard,_get_tickets,_get_orchestrator,tool_vm_list,tool_vm_create,tool_vm_start,tool_vm_stop,tool_vm_snapshot,tool_vm_switch_project,tool_account_list,tool_account_costs,tool_account_add,tool_status,tool_logs,tool_models,tool_ticket_list,tool_ticket_create,tool_ticket_assign,tool_ticket_board,tool_sprint_create
     VMCreateRequest
     VMActionRequest
     VMSnapshotRequest
     VMSwitchRequest
     AccountAddRequest
+    TicketCreateRequest
+    TicketAssignRequest
+    SprintCreateRequest
     _get_dashboard()
+    _get_tickets()
     _get_orchestrator()
     tool_vm_list()
     tool_vm_create(req)
@@ -1168,6 +1191,11 @@ Servers can be registere...
     tool_status()
     tool_logs(lines,level)
     tool_models()
+    tool_ticket_list(sprint_id,status,tool)
+    tool_ticket_create(req)
+    tool_ticket_assign(req)
+    tool_ticket_board(sprint_id)
+    tool_sprint_create(req)
   src/proxym/dashboard/components/ui.jsx:
     e: StatusBadge,CostBar,pct,color,Card,StateBadge,colors
     StatusBadge()
@@ -1270,9 +1298,9 @@ Populated by ``dete...
     ProxymTools  # Tools for managing proxym AI proxy from Open WebUI....
       get_status(0)  CC=1.0
     _call(method,path)
-  project/examples/advanced_usage.py:
   project/examples/quickstart.py:
   src/proxym/__init__.py:
+  project/examples/advanced_usage.py:
   src/proxym/dashboard/__init__.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
@@ -1287,8 +1315,8 @@ Populated by ``dete...
   frontend/proxym-dashboard.jsx:
   project.sh:
   scripts/jetson-entrypoint.sh:
-  scripts/setup.sh:
   scripts/proxym-voice-server.sh:
+  scripts/setup.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()

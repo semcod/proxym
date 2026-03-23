@@ -166,8 +166,18 @@ def accounts_costs(ctx: click.Context):
     accounts_cli.cmd_accounts_costs(args)
 
 
+@accounts.command(name="get")
+@click.argument("account_id")
+@click.pass_context
+def accounts_get(ctx: click.Context, account_id: str):
+    """Show single account details."""
+    args = _make_args(ctx, account_id=account_id)
+    accounts_cli.cmd_accounts_get(args)
+
+
 @accounts.command(name="delete")
 @click.argument("account_id")
+@click.confirmation_option(prompt="Are you sure you want to delete this account?")
 @click.pass_context
 def accounts_delete(ctx: click.Context, account_id: str):
     """Delete an account."""
@@ -325,6 +335,15 @@ def vm_bulk_delete(ctx: click.Context, vm_ids: str):
     """Delete multiple VMs."""
     args = _make_args(ctx, vm_ids=vm_ids)
     vms_cli.cmd_vm_bulk_delete(args)
+
+
+@vm.command(name="console")
+@click.argument("vm_id")
+@click.pass_context
+def vm_console(ctx: click.Context, vm_id: str):
+    """Open web console for a VM (prints noVNC URL)."""
+    args = _make_args(ctx, vm_id=vm_id)
+    vms_cli.cmd_vm_console(args)
 
 
 @cli.group(name="browser")
@@ -585,6 +604,95 @@ def sprint_board(ctx: click.Context, sprint):
     cmd_board(args)
 
 
+# ── Top-level system commands ─────────────────────────────────
+
+@cli.command(name="logs")
+@click.option("-n", "--lines", default=50, type=int, help="Number of log lines")
+@click.option("--level", default=None, help="Filter by level (debug|info|warning|error)")
+@click.pass_context
+def logs_cmd(ctx: click.Context, lines: int, level: str | None):
+    """Show proxy logs."""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    params: dict = {"lines": lines}
+    if level:
+        params["level"] = level
+    r = c.get("/dashboard/logs", params=params)
+    data = r.json()
+    if args.format == "yaml":
+        print_json(data)
+        return
+    for entry in data.get("logs", []):
+        ts = entry.get("timestamp", "")[:19]
+        lvl = entry.get("level", "INFO").upper()
+        msg = entry.get("message", "")
+        click.echo(f"  {ts}  {lvl:7s}  {msg}")
+
+
+@cli.command(name="providers")
+@click.pass_context
+def providers_cmd(ctx: click.Context):
+    """List configured providers and their status."""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.get("/dashboard/providers")
+    data = r.json()
+    if args.format == "yaml":
+        print_json(data)
+        return
+    for p in data.get("providers", []):
+        icon = "\033[32m\u2713\033[0m" if p.get("has_key") else "\033[31m\u2717\033[0m"
+        click.echo(f"  {icon}  {p['name']:<15s}  models: {p.get('model_count', 0)}")
+
+
+@cli.command(name="routing-test")
+@click.pass_context
+def routing_test_cmd(ctx: click.Context):
+    """Dry-run routing test — check which model would be selected."""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.get("/api/v1/routing/test")
+    data = r.json()
+    if args.format == "yaml":
+        print_json(data)
+        return
+    summary = data.get("summary", {})
+    click.echo(f"\n  Routing: {summary.get('ok', 0)}/{summary.get('total', 0)} aliases OK\n")
+    for alias, info in data.get("routing", {}).items():
+        st = info.get("status", "?")
+        icon = "\033[32m\u2713\033[0m" if st == "ok" else "\033[31m\u2717\033[0m"
+        click.echo(f"  {icon}  {alias:<12s} -> {info.get('model', '?'):<35s}  [{info.get('provider', '?')}]")
+    click.echo()
+
+
+@cli.command(name="projects")
+@click.pass_context
+def projects_cmd(ctx: click.Context):
+    """List available projects from configured projects root."""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.get("/dashboard/projects")
+    data = r.json()
+    if args.format == "yaml":
+        print_json(data)
+        return
+    click.echo(f"  Root: {data.get('root', '?')}")
+    for p in data.get("projects", []):
+        flags = []
+        if p.get("has_git"):
+            flags.append("git")
+        if p.get("has_pyproject"):
+            flags.append("py")
+        if p.get("has_package_json"):
+            flags.append("js")
+        tag = f" [{', '.join(flags)}]" if flags else ""
+        click.echo(f"  {p['name']}{tag}")
+
+
 # ── Context commands ──────────────────────────────────────────
 
 @cli.group(name="context")
@@ -710,6 +818,68 @@ def tests_agent(ctx: click.Context):
     """Test agent with a simple completion."""
     args = _make_args(ctx)
     diag_cli.cmd_test_agent(args)
+
+
+# ── Diagnose alias (same as tests) ───────────────────────────
+
+@cli.group(name="diagnose")
+def diagnose():
+    """Run diagnostics to verify system health (alias for 'tests')."""
+    pass
+
+
+@diagnose.command(name="all")
+@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
+@click.pass_context
+def diagnose_all(ctx: click.Context, fmt: str):
+    """Run all diagnostic tests."""
+    args = _make_args(ctx, format=fmt)
+    diag_cli.cmd_tests_status(args)
+
+
+@diagnose.command(name="proxy")
+@click.pass_context
+def diagnose_proxy(ctx: click.Context):
+    """Test proxy connectivity."""
+    args = _make_args(ctx)
+    diag_cli.cmd_test_proxy(args)
+
+
+@diagnose.command(name="vscode")
+@click.pass_context
+def diagnose_vscode(ctx: click.Context):
+    """Test VS Code Web status."""
+    args = _make_args(ctx)
+    diag_cli.cmd_test_vscode(args)
+
+
+@diagnose.command(name="providers")
+@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]))
+@click.pass_context
+def diagnose_providers(ctx: click.Context, fmt: str):
+    """Test provider configuration."""
+    args = _make_args(ctx, format=fmt)
+    diag_cli.cmd_test_providers(args)
+
+
+@diagnose.command(name="agent")
+@click.pass_context
+def diagnose_agent(ctx: click.Context):
+    """Test agent setup + completion."""
+    args = _make_args(ctx)
+    diag_cli.cmd_test_agent(args)
+
+
+@diagnose.command(name="test")
+@click.argument("test_name")
+@click.pass_context
+def diagnose_one(ctx: click.Context, test_name: str):
+    """Run a specific test (vscode|proxy|roo|extensions|providers|copilot|agent-setup|agent)."""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.get(f"/tests/{test_name}", timeout=30)
+    print_json(r.json())
 
 
 # CLI entry point

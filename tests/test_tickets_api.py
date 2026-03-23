@@ -28,12 +28,11 @@ AUTH = {"Authorization": "Bearer sk-test-tickets"}
 @pytest.fixture(autouse=True)
 def _reset_ticket_state():
     """Reset ticket manager between tests."""
-    import proxym.dashboard as dash
-    dash._ticket_mgr = None
+    import proxym.dashboard._tickets_api as tickets_mod
     from proxym.dashboard.tickets import TicketManager
-    dash._ticket_mgr = TicketManager()  # in-memory, no persistence
+    tickets_mod._ticket_mgr = TicketManager()  # in-memory, no persistence
     yield
-    dash._ticket_mgr = None
+    tickets_mod._ticket_mgr = None
 
 
 @pytest.fixture

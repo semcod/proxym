@@ -64,6 +64,39 @@ _BUNDLED_DSL: dict[str, Any] = {
             "action": "GET /v1/models",
             "format": "table",
         },
+        "tickets": {
+            "patterns": [
+                "list tickets", "show tickets", "pokaż tickety", "zadania",
+                "tickets", "tickety",
+            ],
+            "action": "GET /dashboard/tickets",
+            "format": "table",
+        },
+        "ticket_board": {
+            "patterns": ["board", "kanban", "tablica"],
+            "action": "GET /dashboard/tickets/board/view",
+            "format": "table",
+        },
+        "sprints": {
+            "patterns": ["list sprints", "sprinty", "show sprints", "sprints"],
+            "action": "GET /dashboard/sprints",
+            "format": "table",
+        },
+        "diagnose": {
+            "patterns": ["diagnose", "diagnostics", "run tests", "sprawdź", "testy"],
+            "action": "GET /tests/status",
+            "format": "text",
+        },
+        "projects": {
+            "patterns": ["list projects", "projekty", "show projects", "projects"],
+            "action": "GET /dashboard/projects",
+            "format": "table",
+        },
+        "providers": {
+            "patterns": ["providers", "list providers", "providery", "dostawcy"],
+            "action": "GET /dashboard/providers",
+            "format": "table",
+        },
     },
     "commands": {
         "vm_create": {

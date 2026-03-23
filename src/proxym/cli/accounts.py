@@ -76,6 +76,16 @@ def cmd_accounts_costs(args):
         print_table(rows, ["name", "provider", "daily", "monthly", "reqs", "remaining", "status"])
 
 
+def cmd_accounts_get(args):
+    c = make_client(args.proxy, args.key)
+    response = c.get(f"/dashboard/accounts/{args.account_id}")
+    if response.status_code == 404:
+        print(f"\033[31mAccount '{args.account_id}' not found.\033[0m")
+        raise SystemExit(1)
+    from proxym.cli._client import print_json
+    print_json(response.json())
+
+
 def cmd_accounts_delete(args):
     c = make_client(args.proxy, args.key)
     response = c.delete(f"/dashboard/accounts/{args.account_id}")
