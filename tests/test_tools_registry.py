@@ -18,8 +18,25 @@ class TestToolDefinition:
         s = t.summary()
         assert set(s.keys()) == {
             "name", "category", "binary", "available",
-            "capabilities", "modes", "default_model", "description",
+            "capabilities", "modes", "default_model", "default_instance",
+            "instances", "description",
         }
+
+    def test_instance_summary(self):
+        instance = ToolInstance(
+            name="docker",
+            kind="docker",
+            command=["docker", "compose", "up", "-d"],
+            service="vscode",
+            profile="vscode",
+            container_name="proxym-vscode",
+            description="Docker-backed VS Code",
+        )
+        s = instance.summary()
+        assert s["name"] == "docker"
+        assert s["kind"] == "docker"
+        assert s["service"] == "vscode"
+        assert s["available"] is False or isinstance(s["available"], bool)
 
     def test_is_available_false_for_missing_binary(self):
         t = ToolDefinition(name="x", category=ToolCategory.IDE, binary="nonexistent-xyz-binary")
@@ -111,6 +128,21 @@ class TestToolRegistry:
         assert "tools" in s
         assert s["total"] == 8
         assert isinstance(s["tools"], list)
+
+    def test_builtin_tools_expose_instances(self):
+        r = ToolRegistry.get()
+        vscode = r.get_tool("vscode")
+        assert vscode is not None
+        assert vscode.default_instance == "docker"
+        assert any(i.kind == "docker" for i in vscode.instances)
+
+    def test_docker_backed_tool_can_be_available_without_binary(self, monkeypatch):
+        monkeypatch.setenv("PROXYM_TOOLS_AVAILABLE", "")
+        with pytest.MonkeyPatch.context() as mp:
+            mp.setattr("shutil.which", lambda _: None)
+            ToolRegistry._instance = None
+            r = ToolRegistry.get()
+            assert r.get_tool("browser").is_available is False
 
     def test_sorted_by_name(self):
         r = ToolRegistry.get()

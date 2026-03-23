@@ -40,6 +40,43 @@ class ToolCapability(str, Enum):
 
 
 @dataclass
+class ToolInstance:
+    """Concrete runtime instance for a registered tool."""
+    name: str
+    kind: str
+    command: list[str] = field(default_factory=list)
+    service: str = ""
+    profile: str = ""
+    container_name: str = ""
+    description: str = ""
+    notes: str = ""
+    force_available: bool | None = None
+
+    @property
+    def is_available(self) -> bool:
+        if self.force_available is not None:
+            return self.force_available
+        if self.kind == "docker":
+            return shutil.which("docker") is not None
+        if self.command:
+            return shutil.which(self.command[0]) is not None
+        return False
+
+    def summary(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "kind": self.kind,
+            "command": self.command,
+            "service": self.service,
+            "profile": self.profile,
+            "container_name": self.container_name,
+            "description": self.description,
+            "notes": self.notes,
+            "available": self.is_available,
+        }
+
+
+@dataclass
 class ToolDefinition:
     """Describes a registered development tool."""
     name: str
@@ -49,6 +86,8 @@ class ToolDefinition:
     default_model: str = ""                         # alias like "smart" or full id
     modes: list[str] = field(default_factory=list)  # e.g. ["code", "architect", "ask"]
     config: dict[str, Any] = field(default_factory=dict)
+    instances: list[ToolInstance] = field(default_factory=list)
+    default_instance: str = "host"
     description: str = ""
     force_available: bool | None = None
 
@@ -58,13 +97,13 @@ class ToolDefinition:
 
         Uses *force_available* override first (set via PROXYM_TOOLS_AVAILABLE
         env var for containerised deployments), then falls back to binary
-        detection on PATH.
+        detection on PATH and docker-backed instances.
         """
         if self.force_available is not None:
             return self.force_available
-        if not self.binary:
-            return False
-        return shutil.which(self.binary) is not None
+        if self.binary and shutil.which(self.binary) is not None:
+            return True
+        return any(instance.is_available for instance in self.instances)
 
     def summary(self) -> dict[str, Any]:
         return {
@@ -75,11 +114,43 @@ class ToolDefinition:
             "capabilities": [c.value for c in self.capabilities],
             "modes": self.modes,
             "default_model": self.default_model,
+            "default_instance": self.default_instance,
+            "instances": [i.summary() for i in self.instances],
             "description": self.description,
         }
 
 
 # ── Built-in tool definitions ────────────────────────────
+
+
+def _host_instance(binary: str, description: str) -> ToolInstance:
+    return ToolInstance(
+        name="host",
+        kind="host",
+        command=[binary] if binary else [],
+        description=description,
+    )
+
+
+def _docker_instance(
+    *,
+    service: str,
+    profile: str,
+    command: list[str],
+    description: str,
+    container_name: str = "",
+    notes: str = "",
+) -> ToolInstance:
+    return ToolInstance(
+        name="docker",
+        kind="docker",
+        command=command,
+        service=service,
+        profile=profile,
+        container_name=container_name,
+        description=description,
+        notes=notes,
+    )
 
 _BUILTINS: list[ToolDefinition] = [
     ToolDefinition(
@@ -92,6 +163,17 @@ _BUILTINS: list[ToolDefinition] = [
         ],
         default_model="smart",
         modes=["code", "architect", "ask"],
+        instances=[
+            _host_instance("aider", "Run the aider CLI directly on the host."),
+            _docker_instance(
+                service="aider",
+                profile="tools",
+                command=["docker", "compose", "--profile", "tools", "run", "--rm", "aider"],
+                container_name="proxym-aider",
+                description="Run aider as a docker-backed service instance.",
+                notes="Compose service placeholder: add a matching 'aider' service/image when you want container execution.",
+            ),
+        ],
         description="AI pair programming in the terminal",
     ),
     ToolDefinition(
@@ -105,6 +187,17 @@ _BUILTINS: list[ToolDefinition] = [
         ],
         default_model="smart",
         modes=["code", "architect", "debug", "ask"],
+        instances=[
+            _host_instance("claude", "Run the Claude Code CLI directly on the host."),
+            _docker_instance(
+                service="claude-code",
+                profile="tools",
+                command=["docker", "compose", "--profile", "tools", "run", "--rm", "claude-code"],
+                container_name="proxym-claude-code",
+                description="Run Claude Code as a docker-backed service instance.",
+                notes="Compose service placeholder: add a matching 'claude-code' service/image when you want container execution.",
+            ),
+        ],
         description="Anthropic Claude Code CLI agent",
     ),
     ToolDefinition(
@@ -117,6 +210,17 @@ _BUILTINS: list[ToolDefinition] = [
         ],
         default_model="smart",
         modes=["code", "architect"],
+        instances=[
+            _host_instance("windsurf", "Launch the Windsurf desktop app on the host."),
+            _docker_instance(
+                service="windsurf",
+                profile="tools",
+                command=["docker", "compose", "--profile", "tools", "run", "--rm", "windsurf"],
+                container_name="proxym-windsurf",
+                description="Docker service descriptor for a Windsurf-compatible instance.",
+                notes="Placeholder command for a future Windsurf service image or wrapper container.",
+            ),
+        ],
         description="Codeium Windsurf IDE with Cascade agent",
     ),
     ToolDefinition(
@@ -129,6 +233,17 @@ _BUILTINS: list[ToolDefinition] = [
         ],
         default_model="smart",
         modes=["code", "architect"],
+        instances=[
+            _host_instance("cursor", "Launch the Cursor desktop app on the host."),
+            _docker_instance(
+                service="cursor",
+                profile="tools",
+                command=["docker", "compose", "--profile", "tools", "run", "--rm", "cursor"],
+                container_name="proxym-cursor",
+                description="Docker service descriptor for a Cursor-compatible instance.",
+                notes="Placeholder command for a future Cursor service image or wrapper container.",
+            ),
+        ],
         description="Cursor IDE with Composer agent",
     ),
     ToolDefinition(
@@ -140,6 +255,18 @@ _BUILTINS: list[ToolDefinition] = [
         ],
         default_model="smart",
         modes=["code"],
+        default_instance="docker",
+        instances=[
+            _host_instance("code", "Open VS Code on the host."),
+            _docker_instance(
+                service="vscode",
+                profile="vscode",
+                command=["docker", "compose", "--profile", "vscode", "up", "-d", "vscode"],
+                container_name="proxym-vscode",
+                description="VS Code Web running as the proxym Docker service.",
+                notes="This is the primary container-backed instance used by Roo Code and Cline.",
+            ),
+        ],
         description="VS Code with Roo Code / Continue extension",
     ),
     ToolDefinition(
@@ -152,6 +279,18 @@ _BUILTINS: list[ToolDefinition] = [
         ],
         default_model="smart",
         modes=["code", "architect", "debug", "ask"],
+        default_instance="docker",
+        instances=[
+            _host_instance("code", "Use the local VS Code binary if available."),
+            _docker_instance(
+                service="vscode",
+                profile="vscode",
+                command=["docker", "compose", "--profile", "vscode", "up", "-d", "vscode"],
+                container_name="proxym-vscode",
+                description="Roo Code running inside the proxym VS Code Web container.",
+                notes="Shares the same docker service as the main VS Code instance.",
+            ),
+        ],
         description="Roo Code extension in VS Code Web",
     ),
     ToolDefinition(
@@ -163,6 +302,18 @@ _BUILTINS: list[ToolDefinition] = [
         ],
         default_model="smart",
         modes=["code"],
+        default_instance="docker",
+        instances=[
+            _host_instance("code", "Use the local VS Code binary if available."),
+            _docker_instance(
+                service="vscode",
+                profile="vscode",
+                command=["docker", "compose", "--profile", "vscode", "up", "-d", "vscode"],
+                container_name="proxym-vscode",
+                description="Cline running inside the proxym VS Code Web container.",
+                notes="Shares the same docker service as the main VS Code instance.",
+            ),
+        ],
         description="Cline extension in VS Code",
     ),
     ToolDefinition(
@@ -172,6 +323,17 @@ _BUILTINS: list[ToolDefinition] = [
         capabilities=[ToolCapability.CHAT],
         default_model="smart",
         modes=[],
+        default_instance="docker",
+        instances=[
+            _docker_instance(
+                service="open-webui",
+                profile="webui",
+                command=["docker", "compose", "--profile", "webui", "up", "-d", "open-webui"],
+                container_name="proxym-open-webui",
+                description="Browser-based chat service backed by Open WebUI.",
+                notes="This is the docker-native browser/chat instance shipped with proxym.",
+            ),
+        ],
         description="Browser-based chat (Open WebUI, ChatGPT, etc.)",
     ),
 ]

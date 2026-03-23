@@ -79,9 +79,11 @@ class HealthWatchdog:
 
     async def _check_proxy_health(self) -> None:
         source = "proxy"
+        settings = get_settings()
+        port = settings.port
         try:
             async with httpx.AsyncClient(timeout=5) as client:
-                r = await client.get("http://localhost:4000/health")
+                r = await client.get(f"http://localhost:{port}/health")
                 if r.status_code == 200:
                     self._resolve_if_active(source)
                 else:
@@ -90,7 +92,7 @@ class HealthWatchdog:
                                       f"Status {r.status_code}: {r.text[:200]}")
         except httpx.ConnectError:
             self._emit_if_new(source, Severity.critical,
-                              "Proxy not reachable", "Connection refused on :4000")
+                              "Proxy not reachable", f"Connection refused on :{port}")
 
     async def _check_providers(self) -> None:
         settings = get_settings()
@@ -108,12 +110,13 @@ class HealthWatchdog:
             self._resolve_if_active("providers")
 
         # Test provider connectivity
+        port = settings.port
         for name in configured:
             source = f"provider:{name}"
             try:
                 async with httpx.AsyncClient(timeout=10) as client:
                     r = await client.get(
-                        "http://localhost:4000/console/routing-test",
+                        f"http://localhost:{port}/console/routing-test",
                         timeout=10,
                     )
                     if r.status_code == 200:
@@ -139,9 +142,11 @@ class HealthWatchdog:
 
     async def _check_budget(self) -> None:
         source = "budget"
+        settings = get_settings()
+        port = settings.port
         try:
             async with httpx.AsyncClient(timeout=5) as client:
-                r = await client.get("http://localhost:4000/v1/budget")
+                r = await client.get(f"http://localhost:{port}/v1/budget")
                 if r.status_code == 200:
                     data = r.json()
                     daily_remaining = data.get("daily_remaining", 999)
