@@ -1,14 +1,14 @@
-# proxy/flow | 1165 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1171 func | 12 pipelines | 11 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:1, IO:4, Unknown:7):
+PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
               → _analyze_request(messages, x_task_tier:str | None) CC=1    pure
               → analyze_request(messages:list[dict] | str) → AnalysisResult CC=7    pure
               → log_call() → Callable                   CC=1    mutation
-              → _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any] CC=5    pure
-              → _truncate(value:Any, max_len:int) → Any CC=7    pure ■
+              → _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any] CC=6    pure
+              → _truncate(value:Any, max_len:int) → Any CC=9    pure ■
               PURITY: 5/7 pure  BOTTLENECK: chat_completions(CC=13)
 
   Src [Unknown]: ? → ?
@@ -63,6 +63,22 @@ PIPELINES[12] (Core:1, IO:4, Unknown:7):
               → cmp()                                   CC=2    pure ■
               PURITY: 4/5 pure  BOTTLENECK: list_tools(CC=7)
 
+  Src [Core]: str → Settings
+              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
+              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=6    pure
+              → _default_project_dir(project_id:str | None) → str CC=6    pure
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=2    mutation ■
+              PURITY: 3/5 pure  BOTTLENECK: create_ticket(CC=6)
+
+  Src [IO]: VMConfig → Path | None
+              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
+              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
+              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
+              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
+              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
+
   Src [Unknown]: ? → bool
               → list_vms() → list[VMStatus]             CC=3    pure ▶
               → get_status(vm_id:str) → VMStatus | None CC=6    pure
@@ -79,14 +95,6 @@ PIPELINES[12] (Core:1, IO:4, Unknown:7):
               → _dir_size_mb(path:Path) → float         CC=4    pure ■
               PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
 
-  Src [IO]: VMConfig → Path | None
-              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
-              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
-              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
-              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
-              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
-
   Src [Core]: AnalysisResult → ?
               → route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision CC=3    mutation ▶
               → _find_candidates(analysis:AnalysisResult, available_providers:set[str]) → list[ModelSpec] CC=9    pure
@@ -95,20 +103,12 @@ PIPELINES[12] (Core:1, IO:4, Unknown:7):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
 
-  Src [Unknown]: ctx → ?
-              → do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run) CC=8    pure ▶
-              → _resolve_all(client, task, project_name, tool_name, task_type, priority) → Entity CC=3    pure
-              → resolve_project(projects:list[dict[str, Any]], explicit:str | None) → dict[str, Any] | None CC=13   pure
-              → sorted()                                CC=4    pure
-              → cmp()                                   CC=2    pure ■
-              PURITY: 5/5 pure  BOTTLENECK: resolve_project(CC=13)
-
 
 TRANSFORMS (fan-out ≥10):
+  useDashboardData()                                      fan=31   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
-  useDashboardData()                                      fan=24   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
   AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
   LogPanel()                                              fan=19   fan=19
@@ -310,6 +310,52 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
+    create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
+      IN:  project_id:str, req:dict[str, Any]
+      OUT: dict[str, Any]
+
+    create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
+      IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
+      OUT: None
+
+    _default_project_dir(project_id:str | None) → str
+      IN:  project_id:str | None
+      OUT: str
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+  Pipeline: Src
+    create_vm(config:VMConfig) → VMConfig
+      IN:  config:VMConfig
+      OUT: VMConfig
+
+    _create_vm_clonebox(config:VMConfig) → None
+      IN:  config:VMConfig
+      OUT: None
+      SIDE-EFFECT: IO(unlink)
+
+    _inject_vm_config(config:VMConfig) → dict[str, Any]
+      IN:  config:VMConfig
+      OUT: dict[str, Any]
+      SIDE-EFFECT: IO(loads, dumps)
+
+    _load_profile_cloud_init(tool:str) → dict[str, Any]
+      IN:  tool:str
+      OUT: dict[str, Any]
+
+    get_builtin_profile(tool:str) → Path | None
+      IN:  tool:str
+      OUT: Path | None
+
+  Pipeline: Src
     list_vms() → list[VMStatus]
       IN:  ()
       OUT: list[VMStatus]
@@ -358,29 +404,6 @@ CONTRACTS:
       OUT: float
 
   Pipeline: Src
-    create_vm(config:VMConfig) → VMConfig
-      IN:  config:VMConfig
-      OUT: VMConfig
-
-    _create_vm_clonebox(config:VMConfig) → None
-      IN:  config:VMConfig
-      OUT: None
-      SIDE-EFFECT: IO(unlink)
-
-    _inject_vm_config(config:VMConfig) → dict[str, Any]
-      IN:  config:VMConfig
-      OUT: dict[str, Any]
-      SIDE-EFFECT: IO(loads, dumps)
-
-    _load_profile_cloud_init(tool:str) → dict[str, Any]
-      IN:  tool:str
-      OUT: dict[str, Any]
-
-    get_builtin_profile(tool:str) → Path | None
-      IN:  tool:str
-      OUT: Path | None
-
-  Pipeline: Src
     route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision
       IN:  analysis:AnalysisResult, explicit_model:str | None
       OUT: RoutingDecision
@@ -404,32 +427,8 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
-  Pipeline: Src
-    do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run)
-      IN:  ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run
-      OUT: None
 
-    _resolve_all(client, task, project_name, tool_name, task_type, priority) → Entity
-      IN:  client, task, project_name, tool_name, task_type, priority
-      OUT: Entity
-      INVARIANT: all entities exist in analysis
-
-    resolve_project(projects:list[dict[str, Any]], explicit:str | None) → dict[str, Any] | None
-      IN:  projects:list[dict[str, Any]], explicit:str | None
-      OUT: dict[str, Any] | None
-      INVARIANT: all entities exist in analysis
-
-    sorted()
-      IN:  ()
-      OUT: None
-      INVARIANT: output is sorted
-
-    cmp()
-      IN:  ()
-      OUT: None
-
-
-DATA_TYPES (by cross-function usage) [591 annotated, 18 inferred / 1165 functions]:
+DATA_TYPES (by cross-function usage) [591 annotated, 18 inferred / 1171 functions]:
   str                  consumed:304 produced:46   !! HUB-TYPE → split interface
   click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
@@ -476,10 +475,10 @@ DATA_TYPES (by cross-function usage) [591 annotated, 18 inferred / 1165 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, web_cmd, install_voice_deps, main, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save
+  IO:        install_voice_deps, main, web_cmd, main, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save
   Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__, TicketManager.add_comment
-  Pure:      cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd, fix_cmd
+  Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, _tickets, list_tickets, _accounts
+  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
@@ -490,7 +489,7 @@ SIDE_EFFECTS:
     Src             ██░░ 60% pure
     Src             ███░ 80% pure
     Src             ██░░ 60% pure
+    Src             ██░░ 60% pure
+    Src             ██░░ 60% pure
     Src             █░░░ 40% pure
     Src             ██░░ 60% pure
-    Src             ██░░ 60% pure
-    Src             ████ 100% pure

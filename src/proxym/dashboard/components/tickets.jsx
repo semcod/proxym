@@ -175,19 +175,12 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
 
 // ── CreateTicketForm ─────────────────────────────────────────
 function CreateTicketForm({ sprints, onCreated, onCancel }) {
-  const [form, setForm] = useState({
-    title: "", description: "", priority: "medium", type: "task",
-    sprint_id: "", tags: "", files: "", estimated_hours: 0,
-  });
+  const [form, setForm] = useState({ task: "" });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!form.title.trim()) return;
-    await post("/dashboard/tickets", {
-      ...form,
-      tags: form.tags ? form.tags.split(",").map(t => t.trim()) : [],
-      files: form.files ? form.files.split(",").map(f => f.trim()) : [],
-    });
+    if (!form.task.trim()) return;
+    await post("/dashboard/tickets", { task: form.task });
     onCreated();
   };
 
@@ -196,36 +189,10 @@ function CreateTicketForm({ sprints, onCreated, onCancel }) {
   return (
     <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-blue-200 p-4 space-y-3">
       <h4 className="font-medium text-blue-900">New Ticket</h4>
-      <input
-        className="w-full px-3 py-2 border rounded text-sm" placeholder="Title *"
-        value={form.title} onChange={e => field("title", e.target.value)} required
-      />
       <textarea
-        className="w-full px-3 py-2 border rounded text-sm" placeholder="Description" rows={2}
-        value={form.description} onChange={e => field("description", e.target.value)}
+        className="w-full px-3 py-2 border rounded text-sm" placeholder="Content *" rows={3}
+        value={form.task} onChange={e => field("task", e.target.value)} required
       />
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
-        <select className="px-2 py-1 border rounded text-sm" value={form.priority}
-          onChange={e => field("priority", e.target.value)}>
-          {TICKET_PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
-        </select>
-        <select className="px-2 py-1 border rounded text-sm" value={form.type}
-          onChange={e => field("type", e.target.value)}>
-          {TICKET_TYPES.map(t => <option key={t} value={t}>{t}</option>)}
-        </select>
-        <select className="px-2 py-1 border rounded text-sm" value={form.sprint_id}
-          onChange={e => field("sprint_id", e.target.value)}>
-          <option value="">No sprint</option>
-          {sprints.map(s => <option key={s.id} value={s.id}>{s.name}</option>)}
-        </select>
-        <input className="px-2 py-1 border rounded text-sm" type="number" step="0.5" min="0"
-          placeholder="Hours" value={form.estimated_hours || ""}
-          onChange={e => field("estimated_hours", Number.parseFloat(e.target.value) || 0)} />
-      </div>
-      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Tags (comma-separated)"
-        value={form.tags} onChange={e => field("tags", e.target.value)} />
-      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Files (comma-separated paths)"
-        value={form.files} onChange={e => field("files", e.target.value)} />
       <div className="flex gap-2">
         <button type="submit" className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
           Create Ticket

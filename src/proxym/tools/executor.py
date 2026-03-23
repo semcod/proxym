@@ -192,6 +192,7 @@ class ToolExecutor:
         job.status = JobStatus.RUNNING
         job.started_at = time.time()
         logger.info("tool_job_started", job_id=job.id, tool=job.tool_name)
+        self._sync_ticket_execution(job)
 
         adapter = get_adapter(job.tool_name)
         if not adapter:
@@ -199,6 +200,7 @@ class ToolExecutor:
             job.error = f"No adapter for tool '{job.tool_name}'"
             job.finished_at = time.time()
             logger.warning("tool_job_no_adapter", job_id=job.id, tool=job.tool_name)
+            self._sync_ticket_execution(job)
             return
 
         try:
@@ -220,3 +222,32 @@ class ToolExecutor:
             job.finished_at = time.time()
             logger.info("tool_job_finished", job_id=job.id, status=job.status.value,
                        duration=f"{job.finished_at - job.started_at:.1f}s")
+            self._sync_ticket_execution(job)
+
+    def _sync_ticket_execution(self, job: ToolJob) -> None:
+        """Write job status back to the ticket's last_execution field."""
+        if not job.ticket_id:
+            return
+        try:
+            from proxym.dashboard.tickets import JobExecution, TicketManager
+            from proxym.dashboard._tickets_api import _tickets
+            mgr = _tickets()
+            files = []
+            stdout_tail = ""
+            if job.result:
+                files = getattr(job.result, "files_changed", []) or []
+                stdout_tail = (getattr(job.result, "stdout", "") or "")[-500:]
+            execution = JobExecution(
+                job_id=job.id,
+                tool=job.tool_name,
+                status=job.status.value,
+                started_at=job.started_at,
+                finished_at=job.finished_at,
+                duration_s=round(job.finished_at - job.started_at, 2) if job.started_at else 0,
+                error=job.error,
+                files_changed=files,
+                stdout_tail=stdout_tail,
+            )
+            mgr.update_ticket(job.ticket_id, {"last_execution": execution})
+        except Exception as exc:
+            logger.debug("sync_ticket_exec_failed", job_id=job.id, error=str(exc))

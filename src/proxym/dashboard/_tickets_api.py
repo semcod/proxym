@@ -107,44 +107,7 @@ async def list_tickets(
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
     tickets = mgr.list_tickets(sprint_id=sprint_id, status=st, priority=pr, tool=tool, tag=tag)
-
-    # Enrich each ticket with its latest job execution data
-    jobs_by_ticket = _get_jobs_by_ticket([t.id for t in tickets])
-    enriched = []
-    for t in tickets:
-        data = t.summary()
-        data["last_job"] = jobs_by_ticket.get(t.id)
-        enriched.append(data)
-    return {"tickets": enriched}
-
-
-def _get_jobs_by_ticket(ticket_ids: list[str]) -> dict[str, dict | None]:
-    """Return latest job summary for each ticket_id."""
-    import structlog
-    _log = structlog.get_logger()
-    try:
-        from proxym.tools.executor import ToolExecutor
-        executor = ToolExecutor.get()
-        _log.debug("enrich_jobs", executor_id=id(executor), total_jobs=len(executor._jobs))
-    except Exception as exc:
-        _log.warning("enrich_jobs_no_executor", error=str(exc))
-        return {}
-    result = {}
-    for tid in ticket_ids:
-        try:
-            jobs = executor.get_jobs_for_ticket(tid)
-            if jobs:
-                result[tid] = jobs[0].summary()
-        except AttributeError:
-            # Fallback: method may not exist if module partially reloaded
-            for j in executor._jobs.values():
-                if j.ticket_id == tid:
-                    result[tid] = j.summary()
-                    break
-        except Exception:
-            pass
-    _log.debug("enrich_jobs_result", matched=len(result), total_tickets=len(ticket_ids))
-    return result
+    return {"tickets": [t.summary() for t in tickets]}
 
 
 @router.post("/tickets")
@@ -193,12 +156,21 @@ async def create_ticket(
         try:
             from proxym.tools import ToolRegistry
             from proxym.tools.executor import ToolExecutor
+            from proxym.dashboard.tickets import JobExecution
             tool_def = ToolRegistry.get().get_tool(tool)
             if tool_def:
                 executor = ToolExecutor.get()
-                executor.enqueue(created, tool_def, _default_project_dir(project_id))
-        except Exception:
-            pass  # dispatch is best-effort; ticket is still created
+                job = executor.enqueue(created, tool_def, _default_project_dir(project_id))
+                # Store execution snapshot on the ticket (persists to JSON)
+                created.last_execution = JobExecution(
+                    job_id=job.id,
+                    tool=job.tool_name,
+                    status=job.status.value,
+                )
+                mgr.update_ticket(created.id, {"last_execution": created.last_execution})
+        except Exception as exc:
+            import structlog
+            structlog.get_logger().warning("auto_dispatch_failed", ticket=created.id, error=str(exc))
 
     return created.summary()
 
