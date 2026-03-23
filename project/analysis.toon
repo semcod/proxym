@@ -1,27 +1,27 @@
-# code2llm | 91f 14869L | python:64,javascript:22,shell:5 | 2026-03-23
-# CC̄=3.8 | critical:49/809 | dups:0 | cycles:0
+# code2llm | 91f 14901L | python:64,javascript:22,shell:5 | 2026-03-23
+# CC̄=3.8 | critical:49/813 | dups:0 | cycles:0
 
 HEALTH[20]:
   🔴 GOD   src/proxym/dashboard/__init__.py = 660L, 10 classes, 39m, max CC=13
   🟡 CC    list_tickets CC=17 (limit:15)
-  🟡 CC    chat_completions CC=23 (limit:15)
-  🟡 CC    VoiceChat CC=68 (limit:15)
-  🟡 CC    processInput CC=21 (limit:15)
-  🟡 CC    ctrl CC=15 (limit:15)
-  🟡 CC    formatToolResult CC=19 (limit:15)
   🟡 CC    table CC=21 (limit:15)
   🟡 CC    table_body_rows CC=21 (limit:15)
   🟡 CC    no_rows CC=21 (limit:15)
   🟡 CC    footer CC=21 (limit:15)
   🟡 CC    ratio_columns CC=21 (limit:15)
   🟡 CC    filter_handler CC=21 (limit:15)
-  🟡 CC    DiagnosticsPanel CC=16 (limit:15)
+  🟡 CC    VoiceChat CC=68 (limit:15)
+  🟡 CC    processInput CC=21 (limit:15)
+  🟡 CC    ctrl CC=15 (limit:15)
+  🟡 CC    formatToolResult CC=19 (limit:15)
+  🟡 CC    DiagnosticsPanel CC=26 (limit:15)
   🟡 CC    LogPanel CC=34 (limit:15)
+  🟡 CC    VMsPanel CC=32 (limit:15)
   🟡 CC    VoiceChat CC=70 (limit:15)
   🟡 CC    processInput CC=20 (limit:15)
   🟡 CC    formatToolResult CC=19 (limit:15)
-  🟡 CC    VMsPanel CC=32 (limit:15)
   🟡 CC    DiagRooConfig CC=29 (limit:15)
+  🟡 CC    DiagExtensions CC=20 (limit:15)
 
 REFACTOR[2]:
   1. split src/proxym/dashboard/__init__.py  (god module)
@@ -35,8 +35,8 @@ COUPLING:
              TODO                                 1                                ──
   CYCLES: none
   HUB: services.vscode/ (fan-in=123)
-  SMELL: scripts/ fan-out=11 → split needed
   SMELL: src.proxym/ fan-out=112 → split needed
+  SMELL: scripts/ fan-out=11 → split needed
 
 LAYERS:
   TODO/                           CC̄=5.3    ←in:0  →out:1
@@ -46,7 +46,7 @@ LAYERS:
   htmlcov/                        CC̄=4.6    ←in:0  →out:0
   │ !! coverage_html_cb_dd2e7eb5.js   735L  0C   65m  CC=21     ←0
   │
-  src/                            CC̄=3.6    ←in:0  →out:0
+  src/                            CC̄=3.7    ←in:0  →out:0
   │ !! __init__                   660L  10C   39m  CC=13     ←2
   │ !! diagnostics                628L  0C   18m  CC=14     ←0
   │ !! voice.jsx                  521L  0C   46m  CC=70     ←0
@@ -77,6 +77,7 @@ LAYERS:
   │ !  console                    177L  0C    4m  CC=10     ←0
   │ !! logs.jsx                   158L  0C    9m  CC=34     ←0
   │ context_api                153L  0C    7m  CC=7      ←0
+  │ !! diagnostics.jsx            149L  0C    8m  CC=26     ←0
   │ client                     148L  2C    4m  CC=6      ←0
   │ useDashboardData.js        148L  0C   25m  CC=8      ←0
   │ __init__                   146L  1C    5m  CC=5      ←0
@@ -84,14 +85,13 @@ LAYERS:
   │ system                     131L  0C    8m  CC=6      ←0
   │ config                     123L  1C    3m  CC=3      ←19
   │ _infra                     118L  1C    4m  CC=4      ←0
-  │ !! diagnostics.jsx            117L  0C    4m  CC=16     ←0
   │ vms                        113L  0C    8m  CC=6      ←0
   │ registry                   113L  3C    8m  CC=4      ←0
   │ tool_selector              101L  0C    2m  CC=5      ←1
   │ overview.jsx               100L  0C    7m  CC=7      ←0
   │ router                      95L  1C    4m  CC=5      ←0
-  │ _config                     94L  3C    1m  CC=9      ←0
   │ _state                      94L  1C    5m  CC=7      ←0
+  │ _config                     94L  3C    1m  CC=9      ←0
   │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ _snapshot                   90L  1C    4m  CC=6      ←0
   │ tts                         85L  1C    5m  CC=6      ←0
@@ -149,27 +149,27 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 49 of 809):
+FUNCTIONS (CC≥10, 49 of 813):
    70.0  VoiceChat                                   0n            !! split
    68.0  VoiceChat                                   0n            !! split
    34.0  LogPanel                                    0n            !! split
    32.0  VMsPanel                                    0n            !! split
    29.0  DiagRooConfig                               0n            !! split
+   26.0  DiagnosticsPanel                            0n            !! split
    23.0  chat_completions                           12n   3exit  cond+ret  !! split
-   21.0  processInput                                0n            !! split
    21.0  table                                       0n            !! split
    21.0  table_body_rows                             0n            !! split
    21.0  no_rows                                     0n            !! split
    21.0  footer                                      0n            !! split
    21.0  ratio_columns                               0n            !! split
    21.0  filter_handler                              0n            !! split
+   21.0  processInput                                0n            !! split
    20.0  processInput                                0n            !! split
    20.0  DiagExtensions                              0n            !! split
    20.0  TicketsPanel                                0n            !! split
    19.0  formatToolResult                            0n            !! split
    19.0  formatToolResult                            0n            !! split
    17.0  TicketManager.list_tickets                 13n   2exit  cond+ret  !! split
-   16.0  DiagnosticsPanel                            0n            !! split
    15.0  ctrl                                        0n            !! split
    14.0  TicketManager.update_ticket                19n   3exit  loops+cond+ret
    14.0  _check_roo_cline_config                    11n   2exit  cond+ret
@@ -201,20 +201,20 @@ FUNCTIONS (CC≥10, 49 of 809):
    10.0  DiagVSCode                                  0n          
 
   summary:
-    critical(≥10): 49 | high(5-10): 148 | medium(2-5): 382 | low(<2): 230
-    6% CC≥10  24% CC≥5
+    critical(≥10): 49 | high(5-10): 151 | medium(2-5): 384 | low(<2): 229
+    6% CC≥10  25% CC≥5
 
 HOTSPOTS:
   #1  VoiceChat                            fan=54   "calls 54 functions"
   #2  VoiceChat                            fan=52   "calls 52 functions"
   #3  chat_completions                     fan=33   "calls 33 functions"
-  #4  useDashboardData                     fan=20   "calls 20 functions"
-  #5  run_all_tests                        fan=19   "calls 19 functions"
-  #6  LogPanel                             fan=19   "calls 19 functions"
-  #7  TicketsPanel                         fan=18   "calls 18 functions"
-  #8  detect_firefox_profiles              fan=17   "calls 17 functions"
-  #9  _detect_chromium_family              fan=17   "calls 17 functions"
-  #10 ollama_status                        fan=17   "calls 17 functions"
+  #4  DiagnosticsPanel                     fan=22   "calls 22 functions"
+  #5  useDashboardData                     fan=20   "calls 20 functions"
+  #6  run_all_tests                        fan=19   "calls 19 functions"
+  #7  LogPanel                             fan=19   "calls 19 functions"
+  #8  TicketsPanel                         fan=18   "calls 18 functions"
+  #9  detect_firefox_profiles              fan=17   "calls 17 functions"
+  #10 _detect_chromium_family              fan=17   "calls 17 functions"
 
 CLASSES:
   TicketManager                  ████████████████████████  18m  CC̄=4.2   max=17    !!
@@ -224,8 +224,8 @@ CLASSES:
   _LifecycleMixin                ██████████████            11m  CC̄=4.0   max=7   
   SessionStore                   █████████████             10m  CC̄=3.4   max=6   
   DeltaBuffer                    ████████████               9m  CC̄=4.7   max=9   
-  DSLParser                      ██████████                 8m  CC̄=3.4   max=5   
   MCPRegistry                    ██████████                 8m  CC̄=2.2   max=4   
+  DSLParser                      ██████████                 8m  CC̄=3.4   max=5   
   ProxymTools                    ██████████                 8m  CC̄=1.0   max=1   
   _ConfigMixin                   █████████                  7m  CC̄=4.0   max=9   
   Router                         █████████                  7m  CC̄=3.0   max=8   
@@ -242,22 +242,28 @@ CLASSES:
   VoiceListener                  ████                       3m  CC̄=2.3   max=3   
   Settings                       ██                         2m  CC̄=2.0   max=3   
   _ProjectMixin                  ██                         2m  CC̄=3.0   max=3   
-  AgentSession                   ██                         2m  CC̄=4.0   max=7   
   AccountLimits                  ██                         2m  CC̄=4.5   max=5   
+  AgentSession                   ██                         2m  CC̄=4.0   max=7   
   FileSnapshot                   █                          1m  CC̄=2.0   max=2   
   CostTrackingMiddleware         █                          1m  CC̄=2.0   max=2   
   BrowserProfile                 █                          1m  CC̄=1.0   max=1   
   Ticket                         █                          1m  CC̄=2.0   max=2   
   Sprint                         █                          1m  CC̄=7.0   max=7   
   ProjectsConfig                 █                          1m  CC̄=9.0   max=9   
-  ProjectContext                 █                          1m  CC̄=3.0   max=3   
   AccountCredentials             █                          1m  CC̄=5.0   max=5   
   UsageMetrics                   █                          1m  CC̄=2.0   max=2   
   Account                        █                          1m  CC̄=3.0   max=3   
+  ProjectContext                 █                          1m  CC̄=3.0   max=3   
   DeltaPayload                                              0m  CC̄=0.0   max=0.0 
   AppDataSync                                               0m  CC̄=0.0   max=0.0 
   VMBackend                                                 0m  CC̄=0.0   max=0.0 
   VMState                                                   0m  CC̄=0.0   max=0.0 
+  TicketStatus                                              0m  CC̄=0.0   max=0.0 
+  TicketPriority                                            0m  CC̄=0.0   max=0.0 
+  TicketType                                                0m  CC̄=0.0   max=0.0 
+  SprintStatus                                              0m  CC̄=0.0   max=0.0 
+  ToolAssignment                                            0m  CC̄=0.0   max=0.0 
+  TicketComment                                             0m  CC̄=0.0   max=0.0 
   CreateAccountReq                                          0m  CC̄=0.0   max=0.0 
   BindToolReq                                               0m  CC̄=0.0   max=0.0 
   CreateVMReq                                               0m  CC̄=0.0   max=0.0 
@@ -268,22 +274,18 @@ CLASSES:
   AddCommentReq                                             0m  CC̄=0.0   max=0.0 
   CreateSprintReq                                           0m  CC̄=0.0   max=0.0 
   UpdateSprintReq                                           0m  CC̄=0.0   max=0.0 
-  TicketStatus                                              0m  CC̄=0.0   max=0.0 
-  TicketPriority                                            0m  CC̄=0.0   max=0.0 
-  TicketType                                                0m  CC̄=0.0   max=0.0 
-  SprintStatus                                              0m  CC̄=0.0   max=0.0 
-  ToolAssignment                                            0m  CC̄=0.0   max=0.0 
-  TicketComment                                             0m  CC̄=0.0   max=0.0 
   CloneBoxResult                                            0m  CC̄=0.0   max=0.0 
   VMConfig                                                  0m  CC̄=0.0   max=0.0 
   VMStatus                                                  0m  CC̄=0.0   max=0.0 
-  ParsedCommand                                             0m  CC̄=0.0   max=0.0 
-  MCPTransport                                              0m  CC̄=0.0   max=0.0 
-  MCPServerSpec                                             0m  CC̄=0.0   max=0.0 
-  MCPToolResult                                             0m  CC̄=0.0   max=0.0 
   TaskTier                                                  0m  CC̄=0.0   max=0.0 
   Capability                                                0m  CC̄=0.0   max=0.0 
   ModelSpec                                                 0m  CC̄=0.0   max=0.0 
+  MCPTransport                                              0m  CC̄=0.0   max=0.0 
+  MCPServerSpec                                             0m  CC̄=0.0   max=0.0 
+  MCPToolResult                                             0m  CC̄=0.0   max=0.0 
+  ProviderType                                              0m  CC̄=0.0   max=0.0 
+  ToolType                                                  0m  CC̄=0.0   max=0.0 
+  ToolBinding                                               0m  CC̄=0.0   max=0.0 
   VMCreateRequest                                           0m  CC̄=0.0   max=0.0 
   VMActionRequest                                           0m  CC̄=0.0   max=0.0 
   VMSnapshotRequest                                         0m  CC̄=0.0   max=0.0 
@@ -291,9 +293,7 @@ CLASSES:
   AccountAddRequest                                         0m  CC̄=0.0   max=0.0 
   AnalysisResult                                            0m  CC̄=0.0   max=0.0 
   RoutingDecision                                           0m  CC̄=0.0   max=0.0 
-  ProviderType                                              0m  CC̄=0.0   max=0.0 
-  ToolType                                                  0m  CC̄=0.0   max=0.0 
-  ToolBinding                                               0m  CC̄=0.0   max=0.0 
+  ParsedCommand                                             0m  CC̄=0.0   max=0.0 
 
 D:
   src/proxym/dashboard/components/voice.jsx:
@@ -446,6 +446,16 @@ D:
     ok()
     badge()
     DiagProviders()
+  src/proxym/dashboard/components/diagnostics.jsx:
+    e: DiagnosticsPanel,runTests,r,find,copyErrorsToClipboard,failedTests,lines,issues
+    DiagnosticsPanel()
+    runTests()
+    r()
+    find()
+    copyErrorsToClipboard()
+    failedTests()
+    lines()
+    issues()
   src/proxym/api/completions.py:
     e: _resolve_model,_analyze_request,_route_to_model,completion,_usage_tokens,_response_to_dict,chat_completions
     _resolve_model(model)
@@ -579,12 +589,6 @@ D:
     TicketManager  # In-memory ticket & sprint store with optional JSON persisten...
       __init__(1)  CC=3.0
         → _load(0)  CC=4.0
-  src/proxym/dashboard/components/diagnostics.jsx:
-    e: DiagnosticsPanel,runTests,r,find
-    DiagnosticsPanel()
-    runTests()
-    r()
-    find()
   src/proxym/api/diagnostics.py:
     e: _probe_first_ok,_check_vscode_status,_check_llm_proxy,_check_roo_cline_config,_check_extensions,_check_providers_config,_check_copilot_conflict,_check_agent_setup,_test_agent_completion,run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
     _probe_first_ok(urls)
@@ -1021,11 +1025,6 @@ Parameters
   src/proxym/dashboard/components/models.jsx:
     e: ModelsTable
     ModelsTable()
-  scripts/proxym-voice-chat.py:
-    e: check_voice_deps,install_voice_deps,main
-    check_voice_deps()
-    install_voice_deps()
-    main()
   TODO/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -1039,6 +1038,11 @@ Parameters
     vscode_restart()
     vscode_logs(lines)
     vscode_build()
+  scripts/proxym-voice-chat.py:
+    e: check_voice_deps,install_voice_deps,main
+    check_voice_deps()
+    install_voice_deps()
+    main()
   src/proxym/virt/clonebox_adapter.py:
     e: CloneBoxResult,CloneBoxAdapter
     CloneBoxResult  # Result of a clonebox CLI invocation....
@@ -1053,6 +1057,12 @@ All op...
 Backend selectio...
       __init__(5)  CC=1.0
         → _load_configs(0)  CC=5.0
+  src/proxym/mcp/router.py:
+    e: MCPRouter
+    MCPRouter  # Routes tool requests to appropriate MCP servers.
+
+Parameters...
+      __init__(1)  CC=1.0
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand  # Result of successfully parsing a user phrase against the DSL...
@@ -1062,16 +1072,6 @@ Works...
       __init__(1)  CC=1.0
         → _load_dsl(0)  CC=3.0
         → _compile_patterns(0)  CC=4.0
-  src/proxym/mcp/router.py:
-    e: MCPRouter
-    MCPRouter  # Routes tool requests to appropriate MCP servers.
-
-Parameters...
-      __init__(1)  CC=1.0
-  src/proxym/context/tool_selector.py:
-    e: select_tools,_detect_intent
-    select_tools(context,analysis,available_servers)
-    _detect_intent(analysis)
   src/proxym/api/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -1085,17 +1085,21 @@ Parameters...
     vscode_restart()
     vscode_logs(lines)
     vscode_build()
+  src/proxym/context/tool_selector.py:
+    e: select_tools,_detect_intent
+    select_tools(context,analysis,available_servers)
+    _detect_intent(analysis)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
+      __init__(5)  CC=5.0
+    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base,override)
     load_profile_yaml(path)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient  # Watches a directory and pushes context deltas to the proxy s...
-      __init__(5)  CC=5.0
-    cli()
   src/proxym/ctl.py:
     e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
@@ -1275,11 +1279,11 @@ Populated by ``dete...
   src/proxym/watch/client.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
-  scripts/setup.sh:
-  scripts/proxym-voice-server.sh:
   scripts/jetson-entrypoint.sh:
+  scripts/setup.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()
     print()
     print()
+  scripts/proxym-voice-server.sh:

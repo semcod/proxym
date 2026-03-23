@@ -1,4 +1,4 @@
-# proxy | 93f 14894L | python:66,javascript:22,shell:5
+# proxy | 93f 14926L | python:66,javascript:22,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[93]:
   TODO/voice_fixed.jsx,613
@@ -50,7 +50,7 @@ M[93]:
   src/proxym/dashboard/__init__.py,660
   src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,76
-  src/proxym/dashboard/components/diagnostics.jsx,117
+  src/proxym/dashboard/components/diagnostics.jsx,149
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx,51
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx,59
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx,51
@@ -245,6 +245,16 @@ D:
     ok()
     badge()
     DiagProviders()
+  src/proxym/dashboard/components/diagnostics.jsx:
+    e: DiagnosticsPanel,runTests,r,find,copyErrorsToClipboard,failedTests,lines,issues
+    DiagnosticsPanel()
+    runTests()
+    r()
+    find()
+    copyErrorsToClipboard()
+    failedTests()
+    lines()
+    issues()
   src/proxym/api/completions.py:
     e: _resolve_model,_analyze_request,_route_to_model,completion,_usage_tokens,_response_to_dict,chat_completions
     _resolve_model(model)
@@ -374,12 +384,6 @@ D:
     Ticket(BaseModel): summary(0)
     Sprint(BaseModel): summary(1)
     TicketManager: __init__(1),create_ticket(1),get_ticket(1),list_tickets(5),update_ticket(2),delete_ticket(1),add_comment(2),assign_tool(2),create_sprint(1),get_sprint(1),list_sprints(1),update_sprint(2),delete_sprint(1),sprint_tickets(1),sprint_stats(1),board(1),_save(0),_load(0)  # In-memory ticket & sprint store with optional JSON persisten...
-  src/proxym/dashboard/components/diagnostics.jsx:
-    e: DiagnosticsPanel,runTests,r,find
-    DiagnosticsPanel()
-    runTests()
-    r()
-    find()
   src/proxym/api/diagnostics.py:
     e: _probe_first_ok,_check_vscode_status,_check_llm_proxy,_check_roo_cline_config,_check_extensions,_check_providers_config,_check_copilot_conflict,_check_agent_setup,_test_agent_completion,run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
     _probe_first_ok(urls)
@@ -778,11 +782,6 @@ Parameters
   src/proxym/dashboard/components/models.jsx:
     e: ModelsTable
     ModelsTable()
-  scripts/proxym-voice-chat.py:
-    e: check_voice_deps,install_voice_deps,main
-    check_voice_deps()
-    install_voice_deps()
-    main()
   TODO/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -796,6 +795,11 @@ Parameters
     vscode_restart()
     vscode_logs(lines)
     vscode_build()
+  scripts/proxym-voice-chat.py:
+    e: check_voice_deps,install_voice_deps,main
+    check_voice_deps()
+    install_voice_deps()
+    main()
   src/proxym/virt/clonebox_adapter.py:
     e: CloneBoxResult,CloneBoxAdapter
     CloneBoxResult:  # Result of a clonebox CLI invocation...
@@ -807,21 +811,17 @@ All op...
     VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
 
 Backend selectio...
+  src/proxym/mcp/router.py:
+    e: MCPRouter
+    MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
+
+Parameters...
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand:  # Result of successfully parsing a user phrase against the DSL...
     DSLParser: __init__(1),_load_dsl(0),_compile_patterns(0),parse(1),_resolve_default(0),_build_command(4),execute(1),list_patterns(0)  # Parse natural language phrases into proxym API calls.
 
 Works...
-  src/proxym/mcp/router.py:
-    e: MCPRouter
-    MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
-
-Parameters...
-  src/proxym/context/tool_selector.py:
-    e: select_tools,_detect_intent
-    select_tools(context;analysis;available_servers)
-    _detect_intent(analysis)
   src/proxym/api/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -835,16 +835,20 @@ Parameters...
     vscode_restart()
     vscode_logs(lines)
     vscode_build()
+  src/proxym/context/tool_selector.py:
+    e: select_tools,_detect_intent
+    select_tools(context;analysis;available_servers)
+    _detect_intent(analysis)
+  src/proxym/watch/__init__.py:
+    e: DeltaWatchClient,cli
+    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
+    cli()
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
     list_builtin_profiles()
     merge_profiles(base;override)
     load_profile_yaml(path)
-  src/proxym/watch/__init__.py:
-    e: DeltaWatchClient,cli
-    DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
-    cli()
   src/proxym/ctl.py:
     e: _make_args,cli,serve,status,models,chat,accounts,accounts_list,accounts_add,accounts_costs,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,browser,browser_list,browser_assign,browser_sync,browser_snapshot,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
@@ -1016,11 +1020,11 @@ Populated by ``dete...
   src/proxym/watch/client.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
-  scripts/setup.sh:
-  scripts/proxym-voice-server.sh:
   scripts/jetson-entrypoint.sh:
+  scripts/setup.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()
     print()
     print()
+  scripts/proxym-voice-server.sh:
