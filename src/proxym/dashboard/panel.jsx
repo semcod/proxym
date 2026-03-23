@@ -21,7 +21,7 @@ function Dashboard() {
         {/* Main tabs */}
         {data.tab === "home" && <HomeTab health={data.health} connected={data.connected} budget={data.budget} costs={data.costs} />}
         {data.tab === "projects" && <ProjectsPanel selectedProject={data.selectedProject} setSelectedProject={data.setSelectedProject} />}
-        {data.tab === "tasks" && <TasksPanel />}
+        {data.tab === "human" && <HumanTaskPanel />}
         {data.tab === "system" && <SystemPanel initialSection={data.systemSection} />}
         {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
         {/* More dropdown tabs (legacy, still accessible) */}

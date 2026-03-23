@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T19:32:44Z'
+  analyzed_at: '2026-03-23T20:02:08Z'
   tool: code2llm
   stats:
-    files: 169
-    lines: 46600
-    functions: 1566
+    files: 184
+    lines: 48004
+    functions: 1639
     classes: 134
 health:
   cc_avg: 4.2
-  critical_count: 128
+  critical_count: 134
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -30,6 +30,11 @@ health:
   - type: cc_exceeded
     target: ToolHealthPanel
     value: 73
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: HumanTaskPanel
+    value: 65
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -78,11 +83,6 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: HumanTaskPanel
-    value: 31
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
     target: filtered
     value: 31
     limit: 15
@@ -92,15 +92,15 @@ health:
     value: 31
     limit: 15
     severity: critical
+  - type: cc_exceeded
+    target: ToolHealthPanelRefactored
+    value: 31
+    limit: 15
+    severity: critical
   - type: high_fan_out
     target: VoiceChat
     value: 31
     limit: 10
-    severity: critical
-  - type: cc_exceeded
-    target: TicketCard
-    value: 29
-    limit: 15
     severity: critical
   - type: cc_exceeded
     target: DiagRooConfig
@@ -108,14 +108,14 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
+    target: TicketCard
+    value: 29
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
     target: _apply_runtime_health
     value: 28
     limit: 15
-    severity: critical
-  - type: high_fan_out
-    target: run_all_tests
-    value: 28
-    limit: 10
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tickets.jsx
@@ -720,6 +720,69 @@ modules:
   - name: unavailable
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/human.jsx
+  lines: 369
+  classes: 0
+  methods: 18
+  cc_max: 65
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 8
+  - name: useCallback
+    type: function
+    cc: 8
+  - name: useEffect
+    type: function
+    cc: 8
+  - name: useMemo
+    type: function
+    cc: 8
+  - name: useHumanTasks
+    type: function
+    cc: 18
+    flag: split
+    fan_out: 18
+  - name: refresh
+    type: function
+    cc: 12
+    fan_out: 13
+  - name: allTickets
+    type: function
+    cc: 2
+  - name: createTask
+    type: function
+    cc: 4
+  - name: result
+    type: function
+    cc: 3
+  - name: completeTask
+    type: function
+    cc: 3
+  - name: addComment
+    type: function
+    cc: 2
+  - name: HumanTaskPanel
+    type: function
+    cc: 65
+    flag: split
+    fan_out: 19
+  - name: filtered
+    type: function
+    cc: 2
+  - name: boardColumns
+    type: function
+    cc: 2
+  - name: humanJobs
+    type: function
+    cc: 2
+  - name: stats
+    type: function
+    cc: 2
+  - name: handleStartStop
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/tasks.jsx
   lines: 899
   classes: 0
@@ -1041,74 +1104,6 @@ modules:
   - name: pausedCount
     type: function
     cc: 3
-- path: src/proxym/dashboard/components/human.jsx
-  lines: 320
-  classes: 0
-  methods: 17
-  cc_max: 31
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 16
-    flag: split
-    fan_out: 12
-  - name: useCallback
-    type: function
-    cc: 16
-    flag: split
-    fan_out: 12
-  - name: useEffect
-    type: function
-    cc: 16
-    flag: split
-    fan_out: 12
-  - name: useHumanTasks
-    type: function
-    cc: 16
-    flag: split
-    fan_out: 13
-  - name: refresh
-    type: function
-    cc: 10
-  - name: data
-    type: function
-    cc: 2
-  - name: allTickets
-    type: function
-    cc: 2
-  - name: humanTasks
-    type: function
-    cc: 2
-  - name: createTask
-    type: function
-    cc: 4
-  - name: result
-    type: function
-    cc: 3
-  - name: completeTask
-    type: function
-    cc: 3
-  - name: addComment
-    type: function
-    cc: 2
-  - name: HumanTaskPanel
-    type: function
-    cc: 31
-    flag: split
-    fan_out: 17
-  - name: handleCreate
-    type: function
-    cc: 5
-  - name: handleComplete
-    type: function
-    cc: 7
-  - name: resolution
-    type: function
-    cc: 2
-  - name: content
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx
   lines: 208
   classes: 0
@@ -1174,6 +1169,57 @@ modules:
     type: function
     cc: 2
   - name: visibleSprints
+    type: function
+    cc: 2
+- path: src/proxym/dashboard/components/tools/ToolHealthPanelRefactored.jsx
+  lines: 168
+  classes: 0
+  methods: 14
+  cc_max: 31
+  inbound_deps: 0
+  exports:
+  - name: ToolHealthPanelRefactored
+    type: function
+    cc: 31
+    flag: split
+    fan_out: 20
+  - name: loadHealth
+    type: function
+    cc: 7
+  - name: data
+    type: function
+    cc: 3
+  - name: handleProviderChange
+    type: function
+    cc: 2
+  - name: handleAutoFix
+    type: function
+    cc: 6
+  - name: action
+    type: function
+    cc: 1
+  - name: result
+    type: function
+    cc: 1
+  - name: handleBulkAutoFix
+    type: function
+    cc: 8
+  - name: executed
+    type: function
+    cc: 1
+  - name: humanRequired
+    type: function
+    cc: 1
+  - name: failed
+    type: function
+    cc: 1
+  - name: summary
+    type: function
+    cc: 2
+  - name: tools
+    type: function
+    cc: 2
+  - name: degradedCount
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
@@ -1784,6 +1830,23 @@ modules:
     cc: 19
     flag: split
     fan_out: 15
+- path: src/proxym/dashboard/components/tools/DiagnosticActions.jsx
+  lines: 86
+  classes: 0
+  methods: 3
+  cc_max: 17
+  inbound_deps: 0
+  exports:
+  - name: DiagnosticActions
+    type: function
+    cc: 17
+    flag: split
+  - name: isAutoFixable
+    type: function
+    cc: 3
+  - name: requiresHuman
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/components/setup.jsx
   lines: 519
   classes: 0
@@ -1862,6 +1925,47 @@ modules:
   - name: hasSudoCommands
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
+  lines: 75
+  classes: 0
+  methods: 11
+  cc_max: 16
+  inbound_deps: 0
+  exports:
+  - name: TicketStatusBadges
+    type: function
+    cc: 16
+    flag: split
+  - name: getStatusBadgeClass
+    type: function
+    cc: 4
+  - name: getPriorityBadgeClass
+    type: function
+    cc: 3
+  - name: getToolCategoryClass
+    type: function
+    cc: 4
+  - name: renderStatusBadge
+    type: function
+    cc: 3
+  - name: statusClass
+    type: function
+    cc: 1
+  - name: displayStatus
+    type: function
+    cc: 1
+  - name: renderPriorityBadge
+    type: function
+    cc: 2
+  - name: priorityClass
+    type: function
+    cc: 1
+  - name: displayPriority
+    type: function
+    cc: 1
+  - name: renderCurrentTool
+    type: function
+    cc: 5
 - path: src/proxym/accounts/__init__.py
   lines: 398
   classes: 8
@@ -1900,6 +2004,17 @@ modules:
       fan_out: 15
     - name: get_cost_summary
       cc: 10
+- path: src/proxym/dashboard/components/tools/BulkAutoFix.jsx
+  lines: 62
+  classes: 0
+  methods: 1
+  cc_max: 15
+  inbound_deps: 0
+  exports:
+  - name: BulkAutoFix
+    type: function
+    cc: 15
+    flag: split
 - path: src/proxym/dashboard/panel.jsx
   lines: 54
   classes: 0
@@ -2053,6 +2168,22 @@ modules:
     type: function
     cc: 14
   - name: activeProviders
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/components/tools/ToolHealthDisplay.jsx
+  lines: 80
+  classes: 0
+  methods: 3
+  cc_max: 14
+  inbound_deps: 0
+  exports:
+  - name: ToolHealthDisplay
+    type: function
+    cc: 14
+  - name: summary
+    type: function
+    cc: 2
+  - name: degradedCount
     type: function
     cc: 1
 - path: src/proxym/observability/repair_agent.py
@@ -2372,126 +2503,20 @@ modules:
   - name: TicketList
     type: function
     cc: 9
-- path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 304
+- path: src/proxym/dashboard/components/tools/ToolHealthCard.jsx
+  lines: 86
   classes: 0
-  methods: 38
+  methods: 3
   cc_max: 12
   inbound_deps: 0
   exports:
-  - name: useHealth
-    type: function
-    cc: 1
-  - name: refresh
-    type: function
-    cc: 2
-  - name: h
-    type: function
-    cc: 1
-  - name: useBudget
-    type: function
-    cc: 1
-  - name: useModels
-    type: function
-    cc: 3
-  - name: m
-    type: function
-    cc: 1
-  - name: useProviders
-    type: function
-    cc: 3
-  - name: p
-    type: function
-    cc: 1
-  - name: useResources
-    type: function
-    cc: 5
-  - name: useLogs
-    type: function
-    cc: 8
-  - name: l
-    type: function
-    cc: 2
-  - name: getUrlParams
-    type: function
-    cc: 7
-  - name: params
-    type: function
-    cc: 1
-  - name: updateUrlParams
-    type: function
-    cc: 7
-  - name: url
-    type: function
-    cc: 2
-  - name: useDashboardData
+  - name: ToolHealthCard
     type: function
     cc: 12
-    fan_out: 33
-  - name: getInitialRoute
-    type: function
-    cc: 5
-  - name: hash
+  - name: statusClass
     type: function
     cc: 1
-  - name: systemSection
-    type: function
-    cc: 1
-  - name: tab
-    type: function
-    cc: 1
-  - name: initialRoute
-    type: function
-    cc: 1
-  - name: setTab
-    type: function
-    cc: 1
-  - name: setSelectedProjectWithUrl
-    type: function
-    cc: 1
-  - name: setSelectedTicketWithUrl
-    type: function
-    cc: 1
-  - name: setSelectedToolWithUrl
-    type: function
-    cc: 1
-  - name: setViewModeWithUrl
-    type: function
-    cc: 1
-  - name: setContextWithUrl
-    type: function
-    cc: 1
-  - name: handleHashChange
-    type: function
-    cc: 5
-  - name: newTab
-    type: function
-    cc: 2
-  - name: handlePopState
-    type: function
-    cc: 1
-  - name: healthHook
-    type: function
-    cc: 2
-  - name: budgetHook
-    type: function
-    cc: 2
-  - name: modelsHook
-    type: function
-    cc: 2
-  - name: providersHook
-    type: function
-    cc: 2
-  - name: resourcesHook
-    type: function
-    cc: 2
-  - name: logsHook
-    type: function
-    cc: 2
-  - name: isUp
-    type: function
-    cc: 2
-  - name: i
+  - name: isHuman
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_models.py
@@ -2611,6 +2636,23 @@ modules:
   - name: repair_job
     type: function
     cc: 5
+- path: validate_dispatch_table_refactoring.py
+  lines: 161
+  classes: 0
+  methods: 3
+  cc_max: 12
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 7
+  - name: count_complexity
+    type: function
+    cc: 3
+  - name: main
+    type: function
+    cc: 12
+    fan_out: 10
 - path: src/proxym/cli/diagnostics.py
   lines: 148
   classes: 0
@@ -2898,6 +2940,51 @@ modules:
   - name: DiagProxy
     type: function
     cc: 7
+- path: src/proxym/dashboard/components/tools/DispatchTableHeader.jsx
+  lines: 34
+  classes: 0
+  methods: 1
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: DispatchTableHeader
+    type: function
+    cc: 10
+- path: src/proxym/dashboard/components/tools/TicketDispatchTableRefactored.jsx
+  lines: 141
+  classes: 0
+  methods: 9
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: TicketDispatchTableRefactored
+    type: function
+    cc: 10
+    fan_out: 16
+  - name: availableTools
+    type: function
+    cc: 1
+  - name: unavailableTools
+    type: function
+    cc: 1
+  - name: dispatchableTickets
+    type: function
+    cc: 1
+  - name: projectResolver
+    type: function
+    cc: 1
+  - name: loadTickets
+    type: function
+    cc: 4
+  - name: data
+    type: function
+    cc: 2
+  - name: loadProjects
+    type: function
+    cc: 3
+  - name: handleToolSelect
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/tickets/TicketManagerRefactored.py
   lines: 296
   classes: 4
@@ -2940,6 +3027,22 @@ modules:
     - name: sync_from_git_log
       cc: 10
       fan_out: 15
+- path: validate_tool_health_refactoring.py
+  lines: 141
+  classes: 0
+  methods: 3
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 7
+  - name: count_complexity
+    type: function
+    cc: 3
+  - name: main
+    type: function
+    cc: 10
 - path: src/proxym/api/context_api.py
   lines: 152
   classes: 0
@@ -3186,6 +3289,170 @@ modules:
     type: function
     cc: 4
   - name: delete_milestone
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx
+  lines: 44
+  classes: 0
+  methods: 6
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: ProjectInfoResolver
+    type: function
+    cc: 9
+  - name: getProjectInfo
+    type: function
+    cc: 7
+  - name: project
+    type: function
+    cc: 2
+  - name: path
+    type: function
+    cc: 2
+  - name: renderProjectInfo
+    type: function
+    cc: 3
+  - name: projectInfo
+    type: function
+    cc: 2
+- path: src/proxym/dashboard/hooks/useDashboardData.js
+  lines: 320
+  classes: 0
+  methods: 43
+  cc_max: 9
+  inbound_deps: 0
+  exports:
+  - name: useHealth
+    type: function
+    cc: 1
+  - name: refresh
+    type: function
+    cc: 2
+  - name: h
+    type: function
+    cc: 1
+  - name: useBudget
+    type: function
+    cc: 1
+  - name: useModels
+    type: function
+    cc: 3
+  - name: m
+    type: function
+    cc: 1
+  - name: useProviders
+    type: function
+    cc: 3
+  - name: p
+    type: function
+    cc: 1
+  - name: useResources
+    type: function
+    cc: 5
+  - name: useLogs
+    type: function
+    cc: 8
+  - name: l
+    type: function
+    cc: 2
+  - name: getUrlParams
+    type: function
+    cc: 7
+  - name: params
+    type: function
+    cc: 1
+  - name: DASHBOARD_VALID_TABS
+    type: function
+    cc: 4
+  - name: normalizeDashboardTab
+    type: function
+    cc: 4
+  - name: normalized
+    type: function
+    cc: 1
+  - name: updateUrlParams
+    type: function
+    cc: 7
+  - name: url
+    type: function
+    cc: 2
+  - name: useDashboardData
+    type: function
+    cc: 9
+    fan_out: 33
+  - name: getInitialRoute
+    type: function
+    cc: 3
+  - name: hash
+    type: function
+    cc: 1
+  - name: systemSection
+    type: function
+    cc: 1
+  - name: tab
+    type: function
+    cc: 1
+  - name: initialRoute
+    type: function
+    cc: 1
+    fan_out: 10
+  - name: setTab
+    type: function
+    cc: 1
+    fan_out: 10
+  - name: normalizedTab
+    type: function
+    cc: 1
+  - name: setSelectedProjectWithUrl
+    type: function
+    cc: 1
+  - name: setSelectedTicketWithUrl
+    type: function
+    cc: 1
+  - name: setSelectedToolWithUrl
+    type: function
+    cc: 1
+  - name: setViewModeWithUrl
+    type: function
+    cc: 1
+  - name: setContextWithUrl
+    type: function
+    cc: 1
+  - name: handleHashChange
+    type: function
+    cc: 3
+  - name: newTab
+    type: function
+    cc: 2
+  - name: rawHash
+    type: function
+    cc: 2
+  - name: handlePopState
+    type: function
+    cc: 1
+  - name: healthHook
+    type: function
+    cc: 2
+  - name: budgetHook
+    type: function
+    cc: 2
+  - name: modelsHook
+    type: function
+    cc: 2
+  - name: providersHook
+    type: function
+    cc: 2
+  - name: resourcesHook
+    type: function
+    cc: 2
+  - name: logsHook
+    type: function
+    cc: 2
+  - name: isUp
+    type: function
+    cc: 2
+  - name: i
     type: function
     cc: 1
 - path: src/proxym/observability/__init__.py
@@ -4111,6 +4378,16 @@ modules:
   - name: select_tools
     type: function
     cc: 5
+- path: src/proxym/dashboard/components/tools/DispatchActions.jsx
+  lines: 46
+  classes: 0
+  methods: 1
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: DispatchActions
+    type: function
+    cc: 5
 - path: src/proxym/dashboard/tools/_dispatch.py
   lines: 69
   classes: 2
@@ -4238,6 +4515,54 @@ modules:
   - name: cls
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/tools/DispatchTableRow.jsx
+  lines: 55
+  classes: 0
+  methods: 7
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: DispatchTableRow
+    type: function
+    cc: 4
+  - name: statusBadges
+    type: function
+    cc: 1
+  - name: projectResolver
+    type: function
+    cc: 1
+  - name: currentTool
+    type: function
+    cc: 1
+  - name: toolInfo
+    type: function
+    cc: 1
+  - name: projectInfo
+    type: function
+    cc: 1
+  - name: projectDir
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/components/tools/ProviderConfigPanel.jsx
+  lines: 38
+  classes: 0
+  methods: 1
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: ProviderConfigPanel
+    type: function
+    cc: 4
+- path: src/proxym/dashboard/components/tools/ToolAvailabilityAlert.jsx
+  lines: 24
+  classes: 0
+  methods: 1
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: ToolAvailabilityAlert
+    type: function
+    cc: 4
 - path: src/proxym/dashboard/components/ui.jsx
   lines: 57
   classes: 0
@@ -4545,7 +4870,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 59
+  lines: 60
   classes: 0
   methods: 3
   cc_max: 3
@@ -5027,7 +5352,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: project.sh
-  lines: 18
+  lines: 20
   classes: 0
   methods: 0
   cc_max: 0
@@ -5139,7 +5464,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 16
+  inbound_deps: 18
   exports:
   - name: print
     type: function
@@ -5293,14 +5618,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
+  - action: Split HumanTaskPanel (CC=65 → target CC<10)
+    impact: high
+    effort: low
+    module: human.jsx
   - action: Split VMsPanel (CC=32 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
-  - action: Split HumanTaskPanel (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: human.jsx
   - action: Split TaskJobBadge (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -5313,6 +5638,26 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
+  - action: Split JobDetailsPanel (CC=62 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split TicketDispatchTable (CC=52 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolHealthPanel (CC=73 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolsPanel (CC=49 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split DiagRooConfig (CC=29 → target CC<10)
+    impact: high
+    effort: low
+    module: DiagConfig.jsx
   - action: Split TicketCard (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -5321,26 +5666,6 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketsPanel (CC=87 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split filtered (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split useTicketFilters (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: TicketsPanelRefactored.jsx
-  - action: Split JobDetailsPanel (CC=62 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -5354,6 +5679,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.2
-  critical: 128
-  lines: 46600
+  critical: 134
+  lines: 48004
   note: Automated analysis

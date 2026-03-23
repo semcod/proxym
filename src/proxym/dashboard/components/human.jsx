@@ -4,28 +4,51 @@
 const useState = React.useState;
 const useCallback = React.useCallback;
 const useEffect = React.useEffect;
+const useMemo = React.useMemo;
+
+function _isHumanTicket(ticket) {
+  return !!ticket && (
+    ticket.tags?.some(tag =>
+      tag.includes("human") || tag.includes("autofix") || tag.includes("manual")
+    ) || ticket.type === "human" || ticket.assigned_tool?.tool === "human"
+  );
+}
 
 function useHumanTasks() {
   const [tasks, setTasks] = useState([]);
+  const [projects, setProjects] = useState([]);
+  const [sprints, setSprints] = useState([]);
+  const [queue, setQueue] = useState(null);
+  const [jobs, setJobs] = useState([]);
+  const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
 
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      // Get tickets tagged with 'human' or 'human-required'
-      const data = await get("/dashboard/tickets");
-      const allTickets = data?.tickets || [];
-      // Filter human-related tickets
-      const humanTasks = allTickets.filter(t =>
-        t.tags?.some(tag =>
-          tag.includes("human") || tag.includes("autofix") || tag.includes("manual")
-        ) || t.type === "human" || t.assigned_tool?.tool === "human"
-      );
-      setTasks(humanTasks);
+      const [tData, sData, pData, qData, toolData] = await Promise.all([
+        get("/dashboard/tickets"),
+        get("/dashboard/sprints"),
+        get("/dashboard/projects"),
+        get("/dashboard/tools/queue"),
+        get("/dashboard/tools/"),
+      ]);
+      const allTickets = tData?.tickets || [];
+      setTasks(allTickets.filter(_isHumanTicket));
+      setSprints(sData?.sprints || []);
+      setProjects(Array.isArray(pData) ? pData : []);
+      setQueue(qData || null);
+      setJobs(qData?.recent_jobs || []);
+      setTools(toolData?.tools || []);
     } catch (e) {
       console.error("Failed to load human tasks:", e);
       setTasks([]);
+      setSprints([]);
+      setProjects([]);
+      setQueue(null);
+      setJobs([]);
+      setTools([]);
     } finally {
       setLoading(false);
     }
@@ -80,56 +103,45 @@ function useHumanTasks() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  return { tasks, loading, creating, refresh, createTask, completeTask, addComment };
+  return { tasks, projects, sprints, queue, jobs, tools, loading, creating, refresh, createTask, completeTask, addComment };
 }
 
 function HumanTaskPanel() {
-  const { tasks, loading, creating, refresh, createTask, completeTask, addComment } = useHumanTasks();
-  const [showCreate, setShowCreate] = useState(false);
-  const [form, setForm] = useState({ task: "", description: "", priority: "medium" });
-  const [expandedTask, setExpandedTask] = useState(null);
+  const { tasks, projects, sprints, queue, jobs, tools, loading, refresh } = useHumanTasks();
+  const [view, setView] = useState("board");
+  const [filterStatus, setFilterStatus] = useState("");
 
-  const handleCreate = async (e) => {
-    e.preventDefault();
-    if (!form.task.trim()) return;
-    try {
-      await createTask(form);
-      setForm({ task: "", description: "", priority: "medium" });
-      setShowCreate(false);
-    } catch (err) {
-      alert("Failed to create task: " + (err?.message || "Unknown error"));
-    }
-  };
+  const filtered = useMemo(() => {
+    if (!filterStatus) return tasks;
+    return tasks.filter(t => t.status === filterStatus);
+  }, [tasks, filterStatus]);
 
-  const handleComplete = async (task) => {
-    const resolution = prompt(`Complete task "${task.task}"?\nEnter resolution (optional):`);
-    if (resolution === null) return; // cancelled
-    try {
-      await completeTask(task.id, resolution || "Completed");
-    } catch (err) {
-      alert("Failed to complete: " + (err?.message || "Unknown error"));
-    }
-  };
+  const boardColumns = useMemo(() => {
+    const cols = {};
+    const boardStatuses = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled"];
+    boardStatuses.forEach(s => { cols[s] = []; });
+    filtered.forEach(t => {
+      if (cols[t.status]) cols[t.status].push(t);
+    });
+    return cols;
+  }, [filtered]);
 
-  const priorityColor = {
-    critical: "bg-red-100 text-red-700",
-    high: "bg-orange-100 text-orange-700",
-    medium: "bg-blue-100 text-blue-700",
-    low: "bg-gray-100 text-gray-600",
-  };
+  const humanJobs = useMemo(() => jobs.filter(job => _isHumanTicket(job.ticket) || job.tool === "human"), [jobs]);
 
-  const statusColor = {
-    backlog: "bg-gray-100 text-gray-600",
-    todo: "bg-blue-100 text-blue-700",
-    in_progress: "bg-amber-100 text-amber-700",
-    in_review: "bg-purple-100 text-purple-700",
-    done: "bg-emerald-100 text-emerald-700",
-    cancelled: "bg-gray-100 text-gray-400",
+  const stats = useMemo(() => ({
+    total: tasks.length,
+    inProgress: tasks.filter(t => t.status === "in_progress").length,
+    pending: tasks.filter(t => t.status === "todo" || t.status === "backlog").length,
+    done: tasks.filter(t => t.status === "done").length,
+  }), [tasks]);
+
+  const handleStartStop = async (start) => {
+    await post(`/dashboard/tools/queue/${start ? "start" : "stop"}`, {});
+    refresh();
   };
 
   return (
     <div className="space-y-4">
-      {/* Header */}
       <div className="flex items-center justify-between">
         <div>
           <h3 className="font-semibold text-gray-900">Human-in-the-Loop Tasks</h3>
@@ -143,177 +155,214 @@ function HumanTaskPanel() {
           >
             {loading ? "↻" : "↻ Refresh"}
           </button>
-          <button
-            onClick={() => setShowCreate(!showCreate)}
-            className="px-3 py-1.5 bg-purple-600 text-white text-sm rounded hover:bg-purple-700"
-          >
-            {showCreate ? "Cancel" : "+ New Task"}
-          </button>
         </div>
       </div>
 
-      {/* Stats */}
+      <QuickTaskCreator projects={projects} sprints={sprints} tools={tools} onCreated={refresh} defaultTool="human" />
+
       <div className="grid grid-cols-4 gap-2">
         <div className="bg-white rounded border p-2 text-center">
-          <div className="text-lg font-bold text-gray-900">{tasks.length}</div>
+          <div className="text-lg font-bold text-gray-900">{stats.total}</div>
           <div className="text-xs text-gray-500">Total</div>
         </div>
         <div className="bg-white rounded border p-2 text-center">
           <div className="text-lg font-bold text-amber-600">
-            {tasks.filter(t => t.status === "in_progress").length}
+            {stats.inProgress}
           </div>
           <div className="text-xs text-gray-500">In Progress</div>
         </div>
         <div className="bg-white rounded border p-2 text-center">
           <div className="text-lg font-bold text-blue-600">
-            {tasks.filter(t => t.status === "todo" || t.status === "backlog").length}
+            {stats.pending}
           </div>
           <div className="text-xs text-gray-500">Pending</div>
         </div>
         <div className="bg-white rounded border p-2 text-center">
           <div className="text-lg font-bold text-emerald-600">
-            {tasks.filter(t => t.status === "done").length}
+            {stats.done}
           </div>
           <div className="text-xs text-gray-500">Done</div>
         </div>
       </div>
 
-      {/* Create form */}
-      {showCreate && (
-        <form onSubmit={handleCreate} className="bg-purple-50 rounded-lg border border-purple-200 p-4 space-y-3">
-          <h4 className="font-medium text-purple-900">Create Human Task</h4>
-          <input
-            className="w-full px-3 py-2 border rounded text-sm"
-            placeholder="Task title *"
-            value={form.task}
-            onChange={e => setForm(prev => ({ ...prev, task: e.target.value }))}
-            required
-          />
-          <textarea
-            className="w-full px-3 py-2 border rounded text-sm"
-            placeholder="Description (optional)"
-            rows={3}
-            value={form.description}
-            onChange={e => setForm(prev => ({ ...prev, description: e.target.value }))}
-          />
-          <select
-            className="w-full px-3 py-2 border rounded text-sm"
-            value={form.priority}
-            onChange={e => setForm(prev => ({ ...prev, priority: e.target.value }))}
-          >
-            <option value="critical">Critical</option>
-            <option value="high">High</option>
-            <option value="medium">Medium</option>
-            <option value="low">Low</option>
-          </select>
-          <div className="flex gap-2">
-            <button
-              type="submit"
-              disabled={creating}
-              className="px-4 py-2 bg-purple-600 text-white text-sm rounded hover:bg-purple-700 disabled:opacity-50"
-            >
-              {creating ? "Creating..." : "Create Task"}
+      <QueueBar queue={queue} onStartStop={handleStartStop} />
+
+      <div className="flex items-center justify-between">
+        <div className="flex items-center gap-2">
+          <div className="flex border rounded overflow-hidden">
+            <button onClick={() => setView("board")}
+              className={`px-3 py-1 text-xs font-medium ${view === "board" ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}>
+              Board
             </button>
-            <button
-              type="button"
-              onClick={() => setShowCreate(false)}
-              className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200"
-            >
-              Cancel
+            <button onClick={() => setView("list")}
+              className={`px-3 py-1 text-xs font-medium ${view === "list" ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}>
+              List
+            </button>
+            <button onClick={() => setView("table")}
+              className={`px-3 py-1 text-xs font-medium ${view === "table" ? "bg-blue-600 text-white" : "bg-white text-gray-600 hover:bg-gray-50"}`}>
+              Table
             </button>
           </div>
-        </form>
-      )}
-
-      {/* Task list */}
-      {tasks.length === 0 ? (
-        <div className="text-center py-8 bg-gray-50 rounded-lg border border-gray-200">
-          <p className="text-gray-500 text-sm mb-2">No human tasks found.</p>
-          <p className="text-gray-400 text-xs">Create a task manually or wait for auto-diagnostic to create one.</p>
+          <select value={filterStatus} onChange={e => setFilterStatus(e.target.value)}
+            className="text-xs px-2 py-1 border rounded text-gray-600">
+            <option value="">All statuses</option>
+            {TICKET_STATUSES.map(s => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+          </select>
+          <span className="text-xs text-gray-400">{filtered.length} task{filtered.length > 1 ? "s" : ""}</span>
         </div>
-      ) : (
-        <div className="space-y-2">
-          {tasks.map(task => (
-            <div
-              key={task.id}
-              className={`bg-white rounded-lg border p-3 hover:shadow-sm transition-shadow ${
-                task.status === "done" ? "border-gray-200 opacity-75" : "border-gray-200"
-              }`}
-            >
-              <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-medium text-sm text-gray-900 truncate">{task.task}</span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${priorityColor[task.priority] || priorityColor.medium}`}>
-                      {task.priority}
-                    </span>
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${statusColor[task.status] || statusColor.backlog}`}>
-                      {task.status}
-                    </span>
-                  </div>
-                  <div className="text-xs text-gray-500 mt-1">ID: {task.id}</div>
-                  {task.description && (
-                    <div className="text-xs text-gray-600 mt-2 line-clamp-2">{task.description}</div>
-                  )}
-                  {task.tags?.length > 0 && (
-                    <div className="flex items-center gap-1 mt-2 flex-wrap">
-                      {task.tags.map(tag => (
-                        <span key={tag} className="text-[10px] px-1.5 py-0.5 bg-gray-100 text-gray-600 rounded">
-                          {tag}
-                        </span>
-                      ))}
-                    </div>
-                  )}
-                </div>
-                <div className="flex items-center gap-1 ml-2">
-                  {task.status !== "done" && task.status !== "cancelled" && (
-                    <button
-                      onClick={() => handleComplete(task)}
-                      className="px-2 py-1 bg-emerald-600 text-white text-xs rounded hover:bg-emerald-700"
-                      title="Mark as complete"
-                    >
-                      ✓
-                    </button>
-                  )}
-                  <button
-                    onClick={() => setExpandedTask(expandedTask === task.id ? null : task.id)}
-                    className="px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded hover:bg-gray-200"
-                  >
-                    {expandedTask === task.id ? "−" : "+"}
-                  </button>
-                </div>
-              </div>
+        <button onClick={refresh} className="text-xs px-3 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200">
+          ↻ Refresh
+        </button>
+      </div>
 
-              {/* Expanded details */}
-              {expandedTask === task.id && (
-                <div className="mt-3 pt-3 border-t border-gray-100 space-y-2">
-                  {task.comments?.length > 0 && (
-                    <div className="space-y-1">
-                      <div className="text-xs font-medium text-gray-700">Comments:</div>
-                      {task.comments.map((comment, i) => (
-                        <div key={i} className="text-xs bg-gray-50 rounded px-2 py-1">
-                          <span className="text-gray-500">{comment.author}:</span>{" "}
-                          <span className="text-gray-700">{comment.content}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  <div className="flex gap-2">
-                    <button
-                      onClick={() => {
-                        const content = prompt("Add comment:");
-                        if (content) addComment(task.id, content);
-                      }}
-                      className="text-xs px-2 py-1 bg-blue-100 text-blue-700 rounded hover:bg-blue-200"
-                    >
-                      Add Comment
-                    </button>
-                  </div>
-                </div>
-              )}
+      {view === "board" && (
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
+          {TICKET_STATUSES.map(status => (
+            <div key={status} className="bg-gray-50 rounded-lg p-2 min-h-[200px]">
+              <h5 className={`text-xs font-medium px-2 py-1 rounded mb-2 ${STATUS_COLORS[status] || "bg-gray-100 text-gray-600"}`}>
+                {status.replace("_", " ")} ({boardColumns[status]?.length || 0})
+              </h5>
+              <div className="space-y-2">
+                {(boardColumns[status] || []).map(t => (
+                  <TaskTicketCard key={t.id} ticket={t} jobs={jobs} onRefresh={refresh} />
+                ))}
+              </div>
             </div>
           ))}
         </div>
+      )}
+
+      {view === "list" && (
+        <div className="space-y-2">
+          {filtered.length === 0 ? (
+            <Card title="No human tasks"><p className="text-gray-400 text-sm">Use Quick Create above to create your first human task.</p></Card>
+          ) : (
+            filtered.map(t => (
+              <TaskTicketCard key={t.id} ticket={t} jobs={jobs} onRefresh={refresh} />
+            ))
+          )}
+        </div>
+      )}
+
+      {view === "table" && (
+        <Card title={`Human Tasks Table (${filtered.length})`}>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
+                  <th className="py-2 px-3">ID</th>
+                  <th className="py-2 px-3">Type</th>
+                  <th className="py-2 px-3">Title</th>
+                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3">Priority</th>
+                  <th className="py-2 px-3">Tool</th>
+                  <th className="py-2 px-3">Project</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan="7" className="py-4 px-3 text-center text-gray-400">No human tasks found</td>
+                  </tr>
+                ) : (
+                  filtered.map(t => (
+                    <tr key={t.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-2 px-3 text-xs font-mono text-gray-400">{t.id?.slice(0, 10)}</td>
+                      <td className="py-2 px-3">
+                        <span className="text-sm">{TYPE_ICONS[t.type] || "📋"}</span>
+                      </td>
+                      <td className="py-2 px-3">
+                        <div className="font-medium text-gray-900">{t.task || t.title}</div>
+                        {t.description && (
+                          <div className="text-xs text-gray-500 truncate max-w-[300px]">{t.description}</div>
+                        )}
+                      </td>
+                      <td className="py-2 px-3">
+                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${STATUS_COLORS[t.status] || "bg-gray-100"}`}>
+                          {t.status?.replace("_", " ")}
+                        </span>
+                      </td>
+                      <td className="py-2 px-3">
+                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${PRIORITY_COLORS[t.priority] || "bg-gray-100"}`}>
+                          {t.priority}
+                        </span>
+                      </td>
+                      <td className="py-2 px-3 text-xs">
+                        {t.assigned_tool ? (
+                          <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded">{t.assigned_tool.tool}</span>
+                        ) : (
+                          <span className="text-gray-400">—</span>
+                        )}
+                      </td>
+                      <td className="py-2 px-3 text-xs text-gray-500">{t.project_id || "—"}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
+      )}
+
+      {humanJobs.length > 0 && (
+        <Card title={`Recent Human Jobs (${humanJobs.length})`}>
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs text-gray-500">Recent human-linked jobs ({humanJobs.length})</span>
+            <TableExport
+              data={humanJobs.map(job => ({
+                id: job.id,
+                ticket: job.ticket_id,
+                ticket_title: job.ticket?.title || job.ticket?.task || '',
+                ticket_status: job.ticket?.status || '',
+                ticket_priority: job.ticket?.priority || '',
+                ticket_type: job.ticket?.type || '',
+                ticket_project_id: job.ticket?.project_id || '',
+                ticket_assigned_tool: job.ticket?.assigned_tool?.tool || '',
+                tool: job.tool,
+                mode: job.mode || '',
+                status: job.status,
+                duration: job.duration_s > 0 ? `${job.duration_s}s` : '—',
+                exit_code: job.result?.exit_code ?? '',
+                stdout_lines: job.result?.stdout_lines ?? 0,
+                stderr_lines: job.result?.stderr_lines ?? 0,
+                stdout: job.result?.stdout || '',
+                stderr: job.result?.stderr || '',
+                files_changed: Array.isArray(job.result?.files_changed) ? job.result.files_changed.join(', ') : '',
+                error: job.error || ''
+              }))}
+              filename="human_jobs"
+              title="Human Jobs"
+            />
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm">
+              <thead>
+                <tr className="border-b border-gray-200 text-xs text-gray-500 uppercase">
+                  <th className="py-2 px-3">ID</th>
+                  <th className="py-2 px-3">Ticket</th>
+                  <th className="py-2 px-3">Tool</th>
+                  <th className="py-2 px-3">Status</th>
+                  <th className="py-2 px-3">Duration</th>
+                  <th className="py-2 px-3">Error</th>
+                </tr>
+              </thead>
+              <tbody>
+                {humanJobs.map(j => (
+                  <tr key={j.id} className="border-b border-gray-100 hover:bg-gray-50">
+                    <td className="py-1.5 px-3 text-xs font-mono text-gray-400">{j.id?.slice(0, 10)}</td>
+                    <td className="py-1.5 px-3 text-xs font-mono text-gray-500">{j.ticket_id?.slice(0, 12)}</td>
+                    <td className="py-1.5 px-3 text-xs font-medium">{j.tool}</td>
+                    <td className="py-1.5 px-3">
+                      <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${JOB_STATUS_COLORS[j.status] || "bg-gray-100"}`}>{j.status}</span>
+                    </td>
+                    <td className="py-1.5 px-3 text-xs text-gray-400">{j.duration_s > 0 ? `${j.duration_s}s` : "—"}</td>
+                    <td className="py-1.5 px-3 text-xs text-red-400 truncate max-w-[200px]">{j.error || ""}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </Card>
       )}
     </div>
   );

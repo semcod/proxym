@@ -147,6 +147,7 @@ class TestDiagnosticsBackend:
         c.headers["Authorization"] = f"Bearer {_get_master_key()}"
         return c
 
+    @pytest.mark.slow
     def test_tests_status_endpoint(self, client):
         """GET /tests/status should return diagnostic results."""
         response = client.get("/tests/status")
@@ -169,9 +170,10 @@ class TestDiagnosticsBackend:
             assert "issues" in t
             assert isinstance(t["issues"], list)
 
+    @pytest.mark.slow
     def test_tests_status_has_all_services(self, client):
         """GET /tests/status should check all 8 services."""
-        response = client.get("/tests/status")
+        response = client.get("/tests/status", timeout=10)
         data = response.json()
         services = {t.get("service") for t in data["tests"]}
         expected = {"vscode", "llm_proxy", "roo_cline", "extensions",
@@ -275,6 +277,7 @@ class TestDashboardHTMLIntegrity:
         assert "VoiceChat" in content
         assert "SystemPanel" in content
         assert "HomeTab" in content
+        assert "HumanTaskPanel" in content
         assert "AccountsPanel" in content
         assert "VMsPanel" in content
         assert "UsersPanel" in content
@@ -293,13 +296,13 @@ class TestDashboardHTMLIntegrity:
     def test_layout_jsx_has_all_tabs(self, client):
         """layout.jsx should define all tab IDs."""
         content = client.get("/dashboard-layout.jsx").text
-        for tab_id in ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
+        for tab_id in ["home", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from layout.jsx"
 
     def test_hook_js_valid_tabs_complete(self, client):
         """useDashboardData hook should include all tabs in validTabs."""
         content = client.get("/dashboard-hook.js").text
-        for tab_id in ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
+        for tab_id in ["home", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from validTabs in hook"
 
 

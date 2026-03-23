@@ -5,7 +5,7 @@ from __future__ import annotations
 from pydantic import Field
 from pydantic_settings import BaseSettings
 
-from .utils.get_settings import get_singleton
+from proxym.utils.get_settings import get_singleton
 
 
 class Settings(BaseSettings):

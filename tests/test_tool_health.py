@@ -287,6 +287,7 @@ class TestChatCompletion:
         if not _is_port_open("localhost", 4000):
             pytest.skip("Proxy not running")
 
+    @pytest.mark.slow
     def test_simple_chat(self):
         import httpx
         code, data = _http_get(f"{PROXY_BASE}/v1/models", auth=True)

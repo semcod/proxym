@@ -36,7 +36,7 @@ class BinaryHealthCheck(HealthCheck):
     def _add_binary_fixes(self, diag: dict[str, Any], tool) -> None:
         """Add appropriate fixes for missing binaries."""
         if tool.name == "aider":
-            from ..utils._aider_install_fix import _aider_install_fix
+            from proxym.dashboard.tools.utils._aider_install_fix import _aider_install_fix
             diag["issues"].append(f"{tool.binary} binary not found on PATH")
             diag["fixes"].append(_aider_install_fix())
             

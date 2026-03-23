@@ -5,6 +5,7 @@ const MAIN_TABS = [
   { id: "home", label: "Home" },
   { id: "projects", label: "Projects" },
   { id: "tasks", label: "Tasks" },
+  { id: "human", label: "Human Tasks" },
   { id: "voice", label: "Voice" },
   { id: "accounts", label: "Accounts" },
   { id: "models", label: "Models" },

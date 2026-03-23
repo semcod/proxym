@@ -1,4 +1,4 @@
-# proxy/flow | 1566 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1639 func | 12 pipelines | 14 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [IO]: args → list[str]
@@ -30,16 +30,6 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 5/7 pure  BOTTLENECK: detect_project(CC=8)
-
-  Src [Unknown]: ? → ?
-              → HumanTaskPanel()                        CC=31   pure  !! ▶
-              → handleComplete()                        CC=7    pure
-              → completeTask()                          CC=3    pure
-              → refresh()                               CC=10   IO
-              → useCallback()                           CC=16   IO  !!
-              → useEffect()                             CC=16   IO  !!
-              → useState()                              CC=16   IO  !! ■
-              PURITY: 3/7 pure  BOTTLENECK: HumanTaskPanel(CC=31)
 
   Src [Core]: str → T
               → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
@@ -95,15 +85,6 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → cls()                                   CC=1    pure ■
               PURITY: 5/6 pure  BOTTLENECK: execute_autofix(CC=12)
 
-  Src [Unknown]: ? → ?
-              → handleCreate()                          CC=5    pure ▶
-              → createTask()                            CC=4    pure
-              → refresh()                               CC=10   IO
-              → useCallback()                           CC=16   IO  !!
-              → useEffect()                             CC=16   IO  !!
-              → useState()                              CC=16   IO  !! ■
-              PURITY: 2/6 pure  BOTTLENECK: useCallback(CC=16)
-
   Src [IO]: ? → ?
               → compute_delta() → DeltaPayload          CC=5    mutation ▶
               → _make_full_payload(current:dict[str, FileSnapshot], modified:int, added:int, removed:int) → DeltaPayload CC=1    pure
@@ -111,6 +92,22 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: compute_delta(CC=5)
+
+  Src [Unknown]: ? → ?
+              → __init__() → None                       CC=2    mutation ▶
+              → list_available() → list[ToolDefinition] CC=1    pure
+              → list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition] CC=7    pure
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 4/5 pure  BOTTLENECK: list_tools(CC=7)
+
+  Src [Unknown]: ? → bool
+              → list_vms() → list[VMStatus]             CC=3    pure ▶
+              → get_status(vm_id:str) → VMStatus | None CC=6    pure
+              → _refresh_state_clonebox(vm:VMConfig) → None CC=7    pure
+              → _get_clonebox()                         CC=3    mutation
+              → _check_clonebox() → bool                CC=3    mutation ■
+              PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -226,43 +223,6 @@ CONTRACTS:
     cmp()
       IN:  ()
       OUT: None
-
-  Pipeline: Src
-    HumanTaskPanel()
-      IN:  ()
-      OUT: None
-      SMELL: CC=31 → split
-
-    handleComplete()
-      IN:  ()
-      OUT: None
-
-    completeTask()
-      IN:  ()
-      OUT: None
-
-    refresh()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-
-    useCallback()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=16 → split
-
-    useEffect()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=16 → split
-
-    useState()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=16 → split
 
   Pipeline: Src
     create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
@@ -429,38 +389,6 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
-    handleCreate()
-      IN:  ()
-      OUT: None
-
-    createTask()
-      IN:  ()
-      OUT: None
-
-    refresh()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-
-    useCallback()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=16 → split
-
-    useEffect()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=16 → split
-
-    useState()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=16 → split
-
-  Pipeline: Src
     compute_delta() → DeltaPayload
       IN:  ()
       OUT: DeltaPayload
@@ -484,28 +412,75 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
+  Pipeline: Src
+    __init__() → None
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: mutates self._tools
 
-DATA_TYPES (by cross-function usage) [682 annotated, 35 inferred / 1566 functions]:
-  str                  consumed:393 produced:52   !! HUB-TYPE → split interface
+    list_available() → list[ToolDefinition]
+      IN:  ()
+      OUT: list[ToolDefinition]
+
+    list_tools(category:ToolCategory | None, available_only:bool) → list[ToolDefinition]
+      IN:  category:ToolCategory | None, available_only:bool
+      OUT: list[ToolDefinition]
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    list_vms() → list[VMStatus]
+      IN:  ()
+      OUT: list[VMStatus]
+
+    get_status(vm_id:str) → VMStatus | None
+      IN:  vm_id:str
+      OUT: VMStatus | None
+
+    _refresh_state_clonebox(vm:VMConfig) → None
+      IN:  vm:VMConfig
+      OUT: None
+
+    _get_clonebox()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: mutates self._clonebox
+
+    _check_clonebox() → bool
+      IN:  ()
+      OUT: bool
+      SIDE-EFFECT: global(_CLONEBOX_AVAILABLE)
+      INVARIANT: raises on invalid input
+
+
+DATA_TYPES (by cross-function usage) [686 annotated, 51 inferred / 1639 functions]:
+  str                  consumed:393 produced:58   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:33  produced:108  !! HUB-TYPE → split interface
   str | None           consumed:106 produced:7    !! HUB-TYPE → split interface
-  int                  consumed:50  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:18  produced:36   !! HUB-TYPE → split interface
+  int                  consumed:50  produced:4    !! HUB-TYPE → split interface
   click.Context        consumed:51  produced:0    !! HUB-TYPE → split interface
   dict                 consumed:26  produced:17   !! HUB-TYPE → split interface
+  AnalysisResult       consumed:5   produced:36 
   list[str]            consumed:18  produced:18   !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:26 
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
   list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Path | None          consumed:6   produced:4  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   dict[str, str]       consumed:5   produced:5  
+  Path | None          consumed:6   produced:4  
 
   HUB TYPES (consumed ≥10):
     str → 393 consumers → split into:
@@ -514,9 +489,9 @@ DATA_TYPES (by cross-function usage) [682 annotated, 35 inferred / 1566 function
       - (analyze consumers to suggest sub-interfaces)
     str | None → 106 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    int → 50 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     bool → 18 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    int → 50 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 51 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -538,7 +513,7 @@ DATA_TYPES (by cross-function usage) [682 annotated, 35 inferred / 1566 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, count_complexity, validate_jsx_component, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace
+  IO:        validate_jsx_component, count_complexity, main, main, install_voice_deps, main, validate_jsx_component, count_complexity, main, count_complexity
   Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
@@ -547,12 +522,12 @@ SIDE_EFFECTS:
     Src             █░░░ 42% pure
     Src             ██░░ 71% pure
     Src             ██░░ 71% pure
-    Src             █░░░ 42% pure
     Src             ██░░ 66% pure
     Src             ███░ 83% pure
     Src             ██░░ 50% pure
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure
     Src             ███░ 83% pure
-    Src             █░░░ 33% pure
+    Src             ██░░ 60% pure
+    Src             ███░ 80% pure
     Src             ██░░ 60% pure

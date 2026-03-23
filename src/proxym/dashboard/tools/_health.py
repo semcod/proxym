@@ -15,7 +15,7 @@ router = APIRouter(tags=["tools"])
 
 # ── Diagnostic helpers ────────────────────────────────────
 
-from .utils._aider_install_fix import _aider_install_fix
+from proxym.dashboard.tools.utils._aider_install_fix import _aider_install_fix
 
 
 def _health_diag_base(tool, tool_providers: dict[str, str]) -> dict[str, Any]:

@@ -475,13 +475,13 @@ function _humanRequestLabel(requestType) {
 
 // ── QuickTaskCreator — unified simple task creation ──────────
 
-function QuickTaskCreator({ projects, sprints, tools, onCreated }) {
+function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "auto" }) {
   const [task, setTask] = useState("");
   const [projectId, setProjectId] = useState("");
   const [sprintId, setSprintId] = useState("");
   const [priority, setPriority] = useState("medium");
   const [type, setType] = useState("task");
-  const [tool, setTool] = useState("auto");
+  const [tool, setTool] = useState(defaultTool);
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [autoTags, setAutoTags] = useState([]);
