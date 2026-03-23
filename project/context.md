@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 207
-- **Lines**: 50595
-- **Functions**: 1750
+- **Lines**: 50312
+- **Functions**: 1746
 - **Classes**: 140
 - **Avg CC**: 4.3
-- **Critical (CC≥10)**: 146
+- **Critical (CC≥10)**: 144
 
 ## Architecture
 
@@ -25,13 +25,13 @@
 
 - `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
 
-### root/ (7 files, 781L, 12 functions)
+### root/ (7 files, 426L, 6 functions)
 
-- `validate_tasks_panel_refactoring.py` — 174L, 3 methods, CC↑13
-- `validate_dispatch_table_refactoring.py` — 161L, 3 methods, CC↑12
-- `validate_human_task_refactoring.py` — 139L, 1 methods, CC↑12
-- `validate_tool_health_refactoring.py` — 141L, 3 methods, CC↑10
+- `validate_dispatch_table_refactoring.py` — 65L, 1 methods, CC↑6
+- `validate_human_task_refactoring.py` — 65L, 1 methods, CC↑6
 - `validate_refactoring.py` — 81L, 1 methods, CC↑6
+- `validate_tasks_panel_refactoring.py` — 65L, 1 methods, CC↑6
+- `validate_tool_health_refactoring.py` — 65L, 1 methods, CC↑6
 - _2 more files_
 
 ### scripts/ (8 files, 1330L, 25 functions)
@@ -102,19 +102,19 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 2172L, 129 functions)
+### src/proxym/dashboard/ (13 files, 2178L, 129 functions)
 
+- `_tickets_api.py` — 454L, 20 methods, CC↑15
 - `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 156L, 4 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
-- `_tickets_api.py` — 448L, 20 methods, CC↑9
 - `users.py` — 349L, 19 methods, CC↑9
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 8125L, 558 functions)
+### src/proxym/dashboard/components/ (21 files, 8191L, 560 functions)
 
 - `tickets.jsx` — 1420L, 84 methods, CC↑94
-- `tools.jsx` — 1400L, 106 methods, CC↑73
+- `tools.jsx` — 1466L, 108 methods, CC↑76
 - `human.jsx` — 366L, 18 methods, CC↑65
 - `tasks.jsx` — 899L, 63 methods, CC↑64
 - `environments.jsx` — 541L, 22 methods, CC↑50
@@ -289,11 +289,11 @@
 - **TicketsPanel** (function, CC=87) ⚠ split
 - **filtered** (function, CC=31) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
-- **JobRow** (function, CC=23) ⚠ split
-- **JobDetailsPanel** (function, CC=62) ⚠ split
-- **TicketDispatchTable** (function, CC=52) ⚠ split
+- **JobRow** (function, CC=26) ⚠ split
+- **JobDetailsPanel** (function, CC=67) ⚠ split
+- **TicketDispatchTable** (function, CC=73) ⚠ split
 - **HealthTrends** (function, CC=15) ⚠ split
-- **ToolHealthPanel** (function, CC=73) ⚠ split
+- **ToolHealthPanel** (function, CC=76) ⚠ split
 - **ToolsPanel** (function, CC=49) ⚠ split
 - **useHumanTasks** (function, CC=18) ⚠ split
 - **HumanTaskPanel** (function, CC=65) ⚠ split
@@ -336,6 +336,7 @@
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
+- **create_ticket** (function, CC=15) ⚠ split
 - **BulkAutoFix** (function, CC=15) ⚠ split
 - **useState** (function, CC=15) ⚠ split
 - **useEffect** (function, CC=15) ⚠ split
@@ -363,8 +364,8 @@
 - **EnvironmentsPanel** — fan-out=37: Orchestrates 37 calls
 - **useDashboardData** — fan-out=33: Orchestrates 33 calls
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
+- **create_ticket** — fan-out=29: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
-- **create_ticket** — fan-out=27: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - **chat_completions** — fan-out=27: OpenAI-compatible chat completions with intelligent routing.
 
 Extra headers:
@@ -377,8 +378,8 @@ Extra headers:
 | 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 5 | Split VMsPanel (CC=32 → target CC<10) | high | low |
+| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
+| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 | 6 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |

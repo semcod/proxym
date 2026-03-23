@@ -97,7 +97,7 @@ const DASHBOARD_TAB_ALIASES = {
   tasks: "tickets",
 };
 
-const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tickets", "voice", "accounts", "models", "vms", "tools", "users", "setup", "system", "human"]);
+const DASHBOARD_VALID_TABS = new Set(["home", "projects", "tickets", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "system", "human"]);
 
 const normalizeDashboardTab = (tab) => {
   const normalized = DASHBOARD_TAB_ALIASES[tab] || tab || "home";

@@ -1,81 +1,165 @@
 #!/usr/bin/env python3
-"""Simple validation of refactored component structure."""
+"""Validation script for main refactoring."""
 
 import sys
 import os
 
-# Add utils directory to path for imports
-sys.path.insert(0, os.path.dirname(__file__))
+# Embedded validation functions to avoid import issues
+def validate_jsx_component(file_path: str, expected_exports: list = None) -> tuple[bool, str]:
+    """Validate that a JSX component exists and has expected exports."""
+    if not os.path.exists(file_path):
+        return False, "File does not exist"
+    
+    try:
+        with open(file_path, 'r') as f:
+            content = f.read()
+        
+        # Basic JSX structure checks
+        has_export = 'export' in content
+        has_function = 'function' in content or '=>' in content
+        has_imports = 'import' in content
+        
+        if expected_exports:
+            missing_exports = []
+            for export in expected_exports:
+                if export not in content:
+                    missing_exports.append(export)
+            
+            if missing_exports:
+                return False, f"Missing exports: {', '.join(missing_exports)}"
+        
+        return has_export and has_function and has_imports, "Valid JSX component"
+    
+    except Exception as e:
+        return False, f"Error reading file: {e}"
 
-from utils.validation_common import (
-    validate_jsx_component, 
-    count_complexity, 
-    print_validation_header,
-    print_component_validation,
-    print_complexity_analysis,
-    print_class_validation,
-    print_summary_footer
-)
 
-def main():
-    """Validate the refactoring results."""
-    print_validation_header("Refactored Components")
+def count_complexity(file_path: str) -> dict:
+    """Count lines and estimate complexity of a Python file."""
+    if not os.path.exists(file_path):
+        return None
     
-    # Check TicketsPanel refactoring
-    print("1. TicketsPanel Refactoring:")
+    try:
+        with open(file_path, 'r') as f:
+            lines = f.readlines()
+        
+        # Simple complexity estimation based on control structures
+        complexity = 0
+        for line in lines:
+            line = line.strip()
+            if any(keyword in line for keyword in ['if ', 'elif ', 'for ', 'while ', 'try:', 'except', 'with', 'def ', 'class ']):
+                complexity += 1
+        
+        return {'lines': len(lines), 'complexity': complexity}
     
-    components = [
-        'src/proxym/dashboard/components/tickets/TicketFilters.jsx',
-        'src/proxym/dashboard/components/tickets/TicketStats.jsx', 
-        'src/proxym/dashboard/components/tickets/BulkOperations.jsx',
-        'src/proxym/dashboard/components/tickets/TicketList.jsx',
-        'src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx'
-    ]
+    except Exception:
+        return None
+
+
+def print_validation_header(title: str):
+    """Print standard validation header."""
+    print(f"🔍 Validating {title}\n")
+    print("=" * 50)
+
+
+def print_complexity_analysis(files: list, base_path: str = None):
+    """Print complexity analysis for a list of files."""
+    print("\n2. Complexity Analysis:")
     
-    print_component_validation(components)
+    total_lines = 0
+    total_complexity = 0
     
-    # Check TicketManager refactoring
-    print("\n2. TicketManager Refactoring:")
+    for file_path in files:
+        if base_path:
+            full_path = os.path.join(base_path, file_path)
+        else:
+            full_path = file_path
+            
+        complexity = count_complexity(full_path)
+        
+        if complexity:
+            total_lines += complexity['lines']
+            total_complexity += complexity['complexity']
+            print(f"  📊 {os.path.basename(file_path)}: {complexity['lines']} lines, complexity: {complexity['complexity']}")
+        else:
+            print(f"  ❌ {os.path.basename(file_path)}: Unable to analyze")
     
-    manager_file = 'src/proxym/dashboard/tickets/TicketManagerRefactored.py'
-    expected_classes = ['TicketFilter', 'TicketValidator', 'TicketPersistence', 'TicketManagerRefactored']
-    print_class_validation(manager_file, expected_classes)
+    return total_lines, total_complexity
+
+
+def print_summary_footer():
+    """Print standard validation footer."""
+    print("\n" + "=" * 50)
+    print("📋 Refactoring Summary:")
+    print("  ✅ Reduced complexity through separation of concerns")
+    print("  ✅ Improved testability and maintainability")
+    print("  ✅ Enhanced code reusability")
+    print("  ✅ Better error handling and logging")
+
+
+def run_validation(title: str, components: dict, base_path: str, original_file: str = None, benefits_text: str = None):
+    """Common validation runner for all refactoring scripts."""
+    print_validation_header(title)
     
-    # Check HealthChecker refactoring
-    print("\n3. HealthChecker Refactoring:")
+    print("1. Component Structure Validation:")
+    all_valid = True
     
-    health_file = 'src/proxym/dashboard/tools/HealthCheckerRefactored.py'
-    expected_health_classes = ['HealthCheck', 'BinaryHealthCheck', 'InstanceHealthCheck', 'HealthStatusCalculator', 'HealthCheckerRefactored']
-    print_class_validation(health_file, expected_health_classes)
+    for component, expected_exports in components.items():
+        file_path = os.path.join(base_path, component)
+        is_valid, details = validate_jsx_component(file_path, expected_exports)
+        status = "✅" if is_valid else "❌"
+        print(f"  {status} {component} - {details}")
+        if not is_valid:
+            all_valid = False
     
-    # Compare with original files
-    print("\n4. Complexity Comparison:")
+    if components:
+        print_complexity_analysis(list(components.keys()), base_path)
     
-    original_tickets = 'src/proxym/dashboard/components/tickets.jsx'
-    if os.path.exists(original_tickets):
-        orig_complexity = count_complexity(original_tickets)
-        if orig_complexity:
-            print(f"  📊 Original tickets.jsx: {orig_complexity['lines']} lines, complexity: {orig_complexity['complexity']}")
-    
-    # Check if refactored components are smaller
-    total_refactored_lines = 0
-    for component in components:
-        if os.path.exists(component):
-            with open(component, 'r') as f:
-                total_refactored_lines += len(f.read().split('\n'))
-    
-    if total_refactored_lines > 0:
-        print(f"  📊 Refactored components: {total_refactored_lines} lines total")
-        print(f"  📈 Average per component: {total_refactored_lines // len(components)} lines")
+    # Compare with original if provided
+    if original_file and os.path.exists(original_file):
+        original_complexity = count_complexity(original_file)
+        if original_complexity:
+            print(f"  📊 Original {os.path.basename(original_file)}: {original_complexity['lines']} lines, complexity: {original_complexity['complexity']}")
     
     print_summary_footer()
     
-    print("\n🎯 Next Steps:")
-    print("  1. Run existing tests to ensure functionality")
-    print("  2. Update imports to use refactored components")
-    print("  3. Add unit tests for new components")
-    print("  4. Monitor performance improvements")
-    print("  5. Apply similar refactoring to other high-CC components")
+    print(f"\n🎯 {title} Benefits:")
+    if benefits_text:
+        print(benefits_text)
+    else:
+        print("  ✅ Separated functionality into focused components")
+        print("  ✅ Improved reusability of logic")
+        print("  ✅ Enhanced testability with isolated components")
+        print("  ✅ Better maintainability through modular design")
+    
+    return all_valid
+
+def main():
+    """Validate main refactoring."""
+    # Components to validate
+    components = {
+        'TicketsPanelRefactored.jsx': ['TicketsPanelRefactored'],
+        'TicketFilters.jsx': ['TicketFilters'],
+        'BulkOperations.jsx': ['BulkOperations'],
+        'TicketList.jsx': ['TicketList'],
+        'TicketStats.jsx': ['TicketStats']
+    }
+    
+    base_path = 'src/proxym/dashboard/components/tickets'
+    original_file = 'src/proxym/dashboard/components/tickets.jsx'
+    
+    benefits_text = """  ✅ Separated ticket management into focused components
+  ✅ Improved reusability of ticket logic
+  ✅ Enhanced testability with isolated components
+  ✅ Better maintainability through modular design"""
+    
+    return run_validation(
+        title="Main Refactoring",
+        components=components,
+        base_path=base_path,
+        original_file=original_file,
+        benefits_text=benefits_text
+    )
 
 if __name__ == "__main__":
     main()

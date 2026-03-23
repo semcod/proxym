@@ -43,35 +43,33 @@ FILES:
       verdict: pass
       score: 1.00
   [python]
-    ✗ validate_refactoring.py
-      verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
-    ✗ validate_human_task_refactoring.py
-      verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
-    ✓ validate_tasks_panel_refactoring.py
+    ✓ validate_refactoring.py
       verdict: pass
-      score: 0.97
+      score: 1.00
+    ✓ validate_human_task_refactoring.py
+      verdict: pass
+      score: 1.00
+    ✗ validate_tasks_panel_refactoring.py
+      verdict: fail
+      score: 0.86
       issues: 1
-        [warning] complexity.lizard_length: main: 104 lines exceeds limit 100@42
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
     ✓ test_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ validate_dispatch_table_refactoring.py
-      verdict: pass
-      score: 1.00
-    ✓ validate_tool_health_refactoring.py
-      verdict: pass
-      score: 1.00
-    ✗ validate_tools_panel_refactoring.py
+    ✗ validate_dispatch_table_refactoring.py
       verdict: fail
       score: 0.86
       issues: 1
         [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✗ validate_tool_health_refactoring.py
+      verdict: fail
+      score: 0.86
+      issues: 1
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✓ validate_tools_panel_refactoring.py
+      verdict: pass
+      score: 1.00
     ✓ tests/test_browser_profiles.py
       verdict: pass
       score: 1.00
@@ -861,11 +859,11 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
         [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@267
-        [warning] complexity.lizard_cc: (anonymous): CC=53 exceeds limit 15@410
-        [warning] complexity.lizard_length: (anonymous): 116 lines exceeds limit 100@410
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@913
-        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@844
-        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@844
+        [warning] complexity.lizard_cc: (anonymous): CC=53 exceeds limit 15@425
+        [warning] complexity.lizard_length: (anonymous): 116 lines exceeds limit 100@425
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@933
+        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@864
+        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@864
     ✗ src/proxym/dashboard/components/tickets.jsx
       verdict: review
       score: 0.56
@@ -1166,11 +1164,10 @@ FAILED:
   ✗ validation-summary.toon: Unsupported file type
   ✗ DISPATCH_TABLE_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ Dockerfile.jetson: Unsupported file type
-  ✗ validate_refactoring.py: Validation fail
-  ✗ validate_human_task_refactoring.py: Validation fail
   ✗ Makefile: Unsupported file type
   ✗ tmp_python_validation.txt: Unsupported file type
   ✗ docker-compose.yml: Unsupported file type
+  ✗ validate_tasks_panel_refactoring.py: Validation fail
   ✗ VERSION: Unsupported file type
   ✗ TASKS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ docker-compose.prod.yml: Unsupported file type
@@ -1180,10 +1177,11 @@ FAILED:
   ✗ CURRENT_STATUS_REPORT.md: Unsupported file type
   ✗ REFACTORING_GUIDE.md: Unsupported file type
   ✗ Dockerfile: Unsupported file type
+  ✗ validate_dispatch_table_refactoring.py: Validation fail
   ✗ REFACTORING_EXECUTION_SUMMARY.md: Unsupported file type
   ✗ .env.example: Unsupported file type
   ✗ README.md: Unsupported file type
-  ✗ validate_tools_panel_refactoring.py: Validation fail
+  ✗ validate_tool_health_refactoring.py: Validation fail
   ✗ traefik/traefik.yml: Unsupported file type
   ✗ quadlet/proxym.network: Unsupported file type
   ✗ quadlet/ollama.container: Unsupported file type

@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T21:33:44Z'
+  analyzed_at: '2026-03-23T21:36:19Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 50595
-    functions: 1750
+    lines: 50312
+    functions: 1746
     classes: 140
 health:
   cc_avg: 4.3
-  critical_count: 146
+  critical_count: 144
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -29,7 +29,17 @@ health:
     severity: critical
   - type: cc_exceeded
     target: ToolHealthPanel
+    value: 76
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: TicketDispatchTable
     value: 73
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: JobDetailsPanel
+    value: 67
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -42,20 +52,10 @@ health:
     value: 64
     limit: 15
     severity: critical
-  - type: cc_exceeded
-    target: JobDetailsPanel
-    value: 62
-    limit: 15
-    severity: critical
   - type: high_fan_out
     target: TicketsPanel
     value: 56
     limit: 10
-    severity: critical
-  - type: cc_exceeded
-    target: TicketDispatchTable
-    value: 52
-    limit: 15
     severity: critical
   - type: cc_exceeded
     target: EnvironmentsPanel
@@ -383,10 +383,10 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1400
+  lines: 1466
   classes: 0
-  methods: 106
-  cc_max: 73
+  methods: 108
+  cc_max: 76
   inbound_deps: 0
   exports:
   - name: TableExport
@@ -457,7 +457,7 @@ modules:
     cc: 1
   - name: ToolCard
     type: function
-    cc: 10
+    cc: 13
   - name: catClass
     type: function
     cc: 1
@@ -466,7 +466,7 @@ modules:
     cc: 1
   - name: JobRow
     type: function
-    cc: 23
+    cc: 26
     flag: split
   - name: statusClass
     type: function
@@ -479,7 +479,7 @@ modules:
     cc: 1
   - name: JobDetailsPanel
     type: function
-    cc: 62
+    cc: 67
     flag: split
   - name: result
     type: function
@@ -504,19 +504,16 @@ modules:
     cc: 5
   - name: promptExcerpt
     type: function
-    cc: 1
+    cc: 5
   - name: projectDir
     type: function
     cc: 1
   - name: resultSuccess
     type: function
-    cc: 1
+    cc: 5
   - name: isActiveJob
     type: function
-    cc: 1
-  - name: resultLabel
-    type: function
-    cc: 1
+    cc: 5
   - name: stdoutLines
     type: function
     cc: 1
@@ -525,7 +522,7 @@ modules:
     cc: 1
   - name: TicketDispatchTable
     type: function
-    cc: 52
+    cc: 73
     flag: split
     fan_out: 27
   - name: availableTools
@@ -566,7 +563,13 @@ modules:
     cc: 2
   - name: renderCurrentTool
     type: function
-    cc: 5
+    cc: 14
+  - name: environmentName
+    type: function
+    cc: 1
+  - name: environmentTarget
+    type: function
+    cc: 1
   - name: renderStatusBadge
     type: function
     cc: 3
@@ -646,7 +649,7 @@ modules:
     cc: 2
   - name: ToolHealthPanel
     type: function
-    cc: 73
+    cc: 76
     flag: split
     fan_out: 26
   - name: loadHealth
@@ -692,6 +695,9 @@ modules:
     type: function
     cc: 1
   - name: isFixing
+    type: function
+    cc: 1
+  - name: providerIsConfigured
     type: function
     cc: 1
   - name: ToolsPanel
@@ -2133,6 +2139,97 @@ modules:
       fan_out: 15
     - name: get_cost_summary
       cc: 10
+- path: src/proxym/dashboard/_tickets_api.py
+  lines: 454
+  classes: 8
+  methods: 20
+  cc_max: 15
+  inbound_deps: 7
+  exports:
+  - name: CreateTicketReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateTicketReq
+    type: class
+    cc_avg: 0.0
+  - name: AssignToolReq
+    type: class
+    cc_avg: 0.0
+  - name: AddCommentReq
+    type: class
+    cc_avg: 0.0
+  - name: CreateSprintReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateSprintReq
+    type: class
+    cc_avg: 0.0
+  - name: CreateMilestoneReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateMilestoneReq
+    type: class
+    cc_avg: 0.0
+  - name: list_tickets
+    type: function
+    cc: 4
+  - name: export_tickets
+    type: function
+    cc: 9
+    fan_out: 13
+  - name: create_ticket
+    type: function
+    cc: 15
+    flag: split
+    fan_out: 29
+  - name: ticket_board
+    type: function
+    cc: 1
+  - name: get_ticket
+    type: function
+    cc: 3
+  - name: update_ticket
+    type: function
+    cc: 4
+  - name: delete_ticket
+    type: function
+    cc: 1
+  - name: assign_ticket_tool
+    type: function
+    cc: 2
+  - name: add_ticket_comment
+    type: function
+    cc: 2
+  - name: list_sprints
+    type: function
+    cc: 3
+  - name: create_sprint
+    type: function
+    cc: 1
+  - name: get_sprint
+    type: function
+    cc: 2
+  - name: update_sprint
+    type: function
+    cc: 4
+  - name: delete_sprint
+    type: function
+    cc: 1
+  - name: list_milestones
+    type: function
+    cc: 3
+  - name: create_milestone
+    type: function
+    cc: 1
+  - name: get_milestone
+    type: function
+    cc: 2
+  - name: update_milestone
+    type: function
+    cc: 4
+  - name: delete_milestone
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/tools/BulkAutoFix.jsx
   lines: 62
   classes: 0
@@ -2409,23 +2506,6 @@ modules:
     type: function
     cc: 13
     fan_out: 14
-- path: validate_tasks_panel_refactoring.py
-  lines: 174
-  classes: 0
-  methods: 3
-  cc_max: 13
-  inbound_deps: 3
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 7
-  - name: count_complexity
-    type: function
-    cc: 3
-  - name: main
-    type: function
-    cc: 13
-    fan_out: 11
 - path: src/proxym/cli/tickets.py
   lines: 307
   classes: 0
@@ -2767,34 +2847,6 @@ modules:
   - name: repair_job
     type: function
     cc: 5
-- path: validate_dispatch_table_refactoring.py
-  lines: 161
-  classes: 0
-  methods: 3
-  cc_max: 12
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 7
-  - name: count_complexity
-    type: function
-    cc: 3
-  - name: main
-    type: function
-    cc: 12
-    fan_out: 10
-- path: validate_human_task_refactoring.py
-  lines: 139
-  classes: 0
-  methods: 1
-  cc_max: 12
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 12
-    fan_out: 10
 - path: src/proxym/cli/diagnostics.py
   lines: 148
   classes: 0
@@ -3232,7 +3284,7 @@ modules:
   classes: 0
   methods: 7
   cc_max: 10
-  inbound_deps: 2
+  inbound_deps: 6
   exports:
   - name: validate_jsx_component
     type: function
@@ -3255,22 +3307,6 @@ modules:
   - name: print_summary_footer
     type: function
     cc: 1
-- path: validate_tool_health_refactoring.py
-  lines: 141
-  classes: 0
-  methods: 3
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 7
-  - name: count_complexity
-    type: function
-    cc: 3
-  - name: main
-    type: function
-    cc: 10
 - path: src/proxym/api/context_api.py
   lines: 152
   classes: 0
@@ -3429,96 +3465,6 @@ modules:
   - name: detect_project
     type: function
     cc: 8
-- path: src/proxym/dashboard/_tickets_api.py
-  lines: 448
-  classes: 8
-  methods: 20
-  cc_max: 9
-  inbound_deps: 7
-  exports:
-  - name: CreateTicketReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateTicketReq
-    type: class
-    cc_avg: 0.0
-  - name: AssignToolReq
-    type: class
-    cc_avg: 0.0
-  - name: AddCommentReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateSprintReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateSprintReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateMilestoneReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateMilestoneReq
-    type: class
-    cc_avg: 0.0
-  - name: list_tickets
-    type: function
-    cc: 4
-  - name: export_tickets
-    type: function
-    cc: 9
-    fan_out: 13
-  - name: create_ticket
-    type: function
-    cc: 9
-    fan_out: 27
-  - name: ticket_board
-    type: function
-    cc: 1
-  - name: get_ticket
-    type: function
-    cc: 3
-  - name: update_ticket
-    type: function
-    cc: 4
-  - name: delete_ticket
-    type: function
-    cc: 1
-  - name: assign_ticket_tool
-    type: function
-    cc: 2
-  - name: add_ticket_comment
-    type: function
-    cc: 2
-  - name: list_sprints
-    type: function
-    cc: 3
-  - name: create_sprint
-    type: function
-    cc: 1
-  - name: get_sprint
-    type: function
-    cc: 2
-  - name: update_sprint
-    type: function
-    cc: 4
-  - name: delete_sprint
-    type: function
-    cc: 1
-  - name: list_milestones
-    type: function
-    cc: 3
-  - name: create_milestone
-    type: function
-    cc: 1
-  - name: get_milestone
-    type: function
-    cc: 2
-  - name: update_milestone
-    type: function
-    cc: 4
-  - name: delete_milestone
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx
   lines: 44
   classes: 0
@@ -3917,7 +3863,7 @@ modules:
   classes: 6
   methods: 29
   cc_max: 8
-  inbound_deps: 2
+  inbound_deps: 3
   exports:
   - name: EnvironmentKind
     type: class
@@ -4645,8 +4591,52 @@ modules:
     - name: delete_vm
       cc: 6
       fan_out: 11
+- path: validate_dispatch_table_refactoring.py
+  lines: 65
+  classes: 0
+  methods: 1
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 6
+    fan_out: 11
+- path: validate_human_task_refactoring.py
+  lines: 65
+  classes: 0
+  methods: 1
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 6
+    fan_out: 11
 - path: validate_refactoring.py
   lines: 81
+  classes: 0
+  methods: 1
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 6
+    fan_out: 11
+- path: validate_tasks_panel_refactoring.py
+  lines: 65
+  classes: 0
+  methods: 1
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 6
+    fan_out: 11
+- path: validate_tool_health_refactoring.py
+  lines: 65
   classes: 0
   methods: 1
   cc_max: 6
@@ -6028,12 +6018,12 @@ hotspots:
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
+- name: create_ticket
+  fan_out: 29
+  note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - name: run_all_tests
   fan_out: 28
   note: Run all diagnostic tests and return comprehensive status.
-- name: create_ticket
-  fan_out: 27
-  note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - name: chat_completions
   fan_out: 27
   note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
@@ -6061,14 +6051,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split HumanTaskPanel (CC=65 → target CC<10)
-    impact: high
-    effort: low
-    module: human.jsx
   - action: Split VMsPanel (CC=32 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split HumanTaskPanel (CC=65 → target CC<10)
+    impact: high
+    effort: low
+    module: human.jsx
   - action: Split TaskJobBadge (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6105,7 +6095,7 @@ refactoring:
     impact: high
     effort: low
     module: environments.jsx
-  - action: Split JobDetailsPanel (CC=62 → target CC<10)
+  - action: Split JobRow (CC=26 → target CC<10)
     impact: high
     effort: low
     module: tools.jsx
@@ -6122,6 +6112,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.3
-  critical: 146
-  lines: 50595
+  critical: 144
+  lines: 50312
   note: Automated analysis
