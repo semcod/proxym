@@ -9,11 +9,7 @@ from proxym.cli.tickets import (
     cmd_sprint_list, cmd_sprint_create, cmd_sprint_show, cmd_sprint_update,
     cmd_sprint_delete, cmd_board,
 )
-
-
-def _make_args(ctx: click.Context, **kwargs):
-    from proxym.ctl import _make_args as _ma
-    return _ma(ctx, **kwargs)
+from proxym.cli._groups._shared import make_args as _make_args
 
 
 # ── Ticket group ─────────────────────────────────────────────

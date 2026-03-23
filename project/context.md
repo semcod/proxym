@@ -5,10 +5,10 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 132
-- **Lines**: 44208
+- **Lines**: 44669
 - **Functions**: 1504
 - **Classes**: 123
-- **Avg CC**: 3.9
+- **Avg CC**: 4.0
 - **Critical (CC≥10)**: 107
 
 ## Architecture
@@ -93,19 +93,19 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 3224L, 169 functions)
+### src/proxym/dashboard/ (13 files, 3247L, 169 functions)
 
-- `_tools_api.py` — 837L, 30 methods, CC↑28
+- `_tools_api.py` — 855L, 30 methods, CC↑28
 - `tickets.py` — 601L, 37 methods, CC↑22
 - `panel.jsx` — 53L, 7 methods, CC↑14
 - `_system.py` — 175L, 6 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
 - _8 more files_
 
-### src/proxym/dashboard/components/ (19 files, 7111L, 499 functions)
+### src/proxym/dashboard/components/ (19 files, 7117L, 499 functions)
 
-- `tickets.jsx` — 1195L, 73 methods, CC↑90
-- `tasks.jsx` — 1159L, 76 methods, CC↑63
+- `tickets.jsx` — 1201L, 73 methods, CC↑94
+- `tasks.jsx` — 1159L, 76 methods, CC↑64
 - `tools.jsx` — 1276L, 88 methods, CC↑62
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
@@ -189,14 +189,14 @@
 - **TicketCard** (function, CC=26) ⚠ split
 - **SprintCard** (function, CC=19) ⚠ split
 - **TicketHistoryItem** (function, CC=42) ⚠ split
-- **TicketDetailPanel** (function, CC=90) ⚠ split
+- **TicketDetailPanel** (function, CC=94) ⚠ split
 - **TicketsPanel** (function, CC=43) ⚠ split
 - **TableExport** (function, CC=17) ⚠ split
 - **TaskCardMeta** (function, CC=17) ⚠ split
 - **TaskJobBadge** (function, CC=25) ⚠ split
 - **HumanTaskPanel** (function, CC=31) ⚠ split
 - **QuickTaskCreator** (function, CC=26) ⚠ split
-- **TasksPanel** (function, CC=63) ⚠ split
+- **TasksPanel** (function, CC=64) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **JobRow** (function, CC=23) ⚠ split
 - **JobDetailsPanel** (function, CC=62) ⚠ split
@@ -206,7 +206,7 @@
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
-- **execute_autofix** (function, CC=15) ⚠ split
+- **execute_autofix** (function, CC=19) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
 - **AiderAdapter** (class, CC̄=5.0)
@@ -264,9 +264,9 @@ Extra headers:
 | 5 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 6 | Split HumanTaskPanel (CC=31 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=26 → target CC<10) | high | low |
-| 8 | Split TasksPanel (CC=63 → target CC<10) | high | low |
-| 9 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
-| 10 | Split TicketDispatchTable (CC=52 → target CC<10) | high | low |
+| 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |
+| 9 | Split TicketCard (CC=26 → target CC<10) | high | low |
+| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
 
 ## Context for LLM
 

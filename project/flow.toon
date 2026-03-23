@@ -23,12 +23,12 @@ PIPELINES[12] (Core:2, IO:3, Refactor:1, Unknown:6):
 
   Src [Refactor]: ? → ?
               → bulk_autofix() → dict[str, Any]         CC=10   mutation ▶
-              → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=15   pure  !!
+              → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=19   pure  !!
               → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=3    pure
               → _get_default_user() → dict[str, Any] | None CC=2    pure
               → get(cls, persist_path:Path | None) → UserManager CC=2    pure
               → cls()                                   CC=1    pure ■
-              PURITY: 5/6 pure  BOTTLENECK: execute_autofix(CC=15)
+              PURITY: 5/6 pure  BOTTLENECK: execute_autofix(CC=19)
 
   Src [Unknown]: ? → ?
               → start() → None                          CC=2    mutation ▶
@@ -98,13 +98,13 @@ PIPELINES[12] (Core:2, IO:3, Refactor:1, Unknown:6):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
-  Src [IO]: args → float
-              → cmd_browser_list(args)                  CC=6    IO ▶
-              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
-              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
-              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
-              → _dir_size_mb(path:Path) → float         CC=4    pure ■
-              PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
+  Src [IO]: VMConfig → Path | None
+              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
+              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
+              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
+              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
+              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -197,7 +197,7 @@ CONTRACTS:
     execute_autofix(req:AutoFixRequest) → dict[str, Any]
       IN:  req:AutoFixRequest
       OUT: dict[str, Any]
-      SMELL: CC=15 → split
+      SMELL: CC=19 → split
 
     _create_human_action_ticket(tool_name:str, action:str, command:str) → Any
       IN:  tool_name:str, action:str, command:str
@@ -421,28 +421,27 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
   Pipeline: Src
-    cmd_browser_list(args)
-      IN:  args
+    create_vm(config:VMConfig) → VMConfig
+      IN:  config:VMConfig
+      OUT: VMConfig
+
+    _create_vm_clonebox(config:VMConfig) → None
+      IN:  config:VMConfig
       OUT: None
-      SIDE-EFFECT: IO(print, print)
+      SIDE-EFFECT: IO(unlink)
 
-    detect_all_profiles() → list[BrowserProfile]
-      IN:  ()
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: pure
+    _inject_vm_config(config:VMConfig) → dict[str, Any]
+      IN:  config:VMConfig
+      OUT: dict[str, Any]
+      SIDE-EFFECT: IO(loads, dumps)
 
-    detect_chromium_profiles() → list[BrowserProfile]
-      IN:  ()
-      OUT: list[BrowserProfile]
+    _load_profile_cloud_init(tool:str) → dict[str, Any]
+      IN:  tool:str
+      OUT: dict[str, Any]
 
-    _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile]
-      IN:  base_dir:Path, browser:str
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: IO(loads, read_text)
-
-    _dir_size_mb(path:Path) → float
-      IN:  path:Path
-      OUT: float
+    get_builtin_profile(tool:str) → Path | None
+      IN:  tool:str
+      OUT: Path | None
 
 
 DATA_TYPES (by cross-function usage) [675 annotated, 37 inferred / 1504 functions]:
@@ -463,9 +462,9 @@ DATA_TYPES (by cross-function usage) [675 annotated, 37 inferred / 1504 function
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Path                 consumed:10  produced:1    !! HUB-TYPE → split interface
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  list[Ticket]         consumed:2   produced:5  
   dict[str, str]       consumed:3   produced:4  
+  list[Ticket]         consumed:2   produced:5  
+  dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
 
   HUB TYPES (consumed ≥10):
     str → 369 consumers → split into:
@@ -496,7 +495,7 @@ DATA_TYPES (by cross-function usage) [675 annotated, 37 inferred / 1504 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, remove_project
+  IO:        main, install_voice_deps, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, remove_project
   Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, add_project, _accounts, _vms, list_providers, _accounts, cost_detailed
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
@@ -513,4 +512,4 @@ SIDE_EFFECTS:
     Src             ██░░ 60% pure
     Src             ███░ 80% pure
     Src             ██░░ 60% pure
-    Src             █░░░ 40% pure
+    Src             ██░░ 60% pure

@@ -4,11 +4,7 @@ from __future__ import annotations
 import click
 
 from proxym.cli import accounts as accounts_cli
-
-
-def _make_args(ctx: click.Context, **kwargs):
-    from proxym.ctl import _make_args as _ma
-    return _ma(ctx, **kwargs)
+from proxym.cli._groups._shared import make_args as _make_args
 
 
 @click.group(name="accounts")
