@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from proxym.config import get_settings
+from proxym.observability import log_call
 
 router = APIRouter(tags=["projects"])
 
@@ -83,6 +84,7 @@ async def get_project(project_id: str) -> dict[str, Any]:
 
 
 @router.post("/projects")
+@log_call(level="info")
 async def add_project(req: AddProjectReq) -> dict[str, Any]:
     """Dodaj projekt — auto-detect typu z podanych parametrów."""
     reg = _get_registry()
@@ -149,6 +151,7 @@ async def remove_project(project_id: str) -> dict[str, str]:
 
 
 @router.post("/projects/scan")
+@log_call(level="info")
 async def scan_directory(req: ScanReq) -> dict[str, Any]:
     """Skanuj folder i dodaj znalezione projekty."""
     added = _get_registry().scan_directory(req.directory)

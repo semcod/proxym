@@ -10,6 +10,8 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from proxym.observability import log_call
+
 
 class SourceType(str, enum.Enum):
     local = "local"       # ~/github/proxym
@@ -68,6 +70,7 @@ class ProjectRegistry:
 
     # --- CRUD ---
 
+    @log_call()
     def add(self, project: Project) -> Project:
         """Dodaj projekt. Auto-detect metadata jeśli local."""
         if project.source_type == SourceType.local:
@@ -123,6 +126,7 @@ class ProjectRegistry:
 
     # --- Scanning ---
 
+    @log_call(level="info")
     def scan_directory(self, root: str) -> list[Project]:
         """Skanuj folder i dodaj znalezione projekty (pomijaj istniejące)."""
         root_path = Path(root).expanduser().resolve()
@@ -148,6 +152,7 @@ class ProjectRegistry:
             self._save()
         return added
 
+    @log_call(level="info")
     def add_git_repo(self, url: str, clone_to: str | None = None) -> Project:
         """Dodaj projekt z git repo. Klonuj jeśli clone_to podane."""
         import re
@@ -176,6 +181,7 @@ class ProjectRegistry:
         self._save()
         return project
 
+    @log_call(level="info")
     def add_ssh_project(
         self, host: str, path: str, user: str = "root",
         ssh_key: str | None = None, name: str | None = None,

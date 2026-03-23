@@ -2,8 +2,9 @@
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Annotated
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Body
 from pydantic import BaseModel
 
 from proxym.observability import log_call
@@ -111,31 +112,44 @@ async def list_tickets(
 
 @router.post("/tickets")
 @log_call()
-async def create_ticket(req: CreateTicketReq):
+async def create_ticket(
+    task: str = Body(""),
+    title: str = Body(""),
+    project_id: str | None = Body(None),
+    description: str = Body(""),
+    status: str = Body("todo"),
+    priority: str = Body("medium"),
+    type: str = Body("task"),
+    sprint_id: str = Body(""),
+    tags: list[str] = Body(default_factory=list),
+    files: list[str] = Body(default_factory=list),
+    estimated_hours: float = Body(0),
+    tool: str | None = Body(None),
+):
     """Create a new ticket. Accepts 'task' (new) or 'title' (legacy)."""
-    task_text = req.task or req.title
+    task_text = task or title
     if not task_text:
         from fastapi import HTTPException
         raise HTTPException(400, "Provide 'task' or 'title'")
     ticket = Ticket(
         task=task_text,
-        title=req.title,  # auto-generated from task if empty
-        project_id=req.project_id,
-        description=req.description,
-        status=TicketStatus(req.status),
-        priority=TicketPriority(req.priority),
-        type=TicketType(req.type),
-        sprint_id=req.sprint_id,
-        tags=req.tags,
-        files=req.files,
-        estimated_hours=req.estimated_hours,
+        title=title,  # auto-generated from task if empty
+        project_id=project_id,
+        description=description,
+        status=TicketStatus(status),
+        priority=TicketPriority(priority),
+        type=TicketType(type),
+        sprint_id=sprint_id,
+        tags=tags,
+        files=files,
+        estimated_hours=estimated_hours,
     )
     mgr = _tickets()
     created = mgr.create_ticket(ticket)
 
     # Od razu przypisz narzędzie jeśli podane
-    if req.tool:
-        assignment = ToolAssignment(tool=req.tool)
+    if tool:
+        assignment = ToolAssignment(tool=tool)
         mgr.assign_tool(created.id, assignment)
 
     return created.summary()

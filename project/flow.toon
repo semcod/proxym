@@ -1,4 +1,4 @@
-# proxy/flow | 996 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1025 func | 12 pipelines | 11 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [Unknown]: ? → ?
@@ -21,13 +21,13 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               PURITY: 5/6 pure  BOTTLENECK: _execute_job(CC=5)
 
   Src [IO]: Request → None
-              → chat_completions(request:Request, x_task_tier:str | None) CC=23   IO  !! ▶
+              → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
               → _analyze_request(messages, x_task_tier:str | None) CC=1    pure
               → analyze_request(messages:list[dict] | str) → AnalysisResult CC=7    pure
               → _apply_heuristics(user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]) → None CC=1    pure
               → _keyword_signals(user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list) → None CC=9    mutation ■
-              PURITY: 4/6 pure  BOTTLENECK: chat_completions(CC=23)
+              PURITY: 4/6 pure  BOTTLENECK: chat_completions(CC=13)
 
   Src [Unknown]: Request → ?
               → detect_context(request:Request)         CC=5    mutation ▶
@@ -56,6 +56,14 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → apiCall()                               CC=6    cache ■
               PURITY: 4/6 pure  BOTTLENECK: processInput(CC=20)
 
+  Src [Unknown]: str | None → ?
+              → board(sprint_id:str | None) → dict[str, list[dict]] CC=3    pure ▶
+              → list_tickets(sprint_id:str | None, status:TicketStatus | None, priority:TicketPriority | None, tool:str | None, tag:str | None) → list[Ticket] CC=1    pure
+              → _sort_tickets(tickets:list[Ticket]) → list[Ticket] CC=1    pure
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 5/5 pure  BOTTLENECK: sorted(CC=4)
+
   Src [IO]: ? → ?
               → compute_delta() → DeltaPayload          CC=5    mutation ▶
               → _make_full_payload(current:dict[str, FileSnapshot], modified:int, added:int, removed:int) → DeltaPayload CC=1    pure
@@ -80,14 +88,6 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → _dir_size_mb(path:Path) → float         CC=4    pure ■
               PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
 
-  Src [IO]: VMConfig → Path | None
-              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
-              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
-              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
-              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
-              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
-
   Src [Core]: AnalysisResult → ?
               → route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision CC=3    mutation ▶
               → _find_candidates(analysis:AnalysisResult, available_providers:set[str]) → list[ModelSpec] CC=9    pure
@@ -96,31 +96,31 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
 
-  Src [Unknown]: ? → ?
-              → recRef()                                CC=8    pure ▶
-              → processInput()                          CC=20   cache  !!
-              → label()                                 CC=2    pure
-              → executeDSL()                            CC=4    pure
-              → apiCall()                               CC=6    cache ■
-              PURITY: 3/5 pure  BOTTLENECK: processInput(CC=20)
+  Src [IO]: VMConfig → Path | None
+              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
+              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
+              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
+              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
+              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
 
 
 TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=54   !! mutation-heavy
-  chat_completions(request:Request, x_task_tier:str | None) fan=34   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
+  chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
   useDashboardData()                                      fan=20   !! side-effects
+  AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
   LogPanel()                                              fan=19   fan=19
   TicketsPanel()                                          fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
   ollama_status()                                         fan=17   fan=17
   VMsPanel()                                              fan=17   fan=17
+  ProjectCard() → AnalysisResult                          fan=17   fan=17
   analyze_request(messages:list[dict] | str) → AnalysisResult fan=16   fan=16
   _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
-  _check_providers_config() → dict[str, Any]              fan=15   fan=15
-  sortColumn()                                            fan=15   fan=15
 
 CONTRACTS:
   Pipeline: Src
@@ -186,7 +186,6 @@ CONTRACTS:
       IN:  request:Request, x_task_tier:str | None
       OUT: None
       SIDE-EFFECT: IO(execute, dumps); generator
-      SMELL: CC=23 → split
 
     _route_to_model(messages, model:str | None, x_task_tier:str | None)
       IN:  messages, model:str | None, x_task_tier:str | None
@@ -296,6 +295,29 @@ CONTRACTS:
       SIDE-EFFECT: cache(calls:cache)
 
   Pipeline: Src
+    board(sprint_id:str | None) → dict[str, list[dict]]
+      IN:  sprint_id:str | None
+      OUT: dict[str, list[dict]]
+
+    list_tickets(sprint_id:str | None, status:TicketStatus | None, priority:TicketPriority | None, tool:str | None, tag:str | None) → list[Ticket]
+      IN:  sprint_id:str | None, status:TicketStatus | None, priority:TicketPriority | None, tool:str | None, tag:str | None
+      OUT: list[Ticket]
+
+    _sort_tickets(tickets:list[Ticket]) → list[Ticket]
+      IN:  tickets:list[Ticket]
+      OUT: list[Ticket]
+      INVARIANT: output is sorted
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
     compute_delta() → DeltaPayload
       IN:  ()
       OUT: DeltaPayload
@@ -368,29 +390,6 @@ CONTRACTS:
       OUT: float
 
   Pipeline: Src
-    create_vm(config:VMConfig) → VMConfig
-      IN:  config:VMConfig
-      OUT: VMConfig
-
-    _create_vm_clonebox(config:VMConfig) → None
-      IN:  config:VMConfig
-      OUT: None
-      SIDE-EFFECT: IO(unlink)
-
-    _inject_vm_config(config:VMConfig) → dict[str, Any]
-      IN:  config:VMConfig
-      OUT: dict[str, Any]
-      SIDE-EFFECT: IO(loads, dumps)
-
-    _load_profile_cloud_init(tool:str) → dict[str, Any]
-      IN:  tool:str
-      OUT: dict[str, Any]
-
-    get_builtin_profile(tool:str) → Path | None
-      IN:  tool:str
-      OUT: Path | None
-
-  Pipeline: Src
     route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision
       IN:  analysis:AnalysisResult, explicit_model:str | None
       OUT: RoutingDecision
@@ -415,66 +414,65 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
-    recRef()
-      IN:  ()
+    create_vm(config:VMConfig) → VMConfig
+      IN:  config:VMConfig
+      OUT: VMConfig
+
+    _create_vm_clonebox(config:VMConfig) → None
+      IN:  config:VMConfig
       OUT: None
+      SIDE-EFFECT: IO(unlink)
 
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=20 → split
+    _inject_vm_config(config:VMConfig) → dict[str, Any]
+      IN:  config:VMConfig
+      OUT: dict[str, Any]
+      SIDE-EFFECT: IO(loads, dumps)
 
-    label()
-      IN:  ()
-      OUT: None
+    _load_profile_cloud_init(tool:str) → dict[str, Any]
+      IN:  tool:str
+      OUT: dict[str, Any]
 
-    executeDSL()
-      IN:  ()
-      OUT: None
-
-    apiCall()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
+    get_builtin_profile(tool:str) → Path | None
+      IN:  tool:str
+      OUT: Path | None
 
 
-DATA_TYPES (by cross-function usage) [566 annotated, 6 inferred / 996 functions]:
-  str                  consumed:285 produced:42   !! HUB-TYPE → split interface
-  click.Context        consumed:93  produced:0    !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [579 annotated, 10 inferred / 1025 functions]:
+  str                  consumed:288 produced:42   !! HUB-TYPE → split interface
+  click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
-  str | None           consumed:61  produced:7    !! HUB-TYPE → split interface
+  str | None           consumed:64  produced:7    !! HUB-TYPE → split interface
   int                  consumed:49  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:15  produced:29   !! HUB-TYPE → split interface
-  dict                 consumed:21  produced:14   !! HUB-TYPE → split interface
+  dict                 consumed:26  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:15  produced:12   !! HUB-TYPE → split interface
   float                consumed:21  produced:3    !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:9   produced:8  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  AnalysisResult       consumed:5   produced:9  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Path                 consumed:9   produced:1    input-heavy (read-only flow)
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:4  
+  Path                 consumed:9   produced:1    input-heavy (read-only flow)
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   Project              consumed:2   produced:4  
+  list[Ticket]         consumed:2   produced:4  
   ProjectContext       consumed:2   produced:3  
-  list[BrowserProfile] consumed:0   produced:5    output-heavy
 
   HUB TYPES (consumed ≥10):
-    str → 285 consumers → split into:
+    str → 288 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    click.Context → 93 consumers → split into:
+    click.Context → 101 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 61 consumers → split into:
+    str | None → 64 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 49 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     bool → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict → 21 consumers → split into:
+    dict → 26 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
     list[str] → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -488,8 +486,8 @@ DATA_TYPES (by cross-function usage) [566 annotated, 6 inferred / 996 functions]
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save, ProjectRegistry._load
   Cache:     ct, get, post, r, stored_list, apiCall, processInput, ctrl, res
-  Mutation:  _make_args, projects_cmd, get_settings, _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, Ticket.__init__
-  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, Settings.available_providers
+  Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__, TicketManager.add_comment
+  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
@@ -498,9 +496,9 @@ SIDE_EFFECTS:
     Src             ██░░ 66% pure
     Src             ██░░ 50% pure
     Src             ██░░ 66% pure
+    Src             ████ 100% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             █░░░ 40% pure
-    Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure

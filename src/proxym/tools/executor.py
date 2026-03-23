@@ -17,6 +17,7 @@ import structlog
 
 from proxym.dashboard.tickets import Ticket
 from proxym.tools import ToolDefinition, ToolRegistry
+from proxym.observability import log_call
 from proxym.tools.adapters import ToolResult, get_adapter
 from proxym.tools.prompt_builder import build_prompt
 
@@ -179,6 +180,7 @@ class ToolExecutor:
             async with sem:
                 await self._execute_job(job)
 
+    @log_call(level="info", slow_threshold_ms=60000)
     async def _execute_job(self, job: ToolJob) -> None:
         """Execute a single job."""
         job.status = JobStatus.RUNNING
