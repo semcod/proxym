@@ -14,10 +14,11 @@ from proxym.dashboard.tools._health import router as health_router
 from proxym.dashboard.tools._providers import router as providers_router
 
 router = APIRouter(prefix="/tools", tags=["tools"])
-router.include_router(registry_router)
-router.include_router(dispatch_router)
+# Specific-prefix routers first; registry last (has catch-all /{tool_name})
 router.include_router(queue_router)
-router.include_router(autofix_router)
 router.include_router(lifecycle_router)
+router.include_router(dispatch_router)
+router.include_router(autofix_router)
 router.include_router(health_router)
 router.include_router(providers_router)
+router.include_router(registry_router)

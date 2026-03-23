@@ -1,4 +1,4 @@
-"""Tests for _tools_api.py REST endpoints via TestClient."""
+"""Tests for dashboard/tools/ REST endpoints via TestClient."""
 
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
@@ -26,7 +26,7 @@ def reset_singletons():
 @pytest.fixture
 def client():
     app = FastAPI()
-    from proxym.dashboard._tools_api import router
+    from proxym.dashboard.tools import router
     app.include_router(router, prefix="/dashboard")
     return TestClient(app)
 
@@ -179,9 +179,9 @@ class TestDispatch:
         assert data["ticket"]["status"] == "in_progress"
         mock_executor_get.assert_not_called()
 
-    @patch("proxym.dashboard._tools_api._default_project_dir", return_value="/projects/proj-123")
-    @patch("proxym.dashboard._tools_api._get_ticket")
-    @patch("proxym.dashboard._tools_api.ToolRegistry.get")
+    @patch("proxym.dashboard.tools._dispatch._default_project_dir", return_value="/projects/proj-123")
+    @patch("proxym.dashboard.tools._dispatch._get_ticket")
+    @patch("proxym.dashboard.tools._dispatch.ToolRegistry.get")
     @patch("proxym.tools.executor.ToolExecutor.get")
     def test_dispatch_uses_ticket_project_when_project_dir_missing(
         self,

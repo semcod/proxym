@@ -181,13 +181,7 @@ def _find_common_root(paths: list[str]) -> str:
     return str(Path(*common)) if common else ""
 
 
-def _extract_system_text(messages: list[dict]) -> str:
-    """Extract system message text."""
-    for msg in messages:
-        if msg.get("role") == "system":
-            content = msg.get("content", "")
-            return content if isinstance(content, str) else ""
-    return ""
+from proxym.utils.messages import extract_system_text as _extract_system_text
 
 
 _PROJECT_NAME_RE = re.compile(

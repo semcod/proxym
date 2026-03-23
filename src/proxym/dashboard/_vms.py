@@ -5,18 +5,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
 from proxym.virt import VMConfig, VMOrchestrator
+from proxym.dashboard._shared import shared_vms as _vms
 
 router = APIRouter(prefix="/vms", tags=["vms"])
-
-# Singleton
-_vm_orch: VMOrchestrator | None = None
-
-
-def _vms() -> VMOrchestrator:
-    global _vm_orch
-    if _vm_orch is None:
-        _vm_orch = VMOrchestrator()
-    return _vm_orch
 
 
 # ── Pydantic models ──────────────────────────────────────────

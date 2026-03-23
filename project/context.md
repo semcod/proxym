@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 132
-- **Lines**: 44669
-- **Functions**: 1504
-- **Classes**: 123
+- **Files**: 139
+- **Lines**: 44034
+- **Functions**: 1458
+- **Classes**: 116
 - **Avg CC**: 4.0
-- **Critical (CC≥10)**: 107
+- **Critical (CC≥10)**: 106
 
 ## Architecture
 
@@ -54,7 +54,7 @@
 
 - `__init__.py` — 398L, 20 methods, CC↑15
 
-### src/proxym/api/ (18 files, 2709L, 129 functions)
+### src/proxym/api/ (18 files, 2538L, 105 functions)
 
 - `_diag_providers.py` — 60L, 1 methods, CC↑19
 - `_diag_agent.py` — 221L, 3 methods, CC↑14
@@ -76,14 +76,14 @@
 - `_client.py` — 39L, 3 methods, CC↑9
 - _11 more files_
 
-### src/proxym/cli/_groups/ (12 files, 1415L, 114 functions)
+### src/proxym/cli/_groups/ (13 files, 1387L, 105 functions)
 
 - `do_ctl.py` — 182L, 8 methods, CC↑8
-- `projects_ctl.py` — 205L, 8 methods, CC↑8
-- `tickets_ctl.py` — 226L, 18 methods, CC↑7
-- `tools_ctl.py` — 179L, 13 methods, CC↑6
-- `accounts_ctl.py` — 86L, 8 methods, CC↑1
-- _7 more files_
+- `projects_ctl.py` — 202L, 7 methods, CC↑8
+- `tickets_ctl.py` — 222L, 17 methods, CC↑7
+- `tools_ctl.py` — 176L, 12 methods, CC↑6
+- `_shared.py` — 10L, 1 methods, CC↑1
+- _8 more files_
 
 ### src/proxym/context/ (5 files, 613L, 24 functions)
 
@@ -93,20 +93,20 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 3247L, 169 functions)
+### src/proxym/dashboard/ (12 files, 2393L, 139 functions)
 
-- `_tools_api.py` — 855L, 30 methods, CC↑28
 - `tickets.py` — 601L, 37 methods, CC↑22
-- `panel.jsx` — 53L, 7 methods, CC↑14
+- `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 175L, 6 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
-- _8 more files_
+- `users.py` — 289L, 16 methods, CC↑10
+- _7 more files_
 
-### src/proxym/dashboard/components/ (19 files, 7117L, 499 functions)
+### src/proxym/dashboard/components/ (19 files, 7136L, 501 functions)
 
 - `tickets.jsx` — 1201L, 73 methods, CC↑94
+- `tools.jsx` — 1295L, 90 methods, CC↑73
 - `tasks.jsx` — 1159L, 76 methods, CC↑64
-- `tools.jsx` — 1276L, 88 methods, CC↑62
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
 - _14 more files_
@@ -122,6 +122,15 @@
 ### src/proxym/dashboard/hooks/ (1 files, 304L, 38 functions)
 
 - `useDashboardData.js` — 304L, 38 methods, CC↑12
+
+### src/proxym/dashboard/tools/ (9 files, 913L, 31 functions)
+
+- `_health.py` — 223L, 6 methods, CC↑28
+- `_autofix.py` — 203L, 4 methods, CC↑12
+- `_queue.py` — 246L, 10 methods, CC↑12
+- `_helpers.py` — 33L, 2 methods, CC↑6
+- `_dispatch.py` — 69L, 2 methods, CC↑5
+- _4 more files_
 
 ### src/proxym/dashboard/utils/ (1 files, 34L, 12 functions)
 
@@ -160,9 +169,8 @@
 - `__init__.py` — 357L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 1470L, 45 functions)
+### src/proxym/tools/ (2 files, 809L, 29 functions)
 
-- `adapters.py` — 661L, 16 methods, CC↑24
 - `executor.py` — 317L, 14 methods, CC↑14
 - `__init__.py` — 492L, 15 methods, CC↑9
 
@@ -191,26 +199,23 @@
 - **TicketHistoryItem** (function, CC=42) ⚠ split
 - **TicketDetailPanel** (function, CC=94) ⚠ split
 - **TicketsPanel** (function, CC=43) ⚠ split
+- **TableExport** (function, CC=16) ⚠ split
+- **JobRow** (function, CC=23) ⚠ split
+- **JobDetailsPanel** (function, CC=62) ⚠ split
+- **TicketDispatchTable** (function, CC=52) ⚠ split
+- **ToolHealthPanel** (function, CC=73) ⚠ split
+- **ToolsPanel** (function, CC=49) ⚠ split
 - **TableExport** (function, CC=17) ⚠ split
 - **TaskCardMeta** (function, CC=17) ⚠ split
 - **TaskJobBadge** (function, CC=25) ⚠ split
 - **HumanTaskPanel** (function, CC=31) ⚠ split
 - **QuickTaskCreator** (function, CC=26) ⚠ split
 - **TasksPanel** (function, CC=64) ⚠ split
-- **TableExport** (function, CC=16) ⚠ split
-- **JobRow** (function, CC=23) ⚠ split
-- **JobDetailsPanel** (function, CC=62) ⚠ split
-- **TicketDispatchTable** (function, CC=52) ⚠ split
-- **ToolHealthPanel** (function, CC=61) ⚠ split
-- **ToolsPanel** (function, CC=49) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
-- **execute_autofix** (function, CC=19) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
-- **AiderAdapter** (class, CC̄=5.0)
-- **ShellAdapter** (class, CC̄=5.5)
 - **Milestone** (class, CC̄=12.0)
 - **Ticket** (class, CC̄=5.5)
 - **Sprint** (class, CC̄=7.0)
@@ -234,6 +239,10 @@
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
+- **useState** (function, CC=15) ⚠ split
+- **useEffect** (function, CC=15) ⚠ split
+- **useCallback** (function, CC=15) ⚠ split
+- **Dashboard** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
 - **ToolInstance** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)

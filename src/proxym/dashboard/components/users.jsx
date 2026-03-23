@@ -11,7 +11,7 @@ const USER_ROLE_COLORS = {
 
 function useUsers() {
   const [users, setUsers] = useState([]);
-  const [defaultUser, setDefaultUser] = useState(null);
+  const [defaultUser, setDefaultUserState] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
 
@@ -19,7 +19,7 @@ function useUsers() {
     try {
       const data = await get("/dashboard/users");
       setUsers(data?.users || []);
-      setDefaultUser(data?.default_user || null);
+      setDefaultUserState(data?.default_user || null);
     } catch (e) {
       console.error("Failed to load users:", e);
     } finally {
