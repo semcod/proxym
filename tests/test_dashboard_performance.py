@@ -1,11 +1,13 @@
 """Performance tests for dashboard GUI."""
 
-import pytest
 import asyncio
+import os
 import time
 from unittest.mock import patch
+
+import pytest
 from fastapi.testclient import TestClient
-from playwright.async_api import async_playwright
+from playwright.async_api import Error, async_playwright
 
 # Patch settings before importing app
 with patch.dict("os.environ", {
@@ -35,7 +37,10 @@ def event_loop():
 async def browser():
     """Launch Playwright browser."""
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        try:
+            browser = await p.chromium.launch(headless=True)
+        except Error as e:
+            pytest.skip(str(e))
         yield browser
         await browser.close()
 

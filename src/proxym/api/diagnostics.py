@@ -121,36 +121,53 @@ async def _check_vscode_status() -> dict[str, Any]:
 async def _check_llm_proxy(base_url: str) -> dict[str, Any]:
     """Check LLM proxy connectivity and available models."""
     settings = get_settings()
-    proxy_url = base_url.rstrip("/")
-    public_url = proxy_url
     api_key = settings.master_key
-    
+
+    # Try multiple URLs: the passed base_url, then internal loopback
+    candidates = [
+        base_url.rstrip("/"),
+        f"http://127.0.0.1:{_INTERNAL_PORT}",
+        f"http://localhost:{_INTERNAL_PORT}",
+    ]
+    # Deduplicate while preserving order
+    seen = set()
+    urls = []
+    for u in candidates:
+        if u not in seen:
+            seen.add(u)
+            urls.append(u)
+
     result = {
         "service": "llm_proxy",
-        "url": public_url,
-        "internal_url": proxy_url,
+        "url": urls[0],
+        "internal_url": urls[0],
         "reachable": False,
         "models_available": 0,
         "details": {},
     }
-    
-    try:
-        async with httpx.AsyncClient(timeout=5.0) as client:
-            # Health check
-            health_resp = await client.get(f"{proxy_url}/health")
-            result["reachable"] = health_resp.status_code == 200
-            result["details"]["health"] = health_resp.json() if health_resp.status_code == 200 else None
-            
-            # Models list
-            headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
-            models_resp = await client.get(f"{proxy_url}/v1/models", headers=headers)
-            if models_resp.status_code == 200:
-                models_data = models_resp.json()
-                result["models_available"] = len(models_data.get("data", []))
-                result["details"]["aliases"] = [m for m in models_data.get("data", []) if m.get("is_alias")]
-    except Exception as e:
-        result["details"]["error"] = str(e)
-    
+
+    for proxy_url in urls:
+        try:
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                health_resp = await client.get(f"{proxy_url}/health")
+                if health_resp.status_code == 200:
+                    result["reachable"] = True
+                    result["url"] = proxy_url
+                    result["internal_url"] = proxy_url
+                    result["details"]["health"] = health_resp.json()
+
+                    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+                    models_resp = await client.get(f"{proxy_url}/v1/models", headers=headers)
+                    if models_resp.status_code == 200:
+                        models_data = models_resp.json()
+                        result["models_available"] = len(models_data.get("data", []))
+                        result["details"]["aliases"] = [
+                            m for m in models_data.get("data", []) if m.get("is_alias")
+                        ]
+                    break
+        except Exception as e:
+            result["details"]["error"] = str(e)
+
     return result
 
 
@@ -292,19 +309,31 @@ async def _check_providers_config() -> dict[str, Any]:
             "key_prefix": key[:8] + "..." if key and key != "ollama" and len(key) > 8 else None,
         })
 
-    # Check model aliases resolve to available providers
+    # Check model aliases resolve to available providers.
+    # Use the MODELS registry for accurate provider lookup instead of
+    # fragile string parsing (e.g. "claude-haiku-4-5" has no "/" prefix).
+    from proxym.providers import MODELS, get_model
     alias_status = []
-    for alias, model in settings.model_aliases.items():
-        # Determine provider from model name
-        provider = model.split("/")[0] if "/" in model else "anthropic"
-        if provider == "gemini":
-            provider = "google"
-        elif provider == "ollama":
-            provider = "ollama"
+    for alias, model_name in settings.model_aliases.items():
+        # Try MODELS registry first for accurate provider
+        spec = get_model(model_name)
+        if spec is None:
+            # Try partial match (e.g. alias resolves to short name)
+            for mid, m in MODELS.items():
+                if model_name.lower() in mid.lower() or model_name.lower() in m.display_name.lower():
+                    spec = m
+                    break
+        if spec:
+            provider = spec.provider
+        else:
+            # Fallback: infer from model name prefix
+            provider = model_name.split("/")[0] if "/" in model_name else "anthropic"
+            if provider == "gemini":
+                provider = "google"
         available = provider in providers
         alias_status.append({
             "alias": alias,
-            "model": model,
+            "model": model_name,
             "provider": provider,
             "available": available,
         })

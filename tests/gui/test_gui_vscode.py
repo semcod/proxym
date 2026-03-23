@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import json
 import os
+import shutil
 import time
 
 import httpx
@@ -59,7 +60,8 @@ VSCODE_PROJECT_URL = os.environ.get(
 
 # ── Fixtures ──────────────────────────────────────────────────
 
-pytestmark = pytest.mark.e2e
+def _e2e_enabled() -> bool:
+    return os.environ.get("PROXYM_RUN_VSCODE_E2E", "0") == "1"
 
 
 def _wait_for_service(url: str, timeout: int = 30) -> bool:
@@ -77,10 +79,49 @@ def _wait_for_service(url: str, timeout: int = 30) -> bool:
 
 
 @pytest.fixture(scope="module")
+def vscode_ready():
+    """Ensure VS Code Web is reachable before tests run."""
+    if not _e2e_enabled():
+        pytest.skip("Set PROXYM_RUN_VSCODE_E2E=1 to run VSCode E2E tests")
+    if shutil.which("docker") is None:
+        pytest.skip("docker not installed")
+    try:
+        r = httpx.get(VSCODE_URL, follow_redirects=True, timeout=3)
+    except httpx.ConnectError:
+        r = None
+    if r is None or r.status_code >= 500:
+        pytest.skip(
+            f"VS Code Web not reachable at {VSCODE_URL}. "
+            "Run: docker compose --profile vscode up -d"
+        )
+
+
+@pytest.fixture(scope="module")
+def proxy_ready():
+    """Ensure proxy API is reachable before tests run."""
+    if not _e2e_enabled():
+        pytest.skip("Set PROXYM_RUN_VSCODE_E2E=1 to run VSCode E2E tests")
+    if shutil.which("docker") is None:
+        pytest.skip("docker not installed")
+    try:
+        r = httpx.get(f"{PROXY_URL}/health", follow_redirects=True, timeout=3)
+    except httpx.ConnectError:
+        r = None
+    if r is None or r.status_code >= 500:
+        pytest.skip(
+            f"Proxy not reachable at {PROXY_URL}. "
+            "Run: docker compose up -d"
+        )
+
+
+@pytest.fixture(scope="module")
 def browser_ctx():
     """Shared browser context for all tests in this module."""
     with sync_playwright() as p:
-        browser = p.chromium.launch(headless=True)
+        try:
+            browser = p.chromium.launch(headless=True)
+        except Exception as e:
+            pytest.skip(str(e))
         context = browser.new_context(
             viewport={"width": 1280, "height": 800},
             ignore_https_errors=True,
@@ -89,24 +130,6 @@ def browser_ctx():
         yield context
         context.close()
         browser.close()
-
-
-@pytest.fixture(scope="module")
-def vscode_ready():
-    """Ensure VS Code Web is reachable before tests run."""
-    assert _wait_for_service(VSCODE_URL, timeout=30), (
-        f"VS Code Web not reachable at {VSCODE_URL}. "
-        "Run: docker compose --profile vscode up -d"
-    )
-
-
-@pytest.fixture(scope="module")
-def proxy_ready():
-    """Ensure proxy API is reachable before tests run."""
-    assert _wait_for_service(f"{PROXY_URL}/health", timeout=15), (
-        f"Proxy not reachable at {PROXY_URL}. "
-        "Run: docker compose up -d"
-    )
 
 
 @pytest.fixture(scope="module")

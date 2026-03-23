@@ -1,6 +1,7 @@
-# proxy | 134f 25561L | python:114/javascript:20
+# proxy | 148f 26108L | python:128/javascript:20
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[134]:
+M[148]:
+  src/proxym/tools/__init__.py,197
   TODO/seed_sprint8.py,202
   TODO/test_tool_health.py,272
   docs/open-webui-tools/proxym_tools.py,75
@@ -13,10 +14,10 @@ M[134]:
   src/proxym/api/__init__.py,21
   src/proxym/api/_pipeline.py,245
   src/proxym/api/_state.py,68
-  src/proxym/api/completions.py,182
+  src/proxym/api/completions.py,208
   src/proxym/api/console.py,137
   src/proxym/api/context_api.py,130
-  src/proxym/api/diagnostics.py,577
+  src/proxym/api/diagnostics.py,601
   src/proxym/api/frontend.py,241
   src/proxym/api/system.py,94
   src/proxym/api/voice_actions.py,92
@@ -24,6 +25,14 @@ M[134]:
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,29
+  src/proxym/cli/_groups/__init__.py,1
+  src/proxym/cli/_groups/accounts_ctl.py,68
+  src/proxym/cli/_groups/browser_ctl.py,39
+  src/proxym/cli/_groups/context_ctl.py,53
+  src/proxym/cli/_groups/diagnostics_ctl.py,102
+  src/proxym/cli/_groups/tickets_ctl.py,147
+  src/proxym/cli/_groups/vms_ctl.py,121
+  src/proxym/cli/_groups/vscode_ctl.py,47
   src/proxym/cli/accounts.py,110
   src/proxym/cli/browser.py,54
   src/proxym/cli/chat.py,173
@@ -42,7 +51,7 @@ M[134]:
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,207
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,706
+  src/proxym/ctl.py,166
   src/proxym/dashboard/__init__.py,20
   src/proxym/dashboard/_accounts.py,81
   src/proxym/dashboard/_costs.py,57
@@ -69,12 +78,17 @@ M[134]:
   src/proxym/dashboard/panel.jsx,24
   src/proxym/dashboard/tickets.py,272
   src/proxym/dashboard/utils/formatters.js,28
-  src/proxym/main.py,111
+  src/proxym/main.py,127
   src/proxym/mcp/__init__.py,19
+  src/proxym/mcp/_helpers.py,15
+  src/proxym/mcp/_tools_accounts.py,51
+  src/proxym/mcp/_tools_system.py,86
+  src/proxym/mcp/_tools_tickets.py,170
+  src/proxym/mcp/_tools_vm.py,162
   src/proxym/mcp/client.py,126
   src/proxym/mcp/registry.py,91
   src/proxym/mcp/router.py,74
-  src/proxym/mcp/self_server.py,455
+  src/proxym/mcp/self_server.py,32
   src/proxym/middleware/__init__.py,50
   src/proxym/providers/__init__.py,271
   src/proxym/router/__init__.py,282
@@ -95,13 +109,13 @@ M[134]:
   src/proxym/virt/profiles/__init__.py,53
   src/proxym/watch/__init__.py,118
   src/proxym/watch/client.py,2
-  tests/conftest.py,210
-  tests/gui/test_gui_accounts.py,192
-  tests/gui/test_gui_base.py,177
-  tests/gui/test_gui_components.py,273
-  tests/gui/test_gui_navigation.py,150
-  tests/gui/test_gui_voice_diag.py,246
-  tests/gui/test_gui_vscode.py,756
+  tests/conftest.py,214
+  tests/gui/test_gui_accounts.py,196
+  tests/gui/test_gui_base.py,183
+  tests/gui/test_gui_components.py,277
+  tests/gui/test_gui_navigation.py,154
+  tests/gui/test_gui_voice_diag.py,254
+  tests/gui/test_gui_vscode.py,779
   tests/test_accounts.py,178
   tests/test_analyzer.py,130
   tests/test_api_completions.py,307
@@ -116,10 +130,10 @@ M[134]:
   tests/test_context_session.py,131
   tests/test_dashboard.py,167
   tests/test_dashboard_api.py,201
-  tests/test_dashboard_gui.py,388
-  tests/test_dashboard_integration.py,399
+  tests/test_dashboard_gui.py,393
+  tests/test_dashboard_integration.py,402
   tests/test_dashboard_live.py,63
-  tests/test_dashboard_performance.py,338
+  tests/test_dashboard_performance.py,342
   tests/test_delta_buffer.py,138
   tests/test_dsl.py,164
   tests/test_e2e.py,323
@@ -136,6 +150,13 @@ M[134]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
+  src/proxym/tools/__init__.py:
+    i: shutil,structlog,dataclasses.{dataclass,field},enum.Enum,pathlib.Path,typing.Any
+    e: ToolCategory,ToolCapability,ToolDefinition,_BUILTINS,ToolRegistry
+    ToolCategory:   # High-level tool categories.
+    ToolCapability:   # Capabilities a tool can advertise.
+    ToolDefinition: is_available(0),summary(0)  # Describes a registered development tool.
+    ToolRegistry: __init__(0),get(0),register(1),unregister(1),get_tool(1)  # Singleton registry of available devel...
   TODO/seed_sprint8.py:
     i: argparse,sys,httpx
     e: BASE,KEY,HEADERS,SPRINT,TICKETS,main
@@ -189,6 +210,7 @@ D:
   src/proxym/api/completions.py:
     i: json,httpx,litellm,fastapi.{APIRouter,HTTPException,Header,Request},fastapi.responses.{JSONResponse,StreamingResponse},proxym.api._pipeline.CompletionPipeline
     e: completion,chat_completions
+    _inject_provider_key(kwargs:dict;provider:str)->None
     _resolve_model(model:Any)->str | None
     _analyze_request(messages;x_task_tier:Any=None)
     _find_model_spec(name:str)
@@ -196,7 +218,6 @@ D:
     completion()
     _usage_tokens(resp)->tuple[int, int]
     _response_to_dict(resp)
-    chat_completions(request:Request;x_task_tier:Any=Header(None; alias='X-Task-Tier'))
   src/proxym/api/console.py:
     i: httpx,structlog,fastapi.{APIRouter,HTTPException},proxym.config.get_settings,typing.Any
     e: routing_test,ollama_status,vm_console
@@ -280,6 +301,80 @@ D:
     make_client(base:str=None;key:str=None)->httpx.Client
     print_json(data)
     print_table(rows:list[dict];columns:list[str];widths:Any=None)
+  src/proxym/cli/_groups/accounts_ctl.py:
+    i: click,proxym.cli.accounts_cli
+    e: accounts,accounts_list,accounts_add,accounts_costs,accounts_get,accounts_delete,accounts_bind_tool
+    _make_args(ctx:Any)
+    accounts()
+    accounts_list(ctx:Any)
+    accounts_add(ctx:Any;name:str;provider:str;api_key:str;email:str;daily_budget:float;...+1)
+    accounts_costs(ctx:Any)
+    accounts_get(ctx:Any;account_id:str)
+    accounts_delete(ctx:Any;account_id:str)
+    accounts_bind_tool(ctx:Any;account_id:str;tool_type:str;tool_name:str;vm_id:str;project_path:str;...+1)
+  src/proxym/cli/_groups/browser_ctl.py:
+    i: click,proxym.cli.browser_cli
+    e: browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    _make_args(ctx:Any)
+    browser()
+    browser_list(ctx:Any)
+    browser_assign(ctx:Any;profile:str;account:str)
+    browser_sync(ctx:Any;vm_id:str)
+    browser_snapshot(ctx:Any;vm_id:str)
+  src/proxym/cli/_groups/context_ctl.py:
+    i: click,proxym.cli.context_cli
+    e: context,context_delta,context_detect,context_stats,context_sessions,context_mcp
+    _make_args(ctx:Any)
+    context()
+    context_delta(ctx:Any;project_id;diff_text;file;version;token_estimate)
+    context_detect(ctx:Any;message;system_prompt;paths)
+    context_stats(ctx:Any;fmt:str)
+    context_sessions(ctx:Any;fmt:str)
+    context_mcp(ctx:Any;fmt:str)
+  src/proxym/cli/_groups/diagnostics_ctl.py:
+    i: click,proxym.cli.diag_cli
+    e: tests,tests_status,tests_vscode,tests_proxy,tests_providers,tests_extensions,tests_agent_setup,tests_agent
+    _make_args(ctx:Any)
+    tests()
+    tests_status(ctx:Any;fmt:str)
+    tests_vscode(ctx:Any)
+    tests_proxy(ctx:Any)
+    tests_providers(ctx:Any;fmt:str)
+    tests_extensions(ctx:Any;fmt:str)
+    tests_agent_setup(ctx:Any)
+  src/proxym/cli/_groups/tickets_ctl.py:
+    i: click,proxym.cli.tickets
+    e: ticket,ticket_list,ticket_create,ticket_show,ticket_update,ticket_assign,ticket_comment,ticket_delete
+    _make_args(ctx:Any)
+    ticket()
+    ticket_list(ctx:Any;status;tool;sprint;priority;tag)
+    ticket_create(ctx:Any;title;description;type;priority;sprint;...+1)
+    ticket_show(ctx:Any;ticket_id)
+    ticket_update(ctx:Any;ticket_id;title;status;priority;type;...+1)
+    ticket_assign(ctx:Any;ticket_id;tool;mode;model)
+    ticket_comment(ctx:Any;ticket_id;author;content)
+  src/proxym/cli/_groups/vms_ctl.py:
+    i: click,proxym.cli.vms_cli
+    e: vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot
+    _make_args(ctx:Any)
+    vm()
+    vm_list(ctx:Any)
+    vm_create(ctx:Any;name:str;tool:str;account:str;mount:str;project:str;...+1)
+    vm_start(ctx:Any;vm_id:str)
+    vm_stop(ctx:Any;vm_id:str;force:bool)
+    vm_pause(ctx:Any;vm_id:str)
+    vm_resume(ctx:Any;vm_id:str)
+  src/proxym/cli/_groups/vscode_ctl.py:
+    i: click,proxym.cli.vscode_cli
+    e: vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
+    _make_args(ctx:Any)
+    vscode()
+    vscode_start(ctx:Any)
+    vscode_stop(ctx:Any)
+    vscode_open(ctx:Any)
+    vscode_logs(ctx:Any)
+    vscode_status_cmd(ctx:Any)
+    vscode_build(ctx:Any)
   src/proxym/cli/accounts.py:
     i: proxym.cli._client.{make_client,print_table}
     e: cmd_accounts_list,cmd_accounts_add,cmd_accounts_costs,cmd_accounts_get,cmd_accounts_delete,cmd_accounts_bind_tool
@@ -411,16 +506,16 @@ D:
     select_tools(context:ProjectContext;analysis:Any=None;available_servers:Any=None)->list[str]
     _detect_intent(analysis:AnalysisResult)->list[str]
   src/proxym/ctl.py:
-    i: click,proxym.cli,proxym.config.get_settings,types.SimpleNamespace
-    e: cli,serve,status,models,chat,accounts,accounts_list,accounts_add
+    i: click,proxym.cli.{chat_cli,system_cli},proxym.cli._groups.accounts_ctl.accounts,proxym.cli._groups.browser_ctl.browser,proxym.cli._groups.tickets_ctl.ticket,proxym.cli._groups.vms_ctl.vm,proxym.cli._groups.vscode_ctl.vscode,proxym.config.get_settings,types.SimpleNamespace
+    e: cli,serve,status,models,chat,logs_cmd,providers_cmd,routing_test_cmd
     _make_args(ctx:Any)->SimpleNamespace
     cli(ctx:Any;proxy:Any;key:Any;fmt:str)
     serve(host:Any;port:Any;reload:bool)
     status(ctx:Any;fmt:str)
     models(ctx:Any;fmt:str)
     chat(ctx:Any;voice:bool;tts:bool)
-    accounts()
-    accounts_list(ctx:Any)
+    logs_cmd(ctx:Any;lines:int;level:Any)
+    providers_cmd(ctx:Any)
   src/proxym/dashboard/_accounts.py:
     i: fastapi.{APIRouter,HTTPException},proxym.accounts,pydantic.BaseModel
     e: CreateAccountReq,BindToolReq,list_accounts,create_account,get_account,delete_account,bind_tool
@@ -479,7 +574,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _api,_key,_headers,_debug
+    e: _debug,_api,_headers,_key
     _api()
     _key()
     _debug()
@@ -488,7 +583,7 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountRow,NewAccountForm,AccountsPanel
+    e: NewAccountForm,AccountRow,AccountsPanel
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -496,7 +591,7 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentTest,DiagAgentSetup
+    e: DiagAgentSetup,DiagAgentTest
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
@@ -504,7 +599,7 @@ D:
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagCopilot,DiagExtensions
+    e: DiagExtensions,DiagCopilot
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
@@ -512,16 +607,16 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagRow,_diagWarnBadge,_diagBadge
+    e: _diagWarnBadge,_diagBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,LogRow,LogPanel
+    e: LogRow,useLogFilter,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -529,14 +624,14 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: OverviewTab,BudgetCards,CostSummary,ProvidersCard,SystemCard
+    e: ProvidersCard,BudgetCards,CostSummary,SystemCard,OverviewTab
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/tickets.jsx:
-    e: useTickets,TicketsPanel,SprintCard,CreateTicketForm,TicketCard,CreateSprintForm
+    e: CreateTicketForm,TicketsPanel,TicketCard,CreateSprintForm,SprintCard,useTickets
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -544,13 +639,13 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,StatusBadge,StateBadge,CostBar
+    e: StatusBadge,CostBar,StateBadge,Card
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByName,useVMSelection,useVMSort,_compareByCreated,VMCard,VMsPanel,_compareByLastStarted,_compareBySize
+    e: _compareBySize,_compareByName,VMsPanel,useVMSort,useVMSelection,_compareByCreated,_compareByState,_compareByLastStarted
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -560,7 +655,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: apiCall,matchDSL,VoiceChat,executeDSL
+    e: matchDSL,VoiceChat,apiCall,executeDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -570,7 +665,7 @@ D:
     stopSpeaking()
     stopAll()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useProviders,useResources,useLogs,useBudget,useModels,useHealth,useDashboardData
+    e: useResources,useDashboardData,useLogs,useProviders,useBudget,useModels,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -590,7 +685,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDuration,formatDate
+    e: formatSize,formatDate,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -599,6 +694,47 @@ D:
     e: lifespan,cli
     lifespan(app:FastAPI)
     cli()
+  src/proxym/mcp/_helpers.py:
+    _get_dashboard()
+    _get_tickets()
+    _get_orchestrator()
+  src/proxym/mcp/_tools_accounts.py:
+    i: fastapi.APIRouter,proxym.mcp._helpers._get_dashboard,pydantic.{BaseModel,Field},typing.Any
+    e: AccountAddRequest,tool_account_list,tool_account_costs,tool_account_add,TOOL_SCHEMA_ACCOUNTS
+    AccountAddRequest: 
+    tool_account_list()->dict[str, Any]
+    tool_account_costs()->dict[str, Any]
+    tool_account_add(req:AccountAddRequest)->dict[str, Any]
+  src/proxym/mcp/_tools_system.py:
+    i: structlog,fastapi.{APIRouter,Query},proxym.mcp._helpers._get_dashboard,typing.{Annotated,Any}
+    e: tool_status,tool_logs,tool_models,TOOL_SCHEMA_SYSTEM
+    tool_status()->dict[str, Any]
+    tool_logs(lines:Annotated[int;Any]=50;level:Annotated[str;Any]='all')->dict[str, Any]
+    tool_models()->dict[str, Any]
+  src/proxym/mcp/_tools_tickets.py:
+    i: structlog,fastapi.{APIRouter,Query},proxym.mcp._helpers._get_tickets,pydantic.{BaseModel,Field},typing.Any
+    e: TicketCreateRequest,TicketAssignRequest,SprintCreateRequest,tool_ticket_list,tool_ticket_create,tool_ticket_assign,tool_ticket_board,tool_sprint_create
+    TicketCreateRequest: 
+    TicketAssignRequest: 
+    SprintCreateRequest: 
+    tool_ticket_list(sprint_id:Any=Query(None);status:Any=Query(None);tool:Any=Query(None))->dict[str, Any]
+    tool_ticket_create(req:TicketCreateRequest)->dict[str, Any]
+    tool_ticket_assign(req:TicketAssignRequest)->dict[str, Any]
+    tool_ticket_board(sprint_id:Any=Query(None))->dict[str, Any]
+    tool_sprint_create(req:SprintCreateRequest)->dict[str, Any]
+  src/proxym/mcp/_tools_vm.py:
+    i: structlog,fastapi.APIRouter,proxym.mcp._helpers.{_get_dashboard,_get_orchestrator},pydantic.{BaseModel,Field},typing.Any
+    e: _VM_ID_DESC,VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,tool_vm_list,tool_vm_create,tool_vm_start
+    VMCreateRequest: 
+    VMActionRequest: 
+    VMSnapshotRequest: 
+    VMSwitchRequest: 
+    tool_vm_list()->dict[str, Any]
+    tool_vm_create(req:VMCreateRequest)->dict[str, Any]
+    tool_vm_start(req:VMActionRequest)->dict[str, Any]
+    tool_vm_stop(req:VMActionRequest)->dict[str, Any]
+    tool_vm_snapshot(req:VMSnapshotRequest)->dict[str, Any]
+    tool_vm_switch_project(req:VMSwitchRequest)->dict[str, Any]
   src/proxym/mcp/client.py:
     i: httpx,structlog,dataclasses.{dataclass,field},proxym.mcp.registry.{MCPServerSpec,MCPTransport}
     e: MCPToolResult,MCPClient
@@ -614,22 +750,6 @@ D:
     i: structlog,proxym.context._context.ProjectContext,proxym.context.tool_selector.select_tools,proxym.mcp.registry.{MCPRegistry,MCPServerSpec},proxym.router.AnalysisResult
     e: MCPRouter
     MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate M...
-  src/proxym/mcp/self_server.py:
-    i: structlog,fastapi.{APIRouter,Query},pydantic.{BaseModel,Field},typing.{Annotated,Any}
-    e: _VM_ID_DESC,VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,AccountAddRequest,TicketCreateRequest,TicketAssignRequest
-    VMCreateRequest: 
-    VMActionRequest: 
-    VMSnapshotRequest: 
-    VMSwitchRequest: 
-    AccountAddRequest: 
-    _get_dashboard()
-    _get_tickets()
-    _get_orchestrator()
-    tool_vm_list()->dict[str, Any]
-    tool_vm_create(req:VMCreateRequest)->dict[str, Any]
-    tool_vm_start(req:VMActionRequest)->dict[str, Any]
-    tool_vm_stop(req:VMActionRequest)->dict[str, Any]
-    tool_vm_snapshot(req:VMSnapshotRequest)->dict[str, Any]
   src/proxym/middleware/__init__.py:
     i: time,structlog,proxym.config.get_settings,starlette.middleware.base.{BaseHTTPMiddleware,RequestResponseEndpoint},starlette.requests.Request,starlette.responses.Response
     e: AuthMiddleware,CostTrackingMiddleware
@@ -745,7 +865,7 @@ D:
     client()
     authed_client()
   tests/gui/test_gui_accounts.py:
-    i: asyncio,pytest,playwright.async_api.async_playwright
+    i: asyncio,pytest,playwright.async_api.{PlaywrightError,async_playwright}
     e: browser,page,server,TestDashboardAccounts
     TestDashboardAccounts: test_account_creation_form(2),test_accounts_list_displays_correctly(2)  # Test account creation form functional...
     browser()
@@ -756,14 +876,14 @@ D:
     e: TestDashboardBase
     TestDashboardBase: client(0),test_dashboard_ui_serves_html(1),test_dashboard_jsx_serves_javascript(1),test_dashboard_api_no_auth_required(1),test_dashboard_system_status_structure(1)  # Test suite for dashboard base functio...
   tests/gui/test_gui_components.py:
-    i: asyncio,pytest,playwright.async_api.async_playwright
+    i: asyncio,pytest,playwright.async_api.{PlaywrightError,async_playwright}
     e: browser,page,server,TestDashboardComponents
     TestDashboardComponents: test_connection_status(2),test_responsive_design(2),test_vms_panel_display(2),test_models_panel_display(2)  # Test dashboard UI components.
     browser()
     page(browser)
     server()
   tests/gui/test_gui_navigation.py:
-    i: asyncio,pytest,playwright.async_api.async_playwright
+    i: asyncio,pytest,playwright.async_api.{PlaywrightError,async_playwright}
     e: browser,page,server,TestDashboardNavigation
     TestDashboardNavigation: test_dashboard_loads(2),test_tab_navigation(2)  # Test dashboard navigation functionality.
     browser()
@@ -779,17 +899,18 @@ D:
     TestDashboardHTMLIntegrity: client(0),test_html_loads_voice_jsx(1),test_html_loads_diagnostics_jsx(1),test_html_no_duplicate_diagnostics_scripts(1),test_html_script_load_order(1)  # Test that dashboard.html loads all re...
     _get_master_key()->str
   tests/gui/test_gui_vscode.py:
-    i: json,os,time,httpx,pytest,playwright.sync_api.{Page,expect,sync_playwright}
+    i: json,os,shutil,time,httpx,pytest,playwright.sync_api.{Page,expect,sync_playwright}
     e: VSCODE_URL,VSCODE_PASSWORD,PROXY_URL,PROXY_API_KEY,REQUIRED_EXTENSIONS,VSIX_ONLY_EXTENSIONS,CONFLICTING_EXTENSIONS,VSCODE_PROJECT_URL
     TestVSCodeLogin: test_login_page_loads(2),test_login_page_shows_branding(2),test_wrong_password_rejected(2),test_correct_password_opens_editor(1)  # Test VS Code Web login flow.
     TestVSCodeExtensions: test_extensions_installed_via_docker(1),test_roo_code_extension_status(1)  # Verify all required extensions are in...
     TestLLMConfig: test_settings_json_has_roo_code_config(1),test_settings_has_mode_configs(1),test_settings_has_mcp_server(1),test_settings_has_trust_disabled(1),test_settings_has_dark_theme(1)  # Verify VS Code settings have correct...
     TestProxyLLM: test_proxy_health(1),test_proxy_models_available(1),test_proxy_chat_completion(1),test_proxy_reachable_from_vscode_container(2)  # Test that the proxy actually routes L...
     TestRooCodeAgent: test_roo_code_sidebar_loads(2),test_roo_code_api_connectivity(2),test_roo_code_keybindings_configured(1),test_workspace_project_mounted(1)  # Test that Roo Code agent can interact...
+    _e2e_enabled()->bool
     _wait_for_service(url:str;timeout:int=30)->bool
-    browser_ctx()
     vscode_ready()
     proxy_ready()
+    browser_ctx()
     logged_in_page(browser_ctx;vscode_ready)
   tests/test_accounts.py:
     i: json,pytest,proxym.accounts
@@ -893,7 +1014,7 @@ D:
     e: TestDashboardGUI
     TestDashboardGUI: setup_method(1),test_dashboard_ui_serves_html(0),test_dashboard_jsx_serves_javascript(0),test_dashboard_api_no_auth_required(0),test_dashboard_system_status_structure(0)  # Test suite for dashboard GUI function...
   tests/test_dashboard_gui.py:
-    i: pytest,fastapi.testclient.TestClient,playwright.async_api.async_playwright,unittest.mock.patch
+    i: asyncio,os,pytest,fastapi.testclient.TestClient,playwright.async_api.async_playwright,unittest.mock.patch
     e: AUTH,event_loop,browser,page,test_client,server,TestDashboardGUI,expect
     TestDashboardGUI: test_dashboard_loads(2),test_tab_navigation(2),test_account_creation_form(2),test_connection_status(2),test_responsive_design(2)  # Test dashboard GUI functionality.
     event_loop()
@@ -920,7 +1041,7 @@ D:
     e: TestDashboardLive
     TestDashboardLive: setup_method(0),teardown_method(0),test_live_server_health(0),test_dashboard_ui_live(0),test_dashboard_jsx_live(0)  # Live integration tests for dashboard.
   tests/test_dashboard_performance.py:
-    i: pytest,asyncio,time,fastapi.testclient.TestClient,playwright.async_api.async_playwright,unittest.mock.patch
+    i: asyncio,os,time,pytest,fastapi.testclient.TestClient,playwright.async_api.{Error,async_playwright},unittest.mock.patch
     e: AUTH,event_loop,browser,page,test_client,server,TestDashboardPerformance
     TestDashboardPerformance: test_page_load_performance(2),test_multiple_tab_switching_performance(2),test_form_submission_performance(2),test_large_content_rendering(2),test_memory_usage_simulation(2)  # Performance tests for dashboard funct...
     event_loop()

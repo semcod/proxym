@@ -33,6 +33,36 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
 
+## [0.1.27] - 2026-03-23
+
+### Docs
+- Update docs/README.md
+- Update project/README.md
+- Update project/context.md
+
+### Test
+- Update tests/gui/test_gui_accounts.py
+- Update tests/gui/test_gui_components.py
+- Update tests/gui/test_gui_navigation.py
+- Update tests/gui/test_gui_voice_diag.py
+- Update tests/gui/test_gui_vscode.py
+- Update tests/test_dashboard_gui.py
+- Update tests/test_dashboard_integration.py
+- Update tests/test_dashboard_performance.py
+
+### Other
+- Update project/analysis.toon
+- Update project/calls.mmd
+- Update project/calls.png
+- Update project/compact_flow.mmd
+- Update project/compact_flow.png
+- Update project/dashboard.html
+- Update project/evolution.toon
+- Update project/flow.mmd
+- Update project/flow.png
+- Update project/flow.toon
+- ... and 8 more files
+
 ## [0.1.26] - 2026-03-23
 
 ### Test

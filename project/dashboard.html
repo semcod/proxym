@@ -60,17 +60,17 @@
 <p style="color:var(--muted);font-size:.85rem;">
   Analyzed 2026-03-23 by code2llm
   &nbsp;·&nbsp; Primary language: <strong>python</strong>
-  &nbsp;·&nbsp; Python: 71, JavaScript: 21, Shell: 5
+  &nbsp;·&nbsp; Python: 84, JavaScript: 21, Shell: 5
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">838</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">846</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">80</div><div class="label">Classes</div></div>
-  <div class="card"><div class="value">83</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">26,684</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">94</div><div class="label">Files</div></div>
+  <div class="card"><div class="value">27,217</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">3.6</div><div class="label">Avg CC</div></div>
-  <div class="card"><div class="value">47</div><div class="label">Critical (CC≥10)</div></div>
+  <div class="card"><div class="value">48</div><div class="label">Critical (CC≥10)</div></div>
   <div class="card"><div class="value">0</div><div class="label">Duplicates</div></div>
   <div class="card"><div class="value">0</div><div class="label">Cycles</div></div>
 </div>
@@ -96,18 +96,18 @@
     <canvas id="evoChart" height="200"></canvas>
   </div>
   <div>
-    <h2>Top Modules (97)</h2>
+    <h2>Top Modules (110)</h2>
     <div class="card"><div class="table-wrap">
     <table>
       <thead><tr><th>Module</th><th>Path</th><th style="text-align:right">Lines</th><th style="text-align:right">Funcs</th><th style="text-align:right">Classes</th><th style="text-align:right">CC max</th></tr></thead>
       <tbody>
             <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>ctl.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym</td>
-                <td style="text-align:right">895</td>
-                <td style="text-align:right">81</td>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>diagnostics.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
+                <td style="text-align:right">744</td>
+                <td style="text-align:right">18</td>
                 <td style="text-align:right">0</td>
-                <td style="text-align:right">7</td>
+                <td style="text-align:right">15</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>coverage_html_cb_dd2e7eb5.js</td>
@@ -116,22 +116,6 @@
                 <td style="text-align:right">65</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">21</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>diagnostics.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
-                <td style="text-align:right">715</td>
-                <td style="text-align:right">18</td>
-                <td style="text-align:right">0</td>
-                <td style="text-align:right">14</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>self_server.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/mcp</td>
-                <td style="text-align:right">533</td>
-                <td style="text-align:right">20</td>
-                <td style="text-align:right">8</td>
-                <td style="text-align:right">4</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>voice.jsx</td>
@@ -260,6 +244,22 @@
                 <td style="text-align:right">12</td>
                 <td style="text-align:right">2</td>
                 <td style="text-align:right">7</td>
+            </tr>
+            <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>completions.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
+                <td style="text-align:right">243</td>
+                <td style="text-align:right">9</td>
+                <td style="text-align:right">0</td>
+                <td style="text-align:right">23</td>
+            </tr>
+            <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_lifecycle.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/virt</td>
+                <td style="text-align:right">233</td>
+                <td style="text-align:right">12</td>
+                <td style="text-align:right">1</td>
+                <td style="text-align:right">7</td>
             </tr></tbody>
     </table>
     </div></div>
@@ -294,17 +294,17 @@
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
+                <td>chat_completions</td>
+                <td>high_fan_out</td>
+                <td>33</td>
+                <td>10</td>
+            </tr>
+            <tr class="critical">
+                <td><span class="badge critical">critical</span></td>
                 <td>VMsPanel</td>
                 <td>cc_exceeded</td>
                 <td>32</td>
                 <td>15</td>
-            </tr>
-            <tr class="critical">
-                <td><span class="badge critical">critical</span></td>
-                <td>chat_completions</td>
-                <td>high_fan_out</td>
-                <td>32</td>
-                <td>10</td>
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
@@ -345,7 +345,7 @@
                 <td><span class="badge error">error</span></td>
                 <td>chat_completions</td>
                 <td>cc_exceeded</td>
-                <td>21</td>
+                <td>23</td>
                 <td>15</td>
             </tr>
             <tr class="error">
@@ -393,7 +393,7 @@
             </tr>
             <tr>
                 <td><strong>chat_completions</strong></td>
-                <td>32</td>
+                <td>33</td>
                 <td>OpenAI-compatible chat completions with intelligent routing.
 
 Extra headers:
@@ -493,49 +493,49 @@ Extra headers:
             </tr>
             <tr>
                 <td>8</td>
-                <td>Split god module src/proxym/api/diagnostics.py (715L, 0 classes)</td>
+                <td>Split god module src/proxym/api/diagnostics.py (744L, 0 classes)</td>
                 <td><span class="badge high">high</span></td>
                 <td>high</td>
             </tr>
             <tr>
                 <td>9</td>
-                <td>Split god module src/proxym/ctl.py (895L, 0 classes)</td>
-                <td><span class="badge high">high</span></td>
-                <td>high</td>
-            </tr>
-            <tr>
-                <td>10</td>
-                <td>Split god module src/proxym/mcp/self_server.py (533L, 8 classes)</td>
-                <td><span class="badge high">high</span></td>
-                <td>high</td>
-            </tr>
-            <tr>
-                <td>11</td>
                 <td>Split TicketManager.list_tickets (CC=17 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>12</td>
-                <td>Split chat_completions (CC=21 → target CC<10)</td>
+                <td>10</td>
+                <td>Split chat_completions (CC=23 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>13</td>
+                <td>11</td>
+                <td>Split _check_providers_config (CC=15 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>12</td>
                 <td>Split table (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>14</td>
+                <td>13</td>
                 <td>Split table_body_rows (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>15</td>
+                <td>14</td>
                 <td>Split no_rows (CC=21 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Split footer (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr></tbody>
@@ -544,7 +544,7 @@ Extra headers:
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-23 09:10</footer>
+<footer>Generated by code2llm on 2026-03-23 09:25</footer>
 
 <script>
 const evoCtx = document.getElementById('evoChart').getContext('2d');
@@ -554,7 +554,7 @@ new Chart(evoCtx, {
     labels: ['2026-03-21', '2026-03-22', '2026-03-23'],
     datasets: [
       { label: 'CC avg', data: [3.3, 3.6, 3.6], borderColor: '#3b82f6', tension: .3, yAxisID: 'y' },
-      { label: 'Critical', data: [12, 31, 47], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
+      { label: 'Critical', data: [12, 31, 48], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
     ]
   },
   options: {
@@ -575,7 +575,7 @@ new Chart(langCtx, {
   data: {
     labels: ['Python', 'JavaScript', 'Shell'],
     datasets: [{
-      data: [71, 21, 5],
+      data: [84, 21, 5],
       backgroundColor: ['#3572A5', '#f7df1e', '#89e051'],
       borderColor: 'var(--border)', borderWidth: 1
     }]
@@ -593,8 +593,8 @@ const modLinesCtx = document.getElementById('modLinesChart').getContext('2d');
 new Chart(modLinesCtx, {
   type: 'bar',
   data: {
-    labels: ['ctl.py', 'coverage_html_cb_dd2e7eb5.js', 'diagnostics.py', 'self_server.py', 'voice.jsx', 'tickets.jsx', '__init__.py', '__init__.py', '__init__.py', 'entrypoint.sh', '__init__.py', 'tickets.py', 'browser_profiles.py', 'tickets.py', 'frontend.py'],
-    datasets: [{ label: 'Lines', data: [895, 735, 715, 533, 521, 471, 355, 346, 333, 333, 331, 329, 325, 311, 302],
+    labels: ['diagnostics.py', 'coverage_html_cb_dd2e7eb5.js', 'voice.jsx', 'tickets.jsx', '__init__.py', '__init__.py', '__init__.py', 'entrypoint.sh', '__init__.py', 'tickets.py', 'browser_profiles.py', 'tickets.py', 'frontend.py', '_pipeline.py', 'dsl.py'],
+    datasets: [{ label: 'Lines', data: [744, 735, 521, 471, 355, 346, 333, 333, 331, 329, 325, 311, 302, 299, 287],
       backgroundColor: '#3b82f6'
     }]
   },
@@ -613,8 +613,8 @@ const modFuncsCtx = document.getElementById('modFuncsChart').getContext('2d');
 new Chart(modFuncsCtx, {
   type: 'bar',
   data: {
-    labels: ['ctl.py', 'coverage_html_cb_dd2e7eb5.js', 'voice.jsx', 'vms.jsx', 'useDashboardData.js', 'frontend.py', 'tickets.jsx', 'tickets.py', '__init__.py', 'self_server.py', 'diagnostics.py', 'clonebox_adapter.py', '_pipeline.py', '__init__.py', 'strategy.py'],
-    datasets: [{ label: 'Functions', data: [81, 65, 46, 30, 25, 24, 20, 20, 20, 20, 18, 17, 16, 14, 14],
+    labels: ['coverage_html_cb_dd2e7eb5.js', 'voice.jsx', 'vms.jsx', 'useDashboardData.js', 'frontend.py', 'tickets.jsx', 'tickets.py', '__init__.py', 'diagnostics.py', 'clonebox_adapter.py', 'tickets_ctl.py', '_pipeline.py', 'diagnostics_ctl.py', 'vms_ctl.py', '__init__.py'],
+    datasets: [{ label: 'Functions', data: [65, 46, 30, 25, 24, 20, 20, 20, 18, 17, 17, 16, 16, 16, 14],
       backgroundColor: '#22c55e'
     }]
   },

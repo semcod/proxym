@@ -157,6 +157,16 @@ class TestDiagnosticsBackend:
         assert "tests" in data
         assert isinstance(data["tests"], list)
 
+        # Normalized per-test fields required by the dashboard UI.
+        for t in data["tests"]:
+            assert "service" in t
+            assert "passed" in t
+            assert isinstance(t["passed"], bool)
+            assert "message" in t
+            assert isinstance(t["message"], str)
+            assert "issues" in t
+            assert isinstance(t["issues"], list)
+
     def test_tests_status_has_all_services(self, client):
         """GET /tests/status should check all 8 services."""
         response = client.get("/tests/status")

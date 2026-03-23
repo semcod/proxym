@@ -1,4 +1,4 @@
-# proxy/flow | 838 func | 12 pipelines | 10 hub-types | 2026-03-23
+# proxy/flow | 846 func | 12 pipelines | 10 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:1, IO:4, Unknown:7):
   Src [Unknown]: ? → ?
@@ -12,13 +12,13 @@ PIPELINES[12] (Core:1, IO:4, Unknown:7):
               PURITY: 5/7 pure  BOTTLENECK: detect_project(CC=8)
 
   Src [IO]: Request → None
-              → chat_completions(request:Request, x_task_tier:str | None) CC=21   IO  !! ▶
+              → chat_completions(request:Request, x_task_tier:str | None) CC=23   IO  !! ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
               → _analyze_request(messages, x_task_tier:str | None) CC=1    pure
               → analyze_request(messages:list[dict] | str) → AnalysisResult CC=7    pure
               → _apply_heuristics(user_text:str, all_text:str, file_count:int, context_tokens:int, tier_scores:dict[TaskTier, float], caps:set[Capability], signals:list[str]) → None CC=1    pure
               → _keyword_signals(user_text:str, all_text:str, tier_scores:dict, caps:set, signals:list) → None CC=9    mutation ■
-              PURITY: 4/6 pure  BOTTLENECK: chat_completions(CC=21)
+              PURITY: 4/6 pure  BOTTLENECK: chat_completions(CC=23)
 
   Src [Unknown]: Request → ?
               → detect_context(request:Request)         CC=5    mutation ▶
@@ -106,7 +106,7 @@ PIPELINES[12] (Core:1, IO:4, Unknown:7):
 
 TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=54   !! mutation-heavy
-  chat_completions(request:Request, x_task_tier:str | None) fan=32   !! mutation-heavy
+  chat_completions(request:Request, x_task_tier:str | None) fan=33   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
   useDashboardData()                                      fan=20   !! side-effects
@@ -116,10 +116,10 @@ TRANSFORMS (fan-out ≥10):
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
   ollama_status()                                         fan=17   fan=17
   VMsPanel()                                              fan=17   fan=17
-  analyze_request(messages:list[dict] | str) → AnalysisResult fan=16   fan=16
   _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
+  analyze_request(messages:list[dict] | str) → AnalysisResult fan=16   fan=16
+  _check_providers_config() → dict[str, Any]              fan=15   fan=15
   sortColumn()                                            fan=15   fan=15
-  table()                                                 fan=15   fan=15
 
 CONTRACTS:
   Pipeline: Src
@@ -159,7 +159,7 @@ CONTRACTS:
       IN:  request:Request, x_task_tier:str | None
       OUT: None
       SIDE-EFFECT: IO(execute, dumps); generator
-      SMELL: CC=21 → split
+      SMELL: CC=23 → split
 
     _route_to_model(messages, model:str | None, x_task_tier:str | None)
       IN:  messages, model:str | None, x_task_tier:str | None
@@ -436,14 +436,14 @@ CONTRACTS:
       SIDE-EFFECT: cache(calls:cache)
 
 
-DATA_TYPES (by cross-function usage) [434 annotated, 6 inferred / 838 functions]:
-  str                  consumed:208 produced:40   !! HUB-TYPE → split interface
-  click.Context        consumed:71  produced:0    !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [442 annotated, 6 inferred / 846 functions]:
+  str                  consumed:209 produced:40   !! HUB-TYPE → split interface
+  click.Context        consumed:78  produced:0    !! HUB-TYPE → split interface
   str | None           consumed:46  produced:7    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:6   produced:42 
   int                  consumed:34  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:10  produced:26   !! HUB-TYPE → split interface
-  dict                 consumed:19  produced:14   !! HUB-TYPE → split interface
+  dict                 consumed:20  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:15  produced:9    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
@@ -456,12 +456,12 @@ DATA_TYPES (by cross-function usage) [434 annotated, 6 inferred / 838 functions]
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   ProjectContext       consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
-  Account              consumed:2   produced:2    narrow scope
+  set[str] | None      consumed:4   produced:0    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 208 consumers → split into:
+    str → 209 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    click.Context → 71 consumers → split into:
+    click.Context → 78 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     str | None → 46 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -469,7 +469,7 @@ DATA_TYPES (by cross-function usage) [434 annotated, 6 inferred / 838 functions]
       - (analyze consumers to suggest sub-interfaces)
     bool → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict → 19 consumers → split into:
+    dict → 20 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
     list[str] → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -483,8 +483,8 @@ DATA_TYPES (by cross-function usage) [434 annotated, 6 inferred / 838 functions]
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, get_logs, list_tools, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies
   Cache:     ct, get, post, r, stored_list, apiCall, processInput, ctrl, res
-  Mutation:  _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, _make_args, projects_cmd, get_settings, _accounts
-  Pure:      check_voice_deps, dashboard_root, system_status, cost_summary, cli, serve, status, models, chat, accounts
+  Mutation:  _make_args, projects_cmd, _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, get_settings, _accounts
+  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, dashboard_root
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
