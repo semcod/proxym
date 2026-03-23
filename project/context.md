@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 94
-- **Lines**: 27217
-- **Functions**: 846
-- **Classes**: 80
+- **Files**: 102
+- **Lines**: 28773
+- **Functions**: 934
+- **Classes**: 97
 - **Avg CC**: 3.6
-- **Critical (CC≥10)**: 48
+- **Critical (CC≥10)**: 49
 
 ## Architecture
 
@@ -55,7 +55,7 @@
 
 - `__init__.py` — 346L, 20 methods, CC↑10
 
-### src/proxym/api/ (11 files, 2470L, 111 functions)
+### src/proxym/api/ (11 files, 2479L, 111 functions)
 
 - `completions.py` — 243L, 9 methods, CC↑23
 - `diagnostics.py` — 744L, 18 methods, CC↑15
@@ -94,23 +94,23 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (9 files, 1170L, 79 functions)
+### src/proxym/dashboard/ (10 files, 1342L, 92 functions)
 
 - `tickets.py` — 329L, 20 methods, CC↑17
 - `_system.py` — 162L, 7 methods, CC↑13
-- `panel.jsx` — 36L, 6 methods, CC↑10
+- `panel.jsx` — 37L, 6 methods, CC↑11
 - `_vms.py` — 175L, 12 methods, CC↑7
 - `_costs.py` — 75L, 4 methods, CC↑4
-- _4 more files_
+- _5 more files_
 
-### src/proxym/dashboard/components/ (10 files, 1899L, 136 functions)
+### src/proxym/dashboard/components/ (11 files, 2152L, 154 functions)
 
 - `voice.jsx` — 521L, 46 methods, CC↑70
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
 - `diagnostics.jsx` — 149L, 8 methods, CC↑26
 - `tickets.jsx` — 471L, 20 methods, CC↑20
-- _5 more files_
+- _6 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -141,6 +141,12 @@
 
 - `__init__.py` — 70L, 4 methods, CC↑6
 
+### src/proxym/observability/ (3 files, 577L, 28 functions)
+
+- `__init__.py` — 278L, 8 methods, CC↑7
+- `watchdog.py` — 206L, 13 methods, CC↑7
+- `health_events.py` — 93L, 7 methods, CC↑6
+
 ### src/proxym/providers/ (1 files, 331L, 4 functions)
 
 - `__init__.py` — 331L, 4 methods, CC↑8
@@ -149,6 +155,12 @@
 
 - `__init__.py` — 355L, 14 methods, CC↑9
 - `strategy.py` — 263L, 14 methods, CC↑9
+
+### src/proxym/tools/ (3 files, 625L, 29 functions)
+
+- `__init__.py` — 227L, 9 methods, CC↑7
+- `adapters.py` — 184L, 8 methods, CC↑5
+- `executor.py` — 214L, 12 methods, CC↑5
 
 ### src/proxym/virt/ (13 files, 1598L, 69 functions)
 
@@ -193,6 +205,7 @@
 - **ProjectsConfig** (class, CC̄=9.0)
 - **_StateMixin** (class, CC̄=5.0)
 - **_SnapshotMixin** (class, CC̄=5.0)
+- **AiderAdapter** (class, CC̄=5.0)
 
 ## Hotspots (High Fan-Out)
 

@@ -101,7 +101,28 @@ async def lifespan(app: FastAPI):
     litellm.drop_params = True
     litellm.set_verbose = False
 
+    # Start health watchdog
+    if settings.watchdog_enabled:
+        from proxym.observability.watchdog import HealthWatchdog
+
+        repair_callback = None
+        if settings.repair_enabled and settings.repair_mode == "auto":
+            from proxym.observability.repair_agent import RepairAgent
+            agent = RepairAgent(mode="auto")
+            repair_callback = agent.diagnose_and_repair
+
+        watchdog = HealthWatchdog(
+            interval_seconds=settings.watchdog_interval,
+            repair_callback=repair_callback,
+        )
+        await watchdog.start()
+        app.state.watchdog = watchdog  # type: ignore[attr-defined]
+
     yield
+
+    # Shutdown watchdog
+    if hasattr(app.state, "watchdog"):
+        await app.state.watchdog.stop()
 
     logger.info("proxy_stopped")
 
@@ -116,8 +137,10 @@ app = FastAPI(
 # Mount sub-routers
 from proxym.dashboard import router as dashboard_router
 from proxym.mcp.self_server import router as self_mcp_router
+from proxym.api.observability_api import router as obs_router
 app.include_router(dashboard_router)
 app.include_router(self_mcp_router)
+app.include_router(obs_router)
 app.include_router(system_router)
 app.include_router(frontend_router)
 app.include_router(context_router)

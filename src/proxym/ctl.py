@@ -186,6 +186,7 @@ from proxym.cli._groups.vscode_ctl import vscode           # noqa: E402
 from proxym.cli._groups.tickets_ctl import ticket, sprint  # noqa: E402
 from proxym.cli._groups.diagnostics_ctl import tests, diagnose  # noqa: E402
 from proxym.cli._groups.context_ctl import context         # noqa: E402
+from proxym.cli._groups.tools_ctl import tools             # noqa: E402
 
 cli.add_command(accounts)
 cli.add_command(vm)
@@ -196,6 +197,7 @@ cli.add_command(sprint)
 cli.add_command(tests)
 cli.add_command(diagnose)
 cli.add_command(context)
+cli.add_command(tools)
 
 # CLI entry point
 main = cli

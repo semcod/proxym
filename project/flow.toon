@@ -1,6 +1,6 @@
-# proxy/flow | 846 func | 12 pipelines | 10 hub-types | 2026-03-23
+# proxy/flow | 934 func | 12 pipelines | 10 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:1, IO:4, Unknown:7):
+PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [Unknown]: ? → ?
               → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
               → _build_context() → None                 CC=2    mutation
@@ -10,6 +10,15 @@ PIPELINES[12] (Core:1, IO:4, Unknown:7):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 5/7 pure  BOTTLENECK: detect_project(CC=8)
+
+  Src [Core]: ? → ?
+              → start() → None                          CC=2    mutation ▶
+              → _worker_loop() → None                   CC=4    pure
+              → _execute_job(job:ToolJob) → None        CC=5    pure
+              → get_adapter(tool_name:str) → BaseAdapter | None CC=3    pure
+              → get(cls) → ToolRegistry                 CC=2    pure
+              → cls()                                   CC=3    pure ■
+              PURITY: 5/6 pure  BOTTLENECK: _execute_job(CC=5)
 
   Src [IO]: Request → None
               → chat_completions(request:Request, x_task_tier:str | None) CC=23   IO  !! ▶
@@ -95,14 +104,6 @@ PIPELINES[12] (Core:1, IO:4, Unknown:7):
               → apiCall()                               CC=6    cache ■
               PURITY: 3/5 pure  BOTTLENECK: processInput(CC=20)
 
-  Src [Unknown]: ? → ?
-              → abortRef()                              CC=8    pure ▶
-              → processInput()                          CC=20   cache  !!
-              → label()                                 CC=2    pure
-              → executeDSL()                            CC=4    pure
-              → apiCall()                               CC=6    cache ■
-              PURITY: 3/5 pure  BOTTLENECK: processInput(CC=20)
-
 
 TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=54   !! mutation-heavy
@@ -116,10 +117,10 @@ TRANSFORMS (fan-out ≥10):
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
   ollama_status()                                         fan=17   fan=17
   VMsPanel()                                              fan=17   fan=17
-  _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
   analyze_request(messages:list[dict] | str) → AnalysisResult fan=16   fan=16
+  _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
   _check_providers_config() → dict[str, Any]              fan=15   fan=15
-  sortColumn()                                            fan=15   fan=15
+  processInput()                                          fan=15   fan=15
 
 CONTRACTS:
   Pipeline: Src
@@ -151,6 +152,32 @@ CONTRACTS:
       INVARIANT: output is sorted
 
     cmp()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    start() → None
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: mutates self._running, self._worker_task
+
+    _worker_loop() → None
+      IN:  ()
+      OUT: None
+
+    _execute_job(job:ToolJob) → None
+      IN:  job:ToolJob
+      OUT: None
+
+    get_adapter(tool_name:str) → BaseAdapter | None
+      IN:  tool_name:str
+      OUT: BaseAdapter | None
+
+    get(cls) → ToolRegistry
+      IN:  cls
+      OUT: ToolRegistry
+
+    cls()
       IN:  ()
       OUT: None
 
@@ -411,69 +438,45 @@ CONTRACTS:
       OUT: None
       SIDE-EFFECT: cache(calls:cache)
 
-  Pipeline: Src
-    abortRef()
-      IN:  ()
-      OUT: None
 
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=20 → split
-
-    label()
-      IN:  ()
-      OUT: None
-
-    executeDSL()
-      IN:  ()
-      OUT: None
-
-    apiCall()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-
-
-DATA_TYPES (by cross-function usage) [442 annotated, 6 inferred / 846 functions]:
-  str                  consumed:209 produced:40   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [512 annotated, 6 inferred / 934 functions]:
+  str                  consumed:250 produced:41   !! HUB-TYPE → split interface
   click.Context        consumed:78  produced:0    !! HUB-TYPE → split interface
-  str | None           consumed:46  produced:7    !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:6   produced:42 
-  int                  consumed:34  produced:4    !! HUB-TYPE → split interface
-  bool                 consumed:10  produced:26   !! HUB-TYPE → split interface
-  dict                 consumed:20  produced:14   !! HUB-TYPE → split interface
-  list[str]            consumed:15  produced:9    !! HUB-TYPE → split interface
-  float                consumed:19  produced:3    !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:6   produced:61 
+  str | None           consumed:50  produced:7    !! HUB-TYPE → split interface
+  int                  consumed:43  produced:4    !! HUB-TYPE → split interface
+  bool                 consumed:13  produced:28   !! HUB-TYPE → split interface
+  dict                 consumed:21  produced:14   !! HUB-TYPE → split interface
+  list[str]            consumed:15  produced:12   !! HUB-TYPE → split interface
+  float                consumed:21  produced:3    !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:9   produced:4  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  list[dict]           consumed:9   produced:2  
-  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:4  
   Path | None          consumed:3   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  ProjectContext       consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
-  set[str] | None      consumed:4   produced:0    narrow scope
+  ProjectContext       consumed:2   produced:3  
+  list[MCPServerSpec]  consumed:1   produced:3    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 209 consumers → split into:
+    str → 250 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 78 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 46 consumers → split into:
+    str | None → 50 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    int → 34 consumers → split into:
+    int → 43 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    bool → 10 consumers → split into:
+    bool → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict → 20 consumers → split into:
+    dict → 21 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
     list[str] → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    float → 19 consumers → split into:
+    float → 21 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -481,13 +484,14 @@ DATA_TYPES (by cross-function usage) [442 annotated, 6 inferred / 846 functions]
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, get_logs, list_tools, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies
-  Cache:     ct, get, post, r, stored_list, apiCall, processInput, ctrl, res
-  Mutation:  _make_args, projects_cmd, _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, get_settings, _accounts
+  IO:        install_voice_deps, main, main, get_logs, list_tools, FileSnapshot.from_path, TicketManager._save, TicketManager._load, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm
+  Cache:     ct, get, post, r, apiCall, processInput, ctrl, res, stored_list
+  Mutation:  _make_args, projects_cmd, _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, get_settings, _tickets
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, dashboard_root
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
+    Src             ███░ 83% pure
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure
     Src             ██░░ 50% pure
@@ -496,6 +500,5 @@ SIDE_EFFECTS:
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             █░░░ 40% pure
-    Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure

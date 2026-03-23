@@ -236,6 +236,15 @@ async def dashboard_diag_agent_jsx():
     )
 
 
+@router.get("/dashboard-tools.jsx")
+async def dashboard_tools_jsx():
+    """Serve ToolsPanel component (tool registry, dispatch, job queue)."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "tools.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/dashboard-diagnostics.jsx")
 async def dashboard_diagnostics_jsx():
     """Serve DiagnosticsPanel for testing VS Code, proxy, and agent."""
