@@ -15,6 +15,7 @@ rm project/analysis.yaml
 .venv/bin/pip install code2docs --upgrade
 .venv/bin/code2docs ./ --readme-only
 .venv/bin/redup scan . --format toon --output ./project
+#.venv/bin/redup scan . --functions-only -f toon --output ./project
 #.venv/bin/vallm batch ./src --recursive --semantic --model qwen2.5-coder:7b
 #vallm batch --parallel .
-.venv/bin/vallm batch . --recursive --output toon > ./project/validation.toon
+.venv/bin/vallm batch . --recursive --output toon --output ./project
