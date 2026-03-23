@@ -182,6 +182,15 @@ async def dashboard_voice_jsx():
     )
 
 
+@router.get("/dashboard-projects.jsx")
+async def dashboard_projects_jsx():
+    """Serve ProjectsPanel component (project management)."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "projects.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/dashboard-tickets.jsx")
 async def dashboard_tickets_jsx():
     """Serve TicketsPanel component (tickets & sprints management)."""

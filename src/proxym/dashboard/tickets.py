@@ -72,7 +72,9 @@ class TicketComment(BaseModel):
 
 class Ticket(BaseModel):
     id: str = Field(default_factory=lambda: f"TKT-{uuid.uuid4().hex[:6].upper()}")
-    title: str
+    task: str = ""                                 # "co zrobić" — główne pole
+    title: str = ""                                # auto-generated z task[:60] jeśli puste
+    project_id: str | None = None                  # powiązanie z projektem
     description: str = ""
     status: TicketStatus = TicketStatus.TODO
     priority: TicketPriority = TicketPriority.MEDIUM
@@ -88,10 +90,24 @@ class Ticket(BaseModel):
     updated_at: float = Field(default_factory=time.time)
     completed_at: float = 0
 
+    def __init__(self, **data: Any) -> None:
+        # Backward compat: if title provided but no task, use title as task
+        if data.get("title") and not data.get("task"):
+            data["task"] = data["title"]
+        super().__init__(**data)
+        # Auto-generate title from task if not provided
+        if not self.title and self.task:
+            truncated = self.task[:60].strip()
+            if len(self.task) > 60:
+                truncated += "\u2026"
+            self.title = truncated
+
     def summary(self) -> dict[str, Any]:
         return {
             "id": self.id,
+            "task": self.task,
             "title": self.title,
+            "project_id": self.project_id,
             "description": self.description,
             "status": self.status.value,
             "priority": self.priority.value,
@@ -170,7 +186,28 @@ class TicketManager:
         tool: str | None = None,
         tag: str | None = None,
     ) -> list[Ticket]:
-        result = list(self.tickets.values())
+        """List tickets with optional filters."""
+        result = self._apply_filters(
+            list(self.tickets.values()),
+            sprint_id=sprint_id,
+            status=status,
+            priority=priority,
+            tool=tool,
+            tag=tag,
+        )
+        return self._sort_tickets(result)
+
+    def _apply_filters(
+        self,
+        tickets: list[Ticket],
+        sprint_id: str | None = None,
+        status: TicketStatus | None = None,
+        priority: TicketPriority | None = None,
+        tool: str | None = None,
+        tag: str | None = None,
+    ) -> list[Ticket]:
+        """Apply filter criteria to ticket list."""
+        result = tickets
         if sprint_id:
             result = [t for t in result if t.sprint_id == sprint_id]
         if status:
@@ -181,7 +218,11 @@ class TicketManager:
             result = [t for t in result if t.assigned_tool and t.assigned_tool.tool == tool]
         if tag:
             result = [t for t in result if tag in t.tags]
-        return sorted(result, key=lambda t: t.created_at, reverse=True)
+        return result
+
+    def _sort_tickets(self, tickets: list[Ticket]) -> list[Ticket]:
+        """Sort tickets by created_at descending."""
+        return sorted(tickets, key=lambda t: t.created_at, reverse=True)
 
     def update_ticket(self, ticket_id: str, updates: dict[str, Any]) -> Ticket | None:
         ticket = self.tickets.get(ticket_id)

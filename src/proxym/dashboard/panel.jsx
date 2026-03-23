@@ -19,6 +19,7 @@ function Dashboard() {
       <TabNav tab={data.tab} onTabChange={data.setTab} />
       <main className="max-w-7xl mx-auto px-6 py-6">
         {data.tab === "overview" && <OverviewTab {...data} />}
+        {data.tab === "projects" && <ProjectsPanel />}
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}

@@ -36,7 +36,9 @@ def _tickets() -> TicketManager:
 # ── Pydantic models ──────────────────────────────────────────
 
 class CreateTicketReq(BaseModel):
-    title: str
+    task: str = ""                                   # "co zrobić" — nowe główne pole
+    title: str = ""                                  # backward compat
+    project_id: str | None = None                    # powiązanie z projektem
     description: str = ""
     status: str = "todo"
     priority: str = "medium"
@@ -45,10 +47,13 @@ class CreateTicketReq(BaseModel):
     tags: list[str] = []
     files: list[str] = []
     estimated_hours: float = 0
+    tool: str | None = None                          # od razu przypisz narzędzie
 
 
 class UpdateTicketReq(BaseModel):
+    task: str | None = None
     title: str | None = None
+    project_id: str | None = None
     description: str | None = None
     status: str | None = None
     priority: str | None = None
@@ -107,9 +112,15 @@ async def list_tickets(
 @router.post("/tickets")
 @log_call()
 async def create_ticket(req: CreateTicketReq):
-    """Create a new ticket."""
+    """Create a new ticket. Accepts 'task' (new) or 'title' (legacy)."""
+    task_text = req.task or req.title
+    if not task_text:
+        from fastapi import HTTPException
+        raise HTTPException(400, "Provide 'task' or 'title'")
     ticket = Ticket(
-        title=req.title,
+        task=task_text,
+        title=req.title,  # auto-generated from task if empty
+        project_id=req.project_id,
         description=req.description,
         status=TicketStatus(req.status),
         priority=TicketPriority(req.priority),
@@ -121,6 +132,12 @@ async def create_ticket(req: CreateTicketReq):
     )
     mgr = _tickets()
     created = mgr.create_ticket(ticket)
+
+    # Od razu przypisz narzędzie jeśli podane
+    if req.tool:
+        assignment = ToolAssignment(tool=req.tool)
+        mgr.assign_tool(created.id, assignment)
+
     return created.summary()
 
 

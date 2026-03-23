@@ -37,8 +37,47 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag):
     cmd_ticket_list(args)
 
 
+@ticket.command(name="add")
+@click.argument("task")
+@click.option("-p", "--project", default=None, help="Project name or ID")
+@click.option("-t", "--tool", default=None, help="Assign tool (aider, claude-code, ...)")
+@click.option("--priority", default="medium", help="Priority: critical, high, medium, low")
+@click.option("--type", "ticket_type", default="task", help="Type: task, bug, feature, refactor, test, docs")
+@click.option("--sprint", default=None, help="Sprint ID")
+@click.pass_context
+def ticket_add(ctx: click.Context, task, project, tool, priority, ticket_type, sprint):
+    """Create a ticket (minimalistic). Example: proxym ticket add 'fix the router bug'"""
+    from proxym.cli._client import make_client
+    args = _make_args(ctx)
+
+    project_id = None
+    if project:
+        with make_client(args.proxy, args.key) as c:
+            r = c.get("/dashboard/projects")
+            projects = r.json() if isinstance(r.json(), list) else r.json().get("projects", [])
+            for p in projects:
+                if p["name"] == project or p["id"] == project:
+                    project_id = p["id"]
+                    break
+
+    payload = {
+        "task": task,
+        "project_id": project_id,
+        "tool": tool,
+        "priority": priority,
+        "type": ticket_type,
+        "sprint_id": sprint or "",
+    }
+    with make_client(args.proxy, args.key) as c:
+        r = c.post("/dashboard/tickets", json=payload)
+        r.raise_for_status()
+        t = r.json()
+
+    click.echo(f"  \u2705 {t['id']} {t.get('title', t.get('task', '')[:50])}")
+
+
 @ticket.command(name="create")
-@click.option("--title", required=True, help="Ticket title")
+@click.option("--title", required=True, help="Ticket title (legacy — prefer 'ticket add')")
 @click.option("--description", default=None, help="Description")
 @click.option("--type", "type", default="task", help="Type: task, bug, feature, refactor, test, docs")
 @click.option("--priority", default="medium", help="Priority: critical, high, medium, low")
@@ -48,7 +87,7 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag):
 @click.option("--hours", type=float, default=None, help="Estimated hours")
 @click.pass_context
 def ticket_create(ctx: click.Context, title, description, type, priority, sprint, tags, files, hours):
-    """Create a new ticket."""
+    """Create a new ticket (legacy — prefer 'ticket add')."""
     args = _make_args(ctx, title=title, description=description, type=type,
                       priority=priority, sprint=sprint, tags=tags, files=files, hours=hours)
     cmd_ticket_create(args)

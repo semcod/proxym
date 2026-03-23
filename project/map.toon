@@ -1,6 +1,6 @@
-# proxy | 125f 18336L | python:98,javascript:22,shell:5
+# proxy | 127f 18821L | python:100,javascript:22,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[125]:
+M[127]:
   TODO/seed_sprint8.py,229
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
@@ -63,8 +63,9 @@ M[125]:
   src/proxym/dashboard/__init__.py,29
   src/proxym/dashboard/_accounts.py,106
   src/proxym/dashboard/_costs.py,75
+  src/proxym/dashboard/_projects_api.py,179
   src/proxym/dashboard/_system.py,162
-  src/proxym/dashboard/_tickets_api.py,233
+  src/proxym/dashboard/_tickets_api.py,250
   src/proxym/dashboard/_tools_api.py,169
   src/proxym/dashboard/_vms.py,175
   src/proxym/dashboard/api.js,30
@@ -86,7 +87,7 @@ M[125]:
   src/proxym/dashboard/components/voice.jsx,521
   src/proxym/dashboard/hooks/useDashboardData.js,148
   src/proxym/dashboard/panel.jsx,37
-  src/proxym/dashboard/tickets.py,329
+  src/proxym/dashboard/tickets.py,345
   src/proxym/dashboard/utils/formatters.js,34
   src/proxym/main.py,189
   src/proxym/mcp/__init__.py,24
@@ -104,12 +105,13 @@ M[125]:
   src/proxym/observability/health_events.py,93
   src/proxym/observability/repair_agent.py,341
   src/proxym/observability/watchdog.py,206
+  src/proxym/projects/__init__.py,275
   src/proxym/providers/__init__.py,331
   src/proxym/router/__init__.py,355
   src/proxym/router/strategy.py,265
   src/proxym/tools/__init__.py,227
   src/proxym/tools/adapters.py,184
-  src/proxym/tools/executor.py,216
+  src/proxym/tools/executor.py,214
   src/proxym/virt/__init__.py,41
   src/proxym/virt/_check.py,17
   src/proxym/virt/_config.py,94
@@ -249,6 +251,12 @@ D:
     _usage_tokens(resp)
     _response_to_dict(resp)
     chat_completions(request;x_task_tier)
+  src/proxym/projects/__init__.py:
+    e: SourceType,ProjectStatus,Project,ProjectRegistry
+    SourceType(str,enum.Enum):
+    ProjectStatus(str,enum.Enum):
+    Project(BaseModel):  # Jeden projekt w systemie proxym...
+    ProjectRegistry: __init__(1),add(1),get(1),find_by_name(1),find_by_path(1),list_projects(2),update(2),remove(1),scan_directory(1),add_git_repo(2),add_ssh_project(5),_enrich_local(1),_save(0),_load(0)  # Rejestr projektów z persystencją JSON...
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -366,7 +374,7 @@ D:
     SprintStatus(str,Enum):
     ToolAssignment(BaseModel):  # Which tool is assigned to work on a ticket...
     TicketComment(BaseModel):
-    Ticket(BaseModel): summary(0)
+    Ticket(BaseModel): __init__(0),summary(0)
     Sprint(BaseModel): summary(1)
     TicketManager: __init__(1),create_ticket(1),get_ticket(1),list_tickets(5),update_ticket(2),delete_ticket(1),add_comment(2),assign_tool(2),create_sprint(1),get_sprint(1),list_sprints(1),update_sprint(2),delete_sprint(1),sprint_tickets(1),sprint_stats(1),board(1),_save(0),_load(0)  # In-memory ticket & sprint store with optional JSON persisten...
   src/proxym/api/diagnostics.py:
@@ -451,6 +459,20 @@ Try...
   TODO/seed_sprint8.py:
     e: main
     main()
+  src/proxym/dashboard/_projects_api.py:
+    e: AddProjectReq,UpdateProjectReq,ScanReq,_get_registry,list_projects,get_project,add_project,update_project,remove_project,scan_directory,project_tickets,create_project_ticket
+    AddProjectReq(BaseModel):  # Dodaj projekt — jedno z: path, git_url, ssh...
+    UpdateProjectReq(BaseModel):
+    ScanReq(BaseModel):
+    _get_registry()
+    list_projects(status;source_type)
+    get_project(project_id)
+    add_project(req)
+    update_project(project_id;req)
+    remove_project(project_id)
+    scan_directory(req)
+    project_tickets(project_id)
+    create_project_ticket(project_id;req)
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType(str,Enum):
@@ -557,16 +579,6 @@ Parame...
     _find_common_root(paths)
     _extract_system_text(messages)
     _from_system_prompt(text)
-  src/proxym/router/strategy.py:
-    e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
-    RoutingDecision:  # Complete routing decision with audit trail...
-    CostLedger: __init__(2),_rotate_keys(0),can_spend(1),record(1)  # In-memory cost ledger with Redis persistence.
-
-Tracks spend ...
-    Router: __init__(3),route(2),_try_explicit(3),_filter_by_budget(2),_build_decision(3),record_latency(2),record_cost(1)  # Stateful router that selects the optimal model per request...
-    _find_candidates(analysis;available_providers)
-    _resolve_explicit(model_str)
-    _estimate_cost(model;estimated_output_tokens)
   src/proxym/api/voice_actions.py:
     e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
     vms_list()
@@ -595,6 +607,16 @@ Tracks spend ...
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
     _extract_system_text(messages)
+  src/proxym/router/strategy.py:
+    e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
+    RoutingDecision:  # Complete routing decision with audit trail...
+    CostLedger: __init__(2),_rotate_keys(0),can_spend(1),record(1)  # In-memory cost ledger with Redis persistence.
+
+Tracks spend ...
+    Router: __init__(3),route(2),_try_explicit(3),_filter_by_budget(2),_build_decision(3),record_latency(2),record_cost(1)  # Stateful router that selects the optimal model per request...
+    _find_candidates(analysis;available_providers)
+    _resolve_explicit(model_str)
+    _estimate_cost(model;estimated_output_tokens)
   src/proxym/api/context_api.py:
     e: get_context_store,get_mcp_registry,receive_delta,detect_context,list_sessions,list_mcp_servers,context_stats
     get_context_store()
@@ -697,10 +719,6 @@ Tracks spend ...
     cmd_obs_health(args)
     cmd_obs_repair(args)
     cmd_obs_logs(args)
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-    _safe_backend(orchestrator;config)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -737,6 +755,10 @@ Tracks spend ...
 
 Checks:
   - pr...
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
+    _safe_backend(orchestrator;config)
   src/proxym/context/session.py:
     e: AgentSession,SessionStore
     AgentSession: touch(0),add_exchange(5)  # Stateful session for an agent working on a project...
@@ -879,17 +901,17 @@ Parameters
     ClaudeCodeAdapter(BaseAdapter): build_args(5)  # Adapter for claude CLI (Anthropic Claude Code)...
     get_adapter(tool_name)
     register_adapter(tool_name;adapter_cls)
+  src/proxym/tools/executor.py:
+    e: JobStatus,ToolJob,ToolExecutor
+    JobStatus(str,Enum):
+    ToolJob: summary(0)  # A single tool execution job...
+    ToolExecutor: __init__(1),get(0),start(0),stop(0),enqueue(5),get_job(1),list_jobs(2),cancel_job(1),queue_summary(0),_worker_loop(0),_execute_job(1)  # Async executor for tool jobs with a bounded queue...
   src/proxym/virt/clonebox_adapter.py:
     e: CloneBoxResult,CloneBoxAdapter
     CloneBoxResult:  # Result of a clonebox CLI invocation...
     CloneBoxAdapter: __init__(1),is_available(0),version(0),create_vm(3),start_vm(1),stop_vm(1),snapshot(2),restore_snapshot(2),health(1),delete_vm(1),list_vms(0),detect(0),export_encrypted(2),get_profile_path(1),generate_profile_name(2),_find_bin(0),_run(2)  # Adapter wrapping the clonebox CLI for VM operations.
 
 All op...
-  src/proxym/tools/executor.py:
-    e: JobStatus,ToolJob,ToolExecutor
-    JobStatus(str,Enum):
-    ToolJob: summary(0)  # A single tool execution job...
-    ToolExecutor: __init__(1),get(0),start(0),stop(0),enqueue(5),get_job(1),list_jobs(2),cancel_job(1),queue_summary(0),_worker_loop(0),_execute_job(1)  # Async executor for tool jobs with a bounded queue...
   src/proxym/cli/dsl.py:
     e: ParsedCommand,DSLParser
     ParsedCommand:  # Result of successfully parsing a user phrase against the DSL...
@@ -901,15 +923,15 @@ Works...
     MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
 
 Parameters...
-  src/proxym/context/tool_selector.py:
-    e: select_tools,_detect_intent
-    select_tools(context;analysis;available_servers)
-    _detect_intent(analysis)
   src/proxym/virt/_orchestrator.py:
     e: VMOrchestrator
     VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
 
 Backend selectio...
+  src/proxym/context/tool_selector.py:
+    e: select_tools,_detect_intent
+    select_tools(context;analysis;available_servers)
+    _detect_intent(analysis)
   src/proxym/api/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -1118,24 +1140,6 @@ Populated by ``dete...
     _get_dashboard()
     _get_tickets()
     _get_orchestrator()
-  src/proxym/cli/_groups/diagnostics_ctl.py:
-    e: _make_args,tests,tests_status,tests_vscode,tests_proxy,tests_providers,tests_extensions,tests_agent_setup,tests_agent,diagnose,diagnose_all,diagnose_proxy,diagnose_vscode,diagnose_providers,diagnose_agent,diagnose_one
-    _make_args(ctx)
-    tests()
-    tests_status(ctx;fmt)
-    tests_vscode(ctx)
-    tests_proxy(ctx)
-    tests_providers(ctx;fmt)
-    tests_extensions(ctx;fmt)
-    tests_agent_setup(ctx)
-    tests_agent(ctx)
-    diagnose()
-    diagnose_all(ctx;fmt)
-    diagnose_proxy(ctx)
-    diagnose_vscode(ctx)
-    diagnose_providers(ctx;fmt)
-    diagnose_agent(ctx)
-    diagnose_one(ctx;test_name)
   src/proxym/cli/_groups/tickets_ctl.py:
     e: _make_args,ticket,ticket_list,ticket_create,ticket_show,ticket_update,ticket_assign,ticket_comment,ticket_delete,ticket_board,sprint,sprint_list,sprint_create,sprint_show,sprint_update,sprint_delete,sprint_board
     _make_args(ctx)
@@ -1155,6 +1159,24 @@ Populated by ``dete...
     sprint_update(ctx;sprint_id;name;status;goal)
     sprint_delete(ctx;sprint_id)
     sprint_board(ctx;sprint)
+  src/proxym/cli/_groups/diagnostics_ctl.py:
+    e: _make_args,tests,tests_status,tests_vscode,tests_proxy,tests_providers,tests_extensions,tests_agent_setup,tests_agent,diagnose,diagnose_all,diagnose_proxy,diagnose_vscode,diagnose_providers,diagnose_agent,diagnose_one
+    _make_args(ctx)
+    tests()
+    tests_status(ctx;fmt)
+    tests_vscode(ctx)
+    tests_proxy(ctx)
+    tests_providers(ctx;fmt)
+    tests_extensions(ctx;fmt)
+    tests_agent_setup(ctx)
+    tests_agent(ctx)
+    diagnose()
+    diagnose_all(ctx;fmt)
+    diagnose_proxy(ctx)
+    diagnose_vscode(ctx)
+    diagnose_providers(ctx;fmt)
+    diagnose_agent(ctx)
+    diagnose_one(ctx;test_name)
   src/proxym/cli/_groups/accounts_ctl.py:
     e: _make_args,accounts,accounts_list,accounts_add,accounts_costs,accounts_get,accounts_delete,accounts_bind_tool
     _make_args(ctx)
@@ -1222,8 +1244,8 @@ Populated by ``dete...
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
-  project/examples/advanced_usage.py:
   project/examples/quickstart.py:
+  project/examples/advanced_usage.py:
   src/proxym/__init__.py:
   src/proxym/dashboard/__init__.py:
   src/proxym/virt/_enums.py:
@@ -1240,9 +1262,9 @@ Populated by ``dete...
   src/proxym/cli/_groups/__init__.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
-  scripts/jetson-entrypoint.sh:
   scripts/setup.sh:
   scripts/proxym-voice-server.sh:
+  scripts/jetson-entrypoint.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()

@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T09:32:50Z'
+  analyzed_at: '2026-03-23T09:35:40Z'
   tool: code2llm
   stats:
-    files: 107
-    lines: 29963
-    functions: 972
-    classes: 99
+    files: 109
+    lines: 30695
+    functions: 996
+    classes: 106
 health:
-  cc_avg: 3.5
-  critical_count: 52
+  cc_avg: 3.6
+  critical_count: 54
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -73,6 +73,11 @@ health:
     limit: 15
     severity: error
   - type: cc_exceeded
+    target: ProjectRegistry._enrich_local
+    value: 21
+    limit: 15
+    severity: error
+  - type: cc_exceeded
     target: table
     value: 21
     limit: 15
@@ -109,11 +114,6 @@ health:
     severity: error
   - type: cc_exceeded
     target: DiagExtensions
-    value: 20
-    limit: 15
-    severity: error
-  - type: cc_exceeded
-    target: TicketsPanel
     value: 20
     limit: 15
     severity: error
@@ -315,7 +315,7 @@ modules:
   classes: 0
   methods: 30
   cc_max: 32
-  inbound_deps: 14
+  inbound_deps: 15
   exports:
   - name: useVMSort
     type: function
@@ -675,6 +675,36 @@ modules:
   - name: width
     type: function
     cc: 2
+- path: src/proxym/projects/__init__.py
+  lines: 275
+  classes: 4
+  methods: 14
+  cc_max: 21
+  inbound_deps: 0
+  exports:
+  - name: SourceType
+    type: class
+    cc_avg: 0.0
+  - name: ProjectStatus
+    type: class
+    cc_avg: 0.0
+  - name: Project
+    type: class
+    cc_avg: 0.0
+  - name: ProjectRegistry
+    type: class
+    cc_avg: 4.9
+    methods:
+    - name: scan_directory
+      cc: 7
+      fan_out: 14
+    - name: add_git_repo
+      cc: 3
+      fan_out: 10
+    - name: _enrich_local
+      cc: 21
+      flag: split
+      fan_out: 10
 - path: src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx
   lines: 51
   classes: 0
@@ -764,11 +794,11 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets.py
-  lines: 329
+  lines: 345
   classes: 9
-  methods: 20
+  methods: 21
   cc_max: 17
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: TicketStatus
     type: class
@@ -790,7 +820,7 @@ modules:
     cc_avg: 0.0
   - name: Ticket
     type: class
-    cc_avg: 2.0
+    cc_avg: 4.0
   - name: Sprint
     type: class
     cc_avg: 7.0
@@ -1088,6 +1118,47 @@ modules:
   - name: vm_console
     type: function
     cc: 3
+- path: src/proxym/dashboard/_projects_api.py
+  lines: 179
+  classes: 3
+  methods: 9
+  cc_max: 10
+  inbound_deps: 1
+  exports:
+  - name: AddProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: ScanReq
+    type: class
+    cc_avg: 0.0
+  - name: list_projects
+    type: function
+    cc: 4
+  - name: get_project
+    type: function
+    cc: 2
+  - name: add_project
+    type: function
+    cc: 10
+    fan_out: 14
+  - name: update_project
+    type: function
+    cc: 4
+  - name: remove_project
+    type: function
+    cc: 2
+  - name: scan_directory
+    type: function
+    cc: 2
+  - name: project_tickets
+    type: function
+    cc: 3
+  - name: create_project_ticket
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx
   lines: 28
   classes: 0
@@ -1786,7 +1857,7 @@ modules:
   classes: 0
   methods: 8
   cc_max: 7
-  inbound_deps: 10
+  inbound_deps: 9
   exports:
   - name: get_log_buffer
     type: function
@@ -2221,7 +2292,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/tools/executor.py
-  lines: 216
+  lines: 214
   classes: 3
   methods: 12
   cc_max: 5
@@ -2308,11 +2379,11 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 233
+  lines: 250
   classes: 6
   methods: 14
   cc_max: 4
-  inbound_deps: 3
+  inbound_deps: 4
   exports:
   - name: CreateTicketReq
     type: class
@@ -2337,7 +2408,8 @@ modules:
     cc: 4
   - name: create_ticket
     type: function
-    cc: 1
+    cc: 4
+    fan_out: 12
   - name: ticket_board
     type: function
     cc: 1
@@ -2574,7 +2646,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 22
+  inbound_deps: 23
   exports:
   - name: Settings
     type: class
@@ -3257,6 +3329,10 @@ refactoring:
     impact: medium
     effort: low
     module: tickets.py
+  - action: Split ProjectRegistry._enrich_local (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: __init__.py
   - action: Split chat_completions (CC=23 → target CC<10)
     impact: medium
     effort: low
@@ -3277,10 +3353,6 @@ refactoring:
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
-  - action: Split footer (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: coverage_html_cb_dd2e7eb5.js
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -3293,7 +3365,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.5
-  critical: 52
-  lines: 29963
+  cc_avg: 3.6
+  critical: 54
+  lines: 30695
   note: Automated analysis
