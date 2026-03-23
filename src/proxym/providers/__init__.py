@@ -41,6 +41,7 @@ class Capability(str, Enum):
     VISION = "vision"
     LONG_CONTEXT = "long_context"  # >200K tokens
     TOOL_USE = "tool_use"
+    TOOLS = "tool_use"
 
 
 @dataclass(frozen=True)

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxym"
-version = "0.1.20"
+version = "0.1.21"
 description = "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers"
 readme = "README.md"
 license = "Apache-2.0"
@@ -56,13 +56,6 @@ proxym-watch = "proxym.watch.client:cli"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/proxym"]
-
-[tool.hatch.build.targets.wheel.force-include]
-"src/proxym/dashboard/api.js" = "proxym/dashboard/api.js"
-"src/proxym/dashboard/panel.jsx" = "proxym/dashboard/panel.jsx"
-"src/proxym/dashboard/hooks" = "proxym/dashboard/hooks"
-"src/proxym/dashboard/utils" = "proxym/dashboard/utils"
-"src/proxym/dashboard/components" = "proxym/dashboard/components"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

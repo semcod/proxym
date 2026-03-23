@@ -282,11 +282,25 @@ function VoiceChat({ proxymBase, apiKey, model: initialModel = 'cheap' }) {
     r.start();
   }
 
-  function stopAll() {
+  function stopListening() {
     recRef.current?.abort();
+    setState('idle');
+  }
+
+  function stopSpeaking() {
     window.speechSynthesis?.cancel();
+    setState('idle');
+  }
+
+  function stopAll() {
+    stopListening();
+    stopSpeaking();
     abortRef.current?.abort();
     setState('idle');
+  }
+
+  async function sendMessage(text) {
+    return processInput(text);
   }
 
   async function processInput(text) {

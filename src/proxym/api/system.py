@@ -16,6 +16,10 @@ logger = structlog.get_logger()
 router = APIRouter()
 
 
+def get_cost_ledger():
+    return get_router().ledger
+
+
 def _extract_api_key(auth_header: str | None) -> str | None:
     """Extract API key from Authorization header."""
     if not auth_header:
@@ -105,29 +109,18 @@ async def list_models():
                 "tier_range": f"{m.min_tier.value}–{m.max_tier.value}",
             })
 
-    # Add model aliases (for Windsurf/Roo Code mode selection)
-    for alias, resolved_model in settings.model_aliases.items():
-        models_list.append({
-            "id": alias,
-            "object": "model",
-            "owned_by": "proxym",
-            "display_name": f"Alias: {alias} → {resolved_model}",
-            "is_alias": True,
-            "resolves_to": resolved_model,
-        })
-
     return {"object": "list", "data": models_list}
 
 
 @router.get("/v1/budget")
 async def budget_status():
     """Return current budget usage."""
-    rtr = get_router()
+    ledger = get_cost_ledger()
     return {
-        "daily_remaining_usd": round(rtr.ledger.daily_remaining, 4),
-        "monthly_remaining_usd": round(rtr.ledger.monthly_remaining, 4),
-        "daily_limit_usd": rtr.ledger.daily_limit,
-        "monthly_limit_usd": rtr.ledger.monthly_limit,
+        "daily_remaining_usd": round(ledger.daily_remaining, 4),
+        "monthly_remaining_usd": round(ledger.monthly_remaining, 4),
+        "daily_limit_usd": ledger.daily_limit,
+        "monthly_limit_usd": ledger.monthly_limit,
     }
 
 

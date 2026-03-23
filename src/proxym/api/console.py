@@ -62,8 +62,15 @@ async def routing_test():
             entry["ollama_model"] = model.split("/", 1)[1]
         routing[alias] = entry
 
+    ok_count = sum(1 for entry in routing.values() if entry.get("status") == "ok")
+
     return {
         "routing": routing,
+        "summary": {
+            "total": len(routing),
+            "ok": ok_count,
+            "failed": len(routing) - ok_count,
+        },
         "providers": {
             "configured": sorted([p for p in providers.keys() if p != "ollama"]),
             "ollama_base_url": settings.ollama_base_url,
