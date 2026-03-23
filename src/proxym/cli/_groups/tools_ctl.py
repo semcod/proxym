@@ -17,7 +17,7 @@ def tools():
 
 @tools.command(name="list")
 @click.option("--category", default=None, help="Filter: ide, agent_cli, browser")
-@click.option("--available", is_flag=True, help="Only show tools found on PATH")
+@click.option("--available", is_flag=True, help="Only show tools with an available host or docker-backed instance")
 @click.pass_context
 def tools_list(ctx: click.Context, category: str | None, available: bool):
     """List registered tools."""
@@ -130,6 +130,30 @@ def tools_cancel(ctx: click.Context, job_id: str):
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.post(f"/dashboard/tools/queue/jobs/{job_id}/cancel", json={})
+    print_json(r.json())
+
+
+@tools.command(name="retry")
+@click.argument("job_id")
+@click.pass_context
+def tools_retry(ctx: click.Context, job_id: str):
+    """Retry a failed or cancelled job."""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.post(f"/dashboard/tools/queue/jobs/{job_id}/retry", json={})
+    print_json(r.json())
+
+
+@tools.command(name="repair")
+@click.argument("job_id")
+@click.pass_context
+def tools_repair(ctx: click.Context, job_id: str):
+    """Run diagnosis for a failed job and print suggestions."""
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.post(f"/dashboard/tools/queue/jobs/{job_id}/repair", json={})
     print_json(r.json())
 
 

@@ -346,6 +346,7 @@ _ADAPTER_MAP: dict[str, type[BaseAdapter]] = {
     "cline": ShellAdapter,
     "windsurf": ShellAdapter,
     "cursor": ShellAdapter,
+    "browser": ShellAdapter,
 }
 
 

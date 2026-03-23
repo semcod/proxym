@@ -15,7 +15,7 @@ from typing import Any
 
 import structlog
 
-from proxym.dashboard.tickets import Ticket
+from proxym.dashboard.tickets import Ticket, TicketStatus
 from proxym.tools import ToolDefinition, ToolRegistry
 from proxym.observability import log_call
 from proxym.tools.adapters import ToolResult, get_adapter
@@ -100,6 +100,9 @@ class ToolExecutor:
             try:
                 await self._worker_task
             except asyncio.CancelledError:
+                pass
+            except RuntimeError:
+                # Task is from a different event loop (test cleanup)
                 pass
         logger.info("tool_executor_stopped")
 
@@ -248,6 +251,18 @@ class ToolExecutor:
                 files_changed=files,
                 stdout_tail=stdout_tail,
             )
-            mgr.update_ticket(job.ticket_id, {"last_execution": execution})
+            updates: dict[str, Any] = {"last_execution": execution}
+            ticket = mgr.get_ticket(job.ticket_id)
+            if (
+                job.status == JobStatus.DONE
+                and ticket is not None
+                and ticket.status in {
+                    TicketStatus.BACKLOG,
+                    TicketStatus.TODO,
+                    TicketStatus.IN_PROGRESS,
+                }
+            ):
+                updates["status"] = TicketStatus.IN_REVIEW.value
+            mgr.update_ticket(job.ticket_id, updates)
         except Exception as exc:
             logger.debug("sync_ticket_exec_failed", job_id=job.id, error=str(exc))

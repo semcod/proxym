@@ -5,7 +5,8 @@ from unittest.mock import patch
 
 import pytest
 
-from proxym.dashboard.tickets import Ticket, TicketType, TicketPriority
+from proxym.dashboard._tickets_api import _tickets
+from proxym.dashboard.tickets import Ticket, TicketStatus, TicketType, TicketPriority
 from proxym.tools import ToolDefinition, ToolCategory, ToolCapability
 from proxym.tools.adapters import ToolResult, BaseAdapter, register_adapter, _ADAPTER_MAP
 from proxym.tools.executor import ToolExecutor, ToolJob, JobStatus
@@ -162,6 +163,20 @@ class TestToolExecutor:
         assert job.result is not None
         assert job.result.success is True
         assert job.result.stdout == "fake output"
+
+    @pytest.mark.asyncio
+    async def test_execute_job_success_moves_ticket_to_in_review(self, executor, fake_tool):
+        mgr = _tickets()
+        ticket = mgr.create_ticket(Ticket(title="Transition to review"))
+        mgr.update_ticket(ticket.id, {"status": TicketStatus.IN_PROGRESS.value})
+
+        job = executor.enqueue(ticket, fake_tool, "/tmp")
+        await executor._execute_job(job)
+
+        updated = mgr.get_ticket(ticket.id)
+        assert updated is not None
+        assert updated.status == TicketStatus.IN_REVIEW
+        assert updated.last_execution is not None
 
     @pytest.mark.asyncio
     async def test_execute_job_failure(self, executor, fail_tool, sample_ticket):

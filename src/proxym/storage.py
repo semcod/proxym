@@ -67,6 +67,32 @@ class SQLiteNamespaceStore:
         except (OSError, sqlite3.Error) as exc:
             logger.warning("sqlite_namespace_save_failed", namespace=namespace, path=str(self.path), error=str(exc))
 
+    def save_namespaces(self, payloads: dict[str, dict[str, dict[str, Any]]]) -> None:
+        try:
+            with self._connect() as conn:
+                now = time.time()
+                for namespace, items in payloads.items():
+                    conn.execute("DELETE FROM namespace_records WHERE namespace = ?", (namespace,))
+                    conn.executemany(
+                        "INSERT INTO namespace_records(namespace, item_id, payload, updated_at) VALUES (?, ?, ?, ?)",
+                        (
+                            (
+                                namespace,
+                                item_id,
+                                json.dumps(payload, ensure_ascii=False, default=str),
+                                now,
+                            )
+                            for item_id, payload in items.items()
+                        ),
+                    )
+        except (OSError, sqlite3.Error) as exc:
+            logger.warning(
+                "sqlite_namespace_save_failed",
+                path=str(self.path),
+                namespaces=sorted(payloads),
+                error=str(exc),
+            )
+
     def _connect(self) -> sqlite3.Connection:
         if self.path.exists() and not is_sqlite_database(self.path):
             self.path.unlink()
