@@ -71,7 +71,27 @@ async def lifespan(app: FastAPI):
         budget_monthly=f"${settings.monthly_budget_usd}",
     )
 
-    # Configure LiteLLM API keys
+    # Export provider API keys to os.environ so litellm can discover them.
+    # Pydantic-settings loads .env into the Settings object but does NOT
+    # export to os.environ — litellm reads env vars directly.
+    import os
+    _env_keys = {
+        "ANTHROPIC_API_KEY": settings.anthropic_api_key,
+        "OPENAI_API_KEY": settings.openai_api_key,
+        "OPENROUTER_API_KEY": settings.openrouter_api_key,
+        "GOOGLE_AI_KEY": settings.google_ai_key,
+        "DEEPSEEK_API_KEY": settings.deepseek_api_key,
+        "GROQ_API_KEY": settings.groq_api_key,
+        "TOGETHER_API_KEY": settings.together_api_key,
+        "MISTRAL_API_KEY": settings.mistral_api_key,
+        "FIREWORKS_API_KEY": settings.fireworks_api_key,
+        "CEREBRAS_API_KEY": settings.cerebras_api_key,
+    }
+    for env_name, env_val in _env_keys.items():
+        if env_val and env_name not in os.environ:
+            os.environ[env_name] = env_val
+
+    # Also set litellm-specific key attributes
     if settings.anthropic_api_key:
         litellm.anthropic_key = settings.anthropic_api_key
     if settings.openai_api_key:

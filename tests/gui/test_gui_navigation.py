@@ -2,6 +2,7 @@
 
 import asyncio
 import pytest
+from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
 
 
@@ -9,7 +10,10 @@ from playwright.async_api import async_playwright
 async def browser():
     """Launch Playwright browser."""
     async with async_playwright() as p:
-        browser = await p.chromium.launch(headless=True)
+        try:
+            browser = await p.chromium.launch(headless=True)
+        except PlaywrightError as e:
+            pytest.skip(str(e))
         yield browser
         await browser.close()
 

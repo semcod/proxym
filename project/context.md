@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 83
-- **Lines**: 26684
-- **Functions**: 838
+- **Files**: 94
+- **Lines**: 27217
+- **Functions**: 846
 - **Classes**: 80
 - **Avg CC**: 3.6
-- **Critical (CC≥10)**: 47
+- **Critical (CC≥10)**: 48
 
 ## Architecture
 
@@ -44,21 +44,21 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 1167L, 86 functions)
+### src/proxym/ (4 files, 493L, 15 functions)
 
-- `ctl.py` — 895L, 81 methods, CC↑7
+- `ctl.py` — 201L, 10 methods, CC↑7
+- `main.py` — 166L, 2 methods, CC↑6
 - `config.py` — 123L, 3 methods, CC↑3
-- `main.py` — 146L, 2 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
 ### src/proxym/accounts/ (1 files, 346L, 20 functions)
 
 - `__init__.py` — 346L, 20 methods, CC↑10
 
-### src/proxym/api/ (11 files, 2413L, 110 functions)
+### src/proxym/api/ (11 files, 2470L, 111 functions)
 
-- `completions.py` — 215L, 8 methods, CC↑21
-- `diagnostics.py` — 715L, 18 methods, CC↑14
+- `completions.py` — 243L, 9 methods, CC↑23
+- `diagnostics.py` — 744L, 18 methods, CC↑15
 - `console.py` — 177L, 4 methods, CC↑10
 - `context_api.py` — 154L, 7 methods, CC↑9
 - `voice_actions.py` — 118L, 9 methods, CC↑9
@@ -76,6 +76,15 @@
 - `chat.py` — 215L, 12 methods, CC↑9
 - `accounts.py` — 124L, 6 methods, CC↑8
 - _9 more files_
+
+### src/proxym/cli/_groups/ (8 files, 756L, 78 functions)
+
+- `accounts_ctl.py` — 86L, 8 methods, CC↑1
+- `browser_ctl.py` — 53L, 6 methods, CC↑1
+- `context_ctl.py` — 69L, 7 methods, CC↑1
+- `diagnostics_ctl.py` — 140L, 16 methods, CC↑1
+- `tickets_ctl.py` — 187L, 17 methods, CC↑1
+- _3 more files_
 
 ### src/proxym/context/ (5 files, 613L, 24 functions)
 
@@ -119,13 +128,14 @@
 
 - `formatters.js` — 34L, 12 methods, CC↑7
 
-### src/proxym/mcp/ (5 files, 913L, 36 functions)
+### src/proxym/mcp/ (10 files, 1011L, 36 functions)
 
 - `client.py` — 148L, 4 methods, CC↑6
 - `router.py` — 95L, 4 methods, CC↑5
+- `_tools_tickets.py` — 198L, 5 methods, CC↑4
+- `_tools_vm.py` — 195L, 6 methods, CC↑4
 - `registry.py` — 113L, 8 methods, CC↑4
-- `self_server.py` — 533L, 20 methods, CC↑4
-- `__init__.py` — 24L, 0 methods, CC↑0
+- _5 more files_
 
 ### src/proxym/middleware/ (1 files, 70L, 4 functions)
 
@@ -167,13 +177,13 @@
 - **VMsPanel** (function, CC=32) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
+- **chat_completions** (function, CC=23) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
 - **no_rows** (function, CC=21) ⚠ split
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
-- **chat_completions** (function, CC=21) ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **TicketsPanel** (function, CC=20) ⚠ split
 - **Sprint** (class, CC̄=7.0)
@@ -187,7 +197,7 @@
 ## Hotspots (High Fan-Out)
 
 - **VoiceChat** — fan-out=54: Orchestrates 54 calls
-- **chat_completions** — fan-out=32: OpenAI-compatible chat completions with intelligent routing.
+- **chat_completions** — fan-out=33: OpenAI-compatible chat completions with intelligent routing.
 
 Extra headers:
   X
@@ -208,9 +218,9 @@ Extra headers:
 | 5 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
 | 6 | Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes) | high | high |
 | 7 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 8 | Split god module src/proxym/api/diagnostics.py (715L, 0 classes) | high | high |
-| 9 | Split god module src/proxym/ctl.py (895L, 0 classes) | high | high |
-| 10 | Split god module src/proxym/mcp/self_server.py (533L, 8 classes) | high | high |
+| 8 | Split god module src/proxym/api/diagnostics.py (744L, 0 classes) | high | high |
+| 9 | Split TicketManager.list_tickets (CC=17 → target CC<10) | medium | low |
+| 10 | Split chat_completions (CC=23 → target CC<10) | medium | low |
 
 ## Context for LLM
 

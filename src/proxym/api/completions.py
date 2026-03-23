@@ -19,6 +19,29 @@ from proxym.providers import MODELS, TaskTier
 from proxym.router import analyze_request
 from proxym.router.strategy import CostLedger
 
+
+def _inject_provider_key(kwargs: dict, provider: str) -> None:
+    """Inject the correct API key for a provider into litellm kwargs."""
+    settings = get_settings()
+    _provider_keys = {
+        "anthropic": ("api_key", settings.anthropic_api_key),
+        "openai": ("api_key", settings.openai_api_key),
+        "openrouter": ("api_key", settings.openrouter_api_key),
+        "google": ("api_key", settings.google_ai_key),
+        "deepseek": ("api_key", settings.deepseek_api_key),
+        "groq": ("api_key", settings.groq_api_key),
+        "together": ("api_key", settings.together_api_key),
+        "mistral": ("api_key", settings.mistral_api_key),
+        "fireworks": ("api_key", settings.fireworks_api_key),
+        "cerebras": ("api_key", settings.cerebras_api_key),
+        "ollama": ("api_base", settings.ollama_base_url),
+    }
+    entry = _provider_keys.get(provider)
+    if entry:
+        key_name, key_value = entry
+        if key_value:
+            kwargs[key_name] = key_value
+
 router = APIRouter()
 ledger = CostLedger()
 
@@ -152,9 +175,10 @@ async def chat_completions(
             response.headers["X-Proxym-Cost"] = response.headers["X-Cost-Usd"]
         return response
 
-    model, _provider = _route_to_model(body.get("messages", []), body.get("model"), x_task_tier)
+    model, provider = _route_to_model(body.get("messages", []), body.get("model"), x_task_tier)
     kwargs = {k: v for k, v in body.items() if k != "model"}
     kwargs["model"] = model
+    _inject_provider_key(kwargs, provider)
 
     settings = get_settings()
     fallback_model = settings.resolve_model_alias("cheap")
@@ -178,7 +202,11 @@ async def chat_completions(
     except httpx.HTTPStatusError as exc:
         status_code = getattr(exc.response, "status_code", 500)
         if status_code in (429, 500):
-            kwargs["model"] = fallback_model if fallback_model != model else settings.resolve_model_alias("balanced")
+            fb = fallback_model if fallback_model != model else settings.resolve_model_alias("balanced")
+            fb_spec = _find_model_spec(fb)
+            kwargs["model"] = fb_spec.litellm_model if fb_spec else fb
+            if fb_spec:
+                _inject_provider_key(kwargs, fb_spec.provider)
             try:
                 resp = await completion(**kwargs)
             except Exception as inner:
