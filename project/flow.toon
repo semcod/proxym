@@ -1,16 +1,6 @@
-# proxy/flow | 1688 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1691 func | 12 pipelines | 14 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
-  Src [IO]: args → list[str]
-              → cmd_browser_list(args)                  CC=6    IO ▶
-              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
-              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
-              → _detect_browser_profile(browser_name:str, config_path:str) → list[BrowserProfile] CC=1    pure
-              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
-              → _scan_chrome_cookies(cookies_file:Path) → list[str] CC=1    pure
-              → _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str] CC=4    IO ■
-              PURITY: 3/7 pure  BOTTLENECK: _detect_chromium_family(CC=9)
-
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
@@ -109,6 +99,14 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
+  Src [IO]: args → list[str]
+              → cmd_browser_list(args)                  CC=6    IO ▶
+              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
+              → detect_firefox_profiles() → list[BrowserProfile] CC=9    IO
+              → _scan_firefox_cookies(cookies_db:Path) → list[str] CC=1    pure
+              → _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str] CC=4    IO ■
+              PURITY: 1/5 pure  BOTTLENECK: detect_firefox_profiles(CC=9)
+
 
 TRANSFORMS (fan-out ≥10):
   TicketsPanel()                                          fan=56   !! mutation-heavy
@@ -128,39 +126,6 @@ TRANSFORMS (fan-out ≥10):
   AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
 
 CONTRACTS:
-  Pipeline: Src
-    cmd_browser_list(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print, print)
-
-    detect_all_profiles() → list[BrowserProfile]
-      IN:  ()
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: pure
-
-    detect_chromium_profiles() → list[BrowserProfile]
-      IN:  ()
-      OUT: list[BrowserProfile]
-
-    _detect_browser_profile(browser_name:str, config_path:str) → list[BrowserProfile]
-      IN:  browser_name:str, config_path:str
-      OUT: list[BrowserProfile]
-
-    _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile]
-      IN:  base_dir:Path, browser:str
-      OUT: list[BrowserProfile]
-      SIDE-EFFECT: IO(loads, read_text)
-
-    _scan_chrome_cookies(cookies_file:Path) → list[str]
-      IN:  cookies_file:Path
-      OUT: list[str]
-
-    _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str]
-      IN:  db_path:Path, table:str, column:str, label:str
-      OUT: list[str]
-      SIDE-EFFECT: IO(connect, conn.close, execute)
-
   Pipeline: Src
     chat_completions(request:Request, x_task_tier:str | None)
       IN:  request:Request, x_task_tier:str | None
@@ -459,31 +424,56 @@ CONTRACTS:
       SIDE-EFFECT: global(_CLONEBOX_AVAILABLE)
       INVARIANT: raises on invalid input
 
+  Pipeline: Src
+    cmd_browser_list(args)
+      IN:  args
+      OUT: None
+      SIDE-EFFECT: IO(print, print)
 
-DATA_TYPES (by cross-function usage) [693 annotated, 51 inferred / 1688 functions]:
-  str                  consumed:394 produced:58   !! HUB-TYPE → split interface
+    detect_all_profiles() → list[BrowserProfile]
+      IN:  ()
+      OUT: list[BrowserProfile]
+      SIDE-EFFECT: pure
+
+    detect_firefox_profiles() → list[BrowserProfile]
+      IN:  ()
+      OUT: list[BrowserProfile]
+      SIDE-EFFECT: IO(read)
+
+    _scan_firefox_cookies(cookies_db:Path) → list[str]
+      IN:  cookies_db:Path
+      OUT: list[str]
+
+    _scan_cookies(db_path:Path, table:str, column:str, label:str) → list[str]
+      IN:  db_path:Path, table:str, column:str, label:str
+      OUT: list[str]
+      SIDE-EFFECT: IO(connect, conn.close, execute)
+
+
+DATA_TYPES (by cross-function usage) [695 annotated, 51 inferred / 1691 functions]:
+  str                  consumed:400 produced:58   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:33  produced:108  !! HUB-TYPE → split interface
   str | None           consumed:106 produced:7    !! HUB-TYPE → split interface
   bool                 consumed:18  produced:37   !! HUB-TYPE → split interface
   int                  consumed:50  produced:4    !! HUB-TYPE → split interface
   click.Context        consumed:51  produced:0    !! HUB-TYPE → split interface
-  dict                 consumed:27  produced:17   !! HUB-TYPE → split interface
+  dict                 consumed:27  produced:18   !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:36 
   list[str]            consumed:18  produced:18   !! HUB-TYPE → split interface
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  dict[str, str]       consumed:5   produced:5  
   Path | None          consumed:6   produced:4  
+  dict[str, str]       consumed:5   produced:5  
 
   HUB TYPES (consumed ≥10):
-    str → 394 consumers → split into:
+    str → 400 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 33 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -513,13 +503,12 @@ DATA_TYPES (by cross-function usage) [693 annotated, 51 inferred / 1688 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        validate_jsx_component, count_complexity, main, validate_jsx_component, count_complexity, main, validate_jsx_component, count_complexity, main, main
+  IO:        main, validate_jsx_component, count_complexity, main, main, validate_jsx_component, count_complexity, main, install_voice_deps, main
   Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, _get_registry, add_project, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
-    Src             █░░░ 42% pure
     Src             ██░░ 71% pure
     Src             ██░░ 71% pure
     Src             ██░░ 66% pure
@@ -531,3 +520,4 @@ SIDE_EFFECTS:
     Src             ██░░ 60% pure
     Src             ███░ 80% pure
     Src             ██░░ 60% pure
+    Src             ░░░░ 20% pure

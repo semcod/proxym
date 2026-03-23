@@ -8,9 +8,9 @@ const useMemo = React.useMemo;
 
 function _isHumanTicket(ticket) {
   return !!ticket && (
-    ticket.tags?.some(tag =>
-      tag.includes("human") || tag.includes("autofix") || tag.includes("manual")
-    ) || ticket.type === "human" || ticket.assigned_tool?.tool === "human"
+    ticket.assigned_tool?.tool === "human" ||
+    ticket.type === "human" ||
+    ticket.tags?.some(tag => tag.includes("human-required"))
   );
 }
 

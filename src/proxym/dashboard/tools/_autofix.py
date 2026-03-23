@@ -179,6 +179,10 @@ Please review and complete the required setup.
         )
         created = mgr.create_ticket(ticket)
 
+        from proxym.dashboard.tickets import ToolAssignment
+        mgr.assign_tool(created.id, ToolAssignment(tool="human", agent_mode="manual"))
+        created = mgr.get_ticket(created.id) or created
+
         if default_user:
             from proxym.dashboard.tickets import TicketComment
             comment = TicketComment(
