@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 207
-- **Lines**: 50312
-- **Functions**: 1746
+- **Lines**: 50921
+- **Functions**: 1783
 - **Classes**: 140
 - **Avg CC**: 4.3
-- **Critical (CC≥10)**: 144
+- **Critical (CC≥10)**: 150
 
 ## Architecture
 
@@ -25,13 +25,13 @@
 
 - `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
 
-### root/ (7 files, 426L, 6 functions)
+### root/ (7 files, 975L, 42 functions)
 
-- `validate_dispatch_table_refactoring.py` — 65L, 1 methods, CC↑6
-- `validate_human_task_refactoring.py` — 65L, 1 methods, CC↑6
-- `validate_refactoring.py` — 81L, 1 methods, CC↑6
-- `validate_tasks_panel_refactoring.py` — 65L, 1 methods, CC↑6
-- `validate_tool_health_refactoring.py` — 65L, 1 methods, CC↑6
+- `validate_dispatch_table_refactoring.py` — 149L, 7 methods, CC↑10
+- `validate_human_task_refactoring.py` — 167L, 7 methods, CC↑10
+- `validate_refactoring.py` — 165L, 7 methods, CC↑10
+- `validate_tasks_panel_refactoring.py` — 159L, 7 methods, CC↑10
+- `validate_tool_health_refactoring.py` — 149L, 7 methods, CC↑10
 - _2 more files_
 
 ### scripts/ (8 files, 1330L, 25 functions)
@@ -59,7 +59,7 @@
 
 - `__init__.py` — 398L, 20 methods, CC↑15
 
-### src/proxym/api/ (18 files, 2539L, 105 functions)
+### src/proxym/api/ (18 files, 2540L, 105 functions)
 
 - `_diag_providers.py` — 60L, 1 methods, CC↑19
 - `_diag_agent.py` — 221L, 3 methods, CC↑14
@@ -102,19 +102,19 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 2178L, 129 functions)
+### src/proxym/dashboard/ (13 files, 2179L, 129 functions)
 
+- `panel.jsx` — 55L, 7 methods, CC↑16
 - `_tickets_api.py` — 454L, 20 methods, CC↑15
-- `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 156L, 4 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
 - `users.py` — 349L, 19 methods, CC↑9
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 8191L, 560 functions)
+### src/proxym/dashboard/components/ (21 files, 8210L, 560 functions)
 
 - `tickets.jsx` — 1420L, 84 methods, CC↑94
-- `tools.jsx` — 1466L, 108 methods, CC↑76
+- `tools.jsx` — 1484L, 108 methods, CC↑76
 - `human.jsx` — 366L, 18 methods, CC↑65
 - `tasks.jsx` — 899L, 63 methods, CC↑64
 - `environments.jsx` — 541L, 22 methods, CC↑50
@@ -276,9 +276,10 @@
 - `__init__.py` — 146L, 5 methods, CC↑5
 - `client.py` — 4L, 0 methods, CC↑0
 
-### utils/ (1 files, 144L, 7 functions)
+### utils/ (2 files, 183L, 8 functions)
 
-- `validation_common.py` — 144L, 7 methods, CC↑10
+- `validation_common.py` — 182L, 8 methods, CC↑10
+- `__init__.py` — 1L, 0 methods, CC↑0
 
 ## Key Exports
 
@@ -294,7 +295,7 @@
 - **TicketDispatchTable** (function, CC=73) ⚠ split
 - **HealthTrends** (function, CC=15) ⚠ split
 - **ToolHealthPanel** (function, CC=76) ⚠ split
-- **ToolsPanel** (function, CC=49) ⚠ split
+- **ToolsPanel** (function, CC=51) ⚠ split
 - **useHumanTasks** (function, CC=18) ⚠ split
 - **HumanTaskPanel** (function, CC=65) ⚠ split
 - **TableExport** (function, CC=17) ⚠ split
@@ -333,15 +334,15 @@
 - **DiagnosticActions** (function, CC=17) ⚠ split
 - **SetupPanel** (function, CC=16) ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
+- **useState** (function, CC=16) ⚠ split
+- **useEffect** (function, CC=16) ⚠ split
+- **useCallback** (function, CC=16) ⚠ split
+- **Dashboard** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
 - **create_ticket** (function, CC=15) ⚠ split
 - **BulkAutoFix** (function, CC=15) ⚠ split
-- **useState** (function, CC=15) ⚠ split
-- **useEffect** (function, CC=15) ⚠ split
-- **useCallback** (function, CC=15) ⚠ split
-- **Dashboard** (function, CC=15) ⚠ split
 - **ToolExecutor** (class, CC̄=4.3)
   - `_sync_ticket_execution` CC=15 ⚠ split
 - **RepairAgent** (class, CC̄=5.4)

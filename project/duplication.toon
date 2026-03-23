@@ -1,27 +1,104 @@
-# redup/duplication | 1 groups | 137f 19416L | 2026-03-23
+# redup/duplication | 12 groups | 137f 20128L | 2026-03-23
 
 SUMMARY:
   files_scanned: 137
-  total_lines:   19416
-  dup_groups:    1
-  dup_fragments: 6
-  saved_lines:   135
-  scan_ms:       1841
+  total_lines:   20128
+  dup_groups:    12
+  dup_fragments: 39
+  saved_lines:   609
+  scan_ms:       2312
 
-DUPLICATES[1] (ranked by impact):
-  [14c3d7e0a4a6c0c3] !! STRU  main  L=27 N=6 saved=135 sim=1.00
-      validate_tasks_panel_refactoring.py:12-38  (main)
-      validate_human_task_refactoring.py:12-38  (main)
-      validate_tool_health_refactoring.py:12-38  (main)
-      validate_dispatch_table_refactoring.py:12-38  (main)
-      validate_refactoring.py:12-37  (main)
-      validate_tools_panel_refactoring.py:12-36  (main)
+DUPLICATES[12] (ranked by impact):
+  [bc4ad29427834012] !! EXAC  run_validation  L=36 N=5 saved=144 sim=1.00
+      validate_refactoring.py:100-135  (run_validation)
+      validate_tools_panel_refactoring.py:100-135  (run_validation)
+      validate_tasks_panel_refactoring.py:93-128  (run_validation)
+      utils/validation_common.py:147-182  (run_validation)
+      validate_human_task_refactoring.py:100-135  (run_validation)
+  [5329b9190e96becf] !! EXAC  validate_jsx_component  L=27 N=5 saved=108 sim=1.00
+      validate_refactoring.py:8-34  (validate_jsx_component)
+      validate_tools_panel_refactoring.py:8-34  (validate_jsx_component)
+      validate_tasks_panel_refactoring.py:8-34  (validate_jsx_component)
+      utils/validation_common.py:7-33  (validate_jsx_component)
+      validate_human_task_refactoring.py:8-34  (validate_jsx_component)
+  [bb3958a791af11c9] ! EXAC  count_complexity  L=20 N=5 saved=80 sim=1.00
+      validate_refactoring.py:37-56  (count_complexity)
+      validate_tools_panel_refactoring.py:37-56  (count_complexity)
+      validate_tasks_panel_refactoring.py:37-56  (count_complexity)
+      utils/validation_common.py:36-55  (count_complexity)
+      validate_human_task_refactoring.py:37-56  (count_complexity)
+  [b8512b218084fd48] ! EXAC  print_complexity_analysis  L=23 N=4 saved=69 sim=1.00
+      validate_refactoring.py:65-87  (print_complexity_analysis)
+      validate_tools_panel_refactoring.py:65-87  (print_complexity_analysis)
+      utils/validation_common.py:84-106  (print_complexity_analysis)
+      validate_human_task_refactoring.py:65-87  (print_complexity_analysis)
+  [14c3d7e0a4a6c0c3] ! STRU  main  L=26 N=3 saved=52 sim=1.00
+      validate_refactoring.py:137-162  (main)
+      validate_tools_panel_refactoring.py:138-162  (main)
+      validate_human_task_refactoring.py:138-164  (main)
+  [0f875f46beaf6114] ! EXAC  run_validation  L=34 N=2 saved=34 sim=1.00
+      validate_dispatch_table_refactoring.py:86-119  (run_validation)
+      validate_tool_health_refactoring.py:86-119  (run_validation)
+  [524c94b424fb4d81] ! EXAC  print_summary_footer  L=8 N=5 saved=32 sim=1.00
+      validate_refactoring.py:90-97  (print_summary_footer)
+      validate_tools_panel_refactoring.py:90-97  (print_summary_footer)
+      validate_tasks_panel_refactoring.py:83-90  (print_summary_footer)
+      utils/validation_common.py:137-144  (print_summary_footer)
+      validate_human_task_refactoring.py:90-97  (print_summary_footer)
+  [da55c97e7dd049a4]   EXAC  validate_jsx_component  L=25 N=2 saved=25 sim=1.00
+      validate_dispatch_table_refactoring.py:8-32  (validate_jsx_component)
+      validate_tool_health_refactoring.py:8-32  (validate_jsx_component)
+  [40f50763cea0a48e]   STRU  main  L=25 N=2 saved=25 sim=1.00
+      validate_dispatch_table_refactoring.py:122-146  (main)
+      validate_tool_health_refactoring.py:122-146  (main)
+  [37bc394141133848]   EXAC  count_complexity  L=18 N=2 saved=18 sim=1.00
+      validate_dispatch_table_refactoring.py:35-52  (count_complexity)
+      validate_tool_health_refactoring.py:35-52  (count_complexity)
+  [31e8559f43764d49]   EXAC  print_complexity_analysis  L=15 N=2 saved=15 sim=1.00
+      validate_dispatch_table_refactoring.py:60-74  (print_complexity_analysis)
+      validate_tool_health_refactoring.py:60-74  (print_complexity_analysis)
+  [4200ba8246a41505]   EXAC  print_summary_footer  L=7 N=2 saved=7 sim=1.00
+      validate_dispatch_table_refactoring.py:77-83  (print_summary_footer)
+      validate_tool_health_refactoring.py:77-83  (print_summary_footer)
 
-REFACTOR[1] (ranked by priority):
-  [1] ○ extract_function   → utils/main.py
-      WHY: 6 occurrences of 27-line block across 6 files — saves 135 lines
-      FILES: validate_dispatch_table_refactoring.py, validate_human_task_refactoring.py, validate_refactoring.py, validate_tasks_panel_refactoring.py, validate_tool_health_refactoring.py +1 more
+REFACTOR[12] (ranked by priority):
+  [1] ◐ extract_function   → utils/run_validation.py
+      WHY: 5 occurrences of 36-line block across 5 files — saves 144 lines
+      FILES: utils/validation_common.py, validate_human_task_refactoring.py, validate_refactoring.py, validate_tasks_panel_refactoring.py, validate_tools_panel_refactoring.py
+  [2] ○ extract_function   → utils/validate_jsx_component.py
+      WHY: 5 occurrences of 27-line block across 5 files — saves 108 lines
+      FILES: utils/validation_common.py, validate_human_task_refactoring.py, validate_refactoring.py, validate_tasks_panel_refactoring.py, validate_tools_panel_refactoring.py
+  [3] ○ extract_function   → utils/count_complexity.py
+      WHY: 5 occurrences of 20-line block across 5 files — saves 80 lines
+      FILES: utils/validation_common.py, validate_human_task_refactoring.py, validate_refactoring.py, validate_tasks_panel_refactoring.py, validate_tools_panel_refactoring.py
+  [4] ○ extract_function   → utils/print_complexity_analysis.py
+      WHY: 4 occurrences of 23-line block across 4 files — saves 69 lines
+      FILES: utils/validation_common.py, validate_human_task_refactoring.py, validate_refactoring.py, validate_tools_panel_refactoring.py
+  [5] ○ extract_function   → utils/main.py
+      WHY: 3 occurrences of 26-line block across 3 files — saves 52 lines
+      FILES: validate_human_task_refactoring.py, validate_refactoring.py, validate_tools_panel_refactoring.py
+  [6] ◐ extract_function   → utils/run_validation.py
+      WHY: 2 occurrences of 34-line block across 2 files — saves 34 lines
+      FILES: validate_dispatch_table_refactoring.py, validate_tool_health_refactoring.py
+  [7] ○ extract_function   → utils/print_summary_footer.py
+      WHY: 5 occurrences of 8-line block across 5 files — saves 32 lines
+      FILES: utils/validation_common.py, validate_human_task_refactoring.py, validate_refactoring.py, validate_tasks_panel_refactoring.py, validate_tools_panel_refactoring.py
+  [8] ○ extract_function   → utils/validate_jsx_component.py
+      WHY: 2 occurrences of 25-line block across 2 files — saves 25 lines
+      FILES: validate_dispatch_table_refactoring.py, validate_tool_health_refactoring.py
+  [9] ○ extract_function   → utils/main.py
+      WHY: 2 occurrences of 25-line block across 2 files — saves 25 lines
+      FILES: validate_dispatch_table_refactoring.py, validate_tool_health_refactoring.py
+  [10] ○ extract_function   → utils/count_complexity.py
+      WHY: 2 occurrences of 18-line block across 2 files — saves 18 lines
+      FILES: validate_dispatch_table_refactoring.py, validate_tool_health_refactoring.py
+  [11] ○ extract_function   → utils/print_complexity_analysis.py
+      WHY: 2 occurrences of 15-line block across 2 files — saves 15 lines
+      FILES: validate_dispatch_table_refactoring.py, validate_tool_health_refactoring.py
+  [12] ○ extract_function   → utils/print_summary_footer.py
+      WHY: 2 occurrences of 7-line block across 2 files — saves 7 lines
+      FILES: validate_dispatch_table_refactoring.py, validate_tool_health_refactoring.py
 
 METRICS-TARGET:
-  dup_groups:  1 → 0
-  saved_lines: 135 lines recoverable
+  dup_groups:  12 → 0
+  saved_lines: 609 lines recoverable

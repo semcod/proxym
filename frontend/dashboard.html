@@ -41,20 +41,20 @@
             api_key: "sk-proxy-local-dev",
             debug: false
         };
-        globalThis.__APP_CONFIG_READY__ = (async () => {
-            try {
-                const r = await fetch("/config");
+        globalThis.__APP_CONFIG_READY__ = fetch("/config")
+            .then(async (r) => {
                 if (!r.ok) return globalThis.APP_CONFIG;
                 const cfg = await r.json();
                 if (cfg) {
                     globalThis.APP_CONFIG = cfg;
                     console.log("Loaded config:", globalThis.APP_CONFIG);
                 }
-            } catch (e) {
+                return globalThis.APP_CONFIG;
+            })
+            .catch((e) => {
                 console.warn("Failed to load config, using defaults:", e);
-            }
-            return globalThis.APP_CONFIG;
-        })();
+                return globalThis.APP_CONFIG;
+            });
     </script>
     <script src="/dashboard-api.js"></script>
     <script src="/dashboard-formatters.js"></script>

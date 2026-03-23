@@ -281,7 +281,7 @@ def get_tool_environment_snapshot(tool_name: str) -> dict[str, Any] | None:
     return environment.summary(tools_by_environment.get(environment.id, []))
 
 
-@router.get("")
+@router.get("/environments")
 async def list_environments() -> dict[str, Any]:
     registry = get_environment_registry()
     return {
@@ -291,7 +291,7 @@ async def list_environments() -> dict[str, Any]:
     }
 
 
-@router.get("/assignments")
+@router.get("/environments/assignments")
 async def list_environment_assignments() -> dict[str, Any]:
     registry = get_environment_registry()
     tools_by_environment = registry._tools_by_environment()
@@ -310,7 +310,7 @@ async def list_environment_assignments() -> dict[str, Any]:
     }
 
 
-@router.get("/{environment_id}")
+@router.get("/environments/{environment_id}")
 async def get_environment(environment_id: str) -> dict[str, Any]:
     registry = get_environment_registry()
     environment = registry.get(environment_id)
@@ -320,7 +320,7 @@ async def get_environment(environment_id: str) -> dict[str, Any]:
     return environment.summary(tools_by_environment.get(environment.id, []))
 
 
-@router.post("")
+@router.post("/environments")
 async def create_environment(req: EnvironmentCreateRequest) -> dict[str, Any]:
     registry = get_environment_registry()
     environment = Environment(**req.model_dump())
@@ -329,7 +329,7 @@ async def create_environment(req: EnvironmentCreateRequest) -> dict[str, Any]:
     return created.summary()
 
 
-@router.put("/{environment_id}")
+@router.put("/environments/{environment_id}")
 async def update_environment(environment_id: str, req: EnvironmentUpdateRequest) -> dict[str, Any]:
     registry = get_environment_registry()
     updates = {key: value for key, value in req.model_dump().items() if value is not None}
@@ -341,7 +341,7 @@ async def update_environment(environment_id: str, req: EnvironmentUpdateRequest)
     return environment.summary(tools_by_environment.get(environment.id, []))
 
 
-@router.delete("/{environment_id}")
+@router.delete("/environments/{environment_id}")
 async def delete_environment(environment_id: str) -> dict[str, Any]:
     registry = get_environment_registry()
     if not registry.delete(environment_id):
@@ -350,7 +350,7 @@ async def delete_environment(environment_id: str) -> dict[str, Any]:
     return {"ok": True, "environment_id": environment_id}
 
 
-@router.post("/assign")
+@router.post("/environments/assign")
 async def assign_tool_to_environment(req: ToolEnvironmentAssignRequest) -> dict[str, Any]:
     tool = ToolRegistry.get().get_tool(req.tool)
     if not tool:

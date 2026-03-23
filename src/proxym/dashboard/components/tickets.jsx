@@ -48,11 +48,17 @@ const TYPE_ICONS = {
   task: "📋", bug: "🐛", feature: "✨", refactor: "🔧", test: "🧪", docs: "📄",
 };
 
+function _resolveToolEnvironment(toolName, tools) {
+  if (!toolName || !Array.isArray(tools)) return null;
+  return tools.find((tool) => tool.name === toolName)?.environment || null;
+}
+
 // ── Hook: useTickets ─────────────────────────────────────────
 function useTickets() {
   const [tickets, setTickets] = useState([]);
   const [sprints, setSprints] = useState([]);
   const [milestones, setMilestones] = useState([]);
+  const [tools, setTools] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const refreshTickets = useCallback(async () => {
@@ -70,21 +76,30 @@ function useTickets() {
     setMilestones(data?.milestones || []);
   }, []);
 
+  const refreshTools = useCallback(async () => {
+    const data = await get("/dashboard/tools/");
+    setTools(data?.tools || []);
+  }, []);
+
   const refresh = useCallback(async () => {
     setLoading(true);
-    await Promise.all([refreshTickets(), refreshSprints(), refreshMilestones()]);
-    setLoading(false);
-  }, [refreshTickets, refreshSprints, refreshMilestones]);
+    try {
+      await Promise.all([refreshTickets(), refreshSprints(), refreshMilestones(), refreshTools()]);
+    } finally {
+      setLoading(false);
+    }
+  }, [refreshTickets, refreshSprints, refreshMilestones, refreshTools]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  return { tickets, sprints, milestones, loading, refresh, refreshTickets, refreshSprints, refreshMilestones };
+  return { tickets, sprints, milestones, tools, loading, refresh, refreshTickets, refreshSprints, refreshMilestones };
 }
 
 // ── TicketCard ───────────────────────────────────────────────
-function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect, isBulkMode, isChecked, onToggleCheck }) {
+function TicketCard({ ticket, tools, onUpdate, sprints, isSelected, onSelect, isBulkMode, isChecked, onToggleCheck }) {
   const [expanded, setExpanded] = useState(false);
   const [assigning, setAssigning] = useState(false);
+  const assignedEnvironment = _resolveToolEnvironment(ticket.assigned_tool?.tool, tools);
 
   const handleSprintChange = async (sprintId) => {
     await put(`/dashboard/tickets/${ticket.id}`, { sprint_id: sprintId || "" });
@@ -202,10 +217,17 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect, isBulkMod
         </select>
 
         {ticket.assigned_tool ? (
-          <span className="text-xs px-2 py-1 bg-indigo-100 text-indigo-700 rounded-full">
-            🔧 {ticket.assigned_tool.tool}
-            {ticket.assigned_tool.agent_mode && ` (${ticket.assigned_tool.agent_mode})`}
-          </span>
+          <div className="flex flex-col gap-1">
+            <span className="text-xs px-2 py-1 bg-indigo-100 text-indigo-700 rounded-full inline-flex items-center gap-1 w-fit">
+              🔧 {ticket.assigned_tool.tool}
+              {ticket.assigned_tool.agent_mode && ` (${ticket.assigned_tool.agent_mode})`}
+            </span>
+            {assignedEnvironment && (
+              <span className="text-[11px] px-2 py-0.5 bg-emerald-50 text-emerald-700 rounded-full border border-emerald-100 w-fit" title={assignedEnvironment.target || assignedEnvironment.name}>
+                env: {assignedEnvironment.name}{assignedEnvironment.kind ? ` · ${assignedEnvironment.kind.replace("_", " ")}` : ""}
+              </span>
+            )}
+          </div>
         ) : (
           <button
             onClick={(e) => { e.stopPropagation(); setAssigning(!assigning); }}
@@ -914,7 +936,7 @@ function TicketDetailPanel({ ticket, loading, error, onRefresh }) {
 
 // ── TicketsPanel (main) ──────────────────────────────────────
 function TicketsPanel({ selectedTicket, setSelectedTicket }) {
-  const { tickets, sprints, milestones, loading, refresh } = useTickets();
+  const { tickets, sprints, milestones, tools, loading, refresh } = useTickets();
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [showCreateMilestone, setShowCreateMilestone] = useState(false);
   const [showCreateSprint, setShowCreateSprint] = useState(false);
@@ -1376,6 +1398,7 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
                   <TicketCard 
                     key={t.id} 
                     ticket={t} 
+                    tools={tools}
                     onUpdate={handleRefresh} 
                     sprints={visibleSprints}
                     isSelected={selectedTicket === t.id}
@@ -1403,8 +1426,9 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
               <TicketCard 
                 key={t.id} 
                 ticket={t} 
+                tools={tools}
                 onUpdate={handleRefresh} 
-                sprints={visibleSprints}
+                sprints={sprints} 
                 isSelected={selectedTicket === t.id}
                 onSelect={setSelectedTicket}
                 isBulkMode={selectedTickets.size > 0}
