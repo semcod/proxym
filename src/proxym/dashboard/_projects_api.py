@@ -182,9 +182,22 @@ async def create_project_ticket(project_id: str, req: dict[str, Any]) -> dict[st
     if not project:
         raise HTTPException(404, f"Project {project_id} not found")
 
-    from proxym.dashboard._tickets_api import CreateTicketReq, create_ticket
+    from proxym.dashboard._tickets_api import create_ticket
 
     payload = dict(req or {})
     payload["project_id"] = project_id
-    ticket_req = CreateTicketReq(**payload)
-    return await create_ticket(**ticket_req.model_dump())
+    # Pass as kwargs matching Body params in create_ticket
+    return await create_ticket(
+        task=payload.get("task", ""),
+        title=payload.get("title", ""),
+        project_id=project_id,
+        description=payload.get("description", ""),
+        status=payload.get("status", "todo"),
+        priority=payload.get("priority", "medium"),
+        type=payload.get("type", "task"),
+        sprint_id=payload.get("sprint_id", ""),
+        tags=payload.get("tags", []),
+        files=payload.get("files", []),
+        estimated_hours=payload.get("estimated_hours", 0),
+        tool=payload.get("tool"),
+    )

@@ -21,6 +21,7 @@ def clear_settings_cache():
     import proxym.dashboard._accounts as accounts_mod
     import proxym.dashboard._costs as costs_mod
     import proxym.dashboard._vms as vms_mod
+    import proxym.dashboard._projects_api as projects_mod
     from proxym.dashboard.tickets import TicketManager
     from proxym.accounts import AccountManager
     from proxym.virt import VMOrchestrator
@@ -29,11 +30,13 @@ def clear_settings_cache():
     accounts_mod._acct_mgr = _empty_acct
     costs_mod._acct_mgr = _empty_acct
     vms_mod._vm_orch = VMOrchestrator()
+    projects_mod._registry = None
     yield
     tickets_mod._ticket_mgr = None
     accounts_mod._acct_mgr = None
     costs_mod._acct_mgr = None
     vms_mod._vm_orch = None
+    projects_mod._registry = None
 
 
 @pytest.fixture

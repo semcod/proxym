@@ -1,4 +1,4 @@
-.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down
+.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e test-smoke test-tickets test-all health-check lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down
 
 # Default target
 help:
@@ -22,9 +22,13 @@ help:
 	@echo "  test-unit     - Run unit tests only (fast)"
 	@echo "  test-int      - Run integration tests"
 	@echo "  test-e2e      - Run E2E tests"
+	@echo "  test-smoke    - Run smoke tests (tool health)"
+	@echo "  test-tickets  - Run ticket-related tests"
+	@echo "  test-all      - Run all tests with coverage"
 	@echo "  test-gui      - Run GUI tests only"
 	@echo "  test-live     - Run live tests"
 	@echo "  test-watch    - Run tests in watch mode (TDD)"
+	@echo "  health-check  - Quick curl-based health check"
 	@echo "  coverage      - Generate coverage report"
 	@echo ""
 	@echo "Code quality:"
@@ -146,6 +150,33 @@ test-gui:
 test-live:
 	@echo "Running live tests..."
 	.venv/bin/python -m pytest tests/test_dashboard_live.py -v
+
+# Run smoke tests (tool health checks)
+test-smoke:
+	@echo "Running smoke tests..."
+	.venv/bin/python -m pytest tests/test_tool_health.py -v --timeout=60
+
+# Quick health check via curl
+health-check:
+	@BASE=$$(grep -m1 'AI_PROXY_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . || echo 4000); \
+	echo "Checking proxym on port $$BASE..."; \
+	curl -sf "http://localhost:$$BASE/health" | python -m json.tool && echo "✅ Healthy" || echo "❌ Not reachable"
+
+# Run ticket-related tests
+test-tickets:
+	@echo "Running ticket tests..."
+	.venv/bin/python -m pytest tests/test_tickets.py tests/test_project_e2e.py -v
+
+# Run all tests (alias with coverage)
+test-all:
+	@echo "Running all tests with coverage..."
+	.venv/bin/python -m pytest tests/ \
+	  --ignore=tests/test_e2e.py \
+	  --ignore=tests/test_dashboard_live.py \
+	  --ignore=tests/test_dashboard_performance.py \
+	  --cov=src/proxym \
+	  --cov-report=term-missing \
+	  -v --timeout=60
 
 # Generate coverage report
 coverage:

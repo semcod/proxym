@@ -4,18 +4,14 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 111
-- **Lines**: 31879
-- **Functions**: 1025
+- **Files**: 119
+- **Lines**: 32040
+- **Functions**: 1035
 - **Classes**: 106
 - **Avg CC**: 3.6
-- **Critical (CC≥10)**: 58
+- **Critical (CC≥10)**: 59
 
 ## Architecture
-
-### TODO/ (1 files, 229L, 1 functions)
-
-- `seed_sprint8.py` — 229L, 1 methods, CC↑10
 
 ### docs/open-webui-tools/ (1 files, 90L, 9 functions)
 
@@ -33,8 +29,9 @@
 
 - `project.sh` — 14L, 0 methods, CC↑0
 
-### scripts/ (4 files, 273L, 3 functions)
+### scripts/ (5 files, 502L, 4 functions)
 
+- `seed_sprint8.py` — 229L, 1 methods, CC↑10
 - `proxym-voice-chat.py` — 73L, 3 methods, CC↑5
 - `jetson-entrypoint.sh` — 43L, 0 methods, CC↑0
 - `proxym-voice-server.sh` — 64L, 0 methods, CC↑0
@@ -55,14 +52,14 @@
 
 - `__init__.py` — 350L, 20 methods, CC↑10
 
-### src/proxym/api/ (12 files, 2589L, 123 functions)
+### src/proxym/api/ (18 files, 2652L, 125 functions)
 
-- `diagnostics.py` — 744L, 18 methods, CC↑15
+- `_diag_providers.py` — 54L, 1 methods, CC↑15
+- `_diag_agent.py` — 213L, 3 methods, CC↑14
+- `_diag_roo.py` — 77L, 1 methods, CC↑14
+- `_diag_vscode.py` — 138L, 2 methods, CC↑14
 - `completions.py` — 263L, 12 methods, CC↑13
-- `console.py` — 177L, 4 methods, CC↑10
-- `context_api.py` — 154L, 7 methods, CC↑9
-- `voice_actions.py` — 118L, 9 methods, CC↑9
-- _7 more files_
+- _13 more files_
 
 ### src/proxym/cache/ (1 files, 333L, 10 functions)
 
@@ -94,23 +91,23 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (11 files, 1588L, 103 functions)
+### src/proxym/dashboard/ (11 files, 1632L, 104 functions)
 
 - `tickets.py` — 370L, 23 methods, CC↑17
 - `_system.py` — 139L, 6 methods, CC↑13
 - `panel.jsx` — 38L, 6 methods, CC↑12
-- `_projects_api.py` — 182L, 9 methods, CC↑10
+- `_projects_api.py` — 190L, 9 methods, CC↑10
 - `_vms.py` — 175L, 12 methods, CC↑7
 - _6 more files_
 
-### src/proxym/dashboard/components/ (12 files, 2559L, 169 functions)
+### src/proxym/dashboard/components/ (14 files, 2595L, 176 functions)
 
-- `voice.jsx` — 521L, 46 methods, CC↑70
+- `voice.jsx` — 298L, 31 methods, CC↑70
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
 - `projects.jsx` — 406L, 15 methods, CC↑30
 - `diagnostics.jsx` — 149L, 8 methods, CC↑26
-- _7 more files_
+- _9 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -206,9 +203,11 @@
   - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **TicketsPanel** (function, CC=20) ⚠ split
+- **formatToolResult** (function, CC=19) ⚠ split
 - **Sprint** (class, CC̄=7.0)
 - **TicketManager** (class, CC̄=3.9)
   - `_apply_filters` CC=17 ⚠ split
+- **check_providers_config** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
 - **AccountCredentials** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
@@ -235,14 +234,14 @@ Extra headers:
 |---|--------|--------|--------|
 | 1 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 4 | Split VoiceChat (CC=70 → target CC<10) | high | low |
+| 3 | Split VoiceChat (CC=70 → target CC<10) | high | low |
+| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 5 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
 | 6 | Split ProjectCard (CC=30 → target CC<10) | high | low |
-| 7 | Split god module src/proxym/dashboard/components/voice.jsx (521L, 0 classes) | high | high |
-| 8 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 9 | Split god module src/proxym/api/diagnostics.py (744L, 0 classes) | high | high |
-| 10 | Split TicketManager._apply_filters (CC=17 → target CC<10) | medium | low |
+| 7 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 8 | Split TicketManager._apply_filters (CC=17 → target CC<10) | medium | low |
+| 9 | Split ProjectRegistry._enrich_local (CC=21 → target CC<10) | medium | low |
+| 10 | Split check_providers_config (CC=15 → target CC<10) | medium | low |
 
 ## Context for LLM
 
