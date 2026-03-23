@@ -1,6 +1,11 @@
-# proxy | 156f 27672L | python:135/javascript:21
+# proxy | 165f 28986L | python:144/javascript:21
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[156]:
+M[165]:
+  src/proxym/cli/_groups/observability_ctl.py,40
+  src/proxym/cli/observability.py,64
+  tests/test_executor.py,161
+  tests/test_observability.py,100
+  tests/test_prompt_builder.py,98
   TODO/seed_sprint8.py,202
   TODO/test_tool_health.py,272
   docs/open-webui-tools/proxym_tools.py,75
@@ -9,15 +14,16 @@ M[156]:
   project/examples/quickstart.py,7
   scripts/proxym-voice-chat.py,57
   src/proxym/__init__.py,2
-  src/proxym/accounts/__init__.py,292
+  src/proxym/accounts/__init__.py,295
   src/proxym/api/__init__.py,21
   src/proxym/api/_pipeline.py,245
   src/proxym/api/_state.py,68
-  src/proxym/api/completions.py,208
+  src/proxym/api/completions.py,210
   src/proxym/api/console.py,137
   src/proxym/api/context_api.py,130
   src/proxym/api/diagnostics.py,601
   src/proxym/api/frontend.py,248
+  src/proxym/api/observability_api.py,59
   src/proxym/api/system.py,94
   src/proxym/api/voice_actions.py,92
   src/proxym/api/vscode_api.py,161
@@ -30,6 +36,7 @@ M[156]:
   src/proxym/cli/_groups/context_ctl.py,53
   src/proxym/cli/_groups/diagnostics_ctl.py,102
   src/proxym/cli/_groups/tickets_ctl.py,147
+  src/proxym/cli/_groups/tools_ctl.py,132
   src/proxym/cli/_groups/vms_ctl.py,121
   src/proxym/cli/_groups/vscode_ctl.py,47
   src/proxym/cli/accounts.py,110
@@ -44,18 +51,18 @@ M[156]:
   src/proxym/cli/vms.py,143
   src/proxym/cli/voice.py,64
   src/proxym/cli/vscode.py,59
-  src/proxym/config.py,87
+  src/proxym/config.py,95
   src/proxym/context/__init__.py,19
   src/proxym/context/_context.py,26
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,207
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,166
+  src/proxym/ctl.py,170
   src/proxym/dashboard/__init__.py,22
   src/proxym/dashboard/_accounts.py,81
   src/proxym/dashboard/_costs.py,57
   src/proxym/dashboard/_system.py,123
-  src/proxym/dashboard/_tickets_api.py,178
+  src/proxym/dashboard/_tickets_api.py,181
   src/proxym/dashboard/_tools_api.py,120
   src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,23
@@ -79,24 +86,25 @@ M[156]:
   src/proxym/dashboard/panel.jsx,25
   src/proxym/dashboard/tickets.py,272
   src/proxym/dashboard/utils/formatters.js,28
-  src/proxym/main.py,127
+  src/proxym/main.py,144
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/_helpers.py,15
   src/proxym/mcp/_tools_accounts.py,51
   src/proxym/mcp/_tools_system.py,86
   src/proxym/mcp/_tools_tickets.py,170
   src/proxym/mcp/_tools_vm.py,162
-  src/proxym/mcp/client.py,126
+  src/proxym/mcp/client.py,128
   src/proxym/mcp/registry.py,91
   src/proxym/mcp/router.py,74
   src/proxym/mcp/self_server.py,32
   src/proxym/middleware/__init__.py,50
   src/proxym/observability/__init__.py,220
   src/proxym/observability/health_events.py,71
+  src/proxym/observability/repair_agent.py,271
   src/proxym/observability/watchdog.py,179
   src/proxym/providers/__init__.py,271
   src/proxym/router/__init__.py,282
-  src/proxym/router/strategy.py,205
+  src/proxym/router/strategy.py,207
   src/proxym/tools/__init__.py,197
   src/proxym/tools/adapters.py,154
   src/proxym/tools/executor.py,185
@@ -106,7 +114,7 @@ M[156]:
   src/proxym/virt/_config.py,68
   src/proxym/virt/_enums.py,12
   src/proxym/virt/_infra.py,94
-  src/proxym/virt/_lifecycle.py,193
+  src/proxym/virt/_lifecycle.py,196
   src/proxym/virt/_orchestrator.py,78
   src/proxym/virt/_project.py,33
   src/proxym/virt/_snapshot.py,73
@@ -154,10 +162,53 @@ M[156]:
   tests/test_tickets.py,379
   tests/test_tickets_api.py,307
   tests/test_tool_health.py,272
+  tests/test_tools_registry.py,87
   tests/test_vm_config.py,90
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
+  src/proxym/cli/_groups/observability_ctl.py:
+    i: click,proxym.cli.obs_cli
+    e: obs,obs_errors,obs_health,obs_logs,obs_repair
+    _make_args(ctx:Any)
+    obs()
+    obs_errors(ctx:Any)
+    obs_health(ctx:Any)
+    obs_logs(ctx:Any;limit:int;level:Any)
+    obs_repair(ctx:Any;error:str;mode:str;from_logs:bool)
+  src/proxym/cli/observability.py:
+    i: click,proxym.cli._client.{make_client,print_json}
+    e: cmd_obs_errors,cmd_obs_health,cmd_obs_repair,cmd_obs_logs
+    cmd_obs_errors(args)
+    cmd_obs_health(args)
+    cmd_obs_repair(args)
+    cmd_obs_logs(args)
+  tests/test_executor.py:
+    i: asyncio,pytest,proxym.dashboard.tickets.{Ticket,TicketPriority,TicketType},proxym.tools.{ToolCapability,ToolCategory,ToolDefinition},proxym.tools.adapters.ToolResult,unittest.mock.patch
+    e: FakeAdapter,FakeFailAdapter,fake_tool,fail_tool,sample_ticket,executor,TestToolJob,TestToolExecutor
+    FakeAdapter: build_args(5),run(7)  # Adapter that returns instantly withou...
+    FakeFailAdapter: build_args(5),run(7)  # Adapter that always fails.
+    TestToolJob: test_summary_keys(0)
+    TestToolExecutor: test_enqueue(3),test_get_job(3),test_get_job_missing(1),test_list_jobs(3),test_cancel_queued_job(3)
+    fake_tool()
+    fail_tool()
+    sample_ticket()
+    executor()
+  tests/test_observability.py:
+    i: pytest,asyncio,proxym.observability.{_LOG_BUFFER,get_log_buffer,log_call,retry_with_log},proxym.observability.health_events.{HealthEventStore,Severity}
+    e: clear_buffer,TestLogCallDecorator,TestRetryDecorator,TestHealthEventStore
+    TestLogCallDecorator: test_sync_function_logged(0),test_error_logged(0),test_slow_warning(0),test_async_function(0),test_secrets_redacted(0)
+    TestRetryDecorator: test_retries_on_error(0),test_exhausted_raises(0)
+    TestHealthEventStore: test_emit_and_get(0),test_resolve(0),test_summary(0),test_history(0),test_history_filter_severity(0)
+    clear_buffer()
+  tests/test_prompt_builder.py:
+    i: pytest,proxym.dashboard.tickets.{Ticket,TicketPriority,TicketStatus,TicketType},proxym.tools.{ToolCapability,ToolCategory,ToolDefinition},proxym.tools.prompt_builder.{build_prompt,build_prompt_dict}
+    e: sample_ticket,aider_tool,claude_tool,TestBuildPrompt,TestBuildPromptDict
+    TestBuildPrompt: test_contains_ticket_id_and_title(2),test_contains_description(2),test_contains_files(2),test_contains_tags(2),test_bug_type_instructions(2)
+    TestBuildPromptDict: test_structure(2),test_default_mode_from_tool(2)
+    sample_ticket()
+    aider_tool()
+    claude_tool()
   TODO/seed_sprint8.py:
     i: argparse,sys,httpx
     e: BASE,KEY,HEADERS,SPRINT,TICKETS,main
@@ -258,6 +309,17 @@ D:
     dashboard_api_js()
     dashboard_formatters_js()
     dashboard_ui_jsx()
+  src/proxym/api/observability_api.py:
+    i: fastapi.APIRouter,proxym.observability.{get_error_summary,get_log_buffer},proxym.observability.health_events.get_health_store,pydantic.BaseModel,typing.Any
+    e: obs_logs,obs_errors,obs_health_events,obs_health_summary,RepairRequest,obs_repair,obs_repair_from_logs,obs_repair_history
+    RepairRequest: 
+    obs_logs(limit:int=100;level:Any=None)->list[dict]
+    obs_errors()->dict[str, Any]
+    obs_health_events(limit:int=50;severity:Any=None)->list[dict]
+    obs_health_summary()->dict[str, Any]
+    obs_repair(req:RepairRequest)->dict[str, Any]
+    obs_repair_from_logs()->dict[str, Any]
+    obs_repair_history(limit:int=20)->list[dict]
   src/proxym/api/system.py:
     i: structlog,fastapi.{APIRouter,Header,Request},fastapi.responses.Response,proxym.api._state.{get_delta_buffer,get_router},proxym.config.get_settings,proxym.providers.MODELS
     e: get_cost_ledger,favicon,health,list_models,budget_status
@@ -354,6 +416,17 @@ D:
     ticket_update(ctx:Any;ticket_id;title;status;priority;type;...+1)
     ticket_assign(ctx:Any;ticket_id;tool;mode;model)
     ticket_comment(ctx:Any;ticket_id;author;content)
+  src/proxym/cli/_groups/tools_ctl.py:
+    i: click
+    e: tools,tools_list,tools_show,tools_dispatch,tools_queue,tools_jobs,tools_job,tools_cancel
+    _make_args(ctx:Any)
+    tools()
+    tools_list(ctx:Any;category:Any;available:bool)
+    tools_show(ctx:Any;tool_name:str)
+    tools_dispatch(ctx:Any;ticket:str;tool:str;mode:str;model:str;project_dir:str)
+    tools_queue(ctx:Any)
+    tools_jobs(ctx:Any;status:Any;limit:int)
+    tools_job(ctx:Any;job_id:str)
   src/proxym/cli/_groups/vms_ctl.py:
     i: click,proxym.cli.vms_cli
     e: vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot
@@ -546,7 +619,7 @@ D:
     get_logs(lines:int=50;level:Any=None)
     list_available_projects()
   src/proxym/dashboard/_tickets_api.py:
-    i: fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.dashboard.tickets,pydantic.BaseModel
+    i: fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.dashboard.tickets.{Sprint,SprintStatus,Ticket,TicketComment,TicketManager},proxym.observability.log_call,pydantic.BaseModel
     e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,list_tickets,create_ticket
     CreateTicketReq: 
     UpdateTicketReq: 
@@ -588,7 +661,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _debug,_key,_api,_headers
+    e: _debug,_headers,_key,_api
     _api()
     _key()
     _debug()
@@ -597,7 +670,7 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountRow,AccountsPanel
+    e: AccountsPanel,AccountRow,NewAccountForm
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -605,7 +678,7 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentSetup,DiagAgentTest
+    e: DiagAgentTest,DiagAgentSetup
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
@@ -613,7 +686,7 @@ D:
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagExtensions,DiagCopilot
+    e: DiagCopilot,DiagExtensions
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
@@ -621,16 +694,16 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagBadge,_diagWarnBadge,_diagRow
+    e: _diagWarnBadge,_diagRow,_diagBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,useLogFilter,LogPanel
+    e: useLogFilter,LogRow,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -638,14 +711,14 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,OverviewTab,ProvidersCard,CostSummary,SystemCard
+    e: CostSummary,SystemCard,BudgetCards,OverviewTab,ProvidersCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/tickets.jsx:
-    e: TicketsPanel,SprintCard,TicketCard,CreateSprintForm,CreateTicketForm,useTickets
+    e: CreateSprintForm,TicketCard,CreateTicketForm,SprintCard,TicketsPanel,useTickets
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -653,7 +726,7 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/tools.jsx:
-    e: ToolCard,useTools,JobRow,QueueSummary,ToolsPanel,DispatchForm
+    e: useTools,QueueSummary,DispatchForm,JobRow,ToolCard,ToolsPanel
     useTools()
     ToolCard()
     JobRow()
@@ -661,13 +734,13 @@ D:
     QueueSummary()
     ToolsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,Card,StateBadge,CostBar
+    e: StatusBadge,CostBar,Card,StateBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: VMCard,_compareByState,VMsPanel,useVMSelection,_compareByCreated,_compareBySize,_compareByName,useVMSort
+    e: _compareByState,_compareByName,useVMSort,VMsPanel,_compareByCreated,useVMSelection,_compareByLastStarted,_compareBySize
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -677,7 +750,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: matchDSL,VoiceChat,executeDSL,apiCall
+    e: VoiceChat,executeDSL,apiCall,matchDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -687,7 +760,7 @@ D:
     stopSpeaking()
     stopAll()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useModels,useLogs,useResources,useDashboardData,useProviders,useHealth
+    e: useProviders,useResources,useDashboardData,useBudget,useModels,useLogs,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -707,7 +780,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDate,formatSize,formatDuration
+    e: formatSize,formatDate,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -758,7 +831,7 @@ D:
     tool_vm_snapshot(req:VMSnapshotRequest)->dict[str, Any]
     tool_vm_switch_project(req:VMSwitchRequest)->dict[str, Any]
   src/proxym/mcp/client.py:
-    i: httpx,structlog,dataclasses.{dataclass,field},proxym.mcp.registry.{MCPServerSpec,MCPTransport}
+    i: httpx,structlog,dataclasses.{dataclass,field},proxym.mcp.registry.{MCPServerSpec,MCPTransport},proxym.observability.log_call
     e: MCPToolResult,MCPClient
     MCPToolResult:   # Result of an MCP tool invocation.
     MCPClient: __init__(2),invoke_tool(3),_try_invoke(4),_parse_response(4)  # HTTP client for MCP server communicat...
@@ -795,6 +868,10 @@ D:
     HealthEvent:   # Jedno zdarzenie zdrowia systemu.
     HealthEventStore: __init__(1),emit(4),resolve(2),get_active(0),get_history(2)  # In-memory store zdarzeń z persystencj...
     get_health_store()->HealthEventStore
+  src/proxym/observability/repair_agent.py:
+    i: asyncio,json,subprocess,time,httpx,structlog,collections.defaultdict,pathlib.Path,proxym.config.get_settings,typing.Any
+    e: RepairAgent
+    RepairAgent: __init__(2),diagnose_and_repair(4),diagnose_from_logs(0),get_history(1),_build_context(4)  # Agent naprawiający błędy w kodzie pro...
   src/proxym/observability/watchdog.py:
     i: asyncio,time,httpx,structlog,proxym.config.get_settings,proxym.observability.health_events.{HealthEventStore,Severity,get_health_store},typing.Any
     e: HealthWatchdog
@@ -878,7 +955,7 @@ D:
     i: subprocess,structlog,pathlib.Path,proxym.virt._config.VMConfig
     _InfraMixin: _run(2),check_libvirt_available(0),_is_virtiofs_available(0),_generate_domain_xml(1)  # Low-level helpers: shell commands and...
   src/proxym/virt/_lifecycle.py:
-    i: secrets,time,structlog,pathlib.Path,proxym.virt._config.VMConfig,proxym.virt._enums.{VMBackend,VMState},typing.Any
+    i: secrets,time,structlog,pathlib.Path,proxym.observability.log_call,proxym.virt._config.VMConfig,proxym.virt._enums.{VMBackend,VMState},typing.Any
     _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1)  # VM creation, start, stop, pause, resume.
     _safe_backend(orchestrator;config:VMConfig)->VMBackend
   src/proxym/virt/_orchestrator.py:
@@ -1224,6 +1301,11 @@ D:
     TestDockerContainers: _require_docker(0),_running_containers(0),test_proxy_container_running(0),test_vscode_container_running(0)  # Sprawdź status kontenerów Docker.
     _is_port_open(host:str;port:int;timeout:float=2.0)->bool
     _http_get(url:str;timeout:float=3.0)
+  tests/test_tools_registry.py:
+    i: pytest,proxym.tools.{ToolCapability,ToolCategory,ToolDefinition,ToolRegistry}
+    e: TestToolDefinition,TestToolRegistry
+    TestToolDefinition: test_summary_keys(0),test_is_available_false_for_missing_binary(0),test_is_available_false_for_empty_binary(0),test_capabilities_in_summary(0)
+    TestToolRegistry: setup_method(0),test_singleton(0),test_builtin_count(0),test_builtin_names(0),test_get_tool(0)
   tests/test_vm_config.py:
     i: json,pytest,pathlib.Path,proxym.virt._config.VMConfig,proxym.virt._vm_config._ConfigMixin,unittest.mock.patch
     e: mixin,TestGenerateVmKey,TestRenderTemplate,TestGetGitConfig,TestSaveVmKeyMapping,TestResolveVmKeyAccount

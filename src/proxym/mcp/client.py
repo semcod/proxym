@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 import httpx
 import structlog
 
+from proxym.observability import log_call
 from proxym.mcp.registry import MCPServerSpec, MCPTransport
 
 logger = structlog.get_logger()
@@ -44,6 +45,7 @@ class MCPClient:
         self.timeout = timeout
         self.max_retries = max_retries
 
+    @log_call(level="info")
     async def invoke_tool(
         self,
         server: MCPServerSpec,

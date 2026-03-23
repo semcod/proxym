@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T09:29:25Z'
+  analyzed_at: '2026-03-23T09:32:50Z'
   tool: code2llm
   stats:
-    files: 102
-    lines: 28773
-    functions: 934
-    classes: 97
+    files: 107
+    lines: 29963
+    functions: 972
+    classes: 99
 health:
-  cc_avg: 3.6
-  critical_count: 49
+  cc_avg: 3.5
+  critical_count: 52
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -34,7 +34,7 @@ health:
     severity: critical
   - type: high_fan_out
     target: chat_completions
-    value: 33
+    value: 34
     limit: 10
     severity: critical
   - type: cc_exceeded
@@ -446,7 +446,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/api/completions.py
-  lines: 243
+  lines: 245
   classes: 0
   methods: 9
   cc_max: 23
@@ -459,7 +459,7 @@ modules:
     type: function
     cc: 23
     flag: split
-    fan_out: 33
+    fan_out: 34
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
   lines: 735
   classes: 0
@@ -839,6 +839,25 @@ modules:
   - name: test_agent
     type: function
     cc: 1
+- path: src/proxym/observability/repair_agent.py
+  lines: 341
+  classes: 1
+  methods: 9
+  cc_max: 14
+  inbound_deps: 0
+  exports:
+  - name: RepairAgent
+    type: class
+    cc_avg: 5.4
+    methods:
+    - name: diagnose_and_repair
+      cc: 10
+      fan_out: 11
+    - name: _build_context
+      cc: 14
+    - name: _call_llm
+      cc: 4
+      fan_out: 12
 - path: src/proxym/dashboard/_system.py
   lines: 162
   classes: 0
@@ -1018,7 +1037,7 @@ modules:
     cc: 10
     fan_out: 13
 - path: src/proxym/accounts/__init__.py
-  lines: 346
+  lines: 350
   classes: 8
   methods: 20
   cc_max: 10
@@ -1145,6 +1164,20 @@ modules:
   - name: unavailable
     type: function
     cc: 1
+- path: src/proxym/main.py
+  lines: 189
+  classes: 0
+  methods: 2
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: lifespan
+    type: function
+    cc: 10
+    fan_out: 12
+  - name: cli
+    type: function
+    cc: 3
 - path: src/proxym/api/context_api.py
   lines: 154
   classes: 0
@@ -1233,7 +1266,7 @@ modules:
   classes: 0
   methods: 3
   cc_max: 9
-  inbound_deps: 9
+  inbound_deps: 11
   exports:
   - name: make_client
     type: function
@@ -1280,7 +1313,7 @@ modules:
     cc: 7
     fan_out: 16
 - path: src/proxym/router/strategy.py
-  lines: 263
+  lines: 265
   classes: 3
   methods: 14
   cc_max: 9
@@ -1525,6 +1558,25 @@ modules:
   - name: cmd_mcp_servers
     type: function
     cc: 3
+- path: src/proxym/cli/observability.py
+  lines: 74
+  classes: 0
+  methods: 4
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: cmd_obs_errors
+    type: function
+    cc: 2
+  - name: cmd_obs_health
+    type: function
+    cc: 2
+  - name: cmd_obs_repair
+    type: function
+    cc: 7
+  - name: cmd_obs_logs
+    type: function
+    cc: 3
 - path: src/proxym/cli/vms.py
   lines: 168
   classes: 0
@@ -1576,7 +1628,7 @@ modules:
     type: class
     cc_avg: 3.4
 - path: src/proxym/ctl.py
-  lines: 201
+  lines: 205
   classes: 0
   methods: 10
   cc_max: 7
@@ -1734,7 +1786,7 @@ modules:
   classes: 0
   methods: 8
   cc_max: 7
-  inbound_deps: 1
+  inbound_deps: 10
   exports:
   - name: get_log_buffer
     type: function
@@ -1783,7 +1835,7 @@ modules:
     type: class
     cc_avg: 2.5
 - path: src/proxym/virt/_lifecycle.py
-  lines: 233
+  lines: 236
   classes: 1
   methods: 12
   cc_max: 7
@@ -1793,9 +1845,15 @@ modules:
     type: class
     cc_avg: 4.0
     methods:
+    - name: create_vm
+      cc: 4
+      fan_out: 10
     - name: _create_vm_clonebox
       cc: 7
       fan_out: 11
+    - name: start_vm
+      cc: 5
+      fan_out: 10
 - path: src/proxym/virt/_state.py
   lines: 94
   classes: 1
@@ -1809,7 +1867,7 @@ modules:
 - path: src/proxym/api/frontend.py
   lines: 311
   classes: 0
-  methods: 24
+  methods: 25
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -1870,6 +1928,9 @@ modules:
   - name: dashboard_diag_agent_jsx
     type: function
     cc: 1
+  - name: dashboard_tools_jsx
+    type: function
+    cc: 1
   - name: dashboard_diagnostics_jsx
     type: function
     cc: 1
@@ -1899,6 +1960,45 @@ modules:
     type: function
     cc: 4
   - name: budget_status
+    type: function
+    cc: 1
+- path: src/proxym/cli/_groups/tools_ctl.py
+  lines: 155
+  classes: 0
+  methods: 11
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: tools
+    type: function
+    cc: 1
+  - name: tools_list
+    type: function
+    cc: 6
+    fan_out: 10
+  - name: tools_show
+    type: function
+    cc: 1
+  - name: tools_dispatch
+    type: function
+    cc: 1
+  - name: tools_queue
+    type: function
+    cc: 4
+  - name: tools_jobs
+    type: function
+    cc: 4
+    fan_out: 10
+  - name: tools_job
+    type: function
+    cc: 1
+  - name: tools_cancel
+    type: function
+    cc: 1
+  - name: tools_start
+    type: function
+    cc: 1
+  - name: tools_stop
     type: function
     cc: 1
 - path: src/proxym/cli/browser.py
@@ -1957,21 +2057,8 @@ modules:
   - name: ModelsTable
     type: function
     cc: 6
-- path: src/proxym/main.py
-  lines: 166
-  classes: 0
-  methods: 2
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: lifespan
-    type: function
-    cc: 6
-  - name: cli
-    type: function
-    cc: 3
 - path: src/proxym/mcp/client.py
-  lines: 148
+  lines: 150
   classes: 2
   methods: 4
   cc_max: 6
@@ -2001,7 +2088,7 @@ modules:
   classes: 3
   methods: 7
   cc_max: 6
-  inbound_deps: 1
+  inbound_deps: 2
   exports:
   - name: Severity
     type: class
@@ -2134,7 +2221,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/tools/executor.py
-  lines: 214
+  lines: 216
   classes: 3
   methods: 12
   cc_max: 5
@@ -2221,7 +2308,7 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 230
+  lines: 233
   classes: 6
   methods: 14
   cc_max: 4
@@ -2416,6 +2503,37 @@ modules:
   - name: _InfraMixin
     type: class
     cc_avg: 3.2
+- path: src/proxym/api/observability_api.py
+  lines: 81
+  classes: 1
+  methods: 7
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: RepairRequest
+    type: class
+    cc_avg: 0.0
+  - name: obs_logs
+    type: function
+    cc: 1
+  - name: obs_errors
+    type: function
+    cc: 1
+  - name: obs_health_events
+    type: function
+    cc: 1
+  - name: obs_health_summary
+    type: function
+    cc: 1
+  - name: obs_repair
+    type: function
+    cc: 3
+  - name: obs_repair_from_logs
+    type: function
+    cc: 2
+  - name: obs_repair_history
+    type: function
+    cc: 1
 - path: src/proxym/cli/voice.py
   lines: 81
   classes: 1
@@ -2452,11 +2570,11 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/config.py
-  lines: 123
+  lines: 135
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 20
+  inbound_deps: 22
   exports:
   - name: Settings
     type: class
@@ -2796,6 +2914,28 @@ modules:
   - name: diagnose_one
     type: function
     cc: 1
+- path: src/proxym/cli/_groups/observability_ctl.py
+  lines: 54
+  classes: 0
+  methods: 6
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: obs
+    type: function
+    cc: 1
+  - name: obs_errors
+    type: function
+    cc: 1
+  - name: obs_health
+    type: function
+    cc: 1
+  - name: obs_logs
+    type: function
+    cc: 1
+  - name: obs_repair
+    type: function
+    cc: 1
 - path: src/proxym/cli/_groups/tickets_ctl.py
   lines: 187
   classes: 0
@@ -3055,7 +3195,7 @@ hotspots:
   fan_out: 54
   note: Orchestrates 54 calls
 - name: chat_completions
-  fan_out: 33
+  fan_out: 34
   note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
     \  X"
 - name: run_all_tests
@@ -3125,19 +3265,19 @@ refactoring:
     impact: medium
     effort: low
     module: diagnostics.py
-  - action: Split processInput (CC=20 → target CC<10)
-    impact: medium
-    effort: low
-    module: voice.jsx
-  - action: Split formatToolResult (CC=19 → target CC<10)
-    impact: medium
-    effort: low
-    module: voice.jsx
   - action: Split table (CC=21 → target CC<10)
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
   - action: Split table_body_rows (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split no_rows (CC=21 → target CC<10)
+    impact: medium
+    effort: low
+    module: coverage_html_cb_dd2e7eb5.js
+  - action: Split footer (CC=21 → target CC<10)
     impact: medium
     effort: low
     module: coverage_html_cb_dd2e7eb5.js
@@ -3153,7 +3293,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.6
-  critical: 49
-  lines: 28773
+  cc_avg: 3.5
+  critical: 52
+  lines: 29963
   note: Automated analysis

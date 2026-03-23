@@ -6,6 +6,7 @@ from pathlib import Path
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
+from proxym.observability import log_call
 from proxym.dashboard.tickets import (
     Sprint,
     SprintStatus,
@@ -104,6 +105,7 @@ async def list_tickets(
 
 
 @router.post("/tickets")
+@log_call()
 async def create_ticket(req: CreateTicketReq):
     """Create a new ticket."""
     ticket = Ticket(
@@ -158,6 +160,7 @@ async def delete_ticket(ticket_id: str):
 
 
 @router.post("/tickets/{ticket_id}/assign")
+@log_call()
 async def assign_ticket_tool(ticket_id: str, req: AssignToolReq):
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
     assignment = ToolAssignment(tool=req.tool, agent_mode=req.agent_mode, model=req.model)

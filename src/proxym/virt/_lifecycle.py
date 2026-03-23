@@ -9,6 +9,7 @@ from typing import Any
 
 import structlog
 
+from proxym.observability import log_call
 from proxym.virt._config import VMConfig
 from proxym.virt._enums import VMBackend, VMState
 
@@ -28,6 +29,7 @@ def _safe_backend(orchestrator, config: VMConfig) -> VMBackend:
 class _LifecycleMixin:
     """VM creation, start, stop, pause, resume."""
 
+    @log_call(level="info", slow_threshold_ms=30000)
     def create_vm(self, config: VMConfig) -> VMConfig:
         """Create a new VM with overlay disk and virtiofs mount.
 
@@ -131,6 +133,7 @@ class _LifecycleMixin:
 
         self._generate_domain_xml(config)
 
+    @log_call(level="info")
     def start_vm(self, vm_id: str) -> bool:
         """Start a VM using the appropriate backend."""
         vm = self.vms.get(vm_id)

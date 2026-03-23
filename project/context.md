@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 102
-- **Lines**: 28773
-- **Functions**: 934
-- **Classes**: 97
-- **Avg CC**: 3.6
-- **Critical (CC≥10)**: 49
+- **Files**: 107
+- **Lines**: 29963
+- **Functions**: 972
+- **Classes**: 99
+- **Avg CC**: 3.5
+- **Critical (CC≥10)**: 52
 
 ## Architecture
 
@@ -44,47 +44,47 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 493L, 15 functions)
+### src/proxym/ (4 files, 532L, 15 functions)
 
-- `ctl.py` — 201L, 10 methods, CC↑7
-- `main.py` — 166L, 2 methods, CC↑6
-- `config.py` — 123L, 3 methods, CC↑3
+- `main.py` — 189L, 2 methods, CC↑10
+- `ctl.py` — 205L, 10 methods, CC↑7
+- `config.py` — 135L, 3 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
-### src/proxym/accounts/ (1 files, 346L, 20 functions)
+### src/proxym/accounts/ (1 files, 350L, 20 functions)
 
-- `__init__.py` — 346L, 20 methods, CC↑10
+- `__init__.py` — 350L, 20 methods, CC↑10
 
-### src/proxym/api/ (11 files, 2479L, 111 functions)
+### src/proxym/api/ (12 files, 2562L, 119 functions)
 
-- `completions.py` — 243L, 9 methods, CC↑23
+- `completions.py` — 245L, 9 methods, CC↑23
 - `diagnostics.py` — 744L, 18 methods, CC↑15
 - `console.py` — 177L, 4 methods, CC↑10
 - `context_api.py` — 154L, 7 methods, CC↑9
 - `voice_actions.py` — 118L, 9 methods, CC↑9
-- _6 more files_
+- _7 more files_
 
 ### src/proxym/cache/ (1 files, 333L, 10 functions)
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (14 files, 1913L, 91 functions)
+### src/proxym/cli/ (15 files, 1987L, 95 functions)
 
 - `tickets.py` — 311L, 13 methods, CC↑12
 - `diagnostics.py` — 151L, 7 methods, CC↑11
 - `_client.py` — 39L, 3 methods, CC↑9
 - `chat.py` — 215L, 12 methods, CC↑9
 - `accounts.py` — 124L, 6 methods, CC↑8
-- _9 more files_
+- _10 more files_
 
-### src/proxym/cli/_groups/ (8 files, 756L, 78 functions)
+### src/proxym/cli/_groups/ (10 files, 965L, 95 functions)
 
+- `tools_ctl.py` — 155L, 11 methods, CC↑6
 - `accounts_ctl.py` — 86L, 8 methods, CC↑1
 - `browser_ctl.py` — 53L, 6 methods, CC↑1
 - `context_ctl.py` — 69L, 7 methods, CC↑1
 - `diagnostics_ctl.py` — 140L, 16 methods, CC↑1
-- `tickets_ctl.py` — 187L, 17 methods, CC↑1
-- _3 more files_
+- _5 more files_
 
 ### src/proxym/context/ (5 files, 613L, 24 functions)
 
@@ -94,7 +94,7 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (10 files, 1342L, 92 functions)
+### src/proxym/dashboard/ (10 files, 1345L, 92 functions)
 
 - `tickets.py` — 329L, 20 methods, CC↑17
 - `_system.py` — 162L, 7 methods, CC↑13
@@ -128,9 +128,9 @@
 
 - `formatters.js` — 34L, 12 methods, CC↑7
 
-### src/proxym/mcp/ (10 files, 1011L, 36 functions)
+### src/proxym/mcp/ (10 files, 1013L, 36 functions)
 
-- `client.py` — 148L, 4 methods, CC↑6
+- `client.py` — 150L, 4 methods, CC↑6
 - `router.py` — 95L, 4 methods, CC↑5
 - `_tools_tickets.py` — 198L, 5 methods, CC↑4
 - `_tools_vm.py` — 195L, 6 methods, CC↑4
@@ -141,8 +141,9 @@
 
 - `__init__.py` — 70L, 4 methods, CC↑6
 
-### src/proxym/observability/ (3 files, 577L, 28 functions)
+### src/proxym/observability/ (4 files, 918L, 37 functions)
 
+- `repair_agent.py` — 341L, 9 methods, CC↑14
 - `__init__.py` — 278L, 8 methods, CC↑7
 - `watchdog.py` — 206L, 13 methods, CC↑7
 - `health_events.py` — 93L, 7 methods, CC↑6
@@ -151,23 +152,23 @@
 
 - `__init__.py` — 331L, 4 methods, CC↑8
 
-### src/proxym/router/ (2 files, 618L, 28 functions)
+### src/proxym/router/ (2 files, 620L, 28 functions)
 
 - `__init__.py` — 355L, 14 methods, CC↑9
-- `strategy.py` — 263L, 14 methods, CC↑9
+- `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 625L, 29 functions)
+### src/proxym/tools/ (3 files, 627L, 29 functions)
 
 - `__init__.py` — 227L, 9 methods, CC↑7
 - `adapters.py` — 184L, 8 methods, CC↑5
-- `executor.py` — 214L, 12 methods, CC↑5
+- `executor.py` — 216L, 12 methods, CC↑5
 
-### src/proxym/virt/ (13 files, 1598L, 69 functions)
+### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
 - `_config.py` — 94L, 1 methods, CC↑9
 - `_vm_config.py` — 220L, 7 methods, CC↑9
 - `browser_profiles.py` — 325L, 11 methods, CC↑9
-- `_lifecycle.py` — 233L, 12 methods, CC↑7
+- `_lifecycle.py` — 236L, 12 methods, CC↑7
 - `_state.py` — 94L, 5 methods, CC↑7
 - _8 more files_
 
@@ -201,6 +202,7 @@
 - **Sprint** (class, CC̄=7.0)
 - **TicketManager** (class, CC̄=4.2)
   - `list_tickets` CC=17 ⚠ split
+- **RepairAgent** (class, CC̄=5.4)
 - **AccountCredentials** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
 - **_StateMixin** (class, CC̄=5.0)
@@ -210,7 +212,7 @@
 ## Hotspots (High Fan-Out)
 
 - **VoiceChat** — fan-out=54: Orchestrates 54 calls
-- **chat_completions** — fan-out=33: OpenAI-compatible chat completions with intelligent routing.
+- **chat_completions** — fan-out=34: OpenAI-compatible chat completions with intelligent routing.
 
 Extra headers:
   X
