@@ -5,8 +5,8 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 204
-- **Lines**: 49552
-- **Functions**: 1687
+- **Lines**: 49562
+- **Functions**: 1688
 - **Classes**: 134
 - **Avg CC**: 4.3
 - **Critical (CC≥10)**: 144
@@ -193,12 +193,12 @@
 - `start_executor.py` — 24L, 3 methods, CC↑3
 - `__init__.py` — 1L, 0 methods, CC↑0
 
-### src/proxym/dashboard/utils/ (5 files, 66L, 16 functions)
+### src/proxym/dashboard/utils/ (5 files, 76L, 17 functions)
 
 - `formatters.js` — 34L, 12 methods, CC↑7
+- `delete_ticket.py` — 18L, 2 methods, CC↑3
 - `_delete_item.py` — 10L, 1 methods, CC↑2
 - `delete_milestone.py` — 13L, 2 methods, CC↑1
-- `delete_ticket.py` — 8L, 1 methods, CC↑1
 - `__init__.py` — 1L, 0 methods, CC↑0
 
 ### src/proxym/mcp/ (10 files, 1012L, 37 functions)
@@ -370,13 +370,13 @@ Extra headers:
 | 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 5 | Split VMsPanel (CC=32 → target CC<10) | high | low |
+| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
+| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 | 6 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 | 7 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |
-| 9 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
-| 10 | Split TicketDispatchTable (CC=52 → target CC<10) | high | low |
+| 9 | Split TicketCard (CC=29 → target CC<10) | high | low |
+| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
 
 ## Context for LLM
 

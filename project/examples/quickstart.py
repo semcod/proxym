@@ -6,8 +6,12 @@ Run: python examples/quickstart.py
 """
 
 from pathlib import Path
+import sys
 
-import src
+# Add the src directory to Python path for proper imports
+sys.path.insert(0, str(Path(__file__).parent.parent.parent / "src"))
+
+import proxym
 
 
 # ==================================================

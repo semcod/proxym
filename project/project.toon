@@ -1,4 +1,4 @@
-# proxy | 288f 47748L | python:224/javascript:71
+# proxy | 288f 47770L | python:223/javascript:65
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[288]:
   docs/open-webui-tools/proxym_tools.py,75
@@ -160,7 +160,7 @@ M[288]:
   src/proxym/dashboard/utils/__init__.py,1
   src/proxym/dashboard/utils/_delete_item.py,7
   src/proxym/dashboard/utils/delete_milestone.py,8
-  src/proxym/dashboard/utils/delete_ticket.py,5
+  src/proxym/dashboard/utils/delete_ticket.py,13
   src/proxym/dashboard/utils/formatters.js,28
   src/proxym/main.py,168
   src/proxym/mcp/__init__.py,19
@@ -209,7 +209,7 @@ M[288]:
   src/proxym/virt/_snapshot.py,73
   src/proxym/virt/_state.py,78
   src/proxym/virt/_vm_config.py,158
-  src/proxym/virt/browser_profiles.py,238
+  src/proxym/virt/browser_profiles.py,246
   src/proxym/virt/clonebox_adapter.py,165
   src/proxym/virt/profiles/__init__.py,53
   src/proxym/virt/utils/detect_chrome_profiles.py,18
@@ -819,7 +819,7 @@ D:
     snapshot_vm(vm_id:str;name:str='')
     switch_project(vm_id:str;req:SwitchProjectReq)
   src/proxym/dashboard/api.js:
-    e: _debug,_api,_headers,_key
+    e: _api,_debug,_headers,_key
     _api()
     _key()
     _debug()
@@ -829,7 +829,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountsPanel,AccountRow
+    e: NewAccountForm,AccountRow,AccountsPanel
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -841,7 +841,7 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -849,16 +849,16 @@ D:
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagVSCode,DiagProxy
+    e: DiagProxy,DiagVSCode
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagRow,_diagBadge,_diagWarnBadge
+    e: _diagWarnBadge,_diagBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: HomeTab,ActivityRow,_fmtTime,QuickDoCompact,HealthCard,QueueMiniCard,_jobIcon,_ticketToEvent
+    e: _ticketToEvent,RecentActivity,ActivityRow,HealthCard,QuickDoCompact,QuickDo,_fmtTime,_jobIcon
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -868,7 +868,7 @@ D:
     QueueMiniCard()
     _jobIcon(status)
   src/proxym/dashboard/components/human.jsx:
-    e: useHumanTasks,_isHumanTicket,HumanTaskPanel
+    e: HumanTaskPanel,useHumanTasks,_isHumanTicket
     _isHumanTicket(ticket)
     useHumanTasks()
     HumanTaskPanel()
@@ -886,7 +886,7 @@ D:
     HumanTaskList()
   src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx:
     i: react,,..{/Card,/QuickTaskCreator},../../api.js
-    e: _isHumanTicket,HumanTaskPanelRefactored
+    e: HumanTaskPanelRefactored,_isHumanTicket
     HumanTaskPanelRefactored()
     _isHumanTicket(ticket)
   src/proxym/dashboard/components/human/HumanTaskStats.jsx:
@@ -906,7 +906,7 @@ D:
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,LogPanel,LogRow
+    e: LogPanel,useLogFilter,LogRow
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -915,14 +915,14 @@ D:
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,OverviewTab,CostSummary,SystemCard,ProvidersCard
+    e: OverviewTab,CostSummary,BudgetCards,ProvidersCard,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: ProjectHeader,ProjectTicketList,ProjectMeta,ProjectCard,useProjects,AddProjectForm,ProjectTicketRow,ProjectsPanel
+    e: ProjectCard,ProjectMeta,ProjectHeader,AddProjectForm,useProjects,ProjectQuickTask,ProjectTicketList,ProjectTicketRow
     useProjects()
     ProjectHeader()
     ProjectMeta()
@@ -932,7 +932,7 @@ D:
     ProjectCard()
     AddProjectForm()
   src/proxym/dashboard/components/setup.jsx:
-    e: SetupPanel,_setupCommandBlock,_setupReadStorage,_setupWriteStorage,_setupEnvSnippet
+    e: _setupCommandBlock,_setupReadStorage,_setupWriteStorage,SetupPanel,_setupEnvSnippet
     _setupReadStorage()
     _setupWriteStorage(state)
     _setupCommandBlock(values)
@@ -943,7 +943,7 @@ D:
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskJobResult,TaskInlineLogs,QuickTaskCreator,TaskTicketCard,QueueBar,TaskStatusActions,TaskCardHeader,TableExport
+    e: TableExport,TaskInlineLogs,TaskJobResult,QueueBar,TaskTicketCard,_humanRequestLabel,TaskStatusActions,QuickTaskCreator
     TableExport()
     useTasksData()
     TaskCardHeader()
@@ -977,7 +977,7 @@ D:
     e: TasksViewControls
     TasksViewControls()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateMilestoneForm,_ticketExportDownload,MilestoneCard,TicketExportMenu,CreateTicketForm,TicketDetailPanel,TicketHistoryItem,SprintCard
+    e: formatTimestamp,_ticketExportDownload,TicketHistoryItem,TicketCard,TicketsPanel,useTickets,CreateTicketForm,TicketExportMenu
     useTickets()
     TicketCard()
     CreateMilestoneForm()
@@ -1005,13 +1005,13 @@ D:
     TicketStats()
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx:
     i: react,.{/BulkOperations,/TicketFilters,/TicketList,/TicketStats},../../api.js
-    e: TicketsPanelRefactored,useTicketStats,useTicketsData,useTicketFilters
+    e: useTicketStats,TicketsPanelRefactored,useTicketsData,useTicketFilters
     useTicketFilters(tickets;selectedMilestone;selectedSprint;filterStatus;filterTool;filterPriority;...+1)
     useTicketStats(filtered)
     useTicketsData()
     TicketsPanelRefactored()
   src/proxym/dashboard/components/tools.jsx:
-    e: QueueSummary,JobDetailsPanel,JobRow,TicketDispatchTable,PredictiveAlerts,ToolCard,useTools,TableExport
+    e: TableExport,PredictiveAlerts,JobDetailsPanel,QueueSummary,TicketDispatchTable,ToolsPanel,ToolCard,ToolHealthPanel
     TableExport()
     useTools()
     ToolCard()
@@ -1089,19 +1089,19 @@ D:
     e: ToolsRegistry
     ToolsRegistry()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,StatusBadge,CostBar,StateBadge
+    e: CostBar,Card,StateBadge,StatusBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/users.jsx:
-    e: useUsers,CreateUserForm,UsersPanel,UserCard
+    e: CreateUserForm,useUsers,UserCard,UsersPanel
     useUsers()
     UserCard()
     CreateUserForm()
     UsersPanel()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByName,VMCard,useVMSort,_compareByCreated,useVMSelection,_compareByLastStarted,_compareByState,_compareBySize
+    e: useVMSort,_compareByState,useVMSelection,VMsPanel,_compareByCreated,_compareByLastStarted,_compareByName,_compareBySize
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -1111,7 +1111,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: _createRecognizer,VoiceHeader,VoiceCommands,_speakTTS,VoiceHistoryBox,VoiceChat,_bubbleStyle,VoiceBubbles
+    e: _speakTTS,_bubbleStyle,VoiceCommands,VoiceBubbles,_createRecognizer,VoiceChat,_roleLabelStyle,VoiceHistoryBox
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -1121,7 +1121,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: executeDSL,processVoiceInput,_handleToolCalls,setVoiceCredentials,matchDSL,apiCall,formatToolResult,_handleDSL
+    e: setVoiceCredentials,_callLLM,formatToolResult,processVoiceInput,apiCall,_handleToolCalls,matchDSL,_handleDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -1131,7 +1131,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useLogs,useResources,useHealth,useProviders,useModels,useDashboardData
+    e: useModels,useHealth,useDashboardData,useLogs,useProviders,useResources,useBudget
     useHealth()
     useBudget()
     useModels()
@@ -1256,10 +1256,11 @@ D:
     delete_vm(delete_func;item_id:str)
   src/proxym/dashboard/utils/delete_ticket.py:
     i: proxym.dashboard.utils._delete_item
-    e: delete_item
+    e: delete_item,delete_ticket_from_dict
     delete_item(delete_func;item_id:str;not_found_msg:str)
+    delete_ticket_from_dict(tickets_dict:dict;ticket_id:str;save_func=None)->bool
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDate,formatDuration
+    e: formatDuration,formatSize,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -1514,12 +1515,12 @@ D:
     AppDataSync:   # Configuration for syncing browser dat...
     detect_firefox_profiles()->list[BrowserProfile]
     detect_all_profiles()->list[BrowserProfile]
+    detect_chrome_profiles()->list[BrowserProfile]
+    detect_chromium_profiles()->list[BrowserProfile]
     generate_app_data_sync(profile:BrowserProfile;with_passwords:bool=False)->AppDataSync
     _detect_chromium_family(base_dir:Path;browser:str)->list[BrowserProfile]
     _scan_cookies(db_path:Path;table:str;column:str;label:str)->list[str]
     _scan_firefox_cookies(cookies_db:Path)->list[str]
-    _scan_chrome_cookies(cookies_file:Path)->list[str]
-    _dir_size_mb(path:Path)->float
   src/proxym/virt/clonebox_adapter.py:
     i: shutil,subprocess,structlog,dataclasses.dataclass,pathlib.Path,typing.Any
     e: CloneBoxResult,CloneBoxAdapter
