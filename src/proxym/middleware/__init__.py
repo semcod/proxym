@@ -5,6 +5,7 @@ from __future__ import annotations
 import time
 
 import structlog
+from proxym.config import get_settings
 from starlette.middleware.base import BaseHTTPMiddleware, RequestResponseEndpoint
 from starlette.requests import Request
 from starlette.responses import Response
@@ -18,7 +19,15 @@ class AuthMiddleware(BaseHTTPMiddleware):
     def __init__(self, app, master_key: str):
         super().__init__(app)
         self.master_key = master_key
-        self._accepted_tokens = {master_key, "sk-proxy-local-dev"}
+
+    def _accepted_tokens(self) -> set[str]:
+        settings = get_settings()
+        return {
+            self.master_key,
+            settings.master_key,
+            settings.default_api_key,
+            "sk-proxy-local-dev",
+        }
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         # Skip auth for health/docs/dashboard/favicon/config
@@ -28,7 +37,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
         auth = request.headers.get("authorization", "")
         token = auth.removeprefix("Bearer ").strip()
 
-        if not token or token not in self._accepted_tokens:
+        if not token or token not in self._accepted_tokens():
             return Response(
                 content='{"error": "invalid api key"}',
                 status_code=401,

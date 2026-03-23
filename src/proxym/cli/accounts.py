@@ -40,7 +40,12 @@ def cmd_accounts_add(args):
         "monthly_budget_usd": args.monthly_budget,
         "tags": args.tags.split(",") if args.tags else [],
     }
-    result = c.post("/dashboard/accounts", json=body).json()
+    response = c.post("/dashboard/accounts", json=body)
+    result = response.json()
+    if getattr(response, "status_code", 200) >= 400:
+        detail = result.get("detail") or result.get("error") or "request failed"
+        print(f"\033[31mError: {detail}\033[0m")
+        raise SystemExit(1)
     print(f"\033[32mAccount created: {result.get('id')} ({result.get('name')})\033[0m")
 
 
@@ -60,10 +65,10 @@ def cmd_accounts_costs(args):
             budget = a.get("budget", {})
             rows.append({
                 "name": a["name"],
-                "provider": a["provider"],
+                "provider": a.get("provider", "?"),
                 "daily": f"${a['daily_cost']:.4f}",
                 "monthly": f"${a['monthly_cost']:.4f}",
-                "reqs": str(a["daily_requests"]),
+                "reqs": str(a.get("daily_requests", 0)),
                 "remaining": f"${budget.get('daily_remaining_usd', 0):.2f}/d" if budget else "-",
                 "status": "⚠ OVER" if a.get("over_budget") else "✓",
             })

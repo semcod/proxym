@@ -30,19 +30,17 @@ from types import SimpleNamespace
 import click
 
 from proxym.config import get_settings
-from proxym.cli.system import cmd_serve, cmd_status, cmd_models
-from proxym.cli.chat import cmd_chat
-from proxym.cli.accounts import cmd_accounts_list, cmd_accounts_add, cmd_accounts_costs
-from proxym.cli.vms import (
-    cmd_vm_list, cmd_vm_create, cmd_vm_action, cmd_vm_switch,
-    cmd_vm_open, cmd_vm_ssh, cmd_vm_logs,
-)
-from proxym.cli.browser import (
-    cmd_browser_list, cmd_browser_assign, cmd_browser_sync, cmd_browser_snapshot,
-)
-from proxym.cli.vscode import (
-    cmd_vscode_start, cmd_vscode_stop, cmd_vscode_open,
-    cmd_vscode_logs, cmd_vscode_status, cmd_vscode_build,
+from proxym.cli import accounts as accounts_cli
+from proxym.cli import browser as browser_cli
+from proxym.cli import chat as chat_cli
+from proxym.cli import system as system_cli
+from proxym.cli import vms as vms_cli
+from proxym.cli import vscode as vscode_cli
+from proxym.cli.tickets import (
+    cmd_ticket_list, cmd_ticket_create, cmd_ticket_show, cmd_ticket_update,
+    cmd_ticket_assign, cmd_ticket_comment, cmd_ticket_delete,
+    cmd_sprint_list, cmd_sprint_create, cmd_sprint_show, cmd_sprint_update,
+    cmd_sprint_delete, cmd_board,
 )
 
 
@@ -77,7 +75,7 @@ def cli(ctx: click.Context, proxy: str | None, key: str | None, fmt: str):
 def serve(host: str | None, port: int | None, reload: bool):
     """Start the proxy server."""
     args = SimpleNamespace(host=host, port=port, reload=reload)
-    cmd_serve(args)
+    system_cli.cmd_serve(args)
 
 
 @cli.command(name="status")
@@ -86,7 +84,7 @@ def serve(host: str | None, port: int | None, reload: bool):
 def status(ctx: click.Context, fmt: str):
     """Show system status."""
     args = _make_args(ctx, format=fmt)
-    cmd_status(args)
+    system_cli.cmd_status(args)
 
 
 @cli.command(name="models")
@@ -95,7 +93,7 @@ def status(ctx: click.Context, fmt: str):
 def models(ctx: click.Context, fmt: str):
     """List available models."""
     args = _make_args(ctx, format=fmt)
-    cmd_models(args)
+    system_cli.cmd_models(args)
 
 
 @cli.command(name="chat")
@@ -105,7 +103,7 @@ def models(ctx: click.Context, fmt: str):
 def chat(ctx: click.Context, voice: bool, tts: bool):
     """Interactive chat — DSL first, LLM fallback."""
     args = _make_args(ctx, voice=voice, tts=tts)
-    cmd_chat(args)
+    chat_cli.cmd_chat(args)
 
 
 @cli.group(name="accounts")
@@ -119,7 +117,7 @@ def accounts():
 def accounts_list(ctx: click.Context):
     """List accounts."""
     args = _make_args(ctx)
-    cmd_accounts_list(args)
+    accounts_cli.cmd_accounts_list(args)
 
 
 @accounts.command(name="add")
@@ -136,7 +134,7 @@ def accounts_add(ctx: click.Context, name: str, provider: str, api_key: str,
     """Add account."""
     args = _make_args(ctx, name=name, provider=provider, api_key=api_key,
                      email=email, daily_budget=daily_budget, monthly_budget=monthly_budget, tags=tags)
-    cmd_accounts_add(args)
+    accounts_cli.cmd_accounts_add(args)
 
 
 @accounts.command(name="costs")
@@ -144,7 +142,7 @@ def accounts_add(ctx: click.Context, name: str, provider: str, api_key: str,
 def accounts_costs(ctx: click.Context):
     """Show cost breakdown."""
     args = _make_args(ctx)
-    cmd_accounts_costs(args)
+    accounts_cli.cmd_accounts_costs(args)
 
 
 @cli.group(name="vm")
@@ -158,7 +156,7 @@ def vm():
 def vm_list(ctx: click.Context):
     """List VMs."""
     args = _make_args(ctx)
-    cmd_vm_list(args)
+    vms_cli.cmd_vm_list(args)
 
 
 @vm.command(name="create")
@@ -176,7 +174,7 @@ def vm_create(ctx: click.Context, name: str, tool: str, account: str,
     """Create VM."""
     args = _make_args(ctx, name=name, tool=tool, account=account, mount=mount,
                      project=project, cpus=cpus, memory=memory, image=image)
-    cmd_vm_create(args)
+    vms_cli.cmd_vm_create(args)
 
 
 @vm.command(name="start")
@@ -185,7 +183,7 @@ def vm_create(ctx: click.Context, name: str, tool: str, account: str,
 def vm_start(ctx: click.Context, vm_id: str):
     """Start a VM."""
     args = _make_args(ctx, vm_id=vm_id, action="start")
-    cmd_vm_action(args)
+    vms_cli.cmd_vm_action(args)
 
 
 @vm.command(name="stop")
@@ -195,7 +193,7 @@ def vm_start(ctx: click.Context, vm_id: str):
 def vm_stop(ctx: click.Context, vm_id: str, force: bool):
     """Stop a VM."""
     args = _make_args(ctx, vm_id=vm_id, action="stop", force=force)
-    cmd_vm_action(args)
+    vms_cli.cmd_vm_action(args)
 
 
 @vm.command(name="pause")
@@ -204,7 +202,7 @@ def vm_stop(ctx: click.Context, vm_id: str, force: bool):
 def vm_pause(ctx: click.Context, vm_id: str):
     """Pause a VM."""
     args = _make_args(ctx, vm_id=vm_id, action="pause")
-    cmd_vm_action(args)
+    vms_cli.cmd_vm_action(args)
 
 
 @vm.command(name="resume")
@@ -213,7 +211,7 @@ def vm_pause(ctx: click.Context, vm_id: str):
 def vm_resume(ctx: click.Context, vm_id: str):
     """Resume a VM."""
     args = _make_args(ctx, vm_id=vm_id, action="resume")
-    cmd_vm_action(args)
+    vms_cli.cmd_vm_action(args)
 
 
 @vm.command(name="snapshot")
@@ -223,7 +221,7 @@ def vm_resume(ctx: click.Context, vm_id: str):
 def vm_snapshot(ctx: click.Context, vm_id: str, name: str | None):
     """Snapshot a VM."""
     args = _make_args(ctx, vm_id=vm_id, action="snapshot", name=name)
-    cmd_vm_action(args)
+    vms_cli.cmd_vm_action(args)
 
 
 @vm.command(name="switch")
@@ -233,7 +231,7 @@ def vm_snapshot(ctx: click.Context, vm_id: str, name: str | None):
 def vm_switch(ctx: click.Context, vm_id: str, project: str):
     """Switch project in VM."""
     args = _make_args(ctx, vm_id=vm_id, project=project)
-    cmd_vm_switch(args)
+    vms_cli.cmd_vm_switch(args)
 
 
 @vm.command(name="open")
@@ -242,7 +240,7 @@ def vm_switch(ctx: click.Context, vm_id: str, project: str):
 def vm_open(ctx: click.Context, vm_id: str):
     """Open SPICE viewer."""
     args = _make_args(ctx, vm_id=vm_id)
-    cmd_vm_open(args)
+    vms_cli.cmd_vm_open(args)
 
 
 @vm.command(name="ssh")
@@ -252,7 +250,7 @@ def vm_open(ctx: click.Context, vm_id: str):
 def vm_ssh(ctx: click.Context, vm_id: str, user: str):
     """SSH into VM."""
     args = _make_args(ctx, vm_id=vm_id, user=user)
-    cmd_vm_ssh(args)
+    vms_cli.cmd_vm_ssh(args)
 
 
 @vm.command(name="logs")
@@ -261,7 +259,7 @@ def vm_ssh(ctx: click.Context, vm_id: str, user: str):
 def vm_logs(ctx: click.Context, vm_id: str):
     """Show VM logs."""
     args = _make_args(ctx, vm_id=vm_id)
-    cmd_vm_logs(args)
+    vms_cli.cmd_vm_logs(args)
 
 
 @cli.group(name="browser")
@@ -275,7 +273,7 @@ def browser():
 def browser_list(ctx: click.Context):
     """List host browser profiles."""
     args = _make_args(ctx)
-    cmd_browser_list(args)
+    browser_cli.cmd_browser_list(args)
 
 
 @browser.command(name="assign")
@@ -285,7 +283,7 @@ def browser_list(ctx: click.Context):
 def browser_assign(ctx: click.Context, profile: str, account: str):
     """Assign profile to account."""
     args = _make_args(ctx, profile=profile, account=account)
-    cmd_browser_assign(args)
+    browser_cli.cmd_browser_assign(args)
 
 
 @browser.command(name="sync")
@@ -294,7 +292,7 @@ def browser_assign(ctx: click.Context, profile: str, account: str):
 def browser_sync(ctx: click.Context, vm_id: str):
     """Sync browser profile host ↔ VM."""
     args = _make_args(ctx, vm_id=vm_id)
-    cmd_browser_sync(args)
+    browser_cli.cmd_browser_sync(args)
 
 
 @browser.command(name="snapshot")
@@ -303,7 +301,7 @@ def browser_sync(ctx: click.Context, vm_id: str):
 def browser_snapshot(ctx: click.Context, vm_id: str):
     """Save browser state from VM."""
     args = _make_args(ctx, vm_id=vm_id)
-    cmd_browser_snapshot(args)
+    browser_cli.cmd_browser_snapshot(args)
 
 
 @cli.group(name="vscode")
@@ -317,7 +315,7 @@ def vscode():
 def vscode_start(ctx: click.Context):
     """Start VS Code Web (docker compose up vscode)."""
     args = _make_args(ctx)
-    cmd_vscode_start(args)
+    vscode_cli.cmd_vscode_start(args)
 
 
 @vscode.command(name="stop")
@@ -325,7 +323,7 @@ def vscode_start(ctx: click.Context):
 def vscode_stop(ctx: click.Context):
     """Stop VS Code Web."""
     args = _make_args(ctx)
-    cmd_vscode_stop(args)
+    vscode_cli.cmd_vscode_stop(args)
 
 
 @vscode.command(name="open")
@@ -333,7 +331,7 @@ def vscode_stop(ctx: click.Context):
 def vscode_open(ctx: click.Context):
     """Open VS Code Web in browser."""
     args = _make_args(ctx)
-    cmd_vscode_open(args)
+    vscode_cli.cmd_vscode_open(args)
 
 
 @vscode.command(name="logs")
@@ -341,7 +339,7 @@ def vscode_open(ctx: click.Context):
 def vscode_logs(ctx: click.Context):
     """Show VS Code Web logs."""
     args = _make_args(ctx)
-    cmd_vscode_logs(args)
+    vscode_cli.cmd_vscode_logs(args)
 
 
 @vscode.command(name="status")
@@ -349,7 +347,7 @@ def vscode_logs(ctx: click.Context):
 def vscode_status_cmd(ctx: click.Context):
     """Show VS Code Web container status."""
     args = _make_args(ctx)
-    cmd_vscode_status(args)
+    vscode_cli.cmd_vscode_status(args)
 
 
 @vscode.command(name="build")
@@ -357,7 +355,7 @@ def vscode_status_cmd(ctx: click.Context):
 def vscode_build(ctx: click.Context):
     """Rebuild VS Code Web image."""
     args = _make_args(ctx)
-    cmd_vscode_build(args)
+    vscode_cli.cmd_vscode_build(args)
 
 
 # CLI entry point
