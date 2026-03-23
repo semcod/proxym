@@ -330,6 +330,16 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
     retry: "bg-amber-100 text-amber-700",
     start_container: "bg-blue-100 text-blue-700",
   };
+  const execution = result?.execution || result?.execution_metadata || {};
+  const promptExcerpt = job.prompt_excerpt || "";
+  const projectDir = job.project_dir || "";
+  const resultSuccess = result?.success;
+  const isActiveJob = job.status === "queued" || job.status === "running";
+  const resultLabel = typeof resultSuccess === "boolean"
+    ? (resultSuccess ? "success" : (isActiveJob ? "pending" : "failed"))
+    : (isActiveJob ? "pending" : "unknown");
+  const stdoutLines = result?.stdout_lines ?? 0;
+  const stderrLines = result?.stderr_lines ?? 0;
 
   return (
     <div className="mt-4 rounded-xl border border-gray-200 bg-gray-50 p-4 space-y-4">
@@ -367,7 +377,7 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs">
         <div className="rounded-lg bg-white border border-gray-200 p-3">
           <div className="text-gray-400 uppercase">Ticket</div>
           <div className="font-medium text-gray-800 mt-1">{ticketTitle}</div>
@@ -375,16 +385,45 @@ function JobDetailsPanel({ job, loading, error, onClose, onRetry, onRepair, repa
           <div className="text-gray-400 mt-1">{ticketStatus}</div>
         </div>
         <div className="rounded-lg bg-white border border-gray-200 p-3">
-          <div className="text-gray-400 uppercase">Duration</div>
-          <div className="font-medium text-gray-800 mt-1">{job.duration_s > 0 ? `${job.duration_s}s` : "—"}</div>
+          <div className="text-gray-400 uppercase">Execution context</div>
+          <div className="font-medium text-gray-800 mt-1 truncate" title={projectDir || ""}>
+            {projectDir || "—"}
+          </div>
+          <div className="text-gray-400 mt-1">
+            {job.mode || "—"}{job.model ? ` · ${job.model}` : ""}
+          </div>
+          <div className="text-gray-400 mt-1">Prompt: {job.prompt_length || 0} chars</div>
         </div>
         <div className="rounded-lg bg-white border border-gray-200 p-3">
-          <div className="text-gray-400 uppercase">Exit code</div>
-          <div className="font-medium text-gray-800 mt-1">{result?.exit_code ?? "—"}</div>
+          <div className="text-gray-400 uppercase">Execution result</div>
+          <div className={`font-medium mt-1 ${resultLabel === "success" ? "text-emerald-600" : resultLabel === "failed" ? "text-red-600" : "text-gray-500"}`}>
+            {resultLabel}
+          </div>
+          <div className="text-gray-400 mt-1">Exit code: {result?.exit_code ?? "—"}</div>
+          <div className="text-gray-400 mt-1">stdout {stdoutLines} / stderr {stderrLines}</div>
         </div>
         <div className="rounded-lg bg-white border border-gray-200 p-3">
           <div className="text-gray-400 uppercase">Files changed</div>
           <div className="font-medium text-gray-800 mt-1">{filesChanged.length || 0}</div>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-3 text-xs">
+        <div className="rounded-lg bg-white border border-gray-200 p-3">
+          <div className="text-gray-400 uppercase">Prompt excerpt</div>
+          <p className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-snug text-gray-700">
+            {promptExcerpt || "—"}
+          </p>
+        </div>
+        <div className="rounded-lg bg-white border border-gray-200 p-3">
+          <div className="text-gray-400 uppercase">Execution metadata</div>
+          {Object.keys(execution).length > 0 ? (
+            <pre className="mt-2 max-h-40 overflow-auto rounded bg-gray-50 p-2 text-[11px] leading-snug text-gray-700 whitespace-pre-wrap">
+              {JSON.stringify(execution, null, 2)}
+            </pre>
+          ) : (
+            <div className="mt-2 text-gray-400">No execution metadata captured.</div>
+          )}
         </div>
       </div>
 
@@ -474,6 +513,8 @@ function TicketDispatchTable({ tools, onDispatch }) {
   const [dispatching, setDispatching] = useState(null);
 
   const availableTools = tools.filter(t => t.available);
+  const unavailableTools = tools.filter(t => !t.available);
+  const dispatchableTickets = tickets.filter(ticket => ticket.status !== "cancelled");
 
   // Load tickets
   useEffect(() => {
@@ -606,11 +647,11 @@ function TicketDispatchTable({ tools, onDispatch }) {
     );
   }
 
-  if (tickets.length === 0) {
+  if (dispatchableTickets.length === 0) {
     return (
       <div className="bg-white border border-gray-200 rounded-lg p-4">
         <h3 className="text-sm font-semibold text-gray-700 mb-3">Dispatch Tool to Ticket</h3>
-        <p className="text-sm text-gray-400">No tickets found. Create a ticket first to dispatch tools.</p>
+        <p className="text-sm text-gray-400">No dispatchable tickets found. Create a non-cancelled ticket first to dispatch tools.</p>
       </div>
     );
   }
@@ -619,9 +660,9 @@ function TicketDispatchTable({ tools, onDispatch }) {
     <div className="bg-white border border-gray-200 rounded-lg p-4">
       <div className="flex justify-between items-center mb-3">
         <h3 className="text-sm font-semibold text-gray-700">Dispatch Tool to Ticket</h3>
-        {tickets.length > 0 && (
+        {dispatchableTickets.length > 0 && (
           <TableExport 
-            data={tickets.map(ticket => ({
+            data={dispatchableTickets.map(ticket => ({
               id: ticket.id,
               title: ticket.title,
               project: getProjectInfo(ticket.project_id).label,
@@ -637,6 +678,19 @@ function TicketDispatchTable({ tools, onDispatch }) {
           />
         )}
       </div>
+      {unavailableTools.length > 0 && (
+        <div className="mb-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-800">
+          <div className="font-medium">Unavailable tools are hidden from dispatch</div>
+          <div className="mt-1">
+            {availableTools.length > 0
+              ? `Available tools: ${availableTools.map(tool => tool.name).join(", ")}.`
+              : "No tools are currently available for dispatch."}
+          </div>
+          <div className="mt-1 text-amber-700">
+            Hidden: {unavailableTools.map(tool => tool.name).join(", ")}. Open Tool Health to see why they are unavailable.
+          </div>
+        </div>
+      )}
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
           <thead>
@@ -651,7 +705,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
             </tr>
           </thead>
           <tbody>
-            {tickets.map(ticket => {
+            {dispatchableTickets.map(ticket => {
               const currentTool = ticket.assigned_tool;
               const toolInfo = currentTool ? tools.find(t => t.name === currentTool.tool) : null;
               const projectInfo = getProjectInfo(ticket.project_id);
@@ -695,7 +749,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
                             e.target.value = '';
                           }
                         }}
-                        disabled={dispatching === ticket.id}
+                        disabled={dispatching === ticket.id || availableTools.length === 0}
                         className="text-xs border rounded px-2 py-1 disabled:opacity-50"
                       >
                         <option value="">Assign tool...</option>
@@ -724,7 +778,7 @@ function TicketDispatchTable({ tools, onDispatch }) {
         </table>
       </div>
       <p className="text-xs text-gray-400 mt-3">
-        Select a tool from the dropdown to dispatch it to the ticket. Tools with multiple modes will show mode options.
+        Select a tool from the dropdown to dispatch it to the ticket. Unavailable tools are hidden, and tools with multiple modes will show mode options.
       </p>
     </div>
   );

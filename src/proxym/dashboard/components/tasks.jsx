@@ -199,6 +199,10 @@ function TaskCardHeader({ ticket }) {
 
 function TaskCardMeta({ ticket, ticketJob }) {
   const job = ticketJob || ticket.last_job;
+  const resultSuccess = job?.result?.success ?? job?.success;
+  const resultLabel = typeof resultSuccess === "boolean"
+    ? (resultSuccess ? "success" : "failed")
+    : (job ? ((job.status === "queued" || job.status === "running") ? "pending" : "unknown") : null);
   return (
     <div className="mt-1.5 space-y-1">
       <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -209,6 +213,21 @@ function TaskCardMeta({ ticket, ticketJob }) {
           </span>
         )}
       </div>
+      {job && (
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] text-gray-500">
+          {job.project_dir && (
+            <span className="font-mono truncate max-w-[220px]" title={job.project_dir}>
+              📁 {job.project_dir}
+            </span>
+          )}
+          {job.prompt_length ? <span>{job.prompt_length} chars prompt</span> : null}
+          {resultLabel && (
+            <span className={resultLabel === "success" ? "text-emerald-600" : resultLabel === "failed" ? "text-red-600" : "text-gray-500"}>
+              tool result: {resultLabel}
+            </span>
+          )}
+        </div>
+      )}
       {job && <TaskJobBadge job={job} />}
     </div>
   );
@@ -226,6 +245,10 @@ function TaskJobBadge({ job }) {
   const duration = job.duration_s > 0 ? `${Math.round(job.duration_s)}s` : null;
   const filesChanged = job.result?.files_changed;
   const hasOutput = job.result?.stdout;
+  const resultSuccess = job.result?.success ?? job.success;
+  const resultLabel = typeof resultSuccess === "boolean"
+    ? (resultSuccess ? "success" : "failed")
+    : (job.status === "queued" || job.status === "running" ? "pending" : "unknown");
 
   return (
     <div className={`flex items-center gap-1.5 text-[11px] px-2 py-1 rounded ${
@@ -237,6 +260,11 @@ function TaskJobBadge({ job }) {
       <span>{statusIcon}</span>
       <span className="font-medium">{job.status}</span>
       {job.tool && <span className="text-gray-400">via {job.tool}</span>}
+      {resultLabel && (
+        <span className={resultLabel === "success" ? "text-emerald-500" : resultLabel === "failed" ? "text-red-500" : "text-gray-400"}>
+          • tool result: {resultLabel}
+        </span>
+      )}
       {duration && <span className="text-gray-400">• {duration}</span>}
       {filesChanged?.length > 0 && (
         <span className="text-gray-400">• {filesChanged.length} file{filesChanged.length > 1 ? "s" : ""}</span>

@@ -164,11 +164,12 @@ class TestAdapterBuildArgs:
         assert "docker" in args[0]
         assert "vscode" in args
 
-    def test_shell_adapter_echo_fallback(self, registry):
+    def test_shell_adapter_no_binary_returns_empty(self, registry):
         adapter = get_adapter("roo-code")
-        args = adapter.build_args("Fix bug", "/tmp/project")
-        assert args[0] == "echo"
-        assert "roo-code" in args[1]
+        with patch("shutil.which", return_value=None):
+            args = adapter.build_args("Fix bug", "/tmp/project")
+        # When binary not found, build_args returns [] (LLM fallback handles execution)
+        assert args == []
 
 
 # ══════════════════════════════════════════════════════════
@@ -444,27 +445,43 @@ class TestToolResult:
 
 class TestShellAdapterRun:
     @pytest.mark.asyncio
-    async def test_echo_dispatch(self, registry):
-        adapter = get_adapter("roo-code")
-        result = await adapter.run(
-            prompt="Analyze project",
-            project_dir="/tmp",
-            ticket_id="TKT-TEST",
+    async def test_llm_fallback_dispatch(self, registry):
+        """When binary not found, ShellAdapter delegates to LLM fallback."""
+        mock_result = ToolResult(
+            tool="roo-code", ticket_id="TKT-TEST",
+            exit_code=0, stdout="LLM analysis of project...", duration_s=2.0,
+            execution_metadata={"adapter": "llm_fallback", "model": "test-model"},
         )
+        adapter = get_adapter("roo-code")
+        with patch("shutil.which", return_value=None), \
+             patch("proxym.tools.adapters._llm_fallback_execute", new_callable=AsyncMock, return_value=mock_result):
+            result = await adapter.run(
+                prompt="Analyze project",
+                project_dir="/tmp",
+                ticket_id="TKT-TEST",
+            )
         assert result.exit_code == 0
-        assert "roo-code" in result.stdout
+        assert result.execution_metadata.get("adapter") == "llm_fallback"
         assert result.duration_s > 0
 
     @pytest.mark.asyncio
-    async def test_browser_dispatch(self, registry):
-        adapter = get_adapter("browser")
-        result = await adapter.run(
-            prompt="Review code",
-            project_dir="/tmp",
-            ticket_id="TKT-B",
+    async def test_browser_llm_fallback(self, registry):
+        """Browser tool also uses LLM fallback when binary missing."""
+        mock_result = ToolResult(
+            tool="browser", ticket_id="TKT-B",
+            exit_code=0, stdout="LLM review of code...", duration_s=1.5,
+            execution_metadata={"adapter": "llm_fallback", "model": "test-model"},
         )
+        adapter = get_adapter("browser")
+        with patch("shutil.which", return_value=None), \
+             patch("proxym.tools.adapters._llm_fallback_execute", new_callable=AsyncMock, return_value=mock_result):
+            result = await adapter.run(
+                prompt="Review code",
+                project_dir="/tmp",
+                ticket_id="TKT-B",
+            )
         assert result.exit_code == 0
-        assert "browser" in result.stdout
+        assert "browser" in result.tool
 
 
 # ══════════════════════════════════════════════════════════

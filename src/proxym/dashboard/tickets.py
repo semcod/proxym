@@ -69,13 +69,24 @@ class JobExecution(BaseModel):
     """Snapshot of the latest job execution for a ticket."""
     job_id: str = ""
     tool: str = ""
+    mode: str = ""
+    model: str = ""
+    project_dir: str = ""
+    prompt_excerpt: str = ""
+    prompt_length: int = 0
     status: str = "queued"  # queued, running, done, failed, cancelled
+    success: bool | None = None
+    exit_code: int | None = None
     started_at: float = 0
     finished_at: float = 0
     duration_s: float = 0
     error: str = ""
     files_changed: list[str] = Field(default_factory=list)
     stdout_tail: str = ""  # last ~500 chars of output
+    stderr_tail: str = ""  # last ~500 chars of error output
+    stdout_lines: int = 0
+    stderr_lines: int = 0
+    execution_metadata: dict[str, Any] = Field(default_factory=dict)
 
 
 class TicketComment(BaseModel):

@@ -8,7 +8,7 @@
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script>
         // Configure Babel
-        window.Babel = {
+        globalThis.Babel = {
             presets: ['react', 'env'],
             plugins: []
         };
@@ -36,27 +36,25 @@
     
     <script>
         // Load configuration from server (synchronous to avoid race with api.js)
-        window.APP_CONFIG = {
-            api_url: window.location.origin,
+        globalThis.APP_CONFIG = {
+            api_url: globalThis.location.origin,
             api_key: "sk-proxy-local-dev",
             debug: false
         };
-        window.__APP_CONFIG_READY__ = fetch("/config")
-            .then(async (r) => {
-                if (!r.ok) return null;
-                return await r.json();
-            })
-            .then((cfg) => {
+        globalThis.__APP_CONFIG_READY__ = (async () => {
+            try {
+                const r = await fetch("/config");
+                if (!r.ok) return globalThis.APP_CONFIG;
+                const cfg = await r.json();
                 if (cfg) {
-                    window.APP_CONFIG = cfg;
-                    console.log("Loaded config:", window.APP_CONFIG);
+                    globalThis.APP_CONFIG = cfg;
+                    console.log("Loaded config:", globalThis.APP_CONFIG);
                 }
-                return window.APP_CONFIG;
-            })
-            .catch((e) => {
+            } catch (e) {
                 console.warn("Failed to load config, using defaults:", e);
-                return window.APP_CONFIG;
-            });
+            }
+            return globalThis.APP_CONFIG;
+        })();
     </script>
     <script src="/dashboard-api.js"></script>
     <script src="/dashboard-formatters.js"></script>
@@ -78,10 +76,11 @@
     <script type="text/babel" src="/dashboard-home.jsx"></script>
     <script type="text/babel" src="/dashboard-tasks.jsx"></script>
     <script type="text/babel" src="/dashboard-system.jsx"></script>
+    <script type="text/babel" src="/dashboard-setup.jsx"></script>
     <script type="text/babel" src="/proxym-dashboard.jsx"></script>
     <script>
         // Handle loading complete
-        window.addEventListener('load', function() {
+        globalThis.addEventListener('load', function() {
             const root = document.getElementById('root');
             if (root) {
                 root.classList.add('loaded');

@@ -1,4 +1,4 @@
-# proxy | 204f 36987L | python:177/javascript:27
+# proxy | 204f 37807L | python:177/javascript:27
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[204]:
   docs/open-webui-tools/proxym_tools.py,75
@@ -9,7 +9,7 @@ M[204]:
   scripts/seed_sprint8.py,202
   scripts/test_tool_health_draft.py,272
   src/proxym/__init__.py,2
-  src/proxym/accounts/__init__.py,341
+  src/proxym/accounts/__init__.py,340
   src/proxym/api/__init__.py,21
   src/proxym/api/_diag_agent.py,183
   src/proxym/api/_diag_common.py,15
@@ -57,7 +57,7 @@ M[204]:
   src/proxym/cli/vms.py,143
   src/proxym/cli/voice.py,64
   src/proxym/cli/vscode.py,59
-  src/proxym/config.py,96
+  src/proxym/config.py,109
   src/proxym/context/__init__.py,19
   src/proxym/context/_context.py,26
   src/proxym/context/detector.py,164
@@ -65,12 +65,12 @@ M[204]:
   src/proxym/context/tool_selector.py,76
   src/proxym/ctl.py,229
   src/proxym/dashboard/__init__.py,24
-  src/proxym/dashboard/_accounts.py,81
-  src/proxym/dashboard/_costs.py,57
-  src/proxym/dashboard/_projects_api.py,145
-  src/proxym/dashboard/_system.py,133
-  src/proxym/dashboard/_tickets_api.py,269
-  src/proxym/dashboard/_tools_api.py,243
+  src/proxym/dashboard/_accounts.py,82
+  src/proxym/dashboard/_costs.py,58
+  src/proxym/dashboard/_projects_api.py,146
+  src/proxym/dashboard/_system.py,134
+  src/proxym/dashboard/_tickets_api.py,284
+  src/proxym/dashboard/_tools_api.py,406
   src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,66
@@ -87,9 +87,9 @@ M[204]:
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/projects.jsx,409
   src/proxym/dashboard/components/system.jsx,120
-  src/proxym/dashboard/components/tasks.jsx,476
-  src/proxym/dashboard/components/tickets.jsx,440
-  src/proxym/dashboard/components/tools.jsx,793
+  src/proxym/dashboard/components/tasks.jsx,488
+  src/proxym/dashboard/components/tickets.jsx,641
+  src/proxym/dashboard/components/tools.jsx,967
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,244
   src/proxym/dashboard/components/voice.jsx,206
@@ -97,7 +97,7 @@ M[204]:
   src/proxym/dashboard/components/voice_schemas.jsx,182
   src/proxym/dashboard/hooks/useDashboardData.js,235
   src/proxym/dashboard/panel.jsx,39
-  src/proxym/dashboard/tickets.py,323
+  src/proxym/dashboard/tickets.py,335
   src/proxym/dashboard/utils/formatters.js,28
   src/proxym/main.py,168
   src/proxym/mcp/__init__.py,19
@@ -115,13 +115,13 @@ M[204]:
   src/proxym/observability/health_events.py,71
   src/proxym/observability/repair_agent.py,271
   src/proxym/observability/watchdog.py,184
-  src/proxym/projects/__init__.py,229
+  src/proxym/projects/__init__.py,246
   src/proxym/providers/__init__.py,271
   src/proxym/router/__init__.py,284
   src/proxym/router/strategy.py,207
-  src/proxym/storage.py,107
+  src/proxym/storage.py,117
   src/proxym/tools/__init__.py,380
-  src/proxym/tools/adapters.py,312
+  src/proxym/tools/adapters.py,311
   src/proxym/tools/executor.py,236
   src/proxym/tools/prompt_builder.py,113
   src/proxym/virt/__init__.py,32
@@ -140,7 +140,7 @@ M[204]:
   src/proxym/virt/profiles/__init__.py,53
   src/proxym/watch/__init__.py,118
   src/proxym/watch/client.py,2
-  tests/conftest.py,229
+  tests/conftest.py,233
   tests/e2e/__init__.py,0
   tests/e2e/conftest.py,161
   tests/e2e/test_scenario_cli_parity.py,85
@@ -197,10 +197,10 @@ M[204]:
   tests/test_routing_status.py,18
   tests/test_self_mcp.py,61
   tests/test_tickets.py,379
-  tests/test_tickets_api.py,307
+  tests/test_tickets_api.py,352
   tests/test_tool_adapters.py,113
   tests/test_tool_health.py,314
-  tests/test_tools_api.py,92
+  tests/test_tools_api.py,152
   tests/test_tools_registry.py,143
   tests/test_vm_config.py,90
   tests/test_vm_console_endpoint.py,4
@@ -671,14 +671,14 @@ D:
     delete_account(account_id:str)
     bind_tool(account_id:str;req:BindToolReq)
   src/proxym/dashboard/_costs.py:
-    i: fastapi.APIRouter,proxym.accounts.{AccountManager,ProviderType}
+    i: fastapi.APIRouter,proxym.accounts.AccountManager,proxym.dashboard._accounts._shared_accounts
     e: cost_summary,cost_detailed,list_tools
     _accounts()->AccountManager
     cost_summary()
     cost_detailed()
     list_tools()
   src/proxym/dashboard/_projects_api.py:
-    i: fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.config.get_settings,proxym.observability.log_call,pydantic.{BaseModel,Field,ValidationError},typing.Any
+    i: fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.config.get_settings,proxym.observability.log_call,proxym.storage.DEFAULT_SQLITE_PATH,pydantic.{BaseModel,Field,ValidationError},typing.Any
     e: AddProjectReq,UpdateProjectReq,ScanReq,list_projects,get_project,add_project,update_project,remove_project
     AddProjectReq:   # Dodaj projekt — jedno z: path, git_ur...
     UpdateProjectReq: 
@@ -692,7 +692,7 @@ D:
     scan_directory(req:ScanReq)->dict[str, Any]
     project_tickets(project_id:str)->list[dict[str, Any]]
   src/proxym/dashboard/_system.py:
-    i: fastapi.APIRouter,pathlib.Path,proxym.accounts.AccountManager,proxym.config.get_settings,proxym.providers.MODELS,proxym.virt.VMOrchestrator
+    i: fastapi.APIRouter,pathlib.Path,proxym.accounts.AccountManager,proxym.config.get_settings,proxym.dashboard._accounts._shared_accounts,proxym.providers.MODELS,proxym.virt.VMOrchestrator
     e: dashboard_root,system_status,list_providers,get_logs
     _accounts()->AccountManager
     _vms()->VMOrchestrator
@@ -701,8 +701,8 @@ D:
     list_providers()
     get_logs(lines:int=50;level:Any=None)
   src/proxym/dashboard/_tickets_api.py:
-    i: fastapi.{APIRouter,Body,HTTPException},pathlib.Path,proxym.dashboard.tickets.{Sprint,SprintStatus,Ticket},proxym.observability.log_call,pydantic.BaseModel,typing.Annotated
-    e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,list_tickets,create_ticket
+    i: fastapi.{APIRouter,Body,HTTPException},pathlib.Path,proxym.dashboard.tickets.Sprint,proxym.observability.log_call,proxym.storage.DEFAULT_SQLITE_PATH,proxym.tools.executor.ToolExecutor,pydantic.BaseModel,typing.Annotated
+    e: TICKET_NOT_FOUND,SPRINT_NOT_FOUND,CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq
     CreateTicketReq: 
     UpdateTicketReq: 
     AssignToolReq: 
@@ -712,23 +712,24 @@ D:
     list_tickets(sprint_id:Any=None;status:Any=None;priority:Any=None;tool:Any=None;tag:Any=None)
     create_ticket(task:str=Body('');title:str=Body('');project_id:Any=Body(None);description:str=Body('');status:str=Body('todo');priority:str=Body('medium');...+1)
     _default_project_dir(project_id:Any=None)->str
+    _job_snapshot(job)->dict[str, object]
     ticket_board(sprint_id:Any=None)
     get_ticket(ticket_id:str)
     update_ticket(ticket_id:str;task:Any=Body(None);title:Any=Body(None);project_id:Any=Body(None);description:Any=Body(None);status:Any=Body(None);...+1)
-    delete_ticket(ticket_id:str)
   src/proxym/dashboard/_tools_api.py:
     i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.tools.{ToolCategory,ToolRegistry},pydantic.{BaseModel,Field},typing.Any
     e: DispatchRequest,PreviewPromptRequest,list_tools,tools_summary,preview_prompt,dispatch_job,queue_status,list_jobs
     DispatchRequest: 
     PreviewPromptRequest: 
+    ToolProviderRequest: 
     list_tools(category:Any=Query(None; description='Filter by category: ide; agent_cli; browser');available_only:bool=Query(False; description='Only show tools with an available host or docker-backed instance'))->dict[str, Any]
     tools_summary()->dict[str, Any]
     preview_prompt(req:PreviewPromptRequest)->dict[str, Any]
     dispatch_job(req:DispatchRequest)->dict[str, Any]
+    _job_snapshot(job)->dict[str, Any]
     queue_status()->dict[str, Any]
     list_jobs(status:Any=Query(None; description='Filter: queued; running; done; failed; cancelled');limit:int=Query(50; ge=1; le=200))->dict[str, Any]
     get_job(job_id:str)->dict[str, Any]
-    cancel_job(job_id:str)->dict[str, Any]
   src/proxym/dashboard/_vms.py:
     i: fastapi.{APIRouter,HTTPException},proxym.virt.{VMConfig,VMOrchestrator},pydantic.BaseModel
     e: CreateVMReq,SwitchProjectReq,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm
@@ -743,7 +744,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _key,_api,_debug,_headers
+    e: _debug,_headers,_key,_api
     _api()
     _key()
     _debug()
@@ -753,7 +754,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountsPanel,NewAccountForm,AccountRow
+    e: NewAccountForm,AccountRow,AccountsPanel
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -765,24 +766,24 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagProviders,DiagRooConfig
+    e: DiagRooConfig,DiagProviders
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagCopilot,DiagExtensions
+    e: DiagExtensions,DiagCopilot
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagProxy,DiagVSCode
+    e: DiagVSCode,DiagProxy
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagRow,_diagBadge
+    e: _diagRow,_diagBadge,_diagWarnBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: _ticketToEvent,QuickDo,QueueMiniCard,_jobIcon,QuickDoFeedback,HealthCard,_jobToEvent,RecentActivity
+    e: QueueMiniCard,ActivityRow,_jobIcon,QuickDoFeedback,useQuickDo,_ticketToEvent,QuickDo,RecentActivity
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -796,23 +797,23 @@ D:
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,useLogFilter,LogPanel
+    e: useLogFilter,LogPanel,LogRow
     useLogFilter(logs)
     LogRow()
     LogPanel()
   src/proxym/dashboard/components/models.jsx:
-    e: TableExport,ModelsTable
+    e: ModelsTable,TableExport
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: OverviewTab,ProvidersCard,BudgetCards,SystemCard,CostSummary
+    e: CostSummary,SystemCard,OverviewTab,ProvidersCard,BudgetCards
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: ProjectHeader,useProjects,ProjectMeta,ProjectCard,ProjectTicketRow,ProjectQuickTask,AddProjectForm,ProjectTicketList
+    e: ProjectTicketRow,ProjectCard,AddProjectForm,ProjectMeta,ProjectHeader,ProjectTicketList,ProjectQuickTask,useProjects
     useProjects()
     ProjectHeader()
     ProjectMeta()
@@ -822,11 +823,11 @@ D:
     ProjectCard()
     AddProjectForm()
   src/proxym/dashboard/components/system.jsx:
-    e: SystemPanel,useSystemData
+    e: useSystemData,SystemPanel
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskInlineLogs,useTasksData,QueueBar,TableExport,TaskTicketCard,TaskJobResult,TaskStatusActions,TaskCardHeader
+    e: TaskTicketCard,TaskJobResult,TaskCardHeader,QueueBar,TasksPanel,useTasksData,TaskJobBadge,TaskJobError
     TableExport()
     useTasksData()
     TaskCardHeader()
@@ -836,15 +837,17 @@ D:
     TaskJobError()
     TaskJobResult()
   src/proxym/dashboard/components/tickets.jsx:
-    e: useTickets,TicketsPanel,CreateTicketForm,TicketCard,CreateSprintForm,SprintCard
+    e: formatTimestamp,CreateTicketForm,useTickets,TicketCard,TicketHistoryItem,TicketsPanel,SprintCard,TicketDetailPanel
     useTickets()
     TicketCard()
     CreateTicketForm()
     CreateSprintForm()
     SprintCard()
-    TicketsPanel()
+    formatTimestamp(ts)
+    TicketHistoryItem()
+    TicketDetailPanel()
   src/proxym/dashboard/components/tools.jsx:
-    e: ToolsPanel,TableExport,useTools,JobDetailsPanel,TicketDispatchTable,ToolCard,JobRow,QueueSummary
+    e: ToolCard,TicketDispatchTable,JobDetailsPanel,QueueSummary,ToolHealthPanel,TableExport,JobRow,ToolsPanel
     TableExport()
     useTools()
     ToolCard()
@@ -852,15 +855,15 @@ D:
     JobDetailsPanel()
     TicketDispatchTable()
     QueueSummary()
-    ToolsPanel()
+    ToolHealthPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,Card,CostBar,StateBadge
+    e: StatusBadge,Card,StateBadge,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByState,_compareByCreated,VMCard,VMsPanel,useVMSort,_compareByLastStarted,_compareBySize,_compareByName
+    e: _compareBySize,useVMSort,_compareByCreated,_compareByState,useVMSelection,_compareByName,VMsPanel,VMCard
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -870,7 +873,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: VoiceHeader,VoiceChat,VoiceBubbles,VoiceHistoryBox,_createRecognizer,_bubbleStyle,_speakTTS,_roleLabelStyle
+    e: VoiceChat,_speakTTS,VoiceHistoryBox,_roleLabelStyle,_bubbleStyle,_createRecognizer,VoiceHeader,VoiceBubbles
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -880,7 +883,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: setVoiceCredentials,_callLLM,_buildMessages,_handleToolCalls,apiCall,executeDSL,formatToolResult,processVoiceInput
+    e: apiCall,setVoiceCredentials,executeDSL,_buildMessages,_callLLM,formatToolResult,_handleDSL,_handleToolCalls
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -890,7 +893,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useHealth,useResources,useModels,useBudget,useDashboardData,useProviders,useLogs
+    e: useLogs,useDashboardData,useModels,useProviders,useBudget,useResources,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -904,7 +907,7 @@ D:
     Dashboard()
     _startDashboard()
   src/proxym/dashboard/tickets.py:
-    i: json,time,uuid,enum.Enum,pathlib.Path,pydantic.{BaseModel,Field},typing.Any
+    i: json,time,uuid,enum.Enum,pathlib.Path,proxym.storage.{SQLiteNamespaceStore,is_sqlite_database},pydantic.{BaseModel,Field},typing.Any
     e: TicketStatus,TicketPriority,TicketType,SprintStatus,ToolAssignment,JobExecution,TicketComment,Ticket
     TicketStatus: 
     TicketPriority: 
@@ -1009,7 +1012,7 @@ D:
     e: HealthWatchdog
     HealthWatchdog: __init__(3),start(0),stop(0),_loop(0),_run_checks(0)  # Daemon sprawdzający zdrowie systemu w...
   src/proxym/projects/__init__.py:
-    i: enum,json,time,uuid,pathlib.Path,proxym.observability.log_call,pydantic.{BaseModel,Field},typing.Any
+    i: enum,json,time,uuid,pathlib.Path,proxym.observability.log_call,proxym.storage.SQLiteNamespaceStore,pydantic.{BaseModel,Field},typing.Any
     e: SourceType,ProjectStatus,Project,ProjectRegistry
     SourceType: 
     ProjectStatus: 
@@ -1574,9 +1577,9 @@ D:
     sample_ticket()
     sample_sprint()
   tests/test_tickets_api.py:
-    i: pytest,fastapi.testclient.TestClient,unittest.mock.patch
+    i: pytest,fastapi.testclient.TestClient,proxym.tools.adapters.ToolResult,proxym.tools.executor.{JobStatus,ToolExecutor,ToolJob},unittest.mock.{MagicMock,patch}
     e: AUTH,client,TestTicketAPI,TestToolAssignmentAPI,TestCommentsAPI,TestFilteringAPI,TestBoardAPI,TestSprintAPI
-    TestTicketAPI: test_list_tickets_empty(1),test_create_ticket(1),test_get_ticket(1),test_get_ticket_not_found(1),test_update_ticket(1)
+    TestTicketAPI: test_list_tickets_empty(1),test_create_ticket(1),test_get_ticket(1),test_get_ticket_includes_job_history(2),test_get_ticket_not_found(1)
     TestToolAssignmentAPI: test_assign_tool(1),test_assign_vscode(1),test_assign_claude_code(1),test_assign_not_found(1)
     TestCommentsAPI: test_add_comment(1),test_add_comment_not_found(1)
     TestFilteringAPI: _seed_tickets(1),test_filter_by_status(1),test_filter_by_priority(1),test_filter_by_tag(1)
@@ -1605,12 +1608,12 @@ D:
     _get_master_key()->str
     _auth_headers()->dict[str, str]
   tests/test_tools_api.py:
-    i: pytest,fastapi.FastAPI,fastapi.testclient.TestClient,proxym.tools.{ToolCategory,ToolRegistry},proxym.tools.executor.{JobStatus,ToolExecutor},unittest.mock.{MagicMock,patch}
+    i: pytest,fastapi.FastAPI,fastapi.testclient.TestClient,proxym.dashboard._tickets_api._tickets,proxym.dashboard.tickets.Ticket,proxym.tools.ToolRegistry,types.SimpleNamespace,unittest.mock.{AsyncMock,MagicMock,patch}
     e: reset_singletons,client,TestListTools,TestGetTool,TestQueueEndpoints,TestDispatch,TestPromptPreview
     TestListTools: test_returns_all_tools(1),test_filter_by_category(1),test_summary(1)
     TestGetTool: test_get_aider(1),test_get_missing_tool(1)
-    TestQueueEndpoints: test_queue_status_empty(1),test_list_jobs_empty(1),test_get_job_missing(1),test_cancel_job_missing(1)
-    TestDispatch: test_dispatch_unknown_tool(1),test_dispatch_missing_ticket(1)
+    TestQueueEndpoints: test_queue_status_empty(1),test_queue_status_includes_ticket_and_logs(1),test_list_jobs_empty(1),test_get_job_missing(1),test_cancel_job_missing(1)
+    TestDispatch: test_dispatch_unknown_tool(1),test_dispatch_missing_ticket(1),test_dispatch_uses_ticket_project_when_project_dir_missing(5)
     TestPromptPreview: test_preview_unknown_tool(1)
     reset_singletons()
     client()

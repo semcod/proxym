@@ -318,6 +318,17 @@ function TicketHistoryItem({ job, index }) {
   const stderr = result?.stderr || "";
   const filesChanged = result?.files_changed || [];
   const statusClass = JOB_STATUS_COLORS[job.status] || JOB_STATUS_COLORS.queued;
+  const success = result?.success ?? job.success;
+  const execution = result?.execution || result?.execution_metadata || job.execution_metadata || {};
+  const projectDir = job.project_dir || "—";
+  const promptExcerpt = job.prompt_excerpt || "";
+  const promptLength = job.prompt_length || 0;
+  const isActiveJob = job.status === "queued" || job.status === "running";
+  const resultLabel = success === true
+    ? "success"
+    : success === false
+      ? (isActiveJob ? "pending" : "failed")
+      : (isActiveJob ? "pending" : "unknown");
 
   return (
     <div className="rounded-lg border border-gray-200 bg-white p-3 space-y-2">
@@ -332,11 +343,19 @@ function TicketHistoryItem({ job, index }) {
           <div className="text-xs text-gray-500 mt-1">
             Started: {formatTimestamp(job.started_at)} · Finished: {formatTimestamp(job.finished_at)} · Duration: {job.duration_s > 0 ? `${job.duration_s}s` : "—"}
           </div>
+          <div className="text-xs text-gray-500 mt-1">
+            Project: <span className="font-mono">{projectDir}</span> · Prompt: {promptLength} chars
+            {job.model ? ` · Model: ${job.model}` : ""}
+          </div>
         </div>
         <div className="text-right text-xs text-gray-500 shrink-0">
+          <div className={resultLabel === "success" ? "text-emerald-600" : resultLabel === "failed" ? "text-red-600" : "text-gray-500"}>
+            Tool result: {resultLabel}
+          </div>
           {result?.exit_code !== undefined && (
             <div>Exit code: <span className="font-mono">{result.exit_code}</span></div>
           )}
+          <div>stdout {result?.stdout_lines ?? 0} / stderr {result?.stderr_lines ?? 0}</div>
           {job.error && <div className="mt-1 text-red-600 max-w-[240px] truncate" title={job.error}>{job.error}</div>}
         </div>
       </div>
@@ -345,6 +364,21 @@ function TicketHistoryItem({ job, index }) {
         <div className="text-xs text-gray-600">
           <span className="font-medium text-gray-500">Files:</span>{" "}
           {filesChanged.join(", ")}
+        </div>
+      )}
+
+      {promptExcerpt && (
+        <div className="text-xs text-gray-600">
+          <span className="font-medium text-gray-500">Prompt:</span>{" "}
+          <span className="whitespace-pre-wrap font-mono text-[11px] text-gray-700">{promptExcerpt}</span>
+        </div>
+      )}
+
+      {Object.keys(execution).length > 0 && (
+        <div className="text-xs text-gray-600">
+          <span className="font-medium text-gray-500">Adapter:</span>{" "}
+          <span className="font-mono">{execution.adapter || "—"}</span>
+          {execution.binary && <span className="text-gray-500"> · {execution.binary}</span>}
         </div>
       )}
 
@@ -371,6 +405,25 @@ function TicketDetailPanel({ ticket, loading, error, onRefresh }) {
 
   const jobHistory = Array.isArray(ticket.job_history) ? [...ticket.job_history].sort((a, b) => (a.created_at || 0) - (b.created_at || 0)) : [];
   const latestJob = jobHistory.at(-1) || ticket.last_job;
+  const latestExecutionMetadata = latestJob?.execution_metadata || latestJob?.result?.execution || latestJob?.result?.execution_metadata || {};
+  const latestProjectDir = latestJob?.project_dir || "—";
+  const latestPromptExcerpt = latestJob?.prompt_excerpt || "";
+  const latestPromptLength = latestJob?.prompt_length || 0;
+  const latestSuccess = latestJob?.success ?? latestJob?.result?.success;
+  const latestExitCode = latestJob?.exit_code ?? latestJob?.result?.exit_code ?? null;
+  const latestStdoutLines = latestJob?.stdout_lines ?? latestJob?.result?.stdout_lines ?? 0;
+  const latestStderrLines = latestJob?.stderr_lines ?? latestJob?.result?.stderr_lines ?? 0;
+  const latestFilesChanged = latestJob?.files_changed || latestJob?.result?.files_changed || [];
+  const latestIsActiveJob = latestJob?.status === "queued" || latestJob?.status === "running";
+  const latestResultLabel = latestJob
+    ? (
+      latestSuccess === true
+        ? "success"
+        : latestSuccess === false
+          ? (latestIsActiveJob ? "pending" : "failed")
+          : (latestIsActiveJob ? "pending" : "unknown")
+    )
+    : "—";
 
   return (
     <Card title={`Ticket details: ${ticket.title || ticket.id}`}>
@@ -428,6 +481,49 @@ function TicketDetailPanel({ ticket, loading, error, onRefresh }) {
               <div><span className="font-medium text-gray-500">Actual hours:</span> {ticket.actual_hours || "—"}</div>
             </div>
           </div>
+        </div>
+
+        <div className="rounded-lg border border-gray-200 bg-white p-3">
+          <div className="text-xs font-medium text-gray-500 mb-2">Latest execution evidence</div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3 text-xs text-gray-600">
+            <div>
+              <div className="font-medium text-gray-500 uppercase">Context</div>
+              <div className="mt-1 font-mono truncate" title={latestProjectDir}>{latestProjectDir}</div>
+              <div className="mt-1">{latestJob?.mode || "—"}{latestJob?.model ? ` · ${latestJob.model}` : ""}</div>
+              <div className="mt-1">Prompt: {latestPromptLength} chars</div>
+            </div>
+            <div>
+              <div className="font-medium text-gray-500 uppercase">Tool execution result</div>
+              <div className={`mt-1 font-medium ${latestResultLabel === "success" ? "text-emerald-600" : latestResultLabel === "failed" ? "text-red-600" : "text-gray-800"}`}>
+                {latestResultLabel}
+              </div>
+              <div className="mt-1">Exit code: {latestExitCode ?? "—"}</div>
+              <div className="mt-1">stdout {latestStdoutLines} / stderr {latestStderrLines}</div>
+            </div>
+            <div>
+              <div className="font-medium text-gray-500 uppercase">Files</div>
+              <div className="mt-1">{latestFilesChanged.length || 0} changed</div>
+              {latestFilesChanged.length > 0 && (
+                <div className="mt-1 max-h-20 overflow-auto font-mono text-[11px] whitespace-pre-wrap">
+                  {latestFilesChanged.join(", ")}
+                </div>
+              )}
+            </div>
+            <div>
+              <div className="font-medium text-gray-500 uppercase">Prompt excerpt</div>
+              <div className="mt-1 max-h-20 overflow-auto whitespace-pre-wrap font-mono text-[11px] leading-snug text-gray-700">
+                {latestPromptExcerpt || "—"}
+              </div>
+            </div>
+          </div>
+          {Object.keys(latestExecutionMetadata).length > 0 && (
+            <div className="mt-3">
+              <div className="text-xs font-medium text-gray-500 mb-1">Execution metadata</div>
+              <pre className="max-h-40 overflow-auto rounded bg-gray-50 p-2 text-[11px] leading-snug text-gray-700 whitespace-pre-wrap">
+                {JSON.stringify(latestExecutionMetadata, null, 2)}
+              </pre>
+            </div>
+          )}
         </div>
 
         {ticket.comments?.length > 0 && (

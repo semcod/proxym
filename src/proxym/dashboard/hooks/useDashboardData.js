@@ -144,7 +144,7 @@ function useDashboardData() {
   const getInitialTab = () => {
     let hash = globalThis.location.hash.replace("#", "");
     if (hash === "overview") hash = "home";
-    const validTabs = ["home", "projects", "tasks", "system", "voice", "accounts", "models", "vms", "tickets", "tools", "diagnostics"];
+    const validTabs = ["home", "projects", "tasks", "system", "voice", "accounts", "models", "vms", "tickets", "tools", "diagnostics", "setup"];
     return validTabs.includes(hash) ? hash : "home";
   };
 

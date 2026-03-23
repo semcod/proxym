@@ -13,6 +13,7 @@ const MAIN_TABS = [
   { id: "tickets", label: "Tickets" },
   { id: "tools", label: "Tools" },
   { id: "diagnostics", label: "Tests" },
+  { id: "setup", label: "Setup" },
 ];
 
 const ALL_TAB_IDS = MAIN_TABS.map(t => t.id);
