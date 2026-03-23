@@ -6,7 +6,7 @@ SUMMARY:
   dup_groups:    3
   dup_fragments: 14
   saved_lines:   176
-  scan_ms:       978
+  scan_ms:       988
 
 DUPLICATES[3] (ranked by impact):
   [126702f8052dd811] ! EXAC  validate_jsx_component  L=20 N=6 saved=100 sim=1.00

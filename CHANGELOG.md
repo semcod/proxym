@@ -33,6 +33,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
 
+## [0.1.59] - 2026-03-23
+
+### Docs
+- Update TICKET_DETAIL_REFACTORING_COMPLETE.md
+- Update TOOLS_PANEL_REFACTORING_COMPLETE.md
+- Update docs/README.md
+
+### Other
+- Update project.sh
+- Update project/duplication.toon
+- Update src/proxym/dashboard/components/tickets/TicketBasicInfo.jsx
+- Update src/proxym/dashboard/components/tickets/TicketComments.jsx
+- Update src/proxym/dashboard/components/tickets/TicketDetailPanelRefactored.jsx
+- Update src/proxym/dashboard/components/tickets/TicketExecutionEvidence.jsx
+- Update src/proxym/dashboard/components/tickets/TicketProjectArtifacts.jsx
+- Update src/proxym/dashboard/components/tickets/TicketRealizationTimeline.jsx
+- Update src/proxym/dashboard/components/tools/ToolsDispatch.jsx
+- Update src/proxym/dashboard/components/tools/ToolsJobQueue.jsx
+- ... and 4 more files
+
 ## [0.1.58] - 2026-03-23
 
 ### Docs
