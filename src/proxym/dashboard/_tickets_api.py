@@ -151,7 +151,12 @@ async def export_tickets(
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
     tickets = mgr.list_tickets(sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag)
-    rows = [mgr.ticket_detail(ticket) if detail else mgr.ticket_overview(ticket) for ticket in tickets]
+    rows = []
+    for ticket in tickets:
+        row = mgr.ticket_detail(ticket) if detail else mgr.ticket_overview(ticket)
+        if detail:
+            row["job_history"] = [_job_snapshot(job) for job in ToolExecutor.get().get_jobs_for_ticket(ticket.id)]
+        rows.append(row)
     if view == "board":
         for row in rows:
             row["board_column"] = row.get("status", "")

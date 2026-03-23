@@ -30,6 +30,20 @@ const PRIORITY_COLORS = {
   low: "bg-gray-100 text-gray-600",
 };
 
+const SPRINT_STATUS_COLORS = {
+  planning: "bg-gray-100 text-gray-700",
+  active: "bg-blue-100 text-blue-700",
+  completed: "bg-emerald-100 text-emerald-700",
+  cancelled: "bg-red-100 text-red-600",
+};
+
+const MILESTONE_STATUS_COLORS = {
+  planning: "bg-purple-100 text-purple-700",
+  active: "bg-blue-100 text-blue-700",
+  completed: "bg-emerald-100 text-emerald-700",
+  cancelled: "bg-red-100 text-red-600",
+};
+
 const TYPE_ICONS = {
   task: "📋", bug: "🐛", feature: "✨", refactor: "🔧", test: "🧪", docs: "📄",
 };
@@ -38,6 +52,7 @@ const TYPE_ICONS = {
 function useTickets() {
   const [tickets, setTickets] = useState([]);
   const [sprints, setSprints] = useState([]);
+  const [milestones, setMilestones] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const refreshTickets = useCallback(async () => {
@@ -50,21 +65,33 @@ function useTickets() {
     setSprints(data?.sprints || []);
   }, []);
 
+  const refreshMilestones = useCallback(async () => {
+    const data = await get("/dashboard/milestones");
+    setMilestones(data?.milestones || []);
+  }, []);
+
   const refresh = useCallback(async () => {
     setLoading(true);
-    await Promise.all([refreshTickets(), refreshSprints()]);
+    await Promise.all([refreshTickets(), refreshSprints(), refreshMilestones()]);
     setLoading(false);
-  }, [refreshTickets, refreshSprints]);
+  }, [refreshTickets, refreshSprints, refreshMilestones]);
 
   useEffect(() => { refresh(); }, [refresh]);
 
-  return { tickets, sprints, loading, refresh, refreshTickets, refreshSprints };
+  return { tickets, sprints, milestones, loading, refresh, refreshTickets, refreshSprints, refreshMilestones };
 }
 
 // ── TicketCard ───────────────────────────────────────────────
 function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
   const [expanded, setExpanded] = useState(false);
   const [assigning, setAssigning] = useState(false);
+
+  const handleSprintChange = async (sprintId) => {
+    await put(`/dashboard/tickets/${ticket.id}`, { sprint_id: sprintId || "" });
+    if (onUpdate) {
+      await onUpdate();
+    }
+  };
 
   const handleCardClick = () => {
     onSelect(ticket.id);
@@ -108,6 +135,20 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
             </span>
           </div>
           <h4 className="font-medium text-gray-900 truncate">{ticket.title}</h4>
+          {(ticket.sprint_name || ticket.milestone_name) && (
+            <div className="mt-1 flex flex-wrap gap-1">
+              {ticket.milestone_name && (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+                  {ticket.milestone_name}
+                </span>
+              )}
+              {ticket.sprint_name && (
+                <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+                  {ticket.sprint_name}
+                </span>
+              )}
+            </div>
+          )}
           {ticket.description && expanded && (
             <p className="text-sm text-gray-500 mt-1">{ticket.description}</p>
           )}
@@ -121,9 +162,24 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
         <select
           value={ticket.status}
           onChange={(e) => { e.stopPropagation(); handleStatusChange(e.target.value); }}
+          onClick={(e) => e.stopPropagation()}
           className={`text-xs px-2 py-1 rounded border-0 cursor-pointer ${STATUS_COLORS[ticket.status]}`}
         >
           {TICKET_STATUSES.map(s => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+        </select>
+
+        <select
+          value={ticket.sprint_id || ""}
+          onChange={(e) => { e.stopPropagation(); handleSprintChange(e.target.value); }}
+          onClick={(e) => e.stopPropagation()}
+          className="text-xs px-2 py-1 rounded border-0 cursor-pointer bg-gray-50 text-gray-600"
+        >
+          <option value="">No sprint</option>
+          {sprints.map(sprint => (
+            <option key={sprint.id} value={sprint.id} title={sprint.milestone_name || sprint.goal || sprint.id}>
+              {sprint.name}{sprint.milestone_name ? ` · ${sprint.milestone_name}` : ""}
+            </option>
+          ))}
         </select>
 
         {ticket.assigned_tool ? (
@@ -188,14 +244,52 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
   );
 }
 
+// ── CreateMilestoneForm ──────────────────────────────────────
+function CreateMilestoneForm({ onCreated, onCancel }) {
+  const [form, setForm] = useState({ name: "", goal: "", start_date: "", end_date: "" });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim()) return;
+    await post("/dashboard/milestones", form);
+    onCreated();
+  };
+
+  const field = (name, value) => setForm(prev => ({ ...prev, [name]: value }));
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-purple-200 p-4 space-y-3">
+      <h4 className="font-medium text-purple-900">New Milestone</h4>
+      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Milestone name *"
+        value={form.name} onChange={e => field("name", e.target.value)} required />
+      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Milestone goal"
+        value={form.goal} onChange={e => field("goal", e.target.value)} />
+      <div className="grid grid-cols-2 gap-2">
+        <input className="px-2 py-1 border rounded text-sm" type="date"
+          value={form.start_date} onChange={e => field("start_date", e.target.value)} />
+        <input className="px-2 py-1 border rounded text-sm" type="date"
+          value={form.end_date} onChange={e => field("end_date", e.target.value)} />
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" className="px-4 py-2 bg-purple-600 text-white text-sm rounded hover:bg-purple-700">
+          Create Milestone
+        </button>
+        <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 // ── CreateTicketForm ─────────────────────────────────────────
-function CreateTicketForm({ sprints, onCreated, onCancel }) {
-  const [form, setForm] = useState({ task: "" });
+function CreateTicketForm({ sprints, defaultSprintId = "", onCreated, onCancel }) {
+  const [form, setForm] = useState({ task: "", sprint_id: defaultSprintId });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     if (!form.task.trim()) return;
-    await post("/dashboard/tickets", { task: form.task });
+    await post("/dashboard/tickets", { task: form.task, sprint_id: form.sprint_id || "" });
     onCreated();
   };
 
@@ -208,6 +302,18 @@ function CreateTicketForm({ sprints, onCreated, onCancel }) {
         className="w-full px-3 py-2 border rounded text-sm" placeholder="Content *" rows={3}
         value={form.task} onChange={e => field("task", e.target.value)} required
       />
+      <select
+        className="w-full px-3 py-2 border rounded text-sm"
+        value={form.sprint_id}
+        onChange={e => field("sprint_id", e.target.value)}
+      >
+        <option value="">No sprint</option>
+        {sprints.map(sprint => (
+          <option key={sprint.id} value={sprint.id} title={sprint.milestone_name || sprint.goal || sprint.id}>
+            {sprint.name}{sprint.milestone_name ? ` · ${sprint.milestone_name}` : ""}
+          </option>
+        ))}
+      </select>
       <div className="flex gap-2">
         <button type="submit" className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
           Create Ticket
@@ -221,8 +327,8 @@ function CreateTicketForm({ sprints, onCreated, onCancel }) {
 }
 
 // ── CreateSprintForm ─────────────────────────────────────────
-function CreateSprintForm({ onCreated, onCancel }) {
-  const [form, setForm] = useState({ name: "", goal: "", start_date: "", end_date: "" });
+function CreateSprintForm({ milestones = [], defaultMilestoneId = "", onCreated, onCancel }) {
+  const [form, setForm] = useState({ name: "", goal: "", milestone_id: defaultMilestoneId, start_date: "", end_date: "" });
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -240,6 +346,18 @@ function CreateSprintForm({ onCreated, onCancel }) {
         value={form.name} onChange={e => field("name", e.target.value)} required />
       <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Sprint goal"
         value={form.goal} onChange={e => field("goal", e.target.value)} />
+      <select
+        className="w-full px-3 py-2 border rounded text-sm"
+        value={form.milestone_id}
+        onChange={e => field("milestone_id", e.target.value)}
+      >
+        <option value="">No milestone</option>
+        {milestones.map(milestone => (
+          <option key={milestone.id} value={milestone.id} title={milestone.goal || milestone.id}>
+            {milestone.name}
+          </option>
+        ))}
+      </select>
       <div className="grid grid-cols-2 gap-2">
         <input className="px-2 py-1 border rounded text-sm" type="date"
           value={form.start_date} onChange={e => field("start_date", e.target.value)} />
@@ -259,7 +377,7 @@ function CreateSprintForm({ onCreated, onCancel }) {
 }
 
 // ── SprintCard ───────────────────────────────────────────────
-function SprintCard({ sprint, onSelect, selected }) {
+function SprintCard({ sprint, milestones, onSelect, selected, onUpdated }) {
   let progressColor;
   if (sprint.progress_pct >= 100) {
     progressColor = "bg-emerald-500";
@@ -269,10 +387,24 @@ function SprintCard({ sprint, onSelect, selected }) {
     progressColor = "bg-amber-500";
   }
 
+  const handleMilestoneChange = async (milestoneId) => {
+    await put(`/dashboard/sprints/${sprint.id}`, { milestone_id: milestoneId || "" });
+    if (onUpdated) {
+      await onUpdated();
+    }
+  };
+
   return (
-    <button
-      type="button"
+    <div
+      role="button"
+      tabIndex={0}
       onClick={() => onSelect(sprint.id === selected ? null : sprint.id)}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onSelect(sprint.id === selected ? null : sprint.id);
+        }
+      }}
       className={`p-3 rounded-lg border cursor-pointer transition-all text-left w-full ${
         sprint.id === selected ? "border-blue-400 bg-blue-50" : "border-gray-200 bg-white hover:border-gray-300"
       }`}
@@ -281,11 +413,23 @@ function SprintCard({ sprint, onSelect, selected }) {
     >
       <div className="flex items-center justify-between">
         <h4 className="font-medium text-sm">{sprint.name}</h4>
-        <span className={`text-xs px-2 py-0.5 rounded ${STATUS_COLORS[sprint.status] || "bg-gray-100 text-gray-600"}`}>
+        <span className={`text-xs px-2 py-0.5 rounded ${SPRINT_STATUS_COLORS[sprint.status] || "bg-gray-100 text-gray-600"}`}>
           {sprint.status}
         </span>
       </div>
       {sprint.goal && <p className="text-xs text-gray-500 mt-1">{sprint.goal}</p>}
+      <div className="mt-2 flex flex-wrap gap-1">
+        {sprint.milestone_name && (
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+            {sprint.milestone_name}
+          </span>
+        )}
+        {sprint.milestone_status && (
+          <span className="text-[11px] px-2 py-0.5 rounded-full bg-gray-100 text-gray-600">
+            {sprint.milestone_status}
+          </span>
+        )}
+      </div>
       <div className="mt-2">
         <div className="flex justify-between text-xs text-gray-500 mb-1">
           <span>{sprint.tickets_done}/{sprint.tickets_total} done</span>
@@ -301,7 +445,182 @@ function SprintCard({ sprint, onSelect, selected }) {
           {sprint.start_date} → {sprint.end_date || "..."}
         </div>
       )}
+      <div className="mt-2">
+        <select
+          value={sprint.milestone_id || ""}
+          onChange={(e) => handleMilestoneChange(e.target.value)}
+          onClick={(e) => e.stopPropagation()}
+          className="w-full text-xs px-2 py-1 border rounded bg-white"
+        >
+          <option value="">No milestone</option>
+          {milestones.map(milestone => (
+            <option key={milestone.id} value={milestone.id} title={milestone.goal || milestone.id}>
+              {milestone.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  );
+}
+
+// ── MilestoneCard ────────────────────────────────────────────
+function MilestoneCard({ milestone, selected, onSelect }) {
+  let progressColor;
+  if (milestone.progress_pct >= 100) {
+    progressColor = "bg-emerald-500";
+  } else if (milestone.progress_pct >= 50) {
+    progressColor = "bg-blue-500";
+  } else {
+    progressColor = "bg-amber-500";
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => onSelect(milestone.id === selected ? null : milestone.id)}
+      className={`p-3 rounded-lg border cursor-pointer transition-all text-left w-full ${
+        milestone.id === selected ? "border-purple-400 bg-purple-50" : "border-gray-200 bg-white hover:border-gray-300"
+      }`}
+      aria-pressed={milestone.id === selected}
+      aria-label={`Milestone ${milestone.name}${milestone.id === selected ? ' (selected)' : ''}`}
+    >
+      <div className="flex items-center justify-between gap-2">
+        <h4 className="font-medium text-sm truncate">{milestone.name}</h4>
+        <span className={`text-xs px-2 py-0.5 rounded ${MILESTONE_STATUS_COLORS[milestone.status] || "bg-gray-100 text-gray-600"}`}>
+          {milestone.status}
+        </span>
+      </div>
+      {milestone.goal && <p className="text-xs text-gray-500 mt-1">{milestone.goal}</p>}
+      <div className="mt-2 flex flex-wrap gap-1">
+        <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
+          {milestone.sprints_total} sprints
+        </span>
+        <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">
+          {milestone.tickets_total} tickets
+        </span>
+      </div>
+      <div className="mt-2">
+        <div className="flex justify-between text-xs text-gray-500 mb-1">
+          <span>{milestone.tickets_done}/{milestone.tickets_total} done</span>
+          <span>{milestone.progress_pct}%</span>
+        </div>
+        <div className="w-full bg-gray-200 rounded-full h-1.5">
+          <div className={`${progressColor} h-1.5 rounded-full transition-all`} style={{ width: `${Math.min(milestone.progress_pct, 100)}%` }} />
+        </div>
+      </div>
+      {milestone.start_date && (
+        <div className="text-xs text-gray-400 mt-1">
+          {milestone.start_date} → {milestone.end_date || "..."}
+        </div>
+      )}
     </button>
+  );
+}
+
+function _ticketExportCSV(rows) {
+  if (!rows || rows.length === 0) return "";
+  const headers = Object.keys(rows[0]);
+  const escape = (value) => {
+    if (value === null || value === undefined) return "";
+    const stringValue = typeof value === "object" ? JSON.stringify(value) : String(value);
+    if (stringValue.includes(",") || stringValue.includes('"') || stringValue.includes("\n") || stringValue.includes("\r")) {
+      return `"${stringValue.replaceAll('"', '""')}"`;
+    }
+    return stringValue;
+  };
+  return [headers.join(","), ...rows.map(row => headers.map(header => escape(row[header])).join(","))].join("\n");
+}
+
+function _ticketExportDownload(filename, content, mimeType) {
+  const blob = new Blob([content], { type: mimeType });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = filename;
+  link.rel = "noopener";
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
+function TicketExportMenu({ filters, view }) {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState("");
+
+  const queryString = React.useMemo(() => {
+    const params = new URLSearchParams();
+    Object.entries(filters || {}).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== "") {
+        params.set(key, value);
+      }
+    });
+    params.set("view", view || "list");
+    params.set("detail", "true");
+    return params.toString();
+  }, [filters, view]);
+
+  const fetchExport = async () => {
+    const data = await get(`/dashboard/tickets/export?${queryString}`);
+    return data || { tickets: [], view: view || "list" };
+  };
+
+  const downloadJSON = async () => {
+    setBusy("json");
+    try {
+      const data = await fetchExport();
+      _ticketExportDownload(`tickets-${view || "list"}.json`, JSON.stringify(data, null, 2), "application/json;charset=utf-8");
+      setOpen(false);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const downloadCSV = async () => {
+    setBusy("csv");
+    try {
+      const data = await fetchExport();
+      const csv = _ticketExportCSV(data.tickets || []);
+      _ticketExportDownload(`tickets-${view || "list"}.csv`, csv, "text/csv;charset=utf-8");
+      setOpen(false);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  const copyJSON = async () => {
+    setBusy("copy");
+    try {
+      const data = await fetchExport();
+      await navigator.clipboard.writeText(JSON.stringify(data, null, 2));
+      setOpen(false);
+    } finally {
+      setBusy("");
+    }
+  };
+
+  return (
+    <div className="relative">
+      <button
+        type="button"
+        onClick={() => setOpen(prev => !prev)}
+        className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200"
+      >
+        {busy ? "Exporting…" : "Export"}
+      </button>
+      {open && (
+        <div className="absolute right-0 z-10 mt-2 w-44 rounded-lg border bg-white shadow-lg p-1">
+          <button type="button" onClick={downloadCSV} disabled={!!busy} className="w-full text-left px-3 py-2 text-sm rounded hover:bg-gray-50 disabled:opacity-50">
+            Download CSV
+          </button>
+          <button type="button" onClick={downloadJSON} disabled={!!busy} className="w-full text-left px-3 py-2 text-sm rounded hover:bg-gray-50 disabled:opacity-50">
+            Download JSON
+          </button>
+          <button type="button" onClick={copyJSON} disabled={!!busy} className="w-full text-left px-3 py-2 text-sm rounded hover:bg-gray-50 disabled:opacity-50">
+            Copy JSON
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -434,6 +753,12 @@ function TicketDetailPanel({ ticket, loading, error, onRefresh }) {
             <div className="font-medium text-gray-800 mt-1">{ticket.title || ticket.task || ticket.id}</div>
             <div className="text-gray-500 mt-1 font-mono">{ticket.id}</div>
             <div className="text-gray-400 mt-1">{ticket.status}</div>
+            {(ticket.sprint_name || ticket.milestone_name) && (
+              <div className="mt-2 flex flex-wrap gap-1">
+                {ticket.milestone_name && <span className="text-[11px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">{ticket.milestone_name}</span>}
+                {ticket.sprint_name && <span className="text-[11px] px-2 py-0.5 rounded-full bg-sky-100 text-sky-700">{ticket.sprint_name}</span>}
+              </div>
+            )}
           </div>
           <div className="rounded-lg bg-white border border-gray-200 p-3">
             <div className="text-gray-400 uppercase">Assignment</div>
@@ -570,9 +895,11 @@ function TicketDetailPanel({ ticket, loading, error, onRefresh }) {
 
 // ── TicketsPanel (main) ──────────────────────────────────────
 function TicketsPanel({ selectedTicket, setSelectedTicket }) {
-  const { tickets, sprints, loading, refresh } = useTickets();
+  const { tickets, sprints, milestones, loading, refresh } = useTickets();
   const [showCreateTicket, setShowCreateTicket] = useState(false);
+  const [showCreateMilestone, setShowCreateMilestone] = useState(false);
   const [showCreateSprint, setShowCreateSprint] = useState(false);
+  const [selectedMilestone, setSelectedMilestone] = useState(null);
   const [selectedSprint, setSelectedSprint] = useState(null);
   const [filterStatus, setFilterStatus] = useState("");
   const [filterTool, setFilterTool] = useState("");
@@ -612,13 +939,25 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
     }
   }, [refresh, selectedTicket, loadSelectedTicket]);
 
+  const visibleSprints = React.useMemo(() => {
+    if (!selectedMilestone) return sprints;
+    return sprints.filter(sprint => sprint.milestone_id === selectedMilestone);
+  }, [sprints, selectedMilestone]);
+
+  useEffect(() => {
+    if (selectedSprint && !visibleSprints.some(sprint => sprint.id === selectedSprint)) {
+      setSelectedSprint(null);
+    }
+  }, [selectedSprint, visibleSprints]);
+
   const filtered = React.useMemo(() => {
     let result = tickets;
+    if (selectedMilestone) result = result.filter(t => t.milestone_id === selectedMilestone);
     if (selectedSprint) result = result.filter(t => t.sprint_id === selectedSprint);
     if (filterStatus) result = result.filter(t => t.status === filterStatus);
     if (filterTool) result = result.filter(t => t.assigned_tool?.tool === filterTool);
     return result;
-  }, [tickets, selectedSprint, filterStatus, filterTool]);
+  }, [tickets, selectedMilestone, selectedSprint, filterStatus, filterTool]);
 
   const boardColumns = React.useMemo(() => {
     const cols = {};
@@ -628,16 +967,16 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
   }, [filtered]);
 
   const stats = React.useMemo(() => ({
-    total: tickets.length,
-    todo: tickets.filter(t => t.status === "todo").length,
-    in_progress: tickets.filter(t => t.status === "in_progress").length,
-    done: tickets.filter(t => t.status === "done").length,
+    total: filtered.length,
+    todo: filtered.filter(t => t.status === "todo").length,
+    in_progress: filtered.filter(t => t.status === "in_progress").length,
+    done: filtered.filter(t => t.status === "done").length,
     by_tool: TOOLS.reduce((acc, tool) => {
-      const count = tickets.filter(t => t.assigned_tool?.tool === tool).length;
+      const count = filtered.filter(t => t.assigned_tool?.tool === tool).length;
       if (count > 0) acc[tool] = count;
       return acc;
     }, {}),
-  }), [tickets]);
+  }), [filtered]);
 
   if (loading) {
     return <Card title="Tickets & Sprints"><p className="text-gray-500">Loading...</p></Card>;
@@ -681,12 +1020,55 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
         </div>
       )}
 
-      {/* Sprints */}
-      <Card title={`Sprints (${sprints.length})`}>
+      {/* Milestones */}
+      <Card title={`Milestones (${milestones.length})`}>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
-          {sprints.map(s => (
-            <SprintCard key={s.id} sprint={s} selected={selectedSprint} onSelect={setSelectedSprint} />
-          ))}
+          {milestones.length > 0 ? milestones.map(milestone => (
+            <MilestoneCard key={milestone.id} milestone={milestone} selected={selectedMilestone} onSelect={setSelectedMilestone} />
+          )) : (
+            <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-4 text-sm text-gray-400 md:col-span-3">
+              No milestones yet. Create one to group sprints and browse selected ticket sets.
+            </div>
+          )}
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <button onClick={() => setShowCreateMilestone(!showCreateMilestone)}
+            className="text-sm text-purple-600 hover:text-purple-700">
+            + New Milestone
+          </button>
+          {selectedMilestone && (
+            <button onClick={() => setSelectedMilestone(null)} className="text-sm text-gray-500 hover:text-gray-700">
+              Show all milestones
+            </button>
+          )}
+        </div>
+        {showCreateMilestone && (
+          <div className="mt-3">
+            <CreateMilestoneForm
+              onCreated={() => { setShowCreateMilestone(false); refresh(); }}
+              onCancel={() => setShowCreateMilestone(false)}
+            />
+          </div>
+        )}
+      </Card>
+
+      {/* Sprints */}
+      <Card title={`Sprints (${visibleSprints.length}/${sprints.length})`}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 mb-3">
+          {visibleSprints.length > 0 ? visibleSprints.map(s => (
+            <SprintCard
+              key={s.id}
+              sprint={s}
+              milestones={milestones}
+              selected={selectedSprint}
+              onSelect={setSelectedSprint}
+              onUpdated={handleRefresh}
+            />
+          )) : (
+            <div className="rounded-lg border border-dashed border-gray-200 bg-gray-50 px-3 py-4 text-sm text-gray-400 md:col-span-3">
+              No sprints for the selected milestone.
+            </div>
+          )}
         </div>
         <button onClick={() => setShowCreateSprint(!showCreateSprint)}
           className="text-sm text-green-600 hover:text-green-700">
@@ -695,6 +1077,8 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
         {showCreateSprint && (
           <div className="mt-3">
             <CreateSprintForm
+              milestones={milestones}
+              defaultMilestoneId={selectedMilestone || ""}
               onCreated={() => { setShowCreateSprint(false); refresh(); }}
               onCancel={() => setShowCreateSprint(false)}
             />
@@ -727,6 +1111,15 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
           </div>
         </div>
         <div className="flex gap-2">
+          <TicketExportMenu
+            filters={{
+              milestone_id: selectedMilestone || "",
+              sprint_id: selectedSprint || "",
+              status: filterStatus || "",
+              tool: filterTool || "",
+            }}
+            view={view}
+          />
           <button onClick={() => setShowCreateTicket(!showCreateTicket)}
             className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
             + New Ticket
@@ -750,7 +1143,8 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
       {/* Create form */}
       {showCreateTicket && (
         <CreateTicketForm
-          sprints={sprints}
+          sprints={visibleSprints}
+          defaultSprintId={selectedSprint || ""}
           onCreated={() => { setShowCreateTicket(false); handleRefresh(); }}
           onCancel={() => setShowCreateTicket(false)}
         />
@@ -770,7 +1164,7 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
                     key={t.id} 
                     ticket={t} 
                     onUpdate={handleRefresh} 
-                    sprints={sprints}
+                    sprints={visibleSprints}
                     isSelected={selectedTicket === t.id}
                     onSelect={setSelectedTicket}
                   />
@@ -794,7 +1188,7 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
                 key={t.id} 
                 ticket={t} 
                 onUpdate={handleRefresh} 
-                sprints={sprints}
+                sprints={visibleSprints}
                 isSelected={selectedTicket === t.id}
                 onSelect={setSelectedTicket}
               />

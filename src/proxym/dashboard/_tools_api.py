@@ -401,7 +401,7 @@ async def execute_autofix(req: AutoFixRequest) -> dict[str, Any]:
     }
 
     # Determine if this fix can be auto-executed
-    auto_executable = req.fix_action in ("install", "start_container")
+    auto_executable = req.fix_action in ("install", "start_container", "start_vm")
     requires_human = req.fix_action in ("info", "config")
 
     if requires_human:
@@ -426,6 +426,24 @@ async def execute_autofix(req: AutoFixRequest) -> dict[str, Any]:
                 stderr=asyncio.subprocess.PIPE,
             )
             stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=120)
+            result["output"] = stdout.decode() if stdout else ""
+            result["error"] = stderr.decode() if stderr else ""
+            result["exit_code"] = proc.returncode
+            result["executed"] = proc.returncode == 0
+
+        elif req.fix_action == "start_vm":
+            # Execute virsh or SSH command to start VM
+            cmd = req.command
+            if not cmd:
+                result["error"] = "No VM start command provided"
+                return result
+
+            proc = await asyncio.create_subprocess_shell(
+                cmd,
+                stdout=asyncio.subprocess.PIPE,
+                stderr=asyncio.subprocess.PIPE,
+            )
+            stdout, stderr = await asyncio.wait_for(proc.communicate(), timeout=60)
             result["output"] = stdout.decode() if stdout else ""
             result["error"] = stderr.decode() if stderr else ""
             result["exit_code"] = proc.returncode
@@ -541,7 +559,7 @@ async def bulk_autofix() -> dict[str, Any]:
         if diag["status"] != "ok" and diag["fixes"]:
             for fix in diag["fixes"]:
                 action = fix.get("action", "")
-                if action in ("install", "start_container"):
+                if action in ("install", "start_container", "start_vm"):
                     # Auto-execute
                     try:
                         req = AutoFixRequest(

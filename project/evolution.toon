@@ -1,33 +1,33 @@
-# code2llm/evolution | 1452 func | 132f | 2026-03-23
+# code2llm/evolution | 1504 func | 132f | 2026-03-23
 
 NEXT[10] (ranked by impact):
-  [1] !! SPLIT           src/proxym/tools/adapters.py
+  [1] !! SPLIT           src/proxym/dashboard/_tools_api.py
+      WHY: 837L, 4 classes, max CC=28
+      EFFORT: ~4h  IMPACT: 23436
+
+  [2] !! SPLIT           src/proxym/tools/adapters.py
       WHY: 661L, 7 classes, max CC=24
       EFFORT: ~4h  IMPACT: 15864
 
-  [2] !! SPLIT           src/proxym/dashboard/_tools_api.py
-      WHY: 807L, 4 classes, max CC=15
-      EFFORT: ~4h  IMPACT: 12105
+  [3] !! SPLIT-FUNC      ToolHealthPanel  CC=61  fan=24
+      WHY: CC=61 exceeds 15
+      EFFORT: ~1h  IMPACT: 1464
 
-  [3] !! SPLIT-FUNC      TicketDispatchTable  CC=52  fan=27
+  [4] !! SPLIT-FUNC      TicketDispatchTable  CC=52  fan=27
       WHY: CC=52 exceeds 15
       EFFORT: ~1h  IMPACT: 1404
 
-  [4] !! SPLIT-FUNC      ToolHealthPanel  CC=58  fan=24
-      WHY: CC=58 exceeds 15
-      EFFORT: ~1h  IMPACT: 1392
+  [5] !! SPLIT-FUNC      TicketsPanel  CC=43  fan=32
+      WHY: CC=43 exceeds 15
+      EFFORT: ~1h  IMPACT: 1376
 
-  [5] !! SPLIT-FUNC      TasksPanel  CC=63  fan=19
+  [6] !! SPLIT-FUNC      TasksPanel  CC=63  fan=19
       WHY: CC=63 exceeds 15
       EFFORT: ~1h  IMPACT: 1197
 
-  [6] !! SPLIT-FUNC      ToolsPanel  CC=49  fan=19
+  [7] !! SPLIT-FUNC      ToolsPanel  CC=49  fan=19
       WHY: CC=49 exceeds 15
       EFFORT: ~1h  IMPACT: 931
-
-  [7] !! SPLIT-FUNC      TicketsPanel  CC=28  fan=27
-      WHY: CC=28 exceeds 15
-      EFFORT: ~1h  IMPACT: 756
 
   [8] !  SPLIT-FUNC      VoiceChat  CC=24  fan=31
       WHY: CC=24 exceeds 15
@@ -50,8 +50,8 @@ RISKS[3]:
 METRICS-TARGET:
   CC̄:          3.9 → ≤2.7
   max-CC:      90 → ≤20
-  god-modules: 7 → 0
-  high-CC(≥15): 37 → ≤18
+  god-modules: 8 → 0
+  high-CC(≥15): 41 → ≤20
   hub-types:   0 → ≤0
 
 HISTORY:

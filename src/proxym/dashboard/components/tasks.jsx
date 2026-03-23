@@ -145,6 +145,7 @@ function TableExport({ data, filename, title }) {
 function useTasksData() {
   const [tickets, setTickets] = useState([]);
   const [sprints, setSprints] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [queue, setQueue] = useState(null);
   const [jobs, setJobs] = useState([]);
   const [tools, setTools] = useState([]);
@@ -152,14 +153,16 @@ function useTasksData() {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const [tData, sData, qData, toolData] = await Promise.all([
+    const [tData, sData, pData, qData, toolData] = await Promise.all([
       get("/dashboard/tickets"),
       get("/dashboard/sprints"),
+      get("/dashboard/projects"),
       get("/dashboard/tools/queue"),
       get("/dashboard/tools/"),
     ]);
     setTickets(tData?.tickets || []);
     setSprints(sData?.sprints || []);
+    setProjects(Array.isArray(pData) ? pData : []);
     setQueue(qData);
     setJobs(qData?.recent_jobs || []);
     setTools(toolData?.tools || []);
@@ -172,7 +175,7 @@ function useTasksData() {
     return () => clearInterval(timer);
   }, [refresh]);
 
-  return { tickets, sprints, queue, jobs, tools, loading, refresh };
+  return { tickets, sprints, projects, queue, jobs, tools, loading, refresh };
 }
 
 // ── TaskCardHeader — title + priority + status badges ────────
@@ -433,6 +436,28 @@ function QueueBar({ queue, onStartStop }) {
       </div>
     </div>
   );
+}
+
+function _extractTags(text) {
+  const tags = [];
+  const lower = text.toLowerCase();
+  const keywords = {
+    bug: ['bug', 'crash', 'error', 'fix', 'broken', 'fails', 'exception'],
+    feature: ['feature', 'add', 'new', 'implement', 'create', 'build'],
+    refactor: ['refactor', 'cleanup', 'optimize', 'simplify', 'restructure'],
+    test: ['test', 'spec', 'coverage', 'unit test', 'e2e'],
+    docs: ['docs', 'documentation', 'readme', 'docstring', 'comment'],
+    ui: ['ui', 'design', 'layout', 'css', 'style', 'frontend'],
+    api: ['api', 'endpoint', 'rest', 'graphql', 'backend'],
+    security: ['security', 'auth', 'token', 'login', 'password', 'encrypt'],
+    performance: ['performance', 'slow', 'fast', 'speed', 'cache', 'optimize'],
+    database: ['db', 'database', 'sql', 'migration', 'schema'],
+    deploy: ['deploy', 'release', 'ci/cd', 'pipeline', 'docker'],
+  };
+  for (const [tag, words] of Object.entries(keywords)) {
+    if (words.some(w => lower.includes(w))) tags.push(tag);
+  }
+  return tags.slice(0, 5);
 }
 
 const HUMAN_REQUEST_TYPES = [
@@ -717,10 +742,200 @@ function HumanTaskPanel({ onChanged }) {
   );
 }
 
+// ── QuickTaskCreator — unified simple task creation ──────────
+
+function QuickTaskCreator({ projects, sprints, tools, onCreated }) {
+  const [task, setTask] = useState("");
+  const [projectId, setProjectId] = useState("");
+  const [sprintId, setSprintId] = useState("");
+  const [priority, setPriority] = useState("medium");
+  const [type, setType] = useState("task");
+  const [tool, setTool] = useState("auto");
+  const [submitting, setSubmitting] = useState(false);
+  const [feedback, setFeedback] = useState(null);
+  const [autoTags, setAutoTags] = useState([]);
+
+  // Auto-extract tags when task text changes
+  useEffect(() => {
+    setAutoTags(_extractTags(task));
+  }, [task]);
+
+  // Filter sprints by selected project
+  const availableSprints = projectId
+    ? sprints.filter(s => s.project_id === projectId || !s.project_id)
+    : sprints;
+
+  const handleSubmit = async () => {
+    if (!task.trim() || submitting) return;
+    setSubmitting(true);
+    setFeedback(null);
+
+    const payload = {
+      task: task.trim(),
+      project_id: projectId || null,
+      sprint_id: sprintId || null,
+      priority,
+      type,
+      tags: autoTags,
+      status: "todo",
+    };
+
+    // Add tool assignment if specified
+    if (tool && tool !== "auto") {
+      payload.tool = tool;
+    }
+
+    try {
+      const r = await post("/dashboard/tickets", payload);
+      if (r?.id) {
+        const toolInfo = r.assigned_tool ? ` -> ${r.assigned_tool.tool}` : "";
+        setFeedback({ ok: true, text: `${r.id} created${toolInfo}` });
+        setTask("");
+        setProjectId("");
+        setSprintId("");
+        setPriority("medium");
+        setType("task");
+        setTool("auto");
+        setAutoTags([]);
+        if (onCreated) onCreated(r);
+      } else {
+        setFeedback({ ok: false, text: "Failed to create ticket" });
+      }
+    } catch (e) {
+      setFeedback({ ok: false, text: String(e) });
+    }
+    setSubmitting(false);
+    setTimeout(() => setFeedback(null), 4000);
+  };
+
+  const onKey = (e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); handleSubmit(); } };
+  const canSubmit = task.trim() && !submitting;
+
+  const toolOptions = [
+    { value: "auto", label: "Auto assign", icon: "🤖" },
+    { value: "human", label: "Human task", icon: "👤" },
+    ...tools.map(t => ({ value: t.name, label: t.name, icon: "🔧" })),
+  ];
+
+  return (
+    <Card title="Quick Create" className="bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200">
+      <div className="space-y-3">
+        {/* Main task input */}
+        <div className="flex gap-2 items-start">
+          <textarea
+            value={task}
+            onChange={e => setTask(e.target.value)}
+            onKeyDown={onKey}
+            placeholder="What needs to be done? Describe in one sentence..."
+            rows={2}
+            className="flex-1 px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none resize-none"
+            autoFocus
+          />
+          <button
+            onClick={handleSubmit}
+            disabled={!canSubmit}
+            className="px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 whitespace-nowrap h-fit"
+          >
+            {submitting ? "..." : "Create"}
+          </button>
+        </div>
+
+        {/* Controls row */}
+        <div className="flex flex-wrap gap-2 items-center">
+          {/* Project selector */}
+          <select
+            value={projectId}
+            onChange={e => { setProjectId(e.target.value); setSprintId(""); }}
+            className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+          >
+            <option value="">No project</option>
+            {projects.map(p => (
+              <option key={p.id} value={p.id}>{p.name || p.id}</option>
+            ))}
+          </select>
+
+          {/* Sprint selector (filtered by project) */}
+          <select
+            value={sprintId}
+            onChange={e => setSprintId(e.target.value)}
+            className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+            disabled={!projectId}
+          >
+            <option value="">No sprint</option>
+            {availableSprints.map(s => (
+              <option key={s.id} value={s.id}>{s.name}</option>
+            ))}
+          </select>
+
+          {/* Priority */}
+          <select
+            value={priority}
+            onChange={e => setPriority(e.target.value)}
+            className={`text-xs px-2 py-1.5 border rounded font-medium ${
+              priority === "critical" ? "border-red-300 bg-red-50 text-red-700" :
+              priority === "high" ? "border-orange-300 bg-orange-50 text-orange-700" :
+              priority === "low" ? "border-gray-300 bg-gray-50 text-gray-700" :
+              "border-blue-200 bg-white text-gray-700"
+            }`}
+          >
+            <option value="low">Low</option>
+            <option value="medium">Medium</option>
+            <option value="high">High</option>
+            <option value="critical">Critical</option>
+          </select>
+
+          {/* Type */}
+          <select
+            value={type}
+            onChange={e => setType(e.target.value)}
+            className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+          >
+            {TICKET_TYPES.map(t => (
+              <option key={t} value={t}>{TYPE_ICONS[t]} {t.replace("_", " ")}</option>
+            ))}
+          </select>
+
+          {/* Tool assignment */}
+          <select
+            value={tool}
+            onChange={e => setTool(e.target.value)}
+            className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+          >
+            {toolOptions.map(t => (
+              <option key={t.value} value={t.value}>{t.icon} {t.label}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Auto tags preview */}
+        {autoTags.length > 0 && (
+          <div className="flex items-center gap-2 text-xs">
+            <span className="text-gray-500">Auto tags:</span>
+            <div className="flex gap-1">
+              {autoTags.map(tag => (
+                <span key={tag} className="px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded-full">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Feedback */}
+        {feedback && (
+          <p className={`text-xs ${feedback.ok ? "text-emerald-600" : "text-red-500"}`}>
+            {feedback.text}
+          </p>
+        )}
+      </div>
+    </Card>
+  );
+}
+
 // ── TasksPanel (main) ────────────────────────────────────────
 
 function TasksPanel() {
-  const { tickets, queue, jobs, loading, refresh } = useTasksData();
+  const { tickets, sprints, projects, queue, jobs, tools, loading, refresh } = useTasksData();
   const [view, setView] = useState("board"); // board | list | table
   const [filterStatus, setFilterStatus] = useState("");
 
@@ -751,10 +966,8 @@ function TasksPanel() {
 
   return (
     <div className="space-y-4">
-      {/* Quick Action */}
-      <QuickDo compact onCreated={refresh} />
-
-      <HumanTaskPanel onChanged={refresh} />
+      {/* Quick Create - unified task creation for tools and human */}
+      <QuickTaskCreator projects={projects} sprints={sprints} tools={tools} onCreated={refresh} />
 
       {/* Queue controls */}
       <QueueBar queue={queue} onStartStop={handleStartStop} />

@@ -830,6 +830,7 @@ function ToolHealthPanel() {
     install: "bg-emerald-100 text-emerald-700",
     config: "bg-blue-100 text-blue-700",
     start_container: "bg-purple-100 text-purple-700",
+    start_vm: "bg-orange-100 text-orange-700",
     info: "bg-gray-100 text-gray-600",
     retry: "bg-amber-100 text-amber-700",
   };
@@ -920,7 +921,7 @@ function ToolHealthPanel() {
     }
   };
 
-  const isAutoFixable = (action) => action === "install" || action === "start_container";
+  const isAutoFixable = (action) => action === "install" || action === "start_container" || action === "start_vm";
   const requiresHuman = (action) => action === "info" || action === "config";
 
   if (loading) {
@@ -991,6 +992,8 @@ function ToolHealthPanel() {
                   <span className="text-xs text-gray-400">{tool.category}</span>
                   {tool.binary_found && <span className="text-xs text-emerald-600">binary OK</span>}
                   {tool.docker_instance && <span className="text-xs text-blue-600">docker OK</span>}
+                  {tool.kvm_instance && <span className="text-xs text-purple-600">kvm OK</span>}
+                  {tool.vm_instance && <span className="text-xs text-orange-600">vm OK</span>}
                   {isHuman && <span className="text-xs text-gray-500">manual</span>}
                 </div>
                 <div className="flex items-center gap-2">
