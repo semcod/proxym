@@ -8,16 +8,46 @@
 
 // ── Table Export Component ─────────────────────────────────────
 
+function _resolveToolEnvironment(toolName, tools) {
+  if (!toolName || !Array.isArray(tools)) return null;
+  return tools.find((tool) => tool.name === toolName)?.environment || null;
+}
+
+function _resolveJobEnvironment(ticket, job, tools) {
+  if (!job) return null;
+
+  if (job.environment && typeof job.environment === "object") {
+    return {
+      id: job.environment.id || "",
+      name: job.environment.name || "",
+      kind: job.environment.kind || "",
+      target: job.environment.target || "",
+    };
+  }
+
+  if (job.environment_name || job.environment_kind || job.environment_target) {
+    return {
+      id: job.environment_id || "",
+      name: job.environment_name || "",
+      kind: job.environment_kind || "",
+      target: job.environment_target || "",
+    };
+  }
+
+  const assignedToolName = ticket?.assigned_tool?.tool || job.tool || "";
+  return _resolveToolEnvironment(assignedToolName, tools);
+}
+
 function TableExport({ data, filename, title }) {
   const [showMenu, setShowMenu] = useState(false);
 
-  const convertToCSV = (data) => {
-    if (!data || data.length === 0) return '';
-    
-    const headers = Object.keys(data[0]);
+  const convertToCSV = (rows) => {
+    if (!rows || rows.length === 0) return '';
+
+    const headers = Object.keys(rows[0]);
     const csvHeaders = headers.join(',');
-    
-    const csvRows = data.map(row => {
+
+    const csvRows = rows.map(row => {
       return headers.map(header => {
         const value = row[header];
         // Handle nested objects and arrays
@@ -31,7 +61,7 @@ function TableExport({ data, filename, title }) {
         return value ?? '';
       }).join(',');
     });
-    
+
     return [csvHeaders, ...csvRows].join('\n');
   };
 
@@ -129,11 +159,11 @@ function TableExport({ data, filename, title }) {
       
       {/* Close menu when clicking outside */}
       {showMenu && (
-        <div
-          className="fixed inset-0 z-0"
+        <button
+          type="button"
+          aria-label="Close export menu"
+          className="fixed inset-0 z-0 cursor-default border-0 bg-transparent p-0"
           onClick={() => setShowMenu(false)}
-          onKeyDown={(e) => { if (e.key === 'Escape') setShowMenu(false); }}
-          tabIndex={-1}
         />
       )}
     </div>
@@ -153,20 +183,23 @@ function useTasksData() {
 
   const refresh = useCallback(async () => {
     setLoading(true);
-    const [tData, sData, pData, qData, toolData] = await Promise.all([
-      get("/dashboard/tickets"),
-      get("/dashboard/sprints"),
-      get("/dashboard/projects"),
-      get("/dashboard/tools/queue"),
-      get("/dashboard/tools/"),
-    ]);
-    setTickets(tData?.tickets || []);
-    setSprints(sData?.sprints || []);
-    setProjects(Array.isArray(pData) ? pData : []);
-    setQueue(qData);
-    setJobs(qData?.recent_jobs || []);
-    setTools(toolData?.tools || []);
-    setLoading(false);
+    try {
+      const [tData, sData, pData, qData, toolData] = await Promise.all([
+        get("/dashboard/tickets"),
+        get("/dashboard/sprints"),
+        get("/dashboard/projects"),
+        get("/dashboard/tools/queue"),
+        get("/dashboard/tools/"),
+      ]);
+      setTickets(tData?.tickets || []);
+      setSprints(sData?.sprints || []);
+      setProjects(Array.isArray(pData) ? pData : []);
+      setQueue(qData);
+      setJobs(qData?.recent_jobs || []);
+      setTools(toolData?.tools || []);
+    } finally {
+      setLoading(false);
+    }
   }, []);
 
   useEffect(() => {
@@ -200,12 +233,19 @@ function TaskCardHeader({ ticket }) {
 
 // ── TaskCardMeta — ticket id + tool + job execution status ───
 
-function TaskCardMeta({ ticket, ticketJob }) {
+function TaskCardMeta({ ticket, ticketJob, tools }) {
   const job = ticketJob || ticket.last_job;
   const resultSuccess = job?.result?.success ?? job?.success;
-  const resultLabel = typeof resultSuccess === "boolean"
-    ? (resultSuccess ? "success" : "failed")
-    : (job ? ((job.status === "queued" || job.status === "running") ? "pending" : "unknown") : null);
+  let resultLabel = null;
+  let resultLabelClass = "text-gray-500";
+  if (typeof resultSuccess === "boolean") {
+    resultLabel = resultSuccess ? "success" : "failed";
+    resultLabelClass = resultSuccess ? "text-emerald-600" : "text-red-600";
+  } else if (job) {
+    const isActiveJob = job.status === "queued" || job.status === "running";
+    resultLabel = isActiveJob ? "pending" : "unknown";
+  }
+  const environment = _resolveJobEnvironment(ticket, job, tools);
   return (
     <div className="mt-1.5 space-y-1">
       <div className="flex items-center gap-2 text-xs text-gray-400">
@@ -213,6 +253,11 @@ function TaskCardMeta({ ticket, ticketJob }) {
         {ticket.assigned_tool && (
           <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">
             🔧 {ticket.assigned_tool.tool}
+          </span>
+        )}
+        {environment && (
+          <span className="px-1.5 py-0.5 bg-emerald-50 text-emerald-700 rounded border border-emerald-100" title={environment.target || environment.name}>
+            env: {environment.name}{environment.kind ? ` · ${environment.kind.replace("_", " ")}` : ""}
           </span>
         )}
       </div>
@@ -223,9 +268,14 @@ function TaskCardMeta({ ticket, ticketJob }) {
               📁 {job.project_dir}
             </span>
           )}
+          {environment?.target && (
+            <span className="font-mono truncate max-w-[260px]" title={environment.target}>
+              🖥 {environment.target}
+            </span>
+          )}
           {job.prompt_length ? <span>{job.prompt_length} chars prompt</span> : null}
           {resultLabel && (
-            <span className={resultLabel === "success" ? "text-emerald-600" : resultLabel === "failed" ? "text-red-600" : "text-gray-500"}>
+            <span className={resultLabelClass}>
               tool result: {resultLabel}
             </span>
           )}
@@ -241,30 +291,44 @@ function TaskCardMeta({ ticket, ticketJob }) {
 function TaskJobBadge({ job }) {
   if (!job) return null;
 
-  const statusIcon = {
-    queued: "○", running: "⏳", done: "✅", failed: "❌", cancelled: "⊘"
-  }[job.status] || "?";
+  const statusIconMap = {
+    queued: "○",
+    running: "⏳",
+    done: "✅",
+    failed: "❌",
+    cancelled: "⊘",
+  };
+  const statusIcon = statusIconMap[job.status] || "?";
 
   const duration = job.duration_s > 0 ? `${Math.round(job.duration_s)}s` : null;
   const filesChanged = job.result?.files_changed;
   const hasOutput = job.result?.stdout;
   const resultSuccess = job.result?.success ?? job.success;
-  const resultLabel = typeof resultSuccess === "boolean"
-    ? (resultSuccess ? "success" : "failed")
-    : (job.status === "queued" || job.status === "running" ? "pending" : "unknown");
+  let resultLabel = "unknown";
+  let resultLabelClass = "text-gray-400";
+  if (typeof resultSuccess === "boolean") {
+    resultLabel = resultSuccess ? "success" : "failed";
+    resultLabelClass = resultSuccess ? "text-emerald-500" : "text-red-500";
+  } else if (job.status === "queued" || job.status === "running") {
+    resultLabel = "pending";
+  }
+
+  let statusClass = "bg-gray-50 text-gray-500";
+  if (job.status === "done") {
+    statusClass = "bg-emerald-50 text-emerald-700";
+  } else if (job.status === "failed") {
+    statusClass = "bg-red-50 text-red-600";
+  } else if (job.status === "running") {
+    statusClass = "bg-amber-50 text-amber-700";
+  }
 
   return (
-    <div className={`flex items-center gap-1.5 text-[11px] px-2 py-1 rounded ${
-      job.status === "done" ? "bg-emerald-50 text-emerald-700" :
-      job.status === "failed" ? "bg-red-50 text-red-600" :
-      job.status === "running" ? "bg-amber-50 text-amber-700" :
-      "bg-gray-50 text-gray-500"
-    }`}>
+    <div className={`flex items-center gap-1.5 text-[11px] px-2 py-1 rounded ${statusClass}`}>
       <span>{statusIcon}</span>
       <span className="font-medium">{job.status}</span>
       {job.tool && <span className="text-gray-400">via {job.tool}</span>}
       {resultLabel && (
-        <span className={resultLabel === "success" ? "text-emerald-500" : resultLabel === "failed" ? "text-red-500" : "text-gray-400"}>
+        <span className={resultLabelClass}>
           • tool result: {resultLabel}
         </span>
       )}
@@ -337,7 +401,7 @@ function TaskJobResult({ result }) {
         <div className="mt-1 space-y-1">
           {files.length > 0 && (
             <div className="text-[11px] text-gray-500">
-              {files.slice(0, 8).map((f, i) => <div key={i} className="font-mono truncate">📄 {f}</div>)}
+              {files.slice(0, 8).map((f) => <div key={f} className="font-mono truncate">📄 {f}</div>)}
               {files.length > 8 && <div className="text-gray-400">...+{files.length - 8} more</div>}
             </div>
           )}
@@ -384,7 +448,7 @@ function TaskStatusActions({ ticket, onRefresh }) {
 
 // ── TaskTicketCard — thin shell composing sub-components ─────
 
-function TaskTicketCard({ ticket, jobs, onRefresh }) {
+function TaskTicketCard({ ticket, jobs, tools, onRefresh }) {
   // Prefer real-time job from queue, fallback to server-enriched last_job
   const liveJob = jobs.find(j => j.ticket_id === ticket.id);
   const job = liveJob || ticket.last_job;
@@ -400,7 +464,7 @@ function TaskTicketCard({ ticket, jobs, onRefresh }) {
       "border-gray-200"
     }`}>
       <TaskCardHeader ticket={ticket} />
-      <TaskCardMeta ticket={ticket} ticketJob={job} />
+      <TaskCardMeta ticket={ticket} ticketJob={job} tools={tools} />
       {isActive && <TaskInlineLogs jobId={job.id} onDone={onRefresh} />}
       {isFailed && <TaskJobError error={job.error} />}
       {isDone && job.result?.stdout && <TaskJobResult result={job.result} />}
@@ -751,7 +815,7 @@ function TasksPanel() {
               </h5>
               <div className="space-y-2">
                 {(boardColumns[status] || []).map(t => (
-                  <TaskTicketCard key={t.id} ticket={t} jobs={jobs} onRefresh={refresh} />
+                  <TaskTicketCard key={t.id} ticket={t} jobs={jobs} tools={tools} onRefresh={refresh} />
                 ))}
               </div>
             </div>
@@ -766,7 +830,7 @@ function TasksPanel() {
             <Card title="No tasks"><p className="text-gray-400 text-sm">Use Quick Action above to create your first task.</p></Card>
           ) : (
             filtered.map(t => (
-              <TaskTicketCard key={t.id} ticket={t} jobs={jobs} onRefresh={refresh} />
+              <TaskTicketCard key={t.id} ticket={t} jobs={jobs} tools={tools} onRefresh={refresh} />
             ))
           )}
         </div>

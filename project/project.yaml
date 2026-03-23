@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T21:36:19Z'
+  analyzed_at: '2026-03-23T21:39:10Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 50312
-    functions: 1746
+    lines: 50921
+    functions: 1783
     classes: 140
 health:
   cc_avg: 4.3
-  critical_count: 144
+  critical_count: 150
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -58,13 +58,13 @@ health:
     limit: 10
     severity: critical
   - type: cc_exceeded
-    target: EnvironmentsPanel
-    value: 50
+    target: ToolsPanel
+    value: 51
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: ToolsPanel
-    value: 49
+    target: EnvironmentsPanel
+    value: 50
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -383,7 +383,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1466
+  lines: 1484
   classes: 0
   methods: 108
   cc_max: 76
@@ -702,7 +702,7 @@ modules:
     cc: 1
   - name: ToolsPanel
     type: function
-    cc: 49
+    cc: 51
     flag: split
     fan_out: 19
   - name: handleStartStop
@@ -710,7 +710,7 @@ modules:
     cc: 2
   - name: handleRetryJob
     type: function
-    cc: 2
+    cc: 4
   - name: handleRepairJob
     type: function
     cc: 5
@@ -2101,6 +2101,35 @@ modules:
   - name: renderCurrentTool
     type: function
     cc: 5
+- path: src/proxym/dashboard/panel.jsx
+  lines: 55
+  classes: 0
+  methods: 7
+  cc_max: 16
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 16
+    flag: split
+  - name: useEffect
+    type: function
+    cc: 16
+    flag: split
+  - name: useCallback
+    type: function
+    cc: 16
+    flag: split
+  - name: Dashboard
+    type: function
+    cc: 16
+    flag: split
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/accounts/__init__.py
   lines: 398
   classes: 8
@@ -2241,35 +2270,6 @@ modules:
     type: function
     cc: 15
     flag: split
-- path: src/proxym/dashboard/panel.jsx
-  lines: 54
-  classes: 0
-  methods: 7
-  cc_max: 15
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 15
-    flag: split
-  - name: useEffect
-    type: function
-    cc: 15
-    flag: split
-  - name: useCallback
-    type: function
-    cc: 15
-    flag: split
-  - name: Dashboard
-    type: function
-    cc: 15
-    flag: split
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: src/proxym/tools/executor.py
   lines: 323
   classes: 3
@@ -3280,11 +3280,11 @@ modules:
     type: class
     cc_avg: 2.4
 - path: utils/validation_common.py
-  lines: 144
+  lines: 182
   classes: 0
-  methods: 7
+  methods: 8
   cc_max: 10
-  inbound_deps: 6
+  inbound_deps: 0
   exports:
   - name: validate_jsx_component
     type: function
@@ -3305,6 +3305,184 @@ modules:
     type: function
     cc: 5
   - name: print_summary_footer
+    type: function
+    cc: 1
+  - name: run_validation
+    type: function
+    cc: 9
+    fan_out: 12
+- path: validate_dispatch_table_refactoring.py
+  lines: 149
+  classes: 0
+  methods: 7
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 10
+  - name: count_complexity
+    type: function
+    cc: 6
+  - name: print_validation_header
+    type: function
+    cc: 1
+  - name: print_complexity_analysis
+    type: function
+    cc: 4
+  - name: print_summary_footer
+    type: function
+    cc: 1
+  - name: run_validation
+    type: function
+    cc: 9
+    fan_out: 12
+  - name: main
+    type: function
+    cc: 1
+- path: validate_human_task_refactoring.py
+  lines: 167
+  classes: 0
+  methods: 7
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 10
+  - name: count_complexity
+    type: function
+    cc: 6
+  - name: print_validation_header
+    type: function
+    cc: 1
+  - name: print_complexity_analysis
+    type: function
+    cc: 4
+  - name: print_summary_footer
+    type: function
+    cc: 1
+  - name: run_validation
+    type: function
+    cc: 9
+    fan_out: 12
+  - name: main
+    type: function
+    cc: 1
+- path: validate_refactoring.py
+  lines: 165
+  classes: 0
+  methods: 7
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 10
+  - name: count_complexity
+    type: function
+    cc: 6
+  - name: print_validation_header
+    type: function
+    cc: 1
+  - name: print_complexity_analysis
+    type: function
+    cc: 4
+  - name: print_summary_footer
+    type: function
+    cc: 1
+  - name: run_validation
+    type: function
+    cc: 9
+    fan_out: 12
+  - name: main
+    type: function
+    cc: 1
+- path: validate_tasks_panel_refactoring.py
+  lines: 159
+  classes: 0
+  methods: 7
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 10
+  - name: count_complexity
+    type: function
+    cc: 6
+  - name: print_validation_header
+    type: function
+    cc: 1
+  - name: print_complexity_analysis
+    type: function
+    cc: 4
+  - name: print_summary_footer
+    type: function
+    cc: 1
+  - name: run_validation
+    type: function
+    cc: 9
+    fan_out: 12
+  - name: main
+    type: function
+    cc: 1
+- path: validate_tool_health_refactoring.py
+  lines: 149
+  classes: 0
+  methods: 7
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 10
+  - name: count_complexity
+    type: function
+    cc: 6
+  - name: print_validation_header
+    type: function
+    cc: 1
+  - name: print_complexity_analysis
+    type: function
+    cc: 4
+  - name: print_summary_footer
+    type: function
+    cc: 1
+  - name: run_validation
+    type: function
+    cc: 9
+    fan_out: 12
+  - name: main
+    type: function
+    cc: 1
+- path: validate_tools_panel_refactoring.py
+  lines: 165
+  classes: 0
+  methods: 7
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: validate_jsx_component
+    type: function
+    cc: 10
+  - name: count_complexity
+    type: function
+    cc: 6
+  - name: print_validation_header
+    type: function
+    cc: 1
+  - name: print_complexity_analysis
+    type: function
+    cc: 4
+  - name: print_summary_footer
+    type: function
+    cc: 1
+  - name: run_validation
+    type: function
+    cc: 9
+    fan_out: 12
+  - name: main
     type: function
     cc: 1
 - path: src/proxym/api/context_api.py
@@ -4396,7 +4574,7 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 203
+  lines: 204
   classes: 0
   methods: 8
   cc_max: 6
@@ -4591,72 +4769,6 @@ modules:
     - name: delete_vm
       cc: 6
       fan_out: 11
-- path: validate_dispatch_table_refactoring.py
-  lines: 65
-  classes: 0
-  methods: 1
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 6
-    fan_out: 11
-- path: validate_human_task_refactoring.py
-  lines: 65
-  classes: 0
-  methods: 1
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 6
-    fan_out: 11
-- path: validate_refactoring.py
-  lines: 81
-  classes: 0
-  methods: 1
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 6
-    fan_out: 11
-- path: validate_tasks_panel_refactoring.py
-  lines: 65
-  classes: 0
-  methods: 1
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 6
-    fan_out: 11
-- path: validate_tool_health_refactoring.py
-  lines: 65
-  classes: 0
-  methods: 1
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 6
-    fan_out: 11
-- path: validate_tools_panel_refactoring.py
-  lines: 64
-  classes: 0
-  methods: 1
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 6
-    fan_out: 11
 - path: scripts/proxym-voice-chat.py
   lines: 73
   classes: 0
@@ -5250,7 +5362,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 60
+  lines: 61
   classes: 0
   methods: 3
   cc_max: 3
@@ -6005,6 +6117,12 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: utils/__init__.py
+  lines: 1
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
 hotspots:
 - name: TicketsPanel
   fan_out: 56
@@ -6112,6 +6230,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.3
-  critical: 144
-  lines: 50312
+  critical: 150
+  lines: 50921
   note: Automated analysis

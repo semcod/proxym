@@ -126,7 +126,7 @@ def _register_component_routes(rtr: APIRouter, base_dir: str) -> None:
 
         # Closure with default arg to avoid late binding
         def _make_handler(_fp: str = full_path):
-            async def _handler():
+            def _handler():
                 return _serve_file([_fp], _MIME_JS, _MIME_JS_UTF8)
             return _handler
 

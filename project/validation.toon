@@ -1,10 +1,10 @@
-# vallm batch | 373f | 245✓ 128✗
+# vallm batch | 374f | 249✓ 125✗
 
 SUMMARY:
-  total: 373
-  passed: 245
-  failed: 128
-  success: 65.7%
+  total: 374
+  passed: 249
+  failed: 125
+  success: 66.6%
 
 FILES:
   [json]
@@ -49,24 +49,18 @@ FILES:
     ✓ validate_human_task_refactoring.py
       verdict: pass
       score: 1.00
-    ✗ validate_tasks_panel_refactoring.py
-      verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✓ validate_tasks_panel_refactoring.py
+      verdict: pass
+      score: 1.00
     ✓ test_refactoring.py
       verdict: pass
       score: 1.00
-    ✗ validate_dispatch_table_refactoring.py
-      verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
-    ✗ validate_tool_health_refactoring.py
-      verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+    ✓ validate_dispatch_table_refactoring.py
+      verdict: pass
+      score: 1.00
+    ✓ validate_tool_health_refactoring.py
+      verdict: pass
+      score: 1.00
     ✓ validate_tools_panel_refactoring.py
       verdict: pass
       score: 1.00
@@ -217,6 +211,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ utils/validation_common.py
+      verdict: pass
+      score: 1.00
+    ✓ utils/__init__.py
       verdict: pass
       score: 1.00
     ✓ project/examples/quickstart.py
@@ -799,9 +796,10 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/panel.jsx
       verdict: review
-      score: 0.78
-      issues: 1
+      score: 0.74
+      issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: Dashboard: CC=16 exceeds limit 15@13
     ✗ src/proxym/dashboard/components/voice.jsx
       verdict: review
       score: 0.71
@@ -1167,7 +1165,6 @@ FAILED:
   ✗ Makefile: Unsupported file type
   ✗ tmp_python_validation.txt: Unsupported file type
   ✗ docker-compose.yml: Unsupported file type
-  ✗ validate_tasks_panel_refactoring.py: Validation fail
   ✗ VERSION: Unsupported file type
   ✗ TASKS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ docker-compose.prod.yml: Unsupported file type
@@ -1177,11 +1174,9 @@ FAILED:
   ✗ CURRENT_STATUS_REPORT.md: Unsupported file type
   ✗ REFACTORING_GUIDE.md: Unsupported file type
   ✗ Dockerfile: Unsupported file type
-  ✗ validate_dispatch_table_refactoring.py: Validation fail
   ✗ REFACTORING_EXECUTION_SUMMARY.md: Unsupported file type
   ✗ .env.example: Unsupported file type
   ✗ README.md: Unsupported file type
-  ✗ validate_tool_health_refactoring.py: Validation fail
   ✗ traefik/traefik.yml: Unsupported file type
   ✗ quadlet/proxym.network: Unsupported file type
   ✗ quadlet/ollama.container: Unsupported file type

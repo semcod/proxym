@@ -1329,7 +1329,9 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
         try {
           const details = await get(`/dashboard/tools/queue/jobs/${job.id}`);
           setSelectedJob(details);
-        } catch (_) { /* keep current job data */ }
+        } catch (refreshError) {
+          console.warn("Failed to refresh repaired job details:", refreshError);
+        }
       }
     } catch (e) {
       setRepairResult({ error: `Repair request failed: ${e.message || e}` });
