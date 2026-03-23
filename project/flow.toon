@@ -1,6 +1,6 @@
-# proxy/flow | 1364 func | 12 pipelines | 13 hub-types | 2026-03-23
+# proxy/flow | 1441 func | 12 pipelines | 13 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:2, IO:4, Unknown:6):
+PIPELINES[12] (Core:2, IO:3, Refactor:1, Unknown:6):
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
@@ -20,6 +20,15 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 5/7 pure  BOTTLENECK: detect_project(CC=8)
+
+  Src [Refactor]: ? → ?
+              → bulk_autofix() → dict[str, Any]         CC=10   mutation ▶
+              → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=15   pure  !!
+              → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=3    pure
+              → _get_default_user() → dict[str, Any] | None CC=2    pure
+              → get(cls, persist_path:Path | None) → UserManager CC=2    pure
+              → cls()                                   CC=1    pure ■
+              PURITY: 5/6 pure  BOTTLENECK: execute_autofix(CC=15)
 
   Src [Unknown]: ? → ?
               → start() → None                          CC=2    mutation ▶
@@ -97,31 +106,23 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → _dir_size_mb(path:Path) → float         CC=4    pure ■
               PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
 
-  Src [IO]: VMConfig → Path | None
-              → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
-              → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
-              → _inject_vm_config(config:VMConfig) → dict[str, Any] CC=9    IO
-              → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
-              → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
-
 
 TRANSFORMS (fan-out ≥10):
-  useDashboardData()                                      fan=31   !! mutation-heavy
+  useDashboardData()                                      fan=33   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
+  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=27   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
   TicketsPanel()                                          fan=27   !! side-effects
   TicketDispatchTable()                                   fan=27   !! side-effects
-  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=25   !! side-effects
   _llm_fallback_execute(tool_name:str, prompt:str, ticket_id:str, project_dir:str, mode:str, model_override:str, timeout:float) → ToolResult fan=24   !! side-effects
+  HumanTaskPanel()                                        fan=24   !! side-effects
+  ToolHealthPanel()                                       fan=24   !! side-effects
   TableExport()                                           fan=23   !! side-effects
   TableExport()                                           fan=23   !! side-effects
   TableExport()                                           fan=23   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
   SetupPanel()                                            fan=21   !! side-effects
-  AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
-  LogPanel()                                              fan=19   fan=19
 
 CONTRACTS:
   Pipeline: Src
@@ -184,6 +185,33 @@ CONTRACTS:
       INVARIANT: output is sorted
 
     cmp()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    bulk_autofix() → dict[str, Any]
+      IN:  ()
+      OUT: dict[str, Any]
+      SIDE-EFFECT: pure
+
+    execute_autofix(req:AutoFixRequest) → dict[str, Any]
+      IN:  req:AutoFixRequest
+      OUT: dict[str, Any]
+      SMELL: CC=15 → split
+
+    _create_human_action_ticket(tool_name:str, action:str, command:str) → Any
+      IN:  tool_name:str, action:str, command:str
+      OUT: Any
+
+    _get_default_user() → dict[str, Any] | None
+      IN:  ()
+      OUT: dict[str, Any] | None
+
+    get(cls, persist_path:Path | None) → UserManager
+      IN:  cls, persist_path:Path | None
+      OUT: UserManager
+
+    cls()
       IN:  ()
       OUT: None
 
@@ -416,64 +444,41 @@ CONTRACTS:
       IN:  path:Path
       OUT: float
 
-  Pipeline: Src
-    create_vm(config:VMConfig) → VMConfig
-      IN:  config:VMConfig
-      OUT: VMConfig
 
-    _create_vm_clonebox(config:VMConfig) → None
-      IN:  config:VMConfig
-      OUT: None
-      SIDE-EFFECT: IO(unlink)
-
-    _inject_vm_config(config:VMConfig) → dict[str, Any]
-      IN:  config:VMConfig
-      OUT: dict[str, Any]
-      SIDE-EFFECT: IO(loads, dumps)
-
-    _load_profile_cloud_init(tool:str) → dict[str, Any]
-      IN:  tool:str
-      OUT: dict[str, Any]
-
-    get_builtin_profile(tool:str) → Path | None
-      IN:  tool:str
-      OUT: Path | None
-
-
-DATA_TYPES (by cross-function usage) [624 annotated, 35 inferred / 1364 functions]:
-  str                  consumed:337 produced:53   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [651 annotated, 37 inferred / 1441 functions]:
+  str                  consumed:349 produced:53   !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:16  produced:95   !! HUB-TYPE → split interface
   click.Context        consumed:103 produced:0    !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:15  produced:84   !! HUB-TYPE → split interface
-  str | None           consumed:78  produced:7    !! HUB-TYPE → split interface
+  str | None           consumed:79  produced:7    !! HUB-TYPE → split interface
   int                  consumed:50  produced:4    !! HUB-TYPE → split interface
-  bool                 consumed:15  produced:30   !! HUB-TYPE → split interface
+  bool                 consumed:17  produced:31   !! HUB-TYPE → split interface
   dict                 consumed:26  produced:17   !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:27 
+  AnalysisResult       consumed:5   produced:29 
   list[str]            consumed:17  produced:14   !! HUB-TYPE → split interface
   float                consumed:26  produced:3    !! HUB-TYPE → split interface
   list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  Path | None          consumed:7   produced:4  
   Path                 consumed:10  produced:1    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   list[str] | None     consumed:10  produced:0    !! HUB-TYPE → split interface
-  Path | None          consumed:4   produced:4  
-  dict[str, str]       consumed:3   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  Project              consumed:2   produced:4  
+  dict[str, str]       consumed:3   produced:4  
+  list[Ticket]         consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):
-    str → 337 consumers → split into:
+    str → 349 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    dict[str, Any] → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 103 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict[str, Any] → 15 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
-    str | None → 78 consumers → split into:
+    str | None → 79 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 50 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    bool → 15 consumers → split into:
+    bool → 17 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict → 26 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
@@ -491,14 +496,15 @@ DATA_TYPES (by cross-function usage) [624 annotated, 35 inferred / 1364 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, web_cmd, get_logs
-  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
-  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__
+  IO:        install_voice_deps, main, web_cmd, main, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, remove_project
+  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, add_project, _accounts, _vms, list_providers, _accounts, cost_detailed
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
     Src             ██░░ 71% pure
+    Src             ███░ 83% pure
     Src             ███░ 83% pure
     Src             ██░░ 50% pure
     Src             ██░░ 66% pure
@@ -508,4 +514,3 @@ SIDE_EFFECTS:
     Src             ███░ 80% pure
     Src             ██░░ 60% pure
     Src             █░░░ 40% pure
-    Src             ██░░ 60% pure

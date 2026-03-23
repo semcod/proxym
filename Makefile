@@ -1,4 +1,4 @@
-.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e test-smoke test-tickets test-all health-check lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down
+.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e test-smoke test-tickets test-all health-check lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down check-dashboard
 
 # Default target
 help:
@@ -26,6 +26,7 @@ help:
 	@echo "  test-tickets  - Run ticket-related tests"
 	@echo "  test-all      - Run all tests with coverage"
 	@echo "  test-gui      - Run GUI tests only"
+	@echo "  check-dashboard - Run dashboard live checks + GUI tests"
 	@echo "  test-live     - Run live tests"
 	@echo "  test-watch    - Run tests in watch mode (TDD)"
 	@echo "  health-check  - Quick curl-based health check"
@@ -145,6 +146,11 @@ test-watch:
 test-gui:
 	@echo "Running GUI tests..."
 	.venv/bin/python -m pytest tests/gui/ -v
+
+# Check dashboard UI + GUI tests
+check-dashboard:
+	@echo "Checking dashboard UI and GUI tests..."
+	bash scripts/check_dashboard.sh
 
 # Run live tests
 test-live:

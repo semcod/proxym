@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 128
-- **Lines**: 40902
-- **Functions**: 1364
-- **Classes**: 112
-- **Avg CC**: 3.8
-- **Critical (CC≥10)**: 92
+- **Files**: 131
+- **Lines**: 42561
+- **Functions**: 1441
+- **Classes**: 118
+- **Avg CC**: 3.9
+- **Critical (CC≥10)**: 99
 
 ## Architecture
 
@@ -93,23 +93,23 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (11 files, 2193L, 120 functions)
+### src/proxym/dashboard/ (13 files, 2893L, 149 functions)
 
 - `tickets.py` — 412L, 23 methods, CC↑17
+- `_tools_api.py` — 807L, 30 methods, CC↑15
 - `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 175L, 6 methods, CC↑13
-- `_tools_api.py` — 574L, 26 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
-- _6 more files_
+- _8 more files_
 
-### src/proxym/dashboard/components/ (18 files, 5587L, 423 functions)
+### src/proxym/dashboard/components/ (19 files, 6439L, 468 functions)
 
 - `tickets.jsx` — 807L, 51 methods, CC↑90
-- `tools.jsx` — 1127L, 77 methods, CC↑62
-- `tasks.jsx` — 597L, 51 methods, CC↑51
+- `tools.jsx` — 1271L, 88 methods, CC↑62
+- `tasks.jsx` — 881L, 67 methods, CC↑51
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
-- _13 more files_
+- _14 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -119,9 +119,9 @@
 - `DiagInfrastructure.jsx` — 28L, 2 methods, CC↑10
 - `helpers.jsx` — 22L, 4 methods, CC↑4
 
-### src/proxym/dashboard/hooks/ (1 files, 287L, 35 functions)
+### src/proxym/dashboard/hooks/ (1 files, 304L, 38 functions)
 
-- `useDashboardData.js` — 287L, 35 methods, CC↑9
+- `useDashboardData.js` — 304L, 38 methods, CC↑12
 
 ### src/proxym/dashboard/utils/ (1 files, 34L, 12 functions)
 
@@ -160,11 +160,11 @@
 - `__init__.py` — 357L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 1354L, 41 functions)
+### src/proxym/tools/ (3 files, 1365L, 41 functions)
 
 - `adapters.py` — 616L, 14 methods, CC↑24
 - `executor.py` — 317L, 14 methods, CC↑14
-- `__init__.py` — 421L, 13 methods, CC↑7
+- `__init__.py` — 432L, 13 methods, CC↑7
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
@@ -193,12 +193,13 @@
 - **TableExport** (function, CC=16) ⚠ split
 - **JobRow** (function, CC=23) ⚠ split
 - **JobDetailsPanel** (function, CC=62) ⚠ split
-- **TicketDispatchTable** (function, CC=51) ⚠ split
-- **ToolHealthPanel** (function, CC=18) ⚠ split
+- **TicketDispatchTable** (function, CC=52) ⚠ split
+- **ToolHealthPanel** (function, CC=58) ⚠ split
 - **ToolsPanel** (function, CC=49) ⚠ split
 - **TableExport** (function, CC=17) ⚠ split
 - **TaskCardMeta** (function, CC=17) ⚠ split
 - **TaskJobBadge** (function, CC=25) ⚠ split
+- **HumanTaskPanel** (function, CC=31) ⚠ split
 - **TasksPanel** (function, CC=51) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
@@ -214,6 +215,7 @@
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
 - **AddProjectForm** (function, CC=21) ⚠ split
+- **UsersPanel** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=5.4)
   - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
@@ -226,6 +228,7 @@
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
+- **execute_autofix** (function, CC=15) ⚠ split
 - **useState** (function, CC=15) ⚠ split
 - **useEffect** (function, CC=15) ⚠ split
 - **useCallback** (function, CC=15) ⚠ split
@@ -237,16 +240,16 @@
 
 ## Hotspots (High Fan-Out)
 
-- **useDashboardData** — fan-out=31: Orchestrates 31 calls
+- **useDashboardData** — fan-out=33: Orchestrates 33 calls
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
 - **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
+- **create_ticket** — fan-out=27: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - **chat_completions** — fan-out=27: OpenAI-compatible chat completions with intelligent routing.
 
 Extra headers:
   X
 - **TicketsPanel** — fan-out=27: Orchestrates 27 calls
 - **TicketDispatchTable** — fan-out=27: 27-way dispatch
-- **create_ticket** — fan-out=25: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 
 ## Refactoring Priorities
 
@@ -256,12 +259,12 @@ Extra headers:
 | 2 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 3 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 4 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
-| 5 | Split TasksPanel (CC=51 → target CC<10) | high | low |
-| 6 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
-| 7 | Split TicketDetailPanel (CC=90 → target CC<10) | high | low |
-| 8 | Split TicketsPanel (CC=28 → target CC<10) | high | low |
-| 9 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
-| 10 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
+| 5 | Split HumanTaskPanel (CC=31 → target CC<10) | high | low |
+| 6 | Split TasksPanel (CC=51 → target CC<10) | high | low |
+| 7 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
+| 8 | Split TicketDetailPanel (CC=90 → target CC<10) | high | low |
+| 9 | Split TicketsPanel (CC=28 → target CC<10) | high | low |
+| 10 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
 
 ## Context for LLM
 

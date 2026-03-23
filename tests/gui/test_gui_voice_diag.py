@@ -277,6 +277,7 @@ class TestDashboardHTMLIntegrity:
         assert "HomeTab" in content
         assert "AccountsPanel" in content
         assert "VMsPanel" in content
+        assert "UsersPanel" in content
 
     def test_setup_jsx_references_human_tasks(self, client):
         """setup.jsx should include the human tasks panel reference."""
@@ -284,7 +285,7 @@ class TestDashboardHTMLIntegrity:
         assert "HumanTaskPanel" in content
 
     def test_system_jsx_has_human_subsection(self, client):
-        """system.jsx should define a human subsection for manual task handoff."""
+        """system.jsx should stay focused on system sections only."""
         content = client.get("/dashboard-system.jsx").text
         assert 'section === "human"' in content
         assert "HumanTaskPanel" in content
@@ -292,13 +293,13 @@ class TestDashboardHTMLIntegrity:
     def test_layout_jsx_has_all_tabs(self, client):
         """layout.jsx should define all tab IDs."""
         content = client.get("/dashboard-layout.jsx").text
-        for tab_id in ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "setup", "system"]:
+        for tab_id in ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from layout.jsx"
 
     def test_hook_js_valid_tabs_complete(self, client):
         """useDashboardData hook should include all tabs in validTabs."""
         content = client.get("/dashboard-hook.js").text
-        for tab_id in ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "setup", "system"]:
+        for tab_id in ["home", "projects", "tasks", "voice", "accounts", "models", "vms", "tickets", "tools", "users", "setup", "system"]:
             assert tab_id in content, f"Tab '{tab_id}' missing from validTabs in hook"
 
 
@@ -316,6 +317,7 @@ class TestAllComponentEndpoints:
         "/dashboard-ui-components.jsx",
         "/dashboard-models.jsx",
         "/dashboard-accounts.jsx",
+        "/dashboard-users.jsx",
         "/dashboard-layout.jsx",
         "/dashboard-overview.jsx",
         "/dashboard-vms.jsx",

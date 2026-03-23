@@ -139,7 +139,6 @@ function SystemPanel({ initialSection = "overview" }) {
         <DiagnosticsPanel />
       )}
 
-      {/* Human section — manual task handoff */}
       {section === "human" && (
         <HumanTaskPanel />
       )}
