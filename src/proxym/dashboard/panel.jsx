@@ -31,6 +31,7 @@ function Dashboard() {
         {data.tab === "tickets" && <TicketsPanel selectedTicket={data.selectedTicket} setSelectedTicket={data.setSelectedTicket} />}
         {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
         {data.tab === "diagnostics" && <DiagnosticsPanel />}
+        {data.tab === "setup" && <SetupPanel />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />
     </div>

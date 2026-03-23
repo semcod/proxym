@@ -165,12 +165,20 @@ async def create_ticket(
             tool_def = ToolRegistry.get().get_tool(tool)
             if tool_def:
                 executor = ToolExecutor.get()
-                job = executor.enqueue(created, tool_def, _default_project_dir(project_id))
+                project_dir = _default_project_dir(project_id)
+                job = executor.enqueue(created, tool_def, project_dir)
                 # Store execution snapshot on the ticket (persists to JSON)
                 created.last_execution = JobExecution(
                     job_id=job.id,
                     tool=job.tool_name,
+                    mode=job.mode,
+                    model=job.model,
+                    project_dir=job.project_dir,
+                    prompt_excerpt=job.prompt[:400].strip(),
+                    prompt_length=len(job.prompt),
                     status=job.status.value,
+                    success=None,
+                    exit_code=None,
                 )
                 mgr.update_ticket(created.id, {"last_execution": created.last_execution})
         except Exception as exc:

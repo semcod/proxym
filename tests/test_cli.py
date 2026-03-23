@@ -215,3 +215,84 @@ class TestCLIDispatch:
 
         assert result.exit_code == 0
         mock_models.assert_called_once()
+
+
+class TestCLIObservability:
+    """Tests for observability CLI output."""
+
+    @patch("proxym.cli.observability.make_client")
+    def test_obs_logs_includes_error_context(self, mock_make_client):
+        """proxym obs logs shows enough structured context for errors."""
+        mock_client = MagicMock()
+        response = MagicMock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = [
+            {
+                "timestamp": 1711111111.0,
+                "level": "error",
+                "source": "proxym.tools.executor.ToolExecutor._execute_job",
+                "event": "error",
+                "error": "boom",
+                "error_type": "RuntimeError",
+                "duration_ms": 12.3,
+                "traceback": "Traceback (most recent call last): ...",
+            },
+            {
+                "timestamp": 1711111112.0,
+                "level": "info",
+                "source": "proxym.tools.executor.ToolExecutor._execute_job",
+                "event": "return",
+                "duration_ms": 1.2,
+            },
+        ]
+        mock_client.get.return_value = response
+        mock_make_client.return_value = mock_client
+
+        runner = CliRunner()
+        result = runner.invoke(main, ["obs", "logs", "-n", "2", "--level", "error"])
+
+        assert result.exit_code == 0
+        mock_client.get.assert_called_once_with(
+            "/observability/logs",
+            params={"limit": 2, "level": "error"},
+        )
+        assert "error=boom" in result.output
+        assert "error_type=RuntimeError" in result.output
+        assert "duration_ms=12.3" in result.output
+        assert "traceback:" in result.output
+
+    @patch("proxym.cli.observability.make_client")
+    def test_obs_errors_includes_recent_error_details(self, mock_make_client):
+        """proxym obs errors prints recent error payloads."""
+        mock_client = MagicMock()
+        response = MagicMock()
+        response.raise_for_status.return_value = None
+        response.json.return_value = {
+            "total_errors": 1,
+            "total_logs": 2,
+            "by_source": {"proxym.tools.executor.ToolExecutor._execute_job": 1},
+            "recent_errors": [
+                {
+                    "timestamp": 1711111111.0,
+                    "level": "error",
+                    "source": "proxym.tools.executor.ToolExecutor._execute_job",
+                    "event": "error",
+                    "error": "boom",
+                    "error_type": "RuntimeError",
+                    "duration_ms": 12.3,
+                    "traceback": "Traceback (most recent call last): ...",
+                }
+            ],
+        }
+        mock_client.get.return_value = response
+        mock_make_client.return_value = mock_client
+
+        runner = CliRunner()
+        result = runner.invoke(main, ["obs", "errors"])
+
+        assert result.exit_code == 0
+        mock_client.get.assert_called_once_with("/observability/errors")
+        assert "Recent errors:" in result.output
+        assert "error=boom" in result.output
+        assert "error_type=RuntimeError" in result.output
+        assert "duration_ms=12.3" in result.output

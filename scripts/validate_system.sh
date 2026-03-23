@@ -313,7 +313,7 @@ phase_lifecycle() {
             # Check if this is an expected failure (binary not in container)
             case "$tool" in
                 aider)
-                    log_info "aider not installed in container — expected. Fix: pip install aider-chat"
+                    log_info "aider not installed in container — expected. Fix: install it in Python 3.12/3.11 (e.g. python3.12 -m pip install aider-chat)"
                     tool_expected_fail=$((tool_expected_fail + 1))
                     ;;
                 claude-code)

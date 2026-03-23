@@ -1,4 +1,4 @@
-# proxy/flow | 1268 func | 12 pipelines | 13 hub-types | 2026-03-23
+# proxy/flow | 1298 func | 12 pipelines | 13 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
@@ -111,17 +111,17 @@ TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=31   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
+  TicketsPanel()                                          fan=27   !! side-effects
+  TicketDispatchTable()                                   fan=26   !! side-effects
   create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=23   !! side-effects
   TableExport()                                           fan=23   !! side-effects
   TableExport()                                           fan=23   !! side-effects
   TableExport()                                           fan=23   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
-  TicketDispatchTable()                                   fan=22   !! side-effects
   AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
   LogPanel()                                              fan=19   fan=19
+  ToolsPanel()                                            fan=19   fan=19
   system_status()                                         fan=18   fan=18
-  log_call() → Callable                                   fan=18   fan=18
-  TicketsPanel()                                          fan=18   fan=18
 
 CONTRACTS:
   Pipeline: Src
@@ -440,21 +440,21 @@ CONTRACTS:
       OUT: Path | None
 
 
-DATA_TYPES (by cross-function usage) [610 annotated, 23 inferred / 1268 functions]:
-  str                  consumed:330 produced:50   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [615 annotated, 30 inferred / 1298 functions]:
+  str                  consumed:330 produced:51   !! HUB-TYPE → split interface
   click.Context        consumed:103 produced:0    !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:10  produced:78   !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:10  produced:82   !! HUB-TYPE → split interface
   str | None           consumed:77  produced:7    !! HUB-TYPE → split interface
   int                  consumed:49  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:15  produced:30   !! HUB-TYPE → split interface
   dict                 consumed:26  produced:15   !! HUB-TYPE → split interface
   list[str]            consumed:17  produced:14   !! HUB-TYPE → split interface
+  AnalysisResult       consumed:5   produced:24 
   float                consumed:24  produced:3    !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:18 
   list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  Path                 consumed:10  produced:1    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
+  Path                 consumed:10  produced:1    !! HUB-TYPE → split interface
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   list[str] | None     consumed:10  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:4   produced:4  
@@ -491,9 +491,9 @@ DATA_TYPES (by cross-function usage) [610 annotated, 23 inferred / 1268 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, web_cmd, get_logs
+  IO:        install_voice_deps, main, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, get_logs
   Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:

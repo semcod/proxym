@@ -90,7 +90,14 @@ class TestQueueEndpoints:
         ticket = mgr.create_ticket(Ticket(title="Export logs ticket"))
 
         executor = ToolExecutor.get()
-        job = ToolJob(ticket_id=ticket.id, tool_name="roo-code", mode="code")
+        job = ToolJob(
+            ticket_id=ticket.id,
+            tool_name="roo-code",
+            mode="code",
+            model="claude-sonnet-4-6",
+            project_dir="/projects/export-logs",
+            prompt="Update the export logs summary and ensure test coverage.",
+        )
         job.status = JobStatus.DONE
         job.started_at = 1.0
         job.finished_at = 2.5
@@ -101,6 +108,7 @@ class TestQueueEndpoints:
             stdout="hello\nworld",
             stderr="warning line",
             duration_s=1.5,
+            execution_metadata={"adapter": "shell", "binary": "roo-code", "args": ["roo-code", "prompt"]},
         )
         executor._jobs[job.id] = job
 
@@ -111,8 +119,13 @@ class TestQueueEndpoints:
         assert len(recent) == 1
         snapshot = recent[0]
         assert snapshot["ticket"]["title"] == "Export logs ticket"
+        assert snapshot["project_dir"] == "/projects/export-logs"
+        assert snapshot["prompt_excerpt"].startswith("Update the export logs")
+        assert snapshot["model"] == "claude-sonnet-4-6"
         assert snapshot["result"]["stdout"] == "hello\nworld"
         assert snapshot["result"]["stderr"] == "warning line"
+        assert snapshot["result"]["success"] is True
+        assert snapshot["result"]["execution"]["adapter"] == "shell"
 
     def test_list_jobs_empty(self, client):
         r = client.get("/dashboard/tools/queue/jobs")

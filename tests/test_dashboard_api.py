@@ -64,6 +64,15 @@ class TestDashboardGUI:
         assert "function Dashboard" in response.text
         assert "useDashboardData" in response.text
 
+    def test_dashboard_setup_jsx_serves_javascript(self):
+        """Test that setup panel JSX file serves as JavaScript."""
+        response = self.client.get("/dashboard-setup.jsx")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "function SetupPanel" in response.text
+        assert "SETUP_STEPS" in response.text
+
     def test_dashboard_api_no_auth_required(self):
         """Test that dashboard API endpoints don't require authentication."""
         endpoints = [
@@ -161,6 +170,7 @@ class TestDashboardGUI:
         
         assert 'type="text/babel"' in content
         assert 'src="/proxym-dashboard.jsx"' in content
+        assert 'src="/dashboard-setup.jsx"' in content
 
     def test_dashboard_performance_response_time(self):
         """Test dashboard endpoints response time."""

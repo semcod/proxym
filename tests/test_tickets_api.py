@@ -83,7 +83,14 @@ class TestTicketAPI:
         create_r = client.post("/dashboard/tickets", json={"title": "History test"})
         ticket_id = create_r.json()["id"]
 
-        older_job = ToolJob(ticket_id=ticket_id, tool_name="roo-code", mode="code")
+        older_job = ToolJob(
+            ticket_id=ticket_id,
+            tool_name="roo-code",
+            mode="code",
+            model="claude-sonnet-4-6",
+            project_dir="/projects/history-old",
+            prompt="Refactor the history view and update tests.",
+        )
         older_job.status = JobStatus.DONE
         older_job.started_at = 100.0
         older_job.finished_at = 120.0
@@ -95,9 +102,17 @@ class TestTicketAPI:
             stderr="",
             duration_s=20.0,
             files_changed=["src/app.py"],
+            execution_metadata={"adapter": "shell", "binary": "roo-code"},
         )
 
-        newer_job = ToolJob(ticket_id=ticket_id, tool_name="claude-code", mode="code")
+        newer_job = ToolJob(
+            ticket_id=ticket_id,
+            tool_name="claude-code",
+            mode="architect",
+            model="claude-opus-4-6",
+            project_dir="/projects/history-new",
+            prompt="Improve the ticket transparency view and expose execution metadata.",
+        )
         newer_job.status = JobStatus.DONE
         newer_job.started_at = 130.0
         newer_job.finished_at = 150.0
@@ -109,6 +124,7 @@ class TestTicketAPI:
             stderr="",
             duration_s=20.0,
             files_changed=["src/service.py"],
+            execution_metadata={"adapter": "llm_fallback", "model": "claude-opus-4-6"},
         )
 
         executor = MagicMock()
@@ -120,11 +136,16 @@ class TestTicketAPI:
         data = r.json()
         assert len(data["job_history"]) == 2
         assert data["job_history"][0]["id"] == newer_job.id
+        assert data["job_history"][0]["project_dir"] == "/projects/history-new"
+        assert data["job_history"][0]["prompt_excerpt"].startswith("Improve the ticket transparency")
         assert data["job_history"][0]["result"]["stdout"] == "step 3\nstep 4"
         assert data["job_history"][0]["result"]["files_changed"] == ["src/service.py"]
+        assert data["job_history"][0]["result"]["execution"]["adapter"] == "llm_fallback"
         assert data["job_history"][1]["id"] == older_job.id
+        assert data["job_history"][1]["project_dir"] == "/projects/history-old"
         assert data["job_history"][1]["result"]["stdout"] == "step 1\nstep 2"
         assert data["job_history"][1]["result"]["files_changed"] == ["src/app.py"]
+        assert data["job_history"][1]["result"]["execution"]["adapter"] == "shell"
 
     def test_get_ticket_not_found(self, client):
         r = client.get("/dashboard/tickets/TKT-FAKE00")

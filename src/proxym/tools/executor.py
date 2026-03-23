@@ -50,11 +50,16 @@ class ToolJob:
     error: str = ""
 
     def summary(self) -> dict[str, Any]:
+        prompt_excerpt = self.prompt[:400].strip()
         return {
             "id": self.id,
             "ticket_id": self.ticket_id,
             "tool": self.tool_name,
             "mode": self.mode,
+            "model": self.model,
+            "project_dir": self.project_dir,
+            "prompt_length": len(self.prompt),
+            "prompt_excerpt": prompt_excerpt,
             "status": self.status.value,
             "created_at": self.created_at,
             "started_at": self.started_at,
@@ -92,15 +97,21 @@ class ToolExecutor:
         self._worker_task = asyncio.create_task(self._worker_loop())
         logger.info("tool_executor_started")
 
-    async def stop(self) -> None:
-        """Stop the worker loop gracefully."""
+    async def stop(self, timeout: float = 60) -> None:
+        """Stop the worker loop gracefully, waiting for the current job."""
         self._running = False
         if self._worker_task:
-            self._worker_task.cancel()
+            # Give the current job time to finish before cancelling
             try:
-                await self._worker_task
-            except asyncio.CancelledError:
-                pass
+                await asyncio.wait_for(
+                    asyncio.shield(self._worker_task), timeout=timeout,
+                )
+            except (asyncio.TimeoutError, asyncio.CancelledError):
+                self._worker_task.cancel()
+                try:
+                    await self._worker_task
+                except (asyncio.CancelledError, RuntimeError):
+                    pass
             except RuntimeError:
                 # Task is from a different event loop (test cleanup)
                 pass
@@ -218,11 +229,18 @@ class ToolExecutor:
             job.status = JobStatus.DONE if result.success else JobStatus.FAILED
             if not result.success:
                 job.error = result.stderr[:500]
+        except asyncio.CancelledError:
+            job.status = JobStatus.FAILED
+            job.error = "Job cancelled (executor stopping)"
         except Exception as exc:
             job.status = JobStatus.FAILED
             job.error = str(exc)
         finally:
             job.finished_at = time.time()
+            # Ensure status is never left as RUNNING
+            if job.status == JobStatus.RUNNING:
+                job.status = JobStatus.FAILED
+                job.error = job.error or "Job interrupted unexpectedly"
             logger.info("tool_job_finished", job_id=job.id, status=job.status.value,
                        duration=f"{job.finished_at - job.started_at:.1f}s")
             self._sync_ticket_execution(job)
@@ -237,19 +255,50 @@ class ToolExecutor:
             mgr = _tickets()
             files = []
             stdout_tail = ""
+            stderr_tail = ""
+            stdout_lines = 0
+            stderr_lines = 0
+            success: bool | None = None
+            exit_code: int | None = None
+            execution_metadata: dict[str, Any] = {}
             if job.result:
                 files = getattr(job.result, "files_changed", []) or []
-                stdout_tail = (getattr(job.result, "stdout", "") or "")[-500:]
+                stdout = getattr(job.result, "stdout", "") or ""
+                stderr = getattr(job.result, "stderr", "") or ""
+                stdout_tail = stdout[-500:]
+                stderr_tail = stderr[-500:]
+                stdout_lines = len(stdout.splitlines())
+                stderr_lines = len(stderr.splitlines())
+                success = bool(getattr(job.result, "success", False))
+                exit_code = int(getattr(job.result, "exit_code", -1))
+                execution_metadata = dict(getattr(job.result, "execution_metadata", {}) or {})
+            elif job.status == JobStatus.DONE:
+                success = True
+                exit_code = 0
+            elif job.status == JobStatus.FAILED:
+                success = False
+                exit_code = -1
             execution = JobExecution(
                 job_id=job.id,
                 tool=job.tool_name,
+                mode=job.mode,
+                model=job.model,
+                project_dir=job.project_dir,
+                prompt_excerpt=job.prompt[:400].strip(),
+                prompt_length=len(job.prompt),
                 status=job.status.value,
+                success=success,
+                exit_code=exit_code,
                 started_at=job.started_at,
                 finished_at=job.finished_at,
                 duration_s=round(job.finished_at - job.started_at, 2) if job.started_at else 0,
                 error=job.error,
                 files_changed=files,
                 stdout_tail=stdout_tail,
+                stderr_tail=stderr_tail,
+                stdout_lines=stdout_lines,
+                stderr_lines=stderr_lines,
+                execution_metadata=execution_metadata,
             )
             updates: dict[str, Any] = {"last_execution": execution}
             ticket = mgr.get_ticket(job.ticket_id)

@@ -108,6 +108,28 @@ def executor():
     ToolExecutor._instance = None
 
 
+class TestJobSummary:
+    def test_summary_fields(self):
+        job = ToolJob(
+            ticket_id="TKT-TEST",
+            tool_name="aider",
+            mode="code",
+            model="claude-sonnet-4-6",
+            project_dir="/tmp/project",
+            prompt="Please update the docs and add tests for the new flow.",
+        )
+        s = job.summary()
+        assert s["id"] == job.id
+        assert s["ticket_id"] == "TKT-TEST"
+        assert s["tool"] == "aider"
+        assert s["project_dir"] == "/tmp/project"
+        assert s["model"] == "claude-sonnet-4-6"
+        assert s["prompt_length"] == len(job.prompt)
+        assert s["prompt_excerpt"].startswith("Please update the docs")
+        assert s["status"] == "queued"
+        assert s["duration_s"] == 0
+
+
 class TestToolJob:
     def test_summary_keys(self):
         j = ToolJob(ticket_id="TKT-1", tool_name="aider")

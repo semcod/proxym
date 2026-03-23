@@ -13,315 +13,311 @@ flowchart LR
         services__vscode__entrypoint__print["print"]
     end
     subgraph src_proxym
-        src__proxym__cli__observability__cmd_obs_logs["cmd_obs_logs"]
-        src__proxym__router___file_signals["_file_signals"]
-        src__proxym__cli__context__cmd_sessions_list["cmd_sessions_list"]
-        src__create_project_ticket["create_project_ticket"]
-        src__proxym__dashboard___accounts__list_accounts["list_accounts"]
-        src__proxym__cli__diagnostics__cmd_test_proxy["cmd_test_proxy"]
         src__proxym__cli__vms__cmd_vm_open["cmd_vm_open"]
-        src__proxym__projects__ProjectRegistry__add["add"]
-        src__obs_health_summary["obs_health_summary"]
-        src__proxym__dashboard__components__vms__sorted["sorted"]
-        src__proxym__api__vscode_api__vscode_restart["vscode_restart"]
-        src___default_project_dir["_default_project_dir"]
-        src__proxym__dashboard___vms__start_vm["start_vm"]
-        src__proxym__api__system__health["health"]
-        src___check_error_rate["_check_error_rate"]
-        src__proxym__virt__profiles__get_builtin_profile["get_builtin_profile"]
-        src___detect_chromium_family["_detect_chromium_family"]
-        src__proxym__cli__browser__cmd_browser_sync["cmd_browser_sync"]
-        src__proxym__cli__browser__cmd_browser_assign["cmd_browser_assign"]
-        src__proxym__observability___emit["_emit"]
-        src__start_vm["start_vm"]
-        src__proxym__dashboard___costs__cost_detailed["cost_detailed"]
-        src__proxym__cli__context__cmd_context_detect["cmd_context_detect"]
-        src__proxym__dashboard__components__projects__cls["cls"]
-        src__proxym__mcp___tools_vm__tool_vm_stop["tool_vm_stop"]
-        src__update_project["update_project"]
-        src__proxym__dashboard___tickets_api__ticket_board["ticket_board"]
-        src__generate_app_data_sync["generate_app_data_sync"]
-        src__proxym__mcp___tools_vm__tool_vm_list["tool_vm_list"]
-        src__create_ticket["create_ticket"]
-        src__proxym__dashboard___vms__delete_vm["delete_vm"]
-        src___handle_provider_error["_handle_provider_error"]
-        src__cmd_test_agent_setup["cmd_test_agent_setup"]
-        src__proxym__cli__vscode__cmd_vscode_build["cmd_vscode_build"]
-        src__proxym__cli__vms__cmd_vm_switch["cmd_vm_switch"]
-        src__proxym__dashboard___tools_api__repair_job["repair_job"]
-        src___accepted_tokens["_accepted_tokens"]
-        src__proxym__api__observability_api__obs_logs["obs_logs"]
-        src__tool_ticket_create["tool_ticket_create"]
-        src__proxym__dashboard___tools_api__get_tool["get_tool"]
-        src__proxym__cli__tickets__cmd_ticket_list["cmd_ticket_list"]
-        src__project_tickets["project_tickets"]
-        src__proxym__cli__chat___get_input["_get_input"]
-        src__listen_once["listen_once"]
-        src__proxym__dashboard___vms__bulk_delete_vms["bulk_delete_vms"]
-        src__proxym__cli__vms__cmd_vm_create["cmd_vm_create"]
-        src__proxym__cli__system___format_status_data["_format_status_data"]
-        src__proxym__virt__profiles__list_builtin_profiles["list_builtin_profiles"]
-        src__proxym__router___extract_system_text["_extract_system_text"]
-        src__obs_health_events["obs_health_events"]
-        src__proxym__api__vscode_api__vscode_stop["vscode_stop"]
-        src__proxym__api__completions__completion["completion"]
-        src__detect_all_profiles["detect_all_profiles"]
-        src__proxym__dashboard___tickets_api__get_ticket["get_ticket"]
-        src__proxym__cli__diagnostics__cmd_tests_status["cmd_tests_status"]
-        src__proxym__api___diag_proxy__check_llm_proxy["check_llm_proxy"]
-        src__proxym__ctl__projects_cmd["projects_cmd"]
-        src__tool_account_add["tool_account_add"]
-        src__proxym__cli__system___print_status_human["_print_status_human"]
-        src__proxym__storage__is_sqlite_database["is_sqlite_database"]
-        src__tool_account_costs["tool_account_costs"]
-        src__proxym__api__observability_api__obs_repair["obs_repair"]
-        src__proxym__api___state__get_router["get_router"]
-        src__proxym__tools__ToolRegistry__get["get"]
-        src__tool_ticket_assign["tool_ticket_assign"]
-        src__proxym__ctl__web_cmd["web_cmd"]
-        src__proxym__router___context_signals["_context_signals"]
-        src___run_checks["_run_checks"]
-        src__proxym__dashboard___projects_api__get_project["get_project"]
-        src___build_full_context["_build_full_context"]
-        src__proxym__api__completions___find_model_spec["_find_model_spec"]
-        src__tool_vm_switch_project["tool_vm_switch_project"]
-        src__diagnose_from_logs["diagnose_from_logs"]
-        src__proxym__dashboard___accounts__create_account["create_account"]
-        src__proxym__api__completions___route_to_model["_route_to_model"]
-        src__proxym__dashboard___tickets_api__list_tickets["list_tickets"]
-        src__proxym__virt___lifecycle___safe_backend["_safe_backend"]
-        src__proxym__dashboard__components__vms__next["next"]
-        src__proxym__cli__vms__cmd_vm_ssh["cmd_vm_ssh"]
-        src__proxym__cli__chat___init_voice["_init_voice"]
-        src__proxym__router___match_patterns["_match_patterns"]
-        src__proxym__dashboard___tools_api__stop_executor["stop_executor"]
-        src__proxym__context__tool_selector__select_tools["select_tools"]
-        src__save_namespaces["save_namespaces"]
-        src__proxym__router___detect_image_blocks["_detect_image_blocks"]
-        src__proxym__cli__tickets__cmd_ticket_assign["cmd_ticket_assign"]
-        src___extract_system_text["_extract_system_text"]
-        src__proxym__cli__dsl__DSLParser__execute["execute"]
-        src__proxym__cli__chat__cmd_chat["cmd_chat"]
-        src__proxym__cli__chat___process_input["_process_input"]
-        src__proxym__cli__vms__cmd_vm_bulk_delete["cmd_vm_bulk_delete"]
-        src__proxym__mcp___helpers___get_orchestrator["_get_orchestrator"]
-        src__tool_account_list["tool_account_list"]
-        src___from_system_prompt["_from_system_prompt"]
-        src__proxym__cli__diagnostics__cmd_test_providers["cmd_test_providers"]
-        src__proxym__cli__vms__cmd_vm_list["cmd_vm_list"]
-        src__proxym__dashboard___tickets_api___tickets["_tickets"]
-        src___check_budget["_check_budget"]
-        src__remove_project["remove_project"]
-        src__proxym__api__completions___resolve_model["_resolve_model"]
-        src__proxym__api__vscode_api__vscode_start["vscode_start"]
-        src__proxym__dashboard___accounts__get_account["get_account"]
-        src__proxym__dashboard___system__list_providers["list_providers"]
-        src__proxym__dashboard___accounts___accounts["_accounts"]
-        src__proxym__observability___truncate["_truncate"]
-        src__proxym__dashboard___costs__cost_summary["cost_summary"]
-        src___check_proxy_health["_check_proxy_health"]
-        src__proxym__api__observability_api__obs_errors["obs_errors"]
-        src__proxym__ctl__chat["chat"]
-        src__proxym__api__voice_actions__voice_tickets["voice_tickets"]
-        src__proxym__ctl__providers_cmd["providers_cmd"]
-        src__proxym__cli___client__make_client["make_client"]
-        src__delete_ticket["delete_ticket"]
-        src__proxym__cache__DeltaBuffer___classify_changes["_classify_changes"]
-        src__proxym__mcp___tools_system__tool_status["tool_status"]
-        src__proxym__virt___check___check_clonebox["_check_clonebox"]
-        src__proxym__context__detector___find_common_root["_find_common_root"]
-        src__proxym__cli__diagnostics__cmd_test_vscode["cmd_test_vscode"]
-        src__add_git_repo["add_git_repo"]
-        src__record_usage["record_usage"]
-        src__proxym__cli__tickets__cmd_sprint_delete["cmd_sprint_delete"]
-        src__proxym__mcp___helpers___get_tickets["_get_tickets"]
-        src__proxym__cli___client__print_json["print_json"]
-        src__list_projects["list_projects"]
-        src__proxym__dashboard___vms__switch_project["switch_project"]
-        src__detect_firefox_profiles["detect_firefox_profiles"]
-        src__proxym__cli__tickets__cmd_ticket_comment["cmd_ticket_comment"]
-        src__proxym__cli__system__cmd_status["cmd_status"]
-        src__proxym__cli__context__cmd_context_delta["cmd_context_delta"]
-        src__proxym__dashboard___vms___vms["_vms"]
-        src__proxym__cli__vms___find_vm["_find_vm"]
-        src___chrome_config_dir["_chrome_config_dir"]
-        src__proxym__ctl__routing_test_cmd["routing_test_cmd"]
-        src__proxym__cli__vms__cmd_vm_delete["cmd_vm_delete"]
-        src__proxym__mcp__client__MCPClient__invoke_tool["invoke_tool"]
-        src__list_accounts["list_accounts"]
-        src__proxym__cli__smart_defaults__resolve_project["resolve_project"]
-        src__proxym__ctl__status["status"]
-        src__proxym__cli___client__print_table["print_table"]
-        src__proxym__router___apply_heuristics["_apply_heuristics"]
-        src__fn["fn"]
-        src__proxym__dashboard___costs__list_tools["list_tools"]
-        src__proxym__cache__DeltaBuffer__scan["scan"]
-        src__proxym__dashboard___tickets_api__list_sprints["list_sprints"]
-        src__proxym__api__system__get_cost_ledger["get_cost_ledger"]
-        src___sync_ticket_execution["_sync_ticket_execution"]
-        src__proxym__router___keyword_signals["_keyword_signals"]
-        src__proxym__mcp___tools_vm__tool_vm_create["tool_vm_create"]
-        src__make_project_id["make_project_id"]
-        src__proxym__api__completions__chat_completions["chat_completions"]
-        src__proxym__router___length_signals["_length_signals"]
-        src__proxym__dashboard___tools_api___get_ticket["_get_ticket"]
-        src__proxym__router___extract_user_text["_extract_user_text"]
-        src__proxym__mcp___helpers___get_dashboard["_get_dashboard"]
-        src__load_namespace["load_namespace"]
-        src__list_servers["list_servers"]
-        src__proxym__api__vscode_api___run_compose["_run_compose"]
-        src__proxym__dashboard___vms__pause_vm["pause_vm"]
-        src__detect_chromium_profiles["detect_chromium_profiles"]
-        src__proxym__cli__browser__cmd_browser_snapshot["cmd_browser_snapshot"]
-        src___detect_intent["_detect_intent"]
-        src___get_clonebox["_get_clonebox"]
-        src__proxym__cli__chat___print_help["_print_help"]
-        src___check_providers["_check_providers"]
-        src__proxym__router__analyze_request["analyze_request"]
-        src__proxym__api__system___extract_api_key["_extract_api_key"]
-        src__diagnose_and_repair["diagnose_and_repair"]
-        src__proxym__cli__chat___format_result["_format_result"]
-        src___sort_tickets["_sort_tickets"]
-        src__proxym__context__detector___extract_paths["_extract_paths"]
-        src__proxym__api__completions___response_to_dict["_response_to_dict"]
-        src__proxym__providers__models_for_tier["models_for_tier"]
-        src__proxym__cli__tickets__cmd_sprint_list["cmd_sprint_list"]
-        src__proxym__cache__FileSnapshot__from_path["from_path"]
-        src__proxym__cli__vscode__cmd_vscode_start["cmd_vscode_start"]
-        src__proxym__api__vscode_api___wait_for_vscode["_wait_for_vscode"]
-        src__proxym__cli__diagnostics__cmd_test_extensions["cmd_test_extensions"]
-        src__proxym__context__detector___detect_stack["_detect_stack"]
-        src__assign_ticket_tool["assign_ticket_tool"]
-        src__proxym__dashboard___tools_api__preview_prompt["preview_prompt"]
-        src__proxym__cli__tickets__cmd_sprint_show["cmd_sprint_show"]
-        src__proxym__api__completions___usage_tokens["_usage_tokens"]
-        src__proxym__cli__tickets__cmd_ticket_delete["cmd_ticket_delete"]
-        src__proxym__cli__accounts__cmd_accounts_delete["cmd_accounts_delete"]
-        src__proxym__cli__vscode__cmd_vscode_stop["cmd_vscode_stop"]
-        src__proxym__cli__system___fetch_all_status["_fetch_all_status"]
-        src__scan_directory["scan_directory"]
-        src__proxym__dashboard___accounts__delete_account["delete_account"]
-        src__proxym__cli__accounts__cmd_accounts_bind_tool["cmd_accounts_bind_tool"]
-        src__proxym__observability__retry_with_log["retry_with_log"]
-        src__proxym__cli__observability__cmd_obs_errors["cmd_obs_errors"]
-        src__delete_sprint["delete_sprint"]
-        src__create_vm["create_vm"]
-        src__proxym__cli__vscode__cmd_vscode_status["cmd_vscode_status"]
         src__list_sprints["list_sprints"]
-        src__proxym__dashboard___tools_api__get_job["get_job"]
-        src__select_servers["select_servers"]
-        src__proxym__cli__tickets__cmd_sprint_update["cmd_sprint_update"]
-        src__proxym__cli__vms__cmd_vm_console["cmd_vm_console"]
-        src__proxym__observability___safe_args["_safe_args"]
-        src__proxym__dashboard___tickets_api__get_sprint["get_sprint"]
-        src__proxym__dashboard___vms__delete_vm_post["delete_vm_post"]
-        src__create_sprint["create_sprint"]
-        src__proxym__cli__accounts__cmd_accounts_add["cmd_accounts_add"]
-        src__proxym__virt__profiles__load_profile_yaml["load_profile_yaml"]
-        src__proxym__dashboard___vms__stop_vm["stop_vm"]
-        src__proxym__dashboard___tools_api__list_jobs["list_jobs"]
-        src__proxym__cli__context__cmd_context_stats["cmd_context_stats"]
-        src__proxym__cli__browser__cmd_browser_list["cmd_browser_list"]
-        src__proxym__dashboard___tools_api__cancel_job["cancel_job"]
-        src__proxym__cli__tickets__cmd_ticket_show["cmd_ticket_show"]
-        src__proxym__context__detector___detect_frameworks["_detect_frameworks"]
-        src__proxym__dashboard___tools_api__list_tools["list_tools"]
-        src__proxym__dashboard___tools_api__retry_job["retry_job"]
-        src__proxym__cli__accounts__cmd_accounts_list["cmd_accounts_list"]
-        src__proxym__accounts__AccountManager___from_dict["_from_dict"]
-        src___load_profile_cloud_init["_load_profile_cloud_init"]
-        src___get_registry["_get_registry"]
-        src__proxym__dashboard___tools_api__queue_status["queue_status"]
-        src__proxym__dashboard___tools_api__start_executor["start_executor"]
-        src__update_sprint["update_sprint"]
-        src__proxym__dashboard___projects_api__add_project["add_project"]
-        src__list_projects["list_projects"]
-        src___default_project_dir["_default_project_dir"]
-        src__proxym__mcp___tools_vm__tool_vm_start["tool_vm_start"]
-        src__proxym__api__vscode_api___compose_dir["_compose_dir"]
-        src__detect_chrome_profiles["detect_chrome_profiles"]
-        src___suggest_quick_fixes["_suggest_quick_fixes"]
-        src__proxym__tools__ToolRegistry__list_tools["list_tools"]
-        src__proxym__ctl__models["models"]
-        src__proxym__cli__tickets__cmd_ticket_create["cmd_ticket_create"]
-        src__create_ticket["create_ticket"]
-        src__proxym__dashboard___system___vms["_vms"]
-        src__proxym__cli__tickets__cmd_ticket_update["cmd_ticket_update"]
-        src__proxym__observability__log_endpoint["log_endpoint"]
-        src__add_ticket_comment["add_ticket_comment"]
-        src__proxym__dashboard___costs___accounts["_accounts"]
-        src__proxym__tools__adapters__get_adapter["get_adapter"]
-        src__proxym__cli__tickets__cmd_board["cmd_board"]
-        src___evict_expired["_evict_expired"]
-        src__get_health_store["get_health_store"]
-        src__proxym__accounts__AccountManager__add_account["add_account"]
-        src__proxym__api__completions___format_response["_format_response"]
-        src__proxym__cli__diagnostics__cmd_test_agent["cmd_test_agent"]
-        src____init__["__init__"]
-        src__proxym__cli__tickets__cmd_sprint_create["cmd_sprint_create"]
+        src__proxym__router__strategy___estimate_cost["_estimate_cost"]
         src__proxym__config__get_settings["get_settings"]
-        src__proxym__ctl___make_args["_make_args"]
-        src__proxym__dashboard___system___accounts["_accounts"]
-        src___inject_provider_key["_inject_provider_key"]
+        src__proxym__cli__diagnostics__cmd_tests_status["cmd_tests_status"]
+        src__proxym__dashboard__components__vms__next["next"]
+        src__proxym__dashboard___vms__start_vm["start_vm"]
         src__proxym__api__completions___try_providers["_try_providers"]
-        src__proxym__dashboard___tools_api__tools_summary["tools_summary"]
-        src__proxym__observability__get_error_summary["get_error_summary"]
-        src__proxym__dashboard___vms__snapshot_vm["snapshot_vm"]
-        src__proxym__cli__vscode___find_compose_dir["_find_compose_dir"]
-        src__proxym__providers__cheapest_model["cheapest_model"]
-        src__tool_sprint_create["tool_sprint_create"]
-        src__proxym__cli__vms__cmd_vm_action["cmd_vm_action"]
-        src__proxym__router___select_tier["_select_tier"]
-        src__proxym__cli__system__cmd_models["cmd_models"]
-        src__servers_for_tool["servers_for_tool"]
-        src__proxym__cli__chat___ask_proxym_llm["_ask_proxym_llm"]
-        src__proxym__ctl__queue_shortcut["queue_shortcut"]
-        src__proxym__api__vscode_api___is_vscode_running["_is_vscode_running"]
-        src__proxym__mcp___tools_tickets__tool_ticket_list["tool_ticket_list"]
-        src__proxym__api__vscode_api__vscode_status["vscode_status"]
-        src__proxym__dashboard___system__system_status["system_status"]
-        src__proxym__dashboard___vms__resume_vm["resume_vm"]
-        src__proxym__cli__observability__cmd_obs_health["cmd_obs_health"]
-        src__proxym__mcp___tools_vm__tool_vm_snapshot["tool_vm_snapshot"]
-        src__proxym__dashboard___vms__create_vm["create_vm"]
-        src__proxym__api__system__budget_status["budget_status"]
-        src__scan_directory["scan_directory"]
-        src__proxym__observability__get_log_buffer["get_log_buffer"]
-        src__proxym__context__detector___from_directory["_from_directory"]
-        src__proxym__observability__log_call["log_call"]
-        src__proxym__cli__accounts__cmd_accounts_costs["cmd_accounts_costs"]
-        src__proxym__cli__context__cmd_mcp_servers["cmd_mcp_servers"]
-        src___execute_job["_execute_job"]
-        src__proxym__api__system__list_models["list_models"]
-        src__proxym__api__system___resolve_vm_from_key["_resolve_vm_from_key"]
-        src__proxym__cli__vms__cmd_vm_logs["cmd_vm_logs"]
-        src__tool_ticket_board["tool_ticket_board"]
-        src__proxym__cli__vscode___compose["_compose"]
-        src__proxym__tools__executor__ToolExecutor__get["get"]
-        src__proxym__api__completions___analyze_request["_analyze_request"]
-        src__proxym__dashboard___system__dashboard_root["dashboard_root"]
-        src__proxym__ctl__logs_cmd["logs_cmd"]
-        src__proxym__dashboard___vms__list_vms["list_vms"]
-        src__proxym__cli__vscode__cmd_vscode_open["cmd_vscode_open"]
+        src__proxym__cli__system___format_status_data["_format_status_data"]
+        src__proxym__cli__vms__cmd_vm_ssh["cmd_vm_ssh"]
+        src__proxym__context__detector___extract_paths["_extract_paths"]
+        src__tool_ticket_create["tool_ticket_create"]
+        src__proxym__dashboard___vms___vms["_vms"]
+        src__proxym__router___match_patterns["_match_patterns"]
+        src__diagnose_and_repair["diagnose_and_repair"]
+        src__list_projects["list_projects"]
+        src__proxym__dashboard___tools_api__get_tool["get_tool"]
+        src__proxym__dashboard___tickets_api___tickets["_tickets"]
+        src__fn["fn"]
+        src__proxym__mcp___helpers___get_tickets["_get_tickets"]
         src__proxym__dashboard___tools_api__dispatch_job["dispatch_job"]
-        src__proxym__cli__chat___init_tts["_init_tts"]
-        src__proxym__api__vscode_api___get_vscode_port["_get_vscode_port"]
+        src__proxym__ctl__web_cmd["web_cmd"]
+        src__proxym__cli__tickets__cmd_ticket_list["cmd_ticket_list"]
+        src__proxym__mcp___tools_system__tool_status["tool_status"]
+        src__proxym__dashboard___costs___accounts["_accounts"]
+        src__proxym__observability__log_call["log_call"]
+        src__proxym__cache__DeltaBuffer__scan["scan"]
+        src__proxym__cli__context__cmd_context_detect["cmd_context_detect"]
+        src__update_sprint["update_sprint"]
+        src__tool_ticket_board["tool_ticket_board"]
+        src__proxym__api__system__list_models["list_models"]
+        src__add_git_repo["add_git_repo"]
+        src__proxym__dashboard___costs__cost_detailed["cost_detailed"]
+        src__proxym__dashboard___vms__pause_vm["pause_vm"]
+        src___default_project_dir["_default_project_dir"]
+        src__assign_ticket_tool["assign_ticket_tool"]
+        src__detect_chrome_profiles["detect_chrome_profiles"]
+        src__proxym__cli__chat___process_input["_process_input"]
+        src__proxym__mcp___tools_vm__tool_vm_snapshot["tool_vm_snapshot"]
+        src__diagnose_from_logs["diagnose_from_logs"]
+        src__proxym__api__system___extract_api_key["_extract_api_key"]
+        src__create_vm["create_vm"]
+        src__start_vm["start_vm"]
+        src__proxym__projects__ProjectRegistry__add["add"]
+        src__proxym__cli__vms__cmd_vm_logs["cmd_vm_logs"]
+        src__proxym__cli__system___print_status_human["_print_status_human"]
         src__add_ssh_project["add_ssh_project"]
-        src__proxym__accounts__AccountManager___load["_load"]
-        src__proxym__dashboard___accounts__bind_tool["bind_tool"]
-        src__proxym__context__detector___get_git_remote["_get_git_remote"]
-        src__proxym__cli__vscode__cmd_vscode_logs["cmd_vscode_logs"]
-        src__proxym__ctl__cli["cli"]
-        src__stop_vm["stop_vm"]
-        src__proxym__cli__accounts__cmd_accounts_get["cmd_accounts_get"]
+        src__proxym__cli__browser__cmd_browser_list["cmd_browser_list"]
+        src__proxym__cli__diagnostics__cmd_test_vscode["cmd_test_vscode"]
+        src__proxym__context__tool_selector__select_tools["select_tools"]
+        src__proxym__cli__context__cmd_context_stats["cmd_context_stats"]
+        src__proxym__dashboard___vms__switch_project["switch_project"]
+        src__proxym__cli__chat___print_help["_print_help"]
+        src__proxym__api___diag_proxy__check_llm_proxy["check_llm_proxy"]
+        src__proxym__api__system__health["health"]
+        src__proxym__dashboard___tools_api__repair_job["repair_job"]
+        src__proxym__providers__get_model["get_model"]
+        src__create_project_ticket["create_project_ticket"]
+        src__proxym__observability__retry_with_log["retry_with_log"]
+        src__proxym__api__completions___route_to_model["_route_to_model"]
+        src__proxym__cli__chat___format_result["_format_result"]
+        src__project_tickets["project_tickets"]
+        src___suggest_quick_fixes["_suggest_quick_fixes"]
+        src___execute_job["_execute_job"]
+        src__proxym__dashboard___projects_api__add_project["add_project"]
+        src__proxym__observability___truncate["_truncate"]
+        src__proxym__router__analyze_request["analyze_request"]
+        src__proxym__ctl__projects_cmd["projects_cmd"]
+        src__proxym__dashboard___tools_api___job_snapshot["_job_snapshot"]
+        src__proxym__router___extract_user_text["_extract_user_text"]
+        src__proxym__dashboard___system__system_status["system_status"]
+        src__proxym__tools__executor__ToolExecutor__get["get"]
+        src__proxym__api__completions___usage_tokens["_usage_tokens"]
+        src__proxym__cli__vscode___compose["_compose"]
+        src__proxym__context__detector___detect_stack["_detect_stack"]
+        src__proxym__accounts__AccountManager___from_dict["_from_dict"]
+        src__proxym__ctl___make_args["_make_args"]
+        src__create_sprint["create_sprint"]
+        src__proxym__cli__vms__cmd_vm_action["cmd_vm_action"]
+        src__tool_account_costs["tool_account_costs"]
+        src__proxym__ctl__queue_shortcut["queue_shortcut"]
+        src__proxym__ctl__chat["chat"]
+        src__proxym__observability___emit["_emit"]
+        src__proxym__router___extract_system_text["_extract_system_text"]
+        src___job_snapshot["_job_snapshot"]
+        src__proxym__api__system__budget_status["budget_status"]
+        src__proxym__api__completions__completion["completion"]
+        src__scan_directory["scan_directory"]
+        src__proxym__dashboard___vms__resume_vm["resume_vm"]
+        src__proxym__api__system__get_cost_ledger["get_cost_ledger"]
+        src__proxym__api__completions___response_to_dict["_response_to_dict"]
+        src__proxym__router__strategy___resolve_explicit["_resolve_explicit"]
+        src__proxym__dashboard___tickets_api__list_sprints["list_sprints"]
+        src__proxym__cli__vscode__cmd_vscode_start["cmd_vscode_start"]
+        src__proxym__router___select_tier["_select_tier"]
+        src__generate_app_data_sync["generate_app_data_sync"]
+        src__list_servers["list_servers"]
+        src__proxym__dashboard___system___vms["_vms"]
+        src__proxym__projects__ProjectRegistry___load["_load"]
+        src__proxym__virt__profiles__get_builtin_profile["get_builtin_profile"]
+        src__proxym__cli__vscode__cmd_vscode_stop["cmd_vscode_stop"]
+        src__proxym__observability___safe_args["_safe_args"]
+        src__proxym__dashboard___accounts__list_accounts["list_accounts"]
+        src__proxym__dashboard___tools_api__retry_job["retry_job"]
+        src__proxym__cli__diagnostics__cmd_test_agent["cmd_test_agent"]
+        src__proxym__cli__vms__cmd_vm_list["cmd_vm_list"]
+        src__list_accounts["list_accounts"]
+        src___check_budget["_check_budget"]
+        src___inject_provider_key["_inject_provider_key"]
+        src__proxym__router___detect_image_blocks["_detect_image_blocks"]
+        src__save_namespaces["save_namespaces"]
+        src__load_namespace["load_namespace"]
+        src__proxym__ctl__routing_test_cmd["routing_test_cmd"]
+        src__proxym__dashboard___vms__create_vm["create_vm"]
+        src__update_project["update_project"]
+        src__proxym__virt__profiles__load_profile_yaml["load_profile_yaml"]
+        src___sync_ticket_execution["_sync_ticket_execution"]
+        src__proxym__cli__tickets__cmd_ticket_comment["cmd_ticket_comment"]
+        src__proxym__cli__vscode__cmd_vscode_open["cmd_vscode_open"]
+        src___evict_expired["_evict_expired"]
+        src__proxym__router__strategy___find_candidates["_find_candidates"]
+        src__proxym__cli__tickets__cmd_ticket_assign["cmd_ticket_assign"]
+        src__proxym__cli__browser__cmd_browser_sync["cmd_browser_sync"]
+        src__proxym__mcp___tools_vm__tool_vm_start["tool_vm_start"]
+        src__proxym__dashboard___vms__delete_vm["delete_vm"]
+        src__proxym__cli__chat___ask_proxym_llm["_ask_proxym_llm"]
+        src__select_servers["select_servers"]
+        src__proxym__cli__diagnostics__cmd_test_providers["cmd_test_providers"]
+        src__proxym__cli__tickets__cmd_ticket_create["cmd_ticket_create"]
+        src__proxym__cli__tickets__cmd_ticket_show["cmd_ticket_show"]
+        src__tool_vm_switch_project["tool_vm_switch_project"]
+        src__proxym__router___file_signals["_file_signals"]
+        src__proxym__dashboard___accounts___accounts["_accounts"]
         src__proxym__context__detector__detect_project["detect_project"]
-        src__obs_repair_from_logs["obs_repair_from_logs"]
+        src__delete_sprint["delete_sprint"]
+        src__proxym__mcp___tools_tickets__tool_ticket_list["tool_ticket_list"]
+        src__proxym__cli__chat___get_input["_get_input"]
+        src__cmd_test_agent_setup["cmd_test_agent_setup"]
+        src__proxym__api__completions___find_model_spec["_find_model_spec"]
+        src__proxym__cli___client__print_json["print_json"]
+        src__proxym__dashboard___system__dashboard_root["dashboard_root"]
+        src__stop_vm["stop_vm"]
+        src__proxym__providers__models_for_tier["models_for_tier"]
+        src__proxym__accounts__AccountManager___load["_load"]
+        src__proxym__dashboard___accounts__create_account["create_account"]
+        src__proxym__cli__accounts__cmd_accounts_add["cmd_accounts_add"]
+        src__tool_account_list["tool_account_list"]
+        src__proxym__observability__get_error_summary["get_error_summary"]
+        src__proxym__router___apply_heuristics["_apply_heuristics"]
+        src___check_error_rate["_check_error_rate"]
+        src___check_proxy_health["_check_proxy_health"]
+        src__detect_all_profiles["detect_all_profiles"]
+        src__proxym__api__completions___analyze_request["_analyze_request"]
+        src___try_explicit["_try_explicit"]
+        src__proxym__cli__diagnostics__cmd_test_proxy["cmd_test_proxy"]
+        src__proxym__cli__vscode___find_compose_dir["_find_compose_dir"]
+        src___detect_intent["_detect_intent"]
+        src__delete_ticket["delete_ticket"]
+        src__proxym__api__completions__chat_completions["chat_completions"]
+        src__proxym__dashboard___tools_api__preview_prompt["preview_prompt"]
+        src__proxym__dashboard___tools_api__start_executor["start_executor"]
+        src__proxym__cli__tickets__cmd_sprint_list["cmd_sprint_list"]
+        src__proxym__mcp___helpers___get_dashboard["_get_dashboard"]
+        src__proxym__ctl__status["status"]
+        src__proxym__observability__log_endpoint["log_endpoint"]
+        src__proxym__tools__ToolRegistry__list_tools["list_tools"]
+        src___chrome_config_dir["_chrome_config_dir"]
+        src__list_projects["list_projects"]
+        src__proxym__cli__vms__cmd_vm_delete["cmd_vm_delete"]
+        src__proxym__router___context_signals["_context_signals"]
+        src__proxym__cache__DeltaBuffer___classify_changes["_classify_changes"]
+        src___load["_load"]
+        src__proxym__cli__observability__cmd_obs_errors["cmd_obs_errors"]
+        src__proxym__cli__accounts__cmd_accounts_delete["cmd_accounts_delete"]
+        src__proxym__cli__tickets__cmd_sprint_delete["cmd_sprint_delete"]
+        src___get_clonebox["_get_clonebox"]
+        src___get_registry["_get_registry"]
+        src__proxym__cli__accounts__cmd_accounts_bind_tool["cmd_accounts_bind_tool"]
+        src___default_project_dir["_default_project_dir"]
+        src__proxym__dashboard___accounts__bind_tool["bind_tool"]
+        src__proxym__cli__observability__cmd_obs_logs["cmd_obs_logs"]
+        src__proxym__api__completions___format_response["_format_response"]
+        src__proxym__virt__profiles__list_builtin_profiles["list_builtin_profiles"]
+        src__proxym__dashboard___tickets_api__get_ticket["get_ticket"]
+        src__proxym__mcp___tools_vm__tool_vm_create["tool_vm_create"]
+        src__proxym__cli__system___fetch_all_status["_fetch_all_status"]
+        src__proxym__mcp___helpers___get_orchestrator["_get_orchestrator"]
+        src__proxym__cli__smart_defaults__resolve_project["resolve_project"]
+        src__proxym__cli__tickets__cmd_ticket_update["cmd_ticket_update"]
+        src__proxym__cli___client__make_client["make_client"]
+        src___extract_system_text["_extract_system_text"]
+        src___load_profile_cloud_init["_load_profile_cloud_init"]
+        src___filter_by_budget["_filter_by_budget"]
+        src__proxym__dashboard___vms__stop_vm["stop_vm"]
+        src__tool_ticket_assign["tool_ticket_assign"]
+        src__proxym__mcp__client__MCPClient__invoke_tool["invoke_tool"]
+        src__proxym__router___keyword_signals["_keyword_signals"]
+        src__proxym__cli__chat__cmd_chat["cmd_chat"]
+        src__tools_healthcheck["tools_healthcheck"]
+        src__proxym__cli__context__cmd_sessions_list["cmd_sessions_list"]
+        src__proxym__dashboard___costs__cost_summary["cost_summary"]
+        src__listen_once["listen_once"]
+        src__tool_sprint_create["tool_sprint_create"]
+        src__proxym__cli__accounts__cmd_accounts_list["cmd_accounts_list"]
+        src__proxym__cli__accounts__cmd_accounts_costs["cmd_accounts_costs"]
+        src__proxym__cli__chat___init_tts["_init_tts"]
+        src___from_system_prompt["_from_system_prompt"]
+        src___build_full_context["_build_full_context"]
+        src___detect_chromium_family["_detect_chromium_family"]
+        src__proxym__virt___lifecycle___safe_backend["_safe_backend"]
+        src__proxym__dashboard___tickets_api__ticket_board["ticket_board"]
+        src__proxym__dashboard___projects_api__get_project["get_project"]
+        src__proxym__dashboard___costs__list_tools["list_tools"]
+        src__proxym__virt___check___check_clonebox["_check_clonebox"]
+        src__proxym__cli__vms___find_vm["_find_vm"]
+        src__proxym__mcp___tools_vm__tool_vm_list["tool_vm_list"]
+        src__proxym__tools__ToolRegistry__get["get"]
+        src__proxym__cli__vms__cmd_vm_console["cmd_vm_console"]
+        src__proxym__storage__is_sqlite_database["is_sqlite_database"]
+        src__record_usage["record_usage"]
+        src__proxym__dashboard___system__list_providers["list_providers"]
+        src__tool_account_add["tool_account_add"]
+        src__proxym__dashboard___tickets_api__get_sprint["get_sprint"]
+        src___run_checks["_run_checks"]
+        src__get_health_store["get_health_store"]
+        src__proxym__cli__tickets__cmd_sprint_show["cmd_sprint_show"]
+        src__proxym__cli__dsl__DSLParser__execute["execute"]
+        src__proxym__cli__observability__cmd_obs_health["cmd_obs_health"]
+        src__proxym__ctl__logs_cmd["logs_cmd"]
+        src__proxym__dashboard___tools_api__list_jobs["list_jobs"]
+        src__proxym__ctl__cli["cli"]
+        src__proxym__cache__FileSnapshot__from_path["from_path"]
+        src__proxym__dashboard___vms__bulk_delete_vms["bulk_delete_vms"]
+        src__remove_project["remove_project"]
+        src__proxym__router___length_signals["_length_signals"]
+        src__create_ticket["create_ticket"]
+        src__proxym__providers__cheapest_model["cheapest_model"]
+        src__proxym__dashboard___system___accounts["_accounts"]
+        src__proxym__api__completions___resolve_model["_resolve_model"]
+        src__set_tool_provider["set_tool_provider"]
+        src__proxym__cli__system__cmd_models["cmd_models"]
+        src__proxym__context__detector___from_directory["_from_directory"]
+        src__proxym__dashboard___accounts__delete_account["delete_account"]
+        src__scan_directory["scan_directory"]
+        src__proxym__dashboard___tools_api__tools_summary["tools_summary"]
+        src__proxym__dashboard__components__projects__cls["cls"]
+        src__proxym__cli__vms__cmd_vm_create["cmd_vm_create"]
+        src__proxym__cli__system__cmd_status["cmd_status"]
+        src__proxym__dashboard__components__vms__sorted["sorted"]
+        src__proxym__cli__tickets__cmd_sprint_update["cmd_sprint_update"]
+        src__make_project_id["make_project_id"]
+        src___sort_tickets["_sort_tickets"]
+        src__proxym__dashboard___tickets_api__list_tickets["list_tickets"]
+        src__proxym__context__detector___get_git_remote["_get_git_remote"]
+        src__proxym__cli__tickets__cmd_board["cmd_board"]
+        src__proxym__dashboard___vms__list_vms["list_vms"]
+        src__proxym__cli___client__print_table["print_table"]
+        src__proxym__router__strategy__Router__route["route"]
+        src__proxym__accounts__AccountManager__add_account["add_account"]
+        src__detect_chromium_profiles["detect_chromium_profiles"]
+        src__proxym__api___state__get_router["get_router"]
+        src__proxym__cli__diagnostics__cmd_test_extensions["cmd_test_extensions"]
+        src__proxym__dashboard___vms__snapshot_vm["snapshot_vm"]
+        src__proxym__cli__vms__cmd_vm_bulk_delete["cmd_vm_bulk_delete"]
+        src___handle_provider_error["_handle_provider_error"]
+        src__servers_for_tool["servers_for_tool"]
+        src__proxym__cli__vms__cmd_vm_switch["cmd_vm_switch"]
+        src__add_ticket_comment["add_ticket_comment"]
+        src__proxym__dashboard___tools_api__queue_status["queue_status"]
+        src__proxym__dashboard___tools_api__get_job["get_job"]
+        src__get_tool_providers["get_tool_providers"]
+        src__proxym__api__system___resolve_vm_from_key["_resolve_vm_from_key"]
+        src__proxym__cli__browser__cmd_browser_assign["cmd_browser_assign"]
+        src__proxym__cli__context__cmd_context_delta["cmd_context_delta"]
+        src__proxym__dashboard___vms__delete_vm_post["delete_vm_post"]
+        src__proxym__dashboard___tools_api__stop_executor["stop_executor"]
+        src__proxym__cli__browser__cmd_browser_snapshot["cmd_browser_snapshot"]
+        src__proxym__cli__accounts__cmd_accounts_get["cmd_accounts_get"]
+        src___check_providers["_check_providers"]
+        src__proxym__context__detector___find_common_root["_find_common_root"]
+        src__proxym__cli__vscode__cmd_vscode_build["cmd_vscode_build"]
+        src__proxym__api__voice_actions__voice_tickets["voice_tickets"]
+        src__proxym__dashboard___tools_api__list_tools["list_tools"]
+        src__proxym__context__detector___detect_frameworks["_detect_frameworks"]
+        src__proxym__cli__tickets__cmd_sprint_create["cmd_sprint_create"]
+        src____init__["__init__"]
+        src__proxym__mcp___tools_vm__tool_vm_stop["tool_vm_stop"]
+        src___accepted_tokens["_accepted_tokens"]
+        src__proxym__ctl__providers_cmd["providers_cmd"]
+        src__proxym__dashboard___tools_api___get_ticket["_get_ticket"]
+        src__proxym__ctl__models["models"]
+        src__proxym__cli__tickets__cmd_ticket_delete["cmd_ticket_delete"]
+        src__detect_firefox_profiles["detect_firefox_profiles"]
+        src__proxym__dashboard___tools_api__cancel_job["cancel_job"]
+        src__create_ticket["create_ticket"]
+        src__proxym__tools__adapters__get_adapter["get_adapter"]
+        src__proxym__cli__context__cmd_mcp_servers["cmd_mcp_servers"]
+        src__proxym__cli__chat___init_voice["_init_voice"]
+        src__proxym__dashboard___accounts__get_account["get_account"]
+        src__proxym__cli__vscode__cmd_vscode_status["cmd_vscode_status"]
+        src__proxym__cli__vscode__cmd_vscode_logs["cmd_vscode_logs"]
     end
     scripts__proxym_voice_chat__install_voice_deps --> services__vscode__entrypoint__print
     scripts__proxym_voice_chat__main --> services__vscode__entrypoint__print
     scripts__seed_sprint8__main --> services__vscode__entrypoint__print
-    src__load_namespace --> src__proxym__storage__is_sqlite_database
-    src__save_namespaces --> src__proxym__dashboard__components__vms__sorted
     src__proxym__ctl__cli --> src__proxym__config__get_settings
     src__proxym__ctl__status --> src__proxym__ctl___make_args
     src__proxym__ctl__models --> src__proxym__ctl___make_args
@@ -342,6 +338,8 @@ flowchart LR
     src__proxym__ctl__queue_shortcut --> src__proxym__cli___client__make_client
     src__proxym__ctl__queue_shortcut --> src__proxym__cli___client__print_json
     src__proxym__ctl__web_cmd --> src__proxym__ctl___make_args
+    src__load_namespace --> src__proxym__storage__is_sqlite_database
+    src__save_namespaces --> src__proxym__dashboard__components__vms__sorted
     src__proxym__dashboard___system__dashboard_root --> src__proxym__dashboard___system__system_status
     src__proxym__dashboard___system__system_status --> src__proxym__config__get_settings
     src__proxym__dashboard___system__system_status --> src__get_health_store
@@ -353,12 +351,15 @@ flowchart LR
     src__proxym__dashboard___costs__list_tools --> src__proxym__virt__profiles__get_builtin_profile
     src___sort_tickets --> src__proxym__dashboard__components__vms__sorted
     src__list_sprints --> src__proxym__dashboard__components__vms__sorted
+    src___load --> src__proxym__storage__is_sqlite_database
     src__proxym__dashboard___tickets_api__list_tickets --> src__proxym__dashboard___tickets_api___tickets
     src__create_ticket --> src__proxym__observability__log_call
     src___default_project_dir --> src__proxym__config__get_settings
     src___default_project_dir --> src___get_registry
     src__proxym__dashboard___tickets_api__ticket_board --> src__proxym__dashboard___tickets_api___tickets
+    src__proxym__dashboard___tickets_api__get_ticket --> src___job_snapshot
     src__proxym__dashboard___tickets_api__get_ticket --> src__proxym__dashboard___tickets_api___tickets
+    src__proxym__dashboard___tickets_api__get_ticket --> src__proxym__tools__executor__ToolExecutor__get
     src__delete_ticket --> src__proxym__dashboard___tickets_api___tickets
     src__assign_ticket_tool --> src__proxym__observability__log_call
     src__assign_ticket_tool --> src__proxym__dashboard___tickets_api___tickets
@@ -384,12 +385,6 @@ flowchart LR
     src__proxym__dashboard___vms__delete_vm --> src__proxym__dashboard___vms___vms
     src__proxym__dashboard___vms__delete_vm_post --> src__proxym__dashboard___vms___vms
     src__proxym__dashboard___vms__bulk_delete_vms --> src__proxym__dashboard___vms___vms
-    src__proxym__projects__ProjectRegistry__add --> src__proxym__observability__log_call
-    src__list_projects --> src__proxym__dashboard__components__vms__sorted
-    src__scan_directory --> src__proxym__observability__log_call
-    src__scan_directory --> src__proxym__dashboard__components__vms__sorted
-    src__add_git_repo --> src__proxym__observability__log_call
-    src__add_ssh_project --> src__proxym__observability__log_call
     src___get_registry --> src__proxym__config__get_settings
     src__list_projects --> src___get_registry
     src__proxym__dashboard___projects_api__get_project --> src___get_registry
@@ -398,10 +393,20 @@ flowchart LR
     src__proxym__dashboard___projects_api__add_project --> src__proxym__config__get_settings
     src__update_project --> src___get_registry
     src__remove_project --> src___get_registry
+    src__scan_directory --> src__proxym__observability__log_call
     src__scan_directory --> src___get_registry
     src__project_tickets --> src__proxym__dashboard___tickets_api___tickets
     src__create_project_ticket --> src__create_ticket
     src__create_project_ticket --> src___get_registry
+    src__proxym__projects__ProjectRegistry__add --> src__proxym__observability__log_call
+    src__list_projects --> src__proxym__dashboard__components__vms__sorted
+    src__scan_directory --> src__proxym__dashboard__components__vms__sorted
+    src__add_git_repo --> src__proxym__observability__log_call
+    src__add_ssh_project --> src__proxym__observability__log_call
+    src__proxym__projects__ProjectRegistry___load --> src__proxym__storage__is_sqlite_database
+    src__proxym__cache__DeltaBuffer__scan --> src__proxym__cache__FileSnapshot__from_path
+    src__proxym__cache__DeltaBuffer___classify_changes --> src__proxym__dashboard__components__vms__sorted
+    src___build_full_context --> src__proxym__dashboard__components__vms__sorted
     src__proxym__dashboard___tools_api__list_tools --> src__proxym__tools__ToolRegistry__get
     src__proxym__dashboard___tools_api__tools_summary --> src__proxym__tools__ToolRegistry__get
     src__proxym__dashboard___tools_api__preview_prompt --> src__proxym__dashboard___tools_api___get_ticket
@@ -410,8 +415,12 @@ flowchart LR
     src__proxym__dashboard___tools_api__dispatch_job --> src__proxym__tools__executor__ToolExecutor__get
     src__proxym__dashboard___tools_api__dispatch_job --> src___default_project_dir
     src__proxym__dashboard___tools_api__dispatch_job --> src__proxym__tools__ToolRegistry__get
+    src__proxym__dashboard___tools_api___job_snapshot --> src__proxym__dashboard___tools_api___get_ticket
     src__proxym__dashboard___tools_api__queue_status --> src__proxym__tools__executor__ToolExecutor__get
+    src__proxym__dashboard___tools_api__queue_status --> src__proxym__dashboard___tools_api___job_snapshot
     src__proxym__dashboard___tools_api__list_jobs --> src__proxym__tools__executor__ToolExecutor__get
+    src__proxym__dashboard___tools_api__list_jobs --> src__proxym__dashboard___tools_api___job_snapshot
+    src__proxym__dashboard___tools_api__get_job --> src__proxym__dashboard___tools_api___job_snapshot
     src__proxym__dashboard___tools_api__get_job --> src__proxym__tools__executor__ToolExecutor__get
     src__proxym__dashboard___tools_api__cancel_job --> src__proxym__tools__executor__ToolExecutor__get
     src__proxym__dashboard___tools_api__retry_job --> src__proxym__tools__executor__ToolExecutor__get
@@ -420,11 +429,13 @@ flowchart LR
     src__proxym__dashboard___tools_api__repair_job --> src___suggest_quick_fixes
     src__proxym__dashboard___tools_api__start_executor --> src__proxym__tools__executor__ToolExecutor__get
     src__proxym__dashboard___tools_api__stop_executor --> src__proxym__tools__executor__ToolExecutor__get
+    src__tools_healthcheck --> src__proxym__config__get_settings
+    src__tools_healthcheck --> src__proxym__tools__ToolRegistry__get
+    src__set_tool_provider --> src__proxym__config__get_settings
+    src__set_tool_provider --> src__proxym__tools__ToolRegistry__get
+    src__get_tool_providers --> src__proxym__config__get_settings
     src__proxym__dashboard___tools_api__get_tool --> src__proxym__tools__ToolRegistry__get
     src__proxym__dashboard___tools_api___get_ticket --> src__proxym__dashboard___tickets_api___tickets
-    src__proxym__cache__DeltaBuffer__scan --> src__proxym__cache__FileSnapshot__from_path
-    src__proxym__cache__DeltaBuffer___classify_changes --> src__proxym__dashboard__components__vms__sorted
-    src___build_full_context --> src__proxym__dashboard__components__vms__sorted
     src__proxym__tools__adapters__get_adapter --> src__proxym__tools__ToolRegistry__get
     src__proxym__tools__ToolRegistry__get --> src__proxym__dashboard__components__projects__cls
     src__proxym__tools__ToolRegistry__list_tools --> src__proxym__dashboard__components__vms__sorted
@@ -565,18 +576,6 @@ flowchart LR
     src__listen_once --> services__vscode__entrypoint__print
     src__proxym__cli__smart_defaults__resolve_project --> src__proxym__dashboard__components__vms__sorted
     src__proxym__cli__dsl__DSLParser__execute --> src__proxym__config__get_settings
-    src__proxym__cli__vscode___compose --> src__proxym__cli__vscode___find_compose_dir
-    src__proxym__cli__vscode__cmd_vscode_start --> services__vscode__entrypoint__print
-    src__proxym__cli__vscode__cmd_vscode_start --> src__proxym__cli__vscode___compose
-    src__proxym__cli__vscode__cmd_vscode_start --> src__proxym__config__get_settings
-    src__proxym__cli__vscode__cmd_vscode_stop --> services__vscode__entrypoint__print
-    src__proxym__cli__vscode__cmd_vscode_stop --> src__proxym__cli__vscode___compose
-    src__proxym__cli__vscode__cmd_vscode_open --> src__proxym__config__get_settings
-    src__proxym__cli__vscode__cmd_vscode_open --> services__vscode__entrypoint__print
-    src__proxym__cli__vscode__cmd_vscode_logs --> src__proxym__cli__vscode___compose
-    src__proxym__cli__vscode__cmd_vscode_status --> src__proxym__cli__vscode___compose
-    src__proxym__cli__vscode__cmd_vscode_build --> services__vscode__entrypoint__print
-    src__proxym__cli__vscode__cmd_vscode_build --> src__proxym__cli__vscode___compose
     src__proxym__cli__accounts__cmd_accounts_list --> src__proxym__cli___client__make_client
     src__proxym__cli__accounts__cmd_accounts_list --> src__proxym__cli___client__print_table
     src__proxym__cli__accounts__cmd_accounts_list --> services__vscode__entrypoint__print
@@ -592,11 +591,24 @@ flowchart LR
     src__proxym__cli__accounts__cmd_accounts_delete --> services__vscode__entrypoint__print
     src__proxym__cli__accounts__cmd_accounts_bind_tool --> src__proxym__cli___client__make_client
     src__proxym__cli__accounts__cmd_accounts_bind_tool --> services__vscode__entrypoint__print
-    src__proxym__providers__models_for_tier --> src__proxym__dashboard__components__vms__sorted
-    src__proxym__providers__cheapest_model --> src__proxym__providers__models_for_tier
+    src__proxym__cli__vscode___compose --> src__proxym__cli__vscode___find_compose_dir
+    src__proxym__cli__vscode__cmd_vscode_start --> services__vscode__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_start --> src__proxym__cli__vscode___compose
+    src__proxym__cli__vscode__cmd_vscode_start --> src__proxym__config__get_settings
+    src__proxym__cli__vscode__cmd_vscode_stop --> services__vscode__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_stop --> src__proxym__cli__vscode___compose
+    src__proxym__cli__vscode__cmd_vscode_open --> src__proxym__config__get_settings
+    src__proxym__cli__vscode__cmd_vscode_open --> services__vscode__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_logs --> src__proxym__cli__vscode___compose
+    src__proxym__cli__vscode__cmd_vscode_status --> src__proxym__cli__vscode___compose
+    src__proxym__cli__vscode__cmd_vscode_build --> services__vscode__entrypoint__print
+    src__proxym__cli__vscode__cmd_vscode_build --> src__proxym__cli__vscode___compose
+    src___get_clonebox --> src__proxym__virt___check___check_clonebox
     src__proxym__mcp___helpers___get_tickets --> src__proxym__dashboard___tickets_api___tickets
     src__list_servers --> src__proxym__dashboard__components__vms__sorted
     src__servers_for_tool --> src__proxym__dashboard__components__vms__sorted
+    src__proxym__providers__models_for_tier --> src__proxym__dashboard__components__vms__sorted
+    src__proxym__providers__cheapest_model --> src__proxym__providers__models_for_tier
     src__proxym__mcp__client__MCPClient__invoke_tool --> src__proxym__observability__retry_with_log
     src__proxym__mcp__client__MCPClient__invoke_tool --> src__proxym__observability__log_call
     src__tool_account_list --> src__proxym__mcp___helpers___get_dashboard
@@ -605,13 +617,13 @@ flowchart LR
     src__tool_account_costs --> src__proxym__dashboard___system___accounts
     src__tool_account_add --> src__proxym__mcp___helpers___get_dashboard
     src__tool_account_add --> src__proxym__dashboard___system___accounts
+    src__select_servers --> src__proxym__context__tool_selector__select_tools
+    src__select_servers --> src__proxym__dashboard__components__vms__sorted
     src__proxym__mcp___tools_tickets__tool_ticket_list --> src__proxym__mcp___helpers___get_tickets
     src__tool_ticket_create --> src__proxym__mcp___helpers___get_tickets
     src__tool_ticket_assign --> src__proxym__mcp___helpers___get_tickets
     src__tool_ticket_board --> src__proxym__mcp___helpers___get_tickets
     src__tool_sprint_create --> src__proxym__mcp___helpers___get_tickets
-    src__select_servers --> src__proxym__context__tool_selector__select_tools
-    src__select_servers --> src__proxym__dashboard__components__vms__sorted
     src__proxym__mcp___tools_system__tool_status --> src__proxym__mcp___helpers___get_dashboard
     src__proxym__mcp___tools_system__tool_status --> src__proxym__dashboard___system___vms
     src__proxym__mcp___tools_system__tool_status --> src__proxym__dashboard___system___accounts
@@ -634,7 +646,12 @@ flowchart LR
     src__proxym__observability__retry_with_log --> src__proxym__observability___emit
     src__proxym__observability__retry_with_log --> src__fn
     src__proxym__observability___safe_args --> src__proxym__observability___truncate
-    src___get_clonebox --> src__proxym__virt___check___check_clonebox
+    src____init__ --> src__get_health_store
+    src___run_checks --> scripts__evaluate_llm_work__check
+    src___check_proxy_health --> src__proxym__config__get_settings
+    src___check_providers --> src__proxym__config__get_settings
+    src___check_budget --> src__proxym__config__get_settings
+    src___check_error_rate --> src__proxym__observability__get_error_summary
     src__proxym__context__detector__detect_project --> src__proxym__context__detector___extract_paths
     src__proxym__context__detector__detect_project --> src___extract_system_text
     src__proxym__context__detector__detect_project --> src__proxym__context__detector___from_directory
@@ -646,16 +663,10 @@ flowchart LR
     src__proxym__context__detector___detect_stack --> src__proxym__dashboard__components__vms__sorted
     src__proxym__context__detector___detect_stack --> src__proxym__context__detector___detect_frameworks
     src___from_system_prompt --> src__make_project_id
-    src____init__ --> src__get_health_store
-    src___run_checks --> scripts__evaluate_llm_work__check
-    src___check_proxy_health --> src__proxym__config__get_settings
-    src___check_providers --> src__proxym__config__get_settings
-    src___check_budget --> src__proxym__config__get_settings
-    src___check_error_rate --> src__proxym__observability__get_error_summary
-    src__proxym__context__tool_selector__select_tools --> src__proxym__dashboard__components__vms__sorted
-    src__proxym__context__tool_selector__select_tools --> src___detect_intent
     src__diagnose_and_repair --> src__proxym__config__get_settings
     src__diagnose_from_logs --> src__proxym__observability__get_error_summary
+    src__proxym__context__tool_selector__select_tools --> src__proxym__dashboard__components__vms__sorted
+    src__proxym__context__tool_selector__select_tools --> src___detect_intent
     src__proxym__router__analyze_request --> src__proxym__observability__log_call
     src__proxym__router__analyze_request --> src__proxym__router___extract_user_text
     src__proxym__router__analyze_request --> src__proxym__router___extract_system_text
@@ -667,9 +678,21 @@ flowchart LR
     src__proxym__router___apply_heuristics --> src__proxym__router___file_signals
     src__proxym__router___apply_heuristics --> src__proxym__router___context_signals
     src__proxym__router___apply_heuristics --> src__proxym__router___keyword_signals
-    src___evict_expired --> src__proxym__dashboard__components__vms__sorted
     src__proxym__api___diag_proxy__check_llm_proxy --> src__proxym__config__get_settings
+    src___evict_expired --> src__proxym__dashboard__components__vms__sorted
     src__proxym__api__voice_actions__voice_tickets --> src__proxym__dashboard___tickets_api___tickets
+    src__proxym__api__system__get_cost_ledger --> src__proxym__api___state__get_router
+    src__proxym__api__system__health --> src__proxym__api__system___resolve_vm_from_key
+    src__proxym__api__system__health --> src__proxym__api__system___extract_api_key
+    src__proxym__api__system__list_models --> src__proxym__config__get_settings
+    src__proxym__api__system__budget_status --> src__proxym__api__system__get_cost_ledger
+    src__proxym__router__strategy__Router__route --> src__proxym__observability__log_call
+    src__proxym__router__strategy__Router__route --> src__proxym__router__strategy___find_candidates
+    src___try_explicit --> src__proxym__router__strategy___resolve_explicit
+    src___filter_by_budget --> src__proxym__router__strategy___estimate_cost
+    src__proxym__router__strategy___find_candidates --> src__proxym__providers__models_for_tier
+    src__proxym__router__strategy___resolve_explicit --> src__proxym__config__get_settings
+    src__proxym__router__strategy___resolve_explicit --> src__proxym__providers__get_model
     src___inject_provider_key --> src__proxym__config__get_settings
     src__proxym__api__completions___resolve_model --> src__proxym__config__get_settings
     src__proxym__api__completions___analyze_request --> src__proxym__router__analyze_request
@@ -691,28 +714,3 @@ flowchart LR
     src___handle_provider_error --> src__proxym__api__completions__completion
     src__proxym__api__completions___format_response --> src__proxym__api__completions___usage_tokens
     src__proxym__api__completions___format_response --> src__proxym__api__completions___response_to_dict
-    src__proxym__api__completions___format_response --> src__proxym__api__completions___resolve_model
-    src__proxym__api__completions___format_response --> src__proxym__api__completions___find_model_spec
-    src__proxym__api__observability_api__obs_logs --> src__proxym__observability__get_log_buffer
-    src__proxym__api__observability_api__obs_errors --> src__proxym__observability__get_error_summary
-    src__obs_health_events --> src__get_health_store
-    src__obs_health_summary --> src__get_health_store
-    src__proxym__api__observability_api__obs_repair --> src__proxym__config__get_settings
-    src__obs_repair_from_logs --> src__proxym__config__get_settings
-    src__proxym__api__system__get_cost_ledger --> src__proxym__api___state__get_router
-    src__proxym__api__system__health --> src__proxym__api__system___resolve_vm_from_key
-    src__proxym__api__system__health --> src__proxym__api__system___extract_api_key
-    src__proxym__api__system__list_models --> src__proxym__config__get_settings
-    src__proxym__api__system__budget_status --> src__proxym__api__system__get_cost_ledger
-    src__proxym__api__vscode_api___run_compose --> src__proxym__api__vscode_api___compose_dir
-    src__proxym__api__vscode_api___is_vscode_running --> src__proxym__api__vscode_api___run_compose
-    src__proxym__api__vscode_api___get_vscode_port --> src__proxym__config__get_settings
-    src__proxym__api__vscode_api__vscode_status --> src__proxym__api__vscode_api___is_vscode_running
-    src__proxym__api__vscode_api__vscode_status --> src__proxym__api__vscode_api___get_vscode_port
-    src__proxym__api__vscode_api__vscode_start --> src__proxym__api__vscode_api___is_vscode_running
-    src__proxym__api__vscode_api__vscode_start --> src__proxym__api__vscode_api___run_compose
-    src__proxym__api__vscode_api__vscode_start --> src__proxym__api__vscode_api___get_vscode_port
-    src__proxym__api__vscode_api__vscode_start --> src__proxym__api__vscode_api___wait_for_vscode
-    src__proxym__api__vscode_api__vscode_stop --> src__proxym__api__vscode_api___run_compose
-    src__proxym__api__vscode_api__vscode_stop --> src__proxym__api__vscode_api___is_vscode_running
-    src__proxym__api__vscode_api__vscode_restart --> src__proxym__api__vscode_api___run_compose

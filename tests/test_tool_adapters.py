@@ -8,6 +8,7 @@ from proxym.tools.adapters import (
     AiderAdapter,
     ClaudeCodeAdapter,
     BaseAdapter,
+    ShellAdapter,
     ToolResult,
     get_adapter,
     register_adapter,
@@ -33,13 +34,21 @@ class TestToolResult:
         r = ToolResult(tool="aider", ticket_id="T-1", exit_code=1, stderr="err")
         assert r.success is False
 
-    def test_summary_keys(self):
-        r = ToolResult(tool="x", ticket_id="T-1", exit_code=0, stdout="ok", duration_s=1.5)
+    def test_summary(self):
+        r = ToolResult(
+            tool="aider", ticket_id="TKT-1",
+            exit_code=0, stdout="line1\nline2", stderr="",
+            duration_s=2.345, files_changed=["a.py"],
+            execution_metadata={"adapter": "shell", "binary": "aider"},
+        )
         s = r.summary()
-        assert s["tool"] == "x"
+        assert s["tool"] == "aider"
         assert s["success"] is True
-        assert s["duration_s"] == 1.5
-        assert s["stdout_lines"] == 1
+        assert s["duration_s"] == 2.35
+        assert s["stdout_lines"] == 2
+        assert s["files_changed"] == ["a.py"]
+        assert s["execution"]["adapter"] == "shell"
+        assert s["execution_metadata"]["binary"] == "aider"
 
 
 # ── AiderAdapter ──────────────────────────────────────────
@@ -118,7 +127,7 @@ class TestGetAdapter:
 
     def test_returns_none_for_tool_without_adapter(self):
         # browser has no adapter
-        assert get_adapter("browser") is None
+        assert isinstance(get_adapter("browser"), ShellAdapter)
 
     def test_register_custom_adapter(self):
         class MyAdapter(BaseAdapter):
@@ -143,12 +152,27 @@ class TestGetAdapter:
 
 class TestBaseAdapterRun:
     @pytest.mark.asyncio
-    async def test_run_binary_not_found(self):
+    async def test_run_binary_not_found_uses_llm_fallback(self):
+        """When binary not found, adapter uses LLM fallback instead of returning error."""
         tool = ToolDefinition(
             name="missing", category=ToolCategory.AGENT_CLI,
             binary="nonexistent-binary-xyz-12345",
         )
         adapter = AiderAdapter(tool)
-        result = await adapter.run("test", "/tmp", ticket_id="T-1")
-        assert result.exit_code == 127
-        assert "not found" in result.stderr
+        
+        # Mock litellm module to avoid real API calls
+        from unittest.mock import patch, AsyncMock, MagicMock
+        mock_litellm = MagicMock()
+        mock_resp = AsyncMock()
+        mock_resp.choices = [AsyncMock(message=AsyncMock(content="Mocked LLM response"))]
+        mock_resp.usage = AsyncMock(prompt_tokens=10, completion_tokens=5)
+        mock_resp.model = "openrouter/anthropic/claude-sonnet-4-20250514"
+        mock_litellm.acompletion = AsyncMock(return_value=mock_resp)
+        
+        with patch.dict("sys.modules", {"litellm": mock_litellm}):
+            result = await adapter.run("test", "/tmp", ticket_id="T-1")
+        
+        # LLM fallback returns exit_code 0 with LLM response
+        assert result.exit_code == 0
+        assert "LLM Execution Log" in result.stdout
+        assert "Mocked LLM response" in result.stdout
