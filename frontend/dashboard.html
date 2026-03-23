@@ -41,17 +41,22 @@
             api_key: "sk-proxy-local-dev",
             debug: false
         };
-        try {
-            var xhr = new XMLHttpRequest();
-            xhr.open("GET", "/config", false); // synchronous
-            xhr.send();
-            if (xhr.status === 200) {
-                window.APP_CONFIG = JSON.parse(xhr.responseText);
-                console.log("Loaded config:", window.APP_CONFIG);
-            }
-        } catch (e) {
-            console.warn("Failed to load config, using defaults:", e);
-        }
+        window.__APP_CONFIG_READY__ = fetch("/config")
+            .then(async (r) => {
+                if (!r.ok) return null;
+                return await r.json();
+            })
+            .then((cfg) => {
+                if (cfg) {
+                    window.APP_CONFIG = cfg;
+                    console.log("Loaded config:", window.APP_CONFIG);
+                }
+                return window.APP_CONFIG;
+            })
+            .catch((e) => {
+                console.warn("Failed to load config, using defaults:", e);
+                return window.APP_CONFIG;
+            });
     </script>
     <script src="/dashboard-api.js"></script>
     <script src="/dashboard-formatters.js"></script>

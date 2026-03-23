@@ -1,4 +1,4 @@
-# proxy/flow | 1091 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1098 func | 12 pipelines | 11 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
@@ -429,7 +429,7 @@ CONTRACTS:
       OUT: None
 
 
-DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1091 functions]:
+DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1098 functions]:
   str                  consumed:303 produced:47   !! HUB-TYPE → split interface
   click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
@@ -443,13 +443,13 @@ DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1091 function
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:9  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Path                 consumed:9   produced:1    input-heavy (read-only flow)
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
+  Path                 consumed:9   produced:1    input-heavy (read-only flow)
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
+  Project              consumed:2   produced:4  
   list[Ticket]         consumed:2   produced:4  
   list[str] | None     consumed:6   produced:0    input-heavy (read-only flow)
-  Project              consumed:2   produced:4  
 
   HUB TYPES (consumed ≥10):
     str → 303 consumers → split into:
@@ -477,7 +477,7 @@ DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1091 function
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, web_cmd, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save
-  Cache:     ct, get, post, put, r, processInput, ctrl, res, stored_list, apiCall
+  Cache:     ct, get, post, put, r, processInput, ctrl, res, apiCall, r
   Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__, TicketManager.add_comment
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 

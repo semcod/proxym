@@ -60,17 +60,17 @@
 <p style="color:var(--muted);font-size:.85rem;">
   Analyzed 2026-03-23 by code2llm
   &nbsp;·&nbsp; Primary language: <strong>python</strong>
-  &nbsp;·&nbsp; Python: 107, JavaScript: 27, Shell: 5
+  &nbsp;·&nbsp; Python: 107, JavaScript: 28, Shell: 5
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">1,091</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">1,098</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">106</div><div class="label">Classes</div></div>
-  <div class="card"><div class="value">123</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">35,133</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">124</div><div class="label">Files</div></div>
+  <div class="card"><div class="value">35,171</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">3.8</div><div class="label">Avg CC</div></div>
-  <div class="card"><div class="value">73</div><div class="label">Critical (CC≥10)</div></div>
+  <div class="card"><div class="value">74</div><div class="label">Critical (CC≥10)</div></div>
   <div class="card"><div class="value">0</div><div class="label">Duplicates</div></div>
   <div class="card"><div class="value">0</div><div class="label">Cycles</div></div>
 </div>
@@ -96,7 +96,7 @@
     <canvas id="evoChart" height="200"></canvas>
   </div>
   <div>
-    <h2>Top Modules (139)</h2>
+    <h2>Top Modules (140)</h2>
     <div class="card"><div class="table-wrap">
     <table>
       <thead><tr><th>Module</th><th>Path</th><th style="text-align:right">Lines</th><th style="text-align:right">Funcs</th><th style="text-align:right">Classes</th><th style="text-align:right">CC max</th></tr></thead>
@@ -134,6 +134,14 @@
                 <td style="text-align:right">17</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>frontend.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
+                <td style="text-align:right">363</td>
+                <td style="text-align:right">31</td>
+                <td style="text-align:right">0</td>
+                <td style="text-align:right">6</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>__init__.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/router</td>
                 <td style="text-align:right">357</td>
@@ -156,14 +164,6 @@
                 <td style="text-align:right">9</td>
                 <td style="text-align:right">1</td>
                 <td style="text-align:right">14</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>frontend.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/api</td>
-                <td style="text-align:right">338</td>
-                <td style="text-align:right">28</td>
-                <td style="text-align:right">0</td>
-                <td style="text-align:right">6</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>__init__.py</td>
@@ -461,13 +461,13 @@ Extra headers:
             </tr>
             <tr>
                 <td>2</td>
-                <td>Split TaskTicketCard (CC=36 → target CC<10)</td>
+                <td>Split VoiceChat (CC=70 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>3</td>
-                <td>Split VoiceChat (CC=70 → target CC<10)</td>
+                <td>Split TaskTicketCard (CC=36 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
@@ -527,19 +527,19 @@ Extra headers:
             </tr>
             <tr>
                 <td>13</td>
-                <td>Split TasksPanel (CC=21 → target CC<10)</td>
-                <td><span class="badge medium">medium</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>14</td>
                 <td>Split processInput (CC=20 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>15</td>
+                <td>14</td>
                 <td>Split formatToolResult (CC=19 → target CC<10)</td>
+                <td><span class="badge medium">medium</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Split TasksPanel (CC=21 → target CC<10)</td>
                 <td><span class="badge medium">medium</span></td>
                 <td>low</td>
             </tr></tbody>
@@ -548,7 +548,7 @@ Extra headers:
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-23 10:21</footer>
+<footer>Generated by code2llm on 2026-03-23 10:35</footer>
 
 <script>
 const evoCtx = document.getElementById('evoChart').getContext('2d');
@@ -558,7 +558,7 @@ new Chart(evoCtx, {
     labels: ['2026-03-21', '2026-03-22', '2026-03-23'],
     datasets: [
       { label: 'CC avg', data: [3.3, 3.6, 3.8], borderColor: '#3b82f6', tension: .3, yAxisID: 'y' },
-      { label: 'Critical', data: [12, 31, 73], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
+      { label: 'Critical', data: [12, 31, 74], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
     ]
   },
   options: {
@@ -579,7 +579,7 @@ new Chart(langCtx, {
   data: {
     labels: ['Python', 'JavaScript', 'Shell'],
     datasets: [{
-      data: [107, 27, 5],
+      data: [107, 28, 5],
       backgroundColor: ['#3572A5', '#f7df1e', '#89e051'],
       borderColor: 'var(--border)', borderWidth: 1
     }]
@@ -597,8 +597,8 @@ const modLinesCtx = document.getElementById('modLinesChart').getContext('2d');
 new Chart(modLinesCtx, {
   type: 'bar',
   data: {
-    labels: ['coverage_html_cb_dd2e7eb5.js', 'tickets.jsx', 'projects.jsx', 'tickets.py', '__init__.py', '__init__.py', 'repair_agent.py', 'frontend.py', '__init__.py', 'entrypoint.sh', '__init__.py', 'browser_profiles.py', '_tickets_api.py', 'tickets.py', 'tasks.jsx'],
-    datasets: [{ label: 'Lines', data: [735, 471, 406, 370, 357, 350, 341, 338, 333, 333, 331, 325, 320, 311, 300],
+    labels: ['coverage_html_cb_dd2e7eb5.js', 'tickets.jsx', 'projects.jsx', 'tickets.py', 'frontend.py', '__init__.py', '__init__.py', 'repair_agent.py', '__init__.py', 'entrypoint.sh', '__init__.py', 'browser_profiles.py', '_tickets_api.py', 'tickets.py', 'tasks.jsx'],
+    datasets: [{ label: 'Lines', data: [735, 471, 406, 370, 363, 357, 350, 341, 333, 333, 331, 325, 320, 311, 300],
       backgroundColor: '#3b82f6'
     }]
   },
@@ -617,8 +617,8 @@ const modFuncsCtx = document.getElementById('modFuncsChart').getContext('2d');
 new Chart(modFuncsCtx, {
   type: 'bar',
   data: {
-    labels: ['coverage_html_cb_dd2e7eb5.js', 'voice.jsx', 'vms.jsx', 'frontend.py', 'home.jsx', 'useDashboardData.js', 'tickets.py', 'tickets.jsx', '__init__.py', 'tools.jsx', 'tickets_ctl.py', 'tasks.jsx', 'clonebox_adapter.py', '_pipeline.py', 'diagnostics_ctl.py'],
-    datasets: [{ label: 'Functions', data: [65, 31, 30, 28, 26, 25, 23, 20, 20, 18, 18, 17, 17, 16, 16],
+    labels: ['coverage_html_cb_dd2e7eb5.js', 'voice.jsx', 'frontend.py', 'vms.jsx', 'home.jsx', 'useDashboardData.js', 'tickets.py', 'tickets.jsx', '__init__.py', 'tools.jsx', 'tickets_ctl.py', 'tasks.jsx', 'clonebox_adapter.py', '_pipeline.py', 'diagnostics_ctl.py'],
+    datasets: [{ label: 'Functions', data: [65, 31, 31, 30, 26, 25, 23, 20, 20, 18, 18, 17, 17, 16, 16],
       backgroundColor: '#22c55e'
     }]
   },

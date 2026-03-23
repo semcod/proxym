@@ -37,6 +37,17 @@ function Dashboard() {
   );
 }
 
-// Render the app
-const root = ReactDOM.createRoot(document.getElementById('root'));
-root.render(<Dashboard />);
+// Render the app (wait for async /config load if present)
+const _startDashboard = async () => {
+  try {
+    if (window.__APP_CONFIG_READY__) {
+      await window.__APP_CONFIG_READY__;
+    }
+  } catch (e) {
+    // ignore — dashboard can still boot with defaults
+  }
+  const root = ReactDOM.createRoot(document.getElementById('root'));
+  root.render(<Dashboard />);
+};
+
+_startDashboard();
