@@ -1,6 +1,8 @@
-# proxy | 86f 11857L | python:61,javascript:20,shell:5
+# proxy | 90f 13165L | python:64,javascript:21,shell:5
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[86]:
+M[90]:
+  TODO/voice_fixed.jsx,613
+  TODO/vscode_api.py,227
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
@@ -11,18 +13,20 @@ M[86]:
   scripts/proxym-voice-chat.py,73
   scripts/proxym-voice-server.sh,64
   scripts/setup.sh,93
-  services/vscode/entrypoint.sh,323
+  services/vscode/entrypoint.sh,333
   src/proxym/__init__.py,3
   src/proxym/accounts/__init__.py,346
-  src/proxym/api/__init__.py,20
+  src/proxym/api/__init__.py,24
   src/proxym/api/_pipeline.py,299
   src/proxym/api/_state.py,84
   src/proxym/api/completions.py,31
-  src/proxym/api/console.py,232
+  src/proxym/api/console.py,170
   src/proxym/api/context_api.py,86
   src/proxym/api/diagnostics.py,628
   src/proxym/api/frontend.py,293
   src/proxym/api/system.py,138
+  src/proxym/api/voice_actions.py,78
+  src/proxym/api/vscode_api.py,198
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
   src/proxym/cli/_client.py,39
@@ -30,20 +34,20 @@ M[86]:
   src/proxym/cli/browser.py,65
   src/proxym/cli/chat.py,215
   src/proxym/cli/dsl.py,254
-  src/proxym/cli/system.py,179
+  src/proxym/cli/system.py,185
   src/proxym/cli/tts.py,85
   src/proxym/cli/vms.py,107
   src/proxym/cli/voice.py,81
   src/proxym/cli/vscode.py,81
-  src/proxym/config.py,125
+  src/proxym/config.py,123
   src/proxym/context/__init__.py,24
   src/proxym/context/_context.py,33
   src/proxym/context/detector.py,208
   src/proxym/context/session.py,144
   src/proxym/context/tool_selector.py,101
   src/proxym/ctl.py,364
-  src/proxym/dashboard/__init__.py,428
-  src/proxym/dashboard/api.js,11
+  src/proxym/dashboard/__init__.py,443
+  src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,76
   src/proxym/dashboard/components/diagnostics.jsx,117
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx,51
@@ -56,12 +60,12 @@ M[86]:
   src/proxym/dashboard/components/models.jsx,40
   src/proxym/dashboard/components/overview.jsx,100
   src/proxym/dashboard/components/ui.jsx,57
-  src/proxym/dashboard/components/vms.jsx,260
-  src/proxym/dashboard/components/voice.jsx,326
+  src/proxym/dashboard/components/vms.jsx,275
+  src/proxym/dashboard/components/voice.jsx,507
   src/proxym/dashboard/hooks/useDashboardData.js,148
   src/proxym/dashboard/panel.jsx,35
   src/proxym/dashboard/utils/formatters.js,34
-  src/proxym/main.py,142
+  src/proxym/main.py,146
   src/proxym/mcp/__init__.py,24
   src/proxym/mcp/client.py,148
   src/proxym/mcp/registry.py,113
@@ -76,7 +80,7 @@ M[86]:
   src/proxym/virt/_config.py,94
   src/proxym/virt/_enums.py,18
   src/proxym/virt/_infra.py,118
-  src/proxym/virt/_lifecycle.py,222
+  src/proxym/virt/_lifecycle.py,224
   src/proxym/virt/_orchestrator.py,94
   src/proxym/virt/_project.py,45
   src/proxym/virt/_snapshot.py,90
@@ -89,25 +93,103 @@ M[86]:
   src/proxym/watch/client.py,4
 D:
   src/proxym/dashboard/components/voice.jsx:
-    e: _SpeechRecognition,VoiceChat,recognitionRef,messagesEndRef,startListening,recognition,transcript,stopListening,speak,utterance,stopSpeaking,sendMessage,r,err,data,content,handler,clearChat
-    _SpeechRecognition()
-    VoiceChat()
-    recognitionRef()
-    messagesEndRef()
-    startListening()
-    recognition()
-    transcript()
-    stopListening()
-    speak()
-    utterance()
-    stopSpeaking()
-    sendMessage()
+    e: vms,running,daily,monthly,logs,ids,routes,ok,fail,accounts,apiCall,r,err,matchDSL,t,m,captured,executeDSL,data,VoiceChat,h,recRef,abortRef,startListening,SR,r,text,stopAll,processInput,dsl,label,reply,ctrl,res,data,msg,name,toolResult,toolReply,textReply,formatToolResult,vms,logs,finish,u,onKey,sc
+    vms()
+    running()
+    daily()
+    monthly()
+    logs()
+    ids()
+    routes()
+    ok()
+    fail()
+    accounts()
+    apiCall()
     r()
     err()
+    matchDSL()
+    t()
+    m()
+    captured()
+    executeDSL()
     data()
-    content()
-    handler()
-    clearChat()
+    VoiceChat()
+    h()
+    recRef()
+    abortRef()
+    startListening()
+    SR()
+    r()
+    text()
+    stopAll()
+    processInput()
+    dsl()
+    label()
+    reply()
+    ctrl()
+    res()
+    data()
+    msg()
+    name()
+    toolResult()
+    toolReply()
+    textReply()
+    formatToolResult()
+    vms()
+    logs()
+    finish()
+    u()
+    onKey()
+    sc()
+  TODO/voice_fixed.jsx:
+    e: vms,running,daily,monthly,logs,ids,routes,ok,fail,accounts,apiCall,r,err,matchDSL,t,m,captured,executeDSL,label,data,VoiceChat,recRef,abortRef,startListening,SR,r,text,stopAll,processInput,dsl,label,reply,ctrl,res,data,msg,name,toolResult,toolReply,textReply,formatToolResult,vms,logs,finish,u,onKey,sc
+    vms()
+    running()
+    daily()
+    monthly()
+    logs()
+    ids()
+    routes()
+    ok()
+    fail()
+    accounts()
+    apiCall()
+    r()
+    err()
+    matchDSL()
+    t()
+    m()
+    captured()
+    executeDSL()
+    label()
+    data()
+    VoiceChat()
+    recRef()
+    abortRef()
+    startListening()
+    SR()
+    r()
+    text()
+    stopAll()
+    processInput()
+    dsl()
+    label()
+    reply()
+    ctrl()
+    res()
+    data()
+    msg()
+    name()
+    toolResult()
+    toolReply()
+    textReply()
+    formatToolResult()
+    vms()
+    logs()
+    finish()
+    u()
+    onKey()
+    sc()
   src/proxym/dashboard/components/logs.jsx:
     e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel,handleCopy,text,ta
     useLogFilter()
@@ -119,6 +201,38 @@ D:
     handleCopy()
     text()
     ta()
+  src/proxym/dashboard/components/vms.jsx:
+    e: _compareByState,_compareByName,_compareByCreated,_compareByLastStarted,_compareBySize,useVMSort,sorted,cmp,r,useVMSelection,handleSelect,next,handleSelectAll,handleBulkAction,vmIds,VMCard,actions,VMsPanel,sel,_formatApiError,detail,handleAction,isDelete,endpoint,res,msg,label,runningCount,stoppedCount,pausedCount
+    _compareByState()
+    _compareByName()
+    _compareByCreated()
+    _compareByLastStarted()
+    _compareBySize()
+    useVMSort()
+    sorted()
+    cmp()
+    r()
+    useVMSelection()
+    handleSelect()
+    next()
+    handleSelectAll()
+    handleBulkAction()
+    vmIds()
+    VMCard()
+    actions()
+    VMsPanel()
+    sel()
+    _formatApiError()
+    detail()
+    handleAction()
+    isDelete()
+    endpoint()
+    res()
+    msg()
+    label()
+    runningCount()
+    stoppedCount()
+    pausedCount()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
     e: DiagRooConfig,ok,badge,DiagProviders
     DiagRooConfig()
@@ -266,37 +380,6 @@ D:
     system_status()
     list_providers()
     get_logs(lines;level)
-  src/proxym/api/console.py:
-    e: _test_alias,routing_test,ollama_status,vm_console
-    _test_alias(alias;model;api_key;proxy_url)
-    routing_test()
-    ollama_status()
-    vm_console(vm_id)
-  src/proxym/dashboard/components/vms.jsx:
-    e: _compareByState,_compareByName,_compareByCreated,_compareByLastStarted,_compareBySize,useVMSort,sorted,cmp,r,useVMSelection,handleSelect,next,handleSelectAll,handleBulkAction,vmIds,VMCard,actions,VMsPanel,sel,handleAction,runningCount,stoppedCount,pausedCount
-    _compareByState()
-    _compareByName()
-    _compareByCreated()
-    _compareByLastStarted()
-    _compareBySize()
-    useVMSort()
-    sorted()
-    cmp()
-    r()
-    useVMSelection()
-    handleSelect()
-    next()
-    handleSelectAll()
-    handleBulkAction()
-    vmIds()
-    VMCard()
-    actions()
-    VMsPanel()
-    sel()
-    handleAction()
-    runningCount()
-    stoppedCount()
-    pausedCount()
   src/proxym/dashboard/components/accounts.jsx:
     e: AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate
     AccountRow()
@@ -429,6 +512,12 @@ Tracks spend ...
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
     _extract_system_text(messages)
+  src/proxym/api/console.py:
+    e: _provider_from_model,routing_test,ollama_status,vm_console
+    _provider_from_model(model)
+    routing_test()
+    ollama_status()
+    vm_console(vm_id)
   src/proxym/dashboard/hooks/useDashboardData.js:
     e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useLogs,refresh,l,useDashboardData,getInitialTab,hash,setTab,handleHashChange,newTab,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,logsHook,refresh,isUp,i
     useHealth()
@@ -591,6 +680,19 @@ Parameters
   src/proxym/dashboard/components/models.jsx:
     e: ModelsTable
     ModelsTable()
+  TODO/vscode_api.py:
+    e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
+    _compose_dir()
+    _run_compose()
+    _is_vscode_running()
+    _get_vscode_port()
+    _wait_for_vscode(port;max_wait)
+    vscode_status()
+    vscode_start()
+    vscode_stop()
+    vscode_restart()
+    vscode_logs(lines)
+    vscode_build()
   scripts/proxym-voice-chat.py:
     e: check_voice_deps,install_voice_deps,main
     check_voice_deps()
@@ -622,6 +724,19 @@ Parameters...
     e: select_tools,_detect_intent
     select_tools(context;analysis;available_servers)
     _detect_intent(analysis)
+  src/proxym/api/vscode_api.py:
+    e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
+    _compose_dir()
+    _run_compose()
+    _is_vscode_running()
+    _get_vscode_port()
+    _wait_for_vscode(port;max_wait)
+    vscode_status()
+    vscode_start()
+    vscode_stop()
+    vscode_restart()
+    vscode_logs(lines)
+    vscode_build()
   src/proxym/watch/__init__.py:
     e: DeltaWatchClient,cli
     DeltaWatchClient: __init__(5),push_delta(0),run(0),close(0)  # Watches a directory and pushes context deltas to the proxy s...
@@ -748,13 +863,17 @@ Parameters...
 
 Populated by ``dete...
   src/proxym/dashboard/api.js:
-    e: _api,_key,_debug,_headers,get,post
+    e: _api,_key,_debug,_headers,_parseBody,ct,get,body,post,payload
     _api()
     _key()
     _debug()
     _headers()
+    _parseBody()
+    ct()
     get()
+    body()
     post()
+    payload()
   src/proxym/dashboard/components/layout.jsx:
     e: DashboardHeader,TabNav
     DashboardHeader()
@@ -777,6 +896,15 @@ Populated by ``dete...
     get_session_store()
     get_context_payload()
     set_context_payload(payload)
+  src/proxym/api/voice_actions.py:
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list
+    vms_list()
+    vms_start(vm_id)
+    vms_stop(vm_id;force)
+    vms_snapshot(vm_id;name)
+    accounts_list(provider;tag)
+    dashboard_costs_summary()
+    logs_list(lines;level)
   src/proxym/api/completions.py:
     e: chat_completions
     chat_completions(request;x_task_tier)
@@ -799,7 +927,6 @@ Populated by ``dete...
   src/proxym/watch/client.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
-  scripts/setup.sh:
   scripts/jetson-entrypoint.sh:
   scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
@@ -807,3 +934,4 @@ Populated by ``dete...
     print()
     print()
     print()
+  scripts/setup.sh:

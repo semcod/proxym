@@ -182,6 +182,15 @@ async def dashboard_voice_jsx():
     )
 
 
+@router.get("/dashboard-tickets.jsx")
+async def dashboard_tickets_jsx():
+    """Serve TicketsPanel component (tickets & sprints management)."""
+    return _serve_file(
+        [os.path.join(_SRC_ROOT, "dashboard", "components", "tickets.jsx")],
+        _MIME_JS, _MIME_JS_UTF8,
+    )
+
+
 @router.get("/dashboard-diag-helpers.jsx")
 async def dashboard_diag_helpers_jsx():
     """Serve diagnostics shared helpers: _diagBadge, _diagWarnBadge, _diagRow."""

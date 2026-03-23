@@ -22,6 +22,7 @@ function Dashboard() {
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
+        {data.tab === "tickets" && <TicketsPanel />}
         {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
         {data.tab === "diagnostics" && <DiagnosticsPanel />}
       </main>

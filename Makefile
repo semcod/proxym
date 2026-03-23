@@ -11,8 +11,8 @@ help:
 	@echo "Server commands:"
 	@echo "  serve         - Start the proxy server (default port 4000)"
 	@echo "  serve-port    - Start on specific port (PORT=4001)"
-	@echo "  dev           - Start development server with reload"
-	@echo "  stop          - Stop all running proxy servers"
+	@echo "  dev           - Start development server with reload in Docker"
+	@echo "  stop          - Stop Docker services for proxym"
 	@echo "  stop-port     - Stop server on specific port (PORT=4001)"
 	@echo "  restart       - Restart the server"
 	@echo "  status        - Check running processes"
@@ -66,30 +66,25 @@ serve-port:
 
 # Development server with reload
 dev:
-	@echo "Starting development server with reload..."
-	@DEV_PORT=$$(.venv/bin/python -c "from proxym.config import get_settings; print(get_settings().dev_port)"); \
-	AI_PORT=$$(.venv/bin/python -c "from proxym.config import get_settings; print(get_settings().port)"); \
-	if [ "$$DEV_PORT" != "$$AI_PORT" ]; then \
-		echo "WARNING: DEV_PORT=$$DEV_PORT differs from AI_PROXY_PORT=$$AI_PORT (Settings.port)."; \
-		echo "         For consistent logs and frontend config, set AI_PROXY_PORT=$$DEV_PORT in .env for dev."; \
-	fi; \
-	echo "Stopping server on port $$DEV_PORT..."; \
-	fuser -k $$DEV_PORT/tcp 2>/dev/null || true; \
-	lsof -ti:$$DEV_PORT | xargs kill -9 2>/dev/null || true; \
-	echo "Port $$DEV_PORT cleared"; \
-	.venv/bin/proxym serve --reload --port $$DEV_PORT
+	@echo "Starting development server with reload in Docker..."
+	@DEV_PORT=$$(grep -m1 '^DEV_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . || echo 4001); \
+	AI_PORT=$$(grep -m1 '^AI_PROXY_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . || echo 4000); \
+	echo "DEV_PORT=$$DEV_PORT AI_PROXY_PORT=$$AI_PORT"; \
+	docker compose --profile dev up -d redis proxy-dev; \
+	echo "✅ Development service started on http://localhost:$$DEV_PORT"; \
+	echo "   Use 'docker compose logs -f proxy-dev' to follow logs if needed"
+	@docker compose --profile dev logs -f --tail=100 proxy-dev
 
 # Development server (alias)
 dev-serve: dev
 
 # Stop all running servers
 stop:
-	@echo "Stopping all Proxym servers..."
-	@pkill -f "proxym serve" || true
-	@pkill -f "proxym.*serve" || true
-	@pkill -f "python.*proxym" || true
-	@echo "Checking for remaining processes..."
-	@ps aux | grep -v grep | grep proxym || echo "No Proxym processes found"
+	@echo "Stopping Proxym Docker services..."
+	@docker compose --profile dev stop proxy proxy-dev redis || true
+	@docker compose --profile vscode stop vscode || true
+	@docker compose --profile webui stop open-webui || true
+	@docker compose ps
 
 # Force stop (kill on port)
 stop-port:
@@ -101,8 +96,8 @@ stop-port:
 
 # Check what's running
 status:
-	@echo "Checking running Proxym processes..."
-	@ps aux | grep -v grep | grep proxym || echo "No Proxym processes found"
+	@echo "Checking running Proxym containers..."
+	@docker compose --profile dev --profile vscode --profile webui ps
 	@echo ""
 	@echo "Checking ports 4000-4002..."
 	@netstat -tlnp 2>/dev/null | grep ":400[0-2]" || echo "No servers on ports 4000-4002"
@@ -228,14 +223,14 @@ up:
 	@echo "   proxym: http://localhost:$$(grep -m1 AI_PROXY_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo 4000)"
 
 down:
-	docker compose down
+	docker compose --profile dev --profile vscode --profile webui down --remove-orphans
 
 # Quick restart
-restart: stop serve
+restart: down up
 
 # Development setup
 setup: install
-	@echo "Setup complete. Use 'make dev' to start development server."
+	@echo "Setup complete. Use 'make up' or 'make dev' to start development server in Docker."
 
 # ── VS Code Web ────────────────────────────────────────────────
 vscode-up:

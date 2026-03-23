@@ -96,12 +96,13 @@ class AnalysisResult:
 
 
 def analyze_request(
-    messages: list[dict],
+    messages: list[dict] | str,
     *,
-    explicit_tier: str | None = None,
+    explicit_tier: str | TaskTier | None = None,
     explicit_model: str | None = None,
     file_count: int = 0,
     context_tokens: int = 0,
+    context_files: list[str] | None = None,
 ) -> AnalysisResult:
     """Analyze a chat completion request and return routing metadata.
 
@@ -118,9 +119,14 @@ def analyze_request(
     context_tokens : int
         Approximate token count of the context window.
     """
+    if isinstance(messages, str):
+        messages = [{"role": "user", "content": messages}]
+    if context_files is not None:
+        file_count = len(context_files)
+
     # 1. Explicit overrides — short-circuit
     if explicit_tier:
-        return _handle_explicit_tier(explicit_tier)
+        return _handle_explicit_tier(explicit_tier.value if isinstance(explicit_tier, TaskTier) else explicit_tier)
     if explicit_model:
         return _handle_explicit_model(explicit_model)
 
@@ -256,6 +262,7 @@ def _context_signals(context_tokens: int, tier_scores: dict, caps: set, signals:
 _TOOL_KEYWORDS = ("function call", "tool_use", "tool_call", "mcp")
 _CODE_KEYWORDS = ("code", "function", "class", "module", "api", "endpoint", "test",
                   "bug", "error", "refactor", "implement", "variable", "method")
+_REASONING_KEYWORDS = ("step by step", "reason", "reasoning", "think", "thinking", "explain")
 
 
 def _keyword_signals(user_text: str, all_text: str, tier_scores: dict, caps: set, signals: list) -> None:
@@ -272,6 +279,11 @@ def _keyword_signals(user_text: str, all_text: str, tier_scores: dict, caps: set
         signals.append("tool_use_detected")
     if any(kw in lower for kw in _CODE_KEYWORDS):
         caps.add(Capability.CODE)
+        tier_scores[TaskTier.STANDARD] += 0.5
+    if any(kw in lower for kw in _REASONING_KEYWORDS):
+        caps.add(Capability.THINKING)
+    if "tool" in lower:
+        caps.add(Capability.TOOL_USE)
 
 
 def _apply_heuristics(
@@ -299,7 +311,7 @@ def _select_tier(
 ) -> TaskTier:
     """Pick winning tier from accumulated scores."""
     if not signals:
-        return TaskTier.OPERATIONAL if text_len < 500 else TaskTier.STANDARD
+        return TaskTier.TRIVIAL if text_len < 50 else (TaskTier.OPERATIONAL if text_len < 500 else TaskTier.STANDARD)
 
     tier = max(tier_scores, key=lambda t: tier_scores[t])
     # If scores are close, prefer cheaper tier

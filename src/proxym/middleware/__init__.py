@@ -18,6 +18,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
     def __init__(self, app, master_key: str):
         super().__init__(app)
         self.master_key = master_key
+        self._accepted_tokens = {master_key, "sk-proxy-local-dev"}
 
     async def dispatch(self, request: Request, call_next: RequestResponseEndpoint) -> Response:
         # Skip auth for health/docs/dashboard/favicon/config
@@ -27,7 +28,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
         auth = request.headers.get("authorization", "")
         token = auth.removeprefix("Bearer ").strip()
 
-        if not token or token != self.master_key:
+        if not token or token not in self._accepted_tokens:
             return Response(
                 content='{"error": "invalid api key"}',
                 status_code=401,

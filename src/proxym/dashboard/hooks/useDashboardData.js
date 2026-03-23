@@ -82,7 +82,7 @@ function useDashboardData() {
   // Read initial tab from URL hash
   const getInitialTab = () => {
     const hash = window.location.hash.replace("#", "");
-    const validTabs = ["overview", "accounts", "models", "vms", "voice", "diagnostics"];
+    const validTabs = ["overview", "accounts", "models", "vms", "tickets", "voice", "diagnostics"];
     return validTabs.includes(hash) ? hash : "overview";
   };
 
@@ -99,7 +99,7 @@ function useDashboardData() {
   useEffect(() => {
     const handleHashChange = () => {
       const newTab = window.location.hash.replace("#", "") || "overview";
-      const validTabs = ["overview", "accounts", "models", "vms", "voice", "diagnostics"];
+      const validTabs = ["overview", "accounts", "models", "vms", "tickets", "voice", "diagnostics"];
       if (validTabs.includes(newTab)) {
         setTabState(newTab);
       }

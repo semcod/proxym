@@ -44,6 +44,42 @@ services:
       retries: 3
       start_period: 10s
 
+  proxy-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: proxym-dev
+    ports:
+      - "${DEV_PORT:-4001}:4000"
+    env_file: .env
+    environment:
+      - REDIS_URL=redis://redis:6379/0
+      - AI_PROXY_PORT=4000
+      - DASHBOARD_API_URL=http://localhost:${DEV_PORT:-4001}
+      - DEFAULT_PROXY_URL=http://localhost:${DEV_PORT:-4001}
+      - PYTHONPATH=/app/src
+      - HOT_RELOAD=true
+    command: ["--host", "0.0.0.0", "--port", "4000", "--reload"]
+    depends_on:
+      redis:
+        condition: service_healthy
+    volumes:
+      - ./src:/app/src:rw
+      - ./frontend:/app/frontend:rw
+      - ./project:/app/project:ro
+      - proxym-data:/app/data
+    networks:
+      - proxym-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:4000/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    profiles:
+      - dev
+
   # ── Redis (cache + semantic search) ─────────────────────────
   redis:
     image: redis/redis-stack:latest

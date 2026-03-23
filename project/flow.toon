@@ -1,6 +1,6 @@
-# proxy/flow | 615 func | 12 pipelines | 10 hub-types | 2026-03-22
+# proxy/flow | 722 func | 12 pipelines | 11 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:3, IO:5, Unknown:4):
+PIPELINES[12] (Core:2, IO:3, Refactor:2, Unknown:5):
   Src [Unknown]: ? → ?
               → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
               → _build_context() → None                 CC=2    mutation
@@ -28,6 +28,42 @@ PIPELINES[12] (Core:3, IO:5, Unknown:4):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 5/6 pure  BOTTLENECK: detect_project(CC=8)
+
+  Todo [Refactor]: ? → ?
+              → VoiceChat()                             CC=68   IO  !! ▶
+              → startListening()                        CC=8    pure
+              → processInput()                          CC=21   cache  !!
+              → executeDSL()                            CC=5    pure
+              → label()                                 CC=2    pure
+              → finish()                                CC=6    pure ■
+              PURITY: 4/6 pure  BOTTLENECK: VoiceChat(CC=68)
+
+  Todo [Refactor]: ? → ?
+              → onKey()                                 CC=4    pure ▶
+              → startListening()                        CC=8    pure
+              → processInput()                          CC=21   cache  !!
+              → executeDSL()                            CC=5    pure
+              → label()                                 CC=2    pure
+              → finish()                                CC=6    pure ■
+              PURITY: 5/6 pure  BOTTLENECK: processInput(CC=21)
+
+  Src [Unknown]: ? → ?
+              → VoiceChat()                             CC=70   IO  !! ▶
+              → h()                                     CC=8    pure
+              → processInput()                          CC=20   cache  !!
+              → label()                                 CC=2    pure
+              → executeDSL()                            CC=4    pure
+              → apiCall()                               CC=6    cache ■
+              PURITY: 3/6 pure  BOTTLENECK: VoiceChat(CC=70)
+
+  Src [Unknown]: ? → ?
+              → onKey()                                 CC=4    pure ▶
+              → startListening()                        CC=8    pure
+              → processInput()                          CC=20   cache  !!
+              → label()                                 CC=2    pure
+              → executeDSL()                            CC=4    pure
+              → apiCall()                               CC=6    cache ■
+              PURITY: 4/6 pure  BOTTLENECK: processInput(CC=20)
 
   Src [Core]: click.Context → Settings
               → vm_ssh(ctx:click.Context, vm_id:str, user:str) CC=1    pure ▶
@@ -69,54 +105,23 @@ PIPELINES[12] (Core:3, IO:5, Unknown:4):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
-  Src [Core]: AnalysisResult → ?
-              → route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision CC=3    mutation ▶
-              → _find_candidates(analysis:AnalysisResult, available_providers:set[str]) → list[ModelSpec] CC=9    pure
-              → models_for_tier(tier:TaskTier, required_caps:frozenset[Capability] | None, available_providers:set[str] | None) → list[ModelSpec] CC=8    mutation
-              → sorted()                                CC=4    pure
-              → cmp()                                   CC=2    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
-
-  Src [IO]: ? → ?
-              → VoiceChat()                             CC=55   IO  !! ▶
-              → startListening()                        CC=5    pure
-              → _SpeechRecognition()                    CC=55   IO  !!
-              → sendMessage()                           CC=11   IO
-              → speak()                                 CC=3    pure ■
-              PURITY: 2/5 pure  BOTTLENECK: VoiceChat(CC=55)
-
-  Src [IO]: ? → ?
-              → handler()                               CC=7    pure ▶
-              → startListening()                        CC=5    pure
-              → _SpeechRecognition()                    CC=55   IO  !!
-              → sendMessage()                           CC=11   IO
-              → speak()                                 CC=3    pure ■
-              PURITY: 3/5 pure  BOTTLENECK: _SpeechRecognition(CC=55)
-
-  Src [Unknown]: click.Context → ?
-              → status(ctx:click.Context, fmt:str)      CC=1    pure ▶
-              → cmd_status(args)                        CC=3    IO
-              → _print_status_human(output:dict) → None CC=5    IO
-              → print()                                 CC=0    IO ■
-              PURITY: 1/4 pure  BOTTLENECK: _print_status_human(CC=5)
-
 
 TRANSFORMS (fan-out ≥10):
-  VoiceChat()                                             fan=47   !! mutation-heavy
-  _SpeechRecognition()                                    fan=46   !! mutation-heavy
+  VoiceChat()                                             fan=52   !! mutation-heavy
+  VoiceChat()                                             fan=52   !! mutation-heavy
   useDashboardData()                                      fan=20   !! side-effects
   run_all_tests(request:Request)                          fan=19   fan=19
   LogPanel()                                              fan=19   fan=19
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
   ollama_status()                                         fan=17   fan=17
-  sendMessage()                                           fan=17   fan=17
+  VMsPanel()                                              fan=17   fan=17
   _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
   analyze_request(messages:list[dict]) → AnalysisResult   fan=15   fan=15
+  processInput()                                          fan=15   fan=15
   sortColumn()                                            fan=15   fan=15
   table()                                                 fan=15   fan=15
   table_body_rows()                                       fan=15   fan=15
-  no_rows()                                               fan=15   fan=15
 
 CONTRACTS:
   Pipeline: Src
@@ -205,6 +210,120 @@ CONTRACTS:
     cmp()
       IN:  ()
       OUT: None
+
+  Pipeline: Todo
+    VoiceChat()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+      SMELL: CC=68 → split
+
+    startListening()
+      IN:  ()
+      OUT: None
+
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=21 → split
+
+    executeDSL()
+      IN:  ()
+      OUT: None
+
+    label()
+      IN:  ()
+      OUT: None
+
+    finish()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Todo
+    onKey()
+      IN:  ()
+      OUT: None
+
+    startListening()
+      IN:  ()
+      OUT: None
+
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=21 → split
+
+    executeDSL()
+      IN:  ()
+      OUT: None
+
+    label()
+      IN:  ()
+      OUT: None
+
+    finish()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    VoiceChat()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+      SMELL: CC=70 → split
+
+    h()
+      IN:  ()
+      OUT: None
+
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=20 → split
+
+    label()
+      IN:  ()
+      OUT: None
+
+    executeDSL()
+      IN:  ()
+      OUT: None
+
+    apiCall()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+
+  Pipeline: Src
+    onKey()
+      IN:  ()
+      OUT: None
+
+    startListening()
+      IN:  ()
+      OUT: None
+
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=20 → split
+
+    label()
+      IN:  ()
+      OUT: None
+
+    executeDSL()
+      IN:  ()
+      OUT: None
+
+    apiCall()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
 
   Pipeline: Src
     vm_ssh(ctx:click.Context, vm_id:str, user:str)
@@ -323,133 +442,41 @@ CONTRACTS:
       SIDE-EFFECT: global(_CLONEBOX_AVAILABLE)
       INVARIANT: raises on invalid input
 
-  Pipeline: Src
-    route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision
-      IN:  analysis:AnalysisResult, explicit_model:str | None
-      OUT: RoutingDecision
-      SIDE-EFFECT: pure
 
-    _find_candidates(analysis:AnalysisResult, available_providers:set[str]) → list[ModelSpec]
-      IN:  analysis:AnalysisResult, available_providers:set[str]
-      OUT: list[ModelSpec]
-
-    models_for_tier(tier:TaskTier, required_caps:frozenset[Capability] | None, available_providers:set[str] | None) → list[ModelSpec]
-      IN:  tier:TaskTier, required_caps:frozenset[Capability] | None, available_providers:set[str] | None
-      OUT: list[ModelSpec]
-      SIDE-EFFECT: pure
-
-    sorted()
-      IN:  ()
-      OUT: None
-      INVARIANT: output is sorted
-
-    cmp()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
-    VoiceChat()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=55 → split
-
-    startListening()
-      IN:  ()
-      OUT: None
-
-    _SpeechRecognition()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=55 → split
-
-    sendMessage()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-
-    speak()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
-    handler()
-      IN:  ()
-      OUT: None
-
-    startListening()
-      IN:  ()
-      OUT: None
-
-    _SpeechRecognition()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=55 → split
-
-    sendMessage()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-
-    speak()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
-    status(ctx:click.Context, fmt:str)
-      IN:  ctx:click.Context, fmt:str
-      OUT: None
-
-    cmd_status(args)
-      IN:  args
-      OUT: None
-      SIDE-EFFECT: IO(print, print, dump)
-
-    _print_status_human(output:dict) → None
-      IN:  output:dict
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(name:print)
-
-
-DATA_TYPES (by cross-function usage) [326 annotated, 3 inferred / 615 functions]:
-  str                  consumed:168 produced:37   !! HUB-TYPE → split interface
-  int                  consumed:29  produced:3    !! HUB-TYPE → split interface
-  dict                 consumed:19  produced:12   !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:4   produced:26 
+DATA_TYPES (by cross-function usage) [345 annotated, 7 inferred / 722 functions]:
+  str                  consumed:170 produced:41   !! HUB-TYPE → split interface
+  int                  consumed:36  produced:5    !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:4   produced:32 
+  bool                 consumed:10  produced:24   !! HUB-TYPE → split interface
+  dict                 consumed:19  produced:13   !! HUB-TYPE → split interface
   click.Context        consumed:29  produced:0    !! HUB-TYPE → split interface
-  bool                 consumed:9   produced:20 
-  str | None           consumed:18  produced:6    !! HUB-TYPE → split interface
+  str | None           consumed:21  produced:6    !! HUB-TYPE → split interface
   list[str]            consumed:15  produced:9    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
   VMConfig             consumed:15  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:10  produced:2    !! HUB-TYPE → split interface
   CloneBoxResult       consumed:0   produced:11   output-heavy
+  Path                 consumed:9   produced:2  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  Path                 consumed:9   produced:0    input-heavy (read-only flow)
   AnalysisResult       consumed:5   produced:3  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  list[BrowserProfile] consumed:0   produced:5    output-heavy
   ProjectContext       consumed:2   produced:3  
+  list[BrowserProfile] consumed:0   produced:5    output-heavy
   Path | None          consumed:2   produced:3  
-  set[str] | None      consumed:4   produced:0    narrow scope
+  dict[str, str]       consumed:2   produced:2    narrow scope
 
   HUB TYPES (consumed ≥10):
-    str → 168 consumers → split into:
+    str → 170 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    int → 29 consumers → split into:
+    int → 36 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    bool → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict → 19 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
     click.Context → 29 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 18 consumers → split into:
+    str | None → 21 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[str] → 15 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -463,21 +490,21 @@ DATA_TYPES (by cross-function usage) [326 annotated, 3 inferred / 615 functions]
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm, _ConfigMixin._inject_vm_config
-  Cache:     get, post, r, stored_list, r
+  IO:        _wait_for_vscode, install_voice_deps, main, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies, _InfraMixin._generate_domain_xml, _SnapshotMixin.delete_vm
+  Cache:     ct, get, post, apiCall, processInput, ctrl, res, stored_list, r, apiCall
   Mutation:  _make_args, DeltaBuffer.__init__, DeltaBuffer.compute_delta, DeltaBuffer._classify_changes, DeltaBuffer._build_diff_text, DeltaBuffer._build_full_context, AuthMiddleware.__init__, detect_all_profiles, _check_clonebox, CloneBoxAdapter.__init__
-  Pure:      check_voice_deps, cli, serve, status, models, chat, accounts, accounts_list, accounts_add, accounts_costs
+  Pure:      _compose_dir, _run_compose, _is_vscode_running, _get_vscode_port, vscode_status, vscode_start, vscode_stop, vscode_restart, vscode_logs, vscode_build
 
   PIPELINE PURITY:
     Src             ██░░ 71% pure
     Src             ██░░ 50% pure
     Src             ███░ 83% pure
+    Todo            ██░░ 66% pure
+    Todo            ███░ 83% pure
+    Src             ██░░ 50% pure
+    Src             ██░░ 66% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
-    Src             ██░░ 60% pure
-    Src             █░░░ 40% pure
-    Src             ██░░ 60% pure
-    Src             █░░░ 25% pure
