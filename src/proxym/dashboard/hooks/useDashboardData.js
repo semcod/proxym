@@ -80,32 +80,69 @@ function useLogs() {
 
 // Helper functions for URL parameters
 const getUrlParams = () => {
-  const params = new URLSearchParams(window.location.search);
+  const params = new URLSearchParams(globalThis.location.search);
   return {
     projectId: params.get('project') || null,
     ticketId: params.get('ticket') || null,
+    toolId: params.get('tool') || null,
+    lastAction: params.get('action') || null,
+    viewMode: params.get('view') || null,
+    context: params.get('context') || null,
   };
 };
 
-const updateUrlParams = (projectId, ticketId) => {
-  const url = new URL(window.location);
+const updateUrlParams = (projectId, ticketId, toolId, lastAction, viewMode, context) => {
+  const url = new URL(globalThis.location);
+  
+  // Update project parameter
   if (projectId) {
     url.searchParams.set('project', projectId);
   } else {
     url.searchParams.delete('project');
   }
+  
+  // Update ticket parameter
   if (ticketId) {
     url.searchParams.set('ticket', ticketId);
   } else {
     url.searchParams.delete('ticket');
   }
-  window.history.replaceState({}, '', url);
+  
+  // Update tool parameter
+  if (toolId) {
+    url.searchParams.set('tool', toolId);
+  } else {
+    url.searchParams.delete('tool');
+  }
+  
+  // Update action parameter
+  if (lastAction) {
+    url.searchParams.set('action', lastAction);
+  } else {
+    url.searchParams.delete('action');
+  }
+  
+  // Update view mode parameter
+  if (viewMode) {
+    url.searchParams.set('view', viewMode);
+  } else {
+    url.searchParams.delete('view');
+  }
+  
+  // Update context parameter
+  if (context) {
+    url.searchParams.set('context', context);
+  } else {
+    url.searchParams.delete('context');
+  }
+  
+  globalThis.history.replaceState({}, '', url);
 };
 
 function useDashboardData() {
   // Read initial tab from URL hash
   const getInitialTab = () => {
-    let hash = window.location.hash.replace("#", "");
+    let hash = globalThis.location.hash.replace("#", "");
     if (hash === "overview") hash = "home";
     const validTabs = ["home", "projects", "tasks", "system", "voice", "accounts", "models", "vms", "tickets", "tools", "diagnostics"];
     return validTabs.includes(hash) ? hash : "home";
@@ -115,37 +152,77 @@ function useDashboardData() {
   const [lastRefresh, setLastRefresh] = useState(null);
   const [selectedProject, setSelectedProject] = useState(getUrlParams().projectId);
   const [selectedTicket, setSelectedTicket] = useState(getUrlParams().ticketId);
+  const [selectedTool, setSelectedTool] = useState(getUrlParams().toolId);
+  const [lastAction, setLastAction] = useState(getUrlParams().lastAction);
+  const [viewMode, setViewMode] = useState(getUrlParams().viewMode);
+  const [context, setContext] = useState(getUrlParams().context);
+
+  // Track navigation history
+  const [navigationHistory, setNavigationHistory] = useState([]);
 
   // Sync tab changes to URL
   const setTab = useCallback((newTab) => {
     setTabState(newTab);
-    window.location.hash = newTab;
-  }, []);
+    setLastAction(`navigate_to_${newTab}`);
+    setContext(newTab);
+    globalThis.location.hash = newTab;
+    
+    // Update navigation history
+    setNavigationHistory(prev => [...prev.slice(-9), {
+      tab: newTab,
+      timestamp: new Date().toISOString(),
+      projectId: selectedProject,
+      ticketId: selectedTicket,
+      toolId: selectedTool
+    }]);
+  }, [selectedProject, selectedTicket, selectedTool]);
 
   // Sync project selection to URL
   const setSelectedProjectWithUrl = useCallback((projectId) => {
     setSelectedProject(projectId);
-    updateUrlParams(projectId, selectedTicket);
-  }, [selectedTicket]);
+    setLastAction('select_project');
+    updateUrlParams(projectId, selectedTicket, selectedTool, 'select_project', viewMode, context);
+  }, [selectedTicket, selectedTool, viewMode, context]);
 
   // Sync ticket selection to URL
   const setSelectedTicketWithUrl = useCallback((ticketId) => {
     setSelectedTicket(ticketId);
-    updateUrlParams(selectedProject, ticketId);
-  }, [selectedProject]);
+    setLastAction('select_ticket');
+    updateUrlParams(selectedProject, ticketId, selectedTool, 'select_ticket', viewMode, context);
+  }, [selectedProject, selectedTool, viewMode, context]);
+
+  // Sync tool selection to URL
+  const setSelectedToolWithUrl = useCallback((toolId) => {
+    setSelectedTool(toolId);
+    setLastAction('select_tool');
+    updateUrlParams(selectedProject, selectedTicket, toolId, 'select_tool', viewMode, context);
+  }, [selectedProject, selectedTicket, viewMode, context]);
+
+  // Update view mode
+  const setViewModeWithUrl = useCallback((newViewMode) => {
+    setViewMode(newViewMode);
+    setLastAction('change_view');
+    updateUrlParams(selectedProject, selectedTicket, selectedTool, 'change_view', newViewMode, context);
+  }, [selectedProject, selectedTicket, selectedTool, context]);
+
+  // Update context
+  const setContextWithUrl = useCallback((newContext) => {
+    setContext(newContext);
+    updateUrlParams(selectedProject, selectedTicket, selectedTool, lastAction, viewMode, newContext);
+  }, [selectedProject, selectedTicket, selectedTool, lastAction, viewMode]);
 
   // Listen to browser back/forward for hash changes
   useEffect(() => {
     const handleHashChange = () => {
-      let newTab = window.location.hash.replace("#", "") || "home";
+      let newTab = globalThis.location.hash.replace("#", "") || "home";
       if (newTab === "overview") newTab = "home";
       const validTabs = ["home", "projects", "tasks", "system", "voice", "accounts", "models", "vms", "tickets", "tools", "diagnostics"];
       if (validTabs.includes(newTab)) {
         setTabState(newTab);
       }
     };
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    globalThis.addEventListener("hashchange", handleHashChange);
+    return () => globalThis.removeEventListener("hashchange", handleHashChange);
   }, []);
 
   // Listen to browser back/forward for URL parameter changes
@@ -154,9 +231,13 @@ function useDashboardData() {
       const params = getUrlParams();
       setSelectedProject(params.projectId);
       setSelectedTicket(params.ticketId);
+      setSelectedTool(params.toolId);
+      setLastAction(params.lastAction);
+      setViewMode(params.viewMode);
+      setContext(params.context);
     };
-    window.addEventListener("popstate", handlePopState);
-    return () => window.removeEventListener("popstate", handlePopState);
+    globalThis.addEventListener("popstate", handlePopState);
+    return () => globalThis.removeEventListener("popstate", handlePopState);
   }, []);
 
   const healthHook = useHealth();
@@ -184,6 +265,11 @@ function useDashboardData() {
     tab, setTab,
     selectedProject, setSelectedProject: setSelectedProjectWithUrl,
     selectedTicket, setSelectedTicket: setSelectedTicketWithUrl,
+    selectedTool, setSelectedTool: setSelectedToolWithUrl,
+    lastAction, setLastAction,
+    viewMode, setViewMode: setViewModeWithUrl,
+    context, setContext: setContextWithUrl,
+    navigationHistory,
     health: healthHook.health,
     connected: healthHook.connected,
     budget: budgetHook.budget,
@@ -192,7 +278,7 @@ function useDashboardData() {
     providers: providersHook.providers,
     accounts: resourcesHook.accounts,
     vms: resourcesHook.vms,
-    context: resourcesHook.context,
+    resourcesContext: resourcesHook.context,
     logs: logsHook.logs,
     logsError: logsHook.logsError,
     logsSource: logsHook.logsSource,

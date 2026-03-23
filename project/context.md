@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 125
-- **Lines**: 35477
-- **Functions**: 1142
+- **Lines**: 35748
+- **Functions**: 1165
 - **Classes**: 106
 - **Avg CC**: 3.5
-- **Critical (CC≥10)**: 64
+- **Critical (CC≥10)**: 67
 
 ## Architecture
 
@@ -42,11 +42,11 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (4 files, 629L, 20 functions)
+### src/proxym/ (4 files, 632L, 20 functions)
 
 - `main.py` — 214L, 2 methods, CC↑10
 - `ctl.py` — 277L, 15 methods, CC↑7
-- `config.py` — 135L, 3 methods, CC↑3
+- `config.py` — 138L, 3 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
 ### src/proxym/accounts/ (1 files, 350L, 20 functions)
@@ -92,7 +92,7 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (11 files, 1685L, 106 functions)
+### src/proxym/dashboard/ (11 files, 1708L, 107 functions)
 
 - `tickets.py` — 370L, 23 methods, CC↑17
 - `panel.jsx` — 53L, 7 methods, CC↑14
@@ -101,13 +101,13 @@
 - `_vms.py` — 175L, 12 methods, CC↑7
 - _6 more files_
 
-### src/proxym/dashboard/components/ (17 files, 3407L, 259 functions)
+### src/proxym/dashboard/components/ (17 files, 3527L, 272 functions)
 
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
 - `diagnostics.jsx` — 149L, 8 methods, CC↑26
 - `voice.jsx` — 245L, 25 methods, CC↑24
-- `projects.jsx` — 440L, 21 methods, CC↑21
+- `projects.jsx` — 457L, 22 methods, CC↑21
 - _12 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
@@ -118,9 +118,9 @@
 - `DiagInfrastructure.jsx` — 28L, 2 methods, CC↑10
 - `helpers.jsx` — 22L, 4 methods, CC↑4
 
-### src/proxym/dashboard/hooks/ (1 files, 150L, 25 functions)
+### src/proxym/dashboard/hooks/ (1 files, 201L, 32 functions)
 
-- `useDashboardData.js` — 150L, 25 methods, CC↑8
+- `useDashboardData.js` — 201L, 32 methods, CC↑9
 
 ### src/proxym/dashboard/utils/ (1 files, 34L, 12 functions)
 
@@ -159,11 +159,11 @@
 - `__init__.py` — 357L, 14 methods, CC↑9
 - `strategy.py` — 265L, 14 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 627L, 29 functions)
+### src/proxym/tools/ (3 files, 665L, 31 functions)
 
-- `__init__.py` — 227L, 9 methods, CC↑7
+- `__init__.py` — 259L, 10 methods, CC↑7
 - `adapters.py` — 184L, 8 methods, CC↑5
-- `executor.py` — 216L, 12 methods, CC↑5
+- `executor.py` — 222L, 13 methods, CC↑5
 
 ### src/proxym/virt/ (13 files, 1601L, 69 functions)
 
@@ -197,6 +197,7 @@
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
 - **AddProjectForm** (function, CC=21) ⚠ split
+- **TaskJobBadge** (function, CC=17) ⚠ split
 - **TasksPanel** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=4.9)
   - `_enrich_local` CC=21 ⚠ split
@@ -221,8 +222,8 @@
 
 Extra headers:
   X
+- **useDashboardData** — fan-out=24: Orchestrates 24 calls
 - **DiagnosticsPanel** — fan-out=22: Orchestrates 22 calls
-- **useDashboardData** — fan-out=20: Orchestrates 20 calls
 - **AddProjectForm** — fan-out=20: Orchestrates 20 calls
 - **LogPanel** — fan-out=19: Orchestrates 19 calls
 
@@ -239,7 +240,7 @@ Extra headers:
 | 7 | Split ProjectRegistry._enrich_local (CC=21 → target CC<10) | medium | low |
 | 8 | Split check_providers_config (CC=15 → target CC<10) | medium | low |
 | 9 | Split VoiceChat (CC=24 → target CC<10) | medium | low |
-| 10 | Split TasksPanel (CC=21 → target CC<10) | medium | low |
+| 10 | Split table (CC=21 → target CC<10) | medium | low |
 
 ## Context for LLM
 

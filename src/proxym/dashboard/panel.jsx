@@ -20,7 +20,7 @@ function Dashboard() {
       <main className="max-w-7xl mx-auto px-6 py-6">
         {/* Main tabs */}
         {data.tab === "home" && <HomeTab health={data.health} connected={data.connected} budget={data.budget} costs={data.costs} />}
-        {data.tab === "projects" && <ProjectsPanel />}
+        {data.tab === "projects" && <ProjectsPanel selectedProject={data.selectedProject} setSelectedProject={data.setSelectedProject} />}
         {data.tab === "tasks" && <TasksPanel />}
         {data.tab === "system" && <SystemPanel />}
         {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
@@ -28,8 +28,8 @@ function Dashboard() {
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
-        {data.tab === "tickets" && <TicketsPanel />}
-        {data.tab === "tools" && <ToolsPanel />}
+        {data.tab === "tickets" && <TicketsPanel selectedTicket={data.selectedTicket} setSelectedTicket={data.setSelectedTicket} />}
+        {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
         {data.tab === "diagnostics" && <DiagnosticsPanel />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />
@@ -40,10 +40,10 @@ function Dashboard() {
 // Render the app (wait for async /config load if present)
 const _startDashboard = async () => {
   try {
-    if (window.__APP_CONFIG_READY__) {
-      await window.__APP_CONFIG_READY__;
+    if (globalThis.__APP_CONFIG_READY__) {
+      await globalThis.__APP_CONFIG_READY__;
     }
-  } catch (e) {
+  } catch {
     // ignore — dashboard can still boot with defaults
   }
   const root = ReactDOM.createRoot(document.getElementById('root'));

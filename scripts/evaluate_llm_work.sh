@@ -81,7 +81,7 @@ BASE="http://localhost:4000"
 AUTH="Authorization: Bearer sk-proxy-local-dev"
 if curl -sf $BASE/health >/dev/null 2>&1; then
   check "GET /health"               "curl -sf $BASE/health"
-  check "GET /v1/models"            "curl -sf $BASE/v1/models"
+  check "GET /v1/models"            "curl -sf -H \"$AUTH\" $BASE/v1/models"
   check "GET /dashboard"            "curl -sf $BASE/dashboard"
   check "GET /dashboard/projects"   "curl -sf $BASE/dashboard/projects"
   check "GET /dashboard/tickets"    "curl -sf $BASE/dashboard/tickets"
@@ -95,15 +95,16 @@ fi
 
 echo ""
 echo "=== Poziom 5: CLI workflow (jeśli serwer działa) ==="
-PROXYM=".venv/bin/proxym"
-if curl -sf $BASE/health >/dev/null 2>&1 && [ -x "$PROXYM" ]; then
+PROXYM_BIN=".venv/bin/proxym"
+PROXYM="$PROXYM_BIN --proxy $BASE --key sk-proxy-local-dev"
+if curl -sf $BASE/health >/dev/null 2>&1 && [ -x "$PROXYM_BIN" ]; then
   # 5a. Skanuj projekty z /home/tom/github/wronai
   check "proxym project scan"       "$PROXYM project scan /home/tom/github/wronai"
   check "proxym project list"       "$PROXYM project list"
 
   # 5b. Utwórz ticket testowy na projekcie proxym
   TICKET_OUT=$($PROXYM ticket add 'Evaluate: test ticket — auto-created by evaluate_llm_work.sh' -p proxym --type task 2>&1)
-  TICKET_ID=$(echo "$TICKET_OUT" | grep -oP '[a-f0-9]{8}' | head -1)
+  TICKET_ID=$(echo "$TICKET_OUT" | grep -oP 'TKT-[A-F0-9]{6}' | head -1)
   if [ -n "$TICKET_ID" ]; then
     echo "  ✅ ticket created: $TICKET_ID"
     PASS=$((PASS+1))
@@ -112,8 +113,8 @@ if curl -sf $BASE/health >/dev/null 2>&1 && [ -x "$PROXYM" ]; then
     FAIL=$((FAIL+1))
   fi
 
-  check "proxym ticket list"         "$PROXYM ticket list"
-  check "proxym ticket board"        "$PROXYM ticket board"
+  check "proxym ticket list"         "$PROXYM ticket list 2>&1"
+  check "proxym ticket board"        "$PROXYM ticket board 2>&1"
 
   # 5c. Observability
   check "proxym obs errors"          "$PROXYM obs errors"
@@ -129,7 +130,7 @@ if curl -sf $BASE/health >/dev/null 2>&1 && [ -x "$PROXYM" ]; then
   # 5f. Multi-project ticket creation
   for proj in clonebox code2llm stts toonic devix; do
     OUT=$($PROXYM ticket add "Evaluate: auto-test docs update for $proj" -p $proj --type docs 2>&1)
-    TID=$(echo "$OUT" | grep -oP '[a-f0-9]{8}' | head -1)
+    TID=$(echo "$OUT" | grep -oP 'TKT-[A-F0-9]{6}' | head -1)
     if [ -n "$TID" ]; then
       echo "  ✅ ticket $proj: $TID"
       PASS=$((PASS+1))
@@ -138,9 +139,6 @@ if curl -sf $BASE/health >/dev/null 2>&1 && [ -x "$PROXYM" ]; then
       FAIL=$((FAIL+1))
     fi
   done
-
-  # 5g. Cleanup — delete test tickets (optional, tickety nie zaśmiecają)
-  # proxym ticket delete $TICKET_ID
 else
   skip "CLI workflow tests" "server not running or proxym not installed"
 fi

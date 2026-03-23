@@ -16,7 +16,11 @@ def _cli_ok_or_connection_error(result):
     if result.exit_code == 0:
         return True
     # Connection refused = no proxy running, acceptable in test env
-    output = (result.output or "") + (getattr(result, "stderr", "") or "")
+    try:
+        stderr = result.stderr or ""
+    except ValueError:
+        stderr = ""
+    output = (result.output or "") + stderr
     exc = result.exception
     if exc and "Connection" in type(exc).__name__:
         return True

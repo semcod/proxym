@@ -280,10 +280,13 @@ def _safe_args(args: tuple, kwargs: dict, include: bool) -> dict[str, Any]:
     if not include:
         return {}
     REDACT = {"api_key", "key", "password", "token", "secret"}
+    SKIP_TYPES = {"Request", "Response", "WebSocket", "BackgroundTasks"}
     safe_kw = {}
     for k, v in kwargs.items():
         if k.lower() in REDACT:
             safe_kw[k] = "***"
+        elif type(v).__name__ in SKIP_TYPES:
+            safe_kw[k] = f"<{type(v).__name__}>"
         else:
             safe_kw[k] = _truncate(v)
     return {"kwargs": safe_kw} if safe_kw else {}
@@ -291,10 +294,15 @@ def _safe_args(args: tuple, kwargs: dict, include: bool) -> dict[str, Any]:
 
 def _truncate(value: Any, max_len: int = 200) -> Any:
     """Skróć duże wartości do logowania."""
-    if isinstance(value, str) and len(value) > max_len:
-        return value[:max_len] + f"... ({len(value)} chars)"
+    if isinstance(value, (str, int, float, bool, type(None))):
+        if isinstance(value, str) and len(value) > max_len:
+            return value[:max_len] + f"... ({len(value)} chars)"
+        return value
     if isinstance(value, (list, tuple)) and len(value) > 10:
         return f"[{len(value)} items]"
     if isinstance(value, dict) and len(value) > 10:
         return f"{{{len(value)} keys}}"
-    return value
+    if isinstance(value, (list, tuple, dict)):
+        return value
+    # Non-serializable objects → type name
+    return f"<{type(value).__name__}>"

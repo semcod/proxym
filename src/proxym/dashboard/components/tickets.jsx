@@ -54,9 +54,13 @@ function useTickets() {
 }
 
 // ── TicketCard ───────────────────────────────────────────────
-function TicketCard({ ticket, onUpdate, sprints }) {
+function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
   const [expanded, setExpanded] = useState(false);
   const [assigning, setAssigning] = useState(false);
+
+  const handleCardClick = () => {
+    onSelect(ticket.id);
+  };
 
   const handleStatusChange = async (newStatus) => {
     await put(`/dashboard/tickets/${ticket.id}`, { status: newStatus });
@@ -70,7 +74,15 @@ function TicketCard({ ticket, onUpdate, sprints }) {
   };
 
   return (
-    <div className="bg-white rounded-lg border border-gray-200 p-4 hover:shadow-md transition-shadow">
+    <button 
+      type="button"
+      className={`bg-white rounded-lg border p-4 hover:shadow-md transition-shadow cursor-pointer text-left w-full ${
+        isSelected ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
+      }`}
+      onClick={handleCardClick}
+      aria-pressed={isSelected}
+      aria-label={`Ticket ${ticket.id}: ${ticket.title}${isSelected ? ' (selected)' : ''}`}
+    >
       <div className="flex items-start justify-between">
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 mb-1">
@@ -85,7 +97,7 @@ function TicketCard({ ticket, onUpdate, sprints }) {
             <p className="text-sm text-gray-500 mt-1">{ticket.description}</p>
           )}
         </div>
-        <button onClick={() => setExpanded(!expanded)} className="text-gray-400 hover:text-gray-600 ml-2">
+        <button onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }} className="text-gray-400 hover:text-gray-600 ml-2">
           {expanded ? "▲" : "▼"}
         </button>
       </div>
@@ -93,7 +105,7 @@ function TicketCard({ ticket, onUpdate, sprints }) {
       <div className="flex items-center gap-2 mt-3 flex-wrap">
         <select
           value={ticket.status}
-          onChange={(e) => handleStatusChange(e.target.value)}
+          onChange={(e) => { e.stopPropagation(); handleStatusChange(e.target.value); }}
           className={`text-xs px-2 py-1 rounded border-0 cursor-pointer ${STATUS_COLORS[ticket.status]}`}
         >
           {TICKET_STATUSES.map(s => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
@@ -106,7 +118,7 @@ function TicketCard({ ticket, onUpdate, sprints }) {
           </span>
         ) : (
           <button
-            onClick={() => setAssigning(!assigning)}
+            onClick={(e) => { e.stopPropagation(); setAssigning(!assigning); }}
             className="text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200"
           >
             + Assign tool
@@ -123,12 +135,23 @@ function TicketCard({ ticket, onUpdate, sprints }) {
       </div>
 
       {assigning && (
-        <div className="mt-3 flex flex-wrap gap-1">
+        <div 
+          className="mt-3 flex flex-wrap gap-1" 
+          role="toolbar"
+          aria-label="Tool assignment options"
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') {
+              e.preventDefault();
+              setAssigning(false);
+            }
+          }}
+        >
           {TOOLS.map(tool => (
             <button
               key={tool}
               onClick={() => handleAssign(tool)}
-              className="text-xs px-2 py-1 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100"
+              className="text-xs px-2 py-1 bg-indigo-50 text-indigo-700 rounded hover:bg-indigo-100 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              aria-label={`Assign ticket to ${tool}`}
             >
               {tool}
             </button>
@@ -146,7 +169,7 @@ function TicketCard({ ticket, onUpdate, sprints }) {
           </div>
         </div>
       )}
-    </div>
+    </button>
   );
 }
 
@@ -197,7 +220,7 @@ function CreateTicketForm({ sprints, onCreated, onCancel }) {
         </select>
         <input className="px-2 py-1 border rounded text-sm" type="number" step="0.5" min="0"
           placeholder="Hours" value={form.estimated_hours || ""}
-          onChange={e => field("estimated_hours", parseFloat(e.target.value) || 0)} />
+          onChange={e => field("estimated_hours", Number.parseFloat(e.target.value) || 0)} />
       </div>
       <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Tags (comma-separated)"
         value={form.tags} onChange={e => field("tags", e.target.value)} />
@@ -255,15 +278,24 @@ function CreateSprintForm({ onCreated, onCancel }) {
 
 // ── SprintCard ───────────────────────────────────────────────
 function SprintCard({ sprint, onSelect, selected }) {
-  const progressColor = sprint.progress_pct >= 100 ? "bg-emerald-500"
-    : sprint.progress_pct >= 50 ? "bg-blue-500" : "bg-amber-500";
+  let progressColor;
+  if (sprint.progress_pct >= 100) {
+    progressColor = "bg-emerald-500";
+  } else if (sprint.progress_pct >= 50) {
+    progressColor = "bg-blue-500";
+  } else {
+    progressColor = "bg-amber-500";
+  }
 
   return (
-    <div
+    <button
+      type="button"
       onClick={() => onSelect(sprint.id === selected ? null : sprint.id)}
-      className={`p-3 rounded-lg border cursor-pointer transition-all ${
+      className={`p-3 rounded-lg border cursor-pointer transition-all text-left w-full ${
         sprint.id === selected ? "border-blue-400 bg-blue-50" : "border-gray-200 bg-white hover:border-gray-300"
       }`}
+      aria-pressed={sprint.id === selected}
+      aria-label={`Sprint ${sprint.name}${sprint.id === selected ? ' (selected)' : ''}`}
     >
       <div className="flex items-center justify-between">
         <h4 className="font-medium text-sm">{sprint.name}</h4>
@@ -287,12 +319,12 @@ function SprintCard({ sprint, onSelect, selected }) {
           {sprint.start_date} → {sprint.end_date || "..."}
         </div>
       )}
-    </div>
+    </button>
   );
 }
 
 // ── TicketsPanel (main) ──────────────────────────────────────
-function TicketsPanel() {
+function TicketsPanel({ selectedTicket, setSelectedTicket }) {
   const { tickets, sprints, loading, refresh } = useTickets();
   const [showCreateTicket, setShowCreateTicket] = useState(false);
   const [showCreateSprint, setShowCreateSprint] = useState(false);
@@ -444,7 +476,14 @@ function TicketsPanel() {
               </h5>
               <div className="space-y-2">
                 {(boardColumns[status] || []).map(t => (
-                  <TicketCard key={t.id} ticket={t} onUpdate={refresh} sprints={sprints} />
+                  <TicketCard 
+                    key={t.id} 
+                    ticket={t} 
+                    onUpdate={refresh} 
+                    sprints={sprints}
+                    isSelected={selectedTicket === t.id}
+                    onSelect={setSelectedTicket}
+                  />
                 ))}
               </div>
             </div>
@@ -461,7 +500,14 @@ function TicketsPanel() {
             </Card>
           ) : (
             filtered.map(t => (
-              <TicketCard key={t.id} ticket={t} onUpdate={refresh} sprints={sprints} />
+              <TicketCard 
+                key={t.id} 
+                ticket={t} 
+                onUpdate={refresh} 
+                sprints={sprints}
+                isSelected={selectedTicket === t.id}
+                onSelect={setSelectedTicket}
+              />
             ))
           )}
         </div>

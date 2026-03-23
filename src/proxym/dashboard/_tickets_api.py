@@ -120,16 +120,30 @@ async def list_tickets(
 
 def _get_jobs_by_ticket(ticket_ids: list[str]) -> dict[str, dict | None]:
     """Return latest job summary for each ticket_id."""
+    import structlog
+    _log = structlog.get_logger()
     try:
         from proxym.tools.executor import ToolExecutor
         executor = ToolExecutor.get()
-    except Exception:
+        _log.debug("enrich_jobs", executor_id=id(executor), total_jobs=len(executor._jobs))
+    except Exception as exc:
+        _log.warning("enrich_jobs_no_executor", error=str(exc))
         return {}
     result = {}
     for tid in ticket_ids:
-        jobs = executor.get_jobs_for_ticket(tid)
-        if jobs:
-            result[tid] = jobs[0].summary()
+        try:
+            jobs = executor.get_jobs_for_ticket(tid)
+            if jobs:
+                result[tid] = jobs[0].summary()
+        except AttributeError:
+            # Fallback: method may not exist if module partially reloaded
+            for j in executor._jobs.values():
+                if j.ticket_id == tid:
+                    result[tid] = j.summary()
+                    break
+        except Exception:
+            pass
+    _log.debug("enrich_jobs_result", matched=len(result), total_tickets=len(ticket_ids))
     return result
 
 
