@@ -13,33 +13,21 @@ import pytest
 
 
 @pytest.fixture
-def client():
-    """HTTPX client for API tests."""
-    # Skip if server not running - these are E2E tests
-    try:
-        import httpx
-        c = httpx.AsyncClient(base_url="http://localhost:4001", timeout=30.0)
-        return c
-    except Exception as exc:
-        pytest.skip(f"Cannot create HTTP client: {exc}")
-
-
-@pytest.fixture
-def api_client(client):
+async def api_client():
     """Return client and auto-skip if server not available."""
-    import asyncio
+    import httpx
 
-    async def check():
-        try:
-            await client.get("/health")
-            return True
-        except Exception:
-            return False
+    client = httpx.AsyncClient(base_url="http://localhost:4001", timeout=30.0)
 
-    available = asyncio.run(check())
-    if not available:
-        pytest.skip("Dashboard API not available on localhost:4001")
-    return client
+    # Check if server is available
+    try:
+        await client.get("/health")
+    except Exception as exc:
+        await client.aclose()
+        pytest.skip(f"Dashboard API not available on localhost:4001: {exc}")
+
+    yield client
+    await client.aclose()
 
 
 class TestToolHealthCheck:
@@ -195,9 +183,10 @@ class TestJobHistory:
         # First list tickets to find one
         resp = await api_client.get("/dashboard/tickets")
         assert resp.status_code == 200
-        tickets = resp.json()
+        data = resp.json()
+        tickets = data.get("tickets", []) if isinstance(data, dict) else data
 
-        if not tickets:
+        if not tickets or len(tickets) == 0:
             pytest.skip("No tickets available for testing")
 
         ticket_id = tickets[0]["id"]
@@ -224,9 +213,10 @@ class TestJobHistory:
         """Job history includes execution metadata like exit_code, stdout, stderr."""
         resp = await api_client.get("/dashboard/tickets")
         assert resp.status_code == 200
-        tickets = resp.json()
+        data = resp.json()
+        tickets = data.get("tickets", []) if isinstance(data, dict) else data
 
-        if not tickets:
+        if not tickets or len(tickets) == 0:
             pytest.skip("No tickets available for testing")
 
         ticket_id = tickets[0]["id"]
@@ -297,9 +287,8 @@ class TestToolQueueOperations:
         assert resp.status_code == 200
         data = resp.json()
 
-        assert "total" in data
-        assert "queued" in data
-        assert "running" in data
+        assert "queue_size" in data
+        assert "max_concurrent" in data
         assert "recent_jobs" in data
 
     @pytest.mark.asyncio

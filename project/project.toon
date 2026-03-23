@@ -1,6 +1,6 @@
-# proxy | 232f 42796L | python:203/javascript:29
+# proxy | 233f 42850L | python:203/javascript:30
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[232]:
+M[233]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -23,7 +23,7 @@ M[232]:
   src/proxym/api/console.py,137
   src/proxym/api/context_api.py,129
   src/proxym/api/diagnostics.py,182
-  src/proxym/api/frontend.py,162
+  src/proxym/api/frontend.py,163
   src/proxym/api/observability_api.py,59
   src/proxym/api/system.py,93
   src/proxym/api/voice_actions.py,92
@@ -83,14 +83,15 @@ M[232]:
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
   src/proxym/dashboard/components/home.jsx,241
+  src/proxym/dashboard/components/human.jsx,298
   src/proxym/dashboard/components/layout.jsx,53
   src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,171
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/projects.jsx,409
-  src/proxym/dashboard/components/setup.jsx,488
-  src/proxym/dashboard/components/system.jsx,128
-  src/proxym/dashboard/components/tasks.jsx,1033
+  src/proxym/dashboard/components/setup.jsx,487
+  src/proxym/dashboard/components/system.jsx,124
+  src/proxym/dashboard/components/tasks.jsx,791
   src/proxym/dashboard/components/tickets.jsx,1102
   src/proxym/dashboard/components/tools.jsx,1167
   src/proxym/dashboard/components/ui.jsx,50
@@ -117,7 +118,7 @@ M[232]:
   src/proxym/dashboard/utils/formatters.js,28
   src/proxym/main.py,168
   src/proxym/mcp/__init__.py,19
-  src/proxym/mcp/_helpers.py,15
+  src/proxym/mcp/_helpers.py,14
   src/proxym/mcp/_tools_accounts.py,51
   src/proxym/mcp/_tools_system.py,86
   src/proxym/mcp/_tools_tickets.py,170
@@ -772,7 +773,7 @@ D:
     snapshot_vm(vm_id:str;name:str='')
     switch_project(vm_id:str;req:SwitchProjectReq)
   src/proxym/dashboard/api.js:
-    e: _api,_headers,_key,_debug
+    e: _debug,_headers,_key,_api
     _api()
     _key()
     _debug()
@@ -782,7 +783,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountRow,AccountsPanel
+    e: AccountsPanel,AccountRow,NewAccountForm
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -794,7 +795,7 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -802,16 +803,16 @@ D:
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagVSCode,DiagProxy
+    e: DiagProxy,DiagVSCode
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagRow,_diagBadge
+    e: _diagBadge,_diagWarnBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: useQuickDo,BudgetMiniCard,_ticketToEvent,_jobIcon,_jobToEvent,QueueMiniCard,ActivityRow,QuickDoFeedback
+    e: HomeTab,_fmtTime,ActivityRow,QuickDo,QueueMiniCard,_ticketToEvent,RecentActivity,_jobToEvent
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -820,8 +821,12 @@ D:
     BudgetMiniCard()
     QueueMiniCard()
     _jobIcon(status)
+  src/proxym/dashboard/components/human.jsx:
+    e: useHumanTasks,HumanTaskPanel
+    useHumanTasks()
+    HumanTaskPanel()
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
@@ -834,14 +839,14 @@ D:
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: SystemCard,BudgetCards,CostSummary,ProvidersCard,OverviewTab
+    e: SystemCard,BudgetCards,CostSummary,OverviewTab,ProvidersCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: AddProjectForm,ProjectsPanel,ProjectTicketRow,ProjectMeta,useProjects,ProjectQuickTask,ProjectCard,ProjectTicketList
+    e: ProjectHeader,ProjectCard,useProjects,ProjectTicketRow,AddProjectForm,ProjectTicketList,ProjectMeta,ProjectsPanel
     useProjects()
     ProjectHeader()
     ProjectMeta()
@@ -851,18 +856,18 @@ D:
     ProjectCard()
     AddProjectForm()
   src/proxym/dashboard/components/setup.jsx:
-    e: _setupReadStorage,_setupEnvSnippet,SetupPanel,_setupWriteStorage,_setupCommandBlock
+    e: _setupEnvSnippet,_setupWriteStorage,_setupReadStorage,_setupCommandBlock,SetupPanel
     _setupReadStorage()
     _setupWriteStorage(state)
     _setupCommandBlock(values)
     _setupEnvSnippet(values;secretValues)
     SetupPanel()
   src/proxym/dashboard/components/system.jsx:
-    e: SystemPanel,useSystemData
+    e: useSystemData,SystemPanel
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskCardHeader,_humanRequestLabel,TableExport,TaskCardMeta,TaskInlineLogs,TaskJobBadge,TaskTicketCard,TasksPanel
+    e: TaskJobBadge,TaskCardHeader,TaskJobResult,TaskJobError,TaskStatusActions,QueueBar,_extractTags,QuickTaskCreator
     TableExport()
     useTasksData()
     TaskCardHeader()
@@ -872,7 +877,7 @@ D:
     TaskJobError()
     TaskJobResult()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateSprintForm,TicketCard,CreateTicketForm,TicketExportMenu,SprintCard,TicketHistoryItem,TicketDetailPanel,useTickets
+    e: CreateTicketForm,SprintCard,TicketExportMenu,TicketsPanel,MilestoneCard,TicketCard,CreateMilestoneForm,_ticketExportDownload
     useTickets()
     TicketCard()
     CreateMilestoneForm()
@@ -882,7 +887,7 @@ D:
     MilestoneCard()
     _ticketExportCSV(rows)
   src/proxym/dashboard/components/tools.jsx:
-    e: useTools,ToolHealthPanel,ToolsPanel,TableExport,JobRow,JobDetailsPanel,TicketDispatchTable,QueueSummary
+    e: TicketDispatchTable,JobDetailsPanel,QueueSummary,ToolCard,JobRow,ToolsPanel,TableExport,useTools
     TableExport()
     useTools()
     ToolCard()
@@ -892,7 +897,7 @@ D:
     QueueSummary()
     ToolHealthPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,CostBar,StateBadge,StatusBadge
+    e: StateBadge,StatusBadge,Card,CostBar
     StatusBadge()
     CostBar()
     Card()
@@ -904,7 +909,7 @@ D:
     CreateUserForm()
     UsersPanel()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByName,VMsPanel,_compareBySize,VMCard,_compareByCreated,_compareByLastStarted,useVMSelection,useVMSort
+    e: VMsPanel,_compareBySize,_compareByName,_compareByCreated,_compareByState,_compareByLastStarted,VMCard,useVMSelection
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -914,7 +919,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: VoiceHistoryBox,VoiceBubbles,VoiceHeader,_createRecognizer,VoiceChat,_roleLabelStyle,_speakTTS,_bubbleStyle
+    e: _bubbleStyle,_createRecognizer,VoiceHistoryBox,VoiceChat,VoiceHeader,VoiceCommands,_roleLabelStyle,_speakTTS
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -924,7 +929,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: _callLLM,_buildMessages,apiCall,formatToolResult,setVoiceCredentials,processVoiceInput,_handleDSL,matchDSL
+    e: _handleToolCalls,setVoiceCredentials,_handleDSL,executeDSL,apiCall,formatToolResult,processVoiceInput,matchDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -934,7 +939,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useResources,useDashboardData,useProviders,useLogs,useModels,useBudget,useHealth
+    e: useBudget,useLogs,useModels,useResources,useProviders,useDashboardData,useHealth
     useHealth()
     useBudget()
     useModels()
@@ -1022,7 +1027,7 @@ D:
     User: summary(0)  # A user in the system, identified by g...
     UserManager: get(1),reset(0),__init__(1),_discover_git_user(0),create_user(1)  # In-memory user store with SQLite pers...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDate,formatDuration,formatSize
+    e: formatSize,formatDuration,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)

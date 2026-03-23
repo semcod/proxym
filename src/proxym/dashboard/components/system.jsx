@@ -49,7 +49,6 @@ function SystemPanel({ initialSection = "overview" }) {
           { id: "overview", label: "Overview" },
           { id: "models", label: `Models (${models.length})` },
           { id: "diagnostics", label: "Diagnostics" },
-          { id: "human", label: "Human" },
         ].map(s => (
           <button key={s.id} onClick={() => setSection(s.id)}
             className={`px-3 py-1.5 text-sm rounded-lg font-medium transition-colors ${
@@ -137,10 +136,6 @@ function SystemPanel({ initialSection = "overview" }) {
       {/* Diagnostics section — reuse existing panel */}
       {section === "diagnostics" && (
         <DiagnosticsPanel />
-      )}
-
-      {section === "human" && (
-        <HumanTaskPanel />
       )}
     </div>
   );
