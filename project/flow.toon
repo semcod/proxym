@@ -1,4 +1,4 @@
-# proxy/flow | 1025 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1035 func | 12 pipelines | 11 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
@@ -38,24 +38,6 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → sorted()                                CC=4    pure
               → cmp()                                   CC=2    pure ■
               PURITY: 4/6 pure  BOTTLENECK: detect_project(CC=8)
-
-  Src [Unknown]: ? → ?
-              → VoiceChat()                             CC=70   IO  !! ▶
-              → h()                                     CC=8    pure
-              → processInput()                          CC=20   cache  !!
-              → label()                                 CC=2    pure
-              → executeDSL()                            CC=4    pure
-              → apiCall()                               CC=6    cache ■
-              PURITY: 3/6 pure  BOTTLENECK: VoiceChat(CC=70)
-
-  Src [Unknown]: ? → ?
-              → onKey()                                 CC=4    pure ▶
-              → startListening()                        CC=8    pure
-              → processInput()                          CC=20   cache  !!
-              → label()                                 CC=2    pure
-              → executeDSL()                            CC=4    pure
-              → apiCall()                               CC=6    cache ■
-              PURITY: 4/6 pure  BOTTLENECK: processInput(CC=20)
 
   Src [Unknown]: str | None → ?
               → board(sprint_id:str | None) → dict[str, list[dict]] CC=3    pure ▶
@@ -105,6 +87,22 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
 
+  Src [Unknown]: ? → ?
+              → VoiceChat()                             CC=70   IO  !! ▶
+              → h()                                     CC=8    pure
+              → processInput()                          CC=20   cache  !!
+              → label()                                 CC=2    pure
+              → finish()                                CC=6    pure ■
+              PURITY: 3/5 pure  BOTTLENECK: VoiceChat(CC=70)
+
+  Src [Unknown]: ? → ?
+              → onKey()                                 CC=4    pure ▶
+              → startListening()                        CC=8    pure
+              → processInput()                          CC=20   cache  !!
+              → label()                                 CC=2    pure
+              → finish()                                CC=6    pure ■
+              PURITY: 4/5 pure  BOTTLENECK: processInput(CC=20)
+
 
 TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=54   !! mutation-heavy
@@ -121,7 +119,7 @@ TRANSFORMS (fan-out ≥10):
   ollama_status()                                         fan=17   fan=17
   VMsPanel()                                              fan=17   fan=17
   ProjectCard() → AnalysisResult                          fan=17   fan=17
-  _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
+  scan_directory(root:str) → list[Project]                fan=15   PIPELINE:ProjectRegistry.entry
 
 CONTRACTS:
   Pipeline: Src
@@ -239,64 +237,6 @@ CONTRACTS:
     cmp()
       IN:  ()
       OUT: None
-
-  Pipeline: Src
-    VoiceChat()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: IO(calls:IO)
-      SMELL: CC=70 → split
-
-    h()
-      IN:  ()
-      OUT: None
-
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=20 → split
-
-    label()
-      IN:  ()
-      OUT: None
-
-    executeDSL()
-      IN:  ()
-      OUT: None
-
-    apiCall()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-
-  Pipeline: Src
-    onKey()
-      IN:  ()
-      OUT: None
-
-    startListening()
-      IN:  ()
-      OUT: None
-
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=20 → split
-
-    label()
-      IN:  ()
-      OUT: None
-
-    executeDSL()
-      IN:  ()
-      OUT: None
-
-    apiCall()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
 
   Pipeline: Src
     board(sprint_id:str | None) → dict[str, list[dict]]
@@ -440,37 +380,85 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
+  Pipeline: Src
+    VoiceChat()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: IO(calls:IO)
+      SMELL: CC=70 → split
 
-DATA_TYPES (by cross-function usage) [579 annotated, 10 inferred / 1025 functions]:
-  str                  consumed:295 produced:42   !! HUB-TYPE → split interface
+    h()
+      IN:  ()
+      OUT: None
+
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=20 → split
+
+    label()
+      IN:  ()
+      OUT: None
+
+    finish()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    onKey()
+      IN:  ()
+      OUT: None
+
+    startListening()
+      IN:  ()
+      OUT: None
+
+    processInput()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: cache(calls:cache)
+      SMELL: CC=20 → split
+
+    label()
+      IN:  ()
+      OUT: None
+
+    finish()
+      IN:  ()
+      OUT: None
+
+
+DATA_TYPES (by cross-function usage) [579 annotated, 11 inferred / 1035 functions]:
+  str                  consumed:300 produced:43   !! HUB-TYPE → split interface
   click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
-  str | None           consumed:66  produced:7    !! HUB-TYPE → split interface
+  str | None           consumed:74  produced:7    !! HUB-TYPE → split interface
   int                  consumed:49  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:15  produced:29   !! HUB-TYPE → split interface
   dict                 consumed:26  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:17  produced:12   !! HUB-TYPE → split interface
   float                consumed:22  produced:3    !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:9   produced:8  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:9  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   Project              consumed:2   produced:4  
+  list[str] | None     consumed:6   produced:0    input-heavy (read-only flow)
   list[Ticket]         consumed:2   produced:4  
-  dict[str, str]       consumed:2   produced:3  
 
   HUB TYPES (consumed ≥10):
-    str → 295 consumers → split into:
+    str → 300 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 101 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 66 consumers → split into:
+    str | None → 74 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 49 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -488,8 +476,8 @@ DATA_TYPES (by cross-function usage) [579 annotated, 10 inferred / 1025 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, get_logs, list_tools, TicketManager._save, TicketManager._load, remove_project, ProjectRegistry._enrich_local, ProjectRegistry._save
-  Cache:     ct, get, post, r, stored_list, apiCall, processInput, ctrl, res
+  IO:        install_voice_deps, main, main, get_logs, list_tools, TicketManager._save, TicketManager._load, ProjectRegistry._enrich_local, ProjectRegistry._save, ProjectRegistry._load
+  Cache:     ct, get, post, put, r, apiCall, r, processInput, ctrl, res
   Mutation:  _make_args, get_settings, _accounts, _vms, list_providers, _accounts, cost_detailed, Ticket.__init__, TicketManager.__init__, TicketManager.add_comment
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
@@ -498,11 +486,11 @@ SIDE_EFFECTS:
     Src             ██░░ 71% pure
     Src             ███░ 83% pure
     Src             ██░░ 66% pure
-    Src             ██░░ 50% pure
-    Src             ██░░ 66% pure
     Src             ████ 100% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
     Src             █░░░ 40% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
+    Src             ██░░ 60% pure
+    Src             ███░ 80% pure

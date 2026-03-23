@@ -1,23 +1,29 @@
-# proxy | 173f 30823L | python:151/javascript:22
+# proxy | 181f 30964L | python:157/javascript:24
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[173]:
-  TODO/seed_sprint8.py,202
-  TODO/test_tool_health.py,272
+M[181]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
   project/examples/quickstart.py,7
   scripts/proxym-voice-chat.py,57
+  scripts/seed_sprint8.py,202
+  scripts/test_tool_health_draft.py,272
   src/proxym/__init__.py,2
   src/proxym/accounts/__init__.py,295
   src/proxym/api/__init__.py,21
+  src/proxym/api/_diag_agent.py,176
+  src/proxym/api/_diag_common.py,15
+  src/proxym/api/_diag_providers.py,46
+  src/proxym/api/_diag_proxy.py,50
+  src/proxym/api/_diag_roo.py,67
+  src/proxym/api/_diag_vscode.py,110
   src/proxym/api/_pipeline.py,245
   src/proxym/api/_state.py,68
   src/proxym/api/completions.py,223
   src/proxym/api/console.py,137
   src/proxym/api/context_api.py,130
-  src/proxym/api/diagnostics.py,601
-  src/proxym/api/frontend.py,255
+  src/proxym/api/diagnostics.py,178
+  src/proxym/api/frontend.py,269
   src/proxym/api/observability_api.py,59
   src/proxym/api/system.py,94
   src/proxym/api/voice_actions.py,92
@@ -59,12 +65,12 @@ M[173]:
   src/proxym/dashboard/__init__.py,24
   src/proxym/dashboard/_accounts.py,81
   src/proxym/dashboard/_costs.py,57
-  src/proxym/dashboard/_projects_api.py,137
+  src/proxym/dashboard/_projects_api.py,142
   src/proxym/dashboard/_system.py,105
   src/proxym/dashboard/_tickets_api.py,237
   src/proxym/dashboard/_tools_api.py,122
   src/proxym/dashboard/_vms.py,136
-  src/proxym/dashboard/api.js,23
+  src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,66
   src/proxym/dashboard/components/diagnostics.jsx,131
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx,47
@@ -81,7 +87,9 @@ M[173]:
   src/proxym/dashboard/components/tools.jsx,215
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,244
-  src/proxym/dashboard/components/voice.jsx,485
+  src/proxym/dashboard/components/voice.jsx,271
+  src/proxym/dashboard/components/voice_engine.jsx,67
+  src/proxym/dashboard/components/voice_schemas.jsx,182
   src/proxym/dashboard/hooks/useDashboardData.js,128
   src/proxym/dashboard/panel.jsx,26
   src/proxym/dashboard/tickets.py,308
@@ -158,7 +166,7 @@ M[173]:
   tests/test_lifecycle.py,169
   tests/test_mcp.py,182
   tests/test_observability.py,100
-  tests/test_project_e2e.py,439
+  tests/test_project_e2e.py,453
   tests/test_projects.py,103
   tests/test_prompt_builder.py,98
   tests/test_repair_agent.py,127
@@ -175,20 +183,6 @@ M[173]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
-  TODO/seed_sprint8.py:
-    i: argparse,sys,httpx
-    e: BASE,KEY,HEADERS,SPRINT,TICKETS,main
-    main()
-  TODO/test_tool_health.py:
-    i: shutil,subprocess,os,pytest
-    e: PROXY_BASE,VSCODE_BASE,PROXY_KEY,TestLocalTools,TestProxyRunning,TestVSCodeWebRunning,TestProviderConfig,TestDockerContainers
-    TestLocalTools: test_python_version(0),test_docker_available(0),test_docker_compose_available(0),test_git_available(0),test_ruff_available(0)  # Sprawdź czy wymagane CLI narzędzia są...
-    TestProxyRunning: _require_proxy(0),test_health_ok(0),test_models_registered(0),test_budget_endpoint(0),test_dashboard_html_loads(0)  # Sprawdź czy proxym proxy działa.
-    TestVSCodeWebRunning: _require_vscode(0),test_login_page_loads(0),test_healthz(0)  # Sprawdź czy VS Code Web odpowiada.
-    TestProviderConfig: _require_proxy(0),test_at_least_one_provider(0),test_routing_dry_run(0)  # Sprawdź czy co najmniej jeden provide...
-    TestDockerContainers: _require_docker(0),_running_containers(0),test_proxy_container_running(0),test_vscode_container_running(0)  # Sprawdź status kontenerów Docker.
-    _is_port_open(host:str;port:int;timeout:float=2.0)->bool
-    _http_get(url:str;timeout:float=3.0)
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
@@ -200,6 +194,20 @@ D:
     check_voice_deps()
     install_voice_deps()
     main()
+  scripts/seed_sprint8.py:
+    i: argparse,sys,httpx
+    e: BASE,KEY,HEADERS,SPRINT,TICKETS,main
+    main()
+  scripts/test_tool_health_draft.py:
+    i: shutil,subprocess,os,pytest
+    e: PROXY_BASE,VSCODE_BASE,PROXY_KEY,TestLocalTools,TestProxyRunning,TestVSCodeWebRunning,TestProviderConfig,TestDockerContainers
+    TestLocalTools: test_python_version(0),test_docker_available(0),test_docker_compose_available(0),test_git_available(0),test_ruff_available(0)  # Sprawdź czy wymagane CLI narzędzia są...
+    TestProxyRunning: _require_proxy(0),test_health_ok(0),test_models_registered(0),test_budget_endpoint(0),test_dashboard_html_loads(0)  # Sprawdź czy proxym proxy działa.
+    TestVSCodeWebRunning: _require_vscode(0),test_login_page_loads(0),test_healthz(0)  # Sprawdź czy VS Code Web odpowiada.
+    TestProviderConfig: _require_proxy(0),test_at_least_one_provider(0),test_routing_dry_run(0)  # Sprawdź czy co najmniej jeden provide...
+    TestDockerContainers: _require_docker(0),_running_containers(0),test_proxy_container_running(0),test_vscode_container_running(0)  # Sprawdź status kontenerów Docker.
+    _is_port_open(host:str;port:int;timeout:float=2.0)->bool
+    _http_get(url:str;timeout:float=3.0)
   src/proxym/accounts/__init__.py:
     i: json,time,uuid,structlog,dataclasses.{asdict,dataclass,field},enum.Enum,pathlib.Path,typing.Any
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
@@ -208,6 +216,33 @@ D:
     AccountCredentials: to_safe_dict(0)  # Credentials for a single provider acc...
     UsageMetrics: record(3)  # Tracked usage for a single account.
     AccountLimits: is_over_budget(1),budget_remaining(1)  # Provider-imposed and user-defined lim...
+  src/proxym/api/_diag_agent.py:
+    i: asyncio,shutil,subprocess,httpx,proxym.api._diag_common.INTERNAL_PORT,proxym.api._diag_providers.check_providers_config,proxym.api._diag_proxy.check_llm_proxy,proxym.api._diag_roo.check_roo_cline_config,proxym.api._diag_vscode.CONFLICTING_EXTENSIONS,typing.Any
+    e: check_copilot_conflict,check_agent_setup,test_agent_completion
+    check_copilot_conflict()->dict[str, Any]
+    check_agent_setup(base_url:str)->dict[str, Any]
+    test_agent_completion()->dict[str, Any]
+  src/proxym/api/_diag_common.py:
+    i: httpx
+    e: INTERNAL_PORT
+    _probe_first_ok(urls:list[str])->tuple[str | None, httpx.Response | None, str | None]
+  src/proxym/api/_diag_providers.py:
+    i: proxym.config.get_settings,typing.Any
+    e: check_providers_config
+    check_providers_config()->dict[str, Any]
+  src/proxym/api/_diag_proxy.py:
+    i: httpx,proxym.api._diag_common.INTERNAL_PORT,proxym.config.get_settings,typing.Any
+    e: check_llm_proxy
+    check_llm_proxy(base_url:str)->dict[str, Any]
+  src/proxym/api/_diag_roo.py:
+    i: asyncio,json,shutil,subprocess,pathlib.Path,typing.Any
+    e: check_roo_cline_config
+    check_roo_cline_config()->dict[str, Any]
+  src/proxym/api/_diag_vscode.py:
+    i: asyncio,shutil,subprocess,proxym.api._diag_common._probe_first_ok,proxym.config.get_settings,typing.Any
+    e: _REQUIRED_EXTENSIONS,_OPEN_VSX_EXTENSIONS,_VSIX_ONLY,CONFLICTING_EXTENSIONS,check_vscode_status,check_extensions
+    check_vscode_status()->dict[str, Any]
+    check_extensions()->dict[str, Any]
   src/proxym/api/_pipeline.py:
     i: json,time,litellm,structlog,dataclasses.{dataclass,field},fastapi.HTTPException,fastapi.responses.{JSONResponse,StreamingResponse},typing.Any
     e: _TIER_ALIASES,_PASSTHROUGH_PARAMS,CompletionPipeline
@@ -254,16 +289,16 @@ D:
     list_mcp_servers()
     context_stats()
   src/proxym/api/diagnostics.py:
-    i: asyncio,json,shutil,subprocess,structlog,httpx,fastapi.{APIRouter,HTTPException},pathlib.Path,typing.Any
-    e: _INTERNAL_PORT,_REQUIRED_EXTENSIONS,_OPEN_VSX_EXTENSIONS,_VSIX_ONLY,_CONFLICTING_EXTENSIONS,run_all_tests,test_vscode,test_proxy
-    _probe_first_ok(urls:list[str])->tuple[str | None, httpx.Response | None, str | None]
-    _check_vscode_status()->dict[str, Any]
-    _check_llm_proxy(base_url:str)->dict[str, Any]
-    _check_roo_cline_config()->dict[str, Any]
-    _check_extensions()->dict[str, Any]
-    _check_providers_config()->dict[str, Any]
-    _check_copilot_conflict()->dict[str, Any]
-    _check_agent_setup(base_url:str)->dict[str, Any]
+    i: asyncio,structlog,fastapi.{APIRouter,Request},proxym.api._diag_agent.{check_agent_setup,check_copilot_conflict,test_agent_completion},proxym.api._diag_providers.check_providers_config,proxym.api._diag_proxy.check_llm_proxy,typing.Any
+    e: run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup
+    run_all_tests(request:Request)
+    test_vscode()
+    test_proxy(request:Request)
+    test_roo()
+    test_extensions()
+    test_providers()
+    test_copilot()
+    test_agent_setup(request:Request)
   src/proxym/api/frontend.py:
     i: os,structlog,fastapi.{APIRouter,Request},fastapi.responses.Response,proxym.config.get_settings
     e: _HERE,_SRC_ROOT,_MIME_JS,_MIME_JS_UTF8,root_redirect,dashboard_ui,dashboard_hook_js,dashboard_api_js
@@ -667,7 +702,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _api,_key,_headers,_debug
+    e: _debug,_key,_headers,_api
     _api()
     _key()
     _debug()
@@ -675,8 +710,9 @@ D:
     _parseBody(r)
     get(path)
     post(path;body)
+    put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountsPanel,AccountRow
+    e: AccountRow,AccountsPanel,NewAccountForm
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -688,11 +724,11 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagCopilot,DiagExtensions
+    e: DiagExtensions,DiagCopilot
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
@@ -700,12 +736,12 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagBadge,_diagWarnBadge,_diagRow
+    e: _diagWarnBadge,_diagBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
@@ -717,20 +753,20 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,ProvidersCard,CostSummary,OverviewTab,SystemCard
+    e: SystemCard,CostSummary,BudgetCards,ProvidersCard,OverviewTab
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: AddProjectForm,useProjects,ProjectsPanel,ProjectCard
+    e: ProjectCard,ProjectsPanel,AddProjectForm,useProjects
     useProjects()
     ProjectCard()
     AddProjectForm()
     ProjectsPanel()
   src/proxym/dashboard/components/tickets.jsx:
-    e: useTickets,TicketCard,CreateSprintForm,CreateTicketForm,SprintCard,TicketsPanel
+    e: CreateSprintForm,useTickets,CreateTicketForm,SprintCard,TicketsPanel,TicketCard
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -738,7 +774,7 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/tools.jsx:
-    e: QueueSummary,ToolCard,DispatchForm,useTools,JobRow,ToolsPanel
+    e: JobRow,ToolsPanel,ToolCard,QueueSummary,DispatchForm,useTools
     useTools()
     ToolCard()
     JobRow()
@@ -746,13 +782,13 @@ D:
     QueueSummary()
     ToolsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: CostBar,StatusBadge,StateBadge,Card
+    e: CostBar,StateBadge,Card,StatusBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: VMCard,_compareByState,_compareByCreated,_compareByName,useVMSort,useVMSelection,VMsPanel,_compareBySize
+    e: VMsPanel,useVMSelection,_compareByState,useVMSort,_compareBySize,_compareByCreated,VMCard,_compareByLastStarted
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -762,17 +798,23 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: executeDSL,VoiceChat,matchDSL,apiCall
-    apiCall(method;path)
-    matchDSL(text)
-    executeDSL(rule;captured)
+    e: VoiceChat
     VoiceChat()
     startListening()
     stopListening()
     stopSpeaking()
     stopAll()
+    sendMessage(text)
+    processInput(text)
+    formatToolResult(name;data)
+  src/proxym/dashboard/components/voice_engine.jsx:
+    e: matchDSL,apiCall,executeDSL,formatToolResult
+    apiCall(method;path)
+    matchDSL(text)
+    executeDSL(rule;captured)
+    formatToolResult(name;data)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useLogs,useHealth,useDashboardData,useResources,useProviders,useModels
+    e: useModels,useDashboardData,useHealth,useLogs,useBudget,useProviders,useResources
     useHealth()
     useBudget()
     useModels()
@@ -792,7 +834,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDate,formatDuration,formatSize
+    e: formatSize,formatDate,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)

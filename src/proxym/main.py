@@ -21,7 +21,10 @@ Endpoints are split into sub-routers under proxym.api/:
 from __future__ import annotations
 
 import argparse
+import logging
+import logging.handlers
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 import litellm
 import structlog
@@ -43,15 +46,37 @@ from proxym.config import get_settings
 from proxym.middleware import AuthMiddleware, CostTrackingMiddleware
 from proxym.providers import MODELS
 
+# ── Logging: console + file ──────────────────────────────────
+_LOG_DIR = Path.home() / ".local" / "share" / "proxym"
+_LOG_DIR.mkdir(parents=True, exist_ok=True)
+_LOG_FILE = _LOG_DIR / "proxym.log"
+
+_file_handler = logging.handlers.RotatingFileHandler(
+    _LOG_FILE, maxBytes=5_000_000, backupCount=3, encoding="utf-8",
+)
+_file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+
+_console_handler = logging.StreamHandler()
+_console_handler.setLevel(logging.DEBUG)
+
+logging.basicConfig(level=logging.INFO, handlers=[_console_handler, _file_handler])
+
 structlog.configure(
     processors=[
         structlog.stdlib.add_log_level,
-        structlog.dev.ConsoleRenderer(),
+        structlog.stdlib.ProcessorFormatter.wrap_for_formatter,
     ],
     wrapper_class=structlog.stdlib.BoundLogger,
     context_class=dict,
-    logger_factory=structlog.PrintLoggerFactory(),
+    logger_factory=structlog.stdlib.LoggerFactory(),
 )
+
+# Attach structlog renderer to both handlers
+_formatter = structlog.stdlib.ProcessorFormatter(
+    processor=structlog.dev.ConsoleRenderer(),
+)
+_console_handler.setFormatter(_formatter)
+_file_handler.setFormatter(_formatter)
 
 logger = structlog.get_logger()
 
