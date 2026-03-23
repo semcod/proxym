@@ -1,4 +1,4 @@
-# proxy/flow | 835 func | 12 pipelines | 10 hub-types | 2026-03-23
+# proxy/flow | 838 func | 12 pipelines | 10 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:1, IO:4, Unknown:7):
   Src [Unknown]: ? → ?
@@ -116,8 +116,8 @@ TRANSFORMS (fan-out ≥10):
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
   ollama_status()                                         fan=17   fan=17
   VMsPanel()                                              fan=17   fan=17
-  _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
   analyze_request(messages:list[dict] | str) → AnalysisResult fan=16   fan=16
+  _check_roo_cline_config() → dict[str, Any]              fan=16   fan=16
   sortColumn()                                            fan=15   fan=15
   table()                                                 fan=15   fan=15
 
@@ -436,34 +436,34 @@ CONTRACTS:
       SIDE-EFFECT: cache(calls:cache)
 
 
-DATA_TYPES (by cross-function usage) [431 annotated, 6 inferred / 835 functions]:
+DATA_TYPES (by cross-function usage) [434 annotated, 6 inferred / 838 functions]:
   str                  consumed:208 produced:40   !! HUB-TYPE → split interface
-  click.Context        consumed:70  produced:0    !! HUB-TYPE → split interface
-  str | None           consumed:45  produced:7    !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:6   produced:40 
+  click.Context        consumed:71  produced:0    !! HUB-TYPE → split interface
+  str | None           consumed:46  produced:7    !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:6   produced:42 
   int                  consumed:34  produced:4    !! HUB-TYPE → split interface
   bool                 consumed:10  produced:26   !! HUB-TYPE → split interface
   dict                 consumed:19  produced:14   !! HUB-TYPE → split interface
   list[str]            consumed:15  produced:9    !! HUB-TYPE → split interface
   float                consumed:19  produced:3    !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  list[dict]           consumed:9   produced:2  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Path                 consumed:9   produced:1    input-heavy (read-only flow)
+  list[dict]           consumed:9   produced:2  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
+  Path                 consumed:9   produced:1    input-heavy (read-only flow)
   AnalysisResult       consumed:5   produced:4  
   Path | None          consumed:3   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
   ProjectContext       consumed:2   produced:3  
   list[BrowserProfile] consumed:0   produced:5    output-heavy
-  set[str]             consumed:2   produced:2    narrow scope
+  Account              consumed:2   produced:2    narrow scope
 
   HUB TYPES (consumed ≥10):
     str → 208 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    click.Context → 70 consumers → split into:
+    click.Context → 71 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 45 consumers → split into:
+    str | None → 46 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 34 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -482,7 +482,7 @@ DATA_TYPES (by cross-function usage) [431 annotated, 6 inferred / 835 functions]
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, get_logs, list_tools, FileSnapshot.from_path, detect_firefox_profiles, _detect_chromium_family, _scan_firefox_cookies, _scan_chrome_cookies
-  Cache:     ct, get, post, stored_list, r, apiCall, processInput, ctrl, res
+  Cache:     ct, get, post, r, stored_list, apiCall, processInput, ctrl, res
   Mutation:  _accounts, _vms, list_providers, list_available_projects, _accounts, cost_detailed, _make_args, projects_cmd, get_settings, _accounts
   Pure:      check_voice_deps, dashboard_root, system_status, cost_summary, cli, serve, status, models, chat, accounts
 

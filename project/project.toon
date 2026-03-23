@@ -1,6 +1,6 @@
-# proxy | 133f 25404L | python:113/javascript:20
+# proxy | 134f 25561L | python:114/javascript:20
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[133]:
+M[134]:
   TODO/seed_sprint8.py,202
   TODO/test_tool_health.py,272
   docs/open-webui-tools/proxym_tools.py,75
@@ -19,7 +19,7 @@ M[133]:
   src/proxym/api/diagnostics.py,577
   src/proxym/api/frontend.py,241
   src/proxym/api/system.py,94
-  src/proxym/api/voice_actions.py,56
+  src/proxym/api/voice_actions.py,92
   src/proxym/api/vscode_api.py,161
   src/proxym/cache/__init__.py,279
   src/proxym/cli/__init__.py,1
@@ -29,7 +29,7 @@ M[133]:
   src/proxym/cli/chat.py,173
   src/proxym/cli/context.py,93
   src/proxym/cli/diagnostics.py,121
-  src/proxym/cli/dsl.py,254
+  src/proxym/cli/dsl.py,253
   src/proxym/cli/system.py,162
   src/proxym/cli/tickets.py,253
   src/proxym/cli/tts.py,65
@@ -42,7 +42,7 @@ M[133]:
   src/proxym/context/detector.py,164
   src/proxym/context/session.py,207
   src/proxym/context/tool_selector.py,76
-  src/proxym/ctl.py,699
+  src/proxym/ctl.py,706
   src/proxym/dashboard/__init__.py,20
   src/proxym/dashboard/_accounts.py,81
   src/proxym/dashboard/_costs.py,57
@@ -95,7 +95,7 @@ M[133]:
   src/proxym/virt/profiles/__init__.py,53
   src/proxym/watch/__init__.py,118
   src/proxym/watch/client.py,2
-  tests/conftest.py,198
+  tests/conftest.py,210
   tests/gui/test_gui_accounts.py,192
   tests/gui/test_gui_base.py,177
   tests/gui/test_gui_components.py,273
@@ -110,6 +110,7 @@ M[133]:
   tests/test_browser_profiles.py,185
   tests/test_chat.py,50
   tests/test_cli.py,165
+  tests/test_cli_coverage.py,80
   tests/test_clonebox_adapter.py,136
   tests/test_context.py,211
   tests/test_context_session.py,131
@@ -247,7 +248,7 @@ D:
     budget_status()
   src/proxym/api/voice_actions.py:
     i: fastapi.APIRouter,proxym.dashboard,typing.Any
-    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets
     vms_list()->dict[str, Any]
     vms_start(vm_id:str)->dict[str, Any]
     vms_stop(vm_id:str;force:bool=False)->dict[str, Any]
@@ -255,6 +256,7 @@ D:
     accounts_list(provider:Any=None;tag:Any=None)->dict[str, Any]
     dashboard_costs_summary()->dict[str, Any]
     logs_list(lines:int=50;level:Any=None)->dict[str, Any]
+    voice_tickets(status:Any=None)->dict[str, Any]
   src/proxym/api/vscode_api.py:
     i: asyncio,subprocess,time,httpx,structlog,fastapi.{APIRouter,HTTPException},fastapi.responses.JSONResponse,pathlib.Path,proxym.config.get_settings
     e: vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
@@ -477,7 +479,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _api,_headers,_key,_debug
+    e: _api,_key,_headers,_debug
     _api()
     _key()
     _debug()
@@ -486,7 +488,7 @@ D:
     get(path)
     post(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountsPanel,NewAccountForm,AccountRow
+    e: AccountRow,NewAccountForm,AccountsPanel
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -498,11 +500,11 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagProviders,DiagRooConfig
+    e: DiagRooConfig,DiagProviders
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagExtensions,DiagCopilot
+    e: DiagCopilot,DiagExtensions
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
@@ -510,16 +512,16 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagBadge,_diagWarnBadge,_diagRow
+    e: _diagRow,_diagWarnBadge,_diagBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,useLogFilter,LogPanel
+    e: useLogFilter,LogRow,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -527,14 +529,14 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: ProvidersCard,CostSummary,SystemCard,BudgetCards,OverviewTab
+    e: OverviewTab,BudgetCards,CostSummary,ProvidersCard,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateTicketForm,CreateSprintForm,TicketsPanel,SprintCard,TicketCard,useTickets
+    e: useTickets,TicketsPanel,SprintCard,CreateTicketForm,TicketCard,CreateSprintForm
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -542,13 +544,13 @@ D:
     SprintCard()
     TicketsPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StateBadge,Card,CostBar,StatusBadge
+    e: Card,StatusBadge,StateBadge,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: useVMSort,_compareBySize,VMCard,useVMSelection,_compareByState,VMsPanel,_compareByCreated,_compareByName
+    e: _compareByName,useVMSelection,useVMSort,_compareByCreated,VMCard,VMsPanel,_compareByLastStarted,_compareBySize
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -558,7 +560,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: matchDSL,executeDSL,VoiceChat,apiCall
+    e: apiCall,matchDSL,VoiceChat,executeDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -568,7 +570,7 @@ D:
     stopSpeaking()
     stopAll()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useHealth,useProviders,useResources,useModels,useDashboardData,useBudget,useLogs
+    e: useProviders,useResources,useLogs,useBudget,useModels,useHealth,useDashboardData
     useHealth()
     useBudget()
     useModels()
@@ -588,7 +590,7 @@ D:
     SprintStatus: 
     ToolAssignment:   # Which tool is assigned to work on a t...
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDuration,formatSize,formatDate
+    e: formatSize,formatDuration,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -850,6 +852,11 @@ D:
     TestCLIVMs: test_vm_list_empty(1),test_vm_create_calls_correct_endpoint(1),test_vm_action_start(1),test_vm_action_stop(1),test_vm_action_invalid(1)  # Tests for proxym vm commands.
     TestCLIBrowser: test_browser_list_empty(1),test_browser_assign_valid(1)  # Tests for proxym browser commands.
     TestCLIDispatch: test_main_no_args_shows_help(0),test_main_unknown_command_exits_nonzero(0),test_dispatch_status(1),test_dispatch_models(1)  # Tests for CLI dispatch and top-level...
+  tests/test_cli_coverage.py:
+    i: pytest,click.testing.CliRunner
+    e: runner,TestCLIGroupsRegistered
+    TestCLIGroupsRegistered: test_top_level_commands(1),test_groups_registered(1),test_ticket_subcommands(1),test_sprint_subcommands(1),test_diagnose_subcommands(1)  # Verify all CLI groups and commands ex...
+    runner()
   tests/test_clonebox_adapter.py:
     i: subprocess,pytest,pathlib.Path,proxym.virt.clonebox_adapter.{CloneBoxAdapter,CloneBoxResult},unittest.mock.{MagicMock,patch}
     e: adapter,mock_run,TestAvailability,TestCreateVM,TestLifecycle,TestErrorHandling,TestProfiles

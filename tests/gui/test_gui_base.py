@@ -83,17 +83,23 @@ class TestDashboardBase:
         for key in vm_keys:
             assert key in vms, f"Missing VM key: {key}"
 
-    def test_dashboard_accounts_empty(self, client):
+    def test_dashboard_accounts_empty(self, client, tmp_path):
         """Test accounts endpoint when no accounts configured."""
-        response = client.get("/dashboard/accounts")
-        data = response.json()
+        from proxym.accounts import AccountManager
+        empty_mgr = AccountManager(config_path=str(tmp_path / "empty_accounts.json"))
+        with patch("proxym.dashboard._accounts._acct_mgr", empty_mgr):
+            response = client.get("/dashboard/accounts")
+            data = response.json()
         
         assert data == {"accounts": []}
 
-    def test_dashboard_costs_initial_state(self, client):
+    def test_dashboard_costs_initial_state(self, client, tmp_path):
         """Test costs endpoint initial state."""
-        response = client.get("/dashboard/costs")
-        data = response.json()
+        from proxym.accounts import AccountManager
+        empty_mgr = AccountManager(config_path=str(tmp_path / "empty_accounts.json"))
+        with patch("proxym.dashboard._costs._acct_mgr", empty_mgr):
+            response = client.get("/dashboard/costs")
+            data = response.json()
         
         assert data["daily_total_usd"] == 0
         assert data["monthly_total_usd"] == 0
