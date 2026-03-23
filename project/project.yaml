@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-22T21:44:56Z'
+  analyzed_at: '2026-03-22T22:03:52Z'
   tool: code2llm
   stats:
     files: 71
-    lines: 20389
-    functions: 611
+    lines: 20429
+    functions: 615
     classes: 62
 health:
   cc_avg: 3.6
@@ -36,6 +36,11 @@ health:
     target: _SpeechRecognition
     value: 46
     limit: 10
+    severity: critical
+  - type: cc_exceeded
+    target: LogPanel
+    value: 34
+    limit: 15
     severity: critical
   - type: cc_exceeded
     target: DiagRooConfig
@@ -78,17 +83,17 @@ health:
     limit: 15
     severity: error
   - type: cc_exceeded
-    target: LogPanel
-    value: 21
-    limit: 15
-    severity: error
-  - type: cc_exceeded
     target: DiagExtensions
     value: 20
     limit: 15
     severity: error
   - type: high_fan_out
     target: run_all_tests
+    value: 19
+    limit: 10
+    severity: error
+  - type: high_fan_out
+    target: LogPanel
     value: 19
     limit: 10
     severity: error
@@ -110,11 +115,6 @@ health:
   - type: high_fan_out
     target: sendMessage
     value: 17
-    limit: 10
-    severity: error
-  - type: high_fan_out
-    target: _check_roo_cline_config
-    value: 16
     limit: 10
     severity: error
 modules:
@@ -180,6 +180,43 @@ modules:
   - name: clearChat
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/logs.jsx
+  lines: 158
+  classes: 0
+  methods: 9
+  cc_max: 34
+  inbound_deps: 0
+  exports:
+  - name: useLogFilter
+    type: function
+    cc: 8
+  - name: filtered
+    type: function
+    cc: 1
+  - name: errorCount
+    type: function
+    cc: 1
+  - name: warnCount
+    type: function
+    cc: 1
+  - name: LogRow
+    type: function
+    cc: 2
+  - name: LogPanel
+    type: function
+    cc: 34
+    flag: split
+    fan_out: 19
+  - name: handleCopy
+    type: function
+    cc: 9
+    fan_out: 12
+  - name: text
+    type: function
+    cc: 4
+  - name: ta
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
   lines: 59
   classes: 0
@@ -415,32 +452,6 @@ modules:
   - name: width
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/logs.jsx
-  lines: 158
-  classes: 0
-  methods: 6
-  cc_max: 21
-  inbound_deps: 0
-  exports:
-  - name: useLogFilter
-    type: function
-    cc: 8
-  - name: filtered
-    type: function
-    cc: 1
-  - name: errorCount
-    type: function
-    cc: 1
-  - name: warnCount
-    type: function
-    cc: 1
-  - name: LogRow
-    type: function
-    cc: 2
-  - name: LogPanel
-    type: function
-    cc: 21
-    flag: split
 - path: src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx
   lines: 51
   classes: 0
@@ -515,9 +526,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/__init__.py
-  lines: 401
+  lines: 428
   classes: 4
-  methods: 24
+  methods: 25
   cc_max: 13
   inbound_deps: 2
   exports:
@@ -554,6 +565,9 @@ modules:
   - name: cost_detailed
     type: function
     cc: 2
+  - name: list_tools
+    type: function
+    cc: 4
   - name: list_vms
     type: function
     cc: 2
@@ -1135,7 +1149,7 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/virt/_lifecycle.py
-  lines: 209
+  lines: 222
   classes: 1
   methods: 11
   cc_max: 7
@@ -1143,7 +1157,7 @@ modules:
   exports:
   - name: _LifecycleMixin
     type: class
-    cc_avg: 3.9
+    cc_avg: 4.0
     methods:
     - name: _create_vm_clonebox
       cc: 7
@@ -1483,7 +1497,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 5
-  inbound_deps: 1
+  inbound_deps: 2
   exports:
   - name: get_builtin_profile
     type: function
@@ -2023,6 +2037,9 @@ hotspots:
 - name: run_all_tests
   fan_out: 19
   note: Run all diagnostic tests and return comprehensive status.
+- name: LogPanel
+  fan_out: 19
+  note: Orchestrates 19 calls
 - name: detect_firefox_profiles
   fan_out: 17
   note: Detect Firefox profiles by parsing profiles.ini.
@@ -2038,9 +2055,6 @@ hotspots:
 - name: _check_roo_cline_config
   fan_out: 16
   note: Check if Roo Code is configured in VS Code settings.
-- name: analyze_request
-  fan_out: 15
-  note: Analysis pipeline, 15 stages
 refactoring:
   priorities:
   - action: Split _SpeechRecognition (CC=55 → target CC<10)
@@ -2051,6 +2065,10 @@ refactoring:
     impact: high
     effort: low
     module: voice.jsx
+  - action: Split LogPanel (CC=34 → target CC<10)
+    impact: high
+    effort: low
+    module: logs.jsx
   - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -2089,10 +2107,6 @@ refactoring:
     impact: medium
     effort: low
     module: diagnostics.jsx
-  - action: Split LogPanel (CC=21 → target CC<10)
-    impact: medium
-    effort: low
-    module: logs.jsx
   - action: Split DiagExtensions (CC=20 → target CC<10)
     impact: medium
     effort: low
@@ -2109,5 +2123,5 @@ evolution:
 - date: '2026-03-22'
   cc_avg: 3.6
   critical: 31
-  lines: 20389
+  lines: 20429
   note: Automated analysis

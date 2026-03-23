@@ -1,4 +1,4 @@
-# proxy | 113f 19268L | python:94/javascript:19
+# proxy | 113f 19295L | python:94/javascript:19
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[113]:
   docs/open-webui-tools/proxym_tools.py,75
@@ -36,7 +36,7 @@ M[113]:
   src/proxym/context/session.py,111
   src/proxym/context/tool_selector.py,76
   src/proxym/ctl.py,287
-  src/proxym/dashboard/__init__.py,312
+  src/proxym/dashboard/__init__.py,334
   src/proxym/dashboard/api.js,6
   src/proxym/dashboard/components/accounts.jsx,66
   src/proxym/dashboard/components/diagnostics.jsx,102
@@ -338,7 +338,7 @@ D:
     bind_tool(account_id:str;req:BindToolReq)
     cost_summary()
   src/proxym/dashboard/api.js:
-    e: _headers,_debug,_key,_api
+    e: _headers,_api,_key,_debug
     _api()
     _key()
     _debug()
@@ -354,7 +354,7 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentTest,DiagAgentSetup
+    e: DiagAgentSetup,DiagAgentTest
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
@@ -362,20 +362,20 @@ D:
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagExtensions,DiagCopilot
+    e: DiagCopilot,DiagExtensions
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagVSCode,DiagProxy
+    e: DiagProxy,DiagVSCode
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagBadge,_diagRow
+    e: _diagWarnBadge,_diagRow,_diagBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
@@ -387,20 +387,20 @@ D:
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: SystemCard,ProvidersCard,CostSummary,BudgetCards,OverviewTab
+    e: BudgetCards,SystemCard,OverviewTab,CostSummary,ProvidersCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/ui.jsx:
-    e: CostBar,StatusBadge,StateBadge,Card
+    e: CostBar,StatusBadge,Card,StateBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareBySize,useVMSelection,_compareByName,VMCard,_compareByState,_compareByLastStarted,VMsPanel,_compareByCreated
+    e: useVMSort,_compareByName,VMCard,_compareByLastStarted,_compareByCreated,useVMSelection,VMsPanel,_compareBySize
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -413,7 +413,7 @@ D:
     e: VoiceChat
     VoiceChat()
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useModels,useHealth,useResources,useBudget,useLogs,useDashboardData,useProviders
+    e: useDashboardData,useLogs,useResources,useModels,useBudget,useHealth,useProviders
     useHealth()
     useBudget()
     useModels()
@@ -425,7 +425,7 @@ D:
     e: Dashboard
     Dashboard()
   src/proxym/dashboard/utils/formatters.js:
-    e: formatDuration,formatDate,formatSize
+    e: formatSize,formatDuration,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)

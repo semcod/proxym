@@ -163,12 +163,27 @@ function VMsPanel({ vms, onRefresh }) {
   const { sorted, sortBy, setSortBy, sortDesc, setSortDesc } = useVMSort(vms);
   const sel = useVMSelection(vms);
 
+  const _formatApiError = (res) => {
+    const detail = res?.body?.detail ?? res?.body;
+    if (typeof detail === "string") return detail;
+    if (detail === undefined) return "";
+    if (detail === null) return "null";
+    if (typeof detail === "number" || typeof detail === "boolean") return String(detail);
+    if (detail instanceof Error) return detail.message;
+    if (typeof detail === "object") return JSON.stringify(detail);
+    return String(detail);
+  };
+
   const handleAction = async (vmId, action) => {
-    if (action === "delete") {
-      if (!confirm("Delete VM?")) return;
-      await post(`/dashboard/vms/${vmId}/delete`, {});
-    } else {
-      await post(`/dashboard/vms/${vmId}/${action}`, {});
+    const isDelete = action === "delete";
+    if (isDelete && !confirm("Delete VM?")) return;
+
+    const endpoint = isDelete ? `/dashboard/vms/${vmId}/delete` : `/dashboard/vms/${vmId}/${action}`;
+    const res = await post(endpoint, {});
+    if (res?.ok === false) {
+      const msg = _formatApiError(res);
+      const label = isDelete ? "delete" : `action '${action}'`;
+      alert(`VM ${label} failed (HTTP ${res.status}): ${msg}`);
     }
     onRefresh();
   };

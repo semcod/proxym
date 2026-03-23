@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import secrets
 import time
 from pathlib import Path
 from typing import Any
@@ -24,7 +25,8 @@ class _LifecycleMixin:
         Automatically mounts projects_root via virtiofs.
         """
         if not config.id:
-            config.id = f"proxym-{int(time.time()) % 10000}"
+            # Include a random suffix to avoid collisions with existing libvirt domains.
+            config.id = f"proxym-{int(time.time())}-{secrets.token_hex(3)}"
 
         # Default code mount to projects_root
         if not config.code_mount_host:

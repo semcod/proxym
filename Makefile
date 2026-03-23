@@ -68,6 +68,11 @@ serve-port:
 dev:
 	@echo "Starting development server with reload..."
 	@DEV_PORT=$$(.venv/bin/python -c "from proxym.config import get_settings; print(get_settings().dev_port)"); \
+	AI_PORT=$$(.venv/bin/python -c "from proxym.config import get_settings; print(get_settings().port)"); \
+	if [ "$$DEV_PORT" != "$$AI_PORT" ]; then \
+		echo "WARNING: DEV_PORT=$$DEV_PORT differs from AI_PROXY_PORT=$$AI_PORT (Settings.port)."; \
+		echo "         For consistent logs and frontend config, set AI_PROXY_PORT=$$DEV_PORT in .env for dev."; \
+	fi; \
 	echo "Stopping server on port $$DEV_PORT..."; \
 	fuser -k $$DEV_PORT/tcp 2>/dev/null || true; \
 	lsof -ti:$$DEV_PORT | xargs kill -9 2>/dev/null || true; \

@@ -5,8 +5,8 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 71
-- **Lines**: 20389
-- **Functions**: 611
+- **Lines**: 20429
+- **Functions**: 615
 - **Classes**: 62
 - **Avg CC**: 3.6
 - **Critical (CC≥10)**: 31
@@ -81,16 +81,16 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (3 files, 447L, 36 functions)
+### src/proxym/dashboard/ (3 files, 474L, 37 functions)
 
-- `__init__.py` — 401L, 24 methods, CC↑13
+- `__init__.py` — 428L, 25 methods, CC↑13
 - `panel.jsx` — 35L, 6 methods, CC↑9
 - `api.js` — 11L, 6 methods, CC↑3
 
-### src/proxym/dashboard/components/ (9 files, 1185L, 74 functions)
+### src/proxym/dashboard/components/ (9 files, 1185L, 77 functions)
 
 - `voice.jsx` — 326L, 18 methods, CC↑55
-- `logs.jsx` — 158L, 6 methods, CC↑21
+- `logs.jsx` — 158L, 9 methods, CC↑34
 - `diagnostics.jsx` — 117L, 4 methods, CC↑16
 - `vms.jsx` — 260L, 23 methods, CC↑12
 - `accounts.jsx` — 76L, 6 methods, CC↑11
@@ -133,12 +133,12 @@
 - `strategy.py` — 263L, 14 methods, CC↑9
 - `__init__.py` — 340L, 14 methods, CC↑8
 
-### src/proxym/virt/ (13 files, 1574L, 68 functions)
+### src/proxym/virt/ (13 files, 1587L, 68 functions)
 
 - `_config.py` — 94L, 1 methods, CC↑9
 - `_vm_config.py` — 220L, 7 methods, CC↑9
 - `browser_profiles.py` — 325L, 11 methods, CC↑9
-- `_lifecycle.py` — 209L, 11 methods, CC↑7
+- `_lifecycle.py` — 222L, 11 methods, CC↑7
 - `_state.py` — 94L, 5 methods, CC↑7
 - _8 more files_
 
@@ -154,6 +154,7 @@
 ## Key Exports
 
 - **VoiceChat** (function, CC=55) ⚠ split
+- **LogPanel** (function, CC=34) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
@@ -161,7 +162,6 @@
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
-- **LogPanel** (function, CC=21) ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **DiagnosticsPanel** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
@@ -175,9 +175,9 @@
 - **_SpeechRecognition** — fan-out=46: Orchestrates 46 calls
 - **useDashboardData** — fan-out=20: Orchestrates 20 calls
 - **run_all_tests** — fan-out=19: Run all diagnostic tests and return comprehensive status.
+- **LogPanel** — fan-out=19: Orchestrates 19 calls
 - **detect_firefox_profiles** — fan-out=17: Detect Firefox profiles by parsing profiles.ini.
 - **_detect_chromium_family** — fan-out=17: Detect profiles for Chrome/Chromium from Local State file.
-- **ollama_status** — fan-out=17: Check Ollama connectivity and list available local models.
 
 ## Refactoring Priorities
 
@@ -185,14 +185,14 @@
 |---|--------|--------|--------|
 | 1 | Split _SpeechRecognition (CC=55 → target CC<10) | high | low |
 | 2 | Split VoiceChat (CC=55 → target CC<10) | high | low |
-| 3 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
-| 4 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
-| 5 | Split god module src/proxym/api/diagnostics.py (628L, 0 classes) | high | high |
-| 6 | Split table (CC=21 → target CC<10) | medium | low |
-| 7 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
-| 8 | Split no_rows (CC=21 → target CC<10) | medium | low |
-| 9 | Split footer (CC=21 → target CC<10) | medium | low |
-| 10 | Split ratio_columns (CC=21 → target CC<10) | medium | low |
+| 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
+| 4 | Split DiagRooConfig (CC=29 → target CC<10) | high | low |
+| 5 | Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes) | high | high |
+| 6 | Split god module src/proxym/api/diagnostics.py (628L, 0 classes) | high | high |
+| 7 | Split table (CC=21 → target CC<10) | medium | low |
+| 8 | Split table_body_rows (CC=21 → target CC<10) | medium | low |
+| 9 | Split no_rows (CC=21 → target CC<10) | medium | low |
+| 10 | Split footer (CC=21 → target CC<10) | medium | low |
 
 ## Context for LLM
 
