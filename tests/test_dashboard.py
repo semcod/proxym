@@ -17,10 +17,7 @@ AUTH = {"Authorization": "Bearer sk-test-e2e"}
 @pytest.fixture
 def client(tmp_path):
     """Client with isolated account storage."""
-    import proxym.dashboard._accounts as dash_accts
-    import proxym.dashboard._costs as dash_costs
-    import proxym.dashboard._system as dash_sys
-    import proxym.dashboard._vms as dash_vms
+    import proxym.dashboard._shared as dash_shared
     from proxym.accounts import AccountManager
     from proxym.virt import VMOrchestrator
     mgr = AccountManager(config_path=str(tmp_path / "accounts.json"))
@@ -29,11 +26,8 @@ def client(tmp_path):
         images_dir=str(tmp_path / "images"),
         overlays_dir=str(tmp_path / "overlays"),
     )
-    dash_accts._acct_mgr = mgr
-    dash_costs._acct_mgr = mgr
-    dash_sys._acct_mgr = mgr
-    dash_vms._vm_orch = orch
-    dash_sys._vm_orch = orch
+    dash_shared._acct_mgr = mgr
+    dash_shared._vm_orch = orch
     return TestClient(app)
 
 

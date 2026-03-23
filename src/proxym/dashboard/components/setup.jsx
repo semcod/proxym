@@ -417,8 +417,6 @@ function SetupPanel() {
         </div>
       </Card>
 
-      <HumanTaskPanel />
-
       <div className="space-y-3">
         {SETUP_STEPS.map(step => {
           const hasCommands = (step.commands || []).length > 0;

@@ -29,7 +29,7 @@ function useSystemData() {
 
 function SystemPanel({ initialSection = "overview" }) {
   const { models, providers, health, loading, refresh } = useSystemData();
-  const [section, setSection] = useState(initialSection); // overview | models | diagnostics | human
+  const [section, setSection] = useState(initialSection); // overview | models | diagnostics
 
   useEffect(() => {
     setSection(initialSection);

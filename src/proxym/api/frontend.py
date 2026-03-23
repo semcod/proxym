@@ -92,6 +92,8 @@ _COMPONENT_MAP: dict[str, str] = {
     "ui-components":      "components/ui.jsx",
     "models":             "components/models.jsx",
     "accounts":           "components/accounts.jsx",
+    "users":              "components/users.jsx",
+    "human":              "components/human.jsx",
     "layout":             "components/layout.jsx",
     "overview":           "components/overview.jsx",
     "vms":                "components/vms.jsx",
@@ -102,7 +104,7 @@ _COMPONENT_MAP: dict[str, str] = {
     "projects":           "components/projects.jsx",
     "tickets":            "components/tickets.jsx",
     "diag-helpers":       "components/diagnostics/helpers.jsx",
-    "diag-infrastructure":"components/diagnostics/DiagInfrastructure.jsx",
+    "diag- infrastructure":"components/diagnostics/DiagInfrastructure.jsx",
     "diag-config":        "components/diagnostics/DiagConfig.jsx",
     "diag-extensions":    "components/diagnostics/DiagExtensions.jsx",
     "diag-agent":         "components/diagnostics/DiagAgent.jsx",
@@ -111,7 +113,6 @@ _COMPONENT_MAP: dict[str, str] = {
     "tasks":              "components/tasks.jsx",
     "system":             "components/system.jsx",
     "setup":              "components/setup.jsx",
-    "users":              "components/users.jsx",
 }
 
 

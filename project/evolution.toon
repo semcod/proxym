@@ -1,56 +1,56 @@
-# code2llm/evolution | 1458 func | 139f | 2026-03-23
+# code2llm/evolution | 1472 func | 151f | 2026-03-23
 
 NEXT[10] (ranked by impact):
-  [1] !! SPLIT           src/proxym/dashboard/tickets.py
-      WHY: 601L, 12 classes, max CC=22
-      EFFORT: ~4h  IMPACT: 13222
-
-  [2] !! SPLIT-FUNC      ToolHealthPanel  CC=73  fan=26
+  [1] !! SPLIT-FUNC      ToolHealthPanel  CC=73  fan=26
       WHY: CC=73 exceeds 15
       EFFORT: ~1h  IMPACT: 1898
 
-  [3] !! SPLIT-FUNC      TicketDispatchTable  CC=52  fan=27
+  [2] !! SPLIT-FUNC      TicketDispatchTable  CC=52  fan=27
       WHY: CC=52 exceeds 15
       EFFORT: ~1h  IMPACT: 1404
 
-  [4] !! SPLIT-FUNC      TicketsPanel  CC=43  fan=32
+  [3] !! SPLIT-FUNC      TicketsPanel  CC=43  fan=32
       WHY: CC=43 exceeds 15
       EFFORT: ~1h  IMPACT: 1376
 
-  [5] !! SPLIT-FUNC      TasksPanel  CC=64  fan=19
+  [4] !! SPLIT-FUNC      TasksPanel  CC=64  fan=19
       WHY: CC=64 exceeds 15
       EFFORT: ~1h  IMPACT: 1216
 
-  [6] !! SPLIT-FUNC      ToolsPanel  CC=49  fan=19
+  [5] !! SPLIT-FUNC      ToolsPanel  CC=49  fan=19
       WHY: CC=49 exceeds 15
       EFFORT: ~1h  IMPACT: 931
 
-  [7] !! SPLIT-FUNC      TicketDetailPanel  CC=94  fan=8
+  [6] !! SPLIT-FUNC      TicketDetailPanel  CC=94  fan=8
       WHY: CC=94 exceeds 15
       EFFORT: ~1h  IMPACT: 752
 
-  [8] !  SPLIT-FUNC      VoiceChat  CC=24  fan=31
+  [7] !  SPLIT-FUNC      VoiceChat  CC=24  fan=31
       WHY: CC=24 exceeds 15
       EFFORT: ~1h  IMPACT: 744
 
-  [9] !! SPLIT-FUNC      HumanTaskPanel  CC=31  fan=24
+  [8] !! SPLIT-FUNC      HumanTaskPanel  CC=31  fan=24
       WHY: CC=31 exceeds 15
       EFFORT: ~1h  IMPACT: 744
 
-  [10] !! SPLIT-FUNC      LogPanel  CC=34  fan=19
+  [9] !! SPLIT-FUNC      LogPanel  CC=34  fan=19
       WHY: CC=34 exceeds 15
       EFFORT: ~1h  IMPACT: 646
+
+  [10] !! SPLIT-FUNC      QuickTaskCreator  CC=26  fan=23
+      WHY: CC=26 exceeds 15
+      EFFORT: ~1h  IMPACT: 598
 
 
 RISKS[3]:
   ⚠ Splitting tests/gui/test_gui_vscode.py may break 0 import paths
   ⚠ Splitting tests/test_project_e2e.py may break 0 import paths
-  ⚠ Splitting src/proxym/dashboard/tickets.py may break 37 import paths
+  ⚠ Splitting tests/test_tickets.py may break 0 import paths
 
 METRICS-TARGET:
   CC̄:          4.0 → ≤2.8
   max-CC:      94 → ≤20
-  god-modules: 7 → 0
+  god-modules: 6 → 0
   high-CC(≥15): 43 → ≤21
   hub-types:   0 → ≤0
 

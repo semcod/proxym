@@ -25,10 +25,7 @@ class TestDashboardGUI:
     def setup_method(self, tmp_path_factory=None):
         """Setup test client with isolated storage."""
         import tempfile, pathlib
-        import proxym.dashboard._accounts as dash_accts
-        import proxym.dashboard._costs as dash_costs
-        import proxym.dashboard._system as dash_sys
-        import proxym.dashboard._vms as dash_vms
+        import proxym.dashboard._shared as dash_shared
         from proxym.accounts import AccountManager
         from proxym.virt import VMOrchestrator
         td = pathlib.Path(tempfile.mkdtemp())
@@ -38,11 +35,8 @@ class TestDashboardGUI:
             images_dir=str(td / "images"),
             overlays_dir=str(td / "overlays"),
         )
-        dash_accts._acct_mgr = mgr
-        dash_costs._acct_mgr = mgr
-        dash_sys._acct_mgr = mgr
-        dash_vms._vm_orch = orch
-        dash_sys._vm_orch = orch
+        dash_shared._acct_mgr = mgr
+        dash_shared._vm_orch = orch
         self.client = TestClient(app)
 
     def test_dashboard_ui_serves_html(self):
@@ -75,14 +69,14 @@ class TestDashboardGUI:
         assert "HumanTaskPanel" in response.text
 
     def test_dashboard_tasks_jsx_serves_javascript(self):
-        """Test that tasks panel JSX file serves the human task panel."""
+        """Test that tasks panel JSX file serves the quick task creator UI."""
         response = self.client.get("/dashboard-tasks.jsx")
 
         assert response.status_code == 200
         assert "javascript" in response.headers["content-type"]
         assert "function TasksPanel" in response.text
-        assert "HumanTaskPanel" in response.text
-        assert "Create human task" in response.text
+        assert "QuickTaskCreator" in response.text
+        assert "Quick Create" in response.text
 
     def test_dashboard_users_jsx_serves_javascript(self):
         """Test that users panel JSX file serves as JavaScript."""

@@ -4,9 +4,8 @@ from __future__ import annotations
 
 def _get_dashboard():
     """Lazy-import dashboard VM and account managers."""
-    from proxym.dashboard._vms import _vms
-    from proxym.dashboard._accounts import _accounts
-    return _vms, _accounts
+    from proxym.dashboard._shared import shared_vms, shared_accounts
+    return shared_vms, shared_accounts
 
 
 def _get_tickets():
