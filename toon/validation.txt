@@ -3,7 +3,7 @@ VALLM BATCH VALIDATION RESULTS
 ┏━━━━━━━━━━┳━━━━━━━┳━━━━━━━━┳━━━━━━━━┳━━━━━━━━━━━┓
 ┃ Language ┃ Total ┃ Passed ┃ Failed ┃ Avg Score ┃
 ┡━━━━━━━━━━╇━━━━━━━╇━━━━━━━━╇━━━━━━━━╇━━━━━━━━━━━┩
-│ python   │     1 │      1 │      0 │      1.00 │
+│ python   │   222 │    222 │      0 │      1.00 │
 └──────────┴───────┴────────┴────────┴───────────┘
 
-Total: 1 files, 1 passed, 0 failed
+Total: 222 files, 222 passed, 0 failed
