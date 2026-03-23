@@ -1,4 +1,4 @@
-# proxy/flow | 1565 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1566 func | 12 pipelines | 14 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [IO]: args → list[str]
@@ -86,15 +86,6 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → cmp()                                   CC=2    pure ■
               PURITY: 4/6 pure  BOTTLENECK: detect_project(CC=8)
 
-  Src [Unknown]: ? → ?
-              → handleCreate()                          CC=5    pure ▶
-              → createTask()                            CC=4    pure
-              → refresh()                               CC=10   IO
-              → useCallback()                           CC=16   IO  !!
-              → useEffect()                             CC=16   IO  !!
-              → useState()                              CC=16   IO  !! ■
-              PURITY: 2/6 pure  BOTTLENECK: useCallback(CC=16)
-
   Src [Refactor]: ? → ?
               → bulk_autofix() → dict[str, Any]         CC=10   mutation ▶
               → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=12   pure
@@ -103,6 +94,15 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
               → get(cls, persist_path:Path | None) → UserManager CC=2    pure
               → cls()                                   CC=1    pure ■
               PURITY: 5/6 pure  BOTTLENECK: execute_autofix(CC=12)
+
+  Src [Unknown]: ? → ?
+              → handleCreate()                          CC=5    pure ▶
+              → createTask()                            CC=4    pure
+              → refresh()                               CC=10   IO
+              → useCallback()                           CC=16   IO  !!
+              → useEffect()                             CC=16   IO  !!
+              → useState()                              CC=16   IO  !! ■
+              PURITY: 2/6 pure  BOTTLENECK: useCallback(CC=16)
 
   Src [IO]: ? → ?
               → compute_delta() → DeltaPayload          CC=5    mutation ▶
@@ -403,6 +403,32 @@ CONTRACTS:
       OUT: None
 
   Pipeline: Src
+    bulk_autofix() → dict[str, Any]
+      IN:  ()
+      OUT: dict[str, Any]
+      SIDE-EFFECT: pure
+
+    execute_autofix(req:AutoFixRequest) → dict[str, Any]
+      IN:  req:AutoFixRequest
+      OUT: dict[str, Any]
+
+    _create_human_action_ticket(tool_name:str, action:str, command:str) → Any
+      IN:  tool_name:str, action:str, command:str
+      OUT: Any
+
+    _get_default_user() → dict[str, Any] | None
+      IN:  ()
+      OUT: dict[str, Any] | None
+
+    get(cls, persist_path:Path | None) → UserManager
+      IN:  cls, persist_path:Path | None
+      OUT: UserManager
+
+    cls()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
     handleCreate()
       IN:  ()
       OUT: None
@@ -435,32 +461,6 @@ CONTRACTS:
       SMELL: CC=16 → split
 
   Pipeline: Src
-    bulk_autofix() → dict[str, Any]
-      IN:  ()
-      OUT: dict[str, Any]
-      SIDE-EFFECT: pure
-
-    execute_autofix(req:AutoFixRequest) → dict[str, Any]
-      IN:  req:AutoFixRequest
-      OUT: dict[str, Any]
-
-    _create_human_action_ticket(tool_name:str, action:str, command:str) → Any
-      IN:  tool_name:str, action:str, command:str
-      OUT: Any
-
-    _get_default_user() → dict[str, Any] | None
-      IN:  ()
-      OUT: dict[str, Any] | None
-
-    get(cls, persist_path:Path | None) → UserManager
-      IN:  cls, persist_path:Path | None
-      OUT: UserManager
-
-    cls()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
     compute_delta() → DeltaPayload
       IN:  ()
       OUT: DeltaPayload
@@ -485,12 +485,12 @@ CONTRACTS:
       OUT: None
 
 
-DATA_TYPES (by cross-function usage) [681 annotated, 35 inferred / 1565 functions]:
-  str                  consumed:392 produced:52   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [682 annotated, 35 inferred / 1566 functions]:
+  str                  consumed:393 produced:52   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:33  produced:108  !! HUB-TYPE → split interface
   str | None           consumed:106 produced:7    !! HUB-TYPE → split interface
   int                  consumed:50  produced:4    !! HUB-TYPE → split interface
-  bool                 consumed:18  produced:35   !! HUB-TYPE → split interface
+  bool                 consumed:18  produced:36   !! HUB-TYPE → split interface
   click.Context        consumed:51  produced:0    !! HUB-TYPE → split interface
   dict                 consumed:26  produced:17   !! HUB-TYPE → split interface
   list[str]            consumed:18  produced:18   !! HUB-TYPE → split interface
@@ -499,8 +499,8 @@ DATA_TYPES (by cross-function usage) [681 annotated, 35 inferred / 1565 function
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
-  list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
+  list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Path | None          consumed:6   produced:4  
@@ -508,7 +508,7 @@ DATA_TYPES (by cross-function usage) [681 annotated, 35 inferred / 1565 function
   dict[str, str]       consumed:5   produced:5  
 
   HUB TYPES (consumed ≥10):
-    str → 392 consumers → split into:
+    str → 393 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 33 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -530,16 +530,16 @@ DATA_TYPES (by cross-function usage) [681 annotated, 35 inferred / 1565 function
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list[str] | None → 12 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     Path → 11 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list[str] | None → 12 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     Request → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, count_complexity, validate_jsx_component, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace
-  Cache:     ct, get, post, put, stored_list, r, apiCall, r, _callLLM, res
+  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
@@ -553,6 +553,6 @@ SIDE_EFFECTS:
     Src             ██░░ 50% pure
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure
-    Src             █░░░ 33% pure
     Src             ███░ 83% pure
+    Src             █░░░ 33% pure
     Src             ██░░ 60% pure

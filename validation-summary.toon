@@ -1,0 +1,10 @@
+Using .gitignore from .
+Excluded 26583 files by .gitignore
+# vallm batch | 221f | 206✓ 15✗
+
+SUMMARY:
+  total: 221
+  passed: 206
+  failed: 15
+
+BY_LANGUAGE:

@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T19:16:36Z'
+  analyzed_at: '2026-03-23T19:32:44Z'
   tool: code2llm
   stats:
-    files: 168
-    lines: 46597
-    functions: 1565
+    files: 169
+    lines: 46600
+    functions: 1566
     classes: 134
 health:
   cc_avg: 4.2
@@ -1315,7 +1315,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_manager.py
-  lines: 390
+  lines: 387
   classes: 1
   methods: 33
   cc_max: 22
@@ -4424,7 +4424,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/cli/utils/cmd_sessions_list.py
-  lines: 43
+  lines: 22
   classes: 0
   methods: 1
   cc_max: 3
@@ -4747,6 +4747,16 @@ modules:
   - name: TicketStats
     type: function
     cc: 2
+- path: src/proxym/dashboard/tickets/utils/delete_ticket.py
+  lines: 25
+  classes: 0
+  methods: 1
+  cc_max: 2
+  inbound_deps: 1
+  exports:
+  - name: delete_ticket_from_dict
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/utils/_delete_item.py
   lines: 10
   classes: 0
@@ -5017,7 +5027,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: project.sh
-  lines: 16
+  lines: 18
   classes: 0
   methods: 0
   cc_max: 0
@@ -5283,6 +5293,10 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
+  - action: Split VMsPanel (CC=32 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split HumanTaskPanel (CC=31 → target CC<10)
     impact: high
     effort: low
@@ -5299,26 +5313,6 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split VMsPanel (CC=32 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
-  - action: Split JobDetailsPanel (CC=62 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split TicketDispatchTable (CC=52 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolHealthPanel (CC=73 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolsPanel (CC=49 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
   - action: Split TicketCard (CC=29 → target CC<10)
     impact: high
     effort: low
@@ -5331,6 +5325,22 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
+  - action: Split TicketsPanel (CC=87 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split filtered (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split useTicketFilters (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: TicketsPanelRefactored.jsx
+  - action: Split JobDetailsPanel (CC=62 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -5345,5 +5355,5 @@ evolution:
 - date: '2026-03-23'
   cc_avg: 4.2
   critical: 128
-  lines: 46597
+  lines: 46600
   note: Automated analysis

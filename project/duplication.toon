@@ -1,9 +1,23 @@
-# redup/duplication | 0 groups | 150f 19224L | 2026-03-23
+# redup/duplication | 1 groups | 149f 19234L | 2026-03-23
 
 SUMMARY:
-  files_scanned: 150
-  total_lines:   19224
-  dup_groups:    0
-  dup_fragments: 0
-  saved_lines:   0
-  scan_ms:       979
+  files_scanned: 149
+  total_lines:   19234
+  dup_groups:    1
+  dup_fragments: 2
+  saved_lines:   11
+  scan_ms:       1037
+
+DUPLICATES[1] (ranked by impact):
+  [fc931fe75897eb75]   STRU  cmd_sessions_list  L=11 N=2 saved=11 sim=1.00
+      src/proxym/cli/context.py:74-84  (cmd_sessions_list)
+      src/proxym/cli/context.py:87-97  (cmd_mcp_servers)
+
+REFACTOR[1] (ranked by priority):
+  [1] ○ extract_function   → src/proxym/cli/utils/cmd_sessions_list.py
+      WHY: 2 occurrences of 11-line block across 1 files — saves 11 lines
+      FILES: src/proxym/cli/context.py
+
+METRICS-TARGET:
+  dup_groups:  1 → 0
+  saved_lines: 11 lines recoverable
