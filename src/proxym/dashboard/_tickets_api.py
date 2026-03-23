@@ -172,7 +172,9 @@ async def create_ticket(
             import structlog
             structlog.get_logger().warning("auto_dispatch_failed", ticket=created.id, error=str(exc))
 
-    return created.summary()
+    # Re-read from manager to include any auto-dispatch updates
+    final = mgr.get_ticket(created.id) or created
+    return final.summary()
 
 
 def _default_project_dir(project_id: str | None = None) -> str:

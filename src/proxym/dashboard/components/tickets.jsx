@@ -74,12 +74,19 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
   };
 
   return (
-    <button 
-      type="button"
+    <div 
       className={`bg-white rounded-lg border p-4 hover:shadow-md transition-shadow cursor-pointer text-left w-full ${
         isSelected ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
       }`}
       onClick={handleCardClick}
+      onKeyDown={(e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          handleCardClick();
+        }
+      }}
+      role="button"
+      tabIndex={0}
       aria-pressed={isSelected}
       aria-label={`Ticket ${ticket.id}: ${ticket.title}${isSelected ? ' (selected)' : ''}`}
     >
@@ -169,7 +176,7 @@ function TicketCard({ ticket, onUpdate, sprints, isSelected, onSelect }) {
           </div>
         </div>
       )}
-    </button>
+    </div>
   );
 }
 

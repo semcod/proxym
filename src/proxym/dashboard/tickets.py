@@ -252,6 +252,8 @@ class TicketManager:
                 value = TicketType(value)
             if key == "assigned_tool" and isinstance(value, dict):
                 value = ToolAssignment(**value)
+            if key == "last_execution" and isinstance(value, dict):
+                value = JobExecution(**value)
             if hasattr(ticket, key):
                 setattr(ticket, key, value)
         ticket.updated_at = time.time()

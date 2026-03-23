@@ -35,7 +35,7 @@ def cmd_ticket_list(args):
     if getattr(args, "tag", None):
         params["tag"] = args.tag
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.get("/dashboard/tickets", params=params)
         data = r.json()
 
@@ -75,7 +75,7 @@ def cmd_ticket_create(args):
     if getattr(args, "hours", None):
         payload["estimated_hours"] = args.hours
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.post("/dashboard/tickets", json=payload)
         data = r.json()
 
@@ -85,7 +85,7 @@ def cmd_ticket_create(args):
 
 def cmd_ticket_show(args):
     """Show ticket details."""
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.get(f"/dashboard/tickets/{args.ticket_id}")
         if r.status_code == 404:
             print(f"  Ticket {args.ticket_id} not found.")
@@ -130,7 +130,7 @@ def cmd_ticket_update(args):
         print("  No updates specified.")
         return
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.put(f"/dashboard/tickets/{args.ticket_id}", json=payload)
         if r.status_code == 404:
             print(f"  Ticket {args.ticket_id} not found.")
@@ -148,7 +148,7 @@ def cmd_ticket_assign(args):
     if getattr(args, "model", None):
         payload["model"] = args.model
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.post(f"/dashboard/tickets/{args.ticket_id}/assign", json=payload)
         if r.status_code == 404:
             print(f"  Ticket {args.ticket_id} not found.")
@@ -165,7 +165,7 @@ def cmd_ticket_comment(args):
     if getattr(args, "author", None):
         payload["author"] = args.author
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.post(f"/dashboard/tickets/{args.ticket_id}/comment", json=payload)
         if r.status_code == 404:
             print(f"  Ticket {args.ticket_id} not found.")
@@ -176,7 +176,7 @@ def cmd_ticket_comment(args):
 
 def cmd_ticket_delete(args):
     """Delete a ticket."""
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.delete(f"/dashboard/tickets/{args.ticket_id}")
         if r.status_code == 404:
             print(f"  Ticket {args.ticket_id} not found.")
@@ -191,7 +191,7 @@ def cmd_sprint_list(args):
     if getattr(args, "status", None):
         params["status"] = args.status
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.get("/dashboard/sprints", params=params)
         data = r.json()
 
@@ -223,7 +223,7 @@ def cmd_sprint_create(args):
     if getattr(args, "end", None):
         payload["end_date"] = args.end
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.post("/dashboard/sprints", json=payload)
         data = r.json()
 
@@ -232,7 +232,7 @@ def cmd_sprint_create(args):
 
 def cmd_sprint_show(args):
     """Show sprint details."""
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.get(f"/dashboard/sprints/{args.sprint_id}")
         if r.status_code == 404:
             print(f"  Sprint {args.sprint_id} not found.")
@@ -267,7 +267,7 @@ def cmd_sprint_update(args):
         print("  No updates specified.")
         return
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.put(f"/dashboard/sprints/{args.sprint_id}", json=payload)
         if r.status_code == 404:
             print(f"  Sprint {args.sprint_id} not found.")
@@ -279,7 +279,7 @@ def cmd_sprint_update(args):
 
 def cmd_sprint_delete(args):
     """Delete a sprint."""
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.delete(f"/dashboard/sprints/{args.sprint_id}")
         if r.status_code == 404:
             print(f"  Sprint {args.sprint_id} not found.")
@@ -294,7 +294,7 @@ def cmd_board(args):
     if getattr(args, "sprint", None):
         params["sprint_id"] = args.sprint
 
-    with make_client() as c:
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
         r = c.get("/dashboard/tickets/board/view", params=params)
         board = r.json()
 
