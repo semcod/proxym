@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T21:20:01Z'
+  analyzed_at: '2026-03-23T21:23:23Z'
   tool: code2llm
   stats:
     files: 205
-    lines: 49529
-    functions: 1691
+    lines: 49627
+    functions: 1694
     classes: 134
 health:
   cc_avg: 4.3
-  critical_count: 143
+  critical_count: 145
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -729,16 +729,16 @@ modules:
   exports:
   - name: useState
     type: function
-    cc: 8
+    cc: 6
   - name: useCallback
     type: function
-    cc: 8
+    cc: 6
   - name: useEffect
     type: function
-    cc: 8
+    cc: 6
   - name: useMemo
     type: function
-    cc: 8
+    cc: 6
   - name: useHumanTasks
     type: function
     cc: 18
@@ -1730,16 +1730,23 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/users.jsx
-  lines: 411
+  lines: 422
   classes: 0
-  methods: 18
+  methods: 20
   cc_max: 21
   inbound_deps: 0
   exports:
+  - name: useRef
+    type: function
+    cc: 11
+    fan_out: 12
   - name: useUsers
     type: function
-    cc: 9
-    fan_out: 11
+    cc: 11
+    fan_out: 13
+  - name: didAutoSync
+    type: function
+    cc: 6
   - name: refreshUsers
     type: function
     cc: 6
@@ -2334,12 +2341,35 @@ modules:
     type: function
     cc: 13
     fan_out: 14
+- path: src/proxym/dashboard/users.py
+  lines: 336
+  classes: 3
+  methods: 17
+  cc_max: 13
+  inbound_deps: 0
+  exports:
+  - name: UserRole
+    type: class
+    cc_avg: 0.0
+  - name: User
+    type: class
+    cc_avg: 1.0
+  - name: UserManager
+    type: class
+    cc_avg: 5.1
+    methods:
+    - name: _resolve_git_repo_root
+      cc: 9
+      fan_out: 13
+    - name: sync_from_git_log
+      cc: 13
+      fan_out: 20
 - path: validate_tasks_panel_refactoring.py
   lines: 174
   classes: 0
   methods: 3
   cc_max: 13
-  inbound_deps: 0
+  inbound_deps: 3
   exports:
   - name: validate_jsx_component
     type: function
@@ -2650,7 +2680,7 @@ modules:
     type: class
     cc_avg: 2.5
 - path: src/proxym/dashboard/tools/_autofix.py
-  lines: 203
+  lines: 243
   classes: 1
   methods: 4
   cc_max: 12
@@ -3152,26 +3182,6 @@ modules:
   - name: TicketManagerRefactored
     type: class
     cc_avg: 2.4
-- path: src/proxym/dashboard/users.py
-  lines: 289
-  classes: 3
-  methods: 16
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: UserRole
-    type: class
-    cc_avg: 0.0
-  - name: User
-    type: class
-    cc_avg: 1.0
-  - name: UserManager
-    type: class
-    cc_avg: 4.7
-    methods:
-    - name: sync_from_git_log
-      cc: 10
-      fan_out: 15
 - path: utils/validation_common.py
   lines: 144
   classes: 0
@@ -3205,7 +3215,7 @@ modules:
   classes: 0
   methods: 3
   cc_max: 10
-  inbound_deps: 3
+  inbound_deps: 0
   exports:
   - name: validate_jsx_component
     type: function
@@ -5968,14 +5978,14 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
-  - action: Split JobDetailsPanel (CC=62 → target CC<10)
+  - action: Split DiagRooConfig (CC=29 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
-  - action: Split TicketDispatchTable (CC=52 → target CC<10)
+    module: DiagConfig.jsx
+  - action: Split useTicketFilters (CC=31 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
+    module: TicketsPanelRefactored.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -5989,6 +5999,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.3
-  critical: 143
-  lines: 49529
+  critical: 145
+  lines: 49627
   note: Automated analysis

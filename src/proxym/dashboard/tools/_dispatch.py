@@ -5,6 +5,7 @@ from typing import Any
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
+from proxym.dashboard._environments_api import get_tool_environment_snapshot
 from proxym.tools import ToolRegistry
 from proxym.dashboard.tools._helpers import _get_ticket, _default_project_dir
 
@@ -58,12 +59,13 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
             "message": f"Human task assigned for ticket {ticket.id}",
         }
 
-    project_dir = req.project_dir or _default_project_dir(ticket.project_id)
+    environment = get_tool_environment_snapshot(req.tool)
+    project_dir = req.project_dir or (environment.get("path") if environment else "") or _default_project_dir(ticket.project_id)
 
     from proxym.tools.executor import ToolExecutor
     executor = ToolExecutor.get()
     # Make dispatch self-contained: if the worker isn't running yet, start it
     # before enqueueing so the job doesn't stay queued forever.
     await executor.start()
-    job = executor.enqueue(ticket, tool, project_dir, req.mode, req.model)
+    job = executor.enqueue(ticket, tool, project_dir, req.mode, req.model, environment=environment)
     return {"job": job.summary(), "message": f"Job {job.id} enqueued for {tool.name}"}

@@ -1,4 +1,4 @@
-# proxy/flow | 1691 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1694 func | 12 pipelines | 14 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [IO]: Request → Any
@@ -69,7 +69,7 @@ PIPELINES[12] (Core:3, IO:3, Refactor:1, Unknown:5):
   Src [Refactor]: ? → ?
               → bulk_autofix() → dict[str, Any]         CC=10   mutation ▶
               → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=12   pure
-              → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=3    pure
+              → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=4    pure
               → _get_default_user() → dict[str, Any] | None CC=2    pure
               → get(cls, persist_path:Path | None) → UserManager CC=2    pure
               → cls()                                   CC=1    pure ■
@@ -123,7 +123,7 @@ TRANSFORMS (fan-out ≥10):
   TableExport()                                           fan=23   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
   SetupPanel()                                            fan=21   !! side-effects
-  AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
+  sync_from_git_log(repo_path:Path | None) → list[User]   fan=20   !! side-effects
 
 CONTRACTS:
   Pipeline: Src
@@ -450,7 +450,7 @@ CONTRACTS:
       SIDE-EFFECT: IO(connect, conn.close, execute)
 
 
-DATA_TYPES (by cross-function usage) [695 annotated, 51 inferred / 1691 functions]:
+DATA_TYPES (by cross-function usage) [696 annotated, 51 inferred / 1694 functions]:
   str                  consumed:400 produced:58   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:33  produced:108  !! HUB-TYPE → split interface
   str | None           consumed:106 produced:7    !! HUB-TYPE → split interface
@@ -462,15 +462,15 @@ DATA_TYPES (by cross-function usage) [695 annotated, 51 inferred / 1691 function
   list[str]            consumed:18  produced:18   !! HUB-TYPE → split interface
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  list[dict]           consumed:8   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
+  list[dict]           consumed:8   produced:9  
   Path                 consumed:11  produced:1    !! HUB-TYPE → split interface
+  list[str] | None     consumed:12  produced:0    !! HUB-TYPE → split interface
+  Path | None          consumed:6   produced:5  
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
-  Path | None          consumed:6   produced:4  
   dict[str, str]       consumed:5   produced:5  
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
     str → 400 consumers → split into:
@@ -495,17 +495,17 @@ DATA_TYPES (by cross-function usage) [695 annotated, 51 inferred / 1691 function
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list[str] | None → 12 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     Path → 11 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list[str] | None → 12 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     Request → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
   IO:        main, validate_jsx_component, count_complexity, main, main, validate_jsx_component, count_complexity, main, install_voice_deps, main
-  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, _get_registry, add_project, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms
+  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, bulk_delete_vms
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:

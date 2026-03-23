@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 205
-- **Lines**: 49529
-- **Functions**: 1691
+- **Lines**: 49627
+- **Functions**: 1694
 - **Classes**: 134
 - **Avg CC**: 4.3
-- **Critical (CC≥10)**: 143
+- **Critical (CC≥10)**: 145
 
 ## Architecture
 
@@ -102,16 +102,16 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (12 files, 1734L, 97 functions)
+### src/proxym/dashboard/ (12 files, 1781L, 98 functions)
 
 - `panel.jsx` — 54L, 7 methods, CC↑15
 - `_system.py` — 156L, 4 methods, CC↑13
+- `users.py` — 336L, 17 methods, CC↑13
 - `_projects_api.py` — 197L, 9 methods, CC↑10
-- `users.py` — 289L, 16 methods, CC↑10
 - `_tickets_api.py` — 448L, 20 methods, CC↑9
 - _7 more files_
 
-### src/proxym/dashboard/components/ (20 files, 7571L, 533 functions)
+### src/proxym/dashboard/components/ (20 files, 7582L, 535 functions)
 
 - `tickets.jsx` — 1420L, 84 methods, CC↑94
 - `tools.jsx` — 1400L, 106 methods, CC↑73
@@ -178,11 +178,11 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1122L, 44 functions)
+### src/proxym/dashboard/tools/ (10 files, 1162L, 44 functions)
 
 - `_health.py` — 199L, 5 methods, CC↑28
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
-- `_autofix.py` — 203L, 4 methods, CC↑12
+- `_autofix.py` — 243L, 4 methods, CC↑12
 - `_queue.py` — 205L, 8 methods, CC↑12
 - `_helpers.py` — 52L, 3 methods, CC↑6
 - _5 more files_
@@ -341,6 +341,7 @@
 - **useCallback** (function, CC=15) ⚠ split
 - **Dashboard** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
+- **UserManager** (class, CC̄=5.1)
 - **Milestone** (class, CC̄=12.0)
 - **Ticket** (class, CC̄=5.5)
 - **Sprint** (class, CC̄=7.0)

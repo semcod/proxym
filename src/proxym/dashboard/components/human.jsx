@@ -7,11 +7,7 @@ const useEffect = React.useEffect;
 const useMemo = React.useMemo;
 
 function _isHumanTicket(ticket) {
-  return !!ticket && (
-    ticket.assigned_tool?.tool === "human" ||
-    ticket.type === "human" ||
-    ticket.tags?.some(tag => tag.includes("human-required"))
-  );
+  return ticket?.assigned_tool?.tool === "human";
 }
 
 function useHumanTasks() {
@@ -61,9 +57,10 @@ function useHumanTasks() {
         task: taskData.task,
         description: taskData.description,
         priority: taskData.priority || "medium",
-        type: "human",
+        type: "task",
         tags: ["human", "manual", ...(taskData.tags || [])],
         project_id: taskData.project_id,
+        tool: "human",
       });
       await refresh();
       return result;
