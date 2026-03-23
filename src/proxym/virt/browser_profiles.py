@@ -182,6 +182,18 @@ def detect_all_profiles() -> list[BrowserProfile]:
     return profiles
 
 
+def detect_chrome_profiles() -> list[BrowserProfile]:
+    """Detect Chrome browser profiles."""
+    from proxym.virt.utils.detect_chrome_profiles import detect_chrome_profiles as _detect_chrome_profiles
+    return _detect_chrome_profiles()
+
+
+def detect_chromium_profiles() -> list[BrowserProfile]:
+    """Detect Chromium browser profiles."""
+    from proxym.virt.utils.detect_chrome_profiles import detect_chromium_profiles as _detect_chromium_profiles
+    return _detect_chromium_profiles()
+
+
 # ── App Data Sync Config Generation ──────────────────────────
 
 def generate_app_data_sync(profile: BrowserProfile,

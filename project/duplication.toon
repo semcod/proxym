@@ -1,33 +1,33 @@
-# redup/duplication | 3 groups | 135f 19402L | 2026-03-23
+# redup/duplication | 3 groups | 135f 19424L | 2026-03-23
 
 SUMMARY:
   files_scanned: 135
-  total_lines:   19402
+  total_lines:   19424
   dup_groups:    3
   dup_fragments: 16
   saved_lines:   632
-  scan_ms:       1843
+  scan_ms:       1885
 
 DUPLICATES[3] (ranked by impact):
   [9fa003614c376583] !! STRU  main  L=100 N=6 saved=500 sim=1.00
       validate_refactoring.py:38-137  (main)
-      validate_human_task_refactoring.py:42-159  (main)
-      validate_tools_panel_refactoring.py:42-166  (main)
       validate_dispatch_table_refactoring.py:42-157  (main)
-      validate_tool_health_refactoring.py:42-137  (main)
+      validate_tools_panel_refactoring.py:42-166  (main)
+      validate_human_task_refactoring.py:42-159  (main)
       validate_tasks_panel_refactoring.py:42-170  (main)
+      validate_tool_health_refactoring.py:42-137  (main)
   [d4096d0032d146f7] ! EXAC  validate_jsx_component  L=20 N=5 saved=80 sim=1.00
-      validate_human_task_refactoring.py:7-26  (validate_jsx_component)
-      validate_tools_panel_refactoring.py:7-26  (validate_jsx_component)
       validate_dispatch_table_refactoring.py:7-26  (validate_jsx_component)
-      validate_tool_health_refactoring.py:7-26  (validate_jsx_component)
+      validate_tools_panel_refactoring.py:7-26  (validate_jsx_component)
+      validate_human_task_refactoring.py:7-26  (validate_jsx_component)
       validate_tasks_panel_refactoring.py:7-26  (validate_jsx_component)
+      validate_tool_health_refactoring.py:7-26  (validate_jsx_component)
   [0ee3bf45e0456f9e] ! EXAC  count_complexity  L=13 N=5 saved=52 sim=1.00
-      validate_human_task_refactoring.py:28-40  (count_complexity)
-      validate_tools_panel_refactoring.py:28-40  (count_complexity)
       validate_dispatch_table_refactoring.py:28-40  (count_complexity)
-      validate_tool_health_refactoring.py:28-40  (count_complexity)
+      validate_tools_panel_refactoring.py:28-40  (count_complexity)
+      validate_human_task_refactoring.py:28-40  (count_complexity)
       validate_tasks_panel_refactoring.py:28-40  (count_complexity)
+      validate_tool_health_refactoring.py:28-40  (count_complexity)
 
 REFACTOR[3] (ranked by priority):
   [1] ◐ extract_module     → utils/main.py

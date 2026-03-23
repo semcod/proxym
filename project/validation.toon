@@ -8,668 +8,668 @@ SUMMARY:
 
 FILES:
   [json]
-    ✓ unknown
+    ✓ .code2docs.api_snapshot.json
       verdict: pass
       score: 1.00
   [yaml]
-    ✓ unknown
+    ✓ goal.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ .pre-commit-config.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ project/project.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/dsl.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/profiles/windsurf.clonebox.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/profiles/browser.clonebox.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/profiles/vscode.clonebox.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/profiles/cursor.clonebox.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/profiles/windsurf-roocode.clonebox.yaml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/profiles/jetbrains.clonebox.yaml
       verdict: pass
       score: 1.00
   [python]
-    ✓ unknown
+    ✓ validate_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ validate_human_task_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ validate_tasks_panel_refactoring.py
       verdict: pass
       score: 0.97
       issues: 1
         [warning] complexity.lizard_length: main: 104 lines exceeds limit 100@42
-    ✓ unknown
+    ✓ test_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ validate_dispatch_table_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ validate_tool_health_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ validate_tools_panel_refactoring.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_browser_profiles.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_chat.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_accounts.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_mcp.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_dashboard_gui.py
       verdict: pass
       score: 0.97
       issues: 1
         [warning] complexity.lizard_length: test_account_creation_form: 103 lines exceeds limit 100@219
-    ✓ unknown
+    ✓ tests/conftest.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_dashboard_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_api_context.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_api_completions.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_tickets.py
       verdict: pass
       score: 0.98
       issues: 1
         [warning] complexity.maintainability: Low maintainability index: 1.5 (threshold: 20)
-    ✓ unknown
+    ✓ tests/test_router.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_executor_lifecycle.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_context_session.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_tools_registry.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_vscode.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_vm_config.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_tickets_api.py
       verdict: pass
       score: 0.98
       issues: 1
         [warning] complexity.maintainability: Low maintainability index: 10.4 (threshold: 20)
-    ✓ unknown
+    ✓ tests/test_routing_status.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_dashboard.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_executor.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_project_e2e.py
       verdict: pass
       score: 0.98
       issues: 1
         [warning] complexity.maintainability: Low maintainability index: 17.6 (threshold: 20)
-    ✓ unknown
+    ✓ tests/test_dsl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_api_system.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_context.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_tools_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_clonebox_adapter.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_observability.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_repair_agent.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_prompt_builder.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_dashboard_performance.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_tool_health.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_self_mcp.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_e2e.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_dashboard_live.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_tool_adapters.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_lifecycle.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_projects.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_delta_buffer.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_cli_coverage.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_vm_console_endpoint.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_dashboard_integration.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_cli.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/test_analyzer.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/test_tool_health_draft.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/seed_sprint8.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/proxym-voice-chat.py
       verdict: pass
       score: 1.00
-    ✗ unknown
+    ✗ project/examples/quickstart.py
       verdict: fail
       score: 0.79
       issues: 1
         [error] python.import.resolvable: Module 'src' not found@10
-    ✓ unknown
+    ✓ project/examples/advanced_usage.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/conftest.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_scenario_multi_tool.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_scenario_error_recovery.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_scenario_tool_execution.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_scenario_cli_parity.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_scenario_observability.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_scenario_projects.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_new_features.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/e2e/test_scenario_ticket_lifecycle.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_full_workflow.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/conftest.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_tools_dispatch.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_base.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_ticket_flow.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_components.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_voice_diag.py
       verdict: pass
       score: 0.96
       issues: 2
         [warning] complexity.cyclomatic: test_tests_status_endpoint has cyclomatic complexity 16 (max: 15)@151
         [warning] complexity.maintainability: Low maintainability index: 19.4 (threshold: 20)
-    ✓ unknown
+    ✓ tests/gui/test_gui_execution_logs.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_tickets_milestones.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_navigation.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_error_display.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_projects_tab.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ tests/gui/test_gui_vscode.py
       verdict: pass
       score: 0.98
       issues: 1
         [warning] complexity.maintainability: Low maintainability index: 11.7 (threshold: 20)
-    ✓ unknown
+    ✓ tests/gui/test_gui_accounts.py
       verdict: pass
       score: 0.97
       issues: 1
         [warning] complexity.lizard_length: test_account_creation_form: 101 lines exceeds limit 100@68
-    ✓ unknown
+    ✓ src/proxym/config.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/main.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/storage.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/users.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_projects_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_users_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_system.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_costs.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_accounts.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/_vms.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/projects/__init__.py
       verdict: pass
       score: 0.97
       issues: 2
         [warning] complexity.cyclomatic: _enrich_local has cyclomatic complexity 21 (max: 15)@212
         [warning] complexity.lizard_cc: _enrich_local: CC=21 exceeds limit 15@212
-    ✓ unknown
+    ✓ src/proxym/middleware/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/executor.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/prompt_builder.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/browser_profiles.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_infra.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_enums.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_snapshot.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_vm_config.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_check.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_lifecycle.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_project.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/clonebox_adapter.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_config.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_orchestrator.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/_state.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/system.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/browser.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/observability.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/diagnostics.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/vms.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/context.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/tickets.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/chat.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_client.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/voice.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/smart_defaults.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/dsl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/tts.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/accounts.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/vscode.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/providers/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/accounts/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/utils/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/utils/get_settings.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/utils/messages.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/_helpers.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/registry.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/client.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/_tools_accounts.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/_tools_tickets.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/router.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/_tools_system.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/self_server.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/mcp/_tools_vm.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/observability/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/observability/health_events.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/observability/repair_agent.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/observability/watchdog.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/context/detector.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/context/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/context/session.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/context/_context.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/context/tool_selector.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/router/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/router/strategy.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_diag_proxy.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_diag_common.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/voice_actions.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/completions.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_diag_roo.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/system.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/observability_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/vscode_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_diag_agent.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/diagnostics.py
       verdict: pass
       score: 0.97
       issues: 1
         [warning] complexity.lizard_cc: run_all_tests._as_issues: CC=45 exceeds limit 15@96
-    ✓ unknown
+    ✓ src/proxym/api/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_pipeline.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/console.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_diag_vscode.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_diag_providers.py
       verdict: pass
       score: 0.97
       issues: 2
         [warning] complexity.cyclomatic: check_providers_config has cyclomatic complexity 19 (max: 15)@9
         [warning] complexity.lizard_cc: check_providers_config: CC=19 exceeds limit 15@9
-    ✓ unknown
+    ✓ src/proxym/api/frontend.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/context_api.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/api/_state.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/watch/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/watch/client.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/utils/cmd_sessions_list.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/tickets_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/projects_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/diagnostics_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/accounts_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/tools_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/context_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/observability_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/_shared.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/vms_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/vscode_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/do_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/cli/_groups/browser_ctl.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/utils/detect_chrome_profiles.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/virt/profiles/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_claude_code.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_human.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_llm_fallback.py
       verdict: pass
       score: 0.97
       issues: 1
         [warning] complexity.lizard_length: _llm_fallback_execute: 120 lines exceeds limit 100@94
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_result.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_vscode.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_shell.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_aider.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/tools/adapters/_base.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tickets/_manager.py
       verdict: pass
       score: 0.90
       issues: 7
@@ -680,132 +680,132 @@ FILES:
         [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@70
         [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@101
         [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@357
-    ✓ unknown
+    ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tickets/TicketManagerRefactored.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tickets/_models.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_helpers.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_providers.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/HealthCheckerRefactored.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_queue.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_health.py
       verdict: pass
       score: 0.97
       issues: 2
         [warning] complexity.cyclomatic: _apply_runtime_health has cyclomatic complexity 28 (max: 15)@68
         [warning] complexity.lizard_cc: _apply_runtime_health: CC=28 exceeds limit 15@68
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_dispatch.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_lifecycle.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_registry.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/_autofix.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/utils/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/utils/delete_milestone.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/utils/_delete_item.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/utils/delete_ticket.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/utils/__init__.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/utils/_aider_install_fix.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tools/utils/start_executor.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/tickets/utils/delete_ticket.py
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ docs/open-webui-tools/proxym_tools.py
       verdict: pass
       score: 1.00
   [toml]
-    ✓ unknown
+    ✓ redup.toml
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ pyproject.toml
       verdict: pass
       score: 1.00
   [bash]
-    ✓ unknown
+    ✓ project.sh
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/jetson-entrypoint.sh
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/evaluate_llm_work.sh
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/setup.sh
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/validate_system.sh
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/check_dashboard.sh
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ scripts/proxym-voice-server.sh
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ services/vscode/entrypoint.sh
       verdict: pass
       score: 1.00
   [jsx]
-    ✗ unknown
+    ✗ frontend/proxym-dashboard.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/panel.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/voice.jsx
       verdict: review
       score: 0.71
       issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: _bubbleStyle: CC=35 exceeds limit 15@26
         [warning] complexity.lizard_length: _bubbleStyle: 168 lines exceeds limit 100@26
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/diagnostics.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_length: DiagnosticsPanel: 103 lines exceeds limit 100@5
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tasks.jsx
       verdict: review
       score: 0.68
       issues: 4
@@ -813,36 +813,36 @@ FILES:
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@20
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@154
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@290
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/voice_engine.jsx
       verdict: review
       score: 0.71
       issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: apiCall: CC=43 exceeds limit 15@10
         [warning] complexity.lizard_length: apiCall: 123 lines exceeds limit 100@10
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/logs.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@27
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/vms.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: _formatApiError: CC=25 exceeds limit 15@166
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/ui.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools.jsx
       verdict: review
       score: 0.56
       issues: 8
@@ -854,7 +854,7 @@ FILES:
         [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@865
         [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@796
         [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@796
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tickets.jsx
       verdict: review
       score: 0.56
       issues: 8
@@ -866,280 +866,280 @@ FILES:
         [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@766
         [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@766
         [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@1054
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/overview.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: CostSummary: CC=18 exceeds limit 15@4
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/models.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/projects.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/home.jsx
       verdict: review
       score: 0.71
       issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@55
         [warning] complexity.lizard_length: (anonymous): 152 lines exceeds limit 100@55
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/voice_schemas.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/system.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/users.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@85
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/layout.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/accounts.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/setup.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tickets/TicketFilters.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_length: (anonymous): 105 lines exceeds limit 100@32
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tickets/BulkOperations.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=18 exceeds limit 15@37
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tickets/TicketList.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@11
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tickets/TicketStats.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=31 exceeds limit 15@8
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/diagnostics/helpers.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/diagnostics/DiagAgent.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/DiagnosticActions.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolsJobQueue.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=87 exceeds limit 15@89
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/DispatchTableHeader.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/TicketDispatchTableRefactored.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: TicketStatusBadges: CC=16 exceeds limit 15@4
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/DispatchTableRow.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolsDispatch.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolHealthCard.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ProviderConfigPanel.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolsRegistry.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/BulkAutoFix.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/DispatchActions.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolHealthPanelRefactored.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: ToolHealthPanelRefactored: CC=18 exceeds limit 15@9
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolAvailabilityAlert.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tools/ToolHealthDisplay.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tasks/TasksBoard.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tasks/TasksList.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tasks/TasksTable.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@35
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tasks/TasksViewControls.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/tasks/TasksRecentJobs.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@20
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human/HumanTaskBoard.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human/HumanTaskTable.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@35
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human/HumanTaskList.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human/HumanJobsList.jsx
       verdict: review
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@20
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human/HumanViewControls.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-    ✗ unknown
+    ✗ src/proxym/dashboard/components/human/HumanTaskStats.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
   [javascript]
-    ✓ unknown
+    ✓ src/proxym/dashboard/api.js
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/hooks/useDashboardData.js
       verdict: pass
       score: 1.00
-    ✓ unknown
+    ✓ src/proxym/dashboard/utils/formatters.js
       verdict: pass
       score: 1.00
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxym"
-version = "0.1.60"
+version = "0.1.61"
 description = "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers"
 readme = "README.md"
 license = "Apache-2.0"
@@ -71,6 +71,7 @@ markers = [
     "e2e: end-to-end tests requiring running services",
     "gpu: tests requiring GPU",
     "slow: slow tests",
+    "playwright: tests requiring Playwright browser automation",
 ]
 
 [tool.ruff]
