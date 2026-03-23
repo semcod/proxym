@@ -823,10 +823,15 @@ function ToolHealthPanel() {
   const [providers, setProviders] = useState({});
   const [availableProviders, setAvailableProviders] = useState([]);
   const [saving, setSaving] = useState(null);
+  const [fixing, setFixing] = useState({});  // tool -> {action, status}
+  const [bulkFixing, setBulkFixing] = useState(false);
+  const [fixResults, setFixResults] = useState([]);
   const fixActionClass = {
     install: "bg-emerald-100 text-emerald-700",
     config: "bg-blue-100 text-blue-700",
     start_container: "bg-purple-100 text-purple-700",
+    info: "bg-gray-100 text-gray-600",
+    retry: "bg-amber-100 text-amber-700",
   };
 
   const loadHealth = useCallback(async () => {
@@ -857,6 +862,67 @@ function ToolHealthPanel() {
     }
   };
 
+  const handleAutoFix = async (toolName, fix) => {
+    const action = fix.action;
+    setFixing(prev => ({ ...prev, [toolName]: { action, status: 'running' } }));
+    
+    try {
+      const result = await post("/dashboard/tools/autofix", {
+        tool_name: toolName,
+        fix_action: action,
+        command: fix.command || "",
+      });
+      
+      setFixResults(prev => [...prev, { tool: toolName, action, result, time: Date.now() }]);
+      
+      if (result.ticket_created) {
+        // Human action ticket was created
+        alert(`Ticket created for human action: ${result.ticket_created.id}`);
+      }
+      
+      // Refresh health check to see if issue was resolved
+      await loadHealth();
+    } catch (e) {
+      console.error("Auto-fix failed:", e);
+      setFixResults(prev => [...prev, { tool: toolName, action, error: e.message, time: Date.now() }]);
+    } finally {
+      setFixing(prev => ({ ...prev, [toolName]: null }));
+    }
+  };
+
+  const handleBulkAutoFix = async () => {
+    setBulkFixing(true);
+    setFixResults([]);
+    
+    try {
+      const result = await post("/dashboard/tools/autofix/bulk", {});
+      
+      const executed = result.executed || 0;
+      const humanRequired = result.human_required || 0;
+      const failed = result.failed || 0;
+      
+      let message = `Auto-fix complete:\n`;
+      message += `- ${executed} fixes executed automatically\n`;
+      message += `- ${humanRequired} tickets created for human action\n`;
+      if (failed > 0) {
+        message += `- ${failed} fixes failed\n`;
+      }
+      
+      alert(message);
+      
+      // Refresh health check
+      await loadHealth();
+    } catch (e) {
+      console.error("Bulk auto-fix failed:", e);
+      alert(`Bulk auto-fix failed: ${e.message || 'Unknown error'}`);
+    } finally {
+      setBulkFixing(false);
+    }
+  };
+
+  const isAutoFixable = (action) => action === "install" || action === "start_container";
+  const requiresHuman = (action) => action === "info" || action === "config";
+
   if (loading) {
     return <Card title="Tool Health"><p className="text-sm text-gray-400">Running diagnostics...</p></Card>;
   }
@@ -866,13 +932,56 @@ function ToolHealthPanel() {
   }
 
   const { summary } = health;
+  const degradedCount = summary.degraded + summary.unavailable;
 
   return (
     <Card title={`Tool Health (${summary.ok} ok, ${summary.degraded} degraded, ${summary.unavailable} unavailable)`}>
+      {/* Bulk auto-fix button */}
+      {degradedCount > 0 && (
+        <div className="mb-4 p-3 bg-blue-50 rounded-lg border border-blue-200">
+          <div className="flex items-center justify-between">
+            <div>
+              <div className="text-sm font-medium text-blue-900">Auto-fix Available</div>
+              <div className="text-xs text-blue-700">
+                Automatically fix {degradedCount} issue{degradedCount > 1 ? 's' : ''} where possible.
+                Human-required actions will create tickets.
+              </div>
+            </div>
+            <button
+              onClick={handleBulkAutoFix}
+              disabled={bulkFixing}
+              className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50 font-medium"
+            >
+              {bulkFixing ? "Fixing..." : "🔧 Auto-fix All"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* Fix results summary */}
+      {fixResults.length > 0 && (
+        <div className="mb-4 p-3 bg-gray-50 rounded-lg border border-gray-200">
+          <div className="text-xs font-medium text-gray-700 mb-2">Recent Fix Results</div>
+          <div className="space-y-1 max-h-32 overflow-auto">
+            {fixResults.slice(-5).map((res, i) => (
+              <div key={i} className="text-xs flex items-center gap-2">
+                <span className={`w-2 h-2 rounded-full ${res.result?.executed ? 'bg-emerald-500' : res.result?.ticket_created ? 'bg-purple-500' : res.error ? 'bg-red-500' : 'bg-amber-500'}`} />
+                <span className="font-medium">{res.tool}</span>
+                <span className="text-gray-500">{res.action}</span>
+                {res.result?.executed && <span className="text-emerald-600">✓ fixed</span>}
+                {res.result?.ticket_created && <span className="text-purple-600">🎫 ticket created</span>}
+                {res.error && <span className="text-red-600">✗ {res.error}</span>}
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="space-y-3">
         {health.tools.map(tool => {
           const statusClass = HEALTH_STATUS_COLORS[tool.status] || HEALTH_STATUS_COLORS.unavailable;
           const isHuman = tool.name === "human" || tool.category === "human";
+          const isFixing = fixing[tool.name];
           return (
             <div key={tool.name} className="border border-gray-200 rounded-lg p-3">
               <div className="flex items-center justify-between">
@@ -928,6 +1037,26 @@ function ToolHealthPanel() {
                           <pre className="mt-1 bg-gray-900 text-green-300 rounded px-2 py-1 font-mono text-[11px] overflow-x-auto">{fix.command}</pre>
                         )}
                       </div>
+                      {/* Auto-fix button */}
+                      {isAutoFixable(fix.action) && (
+                        <button
+                          onClick={() => handleAutoFix(tool.name, fix)}
+                          disabled={isFixing}
+                          className="px-2 py-1 bg-emerald-600 text-white rounded text-xs hover:bg-emerald-700 disabled:opacity-50 font-medium"
+                        >
+                          {isFixing?.action === fix.action ? "Running..." : "Auto-fix"}
+                        </button>
+                      )}
+                      {requiresHuman(fix.action) && (
+                        <button
+                          onClick={() => handleAutoFix(tool.name, fix)}
+                          disabled={isFixing}
+                          className="px-2 py-1 bg-purple-600 text-white rounded text-xs hover:bg-purple-700 disabled:opacity-50 font-medium"
+                          title="Create ticket for human action"
+                        >
+                          {isFixing?.action === fix.action ? "Creating..." : "Create Ticket"}
+                        </button>
+                      )}
                     </div>
                   ))}
                 </div>

@@ -12,6 +12,18 @@ from proxym.router.strategy import CostLedger, Router
 
 
 @pytest.fixture(autouse=True)
+def mock_litellm_in_tests():
+    """Mock litellm.acompletion to prevent real API calls in tests."""
+    mock_resp = AsyncMock()
+    mock_resp.choices = [AsyncMock(message=AsyncMock(content="Mocked LLM response"))]
+    mock_resp.usage = AsyncMock(prompt_tokens=10, completion_tokens=5)
+    mock_resp.model = "openrouter/anthropic/claude-sonnet-4-20250514"
+    
+    with patch("litellm.acompletion", new_callable=AsyncMock, return_value=mock_resp):
+        yield
+
+
+@pytest.fixture(autouse=True)
 def clear_settings_cache():
     """Clear settings cache and dashboard singletons before each test."""
     import proxym.config

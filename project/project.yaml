@@ -3,22 +3,37 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T12:11:19Z'
+  analyzed_at: '2026-03-23T14:47:39Z'
   tool: code2llm
   stats:
-    files: 127
-    lines: 39560
-    functions: 1298
+    files: 128
+    lines: 40902
+    functions: 1364
     classes: 112
 health:
-  cc_avg: 3.7
-  critical_count: 87
+  cc_avg: 3.8
+  critical_count: 92
   critical_limit: 10
   duplicates: 0
   cycles: 0
   alerts:
   - type: cc_exceeded
+    target: TicketDetailPanel
+    value: 90
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: JobDetailsPanel
+    value: 62
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
     target: TasksPanel
+    value: 51
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: TicketDispatchTable
     value: 51
     limit: 15
     severity: critical
@@ -28,18 +43,8 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketDispatchTable
-    value: 47
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: JobDetailsPanel
-    value: 39
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: TicketDetailPanel
-    value: 35
+    target: TicketHistoryItem
+    value: 42
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -87,202 +92,204 @@ health:
     value: 27
     limit: 10
     severity: critical
+  - type: high_fan_out
+    target: TicketDispatchTable
+    value: 27
+    limit: 10
+    severity: critical
   - type: cc_exceeded
     target: DiagnosticsPanel
     value: 26
     limit: 15
     severity: critical
-  - type: high_fan_out
-    target: TicketDispatchTable
-    value: 26
-    limit: 10
+  - type: cc_exceeded
+    target: TaskJobBadge
+    value: 25
+    limit: 15
     severity: critical
   - type: high_fan_out
     target: create_ticket
-    value: 23
+    value: 25
     limit: 10
     severity: critical
   - type: high_fan_out
-    target: TableExport
-    value: 23
-    limit: 10
-    severity: critical
-  - type: high_fan_out
-    target: TableExport
-    value: 23
-    limit: 10
-    severity: critical
-  - type: high_fan_out
-    target: TableExport
-    value: 23
+    target: _llm_fallback_execute
+    value: 24
     limit: 10
     severity: critical
 modules:
-- path: src/proxym/dashboard/components/tasks.jsx
-  lines: 569
+- path: src/proxym/dashboard/components/tickets.jsx
+  lines: 807
   classes: 0
-  methods: 49
-  cc_max: 51
+  methods: 51
+  cc_max: 90
   inbound_deps: 0
   exports:
-  - name: TableExport
-    type: function
-    cc: 17
-    flag: split
-    fan_out: 23
-  - name: convertToCSV
-    type: function
-    cc: 11
-  - name: headers
-    type: function
-    cc: 9
-  - name: csvHeaders
-    type: function
-    cc: 9
-  - name: csvRows
-    type: function
-    cc: 9
-  - name: value
-    type: function
-    cc: 3
-  - name: downloadCSV
-    type: function
-    cc: 1
-  - name: csv
-    type: function
-    cc: 1
-  - name: blob
-    type: function
-    cc: 1
-  - name: link
-    type: function
-    cc: 1
-  - name: url
-    type: function
-    cc: 1
-  - name: downloadJSON
-    type: function
-    cc: 1
-  - name: json
-    type: function
-    cc: 1
-  - name: copyToClipboard
-    type: function
-    cc: 2
-  - name: button
-    type: function
-    cc: 1
-  - name: originalText
-    type: function
-    cc: 1
-  - name: useTasksData
-    type: function
-    cc: 9
-    fan_out: 14
-  - name: refresh
-    type: function
-    cc: 9
-  - name: timer
-    type: function
-    cc: 9
-  - name: TaskCardHeader
-    type: function
-    cc: 6
-  - name: statusColor
-    type: function
-    cc: 1
-  - name: priorityColor
-    type: function
-    cc: 1
-  - name: typeIcon
-    type: function
-    cc: 1
-  - name: TaskCardMeta
+  - name: useTickets
     type: function
     cc: 5
-  - name: job
+    fan_out: 11
+  - name: refreshTickets
     type: function
-    cc: 4
-  - name: TaskJobBadge
+    cc: 3
+  - name: data
     type: function
-    cc: 17
+    cc: 1
+  - name: refreshSprints
+    type: function
+    cc: 3
+  - name: refresh
+    type: function
+    cc: 1
+  - name: TicketCard
+    type: function
+    cc: 16
     flag: split
-  - name: duration
-    type: function
-    cc: 2
-  - name: filesChanged
-    type: function
-    cc: 4
-  - name: hasOutput
-    type: function
-    cc: 4
-  - name: TaskInlineLogs
-    type: function
-    cc: 12
-  - name: j
+    fan_out: 14
+  - name: handleCardClick
     type: function
     cc: 1
-  - name: TaskJobError
-    type: function
-    cc: 2
-  - name: TaskJobResult
-    type: function
-    cc: 11
-  - name: output
-    type: function
-    cc: 1
-  - name: files
-    type: function
-    cc: 1
-  - name: preview
-    type: function
-    cc: 1
-  - name: TaskStatusActions
-    type: function
-    cc: 4
   - name: handleStatusChange
     type: function
-    cc: 2
-  - name: TaskTicketCard
+    cc: 1
+  - name: handleAssign
     type: function
-    cc: 14
-  - name: liveJob
-    type: function
-    cc: 4
-  - name: isActive
-    type: function
-    cc: 4
-  - name: isDone
-    type: function
-    cc: 4
-  - name: isFailed
-    type: function
-    cc: 4
-  - name: QueueBar
-    type: function
-    cc: 11
-  - name: byStatus
+    cc: 1
+  - name: CreateTicketForm
     type: function
     cc: 2
-  - name: TasksPanel
+  - name: handleSubmit
     type: function
-    cc: 51
+    cc: 2
+  - name: field
+    type: function
+    cc: 1
+  - name: CreateSprintForm
+    type: function
+    cc: 2
+  - name: SprintCard
+    type: function
+    cc: 10
+  - name: formatTimestamp
+    type: function
+    cc: 3
+  - name: date
+    type: function
+    cc: 1
+  - name: TicketHistoryItem
+    type: function
+    cc: 42
     flag: split
-    fan_out: 18
+  - name: result
+    type: function
+    cc: 1
+  - name: stdout
+    type: function
+    cc: 6
+  - name: stderr
+    type: function
+    cc: 6
+  - name: filesChanged
+    type: function
+    cc: 6
+  - name: statusClass
+    type: function
+    cc: 6
+  - name: success
+    type: function
+    cc: 6
+  - name: execution
+    type: function
+    cc: 6
+  - name: projectDir
+    type: function
+    cc: 1
+  - name: promptExcerpt
+    type: function
+    cc: 1
+  - name: promptLength
+    type: function
+    cc: 1
+  - name: isActiveJob
+    type: function
+    cc: 1
+  - name: resultLabel
+    type: function
+    cc: 1
+  - name: TicketDetailPanel
+    type: function
+    cc: 90
+    flag: split
+  - name: jobHistory
+    type: function
+    cc: 9
+  - name: latestJob
+    type: function
+    cc: 9
+  - name: latestExecutionMetadata
+    type: function
+    cc: 9
+  - name: latestProjectDir
+    type: function
+    cc: 2
+  - name: latestPromptExcerpt
+    type: function
+    cc: 2
+  - name: latestPromptLength
+    type: function
+    cc: 2
+  - name: latestSuccess
+    type: function
+    cc: 2
+  - name: latestExitCode
+    type: function
+    cc: 2
+  - name: latestStdoutLines
+    type: function
+    cc: 2
+  - name: latestStderrLines
+    type: function
+    cc: 2
+  - name: latestFilesChanged
+    type: function
+    cc: 2
+  - name: latestIsActiveJob
+    type: function
+    cc: 2
+  - name: latestResultLabel
+    type: function
+    cc: 2
+  - name: TicketsPanel
+    type: function
+    cc: 28
+    flag: split
+    fan_out: 27
+  - name: loadSelectedTicket
+    type: function
+    cc: 5
+  - name: handleRefresh
+    type: function
+    cc: 2
   - name: filtered
     type: function
-    cc: 2
+    cc: 5
   - name: boardColumns
     type: function
     cc: 2
-  - name: handleStartStop
+  - name: stats
     type: function
-    cc: 2
+    cc: 3
+  - name: count
+    type: function
+    cc: 1
+  - name: selectedTicketSummary
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1074
+  lines: 1127
   classes: 0
-  methods: 68
-  cc_max: 49
+  methods: 77
+  cc_max: 62
   inbound_deps: 0
   exports:
   - name: TableExport
@@ -375,7 +382,7 @@ modules:
     cc: 1
   - name: JobDetailsPanel
     type: function
-    cc: 39
+    cc: 62
     flag: split
   - name: result
     type: function
@@ -395,12 +402,42 @@ modules:
   - name: ticketStatus
     type: function
     cc: 1
+  - name: execution
+    type: function
+    cc: 5
+  - name: promptExcerpt
+    type: function
+    cc: 1
+  - name: projectDir
+    type: function
+    cc: 1
+  - name: resultSuccess
+    type: function
+    cc: 1
+  - name: isActiveJob
+    type: function
+    cc: 1
+  - name: resultLabel
+    type: function
+    cc: 1
+  - name: stdoutLines
+    type: function
+    cc: 1
+  - name: stderrLines
+    type: function
+    cc: 1
   - name: TicketDispatchTable
     type: function
-    cc: 47
+    cc: 51
     flag: split
-    fan_out: 26
+    fan_out: 27
   - name: availableTools
+    type: function
+    cc: 6
+  - name: unavailableTools
+    type: function
+    cc: 6
+  - name: dispatchableTickets
     type: function
     cc: 6
   - name: loadTickets
@@ -457,9 +494,6 @@ modules:
   - name: projectInfo
     type: function
     cc: 1
-  - name: projectDir
-    type: function
-    cc: 1
   - name: QueueSummary
     type: function
     cc: 9
@@ -500,119 +534,173 @@ modules:
   - name: unavailable
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/tickets.jsx
-  lines: 711
+- path: src/proxym/dashboard/components/tasks.jsx
+  lines: 597
   classes: 0
-  methods: 33
-  cc_max: 35
+  methods: 51
+  cc_max: 51
   inbound_deps: 0
   exports:
-  - name: useTickets
-    type: function
-    cc: 5
-    fan_out: 11
-  - name: refreshTickets
-    type: function
-    cc: 3
-  - name: data
-    type: function
-    cc: 1
-  - name: refreshSprints
-    type: function
-    cc: 3
-  - name: refresh
-    type: function
-    cc: 1
-  - name: TicketCard
-    type: function
-    cc: 16
-    flag: split
-    fan_out: 14
-  - name: handleCardClick
-    type: function
-    cc: 1
-  - name: handleStatusChange
-    type: function
-    cc: 1
-  - name: handleAssign
-    type: function
-    cc: 1
-  - name: CreateTicketForm
-    type: function
-    cc: 2
-  - name: handleSubmit
-    type: function
-    cc: 2
-  - name: field
-    type: function
-    cc: 1
-  - name: CreateSprintForm
-    type: function
-    cc: 2
-  - name: SprintCard
-    type: function
-    cc: 10
-  - name: formatTimestamp
-    type: function
-    cc: 3
-  - name: date
-    type: function
-    cc: 1
-  - name: TicketHistoryItem
+  - name: TableExport
     type: function
     cc: 17
     flag: split
-  - name: result
+    fan_out: 23
+  - name: convertToCSV
+    type: function
+    cc: 11
+  - name: headers
+    type: function
+    cc: 9
+  - name: csvHeaders
+    type: function
+    cc: 9
+  - name: csvRows
+    type: function
+    cc: 9
+  - name: value
+    type: function
+    cc: 3
+  - name: downloadCSV
     type: function
     cc: 1
-  - name: stdout
+  - name: csv
     type: function
     cc: 1
-  - name: stderr
+  - name: blob
     type: function
     cc: 1
+  - name: link
+    type: function
+    cc: 1
+  - name: url
+    type: function
+    cc: 1
+  - name: downloadJSON
+    type: function
+    cc: 1
+  - name: json
+    type: function
+    cc: 1
+  - name: copyToClipboard
+    type: function
+    cc: 2
+  - name: button
+    type: function
+    cc: 1
+  - name: originalText
+    type: function
+    cc: 1
+  - name: useTasksData
+    type: function
+    cc: 9
+    fan_out: 14
+  - name: refresh
+    type: function
+    cc: 9
+  - name: timer
+    type: function
+    cc: 9
+  - name: TaskCardHeader
+    type: function
+    cc: 6
+  - name: statusColor
+    type: function
+    cc: 1
+  - name: priorityColor
+    type: function
+    cc: 1
+  - name: typeIcon
+    type: function
+    cc: 1
+  - name: TaskCardMeta
+    type: function
+    cc: 17
+    flag: split
+  - name: job
+    type: function
+    cc: 4
+  - name: resultSuccess
+    type: function
+    cc: 4
+  - name: resultLabel
+    type: function
+    cc: 4
+  - name: TaskJobBadge
+    type: function
+    cc: 25
+    flag: split
+  - name: duration
+    type: function
+    cc: 2
   - name: filesChanged
     type: function
-    cc: 1
-  - name: statusClass
+    cc: 4
+  - name: hasOutput
+    type: function
+    cc: 4
+  - name: TaskInlineLogs
+    type: function
+    cc: 12
+  - name: j
     type: function
     cc: 1
-  - name: TicketDetailPanel
+  - name: TaskJobError
     type: function
-    cc: 35
+    cc: 2
+  - name: TaskJobResult
+    type: function
+    cc: 11
+  - name: output
+    type: function
+    cc: 1
+  - name: files
+    type: function
+    cc: 1
+  - name: preview
+    type: function
+    cc: 1
+  - name: TaskStatusActions
+    type: function
+    cc: 4
+  - name: handleStatusChange
+    type: function
+    cc: 2
+  - name: TaskTicketCard
+    type: function
+    cc: 14
+  - name: liveJob
+    type: function
+    cc: 4
+  - name: isActive
+    type: function
+    cc: 4
+  - name: isDone
+    type: function
+    cc: 4
+  - name: isFailed
+    type: function
+    cc: 4
+  - name: QueueBar
+    type: function
+    cc: 11
+  - name: byStatus
+    type: function
+    cc: 2
+  - name: TasksPanel
+    type: function
+    cc: 51
     flag: split
-  - name: jobHistory
-    type: function
-    cc: 2
-  - name: latestJob
-    type: function
-    cc: 2
-  - name: TicketsPanel
-    type: function
-    cc: 28
-    flag: split
-    fan_out: 27
-  - name: loadSelectedTicket
-    type: function
-    cc: 5
-  - name: handleRefresh
-    type: function
-    cc: 2
+    fan_out: 18
   - name: filtered
     type: function
-    cc: 5
+    cc: 2
   - name: boardColumns
     type: function
     cc: 2
-  - name: stats
+  - name: handleStartStop
     type: function
-    cc: 3
-  - name: count
-    type: function
-    cc: 1
-  - name: selectedTicketSummary
-    type: function
-    cc: 1
+    cc: 2
 - path: src/proxym/dashboard/components/logs.jsx
   lines: 158
   classes: 0
@@ -655,7 +743,7 @@ modules:
   classes: 0
   methods: 30
   cc_max: 32
-  inbound_deps: 16
+  inbound_deps: 17
   exports:
   - name: useVMSort
     type: function
@@ -857,6 +945,49 @@ modules:
     type: function
     cc: 1
   - name: label
+    type: function
+    cc: 1
+- path: src/proxym/tools/adapters.py
+  lines: 616
+  classes: 6
+  methods: 14
+  cc_max: 24
+  inbound_deps: 1
+  exports:
+  - name: ToolResult
+    type: class
+    cc_avg: 2.0
+  - name: BaseAdapter
+    type: class
+    cc_avg: 3.0
+    methods:
+    - name: run
+      cc: 7
+      fan_out: 12
+  - name: AiderAdapter
+    type: class
+    cc_avg: 5.0
+  - name: ClaudeCodeAdapter
+    type: class
+    cc_avg: 2.0
+  - name: VSCodeAdapter
+    type: class
+    cc_avg: 3.7
+    methods:
+    - name: run
+      cc: 7
+      fan_out: 13
+  - name: ShellAdapter
+    type: class
+    cc_avg: 5.5
+    methods:
+    - name: run
+      cc: 7
+      fan_out: 14
+  - name: get_adapter
+    type: function
+    cc: 3
+  - name: register_adapter
     type: function
     cc: 1
 - path: htmlcov/coverage_html_cb_dd2e7eb5.js
@@ -1074,75 +1205,6 @@ modules:
   - name: width
     type: function
     cc: 2
-- path: src/proxym/dashboard/_tools_api.py
-  lines: 517
-  classes: 3
-  methods: 20
-  cc_max: 21
-  inbound_deps: 0
-  exports:
-  - name: DispatchRequest
-    type: class
-    cc_avg: 0.0
-  - name: PreviewPromptRequest
-    type: class
-    cc_avg: 0.0
-  - name: ToolProviderRequest
-    type: class
-    cc_avg: 0.0
-  - name: list_tools
-    type: function
-    cc: 3
-  - name: tools_summary
-    type: function
-    cc: 1
-  - name: preview_prompt
-    type: function
-    cc: 2
-  - name: dispatch_job
-    type: function
-    cc: 3
-    fan_out: 10
-  - name: queue_status
-    type: function
-    cc: 2
-  - name: list_jobs
-    type: function
-    cc: 3
-  - name: get_job
-    type: function
-    cc: 2
-  - name: cancel_job
-    type: function
-    cc: 2
-  - name: retry_job
-    type: function
-    cc: 4
-    fan_out: 10
-  - name: repair_job
-    type: function
-    cc: 9
-    fan_out: 11
-  - name: start_executor
-    type: function
-    cc: 1
-  - name: stop_executor
-    type: function
-    cc: 1
-  - name: tools_healthcheck
-    type: function
-    cc: 21
-    flag: split
-    fan_out: 15
-  - name: set_tool_provider
-    type: function
-    cc: 4
-  - name: get_tool_providers
-    type: function
-    cc: 1
-  - name: get_tool
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/projects.jsx
   lines: 467
   classes: 0
@@ -1282,7 +1344,7 @@ modules:
     flag: split
     fan_out: 15
 - path: src/proxym/dashboard/tickets.py
-  lines: 401
+  lines: 412
   classes: 10
   methods: 23
   cc_max: 17
@@ -1329,6 +1391,84 @@ modules:
     - name: _load
       cc: 14
       fan_out: 13
+- path: src/proxym/dashboard/components/setup.jsx
+  lines: 517
+  classes: 0
+  methods: 27
+  cc_max: 16
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 4
+  - name: useEffect
+    type: function
+    cc: 4
+  - name: useMemo
+    type: function
+    cc: 4
+  - name: EMPTY_COMPLETED
+    type: function
+    cc: 4
+  - name: raw
+    type: function
+    cc: 2
+  - name: parsed
+    type: function
+    cc: 5
+  - name: parsedValues
+    type: function
+    cc: 5
+  - name: SetupPanel
+    type: function
+    cc: 16
+    flag: split
+    fan_out: 21
+  - name: persisted
+    type: function
+    cc: 1
+  - name: checkedCount
+    type: function
+    cc: 1
+  - name: autoCount
+    type: function
+    cc: 1
+  - name: manualCount
+    type: function
+    cc: 1
+  - name: rootCount
+    type: function
+    cc: 1
+  - name: toggleStep
+    type: function
+    cc: 1
+  - name: setField
+    type: function
+    cc: 1
+  - name: setSecretField
+    type: function
+    cc: 1
+  - name: copyText
+    type: function
+    cc: 2
+  - name: copyAllCommands
+    type: function
+    cc: 4
+  - name: text
+    type: function
+    cc: 1
+  - name: envSnippet
+    type: function
+    cc: 1
+  - name: oneLineSummary
+    type: function
+    cc: 1
+  - name: hasCommands
+    type: function
+    cc: 3
+  - name: hasSudoCommands
+    type: function
+    cc: 3
 - path: src/proxym/accounts/__init__.py
   lines: 398
   classes: 8
@@ -1367,6 +1507,35 @@ modules:
       fan_out: 15
     - name: get_cost_summary
       cc: 10
+- path: src/proxym/dashboard/panel.jsx
+  lines: 54
+  classes: 0
+  methods: 7
+  cc_max: 15
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 15
+    flag: split
+  - name: useEffect
+    type: function
+    cc: 15
+    flag: split
+  - name: useCallback
+    type: function
+    cc: 15
+    flag: split
+  - name: Dashboard
+    type: function
+    cc: 15
+    flag: split
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/api/_diag_agent.py
   lines: 221
   classes: 0
@@ -1473,31 +1642,6 @@ modules:
   - name: exportData
     type: function
     cc: 6
-- path: src/proxym/dashboard/panel.jsx
-  lines: 53
-  classes: 0
-  methods: 7
-  cc_max: 14
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 14
-  - name: useEffect
-    type: function
-    cc: 14
-  - name: useCallback
-    type: function
-    cc: 14
-  - name: Dashboard
-    type: function
-    cc: 14
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: src/proxym/observability/repair_agent.py
   lines: 341
   classes: 1
@@ -1517,12 +1661,32 @@ modules:
     - name: _call_llm
       cc: 4
       fan_out: 12
+- path: src/proxym/tools/executor.py
+  lines: 317
+  classes: 3
+  methods: 14
+  cc_max: 14
+  inbound_deps: 0
+  exports:
+  - name: JobStatus
+    type: class
+    cc_avg: 0.0
+  - name: ToolJob
+    type: class
+    cc_avg: 3.0
+  - name: ToolExecutor
+    type: class
+    cc_avg: 4.2
+    methods:
+    - name: _sync_ticket_execution
+      cc: 14
+      fan_out: 15
 - path: src/proxym/api/completions.py
   lines: 262
   classes: 0
   methods: 12
   cc_max: 13
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: completion
     type: function
@@ -1571,6 +1735,73 @@ modules:
     type: function
     cc: 13
     fan_out: 14
+- path: src/proxym/dashboard/_tools_api.py
+  lines: 574
+  classes: 3
+  methods: 26
+  cc_max: 13
+  inbound_deps: 0
+  exports:
+  - name: DispatchRequest
+    type: class
+    cc_avg: 0.0
+  - name: PreviewPromptRequest
+    type: class
+    cc_avg: 0.0
+  - name: ToolProviderRequest
+    type: class
+    cc_avg: 0.0
+  - name: list_tools
+    type: function
+    cc: 3
+  - name: tools_summary
+    type: function
+    cc: 1
+  - name: preview_prompt
+    type: function
+    cc: 2
+  - name: dispatch_job
+    type: function
+    cc: 3
+    fan_out: 10
+  - name: queue_status
+    type: function
+    cc: 2
+  - name: list_jobs
+    type: function
+    cc: 3
+  - name: get_job
+    type: function
+    cc: 2
+  - name: cancel_job
+    type: function
+    cc: 2
+  - name: retry_job
+    type: function
+    cc: 4
+    fan_out: 10
+  - name: repair_job
+    type: function
+    cc: 5
+  - name: start_executor
+    type: function
+    cc: 1
+  - name: stop_executor
+    type: function
+    cc: 1
+  - name: tools_healthcheck
+    type: function
+    cc: 4
+    fan_out: 13
+  - name: set_tool_provider
+    type: function
+    cc: 4
+  - name: get_tool_providers
+    type: function
+    cc: 1
+  - name: get_tool
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/system.jsx
   lines: 137
   classes: 0
@@ -1958,12 +2189,31 @@ modules:
   - name: vm_console
     type: function
     cc: 3
+- path: src/proxym/cli/observability.py
+  lines: 147
+  classes: 0
+  methods: 6
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: cmd_obs_errors
+    type: function
+    cc: 5
+  - name: cmd_obs_health
+    type: function
+    cc: 2
+  - name: cmd_obs_repair
+    type: function
+    cc: 7
+  - name: cmd_obs_logs
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/_projects_api.py
   lines: 197
   classes: 3
   methods: 9
   cc_max: 10
-  inbound_deps: 2
+  inbound_deps: 3
   exports:
   - name: AddProjectReq
     type: class
@@ -2012,25 +2262,6 @@ modules:
   - name: DiagProxy
     type: function
     cc: 7
-- path: src/proxym/tools/executor.py
-  lines: 268
-  classes: 3
-  methods: 14
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: JobStatus
-    type: class
-    cc_avg: 0.0
-  - name: ToolJob
-    type: class
-    cc_avg: 3.0
-  - name: ToolExecutor
-    type: class
-    cc_avg: 3.5
-    methods:
-    - name: _sync_ticket_execution
-      cc: 10
 - path: src/proxym/api/context_api.py
   lines: 152
   classes: 0
@@ -2603,25 +2834,6 @@ modules:
   - name: cmd_mcp_servers
     type: function
     cc: 3
-- path: src/proxym/cli/observability.py
-  lines: 74
-  classes: 0
-  methods: 4
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: cmd_obs_errors
-    type: function
-    cc: 2
-  - name: cmd_obs_health
-    type: function
-    cc: 2
-  - name: cmd_obs_repair
-    type: function
-    cc: 7
-  - name: cmd_obs_logs
-    type: function
-    cc: 3
 - path: src/proxym/cli/vms.py
   lines: 168
   classes: 0
@@ -2874,49 +3086,6 @@ modules:
   - name: ToolRegistry
     type: class
     cc_avg: 3.0
-- path: src/proxym/tools/adapters.py
-  lines: 366
-  classes: 6
-  methods: 13
-  cc_max: 7
-  inbound_deps: 1
-  exports:
-  - name: ToolResult
-    type: class
-    cc_avg: 1.0
-  - name: BaseAdapter
-    type: class
-    cc_avg: 2.3
-    methods:
-    - name: run
-      cc: 5
-      fan_out: 11
-  - name: AiderAdapter
-    type: class
-    cc_avg: 5.0
-  - name: ClaudeCodeAdapter
-    type: class
-    cc_avg: 2.0
-  - name: VSCodeAdapter
-    type: class
-    cc_avg: 3.7
-    methods:
-    - name: run
-      cc: 7
-      fan_out: 13
-  - name: ShellAdapter
-    type: class
-    cc_avg: 5.0
-    methods:
-    - name: run
-      cc: 7
-      fan_out: 13
-  - name: get_adapter
-    type: function
-    cc: 3
-  - name: register_adapter
-    type: function
-    cc: 1
 - path: src/proxym/virt/_lifecycle.py
   lines: 236
   classes: 1
@@ -2948,9 +3117,9 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 363
+  lines: 373
   classes: 0
-  methods: 31
+  methods: 32
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -3033,6 +3202,9 @@ modules:
     type: function
     cc: 1
   - name: dashboard_diagnostics_jsx
+    type: function
+    cc: 1
+  - name: dashboard_setup_jsx
     type: function
     cc: 1
   - name: dashboard_jsx
@@ -3155,7 +3327,7 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 347
+  lines: 355
   classes: 6
   methods: 16
   cc_max: 6
@@ -3185,7 +3357,7 @@ modules:
   - name: create_ticket
     type: function
     cc: 6
-    fan_out: 23
+    fan_out: 25
   - name: ticket_board
     type: function
     cc: 1
@@ -3650,7 +3822,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 27
+  inbound_deps: 28
   exports:
   - name: Settings
     type: class
@@ -3722,7 +3894,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 58
+  lines: 59
   classes: 0
   methods: 3
   cc_max: 3
@@ -4279,14 +4451,17 @@ hotspots:
   fan_out: 27
   note: Orchestrates 27 calls
 - name: TicketDispatchTable
-  fan_out: 26
-  note: 26-way dispatch
+  fan_out: 27
+  note: 27-way dispatch
 - name: create_ticket
-  fan_out: 23
+  fan_out: 25
   note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
-- name: TableExport
-  fan_out: 23
-  note: Export with 23 outputs
+- name: _llm_fallback_execute
+  fan_out: 24
+  note: 'Execute a task via LLM API when the tool binary is not available.
+
+
+    Calls litellm'
 - name: TableExport
   fan_out: 23
   note: Export with 23 outputs
@@ -4307,11 +4482,19 @@ refactoring:
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split TaskJobBadge (CC=25 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
   - action: Split TasksPanel (CC=51 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TicketDetailPanel (CC=35 → target CC<10)
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=90 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
@@ -4319,11 +4502,15 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
-  - action: Split JobDetailsPanel (CC=39 → target CC<10)
+  - action: Split DiagRooConfig (CC=29 → target CC<10)
+    impact: high
+    effort: low
+    module: DiagConfig.jsx
+  - action: Split JobDetailsPanel (CC=62 → target CC<10)
     impact: high
     effort: low
     module: tools.jsx
-  - action: Split TicketDispatchTable (CC=47 → target CC<10)
+  - action: Split TicketDispatchTable (CC=51 → target CC<10)
     impact: high
     effort: low
     module: tools.jsx
@@ -4331,24 +4518,14 @@ refactoring:
     impact: high
     effort: low
     module: tools.jsx
-  - action: Split DiagRooConfig (CC=29 → target CC<10)
-    impact: high
-    effort: low
-    module: DiagConfig.jsx
-  - action: Split god module src/proxym/dashboard/components/tasks.jsx (569L, 0 classes)
-    impact: high
-    effort: high
-  - action: Split god module src/proxym/dashboard/components/tools.jsx (1074L, 0 classes)
-    impact: high
-    effort: high
-  - action: Split god module src/proxym/dashboard/components/tickets.jsx (711L, 0
+  - action: Split god module src/proxym/dashboard/components/tickets.jsx (807L, 0
       classes)
     impact: high
     effort: high
-  - action: Split god module htmlcov/coverage_html_cb_dd2e7eb5.js (735L, 0 classes)
+  - action: Split god module src/proxym/dashboard/components/tools.jsx (1127L, 0 classes)
     impact: high
     effort: high
-  - action: Split god module src/proxym/dashboard/_tools_api.py (517L, 3 classes)
+  - action: Split god module src/proxym/dashboard/components/tasks.jsx (597L, 0 classes)
     impact: high
     effort: high
 evolution:
@@ -4363,7 +4540,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 3.7
-  critical: 87
-  lines: 39560
+  cc_avg: 3.8
+  critical: 92
+  lines: 40902
   note: Automated analysis

@@ -72,6 +72,7 @@ class TestDashboardGUI:
         assert "javascript" in response.headers["content-type"]
         assert "function SetupPanel" in response.text
         assert "SETUP_STEPS" in response.text
+        assert "HumanTaskPanel" in response.text
 
     def test_dashboard_api_no_auth_required(self):
         """Test that dashboard API endpoints don't require authentication."""

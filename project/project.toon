@@ -1,6 +1,6 @@
-# proxy | 204f 37807L | python:177/javascript:27
+# proxy | 205f 39150L | python:177/javascript:28
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[204]:
+M[205]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -23,7 +23,7 @@ M[204]:
   src/proxym/api/console.py,137
   src/proxym/api/context_api.py,129
   src/proxym/api/diagnostics.py,182
-  src/proxym/api/frontend.py,289
+  src/proxym/api/frontend.py,297
   src/proxym/api/observability_api.py,59
   src/proxym/api/system.py,93
   src/proxym/api/voice_actions.py,92
@@ -49,7 +49,7 @@ M[204]:
   src/proxym/cli/context.py,93
   src/proxym/cli/diagnostics.py,121
   src/proxym/cli/dsl.py,253
-  src/proxym/cli/observability.py,64
+  src/proxym/cli/observability.py,125
   src/proxym/cli/smart_defaults.py,79
   src/proxym/cli/system.py,162
   src/proxym/cli/tickets.py,253
@@ -69,8 +69,8 @@ M[204]:
   src/proxym/dashboard/_costs.py,58
   src/proxym/dashboard/_projects_api.py,146
   src/proxym/dashboard/_system.py,134
-  src/proxym/dashboard/_tickets_api.py,284
-  src/proxym/dashboard/_tools_api.py,406
+  src/proxym/dashboard/_tickets_api.py,292
+  src/proxym/dashboard/_tools_api.py,454
   src/proxym/dashboard/_vms.py,136
   src/proxym/dashboard/api.js,30
   src/proxym/dashboard/components/accounts.jsx,66
@@ -81,23 +81,24 @@ M[204]:
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
   src/proxym/dashboard/components/home.jsx,239
-  src/proxym/dashboard/components/layout.jsx,52
+  src/proxym/dashboard/components/layout.jsx,53
   src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,171
   src/proxym/dashboard/components/overview.jsx,93
   src/proxym/dashboard/components/projects.jsx,409
+  src/proxym/dashboard/components/setup.jsx,487
   src/proxym/dashboard/components/system.jsx,120
-  src/proxym/dashboard/components/tasks.jsx,488
-  src/proxym/dashboard/components/tickets.jsx,641
-  src/proxym/dashboard/components/tools.jsx,967
+  src/proxym/dashboard/components/tasks.jsx,516
+  src/proxym/dashboard/components/tickets.jsx,734
+  src/proxym/dashboard/components/tools.jsx,1019
   src/proxym/dashboard/components/ui.jsx,50
   src/proxym/dashboard/components/vms.jsx,244
   src/proxym/dashboard/components/voice.jsx,206
   src/proxym/dashboard/components/voice_engine.jsx,130
   src/proxym/dashboard/components/voice_schemas.jsx,182
   src/proxym/dashboard/hooks/useDashboardData.js,235
-  src/proxym/dashboard/panel.jsx,39
-  src/proxym/dashboard/tickets.py,335
+  src/proxym/dashboard/panel.jsx,40
+  src/proxym/dashboard/tickets.py,346
   src/proxym/dashboard/utils/formatters.js,28
   src/proxym/main.py,168
   src/proxym/mcp/__init__.py,19
@@ -121,8 +122,8 @@ M[204]:
   src/proxym/router/strategy.py,207
   src/proxym/storage.py,117
   src/proxym/tools/__init__.py,380
-  src/proxym/tools/adapters.py,311
-  src/proxym/tools/executor.py,236
+  src/proxym/tools/adapters.py,526
+  src/proxym/tools/executor.py,283
   src/proxym/tools/prompt_builder.py,113
   src/proxym/virt/__init__.py,32
   src/proxym/virt/_check.py,13
@@ -170,13 +171,13 @@ M[204]:
   tests/test_api_system.py,99
   tests/test_browser_profiles.py,185
   tests/test_chat.py,50
-  tests/test_cli.py,165
+  tests/test_cli.py,238
   tests/test_cli_coverage.py,80
   tests/test_clonebox_adapter.py,136
   tests/test_context.py,211
   tests/test_context_session.py,131
   tests/test_dashboard.py,167
-  tests/test_dashboard_api.py,201
+  tests/test_dashboard_api.py,209
   tests/test_dashboard_gui.py,393
   tests/test_dashboard_integration.py,402
   tests/test_dashboard_live.py,63
@@ -184,8 +185,8 @@ M[204]:
   tests/test_delta_buffer.py,138
   tests/test_dsl.py,164
   tests/test_e2e.py,323
-  tests/test_executor.py,173
-  tests/test_executor_lifecycle.py,368
+  tests/test_executor.py,193
+  tests/test_executor_lifecycle.py,384
   tests/test_lifecycle.py,169
   tests/test_mcp.py,182
   tests/test_observability.py,100
@@ -197,10 +198,10 @@ M[204]:
   tests/test_routing_status.py,18
   tests/test_self_mcp.py,61
   tests/test_tickets.py,379
-  tests/test_tickets_api.py,352
-  tests/test_tool_adapters.py,113
+  tests/test_tickets_api.py,373
+  tests/test_tool_adapters.py,132
   tests/test_tool_health.py,314
-  tests/test_tools_api.py,152
+  tests/test_tools_api.py,165
   tests/test_tools_registry.py,143
   tests/test_vm_config.py,90
   tests/test_vm_console_endpoint.py,4
@@ -555,8 +556,10 @@ D:
     ParsedCommand:   # Result of successfully parsing a user...
     DSLParser: __init__(1),_load_dsl(1),_compile_patterns(0),parse(1),_resolve_default(1)  # Parse natural language phrases into p...
   src/proxym/cli/observability.py:
-    i: click,proxym.cli._client.{make_client,print_json}
-    e: cmd_obs_errors,cmd_obs_health,cmd_obs_repair,cmd_obs_logs
+    i: json,datetime,click,proxym.cli._client.{make_client,print_json},typing.Any
+    e: _OBS_BASE_KEYS,cmd_obs_errors,cmd_obs_health,cmd_obs_repair,cmd_obs_logs
+    _short_value(value:Any;limit:int=240)->str
+    _format_entry(entry:dict[str;Any])->str
     cmd_obs_errors(args)
     cmd_obs_health(args)
     cmd_obs_repair(args)
@@ -717,19 +720,19 @@ D:
     get_ticket(ticket_id:str)
     update_ticket(ticket_id:str;task:Any=Body(None);title:Any=Body(None);project_id:Any=Body(None);description:Any=Body(None);status:Any=Body(None);...+1)
   src/proxym/dashboard/_tools_api.py:
-    i: structlog,fastapi.{APIRouter,HTTPException,Query},proxym.tools.{ToolCategory,ToolRegistry},pydantic.{BaseModel,Field},typing.Any
+    i: sys,shutil,structlog,fastapi.{APIRouter,HTTPException,Query},proxym.tools.ToolCategory,pydantic.{BaseModel,Field},typing.Any
     e: DispatchRequest,PreviewPromptRequest,list_tools,tools_summary,preview_prompt,dispatch_job,queue_status,list_jobs
     DispatchRequest: 
     PreviewPromptRequest: 
     ToolProviderRequest: 
+    _aider_install_fix()->dict[str, str]
+    _health_diag_base(tool;tool_providers:dict[str;str])->dict[str, Any]
+    _apply_provider_health(diag:dict[str;Any];configured_providers:dict[str;Any])->None
+    _apply_runtime_health(diag:dict[str;Any];tool)->None
+    _finalize_health_status(diag:dict[str;Any])->None
     list_tools(category:Any=Query(None; description='Filter by category: ide; agent_cli; browser');available_only:bool=Query(False; description='Only show tools with an available host or docker-backed instance'))->dict[str, Any]
     tools_summary()->dict[str, Any]
     preview_prompt(req:PreviewPromptRequest)->dict[str, Any]
-    dispatch_job(req:DispatchRequest)->dict[str, Any]
-    _job_snapshot(job)->dict[str, Any]
-    queue_status()->dict[str, Any]
-    list_jobs(status:Any=Query(None; description='Filter: queued; running; done; failed; cancelled');limit:int=Query(50; ge=1; le=200))->dict[str, Any]
-    get_job(job_id:str)->dict[str, Any]
   src/proxym/dashboard/_vms.py:
     i: fastapi.{APIRouter,HTTPException},proxym.virt.{VMConfig,VMOrchestrator},pydantic.BaseModel
     e: CreateVMReq,SwitchProjectReq,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm
@@ -744,7 +747,7 @@ D:
     resume_vm(vm_id:str)
     snapshot_vm(vm_id:str;name:str='')
   src/proxym/dashboard/api.js:
-    e: _debug,_headers,_key,_api
+    e: _key,_api,_headers,_debug
     _api()
     _key()
     _debug()
@@ -754,7 +757,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountRow,AccountsPanel
+    e: NewAccountForm,AccountsPanel,AccountRow
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -766,7 +769,7 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -778,12 +781,12 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagRow,_diagBadge,_diagWarnBadge
+    e: _diagBadge,_diagWarnBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/home.jsx:
-    e: QueueMiniCard,ActivityRow,_jobIcon,QuickDoFeedback,useQuickDo,_ticketToEvent,QuickDo,RecentActivity
+    e: _fmtTime,_ticketToEvent,BudgetMiniCard,RecentActivity,_jobToEvent,HomeTab,QueueMiniCard,ActivityRow
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -793,7 +796,7 @@ D:
     QueueMiniCard()
     _jobIcon(status)
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
@@ -802,18 +805,18 @@ D:
     LogRow()
     LogPanel()
   src/proxym/dashboard/components/models.jsx:
-    e: ModelsTable,TableExport
+    e: TableExport,ModelsTable
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: CostSummary,SystemCard,OverviewTab,ProvidersCard,BudgetCards
+    e: OverviewTab,BudgetCards,SystemCard,CostSummary,ProvidersCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: ProjectTicketRow,ProjectCard,AddProjectForm,ProjectMeta,ProjectHeader,ProjectTicketList,ProjectQuickTask,useProjects
+    e: ProjectHeader,ProjectMeta,ProjectTicketRow,ProjectQuickTask,ProjectCard,useProjects,ProjectTicketList,AddProjectForm
     useProjects()
     ProjectHeader()
     ProjectMeta()
@@ -822,12 +825,19 @@ D:
     ProjectTicketList()
     ProjectCard()
     AddProjectForm()
+  src/proxym/dashboard/components/setup.jsx:
+    e: _setupCommandBlock,_setupReadStorage,_setupWriteStorage,_setupEnvSnippet,SetupPanel
+    _setupReadStorage()
+    _setupWriteStorage(state)
+    _setupCommandBlock(values)
+    _setupEnvSnippet(values;secretValues)
+    SetupPanel()
   src/proxym/dashboard/components/system.jsx:
-    e: useSystemData,SystemPanel
+    e: SystemPanel,useSystemData
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskTicketCard,TaskJobResult,TaskCardHeader,QueueBar,TasksPanel,useTasksData,TaskJobBadge,TaskJobError
+    e: TaskJobBadge,TasksPanel,TaskCardHeader,TaskJobResult,TableExport,TaskInlineLogs,TaskJobError,TaskStatusActions
     TableExport()
     useTasksData()
     TaskCardHeader()
@@ -837,7 +847,7 @@ D:
     TaskJobError()
     TaskJobResult()
   src/proxym/dashboard/components/tickets.jsx:
-    e: formatTimestamp,CreateTicketForm,useTickets,TicketCard,TicketHistoryItem,TicketsPanel,SprintCard,TicketDetailPanel
+    e: TicketCard,TicketHistoryItem,useTickets,CreateTicketForm,formatTimestamp,CreateSprintForm,TicketDetailPanel,SprintCard
     useTickets()
     TicketCard()
     CreateTicketForm()
@@ -847,7 +857,7 @@ D:
     TicketHistoryItem()
     TicketDetailPanel()
   src/proxym/dashboard/components/tools.jsx:
-    e: ToolCard,TicketDispatchTable,JobDetailsPanel,QueueSummary,ToolHealthPanel,TableExport,JobRow,ToolsPanel
+    e: ToolCard,TableExport,ToolsPanel,TicketDispatchTable,ToolHealthPanel,useTools,JobDetailsPanel,JobRow
     TableExport()
     useTools()
     ToolCard()
@@ -857,13 +867,13 @@ D:
     QueueSummary()
     ToolHealthPanel()
   src/proxym/dashboard/components/ui.jsx:
-    e: StatusBadge,Card,StateBadge,CostBar
+    e: Card,StatusBadge,StateBadge,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareBySize,useVMSort,_compareByCreated,_compareByState,useVMSelection,_compareByName,VMsPanel,VMCard
+    e: _compareByLastStarted,useVMSelection,_compareByState,VMCard,VMsPanel,_compareBySize,useVMSort,_compareByCreated
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -873,7 +883,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: VoiceChat,_speakTTS,VoiceHistoryBox,_roleLabelStyle,_bubbleStyle,_createRecognizer,VoiceHeader,VoiceBubbles
+    e: _bubbleStyle,_speakTTS,VoiceCommands,VoiceChat,VoiceHeader,VoiceBubbles,_roleLabelStyle,VoiceHistoryBox
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -883,7 +893,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: apiCall,setVoiceCredentials,executeDSL,_buildMessages,_callLLM,formatToolResult,_handleDSL,_handleToolCalls
+    e: processVoiceInput,executeDSL,_buildMessages,_handleDSL,setVoiceCredentials,matchDSL,apiCall,_handleToolCalls
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -893,7 +903,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useLogs,useDashboardData,useModels,useProviders,useBudget,useResources,useHealth
+    e: useProviders,useResources,useHealth,useLogs,useDashboardData,useModels,useBudget
     useHealth()
     useBudget()
     useModels()
@@ -1066,12 +1076,13 @@ D:
     _docker_instance(service:str;profile:str;command:list[str];description:str)->ToolInstance
   src/proxym/tools/adapters.py:
     i: asyncio,shutil,subprocess,structlog,abc.{ABC,abstractmethod},dataclasses.{dataclass,field},pathlib.Path,typing.Any
-    e: ToolResult,BaseAdapter,AiderAdapter,ClaudeCodeAdapter,VSCodeAdapter,ShellAdapter,_ADAPTER_MAP,get_adapter
+    e: ToolResult,BaseAdapter,AiderAdapter,ClaudeCodeAdapter,VSCodeAdapter,_TOOL_SYSTEM_PROMPTS,ShellAdapter,_ADAPTER_MAP
     ToolResult: success(0),summary(0)  # Result of a tool execution.
     BaseAdapter: __init__(1),build_args(5),run(7)  # Base class for tool adapters.
     AiderAdapter: build_args(5)  # Adapter for aider CLI.
     ClaudeCodeAdapter: build_args(5)  # Adapter for claude CLI (Anthropic Cla...
     VSCodeAdapter: build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server...
+    _llm_fallback_execute(tool_name:str;prompt:str;ticket_id:str;project_dir:str;mode:str='';model_override:str='';...+1)->ToolResult
     get_adapter(tool_name:str)->BaseAdapter | None
     register_adapter(tool_name:str;adapter_cls:type[BaseAdapter])->None
   src/proxym/tools/executor.py:
@@ -1079,7 +1090,7 @@ D:
     e: JobStatus,ToolJob,ToolExecutor
     JobStatus: 
     ToolJob: summary(0)  # A single tool execution job.
-    ToolExecutor: __init__(1),get(0),start(0),stop(0),enqueue(5)  # Async executor for tool jobs with a b...
+    ToolExecutor: __init__(1),get(0),start(0),stop(1),enqueue(5)  # Async executor for tool jobs with a b...
   src/proxym/tools/prompt_builder.py:
     i: proxym.dashboard.tickets.{Ticket,TicketPriority,TicketType},proxym.tools.ToolDefinition,typing.Any
     e: build_prompt,build_prompt_dict
@@ -1358,11 +1369,12 @@ D:
     TestFormatters: test_all_expected_formatters_registered(0)  # Verify _FORMATTERS registry.
   tests/test_cli.py:
     i: pytest,click.testing.CliRunner,proxym.ctl.main,unittest.mock.{MagicMock,patch}
-    e: TestCLIAccounts,TestCLIVMs,TestCLIBrowser,TestCLIDispatch
+    e: TestCLIAccounts,TestCLIVMs,TestCLIBrowser,TestCLIDispatch,TestCLIObservability
     TestCLIAccounts: test_accounts_list_empty(1),test_accounts_add_valid(1),test_accounts_add_invalid_provider(1),test_accounts_costs_shows_breakdown(1)  # Tests for proxym accounts commands.
     TestCLIVMs: test_vm_list_empty(1),test_vm_create_calls_correct_endpoint(1),test_vm_action_start(1),test_vm_action_stop(1),test_vm_action_invalid(1)  # Tests for proxym vm commands.
     TestCLIBrowser: test_browser_list_empty(1),test_browser_assign_valid(1)  # Tests for proxym browser commands.
     TestCLIDispatch: test_main_no_args_shows_help(0),test_main_unknown_command_exits_nonzero(0),test_dispatch_status(1),test_dispatch_models(1)  # Tests for CLI dispatch and top-level...
+    TestCLIObservability: test_obs_logs_includes_error_context(1),test_obs_errors_includes_recent_error_details(1)  # Tests for observability CLI output.
   tests/test_cli_coverage.py:
     i: pytest,click.testing.CliRunner
     e: runner,TestCLIGroupsRegistered
@@ -1402,7 +1414,7 @@ D:
   tests/test_dashboard_api.py:
     i: pytest,httpx,fastapi.testclient.TestClient,unittest.mock.{AsyncMock,patch}
     e: TestDashboardGUI
-    TestDashboardGUI: setup_method(1),test_dashboard_ui_serves_html(0),test_dashboard_jsx_serves_javascript(0),test_dashboard_api_no_auth_required(0),test_dashboard_system_status_structure(0)  # Test suite for dashboard GUI function...
+    TestDashboardGUI: setup_method(1),test_dashboard_ui_serves_html(0),test_dashboard_jsx_serves_javascript(0),test_dashboard_setup_jsx_serves_javascript(0),test_dashboard_api_no_auth_required(0)  # Test suite for dashboard GUI function...
   tests/test_dashboard_gui.py:
     i: asyncio,os,pytest,fastapi.testclient.TestClient,playwright.async_api.async_playwright,unittest.mock.patch
     e: AUTH,event_loop,browser,page,test_client,server,TestDashboardGUI,expect
@@ -1465,9 +1477,10 @@ D:
     client()
   tests/test_executor.py:
     i: asyncio,pytest,proxym.dashboard._tickets_api._tickets,proxym.dashboard.tickets.{Ticket,TicketPriority,TicketStatus,TicketType},proxym.tools.{ToolCategory,ToolDefinition},unittest.mock.patch
-    e: FakeAdapter,FakeFailAdapter,fake_tool,fail_tool,sample_ticket,executor,TestToolJob,TestToolExecutor
+    e: FakeAdapter,FakeFailAdapter,fake_tool,fail_tool,sample_ticket,executor,TestJobSummary,TestToolJob
     FakeAdapter: build_args(5),run(7)  # Adapter that returns instantly withou...
     FakeFailAdapter: build_args(5),run(7)  # Adapter that always fails.
+    TestJobSummary: test_summary_fields(0)
     TestToolJob: test_summary_keys(0)
     TestToolExecutor: test_enqueue(3),test_get_job(3),test_get_job_missing(1),test_list_jobs(3),test_cancel_queued_job(3)
     fake_tool()
@@ -1589,11 +1602,11 @@ D:
   tests/test_tool_adapters.py:
     i: pytest,proxym.tools.{ToolCapability,ToolCategory,ToolDefinition,ToolRegistry},proxym.tools.adapters.{AiderAdapter,BaseAdapter,ClaudeCodeAdapter},unittest.mock.{MagicMock,patch}
     e: reset_registry,TestToolResult,TestAiderAdapter,TestClaudeCodeAdapter,TestGetAdapter,TestBaseAdapterRun
-    TestToolResult: test_success_on_zero_exit(0),test_failure_on_nonzero_exit(0),test_summary_keys(0)
+    TestToolResult: test_success_on_zero_exit(0),test_failure_on_nonzero_exit(0),test_summary(0)
     TestAiderAdapter: _make(0),test_basic_args(0),test_architect_mode(0),test_model_override(0),test_files_passed(0)
     TestClaudeCodeAdapter: _make(0),test_basic_args(0),test_model_override(0)
     TestGetAdapter: test_returns_aider_adapter(0),test_returns_claude_adapter(0),test_returns_none_for_unknown(0),test_returns_none_for_tool_without_adapter(0),test_register_custom_adapter(0)
-    TestBaseAdapterRun: test_run_binary_not_found(0)
+    TestBaseAdapterRun: test_run_binary_not_found_uses_llm_fallback(0)
     reset_registry()
   tests/test_tool_health.py:
     i: shutil,subprocess,os,pytest

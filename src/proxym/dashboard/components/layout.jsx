@@ -11,6 +11,7 @@ const MAIN_TABS = [
   { id: "vms", label: "VMs" },
   { id: "tickets", label: "Tickets" },
   { id: "tools", label: "Tools" },
+  { id: "users", label: "Users" },
   { id: "setup", label: "Setup" },
   { id: "system", label: "System" },
 ];
