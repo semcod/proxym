@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T16:46:11Z'
+  analyzed_at: '2026-03-23T17:01:36Z'
   tool: code2llm
   stats:
-    files: 151
-    lines: 44663
-    functions: 1472
+    files: 152
+    lines: 44704
+    functions: 1476
     classes: 123
 health:
-  cc_avg: 4.0
-  critical_count: 107
+  cc_avg: 4.1
+  critical_count: 113
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -102,6 +102,11 @@ health:
     value: 28
     limit: 10
     severity: critical
+  - type: cc_exceeded
+    target: QuickTaskCreator
+    value: 27
+    limit: 15
+    severity: critical
   - type: high_fan_out
     target: create_ticket
     value: 27
@@ -109,11 +114,6 @@ health:
     severity: critical
   - type: high_fan_out
     target: chat_completions
-    value: 27
-    limit: 10
-    severity: critical
-  - type: high_fan_out
-    target: TicketDispatchTable
     value: 27
     limit: 10
     severity: critical
@@ -636,9 +636,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tasks.jsx
-  lines: 1159
+  lines: 899
   classes: 0
-  methods: 76
+  methods: 63
   cc_max: 64
   inbound_deps: 0
   exports:
@@ -698,7 +698,8 @@ modules:
     fan_out: 16
   - name: refresh
     type: function
-    cc: 5
+    cc: 10
+    fan_out: 11
   - name: timer
     type: function
     cc: 9
@@ -791,60 +792,11 @@ modules:
   - name: lower
     type: function
     cc: 1
-  - name: useHumanTaskData
-    type: function
-    cc: 5
-    fan_out: 11
-  - name: HumanTaskPanel
-    type: function
-    cc: 31
-    flag: split
-    fan_out: 24
-  - name: humanTickets
-    type: function
-    cc: 4
-  - name: assignedTool
-    type: function
-    cc: 1
-  - name: tags
-    type: function
-    cc: 1
-  - name: openTickets
-    type: function
-    cc: 4
-  - name: projectOptions
-    type: function
-    cc: 4
-  - name: updateForm
-    type: function
-    cc: 1
-  - name: syncParent
-    type: function
-    cc: 2
-  - name: submitTask
-    type: function
-    cc: 5
-    fan_out: 10
-  - name: addNote
-    type: function
-    cc: 4
-  - name: content
-    type: function
-    cc: 2
-  - name: markDone
-    type: function
-    cc: 2
-  - name: project
-    type: function
-    cc: 1
-  - name: requestType
-    type: function
-    cc: 1
   - name: QuickTaskCreator
     type: function
-    cc: 26
+    cc: 27
     flag: split
-    fan_out: 23
+    fan_out: 27
   - name: availableSprints
     type: function
     cc: 13
@@ -864,7 +816,13 @@ modules:
     cc: 3
   - name: canSubmit
     type: function
-    cc: 1
+    cc: 2
+  - name: toolOptions
+    type: function
+    cc: 2
+  - name: seen
+    type: function
+    cc: 2
   - name: TasksPanel
     type: function
     cc: 64
@@ -998,6 +956,74 @@ modules:
   - name: pausedCount
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/human.jsx
+  lines: 320
+  classes: 0
+  methods: 17
+  cc_max: 31
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 16
+    flag: split
+    fan_out: 12
+  - name: useCallback
+    type: function
+    cc: 16
+    flag: split
+    fan_out: 12
+  - name: useEffect
+    type: function
+    cc: 16
+    flag: split
+    fan_out: 12
+  - name: useHumanTasks
+    type: function
+    cc: 16
+    flag: split
+    fan_out: 13
+  - name: refresh
+    type: function
+    cc: 10
+  - name: data
+    type: function
+    cc: 2
+  - name: allTickets
+    type: function
+    cc: 2
+  - name: humanTasks
+    type: function
+    cc: 2
+  - name: createTask
+    type: function
+    cc: 4
+  - name: result
+    type: function
+    cc: 3
+  - name: completeTask
+    type: function
+    cc: 3
+  - name: addComment
+    type: function
+    cc: 2
+  - name: HumanTaskPanel
+    type: function
+    cc: 31
+    flag: split
+    fan_out: 17
+  - name: handleCreate
+    type: function
+    cc: 5
+  - name: handleComplete
+    type: function
+    cc: 7
+  - name: resolution
+    type: function
+    cc: 2
+  - name: content
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
   lines: 59
   classes: 0
@@ -1576,7 +1602,7 @@ modules:
     flag: split
     fan_out: 15
 - path: src/proxym/dashboard/components/setup.jsx
-  lines: 519
+  lines: 517
   classes: 0
   methods: 27
   cc_max: 16
@@ -1826,26 +1852,6 @@ modules:
   - name: exportData
     type: function
     cc: 6
-- path: src/proxym/dashboard/components/system.jsx
-  lines: 147
-  classes: 0
-  methods: 4
-  cc_max: 14
-  inbound_deps: 0
-  exports:
-  - name: useSystemData
-    type: function
-    cc: 5
-    fan_out: 10
-  - name: refresh
-    type: function
-    cc: 5
-  - name: SystemPanel
-    type: function
-    cc: 14
-  - name: activeProviders
-    type: function
-    cc: 1
 - path: src/proxym/observability/repair_agent.py
   lines: 341
   classes: 1
@@ -1939,6 +1945,26 @@ modules:
     type: function
     cc: 13
     fan_out: 14
+- path: src/proxym/dashboard/components/system.jsx
+  lines: 142
+  classes: 0
+  methods: 4
+  cc_max: 13
+  inbound_deps: 0
+  exports:
+  - name: useSystemData
+    type: function
+    cc: 5
+    fan_out: 10
+  - name: refresh
+    type: function
+    cc: 5
+  - name: SystemPanel
+    type: function
+    cc: 13
+  - name: activeProviders
+    type: function
+    cc: 1
 - path: src/proxym/cli/tickets.py
   lines: 311
   classes: 0
@@ -3525,7 +3551,7 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 202
+  lines: 203
   classes: 0
   methods: 8
   cc_max: 6
@@ -4677,7 +4703,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/mcp/_helpers.py
-  lines: 21
+  lines: 20
   classes: 0
   methods: 3
   cc_max: 1
@@ -4927,15 +4953,15 @@ hotspots:
   fan_out: 27
   note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
     \  X"
+- name: QuickTaskCreator
+  fan_out: 27
+  note: Orchestrates 27 calls
 - name: TicketDispatchTable
   fan_out: 27
   note: 27-way dispatch
 - name: ToolHealthPanel
   fan_out: 26
   note: Orchestrates 26 calls
-- name: HumanTaskPanel
-  fan_out: 24
-  note: Orchestrates 24 calls
 - name: TableExport
   fan_out: 23
   note: Export with 23 outputs
@@ -4953,6 +4979,10 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
+  - action: Split HumanTaskPanel (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: human.jsx
   - action: Split VMsPanel (CC=32 → target CC<10)
     impact: high
     effort: low
@@ -4961,11 +4991,7 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split HumanTaskPanel (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split QuickTaskCreator (CC=26 → target CC<10)
+  - action: Split QuickTaskCreator (CC=27 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
@@ -4989,15 +5015,15 @@ refactoring:
     impact: high
     effort: low
     module: tools.jsx
+  - action: Split DiagRooConfig (CC=29 → target CC<10)
+    impact: high
+    effort: low
+    module: DiagConfig.jsx
   - action: Split TicketCard (CC=26 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
   - action: Split TicketHistoryItem (CC=42 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
@@ -5013,7 +5039,7 @@ evolution:
   lines: 20429
   note: Automated analysis
 - date: '2026-03-23'
-  cc_avg: 4.0
-  critical: 107
-  lines: 44663
+  cc_avg: 4.1
+  critical: 113
+  lines: 44704
   note: Automated analysis

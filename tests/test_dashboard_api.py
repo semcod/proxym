@@ -66,7 +66,6 @@ class TestDashboardGUI:
         assert "javascript" in response.headers["content-type"]
         assert "function SetupPanel" in response.text
         assert "SETUP_STEPS" in response.text
-        assert "HumanTaskPanel" in response.text
 
     def test_dashboard_tasks_jsx_serves_javascript(self):
         """Test that tasks panel JSX file serves the quick task creator UI."""
@@ -86,6 +85,16 @@ class TestDashboardGUI:
         assert "javascript" in response.headers["content-type"]
         assert "function UsersPanel" in response.text
         assert "useUsers" in response.text
+
+    def test_dashboard_human_jsx_serves_javascript(self):
+        """Test that human panel JSX file serves as JavaScript."""
+        response = self.client.get("/dashboard-human.jsx")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "function HumanTaskPanel" in response.text
+        assert "useHumanTasks" in response.text
+        assert "human-in-the-loop" in response.text.lower() or "Human" in response.text
 
     def test_dashboard_home_jsx_serves_javascript(self):
         """Test that home JSX file exposes human in QuickDo selectors."""
@@ -303,3 +312,53 @@ class TestDashboardGUI:
         assert "password" not in response.text.lower()
         assert "secret" not in response.text.lower()
         assert "token" not in response.text.lower() or "Bearer" in response.text
+
+    def test_dashboard_users_api_list_empty(self):
+        """Test users API returns empty list initially."""
+        response = self.client.get("/dashboard/users")
+        assert response.status_code == 200
+        data = response.json()
+        assert "users" in data
+        assert isinstance(data["users"], list)
+        assert "default_user" in data
+
+    def test_dashboard_users_api_sync_git(self):
+        """Test users git sync endpoint."""
+        response = self.client.get("/dashboard/users/sync-git")
+        assert response.status_code == 200
+        data = response.json()
+        assert "discovered" in data
+        assert "users" in data
+        assert "total_users" in data
+
+    def test_dashboard_tools_healthcheck_structure(self):
+        """Test tools healthcheck returns proper structure."""
+        response = self.client.get("/dashboard/tools/healthcheck")
+        assert response.status_code == 200
+        data = response.json()
+        assert "tools" in data
+        assert "summary" in data
+        assert "providers_configured" in data
+        assert "tool_providers" in data
+
+    def test_dashboard_tools_autofix_endpoint_exists(self):
+        """Test autofix endpoint exists and accepts POST."""
+        # Test with invalid action - should return error but endpoint exists
+        response = self.client.post("/dashboard/tools/autofix", json={
+            "tool_name": "test-tool",
+            "fix_action": "unknown_action",
+            "command": ""
+        })
+        # Should either fail validation (422) or execute (200)
+        assert response.status_code in [200, 422]
+
+    def test_dashboard_tools_bulk_autofix_endpoint_exists(self):
+        """Test bulk autofix endpoint exists."""
+        response = self.client.post("/dashboard/tools/autofix/bulk")
+        # Should return 200 with results even if nothing to fix
+        assert response.status_code == 200
+        data = response.json()
+        assert "executed" in data
+        assert "failed" in data
+        assert "human_required" in data
+        assert "results" in data

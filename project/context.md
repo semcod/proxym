@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 151
-- **Lines**: 44663
-- **Functions**: 1472
+- **Files**: 152
+- **Lines**: 44704
+- **Functions**: 1476
 - **Classes**: 123
-- **Avg CC**: 4.0
-- **Critical (CC≥10)**: 107
+- **Avg CC**: 4.1
+- **Critical (CC≥10)**: 113
 
 ## Architecture
 
@@ -54,7 +54,7 @@
 
 - `__init__.py` — 398L, 20 methods, CC↑15
 
-### src/proxym/api/ (18 files, 2538L, 105 functions)
+### src/proxym/api/ (18 files, 2539L, 105 functions)
 
 - `_diag_providers.py` — 60L, 1 methods, CC↑19
 - `_diag_agent.py` — 221L, 3 methods, CC↑14
@@ -102,14 +102,14 @@
 - `_tickets_api.py` — 481L, 22 methods, CC↑9
 - _7 more files_
 
-### src/proxym/dashboard/components/ (19 files, 7136L, 501 functions)
+### src/proxym/dashboard/components/ (20 files, 7189L, 505 functions)
 
 - `tickets.jsx` — 1201L, 73 methods, CC↑94
 - `tools.jsx` — 1295L, 90 methods, CC↑73
-- `tasks.jsx` — 1159L, 76 methods, CC↑64
+- `tasks.jsx` — 899L, 63 methods, CC↑64
 - `logs.jsx` — 158L, 9 methods, CC↑34
 - `vms.jsx` — 275L, 30 methods, CC↑32
-- _14 more files_
+- _15 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -142,7 +142,7 @@
 
 - `formatters.js` — 34L, 12 methods, CC↑7
 
-### src/proxym/mcp/ (10 files, 1014L, 36 functions)
+### src/proxym/mcp/ (10 files, 1013L, 36 functions)
 
 - `client.py` — 151L, 4 methods, CC↑6
 - `router.py` — 95L, 4 methods, CC↑5
@@ -228,11 +228,15 @@
 - **TableExport** (function, CC=17) ⚠ split
 - **TaskCardMeta** (function, CC=17) ⚠ split
 - **TaskJobBadge** (function, CC=25) ⚠ split
-- **HumanTaskPanel** (function, CC=31) ⚠ split
-- **QuickTaskCreator** (function, CC=26) ⚠ split
+- **QuickTaskCreator** (function, CC=27) ⚠ split
 - **TasksPanel** (function, CC=64) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **VMsPanel** (function, CC=32) ⚠ split
+- **useState** (function, CC=16) ⚠ split
+- **useCallback** (function, CC=16) ⚠ split
+- **useEffect** (function, CC=16) ⚠ split
+- **useHumanTasks** (function, CC=16) ⚠ split
+- **HumanTaskPanel** (function, CC=31) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
@@ -282,7 +286,7 @@
 
 Extra headers:
   X
-- **TicketDispatchTable** — fan-out=27: 27-way dispatch
+- **QuickTaskCreator** — fan-out=27: Orchestrates 27 calls
 
 ## Refactoring Priorities
 
@@ -291,10 +295,10 @@ Extra headers:
 | 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
-| 5 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
-| 6 | Split HumanTaskPanel (CC=31 → target CC<10) | high | low |
-| 7 | Split QuickTaskCreator (CC=26 → target CC<10) | high | low |
+| 4 | Split HumanTaskPanel (CC=31 → target CC<10) | high | low |
+| 5 | Split VMsPanel (CC=32 → target CC<10) | high | low |
+| 6 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
+| 7 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
 | 8 | Split TasksPanel (CC=64 → target CC<10) | high | low |
 | 9 | Split JobDetailsPanel (CC=62 → target CC<10) | high | low |
 | 10 | Split TicketDispatchTable (CC=52 → target CC<10) | high | low |
