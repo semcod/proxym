@@ -6,15 +6,18 @@ const MAIN_TABS = [
   { id: "overview", label: "Overview" },
   { id: "projects", label: "Projects" },
   { id: "tasks", label: "Tasks" },
+  { id: "human", label: "Human" },
   { id: "voice", label: "Voice" },
   { id: "accounts", label: "Accounts" },
   { id: "models", label: "Models" },
   { id: "vms", label: "VMs" },
+  { id: "tickets", label: "Tickets" },
   { id: "tools", label: "Tools" },
   { id: "environments", label: "Środowiska" },
   { id: "users", label: "Users" },
   { id: "setup", label: "Setup" },
   { id: "diagnostics", label: "Diagnostics" },
+  { id: "system", label: "System" },
 ];
 
 const ALL_TAB_IDS = MAIN_TABS.map(t => t.id);

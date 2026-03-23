@@ -1,17 +1,17 @@
-# code2llm/evolution | 1799 func | 207f | 2026-03-23
+# code2llm/evolution | 1806 func | 207f | 2026-03-23
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/users.py
-      WHY: 623L, 3 classes, max CC=17
-      EFFORT: ~4h  IMPACT: 10591
+      WHY: 808L, 3 classes, max CC=17
+      EFFORT: ~4h  IMPACT: 13736
 
   [2] !! SPLIT-FUNC      TicketsPanel  CC=87  fan=56
       WHY: CC=87 exceeds 15
       EFFORT: ~1h  IMPACT: 4872
 
-  [3] !! SPLIT-FUNC      TasksPanel  CC=78  fan=32
-      WHY: CC=78 exceeds 15
-      EFFORT: ~1h  IMPACT: 2496
+  [3] !! SPLIT-FUNC      TasksPanel  CC=82  fan=34
+      WHY: CC=82 exceeds 15
+      EFFORT: ~1h  IMPACT: 2788
 
   [4] !! SPLIT-FUNC      EnvironmentsPanel  CC=59  fan=42
       WHY: CC=59 exceeds 15
@@ -44,7 +44,7 @@ NEXT[10] (ranked by impact):
 
 RISKS[3]:
   ⚠ Splitting tests/gui/test_gui_vscode.py may break 0 import paths
-  ⚠ Splitting src/proxym/dashboard/users.py may break 31 import paths
+  ⚠ Splitting src/proxym/dashboard/users.py may break 35 import paths
   ⚠ Splitting tests/test_project_e2e.py may break 0 import paths
 
 METRICS-TARGET:

@@ -28,6 +28,7 @@ services:
     env_file: .env
     environment:
       - REDIS_URL=redis://redis:6379/0
+      - PROXYM_DATA_DIR=/app/data
     depends_on:
       redis:
         condition: service_healthy
@@ -61,6 +62,7 @@ services:
       - PYTHONPATH=/app/src
       - HOT_RELOAD=true
       - PROXYM_TOOLS_AVAILABLE=*
+      - PROXYM_DATA_DIR=/app/data
     command: ["--host", "0.0.0.0", "--port", "4000", "--reload"]
     depends_on:
       redis:

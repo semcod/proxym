@@ -6,15 +6,16 @@ for automatic user discovery from commit history.
 
 from __future__ import annotations
 
-import configparser
-import subprocess
-import time
-import uuid
-import shutil
-import zlib
 from collections import deque
 from pathlib import Path
 from typing import Any
+
+import configparser
+import shutil
+import subprocess
+import time
+import uuid
+import zlib
 
 import structlog
 from pydantic import BaseModel, Field
@@ -92,6 +93,270 @@ class UserManager:
         """Reset singleton (mainly for tests)."""
         cls._instance = None
 
+    def _candidate_git_repo_paths(self) -> list[Path]:
+        """Return nearby directories that may contain the repository."""
+        source_root = Path(__file__).resolve().parents[3]
+        return [
+            Path.cwd(),
+            Path.cwd().parent,
+            source_root,
+            source_root.parent,
+            Path("/app"),
+        ]
+
+    def _is_existing_directory(self, path: Path | None) -> bool:
+        """Return True when a path points to an existing directory."""
+        return path is not None and path.exists() and path.is_dir()
+
+    def _resolve_git_root_candidate(self, candidate: Path) -> Path | None:
+        """Resolve a single repository root candidate."""
+        expanded = candidate.expanduser()
+        if not self._is_existing_directory(expanded):
+            return None
+
+        if not self._git_binary_available():
+            return self._repo_root_from_candidate(expanded)
+
+        try:
+            result = subprocess.run(
+                ["git", "rev-parse", "--show-toplevel"],
+                cwd=expanded,
+                capture_output=True,
+                text=True,
+                timeout=3,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception:
+            return self._repo_root_from_candidate(expanded)
+
+        if result.returncode != 0:
+            return self._repo_root_from_candidate(expanded)
+
+        root = Path(result.stdout.strip())
+        if self._is_existing_directory(root):
+            return root
+        return self._repo_root_from_candidate(expanded)
+
+    def _read_git_identity_from_cli(self) -> tuple[str, str]:
+        """Read git name/email using the git CLI."""
+        try:
+            name = subprocess.check_output(
+                ["git", "config", "user.name"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+            email = subprocess.check_output(
+                ["git", "config", "user.email"],
+                text=True,
+                stderr=subprocess.DEVNULL,
+            ).strip()
+        except Exception:
+            return "", ""
+        return name, email
+
+    def _read_git_identity(self) -> tuple[str, str]:
+        """Read the active git identity from CLI or repository config."""
+        if self._git_binary_available():
+            identity = self._read_git_identity_from_cli()
+            if identity != ("", ""):
+                return identity
+        return self._read_git_identity_from_repo()
+
+    def _read_git_identity_from_repo(self) -> tuple[str, str]:
+        """Read git identity directly from repository config files."""
+        repo_root = self._resolve_git_repo_root()
+        if repo_root is None:
+            return "", ""
+
+        git_dir = self._resolve_git_dir(repo_root)
+        if git_dir is None:
+            return "", ""
+
+        return self._read_git_config_identity(git_dir)
+
+    def _upsert_git_identity(self, git_name: str, git_email: str) -> User | None:
+        """Create or refresh the user derived from the active git identity."""
+        if not git_name and not git_email:
+            return None
+
+        existing = self.find_by_email(git_email)
+        if existing:
+            existing.git_configured = True
+            if git_name and not existing.name:
+                existing.name = git_name
+            existing.last_seen_at = time.time()
+            self._save()
+            return existing
+
+        user = User(
+            name=git_name,
+            email=git_email,
+            username=git_email.split("@")[0] if git_email else "",
+            git_configured=True,
+            is_default=True,  # First git-discovered user is default
+            last_seen_at=time.time(),
+        )
+        self.create_user(user)
+        return user
+
+    def _read_git_ref_from_file(self, git_dir: Path, ref_name: str) -> str | None:
+        """Read a loose ref file if it exists."""
+        ref_path = git_dir / ref_name
+        if not ref_path.exists() or not ref_path.is_file():
+            return None
+
+        try:
+            content = ref_path.read_text(encoding="utf-8").strip()
+        except Exception:
+            return None
+
+        return self._resolve_git_ref_content(git_dir, content)
+
+    def _resolve_git_ref_content(self, git_dir: Path, content: str) -> str | None:
+        """Resolve loose ref contents to a commit hash."""
+        if content.startswith("ref:"):
+            nested_ref = content.split(":", 1)[1].strip()
+            return self._read_git_ref(git_dir, nested_ref)
+        if self._is_git_sha(content):
+            return content.lower()
+        return None
+
+    def _parse_packed_git_ref_line(self, line: str, ref_name: str) -> str | None:
+        """Parse a packed-ref entry and return its commit hash when matched."""
+        line = line.strip()
+        if not line or line.startswith("#") or line.startswith("^"):
+            return None
+
+        try:
+            sha, packed_ref = line.split(" ", 1)
+        except ValueError:
+            return None
+
+        if packed_ref != ref_name or not self._is_git_sha(sha):
+            return None
+        return sha.lower()
+
+    def _read_packed_git_ref(self, git_dir: Path, ref_name: str) -> str | None:
+        """Resolve a ref from packed-refs when no loose ref exists."""
+        packed_refs = git_dir / "packed-refs"
+        if not packed_refs.exists():
+            return None
+
+        try:
+            for line in packed_refs.read_text(encoding="utf-8").splitlines():
+                resolved = self._parse_packed_git_ref_line(line, ref_name)
+                if resolved is not None:
+                    return resolved
+        except Exception:
+            return None
+
+        return None
+
+    def _append_git_sha(self, target: list[str], seen: set[str], sha: str | None) -> None:
+        """Append a unique valid SHA to the target list."""
+        if not sha:
+            return
+
+        normalized = sha.lower()
+        if not self._is_git_sha(normalized) or normalized in seen:
+            return
+
+        seen.add(normalized)
+        target.append(normalized)
+
+    def _parse_packed_ref_name(self, line: str) -> str | None:
+        """Extract the ref name from a packed-ref line."""
+        line = line.strip()
+        if not line or line.startswith("#") or line.startswith("^"):
+            return None
+
+        try:
+            _sha, ref_name = line.split(" ", 1)
+        except ValueError:
+            return None
+
+        return ref_name
+
+    def _iter_git_ref_names(self, git_dir: Path) -> list[str]:
+        """Collect candidate ref names from loose and packed refs."""
+        ref_names = ["HEAD"]
+
+        refs_root = git_dir / "refs"
+        if refs_root.exists():
+            for ref_file in refs_root.rglob("*"):
+                if ref_file.is_file():
+                    ref_names.append(ref_file.relative_to(git_dir).as_posix())
+
+        packed_refs = git_dir / "packed-refs"
+        if packed_refs.exists():
+            try:
+                for line in packed_refs.read_text(encoding="utf-8").splitlines():
+                    packed_ref = self._parse_packed_ref_name(line)
+                    if packed_ref is not None:
+                        ref_names.append(packed_ref)
+            except Exception:
+                pass
+
+        return ref_names
+
+    def _find_git_commit_author(self, body: bytes) -> tuple[str, str] | None:
+        """Extract the author tuple from a commit body."""
+        for line in body.splitlines():
+            if line.startswith(b"author "):
+                return self._parse_git_identity_line(line)
+            if not line:
+                break
+        return None
+
+    def _commit_author_from_object(self, obj_type: str, body: bytes) -> tuple[str, str] | None:
+        """Return the author for commit objects only."""
+        if obj_type != "commit":
+            return None
+        return self._find_git_commit_author(body)
+
+    def _remember_git_author(
+        self,
+        authors: list[tuple[str, str]],
+        seen_authors: set[str],
+        author: tuple[str, str],
+    ) -> None:
+        """Add a discovered author once."""
+        key = f"{author[0]}|{author[1]}".lower()
+        if key in seen_authors:
+            return
+
+        seen_authors.add(key)
+        authors.append(author)
+
+    def _enqueue_git_object_children(self, obj_type: str, body: bytes, queue: deque[str]) -> None:
+        """Queue parent objects for traversal."""
+        if obj_type == "commit":
+            queue.extend(self._parse_git_commit_parents(body))
+            return
+
+        if obj_type == "tag":
+            target = self._parse_git_tag_target(body)
+            if target is not None:
+                queue.append(target)
+
+    def _sync_from_git_log_with_cli(self, cwd: Path) -> list[tuple[str, str]] | None:
+        """Try discovering authors through git log."""
+        if not self._git_binary_available():
+            return None
+
+        try:
+            result = subprocess.check_output(
+                ["git", "log", "--format=%an|%ae", "--all"],
+                text=True,
+                cwd=cwd,
+                stderr=subprocess.DEVNULL,
+            )
+        except Exception:
+            logger.warning("git_log_failed_falling_back", cwd=str(cwd))
+            return None
+
+        return self._parse_git_log_authors(result)
+
     def _git_binary_available(self) -> bool:
         """Return True when the git CLI is available on PATH."""
         return shutil.which("git") is not None
@@ -159,69 +424,18 @@ class UserManager:
 
     def _read_git_ref(self, git_dir: Path, ref_name: str) -> str | None:
         """Resolve a git ref to a commit hash without invoking git."""
-        ref_path = git_dir / ref_name
-        if ref_path.exists() and ref_path.is_file():
-            try:
-                content = ref_path.read_text(encoding="utf-8").strip()
-            except Exception:
-                content = ""
-
-            if content.startswith("ref:"):
-                nested_ref = content.split(":", 1)[1].strip()
-                return self._read_git_ref(git_dir, nested_ref)
-
-            if self._is_git_sha(content):
-                return content.lower()
-
-        packed_refs = git_dir / "packed-refs"
-        if packed_refs.exists():
-            try:
-                for line in packed_refs.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line or line.startswith("#") or line.startswith("^"):
-                        continue
-                    sha, packed_ref = line.split(" ", 1)
-                    if packed_ref == ref_name and self._is_git_sha(sha):
-                        return sha.lower()
-            except Exception:
-                return None
-
-        return None
+        loose_ref = self._read_git_ref_from_file(git_dir, ref_name)
+        if loose_ref is not None:
+            return loose_ref
+        return self._read_packed_git_ref(git_dir, ref_name)
 
     def _iter_git_starting_shas(self, git_dir: Path) -> list[str]:
         """Collect hashes that can act as graph entry points."""
         starting: list[str] = []
         seen: set[str] = set()
 
-        def add(sha: str | None) -> None:
-            if not sha:
-                return
-            sha = sha.lower()
-            if not self._is_git_sha(sha) or sha in seen:
-                return
-            seen.add(sha)
-            starting.append(sha)
-
-        add(self._read_git_ref(git_dir, "HEAD"))
-
-        refs_root = git_dir / "refs"
-        if refs_root.exists():
-            for ref_file in refs_root.rglob("*"):
-                if ref_file.is_file():
-                    ref_name = ref_file.relative_to(git_dir).as_posix()
-                    add(self._read_git_ref(git_dir, ref_name))
-
-        packed_refs = git_dir / "packed-refs"
-        if packed_refs.exists():
-            try:
-                for line in packed_refs.read_text(encoding="utf-8").splitlines():
-                    line = line.strip()
-                    if not line or line.startswith("#") or line.startswith("^"):
-                        continue
-                    sha, _ref_name = line.split(" ", 1)
-                    add(sha)
-            except Exception:
-                pass
+        for ref_name in self._iter_git_ref_names(git_dir):
+            self._append_git_sha(starting, seen, self._read_git_ref(git_dir, ref_name))
 
         return starting
 
@@ -484,28 +698,11 @@ class UserManager:
                 continue
 
             obj_type, body = obj
-            if obj_type == "commit":
-                author: tuple[str, str] | None = None
-                for line in body.splitlines():
-                    if line.startswith(b"author "):
-                        author = self._parse_git_identity_line(line)
-                        break
-                    if not line:
-                        break
+            author = self._commit_author_from_object(obj_type, body)
+            if author is not None:
+                self._remember_git_author(authors, seen_authors, author)
 
-                if author:
-                    key = f"{author[0]}|{author[1]}".lower()
-                    if key not in seen_authors:
-                        seen_authors.add(key)
-                        authors.append(author)
-
-                for parent in self._parse_git_commit_parents(body):
-                    if parent not in seen_commits:
-                        queue.append(parent)
-            elif obj_type == "tag":
-                target = self._parse_git_tag_target(body)
-                if target and target not in seen_commits:
-                    queue.append(target)
+            self._enqueue_git_object_children(obj_type, body, queue)
 
         return authors
 
@@ -522,56 +719,11 @@ class UserManager:
     def _discover_git_user(self) -> User | None:
         """Discover current user from git config and create if not exists."""
         try:
-            git_name = ""
-            git_email = ""
-
-            if self._git_binary_available():
-                try:
-                    git_name = subprocess.check_output(
-                        ["git", "config", "user.name"],
-                        text=True,
-                        stderr=subprocess.DEVNULL,
-                    ).strip()
-                    git_email = subprocess.check_output(
-                        ["git", "config", "user.email"],
-                        text=True,
-                        stderr=subprocess.DEVNULL,
-                    ).strip()
-                except Exception:
-                    git_name = ""
-                    git_email = ""
-
-            if not git_name and not git_email:
-                repo_root = self._resolve_git_repo_root()
-                if repo_root is not None:
-                    git_dir = self._resolve_git_dir(repo_root)
-                    if git_dir is not None:
-                        git_name, git_email = self._read_git_config_identity(git_dir)
-
+            git_name, git_email = self._read_git_identity()
             if not git_name and not git_email:
                 return None
 
-            # Check if user already exists by email
-            existing = self.find_by_email(git_email)
-            if existing:
-                existing.git_configured = True
-                if git_name and not existing.name:
-                    existing.name = git_name
-                existing.last_seen_at = time.time()
-                self._save()
-                return existing
-
-            # Create new user from git config
-            user = User(
-                name=git_name,
-                email=git_email,
-                username=git_email.split("@")[0] if git_email else "",
-                git_configured=True,
-                is_default=True,  # First git-discovered user is default
-                last_seen_at=time.time(),
-            )
-            self.create_user(user)
-            return user
+            return self._upsert_git_identity(git_name, git_email)
 
         except Exception:
             return None
@@ -655,49 +807,10 @@ class UserManager:
 
     def _resolve_git_repo_root(self) -> Path | None:
         """Find a git repository root near this process or source tree."""
-        source_root = Path(__file__).resolve().parents[3]
-        candidates = [
-            Path.cwd(),
-            Path.cwd().parent,
-            source_root,
-            source_root.parent,
-            Path("/app"),
-        ]
-
-        seen: set[str] = set()
-        for candidate in candidates:
-            expanded = candidate.expanduser()
-            key = str(expanded)
-            if key in seen:
-                continue
-            seen.add(key)
-            if not expanded.exists() or not expanded.is_dir():
-                continue
-
-            if not self._git_binary_available():
-                repo_root = self._repo_root_from_candidate(expanded)
-                if repo_root is not None:
-                    return repo_root
-                continue
-
-            try:
-                result = subprocess.run(
-                    ["git", "rev-parse", "--show-toplevel"],
-                    cwd=expanded,
-                    capture_output=True,
-                    text=True,
-                    timeout=3,
-                    stderr=subprocess.DEVNULL,
-                )
-            except Exception:
-                continue
-
-            if result.returncode != 0:
-                continue
-
-            root = Path(result.stdout.strip())
-            if root.exists() and root.is_dir():
-                return root
+        for candidate in self._candidate_git_repo_paths():
+            repo_root = self._resolve_git_root_candidate(candidate)
+            if repo_root is not None:
+                return repo_root
 
         return None
 
@@ -739,12 +852,28 @@ class UserManager:
         self.create_user(user)
         return user, True
 
+    def _upsert_git_authors(self, authors: list[tuple[str, str]]) -> list[User]:
+        """Create users for newly discovered author tuples."""
+        discovered: list[User] = []
+        for name, email in authors:
+            user, created = self._upsert_git_user(name, email)
+            if created:
+                discovered.append(user)
+        return discovered
+
+    def _sync_git_users_from_repo(self, cwd: Path, git_dir: Path) -> list[User]:
+        """Discover users from a repository using CLI when available, otherwise fallback."""
+        authors = self._sync_from_git_log_with_cli(cwd)
+        if authors is None:
+            authors = self._collect_git_authors_from_objects(git_dir)
+        return self._upsert_git_authors(authors)
+
     def sync_from_git_log(self, repo_path: Path | None = None) -> list[User]:
         """Discover users from git commit history."""
         try:
             cwd = repo_path or self._resolve_git_repo_root()
 
-            if cwd is None or not cwd.exists() or not cwd.is_dir():
+            if not self._is_existing_directory(cwd):
                 logger.warning("git_repo_root_not_found", cwd=str(cwd) if cwd else None)
                 return []
 
@@ -753,32 +882,7 @@ class UserManager:
                 logger.warning("git_dir_not_found", cwd=str(cwd))
                 return []
 
-            discovered: list[User] = []
-
-            if self._git_binary_available():
-                try:
-                    result = subprocess.check_output(
-                        ["git", "log", "--format=%an|%ae", "--all"],
-                        text=True,
-                        cwd=cwd,
-                        stderr=subprocess.DEVNULL,
-                    )
-
-                    for name, email in self._parse_git_log_authors(result):
-                        user, created = self._upsert_git_user(name, email)
-                        if created:
-                            discovered.append(user)
-
-                    self._save()
-                    return discovered
-                except Exception:
-                    logger.warning("git_log_failed_falling_back", cwd=str(cwd))
-
-            for name, email in self._collect_git_authors_from_objects(git_dir):
-                user, created = self._upsert_git_user(name, email)
-                if created:
-                    discovered.append(user)
-
+            discovered = self._sync_git_users_from_repo(cwd, git_dir)
             self._save()
             return discovered
 

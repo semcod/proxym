@@ -1,35 +1,31 @@
-# redup/duplication | 3 groups | 137f 20044L | 2026-03-23
+# redup/duplication | 2 groups | 137f 20001L | 2026-03-23
 
 SUMMARY:
   files_scanned: 137
-  total_lines:   20044
-  dup_groups:    3
+  total_lines:   20001
+  dup_groups:    2
   dup_fragments: 6
-  saved_lines:   63
-  scan_ms:       1865
+  saved_lines:   58
+  scan_ms:       1934
 
-DUPLICATES[3] (ranked by impact):
-  [41f9fc71232bf02b]   STRU  main  L=27 N=2 saved=27 sim=1.00
-      validate_human_task_refactoring.py:20-46  (main)
-      validate_tasks_panel_refactoring.py:20-45  (main)
-  [2715cc2e8783ee18]   STRU  main  L=25 N=2 saved=25 sim=1.00
-      validate_tool_health_refactoring.py:20-44  (main)
-      validate_dispatch_table_refactoring.py:20-44  (main)
-  [7b6715420dcc0c00]   STRU  cmd_sessions_list  L=11 N=2 saved=11 sim=1.00
-      src/proxym/cli/context.py:74-84  (cmd_sessions_list)
-      src/proxym/cli/context.py:87-97  (cmd_mcp_servers)
+DUPLICATES[2] (ranked by impact):
+  [82b21036da0e13cb] ! STRU  main  L=16 N=4 saved=48 sim=1.00
+      validate_tasks_panel_refactoring.py:21-36  (main)
+      validate_dispatch_table_refactoring.py:21-36  (main)
+      validate_human_task_refactoring.py:21-36  (main)
+      validate_tool_health_refactoring.py:21-36  (main)
+  [7b6715420dcc0c00]   STRU  cmd_sessions_list  L=10 N=2 saved=10 sim=1.00
+      src/proxym/cli/context.py:80-89  (cmd_sessions_list)
+      src/proxym/cli/context.py:92-101  (cmd_mcp_servers)
 
-REFACTOR[3] (ranked by priority):
+REFACTOR[2] (ranked by priority):
   [1] ○ extract_function   → utils/main.py
-      WHY: 2 occurrences of 27-line block across 2 files — saves 27 lines
-      FILES: validate_human_task_refactoring.py, validate_tasks_panel_refactoring.py
-  [2] ○ extract_function   → utils/main.py
-      WHY: 2 occurrences of 25-line block across 2 files — saves 25 lines
-      FILES: validate_dispatch_table_refactoring.py, validate_tool_health_refactoring.py
-  [3] ○ extract_function   → src/proxym/cli/utils/cmd_sessions_list.py
-      WHY: 2 occurrences of 11-line block across 1 files — saves 11 lines
+      WHY: 4 occurrences of 16-line block across 4 files — saves 48 lines
+      FILES: validate_dispatch_table_refactoring.py, validate_human_task_refactoring.py, validate_tasks_panel_refactoring.py, validate_tool_health_refactoring.py
+  [2] ○ extract_function   → src/proxym/cli/utils/cmd_sessions_list.py
+      WHY: 2 occurrences of 10-line block across 1 files — saves 10 lines
       FILES: src/proxym/cli/context.py
 
 METRICS-TARGET:
-  dup_groups:  3 → 0
-  saved_lines: 63 lines recoverable
+  dup_groups:  2 → 0
+  saved_lines: 58 lines recoverable
