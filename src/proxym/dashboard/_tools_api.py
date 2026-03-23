@@ -10,8 +10,6 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel, Field
 
 from proxym.tools import ToolCategory, ToolRegistry
-from proxym.tools.executor import JobStatus, ToolExecutor
-from proxym.tools.prompt_builder import build_prompt, build_prompt_dict
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/tools", tags=["tools"])
@@ -62,6 +60,7 @@ async def preview_prompt(req: PreviewPromptRequest) -> dict[str, Any]:
     if not tool:
         raise HTTPException(404, f"Tool '{req.tool}' not found")
 
+    from proxym.tools.prompt_builder import build_prompt_dict
     ticket = _get_ticket(req.ticket_id)
     return build_prompt_dict(ticket, tool, req.mode)
 
@@ -78,6 +77,7 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
     ticket = _get_ticket(req.ticket_id)
     project_dir = req.project_dir or _default_project_dir()
 
+    from proxym.tools.executor import ToolExecutor
     executor = ToolExecutor.get()
     job = executor.enqueue(ticket, tool, project_dir, req.mode, req.model)
     return {"job": job.summary(), "message": f"Job {job.id} enqueued for {tool.name}"}
@@ -91,6 +91,7 @@ queue_router = APIRouter(prefix="/queue", tags=["tools"])
 @queue_router.get("")
 async def queue_status() -> dict[str, Any]:
     """Get queue summary and recent jobs."""
+    from proxym.tools.executor import ToolExecutor
     executor = ToolExecutor.get()
     summary = executor.queue_summary()
     recent = executor.list_jobs(limit=20)
@@ -104,6 +105,7 @@ async def list_jobs(
     limit: int = Query(50, ge=1, le=200),
 ) -> dict[str, Any]:
     """List jobs with optional status filter."""
+    from proxym.tools.executor import JobStatus, ToolExecutor
     executor = ToolExecutor.get()
     st = JobStatus(status) if status else None
     jobs = executor.list_jobs(status=st, limit=limit)
@@ -113,6 +115,7 @@ async def list_jobs(
 @queue_router.get("/jobs/{job_id}")
 async def get_job(job_id: str) -> dict[str, Any]:
     """Get details for a specific job."""
+    from proxym.tools.executor import ToolExecutor
     job = ToolExecutor.get().get_job(job_id)
     if not job:
         raise HTTPException(404, f"Job '{job_id}' not found")
@@ -122,6 +125,7 @@ async def get_job(job_id: str) -> dict[str, Any]:
 @queue_router.post("/jobs/{job_id}/cancel")
 async def cancel_job(job_id: str) -> dict[str, Any]:
     """Cancel a queued job."""
+    from proxym.tools.executor import ToolExecutor
     if ToolExecutor.get().cancel_job(job_id):
         return {"ok": True, "job_id": job_id}
     raise HTTPException(400, "Job not found or not in queued state")
@@ -130,6 +134,7 @@ async def cancel_job(job_id: str) -> dict[str, Any]:
 @queue_router.post("/start")
 async def start_executor() -> dict[str, Any]:
     """Start the background executor loop."""
+    from proxym.tools.executor import ToolExecutor
     await ToolExecutor.get().start()
     return {"ok": True, "message": "Executor started"}
 
@@ -137,6 +142,7 @@ async def start_executor() -> dict[str, Any]:
 @queue_router.post("/stop")
 async def stop_executor() -> dict[str, Any]:
     """Stop the background executor loop."""
+    from proxym.tools.executor import ToolExecutor
     await ToolExecutor.get().stop()
     return {"ok": True, "message": "Executor stopped"}
 

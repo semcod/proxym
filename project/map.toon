@@ -1,12 +1,13 @@
-# proxy | 142f 20824L | python:109,javascript:28,shell:5
+# proxy | 143f 21020L | python:109,javascript:28,shell:6
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[142]:
+M[143]:
   docs/open-webui-tools/proxym_tools.py,90
   frontend/proxym-dashboard.jsx,6
   htmlcov/coverage_html_cb_dd2e7eb5.js,735
   project.sh,14
   project/examples/advanced_usage.py,9
   project/examples/quickstart.py,16
+  scripts/evaluate_llm_work.sh,115
   scripts/jetson-entrypoint.sh,43
   scripts/proxym-voice-chat.py,73
   scripts/proxym-voice-server.sh,64
@@ -41,7 +42,7 @@ M[142]:
   src/proxym/cli/_groups/browser_ctl.py,53
   src/proxym/cli/_groups/context_ctl.py,69
   src/proxym/cli/_groups/diagnostics_ctl.py,140
-  src/proxym/cli/_groups/do_ctl.py,163
+  src/proxym/cli/_groups/do_ctl.py,182
   src/proxym/cli/_groups/observability_ctl.py,54
   src/proxym/cli/_groups/projects_ctl.py,205
   src/proxym/cli/_groups/tickets_ctl.py,226
@@ -75,7 +76,7 @@ M[142]:
   src/proxym/dashboard/_projects_api.py,196
   src/proxym/dashboard/_system.py,139
   src/proxym/dashboard/_tickets_api.py,320
-  src/proxym/dashboard/_tools_api.py,176
+  src/proxym/dashboard/_tools_api.py,182
   src/proxym/dashboard/_vms.py,175
   src/proxym/dashboard/api.js,38
   src/proxym/dashboard/components/accounts.jsx,76
@@ -86,13 +87,13 @@ M[142]:
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,28
   src/proxym/dashboard/components/diagnostics/helpers.jsx,22
   src/proxym/dashboard/components/home.jsx,247
-  src/proxym/dashboard/components/layout.jsx,84
+  src/proxym/dashboard/components/layout.jsx,81
   src/proxym/dashboard/components/logs.jsx,158
   src/proxym/dashboard/components/models.jsx,40
   src/proxym/dashboard/components/overview.jsx,100
   src/proxym/dashboard/components/projects.jsx,406
   src/proxym/dashboard/components/system.jsx,137
-  src/proxym/dashboard/components/tasks.jsx,300
+  src/proxym/dashboard/components/tasks.jsx,327
   src/proxym/dashboard/components/tickets.jsx,471
   src/proxym/dashboard/components/tools.jsx,252
   src/proxym/dashboard/components/ui.jsx,57
@@ -101,7 +102,7 @@ M[142]:
   src/proxym/dashboard/components/voice_engine.jsx,72
   src/proxym/dashboard/components/voice_schemas.jsx,187
   src/proxym/dashboard/hooks/useDashboardData.js,150
-  src/proxym/dashboard/panel.jsx,42
+  src/proxym/dashboard/panel.jsx,53
   src/proxym/dashboard/tickets.py,370
   src/proxym/dashboard/utils/formatters.js,34
   src/proxym/main.py,214
@@ -116,7 +117,7 @@ M[142]:
   src/proxym/mcp/router.py,95
   src/proxym/mcp/self_server.py,46
   src/proxym/middleware/__init__.py,70
-  src/proxym/observability/__init__.py,279
+  src/proxym/observability/__init__.py,300
   src/proxym/observability/health_events.py,93
   src/proxym/observability/repair_agent.py,341
   src/proxym/observability/watchdog.py,206
@@ -177,26 +178,6 @@ D:
     u()
     onKey()
     sc()
-  src/proxym/dashboard/components/tasks.jsx:
-    e: useTasksData,refresh,timer,TaskTicketCard,ticketJob,hasRunningJob,timer,j,handleStatusChange,statusColor,priorityColor,typeIcon,QueueBar,byStatus,TasksPanel,filtered,boardColumns,handleStartStop
-    useTasksData()
-    refresh()
-    timer()
-    TaskTicketCard()
-    ticketJob()
-    hasRunningJob()
-    timer()
-    j()
-    handleStatusChange()
-    statusColor()
-    priorityColor()
-    typeIcon()
-    QueueBar()
-    byStatus()
-    TasksPanel()
-    filtered()
-    boardColumns()
-    handleStartStop()
   src/proxym/dashboard/components/logs.jsx:
     e: useLogFilter,filtered,errorCount,warnCount,LogRow,LogPanel,handleCopy,text,ta
     useLogFilter()
@@ -274,10 +255,6 @@ D:
     failedTests()
     lines()
     issues()
-  src/proxym/cli/_groups/do_ctl.py:
-    e: _fetch_projects,do_cmd
-    _fetch_projects(client)
-    do_cmd(ctx;task;project_name;tool_name;priority;task_type;no_run;no_wait;dry_run)
   src/proxym/dashboard/components/home.jsx:
     e: QuickDo,handleSubmit,r,HealthCard,checks,total,ok,alerts,BudgetMiniCard,dailyUsed,monthlyUsed,monthlyLimit,remaining,QueueMiniCard,load,data,timer,qs,running,done,RecentActivity,load,tickets,jobs,timer,fmtTime,d,HomeTab
     QuickDo()
@@ -314,6 +291,31 @@ D:
     ProjectStatus(str,enum.Enum):
     Project(BaseModel):  # Jeden projekt w systemie proxym...
     ProjectRegistry: __init__(1),add(1),get(1),find_by_name(1),find_by_path(1),list_projects(2),update(2),remove(1),scan_directory(1),add_git_repo(2),add_ssh_project(5),_enrich_local(1),_save(0),_load(0)  # Rejestr projektów z persystencją JSON...
+  src/proxym/dashboard/components/tasks.jsx:
+    e: useTasksData,refresh,timer,TaskCardHeader,statusColor,priorityColor,typeIcon,TaskCardMeta,TaskInlineLogs,timer,j,TaskJobError,TaskStatusActions,handleStatusChange,TaskTicketCard,ticketJob,isActive,QueueBar,byStatus,TasksPanel,filtered,boardColumns,handleStartStop
+    useTasksData()
+    refresh()
+    timer()
+    TaskCardHeader()
+    statusColor()
+    priorityColor()
+    typeIcon()
+    TaskCardMeta()
+    TaskInlineLogs()
+    timer()
+    j()
+    TaskJobError()
+    TaskStatusActions()
+    handleStatusChange()
+    TaskTicketCard()
+    ticketJob()
+    isActive()
+    QueueBar()
+    byStatus()
+    TasksPanel()
+    filtered()
+    boardColumns()
+    handleStartStop()
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -469,12 +471,13 @@ Try...
     check_vscode_status()
     check_extensions()
   src/proxym/dashboard/panel.jsx:
-    e: useState,useEffect,useCallback,Dashboard,data,root
+    e: useState,useEffect,useCallback,Dashboard,data,_startDashboard,root
     useState()
     useEffect()
     useCallback()
     Dashboard()
     data()
+    _startDashboard()
     root()
   src/proxym/dashboard/_system.py:
     e: _accounts,_vms,dashboard_root,system_status,list_providers,get_logs
@@ -758,6 +761,16 @@ Tracks spend ...
     project_show(ctx;project_id)
     project_remove(ctx;project_id)
     project_task(ctx;project_name;task_text;tool;priority;ticket_type)
+  src/proxym/cli/_groups/do_ctl.py:
+    e: _fetch_projects,_resolve_all,_print_plan,_create_ticket,_dispatch,_print_done,_follow_job,do_cmd
+    _fetch_projects(client)
+    _resolve_all(client;task;project_name;tool_name;task_type;priority)
+    _print_plan(task;project;tool;task_type;priority)
+    _create_ticket(client;task;project;tool;task_type;priority)
+    _dispatch(client;ticket_id;tool)
+    _print_done(job)
+    _follow_job(client;job_id;poll_interval;max_polls)
+    do_cmd(ctx;task;project_name;tool_name;priority;task_type;no_run;no_wait;dry_run)
   src/proxym/dashboard/hooks/useDashboardData.js:
     e: useHealth,refresh,h,useBudget,refresh,useModels,refresh,m,useProviders,refresh,p,useResources,refresh,useLogs,refresh,l,useDashboardData,getInitialTab,hash,setTab,handleHashChange,newTab,healthHook,budgetHook,modelsHook,providersHook,resourcesHook,logsHook,refresh,isUp,i
     useHealth()
@@ -1058,7 +1071,8 @@ Parameters
     e: ModelsTable
     ModelsTable()
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav,isMoreActive
+    e: ALL_TAB_IDS,DashboardHeader,TabNav,isMoreActive
+    ALL_TAB_IDS()
     DashboardHeader()
     TabNav()
     isMoreActive()
@@ -1092,11 +1106,6 @@ All op...
     DSLParser: __init__(1),_load_dsl(0),_compile_patterns(0),parse(1),_resolve_default(0),_build_command(4),execute(1),list_patterns(0)  # Parse natural language phrases into proxym API calls.
 
 Works...
-  src/proxym/virt/_orchestrator.py:
-    e: VMOrchestrator
-    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
-
-Backend selectio...
   src/proxym/mcp/router.py:
     e: MCPRouter
     MCPRouter: __init__(1),select_servers(2),get_tools_for_servers(1),resolve_tool_call(1)  # Routes tool requests to appropriate MCP servers.
@@ -1106,6 +1115,11 @@ Parameters...
     e: select_tools,_detect_intent
     select_tools(context;analysis;available_servers)
     _detect_intent(analysis)
+  src/proxym/virt/_orchestrator.py:
+    e: VMOrchestrator
+    VMOrchestrator(_InfraMixin,_LifecycleMixin,_SnapshotMixin,_StateMixin,_ProjectMixin,_ConfigMixin): __init__(5),_load_configs(0),_save_config(1),_get_clonebox(0),_resolve_backend(1)  # Manages VMs for isolated dev environments.
+
+Backend selectio...
   src/proxym/api/vscode_api.py:
     e: _compose_dir,_run_compose,_is_vscode_running,_get_vscode_port,_wait_for_vscode,vscode_status,vscode_start,vscode_stop,vscode_restart,vscode_logs,vscode_build
     _compose_dir()
@@ -1333,14 +1347,6 @@ Populated by ``dete...
     accounts_get(ctx;account_id)
     accounts_delete(ctx;account_id)
     accounts_bind_tool(ctx;account_id;tool_type;tool_name;vm_id;project_path;browser_profile)
-  src/proxym/cli/_groups/observability_ctl.py:
-    e: _make_args,obs,obs_errors,obs_health,obs_logs,obs_repair
-    _make_args(ctx)
-    obs()
-    obs_errors(ctx)
-    obs_health(ctx)
-    obs_logs(ctx;limit;level)
-    obs_repair(ctx;error;mode;from_logs)
   src/proxym/cli/_groups/context_ctl.py:
     e: _make_args,context,context_delta,context_detect,context_stats,context_sessions,context_mcp
     _make_args(ctx)
@@ -1350,6 +1356,14 @@ Populated by ``dete...
     context_stats(ctx;fmt)
     context_sessions(ctx;fmt)
     context_mcp(ctx;fmt)
+  src/proxym/cli/_groups/observability_ctl.py:
+    e: _make_args,obs,obs_errors,obs_health,obs_logs,obs_repair
+    _make_args(ctx)
+    obs()
+    obs_errors(ctx)
+    obs_health(ctx)
+    obs_logs(ctx;limit;level)
+    obs_repair(ctx;error;mode;from_logs)
   src/proxym/cli/_groups/vscode_ctl.py:
     e: _make_args,vscode,vscode_start,vscode_stop,vscode_open,vscode_logs,vscode_status_cmd,vscode_build
     _make_args(ctx)
@@ -1360,14 +1374,6 @@ Populated by ``dete...
     vscode_logs(ctx)
     vscode_status_cmd(ctx)
     vscode_build(ctx)
-  src/proxym/cli/_groups/browser_ctl.py:
-    e: _make_args,browser,browser_list,browser_assign,browser_sync,browser_snapshot
-    _make_args(ctx)
-    browser()
-    browser_list(ctx)
-    browser_assign(ctx;profile;account)
-    browser_sync(ctx;vm_id)
-    browser_snapshot(ctx;vm_id)
   src/proxym/cli/_groups/vms_ctl.py:
     e: _make_args,vm,vm_list,vm_create,vm_start,vm_stop,vm_pause,vm_resume,vm_snapshot,vm_switch,vm_open,vm_ssh,vm_logs,vm_delete,vm_bulk_delete,vm_console
     _make_args(ctx)
@@ -1386,13 +1392,21 @@ Populated by ``dete...
     vm_delete(ctx;vm_id)
     vm_bulk_delete(ctx;vm_ids)
     vm_console(ctx;vm_id)
+  src/proxym/cli/_groups/browser_ctl.py:
+    e: _make_args,browser,browser_list,browser_assign,browser_sync,browser_snapshot
+    _make_args(ctx)
+    browser()
+    browser_list(ctx)
+    browser_assign(ctx;profile;account)
+    browser_sync(ctx;vm_id)
+    browser_snapshot(ctx;vm_id)
   docs/open-webui-tools/proxym_tools.py:
     e: ProxymTools,_call
     ProxymTools: get_status(0),list_vms(0),create_vm(3),start_vm(1),stop_vm(1),get_costs(0),get_logs(2),list_models(0)  # Tools for managing proxym AI proxy from Open WebUI...
     _call(method;path)
-  project/examples/advanced_usage.py:
   project/examples/quickstart.py:
   src/proxym/__init__.py:
+  project/examples/advanced_usage.py:
   src/proxym/dashboard/__init__.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
@@ -1409,10 +1423,14 @@ Populated by ``dete...
   frontend/proxym-dashboard.jsx:
   project.sh:
   scripts/jetson-entrypoint.sh:
+  scripts/evaluate_llm_work.sh:
+    e: check,skip
+    check()
+    skip()
   scripts/proxym-voice-server.sh:
+  scripts/setup.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()
     print()
     print()
-  scripts/setup.sh:

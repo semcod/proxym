@@ -192,7 +192,7 @@ def mock_adapter_timeout():
 @pytest.fixture
 def runner():
     """Click CliRunner (izolowany od systemu)."""
-    return CliRunner(mix_stderr=False)
+    return CliRunner()
 
 
 @pytest.fixture

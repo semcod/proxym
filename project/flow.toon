@@ -1,4 +1,4 @@
-# proxy/flow | 1098 func | 12 pipelines | 11 hub-types | 2026-03-23
+# proxy/flow | 1113 func | 12 pipelines | 11 hub-types | 2026-03-23
 
 PIPELINES[12] (Core:2, IO:4, Unknown:6):
   Src [IO]: Request → Any
@@ -6,10 +6,10 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
               → _analyze_request(messages, x_task_tier:str | None) CC=1    pure
               → analyze_request(messages:list[dict] | str) → AnalysisResult CC=7    pure
-              → log_call() → Callable                   CC=1    pure
+              → log_call() → Callable                   CC=1    mutation
               → _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any] CC=5    pure
               → _truncate(value:Any, max_len:int) → Any CC=7    pure ■
-              PURITY: 6/7 pure  BOTTLENECK: chat_completions(CC=13)
+              PURITY: 5/7 pure  BOTTLENECK: chat_completions(CC=13)
 
   Src [Unknown]: ? → ?
               → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
@@ -63,14 +63,6 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → _check_clonebox() → bool                CC=3    mutation ■
               PURITY: 3/5 pure  BOTTLENECK: _refresh_state_clonebox(CC=7)
 
-  Src [IO]: args → float
-              → cmd_browser_list(args)                  CC=6    IO ▶
-              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
-              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
-              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
-              → _dir_size_mb(path:Path) → float         CC=4    pure ■
-              PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
-
   Src [IO]: VMConfig → Path | None
               → create_vm(config:VMConfig) → VMConfig   CC=4    pure ▶
               → _create_vm_clonebox(config:VMConfig) → None CC=7    IO
@@ -78,6 +70,14 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → _load_profile_cloud_init(tool:str) → dict[str, Any] CC=3    pure
               → get_builtin_profile(tool:str) → Path | None CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _inject_vm_config(CC=9)
+
+  Src [IO]: args → float
+              → cmd_browser_list(args)                  CC=6    IO ▶
+              → detect_all_profiles() → list[BrowserProfile] CC=1    mutation
+              → detect_chromium_profiles() → list[BrowserProfile] CC=1    pure
+              → _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] CC=9    IO
+              → _dir_size_mb(path:Path) → float         CC=4    pure ■
+              PURITY: 2/5 pure  BOTTLENECK: _detect_chromium_family(CC=9)
 
   Src [Core]: AnalysisResult → ?
               → route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision CC=3    mutation ▶
@@ -87,6 +87,14 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → cmp()                                   CC=2    pure ■
               PURITY: 3/5 pure  BOTTLENECK: _find_candidates(CC=9)
 
+  Src [Unknown]: ctx → ?
+              → do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run) CC=8    pure ▶
+              → _resolve_all(client, task, project_name, tool_name, task_type, priority) → Entity CC=3    pure
+              → resolve_project(projects:list[dict[str, Any]], explicit:str | None) → dict[str, Any] | None CC=13   pure
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 5/5 pure  BOTTLENECK: resolve_project(CC=13)
+
   Src [Unknown]: ? → ?
               → VoiceChat()                             CC=70   IO  !! ▶
               → h()                                     CC=8    pure
@@ -95,18 +103,9 @@ PIPELINES[12] (Core:2, IO:4, Unknown:6):
               → finish()                                CC=6    pure ■
               PURITY: 3/5 pure  BOTTLENECK: VoiceChat(CC=70)
 
-  Src [Unknown]: ? → ?
-              → onKey()                                 CC=4    pure ▶
-              → startListening()                        CC=8    pure
-              → processInput()                          CC=20   cache  !!
-              → label()                                 CC=2    pure
-              → finish()                                CC=6    pure ■
-              PURITY: 4/5 pure  BOTTLENECK: processInput(CC=20)
-
 
 TRANSFORMS (fan-out ≥10):
   VoiceChat()                                             fan=54   !! mutation-heavy
-  do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run) fan=29   !! side-effects
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
   DiagnosticsPanel()                                      fan=22   !! side-effects
@@ -114,6 +113,7 @@ TRANSFORMS (fan-out ≥10):
   AddProjectForm() → AnalysisResult                       fan=20   !! side-effects
   LogPanel()                                              fan=19   fan=19
   create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=18   fan=18
+  log_call() → Callable                                   fan=18   fan=18
   TicketsPanel()                                          fan=18   fan=18
   detect_firefox_profiles() → list[BrowserProfile]        fan=17   fan=17
   _detect_chromium_family(base_dir:Path, browser:str) → list[BrowserProfile] fan=17   fan=17
@@ -143,6 +143,7 @@ CONTRACTS:
     log_call() → Callable
       IN:  ()
       OUT: Callable
+      SIDE-EFFECT: pure
 
     _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any]
       IN:  args:tuple, kwargs:dict, include:bool
@@ -310,6 +311,29 @@ CONTRACTS:
       INVARIANT: raises on invalid input
 
   Pipeline: Src
+    create_vm(config:VMConfig) → VMConfig
+      IN:  config:VMConfig
+      OUT: VMConfig
+
+    _create_vm_clonebox(config:VMConfig) → None
+      IN:  config:VMConfig
+      OUT: None
+      SIDE-EFFECT: IO(unlink)
+
+    _inject_vm_config(config:VMConfig) → dict[str, Any]
+      IN:  config:VMConfig
+      OUT: dict[str, Any]
+      SIDE-EFFECT: IO(loads, dumps)
+
+    _load_profile_cloud_init(tool:str) → dict[str, Any]
+      IN:  tool:str
+      OUT: dict[str, Any]
+
+    get_builtin_profile(tool:str) → Path | None
+      IN:  tool:str
+      OUT: Path | None
+
+  Pipeline: Src
     cmd_browser_list(args)
       IN:  args
       OUT: None
@@ -334,29 +358,6 @@ CONTRACTS:
       OUT: float
 
   Pipeline: Src
-    create_vm(config:VMConfig) → VMConfig
-      IN:  config:VMConfig
-      OUT: VMConfig
-
-    _create_vm_clonebox(config:VMConfig) → None
-      IN:  config:VMConfig
-      OUT: None
-      SIDE-EFFECT: IO(unlink)
-
-    _inject_vm_config(config:VMConfig) → dict[str, Any]
-      IN:  config:VMConfig
-      OUT: dict[str, Any]
-      SIDE-EFFECT: IO(loads, dumps)
-
-    _load_profile_cloud_init(tool:str) → dict[str, Any]
-      IN:  tool:str
-      OUT: dict[str, Any]
-
-    get_builtin_profile(tool:str) → Path | None
-      IN:  tool:str
-      OUT: Path | None
-
-  Pipeline: Src
     route(analysis:AnalysisResult, explicit_model:str | None) → RoutingDecision
       IN:  analysis:AnalysisResult, explicit_model:str | None
       OUT: RoutingDecision
@@ -370,6 +371,30 @@ CONTRACTS:
       IN:  tier:TaskTier, required_caps:frozenset[Capability] | None, available_providers:set[str] | None
       OUT: list[ModelSpec]
       SIDE-EFFECT: pure
+
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
+
+    cmp()
+      IN:  ()
+      OUT: None
+
+  Pipeline: Src
+    do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run)
+      IN:  ctx, task, project_name, tool_name, priority, task_type, no_run, no_wait, dry_run
+      OUT: None
+
+    _resolve_all(client, task, project_name, tool_name, task_type, priority) → Entity
+      IN:  client, task, project_name, tool_name, task_type, priority
+      OUT: Entity
+      INVARIANT: all entities exist in analysis
+
+    resolve_project(projects:list[dict[str, Any]], explicit:str | None) → dict[str, Any] | None
+      IN:  projects:list[dict[str, Any]], explicit:str | None
+      OUT: dict[str, Any] | None
+      INVARIANT: all entities exist in analysis
 
     sorted()
       IN:  ()
@@ -405,31 +430,8 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
-  Pipeline: Src
-    onKey()
-      IN:  ()
-      OUT: None
 
-    startListening()
-      IN:  ()
-      OUT: None
-
-    processInput()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: cache(calls:cache)
-      SMELL: CC=20 → split
-
-    label()
-      IN:  ()
-      OUT: None
-
-    finish()
-      IN:  ()
-      OUT: None
-
-
-DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1098 functions]:
+DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1113 functions]:
   str                  consumed:303 produced:47   !! HUB-TYPE → split interface
   click.Context        consumed:101 produced:0    !! HUB-TYPE → split interface
   dict[str, Any]       consumed:10  produced:75   !! HUB-TYPE → split interface
@@ -447,8 +449,8 @@ DATA_TYPES (by cross-function usage) [588 annotated, 11 inferred / 1098 function
   Path                 consumed:9   produced:1    input-heavy (read-only flow)
   Path | None          consumed:4   produced:4  
   dict[str, FileSnapshot] consumed:6   produced:1    input-heavy (read-only flow)
-  Project              consumed:2   produced:4  
   list[Ticket]         consumed:2   produced:4  
+  Project              consumed:2   produced:4  
   list[str] | None     consumed:6   produced:0    input-heavy (read-only flow)
 
   HUB TYPES (consumed ≥10):
@@ -482,15 +484,15 @@ SIDE_EFFECTS:
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
-    Src             ███░ 85% pure
+    Src             ██░░ 71% pure
     Src             ██░░ 71% pure
     Src             ███░ 83% pure
     Src             ██░░ 66% pure
     Src             ████ 100% pure
     Src             ██░░ 60% pure
     Src             ██░░ 60% pure
+    Src             ██░░ 60% pure
     Src             █░░░ 40% pure
     Src             ██░░ 60% pure
+    Src             ████ 100% pure
     Src             ██░░ 60% pure
-    Src             ██░░ 60% pure
-    Src             ███░ 80% pure
