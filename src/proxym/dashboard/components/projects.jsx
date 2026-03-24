@@ -715,6 +715,8 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
     totalUsers: projects.reduce((sum, p) => sum + (p.assigned_users || []).length, 0),
   }), [projects]);
 
+  const projectCountSuffix = projects.length === 1 ? "" : "s";
+
   if (loading) {
     return <Card title="Projects"><p className="text-gray-500">Loading projects...</p></Card>;
   }

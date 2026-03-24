@@ -1,10 +1,10 @@
-# vallm batch | 377f | 246✓ 131✗
+# vallm batch | 378f | 246✓ 132✗
 
 SUMMARY:
-  total: 377
+  total: 378
   passed: 246
-  failed: 131
-  success: 65.3%
+  failed: 132
+  success: 65.1%
 
 FILES:
   [json]
@@ -45,37 +45,43 @@ FILES:
   [python]
     ✗ validate_refactoring.py
       verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+      score: 0.79
+      issues: 2
+        [error] python.import.resolvable: Module 'utils.main' not found@10
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✗ validate_human_task_refactoring.py
       verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+      score: 0.79
+      issues: 2
+        [error] python.import.resolvable: Module 'utils.main' not found@10
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✗ validate_tasks_panel_refactoring.py
       verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+      score: 0.79
+      issues: 2
+        [error] python.import.resolvable: Module 'utils.main' not found@10
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✓ test_refactoring.py
       verdict: pass
       score: 1.00
     ✗ validate_dispatch_table_refactoring.py
       verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+      score: 0.79
+      issues: 2
+        [error] python.import.resolvable: Module 'utils.main' not found@10
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✗ validate_tool_health_refactoring.py
       verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+      score: 0.79
+      issues: 2
+        [error] python.import.resolvable: Module 'utils.main' not found@10
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✗ validate_tools_panel_refactoring.py
       verdict: fail
-      score: 0.86
-      issues: 1
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@10
+      score: 0.79
+      issues: 2
+        [error] python.import.resolvable: Module 'utils.main' not found@10
+        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✓ tests/test_browser_profiles.py
       verdict: pass
       score: 1.00
@@ -238,6 +244,11 @@ FILES:
     ✓ utils/__init__.py
       verdict: pass
       score: 1.00
+    ✗ utils/main.py
+      verdict: fail
+      score: 0.57
+      issues: 1
+        [error] python.import.resolvable: Module 'validation_common' not found@3
     ✓ project/examples/quickstart.py
       verdict: pass
       score: 1.00
@@ -348,7 +359,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/dashboard/_projects_api.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: _enrich_project has cyclomatic complexity 28 (max: 15)@74
+        [warning] complexity.lizard_cc: _enrich_project: CC=28 exceeds limit 15@74
     ✓ src/proxym/dashboard/_users_api.py
       verdict: pass
       score: 1.00
@@ -382,8 +396,8 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: _enrich_local has cyclomatic complexity 21 (max: 15)@212
-        [warning] complexity.lizard_cc: _enrich_local: CC=21 exceeds limit 15@212
+        [warning] complexity.cyclomatic: _enrich_local has cyclomatic complexity 21 (max: 15)@216
+        [warning] complexity.lizard_cc: _enrich_local: CC=21 exceeds limit 15@216
     ✓ src/proxym/middleware/__init__.py
       verdict: pass
       score: 1.00
@@ -852,9 +866,9 @@ FILES:
       score: 0.68
       issues: 4
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@91
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@226
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@413
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@96
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@231
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@418
     ✗ src/proxym/dashboard/components/voice_engine.jsx
       verdict: review
       score: 0.71
@@ -921,16 +935,21 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/projects.jsx
       verdict: review
-      score: 0.78
-      issues: 1
+      score: 0.61
+      issues: 6
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@389
+        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@429
+        [warning] complexity.lizard_cc: (anonymous): CC=47 exceeds limit 15@446
+        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@463
+        [warning] complexity.lizard_length: (anonymous): 127 lines exceeds limit 100@504
     ✗ src/proxym/dashboard/components/home.jsx
       verdict: review
       score: 0.71
       issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@55
-        [warning] complexity.lizard_length: (anonymous): 152 lines exceeds limit 100@55
+        [warning] complexity.lizard_cc: (anonymous): CC=34 exceeds limit 15@67
+        [warning] complexity.lizard_length: (anonymous): 183 lines exceeds limit 100@67
     ✗ src/proxym/dashboard/components/voice_schemas.jsx
       verdict: review
       score: 0.78
@@ -951,7 +970,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@101
+        [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@113
     ✗ src/proxym/dashboard/components/layout.jsx
       verdict: review
       score: 0.78
@@ -1257,6 +1276,7 @@ FAILED:
   ✗ project/analysis.toon: Unsupported file type
   ✗ project/duplication.toon: Unsupported file type
   ✗ toon/validation.txt: Unsupported file type
+  ✗ utils/main.py: Validation fail
   ✗ src/proxym/dashboard/panel.jsx: Validation review
   ✗ src/proxym/dashboard/components/voice.jsx: Validation review
   ✗ src/proxym/dashboard/components/diagnostics.jsx: Validation review

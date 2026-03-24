@@ -1,6 +1,6 @@
-# proxy | 294f 50992L | python:228/javascript:66
+# proxy | 295f 51713L | python:229/javascript:66
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[294]:
+M[295]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/proxym-dashboard.jsx,1
   project/examples/advanced_usage.py,6
@@ -47,7 +47,7 @@ M[294]:
   src/proxym/cli/accounts.py,110
   src/proxym/cli/browser.py,52
   src/proxym/cli/chat.py,173
-  src/proxym/cli/context.py,78
+  src/proxym/cli/context.py,66
   src/proxym/cli/diagnostics.py,118
   src/proxym/cli/dsl.py,253
   src/proxym/cli/observability.py,125
@@ -55,7 +55,7 @@ M[294]:
   src/proxym/cli/system.py,162
   src/proxym/cli/tickets.py,249
   src/proxym/cli/tts.py,65
-  src/proxym/cli/utils/cmd_sessions_list.py,16
+  src/proxym/cli/utils/cmd_sessions_list.py,36
   src/proxym/cli/vms.py,143
   src/proxym/cli/voice.py,64
   src/proxym/cli/vscode.py,59
@@ -70,14 +70,14 @@ M[294]:
   src/proxym/dashboard/_accounts.py,76
   src/proxym/dashboard/_costs.py,51
   src/proxym/dashboard/_environments_api.py,391
-  src/proxym/dashboard/_projects_api.py,191
+  src/proxym/dashboard/_projects_api.py,266
   src/proxym/dashboard/_shared.py,19
   src/proxym/dashboard/_system.py,121
   src/proxym/dashboard/_tickets_api.py,380
   src/proxym/dashboard/_users_api.py,123
   src/proxym/dashboard/_vms.py,181
   src/proxym/dashboard/api.js,37
-  src/proxym/dashboard/components/accounts.jsx,66
+  src/proxym/dashboard/components/accounts.jsx,76
   src/proxym/dashboard/components/diagnostics.jsx,131
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx,47
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx,55
@@ -85,7 +85,7 @@ M[294]:
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx,24
   src/proxym/dashboard/components/diagnostics/helpers.jsx,17
   src/proxym/dashboard/components/environments.jsx,578
-  src/proxym/dashboard/components/home.jsx,241
+  src/proxym/dashboard/components/home.jsx,268
   src/proxym/dashboard/components/human.jsx,340
   src/proxym/dashboard/components/human/HumanJobsList.jsx,76
   src/proxym/dashboard/components/human/HumanTaskBoard.jsx,30
@@ -94,14 +94,14 @@ M[294]:
   src/proxym/dashboard/components/human/HumanTaskStats.jsx,30
   src/proxym/dashboard/components/human/HumanTaskTable.jsx,89
   src/proxym/dashboard/components/human/HumanViewControls.jsx,63
-  src/proxym/dashboard/components/layout.jsx,82
+  src/proxym/dashboard/components/layout.jsx,86
   src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,171
   src/proxym/dashboard/components/overview.jsx,93
-  src/proxym/dashboard/components/projects.jsx,258
-  src/proxym/dashboard/components/setup.jsx,502
+  src/proxym/dashboard/components/projects.jsx,713
+  src/proxym/dashboard/components/setup.jsx,523
   src/proxym/dashboard/components/system.jsx,96
-  src/proxym/dashboard/components/tasks.jsx,1409
+  src/proxym/dashboard/components/tasks.jsx,1420
   src/proxym/dashboard/components/tasks/TasksBoard.jsx,30
   src/proxym/dashboard/components/tasks/TasksList.jsx,20
   src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx,79
@@ -133,13 +133,13 @@ M[294]:
   src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx,32
   src/proxym/dashboard/components/tools/ToolsRegistry.jsx,30
   src/proxym/dashboard/components/ui.jsx,58
-  src/proxym/dashboard/components/users.jsx,383
+  src/proxym/dashboard/components/users.jsx,397
   src/proxym/dashboard/components/vms.jsx,272
   src/proxym/dashboard/components/voice.jsx,206
   src/proxym/dashboard/components/voice_engine.jsx,130
   src/proxym/dashboard/components/voice_schemas.jsx,182
   src/proxym/dashboard/hooks/useDashboardData.js,321
-  src/proxym/dashboard/panel.jsx,65
+  src/proxym/dashboard/panel.jsx,75
   src/proxym/dashboard/tickets/TicketManagerRefactored.py,218
   src/proxym/dashboard/tickets/__init__.py,33
   src/proxym/dashboard/tickets/_manager.py,337
@@ -180,7 +180,7 @@ M[294]:
   src/proxym/observability/health_events.py,71
   src/proxym/observability/repair_agent.py,271
   src/proxym/observability/watchdog.py,184
-  src/proxym/projects/__init__.py,246
+  src/proxym/projects/__init__.py,250
   src/proxym/providers/__init__.py,271
   src/proxym/router/__init__.py,279
   src/proxym/router/strategy.py,266
@@ -288,13 +288,14 @@ M[294]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
   utils/__init__.py,1
+  utils/main.py,20
   utils/validation_common.py,152
   validate_dispatch_table_refactoring.py,31
   validate_human_task_refactoring.py,31
   validate_refactoring.py,30
   validate_tasks_panel_refactoring.py,31
   validate_tool_health_refactoring.py,31
-  validate_tools_panel_refactoring.py,29
+  validate_tools_panel_refactoring.py,30
 D:
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
@@ -673,8 +674,10 @@ D:
     TTSEngine: __init__(2),_validate(0),speak(1),_speak_espeak(1),_speak_piper(1)  # Text-to-speech engine with pluggable...
   src/proxym/cli/utils/cmd_sessions_list.py:
     i: proxym.cli._client.{make_client,print_json_if_yaml,print_table}
-    e: cmd_list_items
+    e: cmd_list_items,cmd_sessions_list,cmd_mcp_servers
     cmd_list_items(args;endpoint:str;item_name:str;columns:list[str];widths:list[int];empty_message:str)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/cli/vms.py:
     i: os,subprocess,sys,proxym.cli._client.{make_client,print_table}
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete
@@ -782,12 +785,12 @@ D:
     ScanReq: 
     _get_registry()
     _enrich_project(project)->dict[str, Any]
+    _get_project(project_id:str)
+    _logical_project_key(project)->str
     list_projects(status:Any=None;source_type:Any=None)->list[dict[str, Any]]
     get_project(project_id:str)->dict[str, Any]
     add_project(req:AddProjectReq)->dict[str, Any]
     update_project(project_id:str;req:UpdateProjectReq)->dict[str, Any]
-    remove_project(project_id:str)->dict[str, str]
-    scan_directory(req:ScanReq)->dict[str, Any]
   src/proxym/dashboard/_shared.py:
     i: proxym.accounts.AccountManager,proxym.storage.DEFAULT_SQLITE_PATH,proxym.virt.VMOrchestrator
     e: shared_accounts,shared_vms
@@ -844,7 +847,7 @@ D:
     snapshot_vm(vm_id:str;name:str='')
     switch_project(vm_id:str;req:SwitchProjectReq)
   src/proxym/dashboard/api.js:
-    e: _api,_headers,_debug,_key
+    e: _debug,_api,_key,_headers
     _api()
     _key()
     _debug()
@@ -854,7 +857,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountsPanel,NewAccountForm,AccountRow
+    e: AccountRow,AccountsPanel,NewAccountForm
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -866,7 +869,7 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagProviders,DiagRooConfig
+    e: DiagRooConfig,DiagProviders
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
@@ -874,7 +877,7 @@ D:
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
-    e: DiagVSCode,DiagProxy
+    e: DiagProxy,DiagVSCode
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
@@ -883,7 +886,7 @@ D:
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/environments.jsx:
-    e: _toolCurrentInstanceName,_environmentFormFromItem,_toolInstanceNames,EnvironmentsPanel,_environmentKindMeta,_environmentToolLabel,_toolInstanceLabel,_environmentFormToPayload
+    e: _environmentToolLabel,EnvironmentsPanel,_environmentFormFromItem,_toolInstanceNames,_environmentFormToPayload,_environmentKindMeta,_toolCurrentInstanceName,_toolInstanceLabel
     _environmentKindMeta(kind)
     _environmentFormToPayload(form)
     _environmentFormFromItem(item)
@@ -893,7 +896,7 @@ D:
     _toolInstanceLabel(instance)
     EnvironmentsPanel()
   src/proxym/dashboard/components/home.jsx:
-    e: QuickDoFeedback,QuickDo,QueueMiniCard,HealthCard,_fmtTime,QuickDoCompact,BudgetMiniCard,_ticketToEvent
+    e: BudgetMiniCard,QueueMiniCard,useQuickDo,HealthCard,_fmtTime,_jobToEvent,ActivityRow,RecentActivity
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -903,7 +906,7 @@ D:
     QueueMiniCard()
     _jobIcon(status)
   src/proxym/dashboard/components/human.jsx:
-    e: _isHumanTicket,HumanTaskPanel,useHumanTasks
+    e: HumanTaskPanel,_isHumanTicket,useHumanTasks
     _isHumanTicket(ticket)
     useHumanTasks()
     HumanTaskPanel()
@@ -921,7 +924,7 @@ D:
     HumanTaskList()
   src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx:
     i: react,,..{/Card,/QuickTaskCreator},../../api.js
-    e: HumanTaskPanelRefactored,_isHumanTicket
+    e: _isHumanTicket,HumanTaskPanelRefactored
     HumanTaskPanelRefactored()
     _isHumanTicket(ticket)
   src/proxym/dashboard/components/human/HumanTaskStats.jsx:
@@ -941,7 +944,7 @@ D:
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: useLogFilter,LogPanel,LogRow
+    e: LogPanel,useLogFilter,LogRow
     useLogFilter(logs)
     LogRow()
     LogPanel()
@@ -950,32 +953,35 @@ D:
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,OverviewTab,SystemCard,CostSummary,ProvidersCard
+    e: CostSummary,SystemCard,OverviewTab,ProvidersCard,BudgetCards
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: useProjects,AssignmentBadge,AddProjectForm,ProjectCard,ProjectsPanel
+    e: _projectKey,TicketTable,MultiSelectSection,_toggleValue,useProjects,AssignmentBadge,_labelFrom,ProjectsPanel
     useProjects()
+    _projectKey(project)
+    _labelFrom(item)
+    _metaFrom(item)
+    _environmentMeta(env)
+    _toggleValue(list;value)
+    MultiSelectSection()
     AssignmentBadge()
-    ProjectCard()
-    AddProjectForm()
-    ProjectsPanel()
   src/proxym/dashboard/components/setup.jsx:
-    e: _setupCommandBlock,_setupEnvSnippet,_setupReadStorage,SetupPanel,_setupWriteStorage
+    e: _setupReadStorage,_setupCommandBlock,_setupWriteStorage,SetupPanel,_setupEnvSnippet
     _setupReadStorage()
     _setupWriteStorage(state)
     _setupCommandBlock(values)
     _setupEnvSnippet(values;secretValues)
     SetupPanel()
   src/proxym/dashboard/components/system.jsx:
-    e: SystemPanel,useSystemData
+    e: useSystemData,SystemPanel
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TableExport,TaskInlineLogs,_resolveToolEnvironment,TaskCardMeta,_isHumanTicket,CreateSprintForm,TaskJobError,TasksPanel
+    e: TableExport,TaskCardHeader,TaskBulkEditBar,TaskJobResult,TaskStatusActions,_resolveJobEnvironment,TasksPanel,TaskInlineLogs
     _resolveToolEnvironment(toolName;tools)
     _resolveJobEnvironment(ticket;job;tools)
     TableExport()
@@ -1009,7 +1015,7 @@ D:
     e: TasksViewControls
     TasksViewControls()
   src/proxym/dashboard/components/tickets.jsx:
-    e: TicketsPanel,CreateMilestoneForm,_resolveToolEnvironment,useTickets,TicketCard,CreateTicketForm,MilestoneCard,TicketDetailPanel
+    e: TicketExportMenu,TicketHistoryItem,TicketDetailPanel,formatTimestamp,TicketsPanel,CreateTicketForm,useTickets,MilestoneCard
     _resolveToolEnvironment(toolName;tools)
     useTickets()
     TicketCard()
@@ -1037,13 +1043,13 @@ D:
     TicketStats()
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx:
     i: react,.{/BulkOperations,/TicketFilters,/TicketList,/TicketStats},../../api.js
-    e: useTicketStats,useTicketFilters,useTicketsData,TicketsPanelRefactored
+    e: TicketsPanelRefactored,useTicketsData,useTicketStats,useTicketFilters
     useTicketFilters(tickets;selectedMilestone;selectedSprint;filterStatus;filterTool;filterPriority;...+1)
     useTicketStats(filtered)
     useTicketsData()
     TicketsPanelRefactored()
   src/proxym/dashboard/components/tools.jsx:
-    e: TableExport,ToolsPanel,JobDetailsPanel,useTools,ToolCard,TicketDispatchTable,QueueSummary,JobRow
+    e: ToolHealthPanel,QueueSummary,TableExport,PredictiveAlerts,ToolsPanel,JobRow,ToolCard,useTools
     TableExport()
     useTools()
     ToolCard()
@@ -1121,19 +1127,19 @@ D:
     e: ToolsRegistry
     ToolsRegistry()
   src/proxym/dashboard/components/ui.jsx:
-    e: StateBadge,CostBar,Card,StatusBadge
+    e: Card,StatusBadge,StateBadge,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/users.jsx:
-    e: UsersPanel,CreateUserForm,UserCard,useUsers
+    e: UserCard,UsersPanel,CreateUserForm,useUsers
     useUsers()
     UserCard()
     CreateUserForm()
     UsersPanel()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByLastStarted,_compareBySize,useVMSelection,_compareByState,_compareByName,VMCard,_compareByCreated,VMsPanel
+    e: VMsPanel,_compareByState,_compareByCreated,VMCard,_compareBySize,_compareByName,useVMSelection,_compareByLastStarted
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -1143,7 +1149,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: _roleLabelStyle,VoiceCommands,VoiceBubbles,_speakTTS,VoiceHistoryBox,_bubbleStyle,_createRecognizer,VoiceChat
+    e: VoiceHeader,VoiceHistoryBox,_speakTTS,VoiceChat,VoiceCommands,_createRecognizer,_bubbleStyle,_roleLabelStyle
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -1153,7 +1159,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: formatToolResult,_handleDSL,executeDSL,_handleToolCalls,_callLLM,processVoiceInput,setVoiceCredentials,_buildMessages
+    e: executeDSL,matchDSL,_buildMessages,processVoiceInput,apiCall,formatToolResult,setVoiceCredentials,_handleDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -1163,7 +1169,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useResources,useHealth,useModels,useProviders,useLogs,useBudget,useDashboardData
+    e: useLogs,useProviders,useBudget,useModels,useHealth,useResources,useDashboardData
     useHealth()
     useBudget()
     useModels()
@@ -1295,7 +1301,7 @@ D:
     delete_item(delete_func;item_id:str;not_found_msg:str)
     delete_ticket_from_dict(tickets_dict:dict;ticket_id:str;save_func=None)->bool
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDuration,formatDate
+    e: formatDate,formatDuration,formatSize
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -2109,6 +2115,10 @@ D:
     TestVscodeOpen: test_open_calls_webbrowser(3)
     TestVscodeLogs: test_logs_runs_compose(2)
     args()
+  utils/main.py:
+    i: validation_common.run_validation_main
+    e: create_validation_main
+    create_validation_main(title:str;components:dict;base_path:str;original_file:str;benefits_bullet:str)
   utils/validation_common.py:
     i: os,pathlib.Path
     e: validate_jsx_component,count_complexity,print_validation_header,print_component_validation,print_complexity_analysis,print_class_validation,print_summary_footer,run_validation
@@ -2121,26 +2131,26 @@ D:
     print_summary_footer()
     run_validation(title:str;components:dict;base_path:str;original_file:str=None;benefits_text:str=None)
   validate_dispatch_table_refactoring.py:
-    i: sys,os,utils.validation_common
+    i: sys,os,utils.main.create_validation_main,utils.validation_common
     e: main
     main()
   validate_human_task_refactoring.py:
-    i: sys,os,utils.validation_common
+    i: sys,os,utils.main.create_validation_main,utils.validation_common
     e: main
     main()
   validate_refactoring.py:
-    i: sys,os,utils.validation_common
+    i: sys,os,utils.main.create_validation_main,utils.validation_common
     e: main
     main()
   validate_tasks_panel_refactoring.py:
-    i: sys,os,utils.validation_common
+    i: sys,os,utils.main.create_validation_main,utils.validation_common
     e: main
     main()
   validate_tool_health_refactoring.py:
-    i: sys,os,utils.validation_common
+    i: sys,os,utils.main.create_validation_main,utils.validation_common
     e: main
     main()
   validate_tools_panel_refactoring.py:
-    i: sys,os,utils.validation_common
+    i: sys,os,utils.main.create_validation_main,utils.validation_common
     e: main
     main()
