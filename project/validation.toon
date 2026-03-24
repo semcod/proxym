@@ -357,11 +357,14 @@ FILES:
       score: 1.00
     ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
-      score: 0.93
-      issues: 3
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@305
-        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@305
-        [warning] complexity.lizard_length: create_ticket: 108 lines exceeds limit 100@305
+      score: 0.90
+      issues: 6
+        [warning] complexity.cyclomatic: export_tickets has cyclomatic complexity 16 (max: 15)@274
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@385
+        [warning] complexity.maintainability: Low maintainability index: 19.3 (threshold: 20)
+        [warning] complexity.lizard_cc: export_tickets: CC=16 exceeds limit 15@274
+        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@385
+        [warning] complexity.lizard_length: create_ticket: 108 lines exceeds limit 100@385
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -795,11 +798,11 @@ FILES:
       issues: 7
         [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 22 (max: 15)@72
         [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@103
-        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@433
-        [warning] complexity.maintainability: Low maintainability index: 8.7 (threshold: 20)
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@447
+        [warning] complexity.maintainability: Low maintainability index: 7.3 (threshold: 20)
         [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@72
         [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@103
-        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@433
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@447
     ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
@@ -832,7 +835,10 @@ FILES:
         [warning] complexity.lizard_cc: _apply_runtime_health: CC=21 exceeds limit 15@91
     ✓ src/proxym/dashboard/tools/_dispatch.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: dispatch_dry_run has cyclomatic complexity 21 (max: 15)@53
+        [warning] complexity.lizard_cc: dispatch_dry_run: CC=21 exceeds limit 15@53
     ✓ src/proxym/dashboard/tools/_lifecycle.py
       verdict: pass
       score: 1.00
@@ -917,7 +923,7 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 1
-        [warning] complexity.lizard_length: _verify_smoke_test: 168 lines exceeds limit 100@573
+        [warning] complexity.lizard_length: _verify_smoke_test: 168 lines exceeds limit 100@580
   [javascript]
     ✓ frontend/dashboard-sse-service.js
       verdict: pass

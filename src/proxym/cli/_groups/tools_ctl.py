@@ -46,16 +46,42 @@ def tools_list(ctx: click.Context, category: str | None, available: bool):
 @click.option("--mode", default="", help="Agent mode (code, architect, debug, ask)")
 @click.option("--model", default="", help="Model alias or full name")
 @click.option("--project-dir", default="", help="Project directory")
+@click.option("--dry-run", is_flag=True, help="Validate without dispatching (pre-flight check)")
 @click.pass_context
-def tools_dispatch(ctx: click.Context, ticket: str, tool: str, mode: str, model: str, project_dir: str):
-    """Dispatch a tool to work on a ticket."""
+def tools_dispatch(ctx: click.Context, ticket: str, tool: str, mode: str, model: str, project_dir: str, dry_run: bool):
+    """Dispatch a tool to work on a ticket. Use --dry-run to validate first."""
     from proxym.cli._client import make_client, print_json
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
-    r = c.post("/dashboard/tools/dispatch", json={
-        "ticket_id": ticket, "tool": tool, "mode": mode, "model": model, "project_dir": project_dir,
-    })
-    print_json(r.json())
+
+    if dry_run:
+        r = c.post("/dashboard/tools/dispatch/dry-run", json={
+            "ticket_id": ticket, "tool": tool, "mode": mode, "model": model, "project_dir": project_dir,
+        })
+        data = r.json()
+        # Pretty-print dry-run results
+        click.echo(f"\n  Dry-run: {ticket} → {tool}")
+        click.echo(f"  Can dispatch: {'✓ Yes' if data.get('can_dispatch') else '✗ No'}")
+        if data.get('errors'):
+            click.echo(f"\n  {click.style('Errors:', fg='red')}")
+            for err in data['errors']:
+                click.echo(f"    ✗ {err}")
+        if data.get('warnings'):
+            click.echo(f"\n  {click.style('Warnings:', fg='yellow')}")
+            for warn in data['warnings']:
+                click.echo(f"    ⚠ {warn}")
+        if data.get('project_dir'):
+            click.echo(f"\n  Project dir: {data['project_dir']}")
+        if data.get('next_steps'):
+            click.echo(f"\n  {click.style('Next steps:', fg='cyan')}")
+            for step in data['next_steps']:
+                click.echo(f"    → {step}")
+        click.echo()
+    else:
+        r = c.post("/dashboard/tools/dispatch", json={
+            "ticket_id": ticket, "tool": tool, "mode": mode, "model": model, "project_dir": project_dir,
+        })
+        print_json(r.json())
 
 
 @tools.command(name="queue")

@@ -487,6 +487,25 @@ for p in projects:
     [[ -n "$PROJECT_ID" ]] && _ok "Found existing project: ${PROJECT_ID}"
   fi
 
+  # Refresh the project metadata if we have a project id.
+  if [[ -n "$PROJECT_ID" ]]; then
+    local project_update_body project_update_resp
+    project_update_body=$(python3 -c "
+import json, sys
+print(json.dumps({
+    'name': 'todo-app-ts',
+    'default_tool': sys.argv[1],
+    'description': 'TypeScript CLI TODO app — proxym example project',
+    'tool_names': [sys.argv[1], 'human'],
+    'environment_ids': [sys.argv[2]] if sys.argv[2] else [],
+}, ensure_ascii=False))
+" "$TOOL" "${ENV_ID:-}")
+    project_update_resp=$(_api PUT "$API_PROJECTS/$PROJECT_ID" "$project_update_body") || true
+    if [[ -n "$project_update_resp" ]] && _validate_api_response "$project_update_resp" "id" "name"; then
+      _ok "Project metadata refreshed: ${PROJECT_ID}"
+    fi
+  fi
+
   # Save metadata locally (use python to guarantee valid JSON)
   python3 -c "
 import json, sys
@@ -512,7 +531,7 @@ declare -a TICKET_TOOLS=()
 
 _create_ticket() {
   # Usage: _create_ticket "title" "type" "priority" "tool" "description"
-  local title="$1" type="$2" priority="$3" tool="$4" desc="${5:-}"
+  local title="$1" type="$2" priority="$3" tool="$4" desc="${5:-}" context_files_json="${6:-[]}" depends_on_json="${7:-[]}"
 
   if $DRY_RUN; then
     _info "[dry-run] Would create: ${title} (${type}, ${priority}, ${tool})"
@@ -523,16 +542,11 @@ _create_ticket() {
   fi
 
   # Build JSON safely via python to handle multiline descriptions, quotes, etc.
-  local tool_json
-  if [[ "$tool" == "none" ]]; then
-    tool_json="null"
-  else
-    tool_json="\"${tool}\""
-  fi
-
   local body
   body=$(python3 -c "
 import json, sys
+context_files = json.loads(sys.argv[8]) if len(sys.argv) > 8 and sys.argv[8] else []
+depends_on = json.loads(sys.argv[9]) if len(sys.argv) > 9 and sys.argv[9] else []
 print(json.dumps({
     'task': sys.argv[1],
     'description': sys.argv[2],
@@ -541,8 +555,10 @@ print(json.dumps({
     'project_id': sys.argv[5],
     'sprint_id': sys.argv[6],
     'tool': None if sys.argv[7] == 'none' else sys.argv[7],
+    'context_files': context_files,
+    'depends_on': depends_on,
 }, ensure_ascii=False))
-" "$title" "$desc" "$type" "$priority" "${PROJECT_ID}" "${SPRINT_ID}" "$tool")
+" "$title" "$desc" "$type" "$priority" "${PROJECT_ID}" "${SPRINT_ID}" "$tool" "$context_files_json" "$depends_on_json")
 
   local resp
   resp=$(_api POST "$API_TICKETS" "$body") || true
@@ -550,18 +566,14 @@ print(json.dumps({
   tid=$(echo "$resp" | _jq .id)
 
   if [[ -n "$tid" && "$tid" != "null" && "$tid" != "" ]]; then
-    if _validate_api_response "$resp" "id" "task" "status"; then
-      _ok "  ${tid}  ${title}  → ${tool}"
-      TICKET_IDS+=("$tid")
-      TICKET_NAMES+=("$title")
-      TICKET_TOOLS+=("$tool")
-      _log "Ticket: ${tid} = ${title} (${tool})"
-    else
-      _warn "  Ticket created but response missing fields: ${tid}"
-      TICKET_IDS+=("$tid")
-      TICKET_NAMES+=("$title")
-      TICKET_TOOLS+=("$tool")
+    if ! _validate_api_response "$resp" "id" "title" "status"; then
+      _warn "Ticket response was missing required fields; continuing with id ${tid}"
     fi
+    _ok "  ${tid}  ${title}  → ${tool}"
+    TICKET_IDS+=("$tid")
+    TICKET_NAMES+=("$title")
+    TICKET_TOOLS+=("$tool")
+    _log "Ticket: ${tid} = ${title} (${tool})"
   else
     _fail "  Failed to create: ${title}"
     _log "FAIL ticket: ${title}"
@@ -636,7 +648,7 @@ _create_sprint_and_tickets() {
   ticket_count=$(python3 -c "import json; print(len(json.load(open('${tickets_file}'))))")
 
   for idx in $(seq 0 $((ticket_count - 1))); do
-    local t_title t_type t_priority t_tool t_desc
+    local t_title t_type t_priority t_tool t_desc t_context_files t_depends_on
     eval "$(python3 -c "
 import json, sys, shlex
 tickets = json.load(open(sys.argv[1]))
@@ -648,8 +660,10 @@ print(f't_type={shlex.quote(t[\"type\"])}')
 print(f't_priority={shlex.quote(t[\"priority\"])}')
 print(f't_tool={shlex.quote(tool)}')
 print(f't_desc={shlex.quote(desc)}')
+print(f't_context_files={shlex.quote(json.dumps(t.get(\"context_files\", []), ensure_ascii=False))}')
+print(f't_depends_on={shlex.quote(json.dumps(t.get(\"depends_on\", []), ensure_ascii=False))}')
 " "$tickets_file" "$idx" "$TOOL" "$spec_context")"
-    _create_ticket "$t_title" "$t_type" "$t_priority" "$t_tool" "$t_desc"
+    _create_ticket "$t_title" "$t_type" "$t_priority" "$t_tool" "$t_desc" "$t_context_files" "$t_depends_on"
   done
 
   echo ""
@@ -755,6 +769,27 @@ print(j.get('id', j.get('job_id', '')))
     echo ""
     _ok "  Job ${job_id} completed successfully"
     _log "Job ${job_id} DONE"
+
+    # Typecheck verification after each ticket (Section 7.2)
+    if [[ -d "${PROJECT_DIR}/node_modules" ]] && command -v npx &>/dev/null; then
+      _step "  Running typecheck after ${ticket_name}..."
+      local tsc_output
+      if tsc_output=$(cd "${PROJECT_DIR}" && npx tsc --noEmit 2>&1); then
+        _ok "    Typecheck passed"
+      else
+        local error_count
+        error_count=$(echo "$tsc_output" | grep -c "error TS" || echo "?")
+        _warn "    Typecheck found ${error_count} error(s) — creating human ticket"
+        _create_human_ticket \
+          "Fix TypeScript errors after: ${ticket_name}" \
+          "Ticket ${ticket_id} (${ticket_name}) was completed but introduced TypeScript errors:
+
+$(echo "$tsc_output" | head -30)
+
+Project: ${PROJECT_DIR}
+Please fix these errors and update the ticket status."
+      fi
+    fi
     return 0
   else
     echo ""

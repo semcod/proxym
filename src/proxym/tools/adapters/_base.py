@@ -60,7 +60,7 @@ def _build_proxy_env() -> dict[str, str]:
     try:
         from proxym.config import get_settings
         settings = get_settings()
-        proxy_url = f"http://localhost:{settings.port}"
+        proxy_url = f"http://localhost:5002"  # LiteLLM proxy port
         api_key = settings.master_key or os.environ.get("PROXYM_API_KEY", "sk-proxym-master")
 
         # OpenAI-compatible (aider, goose, codex, open-interpreter, plandex, llm-cli)

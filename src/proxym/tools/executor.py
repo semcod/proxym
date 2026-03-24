@@ -186,7 +186,7 @@ class ToolExecutor:
         environment: dict[str, Any] | None = None,
     ) -> ToolJob:
         """Create and enqueue a new job. Returns the job (status=queued)."""
-        prompt = build_prompt(ticket, tool, mode)
+        prompt = build_prompt(ticket, tool, mode, project_dir=project_dir)
         job = ToolJob(
             ticket_id=ticket.id,
             tool_name=tool.name,

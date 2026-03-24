@@ -215,38 +215,25 @@ _verify_package_json() {
 
   # Check scripts
   local has_build has_test has_typecheck
-  # Use python3 with safe path handling (pass path as argument, not inline)
   has_build=$(python3 -c "
 import json, sys
-path = sys.argv[1]
-try:
-    with open(path) as f:
-        d = json.load(f)
-    print('yes' if 'build' in d.get('scripts', {}) else 'no')
-except Exception:
-    print('no')
+with open(sys.argv[1]) as f:
+    d = json.load(f)
+print('yes' if 'build' in d.get('scripts', {}) else 'no')
 " "${PROJECT_DIR}/package.json" 2>/dev/null || echo "no")
 
   has_test=$(python3 -c "
 import json, sys
-path = sys.argv[1]
-try:
-    with open(path) as f:
-        d = json.load(f)
-    print('yes' if 'test' in d.get('scripts', {}) else 'no')
-except Exception:
-    print('no')
+with open(sys.argv[1]) as f:
+    d = json.load(f)
+print('yes' if 'test' in d.get('scripts', {}) else 'no')
 " "${PROJECT_DIR}/package.json" 2>/dev/null || echo "no")
 
   has_typecheck=$(python3 -c "
 import json, sys
-path = sys.argv[1]
-try:
-    with open(path) as f:
-        d = json.load(f)
-    print('yes' if 'typecheck' in d.get('scripts', {}) else 'no')
-except Exception:
-    print('no')
+with open(sys.argv[1]) as f:
+    d = json.load(f)
+print('yes' if 'typecheck' in d.get('scripts', {}) else 'no')
 " "${PROJECT_DIR}/package.json" 2>/dev/null || echo "no")
 
   if [[ "$has_build" == "yes" ]]; then _ok "script: build"; else _fail "missing script: build"; fi
@@ -392,8 +379,12 @@ _verify_tests() {
 
   # Count test cases
   local test_count
-  test_count=$(echo "$output" | grep -cE "(✓|✗|PASS|FAIL|passed)" || echo "?")
-  _info "Detected ~${test_count} test result lines"
+  test_count=$(printf '%s\n' "$output" | grep -cE '^[[:space:]]*(✓|✗)[[:space:]]' 2>/dev/null || echo 0)
+  if [[ "$test_count" -gt 0 ]]; then
+    _info "Detected ~${test_count} explicit test result lines"
+  else
+    _info "Test output captured (no explicit per-test result lines detected)"
+  fi
 }
 
 ###############################################################################
@@ -679,15 +670,10 @@ _verify_proxym() {
   # Check metadata matches
   if [[ -f "${PROJECT_DIR}/.proxym/metadata.json" ]]; then
     local stored_project_id
-    # Use python3 with safe path handling (pass path as argument, not inline)
     stored_project_id=$(python3 -c "
 import json, sys
-path = sys.argv[1]
-try:
-    with open(path) as f:
-        print(json.load(f).get('project_id', ''))
-except Exception:
-    print('')
+with open(sys.argv[1]) as f:
+    print(json.load(f).get('project_id', ''))
 " "${PROJECT_DIR}/.proxym/metadata.json" 2>/dev/null || echo "")
     if [[ -n "$stored_project_id" ]]; then
       _ok "Metadata project_id: ${stored_project_id}"

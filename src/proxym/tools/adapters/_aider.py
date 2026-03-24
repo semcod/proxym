@@ -21,11 +21,22 @@ class AiderAdapter(BaseAdapter):
     }
 
     def build_args(
-        self, prompt: str, project_dir: str, mode: str = "", model: str = "",
+        self,
+        prompt: str,
+        project_dir: str,
+        mode: str = "",
+        model: str | None = None,
         files: list[str] | None = None,
     ) -> list[str]:
-        args = ["aider", "--yes-always", "--no-auto-commits",
-                "--no-show-model-warnings", "--edit-format", "diff"]
+        """Build aider CLI arguments."""
+        args = [
+            "aider",
+            "--yes",
+            "--no-auto-commits",
+            "--edit-format",
+            "whole",
+            "--no-show-model-warnings",
+        ]
         if mode == "architect":
             args.append("--architect")
         if model:

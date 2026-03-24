@@ -217,7 +217,12 @@ class TestDispatch:
         mock_default_project_dir,
         client,
     ):
-        ticket = SimpleNamespace(id="TKT-123", project_id="proj-123")
+        ticket = SimpleNamespace(
+            id="TKT-123", 
+            project_id="proj-123",
+            context_files=[],  # Add missing attribute
+            depends_on=[]      # Add missing attribute
+        )
         tool = SimpleNamespace(name="aider")
         mock_get_ticket.return_value = ticket
 

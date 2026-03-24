@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T20:22:09Z'
+  analyzed_at: '2026-03-24T20:44:59Z'
   tool: code2llm
   stats:
     files: 223
-    lines: 59136
-    functions: 2151
-    classes: 213
+    lines: 59525
+    functions: 2155
+    classes: 214
 health:
   cc_avg: 4.6
-  critical_count: 209
+  critical_count: 214
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -33,12 +33,12 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketDispatchTable
+    target: TicketsPanel
     value: 87
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketsPanel
+    target: TicketDispatchTable
     value: 87
     limit: 15
     severity: critical
@@ -2680,6 +2680,34 @@ modules:
   - name: width
     type: function
     cc: 2
+- path: src/proxym/dashboard/tools/_dispatch.py
+  lines: 214
+  classes: 3
+  methods: 4
+  cc_max: 21
+  inbound_deps: 0
+  exports:
+  - name: DispatchRequest
+    type: class
+    cc_avg: 0.0
+  - name: DryRunRequest
+    type: class
+    cc_avg: 0.0
+  - name: PreviewPromptRequest
+    type: class
+    cc_avg: 0.0
+  - name: preview_prompt
+    type: function
+    cc: 2
+  - name: dispatch_dry_run
+    type: function
+    cc: 21
+    flag: split
+    fan_out: 18
+  - name: dispatch_job
+    type: function
+    cc: 11
+    fan_out: 23
 - path: src/proxym/dashboard/tools/_health.py
   lines: 217
   classes: 0
@@ -2816,9 +2844,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 679
+  lines: 764
   classes: 8
-  methods: 25
+  methods: 26
   cc_max: 18
   inbound_deps: 9
   exports:
@@ -2848,11 +2876,12 @@ modules:
     cc_avg: 0.0
   - name: list_tickets
     type: function
-    cc: 4
+    cc: 10
   - name: export_tickets
     type: function
-    cc: 9
-    fan_out: 13
+    cc: 16
+    flag: split
+    fan_out: 16
   - name: create_ticket
     type: function
     cc: 18
@@ -3399,7 +3428,7 @@ modules:
     cc: 13
     fan_out: 14
 - path: src/proxym/dashboard/users.py
-  lines: 928
+  lines: 929
   classes: 3
   methods: 58
   cc_max: 13
@@ -3777,7 +3806,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_models.py
-  lines: 247
+  lines: 249
   classes: 11
   methods: 4
   cc_max: 12
@@ -4064,26 +4093,6 @@ modules:
   - name: toolReply
     type: function
     cc: 1
-- path: src/proxym/dashboard/tools/_dispatch.py
-  lines: 96
-  classes: 2
-  methods: 2
-  cc_max: 11
-  inbound_deps: 0
-  exports:
-  - name: DispatchRequest
-    type: class
-    cc_avg: 0.0
-  - name: PreviewPromptRequest
-    type: class
-    cc_avg: 0.0
-  - name: preview_prompt
-    type: function
-    cc: 2
-  - name: dispatch_job
-    type: function
-    cc: 11
-    fan_out: 23
 - path: scripts/seed_sprint8.py
   lines: 229
   classes: 0
@@ -4161,6 +4170,89 @@ modules:
     type: function
     cc: 3
     fan_out: 11
+- path: src/proxym/cli/_groups/tickets_ctl.py
+  lines: 319
+  classes: 0
+  methods: 15
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: ticket
+    type: function
+    cc: 1
+  - name: ticket_list
+    type: function
+    cc: 10
+    fan_out: 13
+  - name: ticket_add
+    type: function
+    cc: 7
+    fan_out: 13
+  - name: ticket_create
+    type: function
+    cc: 1
+  - name: ticket_update
+    type: function
+    cc: 1
+  - name: ticket_assign
+    type: function
+    cc: 1
+  - name: ticket_comment
+    type: function
+    cc: 1
+  - name: ticket_board
+    type: function
+    cc: 1
+  - name: ticket_dedup
+    type: function
+    cc: 1
+  - name: ticket_export
+    type: function
+    cc: 5
+    fan_out: 12
+  - name: sprint
+    type: function
+    cc: 1
+  - name: sprint_list
+    type: function
+    cc: 1
+  - name: sprint_create
+    type: function
+    cc: 1
+  - name: sprint_update
+    type: function
+    cc: 1
+  - name: sprint_board
+    type: function
+    cc: 1
+- path: src/proxym/cli/_groups/tools_ctl.py
+  lines: 165
+  classes: 0
+  methods: 6
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: tools
+    type: function
+    cc: 1
+  - name: tools_list
+    type: function
+    cc: 6
+    fan_out: 10
+  - name: tools_dispatch
+    type: function
+    cc: 10
+    fan_out: 10
+  - name: tools_queue
+    type: function
+    cc: 4
+  - name: tools_jobs
+    type: function
+    cc: 4
+    fan_out: 10
+  - name: tools_set_model
+    type: function
+    cc: 2
 - path: src/proxym/cli/observability.py
   lines: 147
   classes: 0
@@ -4822,56 +4914,6 @@ modules:
     - name: _make_non_stream_response
       cc: 5
       fan_out: 12
-- path: src/proxym/cli/_groups/tickets_ctl.py
-  lines: 251
-  classes: 0
-  methods: 14
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: ticket
-    type: function
-    cc: 1
-  - name: ticket_list
-    type: function
-    cc: 1
-  - name: ticket_add
-    type: function
-    cc: 7
-    fan_out: 13
-  - name: ticket_create
-    type: function
-    cc: 1
-  - name: ticket_update
-    type: function
-    cc: 1
-  - name: ticket_assign
-    type: function
-    cc: 1
-  - name: ticket_comment
-    type: function
-    cc: 1
-  - name: ticket_board
-    type: function
-    cc: 1
-  - name: ticket_dedup
-    type: function
-    cc: 1
-  - name: sprint
-    type: function
-    cc: 1
-  - name: sprint_list
-    type: function
-    cc: 1
-  - name: sprint_create
-    type: function
-    cc: 1
-  - name: sprint_update
-    type: function
-    cc: 1
-  - name: sprint_board
-    type: function
-    cc: 1
 - path: src/proxym/cli/context.py
   lines: 89
   classes: 0
@@ -5342,33 +5384,6 @@ modules:
   - name: budget_status
     type: function
     cc: 1
-- path: src/proxym/cli/_groups/tools_ctl.py
-  lines: 139
-  classes: 0
-  methods: 6
-  cc_max: 6
-  inbound_deps: 0
-  exports:
-  - name: tools
-    type: function
-    cc: 1
-  - name: tools_list
-    type: function
-    cc: 6
-    fan_out: 10
-  - name: tools_dispatch
-    type: function
-    cc: 1
-  - name: tools_queue
-    type: function
-    cc: 4
-  - name: tools_jobs
-    type: function
-    cc: 4
-    fan_out: 10
-  - name: tools_set_model
-    type: function
-    cc: 2
 - path: src/proxym/cli/browser.py
   lines: 65
   classes: 0
@@ -7265,14 +7280,14 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split ToolCard (CC=26 → target CC<10)
+  - action: Split TicketCard (CC=42 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
-  - action: Split JobRow (CC=35 → target CC<10)
+    module: tickets.jsx
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
+    module: tickets.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7291,6 +7306,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.6
-  critical: 209
-  lines: 59136
+  critical: 214
+  lines: 59525
   note: Automated analysis

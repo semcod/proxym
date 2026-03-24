@@ -602,6 +602,16 @@ function _ticketExportCSV(rows) {
   return [headers.join(","), ...rows.map(row => headers.map(header => escape(row[header])).join(","))].join("\n");
 }
 
+function _ticketExportMarkdown(rows) {
+  if (!rows || rows.length === 0) return "";
+  const headers = ["id", "title", "project_name", "status", "priority", "type", "assigned_tool"];
+  const escapeCell = (value) => String(value ?? "").replaceAll("|", "\\|").replace(/\r?\n/g, " ");
+  const headerRow = `| ${headers.join(" | ")} |`;
+  const separator = `| ${headers.map(() => "---").join(" | ")} |`;
+  const bodyRows = rows.map((row) => `| ${headers.map((header) => escapeCell(row[header])).join(" | ")} |`);
+  return [headerRow, separator, ...bodyRows].join("\n");
+}
+
 function _ticketExportDownload(filename, content, mimeType) {
   const blob = new Blob([content], { type: mimeType });
   const url = URL.createObjectURL(blob);
@@ -657,6 +667,18 @@ function TicketExportMenu({ filters, view }) {
     }
   };
 
+  const downloadMarkdown = async () => {
+    setBusy("md");
+    try {
+      const data = await fetchExport();
+      const markdown = _ticketExportMarkdown(data.tickets || []);
+      _ticketExportDownload(`tickets-${view || "list"}.md`, markdown, "text/markdown;charset=utf-8");
+      setOpen(false);
+    } finally {
+      setBusy("");
+    }
+  };
+
   const copyJSON = async () => {
     setBusy("copy");
     try {
@@ -681,6 +703,9 @@ function TicketExportMenu({ filters, view }) {
         <div className="absolute right-0 z-10 mt-2 w-44 rounded-lg border bg-white shadow-lg p-1">
           <button type="button" onClick={downloadCSV} disabled={!!busy} className="w-full text-left px-3 py-2 text-sm rounded hover:bg-gray-50 disabled:opacity-50">
             Download CSV
+          </button>
+          <button type="button" onClick={downloadMarkdown} disabled={!!busy} className="w-full text-left px-3 py-2 text-sm rounded hover:bg-gray-50 disabled:opacity-50">
+            Download Markdown
           </button>
           <button type="button" onClick={downloadJSON} disabled={!!busy} className="w-full text-left px-3 py-2 text-sm rounded hover:bg-gray-50 disabled:opacity-50">
             Download JSON
@@ -1118,6 +1143,8 @@ function TicketsPanel({ selectedTicket, setSelectedTicket }) {
         (t.task || "").toLowerCase().includes(q) ||
         (t.title || "").toLowerCase().includes(q) ||
         (t.description || "").toLowerCase().includes(q) ||
+        (t.project_name || "").toLowerCase().includes(q) ||
+        (t.project_path || "").toLowerCase().includes(q) ||
         (t.tags || []).some(tag => tag.toLowerCase().includes(q)) ||
         (t.id || "").toLowerCase().includes(q)
       );

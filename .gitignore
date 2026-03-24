@@ -1,4 +1,5 @@
 .idea
+litellm-config.yaml
 .llm
 managed_components
 .gui-agent.pid

@@ -45,7 +45,8 @@ async def preview_prompt(req: PreviewPromptRequest) -> dict[str, Any]:
 
     from proxym.tools.prompt_builder import build_prompt_dict
     ticket = _get_ticket(req.ticket_id)
-    return build_prompt_dict(ticket, tool, req.mode)
+    project_dir = _default_project_dir(ticket.project_id)
+    return build_prompt_dict(ticket, tool, req.mode, project_dir=project_dir)
 
 
 @router.post("/dispatch/dry-run")
@@ -71,9 +72,8 @@ async def dispatch_dry_run(req: DryRunRequest) -> dict[str, Any]:
         errors.append(f"Tool '{req.tool}' not found")
     else:
         # Check tool health
-        health = tool.health_check()
-        if not health.get("healthy", False):
-            warnings.append(f"Tool '{req.tool}' health check failed: {health.get('message', 'unknown')}")
+        if not tool.is_available:
+            warnings.append(f"Tool '{req.tool}' is not available on this host")
 
     # 3. Validate project
     project_dir = req.project_dir
@@ -101,7 +101,7 @@ async def dispatch_dry_run(req: DryRunRequest) -> dict[str, Any]:
     if tool and ticket:
         try:
             from proxym.tools.prompt_builder import build_prompt_dict
-            prompt_preview = build_prompt_dict(ticket, tool, req.mode)
+            prompt_preview = build_prompt_dict(ticket, tool, req.mode, project_dir=project_dir)
             # Auto-read context files and attach content
             if ticket.context_files:
                 prompt_preview["context_files_content"] = _read_context_files(
@@ -183,11 +183,6 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
     project_dir = req.project_dir or (environment.get("path") if environment else "") or _default_project_dir(ticket.project_id)
 
     # Auto-read context files and attach to ticket for prompt building
-    if ticket.context_files and project_dir:
-        context_contents = _read_context_files(ticket.context_files, project_dir)
-        # Store context content in ticket for use by prompt builder
-        ticket._context_files_content = context_contents  # type: ignore[attr-defined]
-
     # Get instance from request or environment, and update environment if request specifies one
     if req.instance and environment:
         environment = dict(environment)
