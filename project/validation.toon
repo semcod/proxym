@@ -392,10 +392,11 @@ FILES:
       score: 1.00
     ✓ src/proxym/tools/executor.py
       verdict: pass
-      score: 0.97
-      issues: 2
-        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 21 (max: 15)@252
-        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=21 exceeds limit 15@252
+      score: 0.96
+      issues: 3
+        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 21 (max: 15)@310
+        [warning] complexity.maintainability: Low maintainability index: 19.4 (threshold: 20)
+        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=21 exceeds limit 15@310
     ✓ src/proxym/tools/prompt_builder.py
       verdict: pass
       score: 1.00

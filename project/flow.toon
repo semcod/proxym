@@ -1,4 +1,4 @@
-# proxy/flow | 1859 func | 12 pipelines | 14 hub-types | 2026-03-24
+# proxy/flow | 1864 func | 12 pipelines | 14 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:4, IO:2, NLP:1, Refactor:1, Unknown:4):
   Src [IO]: Path | None → bool
@@ -65,10 +65,10 @@ PIPELINES[12] (Core:4, IO:2, NLP:1, Refactor:1, Unknown:4):
               → start() → None                          CC=2    mutation ▶
               → _worker_loop() → None                   CC=4    pure
               → _execute_job(job:ToolJob) → None        CC=8    pure
-              → get_adapter(tool_name:str) → BaseAdapter | None CC=3    pure
-              → get(cls) → ToolRegistry                 CC=2    pure
-              → cls()                                   CC=1    pure ■
-              PURITY: 5/6 pure  BOTTLENECK: _execute_job(CC=8)
+              → _persist_job(job:ToolJob) → None        CC=9    mutation
+              → sorted()                                CC=4    pure
+              → cmp()                                   CC=2    pure ■
+              PURITY: 4/6 pure  BOTTLENECK: _persist_job(CC=9)
 
   Src [Core]: Request → ?
               → run_all_tests(request:Request)          CC=9    mutation ▶
@@ -335,15 +335,17 @@ CONTRACTS:
       IN:  job:ToolJob
       OUT: None
 
-    get_adapter(tool_name:str) → BaseAdapter | None
-      IN:  tool_name:str
-      OUT: BaseAdapter | None
+    _persist_job(job:ToolJob) → None
+      IN:  job:ToolJob
+      OUT: None
+      SIDE-EFFECT: pure
 
-    get(cls) → ToolRegistry
-      IN:  cls
-      OUT: ToolRegistry
+    sorted()
+      IN:  ()
+      OUT: None
+      INVARIANT: output is sorted
 
-    cls()
+    cmp()
       IN:  ()
       OUT: None
 
@@ -486,7 +488,7 @@ CONTRACTS:
       SIDE-EFFECT: IO(open, f.readlines)
 
 
-DATA_TYPES (by cross-function usage) [777 annotated, 56 inferred / 1859 functions]:
+DATA_TYPES (by cross-function usage) [782 annotated, 56 inferred / 1864 functions]:
   str                  consumed:450 produced:70   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:36  produced:120  !! HUB-TYPE → split interface
   str | None           consumed:113 produced:14   !! HUB-TYPE → split interface
@@ -496,17 +498,17 @@ DATA_TYPES (by cross-function usage) [777 annotated, 56 inferred / 1859 function
   dict                 consumed:29  produced:18   !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:36 
   list[str]            consumed:19  produced:21   !! HUB-TYPE → split interface
-  float                consumed:27  produced:3    !! HUB-TYPE → split interface
   Path                 consumed:29  produced:1    !! HUB-TYPE → split interface
+  float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  list[dict]           consumed:8   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  Path | None          consumed:7   produced:8  
+  Path | None          consumed:9   produced:8  
+  list[dict]           consumed:8   produced:9  
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
-  CloneBoxResult       consumed:0   produced:11   output-heavy
   Ticket               consumed:8   produced:3  
-  list                 consumed:10  produced:0    !! HUB-TYPE → split interface
+  CloneBoxResult       consumed:0   produced:11   output-heavy
   dict[str, str]       consumed:5   produced:5  
+  Request              consumed:10  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
     str → 450 consumers → split into:
@@ -525,9 +527,9 @@ DATA_TYPES (by cross-function usage) [777 annotated, 56 inferred / 1859 function
       - replace with typed alternatives (dataclass/TypedDict)
     list[str] → 19 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    float → 27 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     Path → 29 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    float → 27 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -535,13 +537,13 @@ DATA_TYPES (by cross-function usage) [777 annotated, 56 inferred / 1859 function
       - (analyze consumers to suggest sub-interfaces)
     list[str] | None → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list → 10 consumers → split into:
+    Request → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, validate_jsx_component, count_complexity, print_validation_header, print_component_validation, print_complexity_analysis, print_class_validation, print_summary_footer
-  Cache:     ct, get, post, put, stored_list, r, apiCall, r, _callLLM, res
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, _get_registry
+  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
   Pure:      main, main, main, main, main, main, check_voice_deps, run_validation_main, cli, serve
 
   PIPELINE PURITY:
@@ -551,7 +553,7 @@ SIDE_EFFECTS:
     Src             ██░░ 71% pure
     Src             ███░ 85% pure
     Src             ██░░ 66% pure
-    Src             ███░ 83% pure
+    Src             ██░░ 66% pure
     Src             ██░░ 50% pure
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure

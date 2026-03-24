@@ -101,6 +101,14 @@ def sample_ticket():
 
 @pytest.fixture
 def executor():
+    from proxym.storage import DEFAULT_SQLITE_PATH, SQLiteNamespaceStore
+    # Clear persistent jobs before creating executor
+    try:
+        store = SQLiteNamespaceStore(DEFAULT_SQLITE_PATH)
+        store.save_namespace("tool_jobs", {})
+    except Exception:
+        pass
+
     ToolExecutor._instance = None
     ex = ToolExecutor(max_concurrent=1)
     ToolExecutor._instance = ex
