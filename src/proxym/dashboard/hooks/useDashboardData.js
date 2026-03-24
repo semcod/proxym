@@ -315,6 +315,68 @@ function useDashboardData() {
     _replaceUrl({ searchQuery: newQuery });
   }, [_replaceUrl]);
 
+  const healthHook = useHealth();
+  const budgetHook = useBudget();
+  const modelsHook = useModels();
+  const providersHook = useProviders();
+  const resourcesHook = useResources();
+  const logsHook = useLogs();
+
+  const refresh = useCallback(async () => {
+    const isUp = await healthHook.refresh();
+    if (isUp) {
+      await Promise.all([budgetHook.refresh(), modelsHook.refresh(), providersHook.refresh(), resourcesHook.refresh(), logsHook.refresh()]);
+    }
+    setLastRefresh(new Date());
+  }, [healthHook.refresh, budgetHook.refresh, modelsHook.refresh, providersHook.refresh, resourcesHook.refresh, logsHook.refresh]);
+
+  // Keyboard shortcuts for tab navigation
+  useEffect(() => {
+    const SHORTCUTS = {
+      h: "home",
+      o: "overview",
+      p: "projects",
+      t: "tasks",
+      k: "tickets",
+      q: "tools",
+      d: "diagnostics",
+      s: "system",
+      e: "environments",
+      u: "users",
+    };
+    const handleKeyDown = (e) => {
+      // Skip when typing in inputs, textareas, or contenteditable
+      const tag = (e.target.tagName || "").toLowerCase();
+      if (tag === "input" || tag === "textarea" || tag === "select" || e.target.isContentEditable) return;
+      // Skip when modifier keys are held (Ctrl, Alt, Meta)
+      if (e.ctrlKey || e.altKey || e.metaKey) return;
+
+      const key = e.key.toLowerCase();
+      if (key === "?") {
+        // Show shortcut help in console
+        console.log("[Proxym Shortcuts] h=Home o=Overview p=Projects t=Tasks k=Tickets q=Tools d=Diagnostics s=System e=Environments u=Users r=Refresh D=DarkMode");
+        return;
+      }
+      if (key === "r") {
+        e.preventDefault();
+        refresh();
+        return;
+      }
+      if (key === "d" && e.shiftKey) {
+        // Shift+D = toggle dark mode
+        e.preventDefault();
+        toggleTheme();
+        return;
+      }
+      if (SHORTCUTS[key]) {
+        e.preventDefault();
+        setTab(SHORTCUTS[key]);
+      }
+    };
+    globalThis.addEventListener("keydown", handleKeyDown);
+    return () => globalThis.removeEventListener("keydown", handleKeyDown);
+  }, [setTab, refresh, toggleTheme]);
+
   // Listen to browser back/forward for hash changes
   useEffect(() => {
     const handleHashChange = () => {
@@ -346,21 +408,6 @@ function useDashboardData() {
     globalThis.addEventListener("popstate", handlePopState);
     return () => globalThis.removeEventListener("popstate", handlePopState);
   }, []);
-
-  const healthHook = useHealth();
-  const budgetHook = useBudget();
-  const modelsHook = useModels();
-  const providersHook = useProviders();
-  const resourcesHook = useResources();
-  const logsHook = useLogs();
-
-  const refresh = useCallback(async () => {
-    const isUp = await healthHook.refresh();
-    if (isUp) {
-      await Promise.all([budgetHook.refresh(), modelsHook.refresh(), providersHook.refresh(), resourcesHook.refresh(), logsHook.refresh()]);
-    }
-    setLastRefresh(new Date());
-  }, [healthHook.refresh, budgetHook.refresh, modelsHook.refresh, providersHook.refresh, resourcesHook.refresh, logsHook.refresh]);
 
   useEffect(() => {
     refresh();

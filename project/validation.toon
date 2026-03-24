@@ -1,14 +1,17 @@
-# vallm batch | 407f | 275✓ 132✗
+# vallm batch | 412f | 276✓ 136✗
 
 SUMMARY:
-  total: 407
-  passed: 275
-  failed: 132
-  success: 67.6%
+  total: 412
+  passed: 276
+  failed: 136
+  success: 67.0%
 
 FILES:
   [json]
     ✓ .code2docs.api_snapshot.json
+      verdict: pass
+      score: 1.00
+    ✓ examples/todo-app-ts/tickets.json
       verdict: pass
       score: 1.00
   [yaml]
@@ -348,9 +351,9 @@ FILES:
       verdict: pass
       score: 0.93
       issues: 3
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@306
-        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@306
-        [warning] complexity.lizard_length: create_ticket: 103 lines exceeds limit 100@306
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@299
+        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@299
+        [warning] complexity.lizard_length: create_ticket: 107 lines exceeds limit 100@299
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -799,8 +802,8 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: _apply_runtime_health has cyclomatic complexity 28 (max: 15)@68
-        [warning] complexity.lizard_cc: _apply_runtime_health: CC=28 exceeds limit 15@68
+        [warning] complexity.cyclomatic: _apply_runtime_health has cyclomatic complexity 21 (max: 15)@91
+        [warning] complexity.lizard_cc: _apply_runtime_health: CC=21 exceeds limit 15@91
     ✓ src/proxym/dashboard/tools/_dispatch.py
       verdict: pass
       score: 1.00
@@ -820,6 +823,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/utils/_delete_item.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/utils/_emit_event.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/utils/delete_ticket.py
@@ -878,20 +884,16 @@ FILES:
     ✓ services/vscode/entrypoint.sh
       verdict: pass
       score: 1.00
-    ✓ examples/todo-app-ts/run.sh
-      verdict: pass
-      score: 0.83
-      issues: 5
-        [warning] complexity.lizard_cc: _create_project_scaffold: CC=17 exceeds limit 15@169
-        [warning] complexity.lizard_length: _create_project_scaffold: 205 lines exceeds limit 100@169
-        [warning] complexity.lizard_length: _create_sprint_and_tickets: 129 lines exceeds limit 100@659
-        [warning] complexity.lizard_cc: _verify_project: CC=19 exceeds limit 15@982
-        [warning] complexity.lizard_length: _verify_project: 104 lines exceeds limit 100@982
+    ✗ examples/todo-app-ts/run.sh
+      verdict: fail
+      score: 0.00
+      issues: 1
+        [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in bash
     ✓ examples/todo-app-ts/verify.sh
       verdict: pass
       score: 0.97
       issues: 1
-        [warning] complexity.lizard_cc: _verify_smoke_test: CC=27 exceeds limit 15@386
+        [warning] complexity.lizard_length: _verify_smoke_test: 168 lines exceeds limit 100@573
   [javascript]
     ✓ frontend/dashboard-sse-service.js
       verdict: pass
@@ -927,10 +929,11 @@ FILES:
         [warning] complexity.lizard_length: _bubbleStyle: 168 lines exceeds limit 100@26
     ✗ src/proxym/dashboard/components/diagnostics.jsx
       verdict: review
-      score: 0.74
-      issues: 2
+      score: 0.71
+      issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_length: DiagnosticsPanel: 103 lines exceeds limit 100@5
+        [warning] complexity.lizard_cc: DiagnosticsPanel: CC=19 exceeds limit 15@5
+        [warning] complexity.lizard_length: DiagnosticsPanel: 125 lines exceeds limit 100@5
     ✗ src/proxym/dashboard/components/tasks.jsx
       verdict: review
       score: 0.68
@@ -1230,10 +1233,9 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/tasks/TasksRecentJobs.jsx
       verdict: review
-      score: 0.74
-      issues: 2
+      score: 0.78
+      issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@20
     ✗ src/proxym/dashboard/components/human/HumanTaskBoard.jsx
       verdict: review
       score: 0.78
@@ -1251,10 +1253,9 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/human/HumanJobsList.jsx
       verdict: review
-      score: 0.74
-      issues: 2
+      score: 0.78
+      issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@20
     ✗ src/proxym/dashboard/components/human/HumanViewControls.jsx
       verdict: review
       score: 0.78
@@ -1294,6 +1295,7 @@ FILES:
 
 FAILED:
   ✗ HUMAN_TASK_REFACTORING_COMPLETE.md: Unsupported file type
+  ✗ CONTRIBUTING.md: Unsupported file type
   ✗ TOOLS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ validation-summary.toon: Unsupported file type
   ✗ DISPATCH_TABLE_REFACTORING_COMPLETE.md: Unsupported file type
@@ -1306,6 +1308,7 @@ FAILED:
   ✗ docker-compose.prod.yml: Unsupported file type
   ✗ .toonignore: Unsupported file type
   ✗ REFACTORING_PROGRESS_UPDATE.md: Unsupported file type
+  ✗ TODO.md: Unsupported file type
   ✗ example.txt: Unsupported file type
   ✗ CHANGELOG.md: Unsupported file type
   ✗ CURRENT_STATUS_REPORT.md: Unsupported file type
@@ -1424,4 +1427,6 @@ FAILED:
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type
   ✗ examples/todo-app-ts/spec.md: Unsupported file type
+  ✗ examples/todo-app-ts/run.sh: Validation fail
+  ✗ examples/todo-app-ts/prompts.md: Unsupported file type
   ✗ examples/todo-app-ts/README.md: Unsupported file type
