@@ -64,6 +64,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
 
+## [0.1.90] - 2026-03-24
+
+### Docs
+- Update TODO.md
+- Update examples/todo-app-ts/templates/README.md
+
+### Other
+- Update examples/todo-app-ts/run.sh
+- Update examples/todo-app-ts/templates/.gitignore
+- Update examples/todo-app-ts/templates/commands.test.ts
+- Update examples/todo-app-ts/templates/commands.ts
+- Update examples/todo-app-ts/templates/format.ts
+- Update examples/todo-app-ts/templates/index.ts
+- Update examples/todo-app-ts/templates/package.json
+- Update examples/todo-app-ts/templates/store.test.ts
+- Update examples/todo-app-ts/templates/store.ts
+- Update examples/todo-app-ts/templates/tsconfig.json
+- ... and 6 more files
+
 ## [0.1.89] - 2026-03-24
 
 ### Docs

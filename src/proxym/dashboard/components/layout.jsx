@@ -55,6 +55,7 @@ function DashboardHeader({ connected, lastRefresh, health, onRefresh, theme, onT
             <span className="mr-1">{isDark ? "🌙" : "☀️"}</span>
             Wygląd: {themeLabel}
           </button>
+          <span className={`text-[10px] ${isDark ? "text-slate-500" : "text-gray-400"}`} title="Press ? for all shortcuts">⌨ h/p/t/k/q</span>
           <StatusBadge ok={connected} label={connected ? "Connected" : "Disconnected"} />
           <span className={`text-xs ${isDark ? "text-slate-400" : "text-gray-400"}`}>{lastRefresh?.toLocaleTimeString()}</span>
           <button
