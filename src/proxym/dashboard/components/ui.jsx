@@ -11,7 +11,12 @@ function StatusBadge({ ok, label }) {
 
 function CostBar({ used, limit, label }) {
   const pct = limit > 0 ? Math.min(100, (used / limit) * 100) : 0;
-  const color = pct > 90 ? "bg-red-500" : pct > 70 ? "bg-amber-500" : "bg-emerald-500";
+  let color = "bg-emerald-500";
+  if (pct > 90) {
+    color = "bg-red-500";
+  } else if (pct > 70) {
+    color = "bg-amber-500";
+  }
   return (
     <div className="mb-2">
       <div className="flex justify-between text-xs mb-1">
@@ -27,11 +32,14 @@ function CostBar({ used, limit, label }) {
 
 function Card({ title, badge, children, className = "" }) {
   return (
-    <div className={`bg-white rounded-xl shadow-sm border border-gray-200 p-5 ${className}`}>
+    <div
+      className={`rounded-xl shadow-sm border p-5 transition-colors ${className}`}
+      style={{ backgroundColor: "var(--dashboard-surface)", borderColor: "var(--dashboard-border)" }}
+    >
       {title && (
         <div className="flex items-center justify-between mb-3">
           <h3 className="text-sm font-semibold text-gray-900">{title}</h3>
-          {badge && badge}
+          {badge}
         </div>
       )}
       {children}

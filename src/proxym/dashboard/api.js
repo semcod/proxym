@@ -36,3 +36,11 @@ const put = (path, body) => fetch(`${_api()}${path}`, { method: "PUT", headers: 
     return { ok: false, status: r.status, body: payload };
   })
   .catch((e) => ({ ok: false, status: 0, body: String(e) }));
+
+const del = (path) => fetch(`${_api()}${path}`, { method: "DELETE", headers: _headers() })
+  .then(async r => {
+    const payload = await _parseBody(r);
+    if (r.ok) return payload;
+    return { ok: false, status: r.status, body: payload };
+  })
+  .catch((e) => ({ ok: false, status: 0, body: String(e) }));
