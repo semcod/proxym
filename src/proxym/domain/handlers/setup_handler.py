@@ -104,7 +104,7 @@ class SetupCommandHandler:
     def __init__(self, projection: SetupChecklistProjection) -> None:
         self._projection = projection
 
-    async def handle(self, command: Any) -> dict[str, Any]:
+    def handle(self, command: Any) -> dict[str, Any]:
         if isinstance(command, ToggleSetupStepCommand):
             return self._handle_toggle(command)
         if isinstance(command, ResetSetupChecklistCommand):
@@ -117,7 +117,7 @@ class SetupCommandHandler:
             raise ValueError("step_id is required")
 
         current = self._projection.is_completed(step_id)
-        completed = current if command.completed is None else bool(command.completed)
+        completed = (not current) if command.completed is None else bool(command.completed)
 
         if completed == current:
             return self._projection.snapshot()
@@ -132,8 +132,9 @@ class SetupCommandHandler:
         return self._projection.snapshot()
 
     def _handle_reset(self, command: ResetSetupChecklistCommand) -> dict[str, Any]:
-        if not self._projection.snapshot()["completed_steps"]:
-            return self._projection.snapshot()
+        current = self._projection.snapshot()
+        if not current["completed_steps"]:
+            return current
 
         self._projection.event_store.append(
             SetupChecklistReset(
@@ -151,7 +152,7 @@ class SetupQueryHandler:
     def __init__(self, projection: SetupChecklistProjection) -> None:
         self._projection = projection
 
-    async def handle(self, query: Any) -> dict[str, Any]:
+    def handle(self, query: Any) -> dict[str, Any]:
         if not isinstance(query, GetSetupChecklistQuery):
             raise ValueError(f"Unknown query: {type(query).__name__}")
         return self._projection.snapshot()

@@ -255,30 +255,34 @@ function useTasksData() {
 
   // SSE: subscribe to domain events for real-time task/ticket/job updates
   useEffect(() => {
-    const apiUrl = window.APP_CONFIG?.api_url || "http://localhost:4000";
-    const apiKey = window.APP_CONFIG?.api_key || "sk-proxy-local-dev";
-    let es;
-    try {
-      es = new EventSource(`${apiUrl}/dashboard/events/stream?token=${encodeURIComponent(apiKey)}`);
-      es.onmessage = (evt) => {
-        try {
-          const event = JSON.parse(evt.data);
-          const taskEvents = [
-            "TaskCreated", "TaskUpdated", "TaskDeleted",
-            "TaskAssigned", "TaskCompleted", "TaskFailed",
-            "JobDispatched", "JobCompleted", "JobFailed",
-            "ProjectCreated", "ProjectUpdated", "ProjectRemoved",
-          ];
-          if (taskEvents.includes(event.event_type)) {
-            refresh();
-          }
-        } catch (_) { /* ignore parse errors */ }
-      };
-      es.onerror = () => {};
-    } catch (_) { /* SSE not available */ }
-    // Fallback polling at 30s in case SSE connection drops
+    // Use shared SSE service to avoid connection limits
+    if (!globalThis.SSEService) {
+      console.warn("SSEService not available");
+      // Fallback to polling if SSE service unavailable
+      const timer = setInterval(refresh, 30000);
+      return () => clearInterval(timer);
+    }
+    
+    const taskEvents = new Set([
+      "TaskCreated", "TaskUpdated", "TaskDeleted",
+      "TaskAssigned", "TaskCompleted", "TaskFailed",
+      "JobDispatched", "JobCompleted", "JobFailed",
+      "ProjectCreated", "ProjectUpdated", "ProjectRemoved",
+    ]);
+    const unsubscribe = globalThis.SSEService.subscribe(
+      "TasksPanel",
+      taskEvents,
+      () => {
+        refresh();
+      }
+    );
+    
+    // Keep fallback polling at 30s in case SSE connection drops
     const timer = setInterval(refresh, 30000);
-    return () => { clearInterval(timer); if (es) es.close(); };
+    return () => {
+      clearInterval(timer);
+      unsubscribe();
+    };
   }, [refresh]);
 
   return { tickets, sprints, milestones, projects, queue, jobs, tools, loading, refresh };
@@ -1173,12 +1177,26 @@ function _isHumanTicket(ticket) {
   return ticket?.assigned_tool?.tool === "human";
 }
 
-function TasksPanel() {
+function TasksPanel({
+  viewMode: viewModeProp, setViewMode: setViewModeProp,
+  filterStatus: filterStatusProp, setFilterStatus: setFilterStatusProp,
+  filterAgent: filterAgentProp, setFilterAgent: setFilterAgentProp,
+  searchQuery: searchQueryProp, setSearchQuery: setSearchQueryProp,
+} = {}) {
   const { tickets, sprints, milestones, projects, queue, jobs, tools, loading, refresh } = useTasksData();
-  const [view, setView] = useState("board"); // board | list | table
-  const [filterStatus, setFilterStatus] = useState("");
-  const [filterAgent, setFilterAgent] = useState(""); // "" = all, "human" = human only, "auto" = automated only
-  const [searchQuery, setSearchQuery] = useState("");
+  const [localView, setLocalView] = useState("table");
+  const [localFilterStatus, setLocalFilterStatus] = useState("");
+  const [localFilterAgent, setLocalFilterAgent] = useState("");
+  const [localSearchQuery, setLocalSearchQuery] = useState("");
+
+  const view = viewModeProp || localView;
+  const setView = setViewModeProp || setLocalView;
+  const filterStatus = filterStatusProp !== undefined ? filterStatusProp : localFilterStatus;
+  const setFilterStatus = setFilterStatusProp || setLocalFilterStatus;
+  const filterAgent = filterAgentProp !== undefined ? filterAgentProp : localFilterAgent;
+  const setFilterAgent = setFilterAgentProp || setLocalFilterAgent;
+  const searchQuery = searchQueryProp !== undefined ? searchQueryProp : localSearchQuery;
+  const setSearchQuery = setSearchQueryProp || setLocalSearchQuery;
   const [showCreateMilestone, setShowCreateMilestone] = useState(false);
   const [showCreateSprint, setShowCreateSprint] = useState(false);
   const [selectedTickets, setSelectedTickets] = useState(new Set());

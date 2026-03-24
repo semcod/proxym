@@ -411,7 +411,8 @@ async def update_ticket(
     actual_hours: float | None = Body(None),
 ):
     """Update a ticket's fields."""
-    previous_status = _tickets().get_ticket(ticket_id).status if _tickets().get_ticket(ticket_id) else None
+    existing = _tickets().get_ticket(ticket_id)
+    previous_status = existing.status if existing else None
     updates = {k: v for k, v in {
         "task": task, "title": title, "project_id": project_id,
         "description": description, "status": status, "priority": priority,
@@ -454,13 +455,16 @@ async def assign_ticket_tool(
 ):
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
     assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model, instance=instance)
+    existing = _tickets().get_ticket(ticket_id)
+    was_in_progress = existing and existing.status == TicketStatus.IN_PROGRESS
     if _tickets().assign_tool(ticket_id, assignment):
         _emit_event(TaskAssigned(
             aggregate_id=ticket_id,
             actor="api",
             data={"tool": tool, "agent_mode": agent_mode, "model": model},
         ))
-        await _maybe_auto_dispatch_ticket(ticket_id)
+        if was_in_progress:
+            await _maybe_auto_dispatch_ticket(ticket_id)
         return {"ok": True, "ticket": _tickets().get_ticket(ticket_id).summary()}
     raise HTTPException(404, TICKET_NOT_FOUND)
 

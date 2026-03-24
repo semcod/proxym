@@ -77,9 +77,20 @@ function Dashboard() {
           <TicketsPanelRefactored
             selectedTicket={data.selectedTicket}
             setSelectedTicket={data.setSelectedTicket}
+            filterStatus={data.filterStatus}
+            setFilterStatus={data.setFilterStatus}
+            searchQuery={data.searchQuery}
+            setSearchQuery={data.setSearchQuery}
           />
         )}
-        {data.tab === "human" && <HumanTaskPanelRefactored />}
+        {data.tab === "human" && (
+          <HumanTaskPanelRefactored
+            viewMode={data.viewMode}
+            setViewMode={data.setViewMode}
+            filterStatus={data.filterStatus}
+            setFilterStatus={data.setFilterStatus}
+          />
+        )}
         {data.tab === "tools" && <ToolsPanelRefactored selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
         {data.tab === "environments" && <EnvironmentsPanel />}
         {data.tab === "users" && <UsersPanel />}

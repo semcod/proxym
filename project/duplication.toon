@@ -1,12 +1,12 @@
-# redup/duplication | 3 groups | 136f 21556L | 2026-03-24
+# redup/duplication | 3 groups | 140f 22246L | 2026-03-24
 
 SUMMARY:
-  files_scanned: 136
-  total_lines:   21556
+  files_scanned: 140
+  total_lines:   22246
   dup_groups:    3
   dup_fragments: 6
   saved_lines:   38
-  scan_ms:       2670
+  scan_ms:       2212
 
 DUPLICATES[3] (ranked by impact):
   [39317a99a82627a3]   STRU  tool_validate_syntax  L=22 N=2 saved=22 sim=1.00
@@ -17,7 +17,7 @@ DUPLICATES[3] (ranked by impact):
       src/proxym/cli/utils/cmd_sessions_list.py:37-46  (cmd_mcp_servers)
   [12f2644d089ce371]   STRU  shared_accounts  L=6 N=2 saved=6 sim=1.00
       src/proxym/dashboard/_shared.py:12-17  (shared_accounts)
-      src/proxym/domain/setup.py:38-44  (get_event_store)
+      src/proxym/domain/setup.py:55-61  (get_event_store)
 
 REFACTOR[3] (ranked by priority):
   [1] ○ extract_function   → src/proxym/mcp/utils/tool_validate_syntax.py

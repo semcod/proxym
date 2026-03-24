@@ -48,6 +48,11 @@ def clear_settings_cache():
         reset_buses()
     except Exception:
         pass
+    try:
+        from proxym.domain.handlers.setup_handler import reset_setup_projection
+        reset_setup_projection()
+    except Exception:
+        pass
     
     # Reset ToolExecutor singleton and stop any running worker
     from proxym.tools.executor import ToolExecutor, _JOBS_NAMESPACE

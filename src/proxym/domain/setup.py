@@ -16,6 +16,10 @@ from proxym.domain.commands.project_commands import (
     RemoveProjectCommand,
     ScanDirectoryCommand,
 )
+from proxym.domain.commands.setup_commands import (
+    ResetSetupChecklistCommand,
+    ToggleSetupStepCommand,
+)
 from proxym.domain.commands.task_commands import (
     CreateTaskCommand,
     AssignTaskCommand,
@@ -26,9 +30,16 @@ from proxym.domain.queries.project_queries import (
     GetProjectQuery,
     GetProjectTicketsQuery,
 )
+from proxym.domain.queries.setup_queries import GetSetupChecklistQuery
 from proxym.domain.handlers.project_handler import (
     ProjectCommandHandler,
     ProjectQueryHandler,
+)
+from proxym.domain.handlers.setup_handler import (
+    SetupCommandHandler,
+    SetupQueryHandler,
+    get_setup_projection,
+    reset_setup_projection,
 )
 from proxym.domain.handlers.task_handler import TaskCommandHandler
 
@@ -75,6 +86,11 @@ def get_command_bus() -> CommandBus:
         _command_bus.register(AssignTaskCommand, task_handler)
         _command_bus.register(CompleteTaskCommand, task_handler)
 
+        setup_projection = get_setup_projection(store)
+        setup_handler = SetupCommandHandler(setup_projection)
+        _command_bus.register(ToggleSetupStepCommand, setup_handler)
+        _command_bus.register(ResetSetupChecklistCommand, setup_handler)
+
         logger.info("command_bus_initialized", commands=_command_bus.registered_commands)
 
     return _command_bus
@@ -94,6 +110,9 @@ def get_query_bus() -> QueryBus:
         _query_bus.register(GetProjectQuery, handler)
         _query_bus.register(GetProjectTicketsQuery, handler)
 
+        setup_projection = get_setup_projection(get_event_store())
+        _query_bus.register(GetSetupChecklistQuery, SetupQueryHandler(setup_projection))
+
         logger.info("query_bus_initialized", queries=_query_bus.registered_queries)
 
     return _query_bus
@@ -105,3 +124,5 @@ def reset_buses() -> None:
     _command_bus = None
     _query_bus = None
     _event_store = None
+
+    reset_setup_projection()

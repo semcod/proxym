@@ -1,10 +1,10 @@
-# vallm batch | 384f | 259✓ 125✗
+# vallm batch | 391f | 266✓ 125✗
 
 SUMMARY:
-  total: 384
-  passed: 259
+  total: 391
+  passed: 266
   failed: 125
-  success: 67.4%
+  success: 68.0%
 
 FILES:
   [json]
@@ -75,7 +75,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 18.8 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 15.3 (threshold: 20)
     ✓ tests/test_api_context.py
       verdict: pass
       score: 1.00
@@ -199,6 +199,9 @@ FILES:
     ✓ tests/test_analyzer.py
       verdict: pass
       score: 1.00
+    ✓ scripts/fix_corrupted_db.py
+      verdict: pass
+      score: 1.00
     ✓ scripts/test_tool_health_draft.py
       verdict: pass
       score: 1.00
@@ -313,6 +316,9 @@ FILES:
       score: 0.98
       issues: 1
         [warning] complexity.maintainability: Low maintainability index: 0.0 (threshold: 20)
+    ✓ src/proxym/dashboard/_setup_api.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/dashboard/_events_sse.py
       verdict: pass
       score: 1.00
@@ -335,8 +341,8 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 17 (max: 15)@183
-        [warning] complexity.lizard_cc: create_ticket: CC=17 exceeds limit 15@183
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@288
+        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@288
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -367,9 +373,9 @@ FILES:
       verdict: pass
       score: 0.96
       issues: 3
-        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 21 (max: 15)@310
-        [warning] complexity.maintainability: Low maintainability index: 19.4 (threshold: 20)
-        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=21 exceeds limit 15@310
+        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 21 (max: 15)@333
+        [warning] complexity.maintainability: Low maintainability index: 18.1 (threshold: 20)
+        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=21 exceeds limit 15@333
     ✓ src/proxym/tools/prompt_builder.py
       verdict: pass
       score: 1.00
@@ -621,10 +627,19 @@ FILES:
     ✓ src/proxym/domain/commands/project_commands.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/domain/commands/setup_commands.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/domain/commands/__init__.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/domain/commands/task_commands.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/domain/handlers/setup_handler.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/domain/handlers/task_handler.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/domain/handlers/__init__.py
@@ -640,6 +655,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/domain/queries/project_queries.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/domain/queries/setup_queries.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/cli/utils/cmd_sessions_list.py
@@ -834,6 +852,19 @@ FILES:
     ✓ services/vscode/entrypoint.sh
       verdict: pass
       score: 1.00
+  [javascript]
+    ✓ frontend/dashboard-sse-service.js
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/api.js
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/hooks/useDashboardData.js
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/utils/formatters.js
+      verdict: pass
+      score: 1.00
   [jsx]
     ✗ frontend/proxym-dashboard.jsx
       verdict: review
@@ -866,7 +897,7 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@96
         [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@231
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@418
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@446
     ✗ src/proxym/dashboard/components/voice_engine.jsx
       verdict: review
       score: 0.71
@@ -902,24 +933,24 @@ FILES:
       issues: 8
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
-        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@311
-        [warning] complexity.lizard_cc: (anonymous): CC=73 exceeds limit 15@474
-        [warning] complexity.lizard_length: (anonymous): 128 lines exceeds limit 100@474
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@1007
-        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@938
-        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@938
+        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@334
+        [warning] complexity.lizard_cc: (anonymous): CC=73 exceeds limit 15@497
+        [warning] complexity.lizard_length: (anonymous): 128 lines exceeds limit 100@497
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@1030
+        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@961
+        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@961
     ✗ src/proxym/dashboard/components/tickets.jsx
       verdict: review
       score: 0.56
       issues: 8
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@136
-        [warning] complexity.lizard_length: (anonymous): 117 lines exceeds limit 100@136
-        [warning] complexity.lizard_cc: (anonymous): CC=71 exceeds limit 15@444
-        [warning] complexity.lizard_length: (anonymous): 265 lines exceeds limit 100@444
-        [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@793
-        [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@793
-        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@1081
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@160
+        [warning] complexity.lizard_length: (anonymous): 117 lines exceeds limit 100@160
+        [warning] complexity.lizard_cc: (anonymous): CC=71 exceeds limit 15@468
+        [warning] complexity.lizard_length: (anonymous): 265 lines exceeds limit 100@468
+        [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@817
+        [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@817
+        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@1105
     ✗ src/proxym/dashboard/components/overview.jsx
       verdict: review
       score: 0.74
@@ -934,16 +965,15 @@ FILES:
     ✗ src/proxym/dashboard/components/projects.jsx
       verdict: review
       score: 0.56
-      issues: 9
+      issues: 8
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@24
-        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@474
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@499
-        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@516
-        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@533
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@606
-        [warning] complexity.lizard_length: (anonymous): 161 lines exceeds limit 100@606
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@794
+        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@469
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@494
+        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@511
+        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@528
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@601
+        [warning] complexity.lizard_length: (anonymous): 161 lines exceeds limit 100@601
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@789
     ✗ src/proxym/dashboard/components/home.jsx
       verdict: review
       score: 0.71
@@ -1132,9 +1162,10 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx
       verdict: review
-      score: 0.78
-      issues: 1
+      score: 0.74
+      issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@38
     ✗ src/proxym/dashboard/components/tasks/TasksBoard.jsx
       verdict: review
       score: 0.78
@@ -1199,16 +1230,6 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-  [javascript]
-    ✓ src/proxym/dashboard/api.js
-      verdict: pass
-      score: 1.00
-    ✓ src/proxym/dashboard/hooks/useDashboardData.js
-      verdict: pass
-      score: 1.00
-    ✓ src/proxym/dashboard/utils/formatters.js
-      verdict: pass
-      score: 1.00
 
 FAILED:
   ✗ HUMAN_TASK_REFACTORING_COMPLETE.md: Unsupported file type

@@ -15,6 +15,7 @@ Usage:
 
 from __future__ import annotations
 
+import inspect
 from dataclasses import dataclass, field
 from typing import Any, Callable, Awaitable
 
@@ -91,11 +92,15 @@ class CommandBus:
         )
 
         if hasattr(handler, "handle"):
-            return await handler.handle(command)
+            result = handler.handle(command)
         elif callable(handler):
-            return await handler(command)
+            result = handler(command)
         else:
             raise TypeError(f"Handler for {type(command).__name__} is not callable")
+
+        if inspect.isawaitable(result):
+            return await result
+        return result
 
     @property
     def registered_commands(self) -> list[str]:
@@ -133,11 +138,15 @@ class QueryBus:
             raise ValueError(f"No handler registered for {type(query).__name__}")
 
         if hasattr(handler, "handle"):
-            return await handler.handle(query)
+            result = handler.handle(query)
         elif callable(handler):
-            return await handler(query)
+            result = handler(query)
         else:
             raise TypeError(f"Handler for {type(query).__name__} is not callable")
+
+        if inspect.isawaitable(result):
+            return await result
+        return result
 
     @property
     def registered_queries(self) -> list[str]:

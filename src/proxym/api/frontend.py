@@ -119,6 +119,7 @@ async def dashboard_ui():
 _DASHBOARD_DIR = os.path.join(_SRC_ROOT, "dashboard")
 
 _COMPONENT_MAP: dict[str, str] = {
+    "sse-service":        "../../../frontend/dashboard-sse-service.js",
     "hook":               "hooks/useDashboardData.js",
     "api":                "api.js",
     "formatters":         "utils/formatters.js",

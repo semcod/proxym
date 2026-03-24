@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 206
-- **Lines**: 55288
-- **Functions**: 1972
-- **Classes**: 174
-- **Avg CC**: 4.5
-- **Critical (CC≥10)**: 177
+- **Files**: 210
+- **Lines**: 56569
+- **Functions**: 2061
+- **Classes**: 191
+- **Avg CC**: 4.6
+- **Critical (CC≥10)**: 203
 
 ## Architecture
 
@@ -17,8 +17,9 @@
 
 - `proxym_tools.py` — 90L, 9 methods, CC↑1
 
-### frontend/ (1 files, 6L, 0 functions)
+### frontend/ (2 files, 124L, 11 functions)
 
+- `dashboard-sse-service.js` — 118L, 11 methods, CC↑10
 - `proxym-dashboard.jsx` — 6L, 0 methods, CC↑0
 
 ### htmlcov/ (1 files, 735L, 65 functions)
@@ -97,21 +98,21 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (14 files, 3085L, 179 functions)
+### src/proxym/dashboard/ (15 files, 3295L, 189 functions)
 
-- `panel.jsx` — 96L, 7 methods, CC↑19
-- `_tickets_api.py` — 457L, 20 methods, CC↑17
+- `panel.jsx` — 107L, 7 methods, CC↑19
+- `_tickets_api.py` — 591L, 25 methods, CC↑18
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - `users.py` — 912L, 56 methods, CC↑13
-- _9 more files_
+- _10 more files_
 
-### src/proxym/dashboard/components/ (21 files, 9720L, 660 functions)
+### src/proxym/dashboard/components/ (21 files, 9974L, 691 functions)
 
-- `projects.jsx` — 996L, 69 methods, CC↑129
-- `tasks.jsx` — 1603L, 96 methods, CC↑120
-- `tickets.jsx` — 1449L, 87 methods, CC↑94
-- `tools.jsx` — 1563L, 110 methods, CC↑87
+- `projects.jsx` — 991L, 68 methods, CC↑129
+- `tasks.jsx` — 1697L, 111 methods, CC↑129
+- `tickets.jsx` — 1473L, 90 methods, CC↑94
+- `tools.jsx` — 1586L, 113 methods, CC↑87
 - `human.jsx` — 366L, 18 methods, CC↑65
 - _16 more files_
 
@@ -132,13 +133,13 @@
 - `HumanViewControls.jsx` — 67L, 1 methods, CC↑5
 - _2 more files_
 
-### src/proxym/dashboard/components/tasks/ (6 files, 403L, 11 functions)
+### src/proxym/dashboard/components/tasks/ (6 files, 462L, 21 functions)
 
+- `TasksPanelRefactored.jsx` — 136L, 16 methods, CC↑39
 - `TasksRecentJobs.jsx` — 81L, 1 methods, CC↑37
 - `TasksTable.jsx` — 95L, 1 methods, CC↑11
-- `TasksPanelRefactored.jsx` — 102L, 6 methods, CC↑10
+- `TasksViewControls.jsx` — 92L, 1 methods, CC↑11
 - `TasksBoard.jsx` — 34L, 1 methods, CC↑5
-- `TasksViewControls.jsx` — 67L, 1 methods, CC↑5
 - _1 more files_
 
 ### src/proxym/dashboard/components/tickets/ (5 files, 771L, 43 functions)
@@ -158,9 +159,9 @@
 - `BulkAutoFix.jsx` — 62L, 1 methods, CC↑15
 - _12 more files_
 
-### src/proxym/dashboard/hooks/ (1 files, 378L, 60 functions)
+### src/proxym/dashboard/hooks/ (1 files, 399L, 67 functions)
 
-- `useDashboardData.js` — 378L, 60 methods, CC↑17
+- `useDashboardData.js` — 399L, 67 methods, CC↑24
 
 ### src/proxym/dashboard/tickets/ (4 files, 962L, 63 functions)
 
@@ -173,13 +174,13 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1203L, 47 functions)
+### src/proxym/dashboard/tools/ (10 files, 1221L, 47 functions)
 
 - `_health.py` — 199L, 5 methods, CC↑28
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
 - `_autofix.py` — 243L, 5 methods, CC↑12
 - `_queue.py` — 205L, 8 methods, CC↑12
-- `_dispatch.py` — 78L, 2 methods, CC↑10
+- `_dispatch.py` — 96L, 2 methods, CC↑11
 - _5 more files_
 
 ### src/proxym/dashboard/tools/utils/ (3 files, 56L, 4 functions)
@@ -196,28 +197,32 @@
 - `delete_milestone.py` — 13L, 2 methods, CC↑1
 - `__init__.py` — 1L, 0 methods, CC↑0
 
-### src/proxym/domain/ (4 files, 519L, 21 functions)
+### src/proxym/domain/ (4 files, 612L, 21 functions)
 
-- `events.py` — 254L, 11 methods, CC↑7
-- `bus.py` — 145L, 6 methods, CC↑4
-- `setup.py` — 94L, 4 methods, CC↑2
+- `events.py` — 304L, 11 methods, CC↑7
+- `bus.py` — 154L, 6 methods, CC↑5
+- `setup.py` — 128L, 4 methods, CC↑2
 - `__init__.py` — 26L, 0 methods, CC↑0
 
-### src/proxym/domain/commands/ (3 files, 131L, 0 functions)
+### src/proxym/domain/commands/ (4 files, 159L, 0 functions)
 
-- `__init__.py` — 23L, 0 methods, CC↑0
+- `__init__.py` — 29L, 0 methods, CC↑0
 - `project_commands.py` — 69L, 0 methods, CC↑0
+- `setup_commands.py` — 22L, 0 methods, CC↑0
 - `task_commands.py` — 39L, 0 methods, CC↑0
 
-### src/proxym/domain/handlers/ (2 files, 370L, 12 functions)
+### src/proxym/domain/handlers/ (4 files, 660L, 31 functions)
 
 - `project_handler.py` — 359L, 12 methods, CC↑28
-- `__init__.py` — 11L, 0 methods, CC↑0
+- `setup_handler.py` — 172L, 14 methods, CC↑7
+- `task_handler.py` — 116L, 5 methods, CC↑5
+- `__init__.py` — 13L, 0 methods, CC↑0
 
-### src/proxym/domain/queries/ (2 files, 42L, 0 functions)
+### src/proxym/domain/queries/ (3 files, 56L, 0 functions)
 
 - `__init__.py` — 13L, 0 methods, CC↑0
 - `project_queries.py` — 29L, 0 methods, CC↑0
+- `setup_queries.py` — 14L, 0 methods, CC↑0
 
 ### src/proxym/mcp/ (11 files, 1357L, 46 functions)
 
@@ -252,9 +257,9 @@
 - `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 332L, 19 methods, CC↑9
 
-### src/proxym/tools/ (2 files, 961L, 36 functions)
+### src/proxym/tools/ (2 files, 984L, 37 functions)
 
-- `executor.py` — 389L, 17 methods, CC↑21
+- `executor.py` — 412L, 18 methods, CC↑21
 - `__init__.py` — 572L, 19 methods, CC↑10
 
 ### src/proxym/tools/adapters/ (9 files, 747L, 18 functions)
@@ -308,14 +313,25 @@
 - **modelOptions** (function, CC=23) ⚠ split
 - **ProjectsPanel** (function, CC=26) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
+- **useTasksData** (function, CC=22) ⚠ split
 - **TaskCardMeta** (function, CC=37) ⚠ split
 - **TaskJobBadge** (function, CC=25) ⚠ split
+- **TicketDispatchButton** (function, CC=24) ⚠ split
 - **TaskBulkEditBar** (function, CC=30) ⚠ split
 - **TaskTicketCard** (function, CC=18) ⚠ split
 - **QuickTaskCreator** (function, CC=31) ⚠ split
-- **TasksPanel** (function, CC=120) ⚠ split
+- **TasksPanel** (function, CC=129) ⚠ split
+- **view** (function, CC=18) ⚠ split
+- **setView** (function, CC=18) ⚠ split
+- **filterStatus** (function, CC=18) ⚠ split
+- **setFilterStatus** (function, CC=18) ⚠ split
+- **filterAgent** (function, CC=18) ⚠ split
+- **setFilterAgent** (function, CC=18) ⚠ split
+- **searchQuery** (function, CC=18) ⚠ split
+- **setSearchQuery** (function, CC=18) ⚠ split
 - **filtered** (function, CC=18) ⚠ split
 - **result** (function, CC=15) ⚠ split
+- **useTickets** (function, CC=18) ⚠ split
 - **TicketCard** (function, CC=42) ⚠ split
 - **SprintCard** (function, CC=19) ⚠ split
 - **TicketHistoryItem** (function, CC=42) ⚠ split
@@ -335,8 +351,20 @@
 - **HumanTaskPanel** (function, CC=65) ⚠ split
 - **EnvironmentsPanel** (function, CC=59) ⚠ split
 - **ToolsJobQueue** (function, CC=48) ⚠ split
+- **TasksPanelRefactored** (function, CC=39) ⚠ split
+- **view** (function, CC=23) ⚠ split
+- **setView** (function, CC=23) ⚠ split
+- **filterStatus** (function, CC=23) ⚠ split
+- **setFilterStatus** (function, CC=23) ⚠ split
+- **filterAgent** (function, CC=23) ⚠ split
+- **setFilterAgent** (function, CC=23) ⚠ split
+- **searchQuery** (function, CC=23) ⚠ split
+- **setSearchQuery** (function, CC=23) ⚠ split
+- **filtered** (function, CC=23) ⚠ split
+- **result** (function, CC=16) ⚠ split
 - **HumanJobsList** (function, CC=37) ⚠ split
 - **TasksRecentJobs** (function, CC=37) ⚠ split
+- **SetupPanel** (function, CC=36) ⚠ split
 - **VMsPanel** (function, CC=36) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
 - **useTicketFilters** (function, CC=31) ⚠ split
@@ -345,6 +373,7 @@
 - **enrich_project** (function, CC=28) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
+- **useDashboardData** (function, CC=24) ⚠ split
 - **TicketManager** (class, CC̄=4.6)
   - `_apply_filters` CC=22 ⚠ split
   - `update_ticket` CC=18 ⚠ split
@@ -367,10 +396,8 @@
 - **useEffect** (function, CC=19) ⚠ split
 - **useCallback** (function, CC=19) ⚠ split
 - **Dashboard** (function, CC=19) ⚠ split
-- **create_ticket** (function, CC=17) ⚠ split
-- **SetupPanel** (function, CC=17) ⚠ split
+- **create_ticket** (function, CC=18) ⚠ split
 - **DiagnosticActions** (function, CC=17) ⚠ split
-- **useDashboardData** (function, CC=17) ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
@@ -393,12 +420,12 @@
 ## Hotspots (High Fan-Out)
 
 - **TicketsPanel** — fan-out=56: Orchestrates 56 calls
-- **TasksPanel** — fan-out=45: Orchestrates 45 calls
+- **TasksPanel** — fan-out=46: Orchestrates 46 calls
+- **useDashboardData** — fan-out=44: Orchestrates 44 calls
 - **EnvironmentsPanel** — fan-out=42: Orchestrates 42 calls
-- **useDashboardData** — fan-out=39: Orchestrates 39 calls
+- **SetupPanel** — fan-out=36: Orchestrates 36 calls
+- **create_ticket** — fan-out=31: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
-- **ProjectFormUnified** — fan-out=31: Orchestrates 31 calls
-- **create_ticket** — fan-out=29: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 
 ## Refactoring Priorities
 
