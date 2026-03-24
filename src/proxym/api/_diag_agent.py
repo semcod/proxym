@@ -17,6 +17,15 @@ from proxym.config import get_settings
 from proxym.providers import TaskTier, cheapest_model
 
 
+def _find_conflicting_extensions(installed: list[str]) -> list[str]:
+    installed_lower = {ext.lower() for ext in installed}
+    return [ext for ext in CONFLICTING_EXTENSIONS if ext.lower() in installed_lower]
+
+
+def _settings_mentions_copilot(settings_text: str) -> bool:
+    return "copilot" in settings_text.lower()
+
+
 async def check_copilot_conflict() -> dict[str, Any]:
     """Detect GitHub Copilot / Copilot Chat extension conflicts."""
     result = {
@@ -40,10 +49,10 @@ async def check_copilot_conflict() -> dict[str, Any]:
         )
         if proc.returncode == 0:
             installed = [e.strip().lower() for e in proc.stdout.strip().splitlines()]
-            for ext in CONFLICTING_EXTENSIONS:
-                if ext.lower() in installed:
-                    result["has_conflict"] = True
-                    result["conflicting_extensions"].append(ext)
+            conflicting = _find_conflicting_extensions(installed)
+            if conflicting:
+                result["has_conflict"] = True
+                result["conflicting_extensions"].extend(conflicting)
 
         settings_proc = await asyncio.to_thread(
             subprocess.run,
@@ -52,8 +61,8 @@ async def check_copilot_conflict() -> dict[str, Any]:
             capture_output=True, text=True, timeout=10,
         )
         if settings_proc.returncode == 0:
-            settings_text = settings_proc.stdout.lower()
-            if "copilot" in settings_text:
+            settings_text = settings_proc.stdout
+            if _settings_mentions_copilot(settings_text):
                 result["details"]["copilot_in_settings"] = True
                 if not result["has_conflict"]:
                     result["has_conflict"] = True
@@ -104,7 +113,7 @@ async def check_agent_setup(base_url: str) -> dict[str, Any]:
         "name": "API key set",
         "pass": roo_config.get("details", {}).get("has_api_key", False),
         "detail": "API key present" if roo_config.get("details", {}).get("has_api_key")
-                  else "No API key — set PROXYM_API_KEY in .env",
+                  else "No API key — set PROXYM_API_KEY or AI_PROXY_MASTER_KEY in .env",
     })
     checks.append({
         "name": "Mode configs present",

@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T14:58:12Z'
+  analyzed_at: '2026-03-24T15:09:37Z'
   tool: code2llm
   stats:
     files: 208
-    lines: 53820
-    functions: 1924
+    lines: 53907
+    functions: 1933
     classes: 141
 health:
   cc_avg: 4.5
-  critical_count: 175
+  critical_count: 174
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -28,12 +28,12 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketsPanel
+    target: TicketDispatchTable
     value: 87
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketDispatchTable
+    target: TicketsPanel
     value: 87
     limit: 15
     severity: critical
@@ -48,18 +48,13 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: QuickCreateProject
-    value: 75
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: ProjectEditForm
-    value: 70
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
     target: HumanTaskPanel
     value: 65
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: QuickCreateProject
+    value: 61
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -76,6 +71,11 @@ health:
     target: TicketsPanel
     value: 56
     limit: 10
+    severity: critical
+  - type: cc_exceeded
+    target: ProjectEditForm
+    value: 52
+    limit: 15
     severity: critical
   - type: cc_exceeded
     target: ToolsJobQueue
@@ -1036,177 +1036,6 @@ modules:
   - name: unavailable
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/projects.jsx
-  lines: 1078
-  classes: 0
-  methods: 57
-  cc_max: 75
-  inbound_deps: 0
-  exports:
-  - name: useProjects
-    type: function
-    cc: 3
-  - name: refresh
-    type: function
-    cc: 3
-  - name: data
-    type: function
-    cc: 1
-  - name: kind
-    type: function
-    cc: 3
-  - name: path
-    type: function
-    cc: 3
-  - name: current
-    type: function
-    cc: 1
-  - name: MultiSelectSection
-    type: function
-    cc: 15
-    flag: split
-  - name: selectedSet
-    type: function
-    cc: 4
-  - name: selectedItems
-    type: function
-    cc: 4
-  - name: hasItems
-    type: function
-    cc: 4
-  - name: listContent
-    type: function
-    cc: 4
-  - name: value
-    type: function
-    cc: 9
-  - name: checked
-    type: function
-    cc: 1
-  - name: AssignmentBadge
-    type: function
-    cc: 1
-  - name: TicketTable
-    type: function
-    cc: 16
-    flag: split
-  - name: ProjectCard
-    type: function
-    cc: 26
-    flag: split
-    fan_out: 16
-  - name: projectKey
-    type: function
-    cc: 3
-  - name: assignedTools
-    type: function
-    cc: 3
-  - name: assignedEnvironments
-    type: function
-    cc: 5
-  - name: assignedLlms
-    type: function
-    cc: 5
-  - name: assignedUsers
-    type: function
-    cc: 5
-  - name: ticketCount
-    type: function
-    cc: 5
-  - name: envCount
-    type: function
-    cc: 5
-  - name: toolCount
-    type: function
-    cc: 5
-  - name: llmCount
-    type: function
-    cc: 5
-  - name: userCount
-    type: function
-    cc: 5
-  - name: handleToggleTickets
-    type: function
-    cc: 3
-  - name: handleDelete
-    type: function
-    cc: 3
-  - name: QuickCreateProject
-    type: function
-    cc: 75
-    flag: split
-    fan_out: 37
-  - name: loadOptions
-    type: function
-    cc: 12
-  - name: resetForm
-    type: function
-    cc: 1
-  - name: toolOptions
-    type: function
-    cc: 14
-  - name: seen
-    type: function
-    cc: 13
-  - name: nameValue
-    type: function
-    cc: 7
-  - name: modelOptions
-    type: function
-    cc: 24
-    flag: split
-  - name: userOptions
-    type: function
-    cc: 14
-  - name: handleCreate
-    type: function
-    cc: 7
-  - name: ProjectEditForm
-    type: function
-    cc: 70
-    flag: split
-    fan_out: 24
-  - name: handleSave
-    type: function
-    cc: 5
-  - name: ProjectsPanel
-    type: function
-    cc: 28
-    flag: split
-    fan_out: 26
-  - name: isProjectTicketsView
-    type: function
-    cc: 1
-  - name: loadProjectOptions
-    type: function
-    cc: 12
-  - name: syncProjectUrl
-    type: function
-    cc: 4
-  - name: url
-    type: function
-    cc: 2
-  - name: handleSelectProject
-    type: function
-    cc: 1
-  - name: handleEditProject
-    type: function
-    cc: 1
-  - name: handleCancelEdit
-    type: function
-    cc: 1
-  - name: handleProjectSaved
-    type: function
-    cc: 1
-  - name: editingProject
-    type: function
-    cc: 6
-  - name: stats
-    type: function
-    cc: 6
-  - name: projectCountSuffix
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/human.jsx
   lines: 366
   classes: 0
@@ -1268,6 +1097,195 @@ modules:
     type: function
     cc: 2
   - name: handleStartStop
+    type: function
+    cc: 2
+- path: src/proxym/dashboard/components/projects.jsx
+  lines: 1095
+  classes: 0
+  methods: 63
+  cc_max: 61
+  inbound_deps: 0
+  exports:
+  - name: useProjects
+    type: function
+    cc: 3
+  - name: refresh
+    type: function
+    cc: 3
+  - name: data
+    type: function
+    cc: 1
+  - name: body
+    type: function
+    cc: 3
+  - name: detail
+    type: function
+    cc: 3
+  - name: kind
+    type: function
+    cc: 3
+  - name: path
+    type: function
+    cc: 3
+  - name: current
+    type: function
+    cc: 1
+  - name: MultiSelectSection
+    type: function
+    cc: 15
+    flag: split
+  - name: selectedSet
+    type: function
+    cc: 4
+  - name: selectedItems
+    type: function
+    cc: 4
+  - name: hasItems
+    type: function
+    cc: 4
+  - name: listContent
+    type: function
+    cc: 4
+  - name: value
+    type: function
+    cc: 9
+  - name: checked
+    type: function
+    cc: 1
+  - name: AssignmentBadge
+    type: function
+    cc: 1
+  - name: TicketTable
+    type: function
+    cc: 16
+    flag: split
+  - name: ProjectCard
+    type: function
+    cc: 28
+    flag: split
+    fan_out: 17
+  - name: projectKey
+    type: function
+    cc: 3
+  - name: assignedTools
+    type: function
+    cc: 3
+  - name: assignedEnvironments
+    type: function
+    cc: 5
+  - name: assignedLlms
+    type: function
+    cc: 5
+  - name: assignedUsers
+    type: function
+    cc: 5
+  - name: ticketCount
+    type: function
+    cc: 5
+  - name: envCount
+    type: function
+    cc: 5
+  - name: toolCount
+    type: function
+    cc: 5
+  - name: llmCount
+    type: function
+    cc: 5
+  - name: userCount
+    type: function
+    cc: 5
+  - name: handleToggleTickets
+    type: function
+    cc: 3
+  - name: handleDelete
+    type: function
+    cc: 3
+  - name: handleEdit
+    type: function
+    cc: 2
+  - name: QuickCreateProject
+    type: function
+    cc: 61
+    flag: split
+    fan_out: 25
+  - name: toolOptions
+    type: function
+    cc: 13
+  - name: seen
+    type: function
+    cc: 13
+  - name: nameValue
+    type: function
+    cc: 7
+  - name: modelOptions
+    type: function
+    cc: 23
+    flag: split
+  - name: userOptions
+    type: function
+    cc: 13
+  - name: handleSave
+    type: function
+    cc: 7
+  - name: resetForm
+    type: function
+    cc: 1
+  - name: ProjectEditForm
+    type: function
+    cc: 52
+    flag: split
+    fan_out: 22
+  - name: environmentOptions
+    type: function
+    cc: 7
+  - name: toolOptionsSource
+    type: function
+    cc: 7
+  - name: modelOptionsSource
+    type: function
+    cc: 7
+  - name: userOptionsSource
+    type: function
+    cc: 7
+  - name: ProjectForm
+    type: function
+    cc: 2
+  - name: ProjectsPanel
+    type: function
+    cc: 25
+    flag: split
+    fan_out: 26
+  - name: isProjectTicketsView
+    type: function
+    cc: 1
+  - name: loadProjectOptions
+    type: function
+    cc: 9
+  - name: syncProjectUrl
+    type: function
+    cc: 4
+  - name: url
+    type: function
+    cc: 2
+  - name: handleSelectProject
+    type: function
+    cc: 1
+  - name: handleEditProject
+    type: function
+    cc: 1
+  - name: handleCancelEdit
+    type: function
+    cc: 1
+  - name: handleProjectSaved
+    type: function
+    cc: 1
+  - name: editingProject
+    type: function
+    cc: 6
+  - name: stats
+    type: function
+    cc: 6
+  - name: projectCountSuffix
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/environments.jsx
@@ -1409,7 +1427,7 @@ modules:
   classes: 0
   methods: 33
   cc_max: 36
-  inbound_deps: 24
+  inbound_deps: 25
   exports:
   - name: useVMSort
     type: function
@@ -2259,6 +2277,35 @@ modules:
     cc: 19
     flag: split
     fan_out: 15
+- path: src/proxym/dashboard/panel.jsx
+  lines: 96
+  classes: 0
+  methods: 7
+  cc_max: 19
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 19
+    flag: split
+  - name: useEffect
+    type: function
+    cc: 19
+    flag: split
+  - name: useCallback
+    type: function
+    cc: 19
+    flag: split
+  - name: Dashboard
+    type: function
+    cc: 19
+    flag: split
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
   lines: 457
   classes: 8
@@ -2639,35 +2686,6 @@ modules:
     type: function
     cc: 2
   - name: i
-    type: function
-    cc: 1
-- path: src/proxym/dashboard/panel.jsx
-  lines: 89
-  classes: 0
-  methods: 7
-  cc_max: 17
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 17
-    flag: split
-  - name: useEffect
-    type: function
-    cc: 17
-    flag: split
-  - name: useCallback
-    type: function
-    cc: 17
-    flag: split
-  - name: Dashboard
-    type: function
-    cc: 17
-    flag: split
-  - name: data
-    type: function
-    cc: 1
-  - name: root
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
@@ -4771,9 +4789,9 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 202
+  lines: 265
   classes: 0
-  methods: 8
+  methods: 11
   cc_max: 6
   inbound_deps: 0
   exports:
@@ -6399,9 +6417,6 @@ hotspots:
 - name: useDashboardData
   fan_out: 39
   note: Orchestrates 39 calls
-- name: QuickCreateProject
-  fan_out: 37
-  note: Orchestrates 37 calls
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
@@ -6418,6 +6433,9 @@ hotspots:
 - name: QuickTaskCreator
   fan_out: 27
   note: Orchestrates 27 calls
+- name: TicketDispatchTable
+  fan_out: 27
+  note: 27-way dispatch
 refactoring:
   priorities:
   - action: Split _enrich_project (CC=28 → target CC<10)
@@ -6436,14 +6454,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=36 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
     module: human.jsx
+  - action: Split VMsPanel (CC=36 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6468,18 +6486,18 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TicketCard (CC=42 → target CC<10)
+  - action: Split ProjectCard (CC=28 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
-  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    module: projects.jsx
+  - action: Split QuickCreateProject (CC=61 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    module: projects.jsx
+  - action: Split ProjectEditForm (CC=52 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
+    module: projects.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -6498,6 +6516,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.5
-  critical: 175
-  lines: 53820
+  critical: 174
+  lines: 53907
   note: Automated analysis

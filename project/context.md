@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 208
-- **Lines**: 53820
-- **Functions**: 1924
+- **Lines**: 53907
+- **Functions**: 1933
 - **Classes**: 141
 - **Avg CC**: 4.5
-- **Critical (CC≥10)**: 175
+- **Critical (CC≥10)**: 174
 
 ## Architecture
 
@@ -59,7 +59,7 @@
 
 - `__init__.py` — 398L, 20 methods, CC↑15
 
-### src/proxym/api/ (18 files, 2539L, 105 functions)
+### src/proxym/api/ (18 files, 2602L, 108 functions)
 
 - `_diag_providers.py` — 60L, 1 methods, CC↑19
 - `_diag_agent.py` — 221L, 3 methods, CC↑14
@@ -102,22 +102,22 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 3076L, 175 functions)
+### src/proxym/dashboard/ (13 files, 3083L, 175 functions)
 
 - `_projects_api.py` — 338L, 12 methods, CC↑28
+- `panel.jsx` — 96L, 7 methods, CC↑19
 - `_tickets_api.py` — 457L, 20 methods, CC↑17
-- `panel.jsx` — 89L, 7 methods, CC↑17
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 9825L, 653 functions)
+### src/proxym/dashboard/components/ (21 files, 9842L, 659 functions)
 
 - `tasks.jsx` — 1603L, 96 methods, CC↑120
 - `tickets.jsx` — 1449L, 87 methods, CC↑94
 - `tools.jsx` — 1563L, 110 methods, CC↑87
-- `projects.jsx` — 1078L, 57 methods, CC↑75
 - `human.jsx` — 366L, 18 methods, CC↑65
+- `projects.jsx` — 1095L, 63 methods, CC↑61
 - _16 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
@@ -308,15 +308,15 @@
 - **HealthTrends** (function, CC=15) ⚠ split
 - **ToolHealthPanel** (function, CC=76) ⚠ split
 - **ToolsPanel** (function, CC=57) ⚠ split
-- **MultiSelectSection** (function, CC=15) ⚠ split
-- **TicketTable** (function, CC=16) ⚠ split
-- **ProjectCard** (function, CC=26) ⚠ split
-- **QuickCreateProject** (function, CC=75) ⚠ split
-- **modelOptions** (function, CC=24) ⚠ split
-- **ProjectEditForm** (function, CC=70) ⚠ split
-- **ProjectsPanel** (function, CC=28) ⚠ split
 - **useHumanTasks** (function, CC=18) ⚠ split
 - **HumanTaskPanel** (function, CC=65) ⚠ split
+- **MultiSelectSection** (function, CC=15) ⚠ split
+- **TicketTable** (function, CC=16) ⚠ split
+- **ProjectCard** (function, CC=28) ⚠ split
+- **QuickCreateProject** (function, CC=61) ⚠ split
+- **modelOptions** (function, CC=23) ⚠ split
+- **ProjectEditForm** (function, CC=52) ⚠ split
+- **ProjectsPanel** (function, CC=25) ⚠ split
 - **EnvironmentsPanel** (function, CC=59) ⚠ split
 - **ToolsJobQueue** (function, CC=48) ⚠ split
 - **HumanJobsList** (function, CC=37) ⚠ split
@@ -346,14 +346,14 @@
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **BulkOperations** (function, CC=20) ⚠ split
 - **check_providers_config** (function, CC=19) ⚠ split
+- **useState** (function, CC=19) ⚠ split
+- **useEffect** (function, CC=19) ⚠ split
+- **useCallback** (function, CC=19) ⚠ split
+- **Dashboard** (function, CC=19) ⚠ split
 - **create_ticket** (function, CC=17) ⚠ split
 - **SetupPanel** (function, CC=17) ⚠ split
 - **DiagnosticActions** (function, CC=17) ⚠ split
 - **useDashboardData** (function, CC=17) ⚠ split
-- **useState** (function, CC=17) ⚠ split
-- **useEffect** (function, CC=17) ⚠ split
-- **useCallback** (function, CC=17) ⚠ split
-- **Dashboard** (function, CC=17) ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
@@ -379,9 +379,9 @@
 - **TasksPanel** — fan-out=45: Orchestrates 45 calls
 - **EnvironmentsPanel** — fan-out=42: Orchestrates 42 calls
 - **useDashboardData** — fan-out=39: Orchestrates 39 calls
-- **QuickCreateProject** — fan-out=37: Orchestrates 37 calls
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
 - **create_ticket** — fan-out=29: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
+- **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
 
 ## Refactoring Priorities
 
@@ -391,8 +391,8 @@
 | 2 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 3 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 4 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 5 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 6 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
 | 7 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
 | 8 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
 | 9 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |

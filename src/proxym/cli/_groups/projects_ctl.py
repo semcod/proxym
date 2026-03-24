@@ -6,6 +6,47 @@ import click
 from proxym.cli._groups._shared import make_args as _make_args
 from proxym.cli._client import print_json_if_yaml
 
+PROJECTS_ENDPOINT = "/dashboard/projects"
+
+
+def _list_projects(client):
+    response = client.get(PROJECTS_ENDPOINT)
+    data = response.json()
+    return (data if isinstance(data, list) else data.get("projects", [])), data
+
+
+def _resolve_project_id(client, project_ref):
+    projects, _ = _list_projects(client)
+    for project in projects:
+        if project.get("id") == project_ref or project.get("name") == project_ref:
+            return project.get("id")
+    return None
+
+
+def _build_project_update_payload(name, description, default_tool, environment_ids, tool_names, llm_names, user_ids):
+    payload: dict[str, object] = {}
+    if name is not None:
+        payload["name"] = name
+    if description is not None:
+        payload["description"] = description
+    if default_tool is not None:
+        payload["default_tool"] = default_tool or None
+
+    resolved_tool_names = list(tool_names)
+    if default_tool:
+        resolved_tool_names = list(dict.fromkeys([*resolved_tool_names, default_tool]))
+    if resolved_tool_names:
+        payload["tool_names"] = resolved_tool_names
+
+    if environment_ids:
+        payload["environment_ids"] = list(environment_ids)
+    if llm_names:
+        payload["llm_names"] = list(llm_names)
+    if user_ids:
+        payload["user_ids"] = list(user_ids)
+
+    return payload
+
 
 # ── Project group ─────────────────────────────────────────────
 
@@ -21,7 +62,7 @@ def project():
 @click.pass_context
 def project_list(ctx: click.Context, source_type, status):
     """List registered projects."""
-    from proxym.cli._client import make_client, print_json, print_table
+    from proxym.cli._client import make_client, print_table
     args = _make_args(ctx)
     params = {}
     if source_type:
@@ -30,7 +71,7 @@ def project_list(ctx: click.Context, source_type, status):
         params["status"] = status
 
     with make_client(args.proxy, args.key) as c:
-        r = c.get("/dashboard/projects", params=params)
+        r = c.get(PROJECTS_ENDPOINT, params=params)
         data = r.json()
 
     projects = data if isinstance(data, list) else data.get("projects", [])
@@ -84,7 +125,7 @@ def project_add(ctx: click.Context, path_or_url, git, ssh, name, tool):
         payload["path"] = path_or_url
 
     with make_client(args.proxy, args.key) as c:
-        r = c.post("/dashboard/projects", json=payload)
+        r = c.post(PROJECTS_ENDPOINT, json=payload)
         r.raise_for_status()
         data = r.json()
 
@@ -101,7 +142,7 @@ def project_scan(ctx: click.Context, directory):
     args = _make_args(ctx)
 
     with make_client(args.proxy, args.key) as c:
-        r = c.post("/dashboard/projects/scan", json={"directory": directory})
+        r = c.post(f"{PROJECTS_ENDPOINT}/scan", json={"directory": directory})
         r.raise_for_status()
         data = r.json()
 
@@ -121,7 +162,7 @@ def project_show(ctx: click.Context, project_id):
     args = _make_args(ctx)
 
     with make_client(args.proxy, args.key) as c:
-        r = c.get(f"/dashboard/projects/{project_id}")
+        r = c.get(f"{PROJECTS_ENDPOINT}/{project_id}")
         if r.status_code == 404:
             click.echo(f"  Project {project_id} not found.")
             return
@@ -143,6 +184,55 @@ def project_show(ctx: click.Context, project_id):
     print()
 
 
+@project.command(name="update")
+@click.argument("project_ref")
+@click.option("--name", default=None, help="New project name")
+@click.option("--description", default=None, help="New project description")
+@click.option("--tool", "default_tool", default=None, help="Primary tool")
+@click.option("--env", "environment_ids", multiple=True, help="Attach an environment ID (repeatable)")
+@click.option("--tool-name", "tool_names", multiple=True, help="Attach a tool name (repeatable)")
+@click.option("--llm", "llm_names", multiple=True, help="Attach an LLM name (repeatable)")
+@click.option("--user", "user_ids", multiple=True, help="Attach a user ID (repeatable)")
+@click.pass_context
+def project_update(ctx: click.Context, project_ref, name, description, default_tool, environment_ids, tool_names, llm_names, user_ids):
+    """Update a project by id or name."""
+    from proxym.cli._client import make_client
+    args = _make_args(ctx)
+
+    with make_client(args.proxy, args.key) as c:
+        project_id = _resolve_project_id(c, project_ref)
+
+        if not project_id:
+            click.echo(f"  Project '{project_ref}' not found.")
+            return
+
+        payload = _build_project_update_payload(
+            name=name,
+            description=description,
+            default_tool=default_tool,
+            environment_ids=environment_ids,
+            tool_names=tool_names,
+            llm_names=llm_names,
+            user_ids=user_ids,
+        )
+
+        if not payload:
+            click.echo("  No project fields provided to update.")
+            return
+
+        r = c.put(f"{PROJECTS_ENDPOINT}/{project_id}", json=payload)
+        if r.status_code == 404:
+            click.echo(f"  Project '{project_ref}' not found.")
+            return
+        r.raise_for_status()
+        data = r.json()
+
+    if print_json_if_yaml(args, data):
+        return
+
+    click.echo(f"  \u2705 Updated: {data['name']} ({data['id']})")
+
+
 @project.command(name="remove")
 @click.argument("project_id")
 @click.pass_context
@@ -152,7 +242,7 @@ def project_remove(ctx: click.Context, project_id):
     args = _make_args(ctx)
 
     with make_client(args.proxy, args.key) as c:
-        r = c.delete(f"/dashboard/projects/{project_id}")
+        r = c.delete(f"{PROJECTS_ENDPOINT}/{project_id}")
         if r.status_code == 404:
             click.echo(f"  Project {project_id} not found.")
             return
@@ -174,13 +264,7 @@ def project_task(ctx: click.Context, project_name, task_text, tool, priority, ti
 
     # Resolve project by name or id
     with make_client(args.proxy, args.key) as c:
-        r = c.get("/dashboard/projects")
-        projects = r.json() if isinstance(r.json(), list) else r.json().get("projects", [])
-        project_id = None
-        for p in projects:
-            if p["name"] == project_name or p["id"] == project_name:
-                project_id = p["id"]
-                break
+        project_id = _resolve_project_id(c, project_name)
 
         if not project_id:
             click.echo(f"  Project '{project_name}' not found.")

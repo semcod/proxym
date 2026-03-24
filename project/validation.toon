@@ -1,10 +1,10 @@
-# vallm batch | 378f | 246✓ 132✗
+# vallm batch | 378f | 244✓ 134✗
 
 SUMMARY:
   total: 378
-  passed: 246
-  failed: 132
-  success: 65.1%
+  passed: 244
+  failed: 134
+  success: 64.6%
 
 FILES:
   [json]
@@ -43,45 +43,9 @@ FILES:
       verdict: pass
       score: 1.00
   [python]
-    ✗ validate_refactoring.py
-      verdict: fail
-      score: 0.79
-      issues: 2
-        [error] python.import.resolvable: Module 'utils.main' not found@10
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
-    ✗ validate_human_task_refactoring.py
-      verdict: fail
-      score: 0.79
-      issues: 2
-        [error] python.import.resolvable: Module 'utils.main' not found@10
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
-    ✗ validate_tasks_panel_refactoring.py
-      verdict: fail
-      score: 0.79
-      issues: 2
-        [error] python.import.resolvable: Module 'utils.main' not found@10
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✓ test_refactoring.py
       verdict: pass
       score: 1.00
-    ✗ validate_dispatch_table_refactoring.py
-      verdict: fail
-      score: 0.79
-      issues: 2
-        [error] python.import.resolvable: Module 'utils.main' not found@10
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
-    ✗ validate_tool_health_refactoring.py
-      verdict: fail
-      score: 0.79
-      issues: 2
-        [error] python.import.resolvable: Module 'utils.main' not found@10
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
-    ✗ validate_tools_panel_refactoring.py
-      verdict: fail
-      score: 0.79
-      issues: 2
-        [error] python.import.resolvable: Module 'utils.main' not found@10
-        [error] python.import.resolvable: Module 'utils.validation_common' not found@11
     ✓ tests/test_browser_profiles.py
       verdict: pass
       score: 1.00
@@ -238,17 +202,6 @@ FILES:
     ✓ scripts/proxym-voice-chat.py
       verdict: pass
       score: 1.00
-    ✓ utils/validation_common.py
-      verdict: pass
-      score: 1.00
-    ✓ utils/__init__.py
-      verdict: pass
-      score: 1.00
-    ✗ utils/main.py
-      verdict: fail
-      score: 0.57
-      issues: 1
-        [error] python.import.resolvable: Module 'validation_common' not found@3
     ✓ project/examples/quickstart.py
       verdict: pass
       score: 1.00
@@ -847,7 +800,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: Dashboard: CC=17 exceeds limit 15@13
+        [warning] complexity.lizard_cc: Dashboard: CC=19 exceeds limit 15@13
     ✗ src/proxym/dashboard/components/voice.jsx
       verdict: review
       score: 0.71
@@ -936,18 +889,15 @@ FILES:
     ✗ src/proxym/dashboard/components/projects.jsx
       verdict: review
       score: 0.56
-      issues: 11
+      issues: 8
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@423
-        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@463
-        [warning] complexity.lizard_cc: (anonymous): CC=47 exceeds limit 15@480
-        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@497
-        [warning] complexity.lizard_length: (anonymous): 112 lines exceeds limit 100@538
-        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@673
-        [warning] complexity.lizard_cc: (anonymous): CC=47 exceeds limit 15@690
-        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@707
-        [warning] complexity.lizard_length: (anonymous): 112 lines exceeds limit 100@746
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@885
+        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@425
+        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@442
+        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@459
+        [warning] complexity.lizard_length: (anonymous): 139 lines exceeds limit 100@512
+        [warning] complexity.lizard_cc: (anonymous): CC=35 exceeds limit 15@709
+        [warning] complexity.lizard_length: (anonymous): 139 lines exceeds limit 100@709
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@883
     ✗ src/proxym/dashboard/components/home.jsx
       verdict: review
       score: 0.71
@@ -1220,12 +1170,12 @@ FAILED:
   ✗ validation-summary.toon: Unsupported file type
   ✗ DISPATCH_TABLE_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ Dockerfile.jetson: Unsupported file type
-  ✗ validate_refactoring.py: Validation fail
-  ✗ validate_human_task_refactoring.py: Validation fail
+  ✗ validate_refactoring.py: Error: [Errno 2] No such file or directory: 'validate_refactoring.py'
+  ✗ validate_human_task_refactoring.py: Error: [Errno 2] No such file or directory: 'validate_human_task_refactoring.py'
   ✗ Makefile: Unsupported file type
   ✗ tmp_python_validation.txt: Unsupported file type
   ✗ docker-compose.yml: Unsupported file type
-  ✗ validate_tasks_panel_refactoring.py: Validation fail
+  ✗ validate_tasks_panel_refactoring.py: Error: [Errno 2] No such file or directory: 'validate_tasks_panel_refactoring.py'
   ✗ VERSION: Unsupported file type
   ✗ TASKS_PANEL_REFACTORING_COMPLETE.md: Unsupported file type
   ✗ docker-compose.prod.yml: Unsupported file type
@@ -1235,12 +1185,12 @@ FAILED:
   ✗ CURRENT_STATUS_REPORT.md: Unsupported file type
   ✗ REFACTORING_GUIDE.md: Unsupported file type
   ✗ Dockerfile: Unsupported file type
-  ✗ validate_dispatch_table_refactoring.py: Validation fail
+  ✗ validate_dispatch_table_refactoring.py: Error: [Errno 2] No such file or directory: 'validate_dispatch_table_refactoring.py'
   ✗ REFACTORING_EXECUTION_SUMMARY.md: Unsupported file type
   ✗ .env.example: Unsupported file type
   ✗ README.md: Unsupported file type
-  ✗ validate_tool_health_refactoring.py: Validation fail
-  ✗ validate_tools_panel_refactoring.py: Validation fail
+  ✗ validate_tool_health_refactoring.py: Error: [Errno 2] No such file or directory: 'validate_tool_health_refactoring.py'
+  ✗ validate_tools_panel_refactoring.py: Error: [Errno 2] No such file or directory: 'validate_tools_panel_refactoring.py'
   ✗ traefik/traefik.yml: Unsupported file type
   ✗ quadlet/proxym.network: Unsupported file type
   ✗ quadlet/ollama.container: Unsupported file type
@@ -1281,7 +1231,9 @@ FAILED:
   ✗ project/analysis.toon: Unsupported file type
   ✗ project/duplication.toon: Unsupported file type
   ✗ toon/validation.txt: Unsupported file type
-  ✗ utils/main.py: Validation fail
+  ✗ utils/validation_common.py: Error: [Errno 2] No such file or directory: 'utils/validation_common.py'
+  ✗ utils/__init__.py: Error: [Errno 2] No such file or directory: 'utils/__init__.py'
+  ✗ utils/main.py: Error: [Errno 2] No such file or directory: 'utils/main.py'
   ✗ src/proxym/dashboard/panel.jsx: Validation review
   ✗ src/proxym/dashboard/components/voice.jsx: Validation review
   ✗ src/proxym/dashboard/components/diagnostics.jsx: Validation review

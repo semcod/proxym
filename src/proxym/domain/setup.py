@@ -1,0 +1,94 @@
+"""Domain setup — initialize CQRS buses with handlers.
+
+This module provides a lazy singleton for the command/query buses,
+ensuring they are initialized once and shared across CLI and API layers.
+"""
+
+from __future__ import annotations
+
+import structlog
+
+from proxym.domain.bus import CommandBus, QueryBus
+from proxym.domain.events import EventStore
+from proxym.domain.commands.project_commands import (
+    AddProjectCommand,
+    UpdateProjectCommand,
+    RemoveProjectCommand,
+    ScanDirectoryCommand,
+)
+from proxym.domain.queries.project_queries import (
+    ListProjectsQuery,
+    GetProjectQuery,
+    GetProjectTicketsQuery,
+)
+from proxym.domain.handlers.project_handler import (
+    ProjectCommandHandler,
+    ProjectQueryHandler,
+)
+
+logger = structlog.get_logger()
+
+# --- Singletons ---
+
+_command_bus: CommandBus | None = None
+_query_bus: QueryBus | None = None
+_event_store: EventStore | None = None
+
+
+def get_event_store() -> EventStore:
+    """Get or create the global event store."""
+    global _event_store
+    if _event_store is None:
+        from proxym.storage import DEFAULT_SQLITE_PATH
+        _event_store = EventStore(persist_path=DEFAULT_SQLITE_PATH)
+    return _event_store
+
+
+def get_command_bus() -> CommandBus:
+    """Get or create the global command bus with registered handlers."""
+    global _command_bus
+    if _command_bus is None:
+        store = get_event_store()
+        _command_bus = CommandBus(event_store=store)
+
+        # Get project registry (same lazy singleton pattern)
+        from proxym.dashboard._projects_api import _get_registry
+        registry = _get_registry()
+
+        # Register project command handler
+        handler = ProjectCommandHandler(registry, store)
+        _command_bus.register(AddProjectCommand, handler)
+        _command_bus.register(UpdateProjectCommand, handler)
+        _command_bus.register(RemoveProjectCommand, handler)
+        _command_bus.register(ScanDirectoryCommand, handler)
+
+        logger.info("command_bus_initialized", commands=_command_bus.registered_commands)
+
+    return _command_bus
+
+
+def get_query_bus() -> QueryBus:
+    """Get or create the global query bus with registered handlers."""
+    global _query_bus
+    if _query_bus is None:
+        _query_bus = QueryBus()
+
+        from proxym.dashboard._projects_api import _get_registry
+        registry = _get_registry()
+
+        handler = ProjectQueryHandler(registry)
+        _query_bus.register(ListProjectsQuery, handler)
+        _query_bus.register(GetProjectQuery, handler)
+        _query_bus.register(GetProjectTicketsQuery, handler)
+
+        logger.info("query_bus_initialized", queries=_query_bus.registered_queries)
+
+    return _query_bus
+
+
+def reset_buses() -> None:
+    """Reset buses (for testing)."""
+    global _command_bus, _query_bus, _event_store
+    _command_bus = None
+    _query_bus = None
+    _event_store = None

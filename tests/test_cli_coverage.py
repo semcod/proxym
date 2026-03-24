@@ -24,7 +24,7 @@ class TestCLIGroupsRegistered:
         r, cli = runner
         result = r.invoke(cli, ["--help"])
         for group in ["accounts", "vm", "browser", "vscode",
-                       "ticket", "sprint", "diagnose", "context", "tests"]:
+                       "ticket", "sprint", "project", "diagnose", "context", "tests"]:
             assert group in result.output, f"Missing CLI group: {group}"
 
     def test_ticket_subcommands(self, runner):
@@ -93,3 +93,10 @@ class TestCLIGroupsRegistered:
         assert result.exit_code == 0
         for sub in ["list", "assign", "sync", "snapshot"]:
             assert sub in result.output, f"Missing browser subcommand: {sub}"
+
+    def test_project_subcommands(self, runner):
+        r, cli = runner
+        result = r.invoke(cli, ["project", "--help"])
+        assert result.exit_code == 0
+        for sub in ["list", "add", "scan", "show", "update", "remove", "task"]:
+            assert sub in result.output, f"Missing project subcommand: {sub}"

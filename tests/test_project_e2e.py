@@ -184,6 +184,30 @@ class TestProjectHealth:
         r2 = client.post(f"/dashboard/projects/{project_id}/tickets", json={})
         assert r2.status_code == 400
 
+    def test_project_update_endpoint(self, client, tmp_path):
+        """Project update through PUT /dashboard/projects/{id}."""
+        proj = tmp_path / "editable-proj"
+        proj.mkdir()
+        (proj / "README.md").write_text("# editable\n")
+
+        created = client.post("/dashboard/projects", json={"path": str(proj), "name": "editable-proj"})
+        assert created.status_code == 200
+        project_id = created.json()["id"]
+
+        updated = client.put(f"/dashboard/projects/{project_id}", json={
+            "name": "editable-renamed",
+            "description": "updated description",
+            "default_tool": "aider",
+            "tool_names": ["aider", "vscode"],
+        })
+        assert updated.status_code == 200
+        data = updated.json()
+        assert data["name"] == "editable-renamed"
+        assert data["description"] == "updated description"
+        assert data["default_tool"] == "aider"
+        assert data["assigned_tools"] == ["aider", "vscode"]
+        assert data["project_key"] == project_id
+
 
 # ══════════════════════════════════════════════════════════════
 # 2. VSCODE CHAT — chat completions via proxy
@@ -250,7 +274,7 @@ class TestVSCodeChat:
 
         assert r.status_code == 200
         call_kwargs = mock_completion.call_args.kwargs
-        assert call_kwargs.get("temperature") == 0.0
+        assert call_kwargs.get("temperature") == pytest.approx(0.0)
         assert call_kwargs.get("max_tokens") == 50
 
     @patch("proxym.api.completions.litellm.acompletion", new_callable=AsyncMock)
@@ -435,7 +459,7 @@ class TestTaskExecution:
         # Verify final state
         final_sprint = client.get(f"/dashboard/sprints/{sprint['id']}").json()
         assert final_sprint["status"] == "completed"
-        assert final_sprint["progress_pct"] == 100.0
+        assert final_sprint["progress_pct"] == pytest.approx(100.0)
 
         final_ticket = client.get(f"/dashboard/tickets/{t['id']}").json()
         assert final_ticket["status"] == "done"

@@ -46,6 +46,7 @@ async def check_llm_proxy(base_url: str) -> dict[str, Any]:
                     result["url"] = proxy_url
                     result["internal_url"] = proxy_url
                     result["details"]["health"] = health_resp.json()
+                    result["details"].pop("error", None)
 
                     headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
                     models_resp = await client.get(f"{proxy_url}/v1/models", headers=headers)

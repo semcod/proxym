@@ -42,6 +42,12 @@ def clear_settings_cache():
     shared_mod._acct_mgr = _empty_acct
     shared_mod._vm_orch = VMOrchestrator()
     projects_mod._registry = ProjectRegistry()
+    # Reset CQRS domain buses so they re-bind to the fresh registry
+    try:
+        from proxym.domain.setup import reset_buses
+        reset_buses()
+    except Exception:
+        pass
     
     # Reset ToolExecutor singleton and stop any running worker
     from proxym.tools.executor import ToolExecutor, _JOBS_NAMESPACE
