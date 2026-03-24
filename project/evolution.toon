@@ -1,4 +1,4 @@
-# code2llm/evolution | 2067 func | 211f | 2026-03-24
+# code2llm/evolution | 2089 func | 214f | 2026-03-24
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/users.py
@@ -51,7 +51,7 @@ METRICS-TARGET:
   CC̄:          4.6 → ≤3.2
   max-CC:      129 → ≤20
   god-modules: 9 → 0
-  high-CC(≥15): 101 → ≤50
+  high-CC(≥15): 102 → ≤51
   hub-types:   0 → ≤0
 
 HISTORY:

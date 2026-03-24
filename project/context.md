@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 211
-- **Lines**: 56698
-- **Functions**: 2067
+- **Files**: 214
+- **Lines**: 56802
+- **Functions**: 2089
 - **Classes**: 191
 - **Avg CC**: 4.6
-- **Critical (CC≥10)**: 203
+- **Critical (CC≥10)**: 201
 
 ## Architecture
 
@@ -17,9 +17,9 @@
 
 - `proxym_tools.py` — 90L, 9 methods, CC↑1
 
-### frontend/ (2 files, 124L, 11 functions)
+### frontend/ (2 files, 135L, 13 functions)
 
-- `dashboard-sse-service.js` — 118L, 11 methods, CC↑10
+- `dashboard-sse-service.js` — 129L, 13 methods, CC↑9
 - `proxym-dashboard.jsx` — 6L, 0 methods, CC↑0
 
 ### htmlcov/ (1 files, 735L, 65 functions)
@@ -98,7 +98,7 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (15 files, 3306L, 189 functions)
+### src/proxym/dashboard/ (15 files, 3340L, 190 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
 - `_tickets_api.py` — 591L, 25 methods, CC↑18
@@ -124,22 +124,28 @@
 - `DiagInfrastructure.jsx` — 28L, 2 methods, CC↑10
 - `helpers.jsx` — 22L, 4 methods, CC↑4
 
-### src/proxym/dashboard/components/human/ (7 files, 477L, 19 functions)
+### src/proxym/dashboard/components/human/ (7 files, 340L, 19 functions)
 
 - `HumanJobsList.jsx` — 81L, 1 methods, CC↑37
 - `HumanTaskPanelRefactored.jsx` — 143L, 13 methods, CC↑15
-- `HumanTaskTable.jsx` — 95L, 1 methods, CC↑11
 - `HumanTaskBoard.jsx` — 34L, 1 methods, CC↑5
-- `HumanViewControls.jsx` — 67L, 1 methods, CC↑5
+- `HumanTaskTable.jsx` — 17L, 1 methods, CC↑3
+- `HumanTaskList.jsx` — 24L, 1 methods, CC↑2
 - _2 more files_
 
-### src/proxym/dashboard/components/tasks/ (6 files, 462L, 21 functions)
+### src/proxym/dashboard/components/shared/ (3 files, 358L, 19 functions)
+
+- `EditableTicketTable.jsx` — 210L, 9 methods, CC↑29
+- `ViewControls.jsx` — 103L, 3 methods, CC↑12
+- `TicketConstants.jsx` — 45L, 7 methods, CC↑2
+
+### src/proxym/dashboard/components/tasks/ (6 files, 300L, 21 functions)
 
 - `TasksPanelRefactored.jsx` — 136L, 16 methods, CC↑39
 - `TasksRecentJobs.jsx` — 81L, 1 methods, CC↑37
-- `TasksTable.jsx` — 95L, 1 methods, CC↑11
-- `TasksViewControls.jsx` — 92L, 1 methods, CC↑11
 - `TasksBoard.jsx` — 34L, 1 methods, CC↑5
+- `TasksTable.jsx` — 17L, 1 methods, CC↑3
+- `TasksList.jsx` — 24L, 1 methods, CC↑2
 - _1 more files_
 
 ### src/proxym/dashboard/components/tickets/ (5 files, 780L, 47 functions)
@@ -369,6 +375,7 @@
 - **useTicketFilters** (function, CC=31) ⚠ split
 - **ToolHealthPanelRefactored** (function, CC=31) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
+- **EditableTicketTable** (function, CC=29) ⚠ split
 - **enrich_project** (function, CC=28) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
@@ -432,15 +439,15 @@
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
 | 1 | Split enrich_project (CC=28 → target CC<10) | high | low |
-| 2 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
-| 3 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
-| 4 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 7 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
-| 8 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
-| 9 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
-| 10 | Split TaskBulkEditBar (CC=30 → target CC<10) | high | low |
+| 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
+| 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
+| 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 5 | Split VMsPanel (CC=36 → target CC<10) | high | low |
+| 6 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
+| 7 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
+| 8 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
+| 9 | Split TaskBulkEditBar (CC=30 → target CC<10) | high | low |
+| 10 | Split QuickTaskCreator (CC=31 → target CC<10) | high | low |
 
 ## Context for LLM
 

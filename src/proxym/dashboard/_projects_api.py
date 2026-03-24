@@ -36,6 +36,7 @@ def _get_registry():
         root = settings.projects_root
         if root:
             _registry.scan_directory(root)
+    if _registry is not None:
         _seed_workspace_project(_registry)
     return _registry
 
@@ -119,26 +120,33 @@ def _seed_workspace_project(registry) -> None:
     populated yet, the current workspace would otherwise look empty in the
     dashboard even though the repo is active.
     """
-    workspace_root = Path(__file__).resolve().parents[3]
-    if not workspace_root.exists() or not workspace_root.is_dir():
-        return
+    settings = get_settings()
+    candidate_paths = []
 
-    if registry.find_by_path(str(workspace_root)):
-        return
+    watch_dir = getattr(settings, "watch_dir", "")
+    if watch_dir:
+        candidate_paths.append(Path(watch_dir).expanduser())
 
-    has_project_markers = any(
-        (workspace_root / marker).exists()
-        for marker in (".git", "pyproject.toml", "package.json", "Cargo.toml")
-    )
-    if not has_project_markers:
-        return
+    candidate_paths.append(Path(__file__).resolve().parents[3])
 
-    registry.add(Project(
-        name=workspace_root.name,
-        source_type=SourceType.local,
-        source_path=str(workspace_root),
-        local_path=str(workspace_root),
-    ))
+    for workspace_root in candidate_paths:
+        try:
+            resolved_root = workspace_root.resolve()
+        except Exception:
+            resolved_root = workspace_root
+
+        if not resolved_root.exists() or not resolved_root.is_dir():
+            continue
+        if registry.find_by_path(str(resolved_root)):
+            return
+
+        registry.add(Project(
+            name=resolved_root.name or "workspace",
+            source_type=SourceType.local,
+            source_path=str(resolved_root),
+            local_path=str(resolved_root),
+        ))
+        return
 
 
 # --- Endpoints (delegate to CQRS buses) ---
