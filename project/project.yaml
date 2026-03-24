@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T17:21:47Z'
+  analyzed_at: '2026-03-24T18:53:54Z'
   tool: code2llm
   stats:
     files: 215
-    lines: 57639
-    functions: 2114
+    lines: 58003
+    functions: 2122
     classes: 205
 health:
   cc_avg: 4.6
-  critical_count: 204
+  critical_count: 207
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -33,12 +33,12 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketDispatchTable
+    target: TicketsPanel
     value: 87
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketsPanel
+    target: TicketDispatchTable
     value: 87
     limit: 15
     severity: critical
@@ -119,9 +119,9 @@ health:
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/projects.jsx
-  lines: 991
+  lines: 1070
   classes: 0
-  methods: 68
+  methods: 72
   cc_max: 129
   inbound_deps: 0
   exports:
@@ -183,8 +183,22 @@ modules:
     cc: 1
   - name: TicketTable
     type: function
-    cc: 16
+    cc: 26
     flag: split
+    fan_out: 14
+  - name: handleFieldChange
+    type: function
+    cc: 3
+  - name: handleHoursChange
+    type: function
+    cc: 2
+  - name: hours
+    type: function
+    cc: 19
+    flag: split
+  - name: isSaving
+    type: function
+    cc: 1
   - name: ProjectCard
     type: function
     cc: 28
@@ -1994,7 +2008,7 @@ modules:
     cc: 4
     fan_out: 13
 - path: src/proxym/domain/handlers/project_handler.py
-  lines: 359
+  lines: 362
   classes: 2
   methods: 12
   cc_max: 28
@@ -2009,7 +2023,7 @@ modules:
       fan_out: 15
   - name: ProjectQueryHandler
     type: class
-    cc_avg: 3.4
+    cc_avg: 3.6
   - name: enrich_project
     type: function
     cc: 28
@@ -2401,15 +2415,15 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_manager.py
-  lines: 387
+  lines: 464
   classes: 1
-  methods: 33
+  methods: 34
   cc_max: 22
   inbound_deps: 0
   exports:
   - name: TicketManager
     type: class
-    cc_avg: 4.6
+    cc_avg: 4.8
     methods:
     - name: _apply_filters
       cc: 22
@@ -2418,6 +2432,9 @@ modules:
       cc: 18
       flag: split
       fan_out: 12
+    - name: find_duplicates
+      cc: 11
+      fan_out: 15
     - name: _load
       cc: 18
       flag: split
@@ -2789,9 +2806,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 591
+  lines: 675
   classes: 8
-  methods: 25
+  methods: 26
   cc_max: 18
   inbound_deps: 9
   exports:
@@ -2832,6 +2849,9 @@ modules:
     flag: split
     fan_out: 31
   - name: ticket_board
+    type: function
+    cc: 1
+  - name: deduplicate_tickets
     type: function
     cc: 1
   - name: get_ticket
@@ -3220,6 +3240,16 @@ modules:
     - name: _call_llm
       cc: 4
       fan_out: 12
+- path: src/proxym/api/_diag_roo.py
+  lines: 121
+  classes: 0
+  methods: 4
+  cc_max: 13
+  inbound_deps: 2
+  exports:
+  - name: check_roo_cline_config
+    type: function
+    cc: 13
 - path: src/proxym/api/completions.py
   lines: 262
   classes: 0
@@ -3377,20 +3407,10 @@ modules:
   methods: 3
   cc_max: 13
   inbound_deps: 2
-- path: src/proxym/api/_diag_roo.py
-  lines: 115
-  classes: 0
-  methods: 4
-  cc_max: 12
-  inbound_deps: 2
-  exports:
-  - name: check_roo_cline_config
-    type: function
-    cc: 12
 - path: src/proxym/cli/tickets.py
-  lines: 307
+  lines: 351
   classes: 0
-  methods: 14
+  methods: 15
   cc_max: 12
   inbound_deps: 1
   exports:
@@ -3430,6 +3450,9 @@ modules:
   - name: cmd_sprint_delete
     type: function
     cc: 1
+  - name: cmd_ticket_dedup
+    type: function
+    cc: 12
   - name: cmd_board
     type: function
     cc: 6
@@ -4745,9 +4768,9 @@ modules:
       cc: 5
       fan_out: 12
 - path: src/proxym/cli/_groups/tickets_ctl.py
-  lines: 200
+  lines: 251
   classes: 0
-  methods: 13
+  methods: 14
   cc_max: 7
   inbound_deps: 0
   exports:
@@ -4774,6 +4797,9 @@ modules:
     type: function
     cc: 1
   - name: ticket_board
+    type: function
+    cc: 1
+  - name: ticket_dedup
     type: function
     cc: 1
   - name: sprint
@@ -6771,7 +6797,7 @@ modules:
     type: function
     cc: 0
 - path: services/vscode/entrypoint.sh
-  lines: 365
+  lines: 369
   classes: 0
   methods: 1
   cc_max: 0
@@ -7059,6 +7085,10 @@ hotspots:
     \  X"
 refactoring:
   priorities:
+  - action: Split enrich_project (CC=28 → target CC<10)
+    impact: high
+    effort: low
+    module: project_handler.py
   - action: Split _apply_runtime_health (CC=28 → target CC<10)
     impact: high
     effort: low
@@ -7079,10 +7109,6 @@ refactoring:
     impact: high
     effort: low
     module: vms.jsx
-  - action: Split enrich_project (CC=28 → target CC<10)
-    impact: high
-    effort: low
-    module: project_handler.py
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -7107,18 +7133,18 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split ToolCard (CC=26 → target CC<10)
+  - action: Split TicketCard (CC=42 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
-  - action: Split JobRow (CC=35 → target CC<10)
+    module: tickets.jsx
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
-  - action: Split JobDetailsPanel (CC=77 → target CC<10)
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
+    module: tickets.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7137,6 +7163,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.6
-  critical: 204
-  lines: 57639
+  critical: 207
+  lines: 58003
   note: Automated analysis

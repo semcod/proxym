@@ -397,16 +397,30 @@ class ToolExecutor:
             )
             updates: dict[str, Any] = {"last_execution": execution}
             ticket = mgr.get_ticket(job.ticket_id)
-            if (
-                job.status == JobStatus.DONE
-                and ticket is not None
-                and ticket.status in {
-                    TicketStatus.BACKLOG,
-                    TicketStatus.TODO,
-                    TicketStatus.IN_PROGRESS,
-                }
-            ):
-                updates["status"] = TicketStatus.IN_REVIEW.value
+            if ticket is not None:
+                if (
+                    job.status == JobStatus.DONE
+                    and ticket.status in {
+                        TicketStatus.BACKLOG,
+                        TicketStatus.TODO,
+                        TicketStatus.IN_PROGRESS,
+                    }
+                ):
+                    updates["status"] = TicketStatus.IN_REVIEW.value
+                elif job.status == JobStatus.FAILED and getattr(ticket, "tool", "") != "human":
+                    new_ticket_title = getattr(ticket, "title", "") or getattr(ticket, "task", "")[:50]
+                    human_payload = {
+                        "title": f"[Manual Intervention Required] {new_ticket_title}",
+                        "task": f"Automated job {job.id} for ticket {job.ticket_id} failed.\n\nError: {job.error}\n\nPlease fix the issue manually or adjust the code.",
+                        "project_id": getattr(ticket, "project_id", ""),
+                        "type": "bug",
+                        "priority": "high",
+                        "tool": "human",
+                    }
+                    try:
+                        mgr.create_ticket(human_payload)
+                    except Exception as hexc:
+                        logger.debug("create_human_ticket_failed", error=str(hexc))
             mgr.update_ticket(job.ticket_id, updates)
         except Exception as exc:
             logger.debug("sync_ticket_exec_failed", job_id=job.id, error=str(exc))
