@@ -421,16 +421,26 @@ _BUILTINS: list[ToolDefinition] = [
 
 # ── Registry ─────────────────────────────────────────────
 
+_TOOL_OVERRIDES_NAMESPACE = "tool_overrides"
+_TOOL_OVERRIDE_FIELDS = {"default_model", "default_instance", "description", "force_available"}
+
+
 class ToolRegistry:
     """Singleton registry of available development tools."""
 
     _instance: ToolRegistry | None = None
 
-    def __init__(self) -> None:
+    def __init__(self, persist_path: Path | None = None) -> None:
+        self._persist_path = persist_path
+        self._store: Any = None
+        if self._persist_path is not None:
+            from proxym.storage import SQLiteNamespaceStore
+            self._store = SQLiteNamespaceStore(self._persist_path)
         self._tools: dict[str, ToolDefinition] = {}
         for t in _BUILTINS:
             self._tools[t.name] = copy.copy(t)
         self._apply_env_overrides()
+        self._load_overrides()
         logger.info("tool_registry_init", count=len(self._tools),
                     available=len(self.list_available()))
 
@@ -455,10 +465,13 @@ class ToolRegistry:
                 logger.debug("tool_force_available", name=name)
 
     @classmethod
-    def get(cls) -> ToolRegistry:
+    def get(cls, persist_path: Path | None = None) -> ToolRegistry:
         """Return singleton instance."""
         if cls._instance is None:
-            cls._instance = cls()
+            if persist_path is None:
+                from proxym.storage import DEFAULT_SQLITE_PATH
+                persist_path = DEFAULT_SQLITE_PATH
+            cls._instance = cls(persist_path)
         return cls._instance
 
     def register(self, tool: ToolDefinition) -> None:
@@ -489,16 +502,62 @@ class ToolRegistry:
         return sorted(tools, key=lambda t: t.name)
 
     def update_tool(self, name: str, updates: dict[str, Any]) -> ToolDefinition | None:
-        """Update mutable fields of a tool definition. Returns updated tool or None."""
+        """Update mutable fields of a tool definition and persist. Returns updated tool or None."""
         tool = self._tools.get(name)
         if not tool:
             return None
-        allowed = {"default_model", "default_instance", "description", "force_available"}
+        persisted_keys = []
         for key, value in updates.items():
-            if key in allowed and hasattr(tool, key):
+            if key in _TOOL_OVERRIDE_FIELDS and hasattr(tool, key):
                 setattr(tool, key, value)
-        logger.info("tool_updated", name=name, updates=list(updates.keys()))
+                persisted_keys.append(key)
+        if persisted_keys:
+            self._save_overrides()
+        logger.info("tool_updated", name=name, updates=persisted_keys)
         return tool
+
+    # ── Persistence ───────────────────────────────────────────
+
+    def _load_overrides(self) -> None:
+        """Load user overrides from SQLite and apply on top of builtins."""
+        if self._store is None:
+            return
+        try:
+            data = self._store.load_namespace(_TOOL_OVERRIDES_NAMESPACE)
+            applied = 0
+            for tool_name, overrides in data.items():
+                tool = self._tools.get(tool_name)
+                if not tool or not isinstance(overrides, dict):
+                    continue
+                for key, value in overrides.items():
+                    if key in _TOOL_OVERRIDE_FIELDS and hasattr(tool, key):
+                        setattr(tool, key, value)
+                        applied += 1
+            if applied:
+                logger.info("tool_overrides_loaded", count=applied)
+        except Exception as exc:
+            logger.warning("tool_overrides_load_failed", error=str(exc))
+
+    def _save_overrides(self) -> None:
+        """Persist only user-changed fields (diff vs builtins) to SQLite."""
+        if self._persist_path is None:
+            return
+        if self._store is None:
+            from proxym.storage import SQLiteNamespaceStore
+            self._store = SQLiteNamespaceStore(self._persist_path)
+        builtin_map = {t.name: t for t in _BUILTINS}
+        overrides: dict[str, dict[str, Any]] = {}
+        for name, tool in self._tools.items():
+            builtin = builtin_map.get(name)
+            diff: dict[str, Any] = {}
+            for field_name in _TOOL_OVERRIDE_FIELDS:
+                current = getattr(tool, field_name, None)
+                default = getattr(builtin, field_name, None) if builtin else None
+                if current != default:
+                    diff[field_name] = current
+            if diff:
+                overrides[name] = diff
+        self._store.save_namespace(_TOOL_OVERRIDES_NAMESPACE, overrides)
 
     def list_available(self) -> list[ToolDefinition]:
         return self.list_tools(available_only=True)

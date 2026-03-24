@@ -26,16 +26,20 @@ RUN apt-get update && \
 COPY --from=builder /dist/*.whl /tmp/
 RUN pip install --no-cache-dir /tmp/*.whl && rm -rf /tmp/*.whl
 
+# Non-root user (create before chown)
+RUN id "proxy" &>/dev/null || useradd -m -s /bin/bash proxy
+RUN mkdir -p /home/proxy/.config/proxym/vms /home/proxy/.local/share/proxym/images /home/proxy/.local/share/proxym/overlays && \
+    chown -R proxy:proxy /home/proxy
+
 # Copy config
 COPY docker-compose.yml /app/
 COPY .env.example .env.example
 COPY frontend/ /app/frontend/
 RUN chown -R proxy:proxy /app/frontend/
 
-# Non-root user
-RUN id "proxy" &>/dev/null || useradd -m -s /bin/bash proxy
-RUN mkdir -p /home/proxy/.config/proxym/vms /home/proxy/.local/share/proxym/images /home/proxy/.local/share/proxym/overlays && \
-    chown -R proxy:proxy /home/proxy
+# Data directory (volume mount point) — must be writable by proxy user
+RUN mkdir -p /app/data && chown proxy:proxy /app/data
+
 ENV HOME=/home/proxy
 USER proxy
 

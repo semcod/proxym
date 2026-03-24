@@ -72,6 +72,9 @@ class ToolJob:
         }
 
 
+_JOBS_NAMESPACE = "tool_jobs"
+
+
 class ToolExecutor:
     """Async executor for tool jobs with a bounded queue."""
 
@@ -83,7 +86,61 @@ class ToolExecutor:
         self._max_concurrent = max_concurrent
         self._running = False
         self._worker_task: asyncio.Task | None = None
-        logger.info("tool_executor_init", max_concurrent=max_concurrent)
+        self._store: Any = None
+        self._init_store()
+        self._load_jobs()
+        logger.info("tool_executor_init", max_concurrent=max_concurrent,
+                    restored_jobs=len(self._jobs))
+
+    def _init_store(self) -> None:
+        try:
+            from proxym.storage import DEFAULT_SQLITE_PATH, SQLiteNamespaceStore
+            self._store = SQLiteNamespaceStore(DEFAULT_SQLITE_PATH)
+        except Exception:
+            self._store = None
+
+    def _load_jobs(self) -> None:
+        """Load completed/failed jobs from SQLite (history only, not re-queued)."""
+        if self._store is None:
+            return
+        try:
+            data = self._store.load_namespace(_JOBS_NAMESPACE)
+            for job_id, payload in data.items():
+                if not isinstance(payload, dict):
+                    continue
+                result_data = payload.pop("result", None)
+                result = None
+                if result_data and isinstance(result_data, dict):
+                    result = ToolResult(**{k: v for k, v in result_data.items()
+                                          if k in ToolResult.__dataclass_fields__})
+                status_str = payload.pop("status", "done")
+                job = ToolJob(
+                    **{k: v for k, v in payload.items()
+                       if k in ToolJob.__dataclass_fields__ and k != "status"},
+                    status=JobStatus(status_str),
+                )
+                job.result = result
+                self._jobs[job.id] = job
+        except Exception as exc:
+            logger.debug("jobs_load_failed", error=str(exc))
+
+    def _persist_job(self, job: ToolJob) -> None:
+        """Save a finished job to SQLite."""
+        if self._store is None or job.status not in (JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED):
+            return
+        try:
+            # Keep only last 200 jobs
+            all_finished = {jid: j for jid, j in self._jobs.items()
+                           if j.status in (JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED)}
+            if len(all_finished) > 200:
+                oldest = sorted(all_finished.values(), key=lambda j: j.created_at)[:len(all_finished) - 200]
+                for old in oldest:
+                    self._jobs.pop(old.id, None)
+                    all_finished.pop(old.id, None)
+            items = {jid: j.summary() for jid, j in all_finished.items()}
+            self._store.save_namespace(_JOBS_NAMESPACE, items)
+        except Exception as exc:
+            logger.debug("job_persist_failed", job_id=job.id, error=str(exc))
 
     @classmethod
     def get(cls) -> ToolExecutor:
@@ -248,6 +305,7 @@ class ToolExecutor:
             logger.info("tool_job_finished", job_id=job.id, status=job.status.value,
                        duration=f"{job.finished_at - job.started_at:.1f}s")
             self._sync_ticket_execution(job)
+            self._persist_job(job)
 
     def _sync_ticket_execution(self, job: ToolJob) -> None:
         """Write job status back to the ticket's last_execution field."""
