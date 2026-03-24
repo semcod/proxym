@@ -1,4 +1,4 @@
-# code2llm/evolution | 1828 func | 207f | 2026-03-24
+# code2llm/evolution | 1859 func | 207f | 2026-03-24
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/users.py
@@ -9,9 +9,9 @@ NEXT[10] (ranked by impact):
       WHY: CC=87 exceeds 15
       EFFORT: ~1h  IMPACT: 4872
 
-  [3] !! SPLIT-FUNC      TasksPanel  CC=82  fan=34
-      WHY: CC=82 exceeds 15
-      EFFORT: ~1h  IMPACT: 2788
+  [3] !! SPLIT-FUNC      TasksPanel  CC=104  fan=44
+      WHY: CC=104 exceeds 15
+      EFFORT: ~1h  IMPACT: 4576
 
   [4] !! SPLIT-FUNC      EnvironmentsPanel  CC=59  fan=42
       WHY: CC=59 exceeds 15
@@ -33,13 +33,13 @@ NEXT[10] (ranked by impact):
       WHY: CC=57 exceeds 15
       EFFORT: ~1h  IMPACT: 1140
 
-  [9] !! SPLIT-FUNC      ToolsJobQueue  CC=48  fan=16
-      WHY: CC=48 exceeds 15
-      EFFORT: ~1h  IMPACT: 768
+  [9] !! SPLIT-FUNC      QuickTaskCreator  CC=31  fan=27
+      WHY: CC=31 exceeds 15
+      EFFORT: ~1h  IMPACT: 837
 
-  [10] !! SPLIT-FUNC      TicketDetailPanel  CC=94  fan=8
-      WHY: CC=94 exceeds 15
-      EFFORT: ~1h  IMPACT: 752
+  [10] !! SPLIT-FUNC      VMsPanel  CC=36  fan=22
+      WHY: CC=36 exceeds 15
+      EFFORT: ~1h  IMPACT: 792
 
 
 RISKS[3]:
@@ -49,9 +49,9 @@ RISKS[3]:
 
 METRICS-TARGET:
   CC̄:          4.4 → ≤3.1
-  max-CC:      94 → ≤20
+  max-CC:      104 → ≤20
   god-modules: 8 → 0
-  high-CC(≥15): 64 → ≤32
+  high-CC(≥15): 67 → ≤33
   hub-types:   0 → ≤0
 
 HISTORY:
