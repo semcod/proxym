@@ -498,3 +498,65 @@ class TestDashboardRealEndpoints:
         # Should use functions, not const assignments for config
         assert "function _api()" in content or "const _api =" in content
         assert "APP_CONFIG" in content
+
+    def test_dashboard_layout_no_duplicate_tabs(self, client):
+        """/dashboard-layout.jsx should have unique tab IDs and unified tasks view.
+        
+        This prevents recurrence of duplicate tabs (human, tickets) that were
+        consolidated into the unified Tasks tab with agent filtering.
+        """
+        response = client.get("/dashboard-layout.jsx")
+        assert response.status_code == 200
+        content = response.text
+        
+        # Extract MAIN_TABS array using regex
+        import re
+        tabs_match = re.search(r'const MAIN_TABS = \[(.*?)\];', content, re.DOTALL)
+        assert tabs_match, "MAIN_TABS not found in layout.jsx"
+        tabs_content = tabs_match.group(1)
+        
+        # Extract all tab IDs
+        tab_ids = re.findall(r'id:\s*"([^"]+)"', tabs_content)
+        
+        # Check no duplicates
+        assert len(tab_ids) == len(set(tab_ids)), f"Duplicate tab IDs found: {tab_ids}"
+        
+        # Check unified tasks view: human and tickets should NOT be separate tabs
+        # (they are accessed via filter in TasksPanel or old URLs redirect via alias)
+        assert "human" not in tab_ids, "human tab should not exist (use Tasks with filter)"
+        assert "tickets" not in tab_ids, "tickets tab should not exist (unified with Tasks)"
+        
+        # system tab is allowed (separate panel, not a duplicate)
+        assert "system" in tab_ids, "system tab should exist"
+        
+        # tasks tab must exist
+        assert "tasks" in tab_ids, "tasks tab must exist (unified view)
+
+    def test_dashboard_layout_tabs_match_valid_set(self, client):
+        """MAIN_TABS IDs should match DASHBOARD_VALID_TABS in useDashboardData."""
+        import re
+        
+        # Get layout tabs
+        layout_resp = client.get("/dashboard-layout.jsx")
+        assert layout_resp.status_code == 200
+        layout_content = layout_resp.text
+        tabs_match = re.search(r'const MAIN_TABS = \[(.*?)\];', layout_content, re.DOTALL)
+        assert tabs_match
+        tab_ids = set(re.findall(r'id:\s*"([^"]+)"', tabs_match.group(1)))
+        
+        # Get valid tabs from useDashboardData
+        hook_resp = client.get("/dashboard-hook.js")
+        assert hook_resp.status_code == 200
+        hook_content = hook_resp.text
+        
+        # Extract DASHBOARD_VALID_TABS
+        valid_match = re.search(r'DASHBOARD_VALID_TABS = new Set\(\[(.*?)\]\)', hook_content, re.DOTALL)
+        assert valid_match, "DASHBOARD_VALID_TABS not found"
+        valid_ids = set(re.findall(r'"([^"]+)"', valid_match.group(1)))
+        
+        # Layout tabs should be subset of valid tabs
+        assert tab_ids.issubset(valid_ids), f"Layout has invalid tabs: {tab_ids - valid_ids}"
+        
+        # Check aliases exist for removed tabs (human, tickets -> tasks)
+        assert 'human: "tasks"' in hook_content or 'tickets: "tasks"' in hook_content, \
+            "Aliases for human/tickets should exist to redirect old URLs"

@@ -41,12 +41,12 @@ function Dashboard() {
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
         {data.tab === "tasks" && <TasksPanel />}
-        {data.tab === "human" && <HumanTaskPanel />}
-        {data.tab === "tickets" && <TicketsPanel />}
         {data.tab === "tools" && <ToolsPanel selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
         {data.tab === "environments" && <EnvironmentsPanel />}
         {data.tab === "users" && <UsersPanel />}
         {data.tab === "setup" && <SetupPanel />}
+        {data.tab === "human" && <HumanTaskPanel />}
+        {data.tab === "tickets" && <TicketsPanel />}
         {data.tab === "system" && <SystemPanel />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />

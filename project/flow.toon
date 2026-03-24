@@ -1,15 +1,26 @@
-# proxy/flow | 1806 func | 12 pipelines | 14 hub-types | 2026-03-23
+# proxy/flow | 1828 func | 12 pipelines | 15 hub-types | 2026-03-23
 
-PIPELINES[12] (Core:5, IO:1, Refactor:1, Unknown:5):
-  Src [Unknown]: Path | None → Any
-              → sync_from_git_log(repo_path:Path | None) → list[User] CC=14   mutation ▶
-              → _collect_git_authors_from_objects(git_dir:Path) → list[tuple[str, str]] CC=17   mutation  !!
-              → _iter_git_starting_shas(git_dir:Path) → list[str] CC=10   IO
-              → add(project:Project) → Project          CC=2    pure
-              → log_call() → Callable                   CC=1    mutation
-              → _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any] CC=6    pure
-              → _truncate(value:Any, max_len:int) → Any CC=9    pure ■
-              PURITY: 3/7 pure  BOTTLENECK: _collect_git_authors_from_objects(CC=17)
+PIPELINES[12] (Core:4, IO:2, NLP:1, Refactor:1, Unknown:4):
+  Src [IO]: Path | None → bool
+              → sync_from_git_log(repo_path:Path | None) → list[User] CC=6    pure ▶
+              → _sync_git_users_from_repo(cwd:Path, git_dir:Path) → list[User] CC=2    pure
+              → _collect_git_authors_from_objects(git_dir:Path) → list[tuple[str, str]] CC=7    mutation
+              → _iter_git_starting_shas(git_dir:Path) → list[str] CC=2    pure
+              → _read_git_ref(git_dir:Path, ref_name:str) → str | None CC=2    pure
+              → _read_packed_git_ref(git_dir:Path, ref_name:str) → str | None CC=5    IO
+              → _parse_packed_git_ref_line(line:str, ref_name:str) → str | None CC=7    pure
+              → _is_git_sha(value:str) → bool           CC=3    pure ■
+              PURITY: 6/8 pure  BOTTLENECK: _collect_git_authors_from_objects(CC=7)
+
+  Src [NLP]: Path | None → bool
+              → __init__(persist_path:Path | None)      CC=4    mutation ▶
+              → _discover_git_user() → User | None      CC=4    pure
+              → _read_git_identity() → tuple[str, str]  CC=3    pure
+              → _read_git_identity_from_repo() → tuple[str, str] CC=3    pure
+              → _resolve_git_repo_root() → Path | None  CC=3    pure
+              → _resolve_git_root_candidate(candidate:Path) → Path | None CC=6    pure
+              → _git_binary_available() → bool          CC=1    pure ■
+              PURITY: 6/7 pure  BOTTLENECK: _resolve_git_root_candidate(CC=6)
 
   Src [IO]: Request → Any
               → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
@@ -103,14 +114,6 @@ PIPELINES[12] (Core:5, IO:1, Refactor:1, Unknown:5):
               → count_complexity(file_path:str) → dict  CC=6    IO ■
               PURITY: 2/5 pure  BOTTLENECK: run_validation(CC=9)
 
-  Core [Core]: ? → dict
-              → main()                                  CC=1    pure ▶
-              → run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str) CC=9    IO
-              → print_complexity_analysis(files:list, base_path:str) CC=4    IO
-              → count_complexity(file_path:str) → dict  CC=6    IO ■
-              PURITY: 2/5 pure  BOTTLENECK: run_validation(CC=9)
-
 
 TRANSFORMS (fan-out ≥10):
   TicketsPanel()                                          fan=56   !! mutation-heavy
@@ -134,35 +137,68 @@ CONTRACTS:
     sync_from_git_log(repo_path:Path | None) → list[User]
       IN:  repo_path:Path | None
       OUT: list[User]
-      SIDE-EFFECT: pure
+
+    _sync_git_users_from_repo(cwd:Path, git_dir:Path) → list[User]
+      IN:  cwd:Path, git_dir:Path
+      OUT: list[User]
 
     _collect_git_authors_from_objects(git_dir:Path) → list[tuple[str, str]]
       IN:  git_dir:Path
       OUT: list[tuple[str, str]]
       SIDE-EFFECT: pure
-      SMELL: CC=17 → split
 
     _iter_git_starting_shas(git_dir:Path) → list[str]
       IN:  git_dir:Path
       OUT: list[str]
+
+    _read_git_ref(git_dir:Path, ref_name:str) → str | None
+      IN:  git_dir:Path, ref_name:str
+      OUT: str | None
+
+    _read_packed_git_ref(git_dir:Path, ref_name:str) → str | None
+      IN:  git_dir:Path, ref_name:str
+      OUT: str | None
       SIDE-EFFECT: IO(read_text)
 
-    add(project:Project) → Project
-      IN:  project:Project
-      OUT: Project
+    _parse_packed_git_ref_line(line:str, ref_name:str) → str | None
+      IN:  line:str, ref_name:str
+      OUT: str | None
 
-    log_call() → Callable
+    _is_git_sha(value:str) → bool
+      IN:  value:str
+      OUT: bool
+
+  Pipeline: Src
+    __init__(persist_path:Path | None)
+      IN:  persist_path:Path | None
+      OUT: None
+      SIDE-EFFECT: mutates self.users, self._persist_path, self._store
+
+    _discover_git_user() → User | None
       IN:  ()
-      OUT: Callable
-      SIDE-EFFECT: pure
+      OUT: User | None
 
-    _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any]
-      IN:  args:tuple, kwargs:dict, include:bool
-      OUT: dict[str, Any]
+    _read_git_identity() → tuple[str, str]
+      IN:  ()
+      OUT: tuple[str, str]
 
-    _truncate(value:Any, max_len:int) → Any
-      IN:  value:Any, max_len:int
-      OUT: Any
+    _read_git_identity_from_repo() → tuple[str, str]
+      IN:  ()
+      OUT: tuple[str, str]
+
+    _resolve_git_repo_root() → Path | None
+      IN:  ()
+      OUT: Path | None
+      INVARIANT: all entities exist in analysis
+
+    _resolve_git_root_candidate(candidate:Path) → Path | None
+      IN:  candidate:Path
+      OUT: Path | None
+      INVARIANT: all entities exist in analysis
+
+    _git_binary_available() → bool
+      IN:  ()
+      OUT: bool
 
   Pipeline: Src
     chat_completions(request:Request, x_task_tier:str | None)
@@ -449,59 +485,35 @@ CONTRACTS:
       OUT: dict
       SIDE-EFFECT: IO(open, f.readlines)
 
-  Pipeline: Core
-    main()
-      IN:  ()
-      OUT: None
 
-    run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_text:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print_complexity_analysis(files:list, base_path:str)
-      IN:  files:list, base_path:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    count_complexity(file_path:str) → dict
-      IN:  file_path:str
-      OUT: dict
-      SIDE-EFFECT: IO(open, f.readlines)
-
-
-DATA_TYPES (by cross-function usage) [746 annotated, 54 inferred / 1806 functions]:
-  str                  consumed:431 produced:66   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [768 annotated, 54 inferred / 1828 functions]:
+  str                  consumed:444 produced:66   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:35  produced:119  !! HUB-TYPE → split interface
-  str | None           consumed:110 produced:9    !! HUB-TYPE → split interface
-  bool                 consumed:18  produced:40   !! HUB-TYPE → split interface
+  str | None           consumed:111 produced:14   !! HUB-TYPE → split interface
+  bool                 consumed:18  produced:41   !! HUB-TYPE → split interface
   int                  consumed:51  produced:4    !! HUB-TYPE → split interface
   click.Context        consumed:51  produced:0    !! HUB-TYPE → split interface
   dict                 consumed:29  produced:18   !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:36 
-  list[str]            consumed:18  produced:20   !! HUB-TYPE → split interface
+  list[str]            consumed:19  produced:21   !! HUB-TYPE → split interface
+  Path                 consumed:29  produced:1    !! HUB-TYPE → split interface
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  Path                 consumed:21  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  Path | None          consumed:6   produced:7  
+  Path | None          consumed:7   produced:8  
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  dict[str, str]       consumed:5   produced:5  
+  list                 consumed:10  produced:0    !! HUB-TYPE → split interface
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
-    str → 431 consumers → split into:
+    str → 444 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 35 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 110 consumers → split into:
+    str | None → 111 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     bool → 18 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -511,29 +523,32 @@ DATA_TYPES (by cross-function usage) [746 annotated, 54 inferred / 1806 function
       - (analyze consumers to suggest sub-interfaces)
     dict → 29 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    list[str] → 18 consumers → split into:
+    list[str] → 19 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    Path → 29 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     float → 27 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    Path → 21 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[str] | None → 13 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     Request → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, validate_jsx_component, count_complexity, print_validation_header, print_component_validation, print_complexity_analysis, print_class_validation, print_summary_footer
-  Cache:     ct, get, post, put, r, apiCall, r, _callLLM, res, stored_list
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
-  Pure:      main, main, main, main, main, main, check_voice_deps, run_validation_main, cli, serve
+  IO:        main, install_voice_deps, main, validate_jsx_component, count_complexity, print_validation_header, print_component_validation, print_complexity_analysis, print_class_validation, print_summary_footer
+  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, _get_registry
+  Pure:      main, main, main, check_voice_deps, main, main, run_validation_main, cli, serve, status
 
   PIPELINE PURITY:
-    Src             █░░░ 42% pure
+    Src             ███░ 75% pure
+    Src             ███░ 85% pure
     Src             ██░░ 71% pure
     Src             ██░░ 71% pure
     Src             ███░ 85% pure
@@ -543,5 +558,4 @@ SIDE_EFFECTS:
     Src             ██░░ 66% pure
     Src             ██░░ 66% pure
     Src             ██░░ 50% pure
-    Core            █░░░ 40% pure
     Core            █░░░ 40% pure

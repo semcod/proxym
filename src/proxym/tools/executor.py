@@ -305,7 +305,7 @@ class ToolExecutor:
                 environment_tool_instance=environment_tool_instance_payload,
                 started_at=job.started_at,
                 finished_at=job.finished_at,
-                duration_s=round(job.finished_at - job.started_at, 2) if job.started_at else 0,
+                duration_s=round(job.finished_at - job.started_at, 2) if job.finished_at else None,
                 error=job.error,
                 files_changed=files,
                 stdout_tail=stdout_tail,

@@ -1,10 +1,10 @@
-# vallm batch | 375f | 244✓ 131✗
+# vallm batch | 376f | 245✓ 131✗
 
 SUMMARY:
-  total: 375
-  passed: 244
+  total: 376
+  passed: 245
   failed: 131
-  success: 65.1%
+  success: 65.2%
 
 FILES:
   [json]
@@ -79,6 +79,11 @@ FILES:
     ✓ tests/test_browser_profiles.py
       verdict: pass
       score: 1.00
+    ✓ tests/test_sqlite_persistence.py
+      verdict: pass
+      score: 0.98
+      issues: 1
+        [warning] complexity.cyclomatic: TestSharedSQLiteFile has cyclomatic complexity 16 (max: 15)@301
     ✓ tests/test_chat.py
       verdict: pass
       score: 1.00
@@ -335,11 +340,9 @@ FILES:
       score: 1.00
     ✓ src/proxym/dashboard/users.py
       verdict: pass
-      score: 0.96
-      issues: 3
-        [warning] complexity.cyclomatic: _collect_git_authors_from_objects has cyclomatic complexity 17 (max: 15)@464
+      score: 0.98
+      issues: 1
         [warning] complexity.maintainability: Low maintainability index: 0.0 (threshold: 20)
-        [warning] complexity.lizard_cc: _collect_git_authors_from_objects: CC=17 exceeds limit 15@464
     ✓ src/proxym/dashboard/__init__.py
       verdict: pass
       score: 1.00
@@ -826,7 +829,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: Dashboard: CC=16 exceeds limit 15@13
+        [warning] complexity.lizard_cc: Dashboard: CC=19 exceeds limit 15@13
     ✗ src/proxym/dashboard/components/voice.jsx
       verdict: review
       score: 0.71

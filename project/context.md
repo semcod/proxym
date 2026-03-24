@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 207
-- **Lines**: 51460
-- **Functions**: 1806
+- **Lines**: 51944
+- **Functions**: 1828
 - **Classes**: 140
 - **Avg CC**: 4.4
-- **Critical (CC≥10)**: 162
+- **Critical (CC≥10)**: 156
 
 ## Architecture
 
@@ -47,11 +47,11 @@
 
 - `entrypoint.sh` — 333L, 1 methods, CC↑0
 
-### src/proxym/ (5 files, 782L, 26 functions)
+### src/proxym/ (5 files, 788L, 26 functions)
 
 - `main.py` — 224L, 2 methods, CC↑11
 - `ctl.py` — 273L, 15 methods, CC↑7
-- `storage.py` — 130L, 6 methods, CC↑6
+- `storage.py` — 136L, 6 methods, CC↑6
 - `config.py` — 152L, 3 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
@@ -72,7 +72,7 @@
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (16 files, 2147L, 104 functions)
+### src/proxym/cli/ (16 files, 2151L, 105 functions)
 
 - `smart_defaults.py` — 109L, 4 methods, CC↑13
 - `tickets.py` — 307L, 14 methods, CC↑12
@@ -102,16 +102,16 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 2736L, 149 functions)
+### src/proxym/dashboard/ (13 files, 2843L, 170 functions)
 
+- `panel.jsx` — 70L, 7 methods, CC↑19
 - `_tickets_api.py` — 456L, 20 methods, CC↑17
-- `users.py` — 808L, 35 methods, CC↑17
-- `panel.jsx` — 67L, 7 methods, CC↑16
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
+- `users.py` — 912L, 56 methods, CC↑13
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 8731L, 599 functions)
+### src/proxym/dashboard/components/ (21 files, 8734L, 599 functions)
 
 - `tickets.jsx` — 1449L, 87 methods, CC↑94
 - `tools.jsx` — 1529L, 108 methods, CC↑87
@@ -163,9 +163,9 @@
 - `BulkAutoFix.jsx` — 62L, 1 methods, CC↑15
 - _12 more files_
 
-### src/proxym/dashboard/hooks/ (1 files, 301L, 41 functions)
+### src/proxym/dashboard/hooks/ (1 files, 298L, 41 functions)
 
-- `useDashboardData.js` — 301L, 41 methods, CC↑8
+- `useDashboardData.js` — 298L, 41 methods, CC↑8
 
 ### src/proxym/dashboard/tickets/ (4 files, 960L, 63 functions)
 
@@ -337,16 +337,14 @@
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **BulkOperations** (function, CC=20) ⚠ split
 - **check_providers_config** (function, CC=19) ⚠ split
+- **useState** (function, CC=19) ⚠ split
+- **useEffect** (function, CC=19) ⚠ split
+- **useCallback** (function, CC=19) ⚠ split
+- **Dashboard** (function, CC=19) ⚠ split
 - **create_ticket** (function, CC=17) ⚠ split
 - **SetupPanel** (function, CC=17) ⚠ split
 - **DiagnosticActions** (function, CC=17) ⚠ split
-- **UserManager** (class, CC̄=6.8)
-  - `_collect_git_authors_from_objects` CC=17 ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
-- **useState** (function, CC=16) ⚠ split
-- **useEffect** (function, CC=16) ⚠ split
-- **useCallback** (function, CC=16) ⚠ split
-- **Dashboard** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
