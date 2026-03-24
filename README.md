@@ -32,6 +32,9 @@
 - **Voice Chat Interface** — natural language management via DSL + LLM fallback, optional STT/TTS
 - **MCP Self-Server** — exposes proxym management as LLM tools at `/mcp/self/tools/*`
 - **Docker + Podman + Quadlet** — development, production, and systemd-native deployments
+- **SQLite persistence** — all dashboard data (tickets, accounts, projects, environments, users) persists to a single SQLite file; configurable via `PROXYM_DATA_DIR`
+- **Tool dispatch & LLM fallback** — assign AI tools (aider, claude-code, etc.) to tickets; when binaries are unavailable, auto-fallback to LLM execution via OpenRouter
+- **Dashboard UI** — 16-tab React dashboard at `/dashboard-ui` for projects, tickets, tools, environments, users, and observability
 
 ## Quick Start
 
@@ -51,6 +54,8 @@ cp .env.example .env
 # Edit .env with your API keys
 docker compose up -d
 ```
+
+All dashboard data persists to the `proxym-data` Docker volume (`/app/data/proxym.sqlite`).
 
 ### Option C: Jetson Orin
 
@@ -295,6 +300,30 @@ proxym serve --port 4001        # custom port
 proxym status                   # system overview (costs, budget, VMs)
 proxym models                   # list all available models with pricing
 
+# Projects
+proxym project scan ~/github/wronai  # auto-detect and register projects
+proxym project list                  # list registered projects
+proxym project add /path/to/project  # add a single project
+
+# Tickets & task management
+proxym ticket add "fix the router bug" -p proxym
+proxym ticket add "add tests" -p proxym -t aider --priority high --type test
+proxym ticket list              # list all tickets
+proxym ticket board             # kanban board view
+
+# One-command task dispatch
+proxym do "napraw crash w /health" --on proxym
+proxym do "refaktoruj router" --on proxym --with claude-code
+proxym do "add tests" --dry-run # preview plan without executing
+proxym fix "bug description" --on proxym       # shortcut for --type bug
+proxym refactor "split module" --on proxym     # shortcut for --type refactor
+
+# Tool management & job queue
+proxym tools list               # registered AI tools
+proxym tools dispatch --ticket TKT-001 --tool aider
+proxym q                        # job queue status (shortcut)
+proxym tools jobs --status done # filter jobs by status
+
 # Accounts
 proxym accounts list            # list all accounts
 proxym accounts add --name Work --provider anthropic --api-key sk-ant-...
@@ -316,11 +345,20 @@ proxym browser assign default-release --account abc123
 proxym browser sync windsurf-work
 proxym browser snapshot windsurf-work
 
+# Observability
+proxym obs logs                 # recent logs from ring buffer
+proxym obs errors               # error summary
+proxym obs health               # system health check
+proxym obs repair --from-logs   # auto-diagnose & fix via LLM
+
 # Interactive chat (DSL first, LLM fallback)
 proxym chat                     # text mode
 proxym chat --voice              # microphone input (Whisper STT)
 proxym chat --tts                # text-to-speech responses
 proxym chat --voice --tts        # full voice loop
+
+# Dashboard
+proxym web                      # open dashboard in browser
 ```
 
 ### Chat DSL Examples
@@ -344,8 +382,14 @@ Customize DSL patterns: copy `src/proxym/cli/dsl.yaml` to `~/.config/proxym/dsl.
 # Unit tests (no external services needed)
 pytest tests/ --ignore=tests/test_e2e.py -v
 
+# SQLite persistence tests (21 tests, all managers)
+pytest tests/test_sqlite_persistence.py -v
+
 # E2E tests (mock LiteLLM, no real API calls)
 pytest tests/test_e2e.py -v -m e2e
+
+# GUI tests (FastAPI TestClient)
+pytest tests/gui/ -v
 
 # All tests with coverage
 pytest tests/ -v --cov=proxym --cov-report=html
@@ -383,11 +427,14 @@ proxym/
 │   ├── router/
 │   │   ├── __init__.py      # Content analyzer (tier classification)
 │   │   └── strategy.py      # Router + cost ledger + fallbacks
+│   ├── storage.py           # SQLiteNamespaceStore (persistence backend)
 │   ├── cache/__init__.py    # Delta context buffer
 │   ├── middleware/__init__.py # Auth + cost tracking
 │   ├── watch/__init__.py    # File watcher client
 │   ├── accounts/__init__.py # Account manager (multi-provider vault)
-│   ├── dashboard/__init__.py # REST API for dashboard + CLI
+│   ├── dashboard/           # REST API for dashboard + CLI
+│   ├── tools/adapters/      # Tool adapters (aider, claude-code, LLM fallback)
+│   ├── projects/__init__.py # Project registry with SQLite persistence
 │   ├── cli/
 │   │   ├── dsl.py           # DSL parser (regex pattern matching)
 │   │   ├── chat.py          # Interactive chat command
@@ -417,6 +464,8 @@ proxym/
 │   ├── test_dsl.py              # DSL pattern matching tests (35)
 │   ├── test_chat.py             # Chat formatter tests (8)
 │   ├── test_self_mcp.py         # MCP self-server tests (8)
+│   ├── test_sqlite_persistence.py # SQLite persistence tests (21)
+│   ├── test_tool_health.py      # Tool health check tests
 │   ├── test_dashboard*.py       # Dashboard API tests
 │   └── test_e2e.py              # Full HTTP API tests
 ├── docker-compose.yml       # Development (proxy + redis + ollama)

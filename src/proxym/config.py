@@ -59,6 +59,7 @@ class Settings(BaseSettings):
         default_factory=lambda: {
             "cheap": "claude-haiku-4-5-20251001",
             "balanced": "claude-sonnet-4-6",
+            "smart": "claude-sonnet-4-6",
             "premium": "claude-opus-4-6",
             "free": "gemini/gemini-2.5-pro",
             "local": "ollama/qwen2.5-coder:7b",

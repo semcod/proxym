@@ -31,6 +31,16 @@ proxym status
 
 Domyślny adres: `http://localhost:4000`. Konfiguracja w `.env` lub `--proxy URL`.
 
+### Persystencja danych
+
+Wszystkie dane dashboardu (tickety, sprinty, projekty, konta, środowiska, użytkownicy) są zapisywane w jednym pliku SQLite:
+
+```
+~/.local/share/proxym/proxym.sqlite
+```
+
+W Dockerze ustaw `PROXYM_DATA_DIR=/app/data` aby dane trafiały na zamontowany wolumen `proxym-data`.
+
 ---
 
 ## 1. Uruchomienie serwera

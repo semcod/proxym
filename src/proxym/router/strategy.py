@@ -43,16 +43,81 @@ class CostLedger:
     """In-memory cost ledger with Redis persistence.
 
     Tracks spend per day and month.  Call ``record()`` after each completion.
+    When *redis_url* is provided (or ``REDIS_URL`` is set), spend counters are
+    persisted as Redis keys with automatic TTL-based expiry:
+
+    - ``proxym:cost:day:YYYY-MM-DD``  (TTL 48 h)
+    - ``proxym:cost:month:YYYY-MM``   (TTL 35 d)
+
+    Falls back to pure in-memory tracking when Redis is unreachable.
     """
 
-    def __init__(self, daily_limit: float = 5.0, monthly_limit: float = 60.0):
+    _KEY_PREFIX = "proxym:cost"
+    _DAY_TTL = 48 * 3600       # 48 hours
+    _MONTH_TTL = 35 * 86400    # 35 days
+
+    def __init__(
+        self,
+        daily_limit: float = 5.0,
+        monthly_limit: float = 60.0,
+        redis_url: str | None = None,
+    ):
         self.daily_limit = daily_limit
         self.monthly_limit = monthly_limit
         self._daily_spend: float = 0.0
         self._monthly_spend: float = 0.0
         self._day_key: str = ""
         self._month_key: str = ""
+        self._redis = self._connect_redis(redis_url)
         self._rotate_keys()
+
+    @staticmethod
+    def _connect_redis(redis_url: str | None):
+        """Try to connect to Redis; return client or *None*."""
+        url = redis_url
+        if not url:
+            return None
+        try:
+            import redis as _redis
+            client = _redis.Redis.from_url(url, decode_responses=True, socket_connect_timeout=2)
+            client.ping()
+            logger.info("cost_ledger_redis_connected", url=url)
+            return client
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("cost_ledger_redis_unavailable", url=url, err=str(exc))
+            return None
+
+    def _redis_day_key(self) -> str:
+        return f"{self._KEY_PREFIX}:day:{self._day_key}"
+
+    def _redis_month_key(self) -> str:
+        return f"{self._KEY_PREFIX}:month:{self._month_key}"
+
+    def _load_from_redis(self) -> None:
+        """Hydrate in-memory counters from Redis."""
+        if not self._redis:
+            return
+        try:
+            day_val = self._redis.get(self._redis_day_key())
+            month_val = self._redis.get(self._redis_month_key())
+            if day_val is not None:
+                self._daily_spend = float(day_val)
+            if month_val is not None:
+                self._monthly_spend = float(month_val)
+        except Exception:  # noqa: BLE001
+            pass
+
+    def _save_to_redis(self) -> None:
+        """Persist current counters to Redis with TTL."""
+        if not self._redis:
+            return
+        try:
+            pipe = self._redis.pipeline(transaction=False)
+            pipe.set(self._redis_day_key(), f"{self._daily_spend:.8f}", ex=self._DAY_TTL)
+            pipe.set(self._redis_month_key(), f"{self._monthly_spend:.8f}", ex=self._MONTH_TTL)
+            pipe.execute()
+        except Exception:  # noqa: BLE001
+            pass
 
     def _rotate_keys(self) -> None:
         today = time.strftime("%Y-%m-%d")
@@ -63,6 +128,7 @@ class CostLedger:
         if month != self._month_key:
             self._month_key = month
             self._monthly_spend = 0.0
+        self._load_from_redis()
 
     def can_spend(self, estimated_usd: float) -> bool:
         self._rotate_keys()
@@ -76,6 +142,7 @@ class CostLedger:
         self._rotate_keys()
         self._daily_spend += actual_usd
         self._monthly_spend += actual_usd
+        self._save_to_redis()
 
     @property
     def daily_remaining(self) -> float:

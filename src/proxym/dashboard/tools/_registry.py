@@ -45,6 +45,19 @@ async def tools_summary() -> dict[str, Any]:
     }
 
 
+@router.put("/{tool_name}")
+async def update_tool(tool_name: str, body: dict[str, Any] | None = None) -> dict[str, Any]:
+    """Update a tool's mutable fields (default_model, default_instance, description, force_available)."""
+    if not body:
+        raise HTTPException(400, "Request body required")
+    reg = ToolRegistry.get()
+    tool = reg.update_tool(tool_name, body)
+    if not tool:
+        raise HTTPException(404, f"Tool '{tool_name}' not found")
+    env_registry = get_environment_registry()
+    return _tool_payload(tool, env_registry)
+
+
 # NOTE: Dynamic route MUST be registered last (after queue_router etc.).
 @router.get("/{tool_name}")
 async def get_tool(tool_name: str) -> dict[str, Any]:

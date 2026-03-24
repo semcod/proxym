@@ -113,9 +113,12 @@ async def _llm_fallback_execute(
     settings = get_settings()
     t0 = time.monotonic()
 
-    # Resolve model: override → tool default → balanced alias
-    model_alias = model_override or "balanced"
+    # Resolve model: override → "balanced" fallback, then resolve alias
+    model_alias = model_override if model_override else "balanced"
     resolved_model = settings.resolve_model_alias(model_alias)
+    # If alias didn't resolve (returned same string), try "balanced" as safety net
+    if resolved_model == model_alias and model_alias not in ("balanced", "cheap", "premium", "free", "local"):
+        resolved_model = settings.resolve_model_alias("balanced")
 
     system_prompt = _TOOL_SYSTEM_PROMPTS.get(tool_name, _TOOL_SYSTEM_PROMPTS["browser"])
     if mode:

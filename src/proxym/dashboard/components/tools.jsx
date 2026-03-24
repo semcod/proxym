@@ -191,20 +191,30 @@ function useTools() {
 
 // ── ToolCard ────────────────────────────────────────────────
 
-function ToolCard({ tool, isSelected, onSelect }) {
+const MODEL_ALIASES = ["smart", "balanced", "cheap", "premium", "free", "local"];
+
+function ToolCard({ tool, isSelected, onSelect, onRefresh }) {
   const catClass = CATEGORY_COLORS[tool.category] || CATEGORY_COLORS.custom;
   
   const handleCardClick = () => {
     onSelect(tool.name);
   };
 
+  const handleModelChange = async (e) => {
+    e.stopPropagation();
+    const newModel = e.target.value;
+    await put(`/dashboard/tools/${tool.name}`, { default_model: newModel });
+    if (onRefresh) onRefresh();
+  };
+
   return (
-    <button
-      type="button"
+    <div
       onClick={handleCardClick}
-      className={`bg-white border rounded-lg p-4 hover:shadow-sm transition-shadow text-left w-full ${
+      className={`bg-white border rounded-lg p-4 hover:shadow-sm transition-shadow text-left w-full cursor-pointer ${
         isSelected ? 'border-blue-400 bg-blue-50' : 'border-gray-200'
       }`}
+      role="button"
+      tabIndex={0}
       aria-pressed={isSelected}
       aria-label={`Tool ${tool.name}${isSelected ? ' (selected)' : ''}: ${tool.description}`}
     >
@@ -231,6 +241,28 @@ function ToolCard({ tool, isSelected, onSelect }) {
           {tool.modes.map(m => (
             <span key={m} className="text-xs bg-indigo-50 text-indigo-600 px-1.5 py-0.5 rounded">{m}</span>
           ))}
+        </div>
+      )}
+      {tool.name !== "human" && (
+        <div className="mt-2 flex items-center gap-2">
+          <span className="text-xs text-gray-400">LLM:</span>
+          <select
+            value={tool.default_model || ""}
+            onChange={handleModelChange}
+            onClick={(e) => e.stopPropagation()}
+            className="text-xs px-1.5 py-0.5 rounded border border-orange-200 bg-orange-50 text-orange-700 cursor-pointer"
+            title="Default LLM model alias for this tool"
+          >
+            <option value="">— none —</option>
+            {MODEL_ALIASES.map(a => (
+              <option key={a} value={a}>{a}</option>
+            ))}
+          </select>
+          {tool.default_model && !MODEL_ALIASES.includes(tool.default_model) && (
+            <span className="text-[10px] text-orange-500 truncate max-w-[120px]" title={tool.default_model}>
+              {tool.default_model}
+            </span>
+          )}
         </div>
       )}
       {tool.environment && (
@@ -265,7 +297,7 @@ function ToolCard({ tool, isSelected, onSelect }) {
       {tool.binary && (
         <div className="mt-1 text-xs text-gray-400">binary: <code className="bg-gray-50 px-1 rounded">{tool.binary}</code></div>
       )}
-    </button>
+    </div>
   );
 }
 
@@ -1244,7 +1276,7 @@ function ToolHealthPanel() {
                 </div>
                 <div className="flex items-center gap-2">
                   {isHuman ? (
-                    <span className="text-xs text-gray-500">Manual handoff — use the Human tab for ticket management</span>
+                    <span className="text-xs text-gray-500">Manual handoff — use the Tasks tab for ticket management</span>
                   ) : (
                     <>
                       <span className="text-xs text-gray-500">LLM Provider:</span>
@@ -1313,7 +1345,7 @@ function ToolHealthPanel() {
 
               {isHuman && (
                 <div className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
-                  Use the Human tab to create human tasks for tokens, installs, approvals, onboarding clicks, or provider account setup.
+                  Use the Tasks tab to create human tasks for tokens, installs, approvals, onboarding clicks, or provider account setup.
                 </div>
               )}
             </div>
@@ -1424,6 +1456,7 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
               tool={t} 
               isSelected={selectedTool === t.name}
               onSelect={setSelectedTool}
+              onRefresh={refresh}
             />
           ))}
           {unavailable.map(t => (
@@ -1432,6 +1465,7 @@ function ToolsPanel({ selectedTool, setSelectedTool }) {
               tool={t} 
               isSelected={selectedTool === t.name}
               onSelect={setSelectedTool}
+              onRefresh={refresh}
             />
           ))}
         </div>

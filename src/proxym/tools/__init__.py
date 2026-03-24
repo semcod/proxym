@@ -488,6 +488,18 @@ class ToolRegistry:
             tools = [t for t in tools if t.is_available]
         return sorted(tools, key=lambda t: t.name)
 
+    def update_tool(self, name: str, updates: dict[str, Any]) -> ToolDefinition | None:
+        """Update mutable fields of a tool definition. Returns updated tool or None."""
+        tool = self._tools.get(name)
+        if not tool:
+            return None
+        allowed = {"default_model", "default_instance", "description", "force_available"}
+        for key, value in updates.items():
+            if key in allowed and hasattr(tool, key):
+                setattr(tool, key, value)
+        logger.info("tool_updated", name=name, updates=list(updates.keys()))
+        return tool
+
     def list_available(self) -> list[ToolDefinition]:
         return self.list_tools(available_only=True)
 

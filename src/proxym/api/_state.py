@@ -25,6 +25,7 @@ def get_router() -> Router:
         ledger = CostLedger(
             daily_limit=settings.daily_budget_usd,
             monthly_limit=settings.monthly_budget_usd,
+            redis_url=settings.redis_url,
         )
         _router = Router(
             available_providers=providers,

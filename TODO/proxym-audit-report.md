@@ -36,17 +36,17 @@ Projekt proxym jest w bardzo dobrym stanie architektonicznym. Na podstawie anali
 
 **P0 — Krytyczne:**
 
-1. **`.toonignore` nadal nie dodany** — każda analiza code2llm generuje 6 fałszywych alarmów z `htmlcov/`. To 5-minutowa poprawka blokująca czystą metrykę.
+1. **`.toonignore` nadal nie dodany** — ✅ DONE — `.toonignore` dodany: `htmlcov/`, `*.min.js`, `*.bak`, `__pycache__/`, `services/vscode/`, `TODO/`.
 
-2. **`dashboard/__init__.py` = 660L god-module** — analysis.toon raportuje 🔴 GOD. Ma 10 klas i 39 metod, max CC=13. Trzeba rozbić na pod-routery (accounts, vms, costs, tickets, system).
+2. **`dashboard/__init__.py` = 660L god-module** — ✅ DONE — rozbite na pod-moduły (35L, sub-routery: `_accounts`, `_vms`, `_costs`, `_tickets_api`, `_system`, `_projects_api`, `_environments_api`, `_users_api`).
 
 3. **Brak walidacji że VS Code Web faktycznie wyświetla listę projektów z folderu** — `VSCODE_PROJECT_PATH` jest konfigurowalne, ale nie ma testu E2E sprawdzającego czy po zmianie ścieżki projekty są widoczne w VS Code Web file explorer.
 
 **P1 — Ważne:**
 
-4. **`list_tickets` CC=17** — przekracza limit 15. Do refaktoryzacji: wydzielić filtrowanie do osobnej funkcji.
+4. **`list_tickets` CC=17** — ✅ DONE — `_apply_filters()` extracted in `_manager.py`; `TicketFilter` class in `TicketManagerRefactored.py`.
 
-5. **`chat_completions` CC=17** — j.w. — wydzielić logikę fallbacków i error handling.
+5. **`chat_completions` CC=17** — ✅ DONE — split into `_try_providers()`, `_handle_provider_error()`, `_format_response()` in `completions.py`.
 
 6. **VoiceChat CC=68/70** — dwa duplikaty (TODO/ i src/) — usunąć stary z TODO/, zrefaktoryzować nowy.
 
@@ -56,9 +56,9 @@ Projekt proxym jest w bardzo dobrym stanie architektonicznym. Na podstawie anali
 
 8. **Brak automatycznych smoke testów** sprawdzających czy cały stack (proxy + vscode + redis) działa po `make up`.
 
-9. **Brak integracji z aider i claude code** jako narzędziami w systemie tickets — ToolAssignment istnieje, ale nie ma executora.
+9. **Brak integracji z aider i claude code** — ✅ DONE — adaptery w `src/proxym/tools/adapters/`, LLM fallback via OpenRouter, `ToolExecutor` daemon z kolejką jobów.
 
-10. **Brak listowania projektów z wybranego folderu** w dashboardzie — dashboard nie wyświetla dostępnych projektów z `VSCODE_PROJECT_PATH` / `projects_root`.
+10. **Brak listowania projektów z wybranego folderu** — ✅ DONE — `ProjectRegistry` z persystencją SQLite, `GET /dashboard/projects`, dashboard Projects tab, CLI `proxym project scan/list/add`.
 
 ---
 
@@ -404,26 +404,26 @@ Na podstawie audytu, oto rekomendowane tickety:
 | ID | Tytuł | Typ | Priorytet | Narzędzie | Opis |
 |---|---|---|---|---|---|
 | T-801 | Dodaj `.toonignore` | fix | critical | aider | `htmlcov/`, `services/`, `*.min.js` |
-| T-802 | Rozbij `dashboard/__init__.py` | refactoring | critical | claude-code | 660L → 5 plików po ~130L |
-| T-803 | Dodaj `GET /dashboard/projects` | feature | high | vscode | Listuj projekty z folderu |
-| T-804 | Refaktor `list_tickets` CC=17 | refactoring | high | aider | Wydziel filtrowanie |
-| T-805 | Refaktor `chat_completions` CC=17 | refactoring | high | aider | Wydziel fallback logic |
+| T-802 | ~~Rozbij `dashboard/__init__.py`~~ ✅ | refactoring | critical | claude-code | DONE — 35L, rozbite na sub-moduły |
+| T-803 | ~~Dodaj `GET /dashboard/projects`~~ ✅ | feature | high | vscode | DONE — ProjectRegistry + API + UI |
+| T-804 | ~~Refaktor `list_tickets` CC=17~~ ✅ | refactoring | high | aider | DONE — _apply_filters extracted |
+| T-805 | ~~Refaktor `chat_completions` CC=17~~ ✅ | refactoring | high | aider | DONE — split into helper functions |
 | T-806 | Usuń duplikat VoiceChat z TODO/ | fix | medium | vscode | Stary plik CC=68 |
-| T-807 | Test smoke: `test_tool_health.py` | test | high | claude-code | Docker, proxy, vscode, providers |
-| T-808 | Test: `test_project_listing.py` | test | high | vscode | Listowanie projektów z folderu |
-| T-809 | Executor narzędzi dla ticketów | feature | medium | claude-code | Uruchom aider/claude-code na ticket |
-| T-810 | CI: GitHub Actions lint+test | infra | medium | vscode | Na push: pytest unit |
+| T-807 | ~~Test smoke: `test_tool_health.py`~~ ✅ | test | high | claude-code | DONE — tests/test_tool_health.py |
+| T-808 | ~~Test: `test_project_listing.py`~~ ✅ | test | high | vscode | DONE — covered by test_projects.py (scan, CRUD, persistence) |
+| T-809 | ~~Executor narzędzi dla ticketów~~ ✅ | feature | medium | claude-code | DONE — ToolExecutor + adapters + LLM fallback |
+| T-810 | ~~CI: GitHub Actions lint+test~~ ✅ | infra | medium | vscode | DONE — .github/workflows/proxym-ci.yml |
 
 ### Sprint 9 — Multi-tool orchestration
 
 | ID | Tytuł | Typ | Priorytet | Narzędzie | Opis |
 |---|---|---|---|---|---|
-| T-901 | Aider integration adapter | feature | high | claude-code | `proxym tool run aider --ticket T-801` |
-| T-902 | Claude Code integration adapter | feature | high | claude-code | `proxym tool run claude-code --ticket T-802` |
-| T-903 | Tool executor daemon | feature | high | vscode | Watch tickets, auto-dispatch to tool |
-| T-904 | Dashboard: Project browser tab | feature | medium | vscode | UI do przeglądania i przełączania projektów |
-| T-905 | E2E: full stack smoke test | test | high | claude-code | `make test-smoke` → proxy+vscode+chat |
-| T-906 | Redis persistence for CostLedger | feature | medium | aider | Koszty przeżywają restart |
+| T-901 | ~~Aider integration adapter~~ ✅ | feature | high | claude-code | DONE — AiderAdapter w tools/adapters/ |
+| T-902 | ~~Claude Code integration adapter~~ ✅ | feature | high | claude-code | DONE — ClaudeCodeAdapter + LLM fallback |
+| T-903 | ~~Tool executor daemon~~ ✅ | feature | high | vscode | DONE — ToolExecutor z async queue |
+| T-904 | ~~Dashboard: Project browser tab~~ ✅ | feature | medium | vscode | DONE — Projects tab w dashboard UI |
+| T-905 | ~~E2E: full stack smoke test~~ ✅ | test | high | claude-code | DONE — test_tool_health.py (8 classes, ~30 tests) + `make test-smoke` |
+| T-906 | ~~Redis persistence for CostLedger~~ ✅ | feature | medium | aider | DONE — Redis keys with TTL, graceful fallback to in-memory |
 
 ---
 
@@ -553,10 +553,11 @@ jobs:
 
 ## 6. Podsumowanie — co zrobić w jakiej kolejności
 
-1. **Teraz (5 min):** Dodaj `.toonignore` — wyczyść metryki
-2. **Dziś:** Dodaj endpoint `GET /dashboard/projects` — listowanie projektów
-3. **Dziś:** Dodaj `test_tool_health.py` — smoke testy narzędzi
-4. **Ten tydzień:** Rozbij `dashboard/__init__.py` god-module (660L → 5 plików)
-5. **Ten tydzień:** Refaktor `list_tickets` i `chat_completions` (CC=17)
-6. **Następny sprint:** Adaptery narzędzi (aider, claude-code) do wykonywania ticketów
-7. **Następny sprint:** CI pipeline w GitHub Actions
+1. ~~**Teraz (5 min):** Dodaj `.toonignore` — wyczyść metryki~~ (pending)
+2. ~~**Dziś:** Dodaj endpoint `GET /dashboard/projects`~~ ✅ DONE — ProjectRegistry + API
+3. ~~**Dziś:** Dodaj `test_tool_health.py`~~ ✅ DONE — tests/test_tool_health.py
+4. ~~**Ten tydzień:** Rozbij `dashboard/__init__.py` god-module~~ ✅ DONE — 35L, sub-moduły
+5. ~~**Ten tydzień:** Refaktor `list_tickets` i `chat_completions` (CC=17)~~ ✅ DONE — both extracted into helper functions
+6. ~~**Następny sprint:** Adaptery narzędzi~~ ✅ DONE — AiderAdapter, ClaudeCodeAdapter, LLM fallback, ToolExecutor
+7. ~~**Następny sprint:** CI pipeline~~ ✅ DONE — .github/workflows/proxym-ci.yml
+8. **NEW:** SQLite persistence verified — all managers share single SQLite file, `PROXYM_DATA_DIR` env var, Docker volume persistence, 21 automated tests

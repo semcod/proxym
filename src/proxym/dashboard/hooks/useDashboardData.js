@@ -92,13 +92,27 @@ const getUrlParams = () => {
 };
 
 const DASHBOARD_TAB_ALIASES = {
+  human: "tasks",
+  tickets: "tasks",
 };
 
-const DASHBOARD_VALID_TABS = new Set(["home", "overview", "projects", "tasks", "human", "voice", "accounts", "models", "vms", "tickets", "tools", "environments", "users", "setup", "diagnostics", "system"]);
+const DASHBOARD_VALID_TABS = new Set(["home", "overview", "projects", "tasks", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "diagnostics", "system"]);
 
 const normalizeDashboardTab = (tab) => {
   const normalized = DASHBOARD_TAB_ALIASES[tab] || tab || "home";
   return DASHBOARD_VALID_TABS.has(normalized) ? normalized : "home";
+};
+
+const normalizeDashboardAction = (action, legacyTaskRoute = false) => {
+  if (legacyTaskRoute) return "navigate_to_tasks";
+  if (action === "navigate_to_human" || action === "navigate_to_tickets") return "navigate_to_tasks";
+  return action || null;
+};
+
+const normalizeDashboardContext = (context, legacyTaskRoute = false) => {
+  if (legacyTaskRoute) return "tasks";
+  if (!context) return null;
+  return DASHBOARD_TAB_ALIASES[context] || context;
 };
 
 const updateUrlParams = (projectId, ticketId, toolId, lastAction, viewMode, context) => {
@@ -159,17 +173,53 @@ function useDashboardData() {
   };
 
   const initialRoute = getInitialRoute();
+  const urlParams = getUrlParams();
   const [tab, setTabState] = useState(initialRoute.tab);
   const [lastRefresh, setLastRefresh] = useState(null);
-  const [selectedProject, setSelectedProject] = useState(getUrlParams().projectId);
-  const [selectedTicket, setSelectedTicket] = useState(getUrlParams().ticketId);
-  const [selectedTool, setSelectedTool] = useState(getUrlParams().toolId);
-  const [lastAction, setLastAction] = useState(getUrlParams().lastAction);
-  const [viewMode, setViewMode] = useState(getUrlParams().viewMode);
-  const [context, setContext] = useState(getUrlParams().context);
+  const [selectedProject, setSelectedProject] = useState(urlParams.projectId);
+  const [selectedTicket, setSelectedTicket] = useState(urlParams.ticketId);
+  const [selectedTool, setSelectedTool] = useState(urlParams.toolId);
+  const [lastAction, setLastAction] = useState(normalizeDashboardAction(urlParams.lastAction));
+  const [viewMode, setViewMode] = useState(urlParams.viewMode);
+  const [context, setContext] = useState(normalizeDashboardContext(urlParams.context));
+  const canonicalizedUrlRef = React.useRef(false);
 
   // Track navigation history
   const [navigationHistory, setNavigationHistory] = useState([]);
+
+  useEffect(() => {
+    if (canonicalizedUrlRef.current) return;
+    canonicalizedUrlRef.current = true;
+
+    const currentUrl = new URL(globalThis.location.href);
+    const currentHash = currentUrl.hash.replace("#", "") || "home";
+    const currentAction = currentUrl.searchParams.get("action");
+    const currentContext = currentUrl.searchParams.get("context");
+    const legacyTaskRoute = (
+      currentHash === "human"
+      || currentHash === "tickets"
+      || currentAction === "navigate_to_human"
+      || currentAction === "navigate_to_tickets"
+      || currentContext === "human"
+      || currentContext === "tickets"
+    );
+
+    const canonicalTab = legacyTaskRoute ? "tasks" : normalizeDashboardTab(currentHash);
+    const canonicalAction = normalizeDashboardAction(currentAction, legacyTaskRoute);
+    const canonicalContext = normalizeDashboardContext(currentContext, legacyTaskRoute);
+
+    if (
+      canonicalTab !== currentHash
+      || canonicalAction !== currentAction
+      || canonicalContext !== currentContext
+    ) {
+      setTabState(canonicalTab);
+      setLastAction(canonicalAction);
+      setContext(canonicalContext);
+      globalThis.location.hash = canonicalTab;
+      updateUrlParams(selectedProject, selectedTicket, selectedTool, canonicalAction, viewMode, canonicalContext);
+    }
+  }, []);
 
   // Sync tab changes to URL
   const setTab = useCallback((newTab) => {
