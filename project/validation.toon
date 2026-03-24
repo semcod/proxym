@@ -1,10 +1,10 @@
-# vallm batch | 376f | 245✓ 131✗
+# vallm batch | 376f | 244✓ 132✗
 
 SUMMARY:
   total: 376
-  passed: 245
-  failed: 131
-  success: 65.2%
+  passed: 244
+  failed: 132
+  success: 64.9%
 
 FILES:
   [json]
@@ -105,7 +105,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 17.4 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 18.8 (threshold: 20)
     ✓ tests/test_api_context.py
       verdict: pass
       score: 1.00
@@ -214,9 +214,11 @@ FILES:
     ✓ tests/test_vm_console_endpoint.py
       verdict: pass
       score: 1.00
-    ✓ tests/test_dashboard_integration.py
-      verdict: pass
-      score: 1.00
+    ✗ tests/test_dashboard_integration.py
+      verdict: fail
+      score: 0.00
+      issues: 1
+        [error] syntax.parse: SyntaxError: unterminated string literal (detected at line 533)@533
     ✓ tests/test_cli.py
       verdict: pass
       score: 1.00
@@ -1228,6 +1230,7 @@ FAILED:
   ✗ docs/VOICE_SERVER.md: Unsupported file type
   ✗ docs/README.md: Unsupported file type
   ✗ TODO/proxym-audit-report.md: Unsupported file type
+  ✗ tests/test_dashboard_integration.py: Validation fail
   ✗ project/CONTRIBUTING.md: Unsupported file type
   ✗ project/mkdocs.yml: Unsupported file type
   ✗ project/validation.toon: Unsupported file type

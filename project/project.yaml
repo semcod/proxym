@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T22:50:49Z'
+  analyzed_at: '2026-03-24T08:31:59Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 51944
+    lines: 52017
     functions: 1828
     classes: 140
 health:
   cc_avg: 4.4
-  critical_count: 156
+  critical_count: 157
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -2120,7 +2120,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 456
+  lines: 457
   classes: 8
   methods: 20
   cc_max: 17
@@ -2912,7 +2912,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_models.py
-  lines: 233
+  lines: 234
   classes: 11
   methods: 4
   cc_max: 12
@@ -3480,6 +3480,26 @@ modules:
   - name: TicketManagerRefactored
     type: class
     cc_avg: 2.4
+- path: src/proxym/dashboard/tools/_dispatch.py
+  lines: 78
+  classes: 2
+  methods: 2
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: DispatchRequest
+    type: class
+    cc_avg: 0.0
+  - name: PreviewPromptRequest
+    type: class
+    cc_avg: 0.0
+  - name: preview_prompt
+    type: function
+    cc: 2
+  - name: dispatch_job
+    type: function
+    cc: 10
+    fan_out: 19
 - path: utils/validation_common.py
   lines: 206
   classes: 0
@@ -3943,7 +3963,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 298
+  lines: 300
   classes: 0
   methods: 41
   cc_max: 8
@@ -4374,26 +4394,6 @@ modules:
   - name: handleReset
     type: function
     cc: 1
-- path: src/proxym/dashboard/tools/_dispatch.py
-  lines: 71
-  classes: 2
-  methods: 2
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: DispatchRequest
-    type: class
-    cc_avg: 0.0
-  - name: PreviewPromptRequest
-    type: class
-    cc_avg: 0.0
-  - name: preview_prompt
-    type: function
-    cc: 2
-  - name: dispatch_job
-    type: function
-    cc: 7
-    fan_out: 18
 - path: src/proxym/dashboard/utils/formatters.js
   lines: 34
   classes: 0
@@ -6183,6 +6183,26 @@ refactoring:
     impact: high
     effort: low
     module: human.jsx
+  - action: Split TicketCard (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketsPanel (CC=87 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split filtered (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6203,26 +6223,6 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TasksPanel (CC=82 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TicketCard (CC=42 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketHistoryItem (CC=42 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
-  - action: Split TicketsPanel (CC=87 → target CC<10)
-    impact: high
-    effort: low
-    module: tickets.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -6238,4 +6238,9 @@ evolution:
   cc_avg: 4.4
   critical: 156
   lines: 51944
+  note: Automated analysis
+- date: '2026-03-24'
+  cc_avg: 4.4
+  critical: 157
+  lines: 52017
   note: Automated analysis

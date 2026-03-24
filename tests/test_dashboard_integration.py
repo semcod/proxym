@@ -500,10 +500,10 @@ class TestDashboardRealEndpoints:
         assert "APP_CONFIG" in content
 
     def test_dashboard_layout_no_duplicate_tabs(self, client):
-        """/dashboard-layout.jsx should have unique tab IDs and unified tasks view.
-        
-        This prevents recurrence of duplicate tabs (human, tickets) that were
-        consolidated into the unified Tasks tab with agent filtering.
+        """/dashboard-layout.jsx should have unique tab IDs and keep all visible top-level tabs.
+
+        This prevents duplicate IDs while ensuring the dashboard nav exposes the
+        current top-level tabs directly.
         """
         response = client.get("/dashboard-layout.jsx")
         assert response.status_code == 200
@@ -521,16 +521,15 @@ class TestDashboardRealEndpoints:
         # Check no duplicates
         assert len(tab_ids) == len(set(tab_ids)), f"Duplicate tab IDs found: {tab_ids}"
         
-        # Check unified tasks view: human and tickets should NOT be separate tabs
-        # (they are accessed via filter in TasksPanel or old URLs redirect via alias)
-        assert "human" not in tab_ids, "human tab should not exist (use Tasks with filter)"
-        assert "tickets" not in tab_ids, "tickets tab should not exist (unified with Tasks)"
+        # Check explicit top-level tabs
+        assert "human" in tab_ids, "human tab should exist as a top-level tab"
+        assert "tickets" in tab_ids, "tickets tab should exist as a top-level tab"
         
         # system tab is allowed (separate panel, not a duplicate)
         assert "system" in tab_ids, "system tab should exist"
         
         # tasks tab must exist
-        assert "tasks" in tab_ids, "tasks tab must exist (unified view)
+        assert "tasks" in tab_ids, "tasks tab must exist (unified view)"
 
     def test_dashboard_layout_tabs_match_valid_set(self, client):
         """MAIN_TABS IDs should match DASHBOARD_VALID_TABS in useDashboardData."""
@@ -557,6 +556,6 @@ class TestDashboardRealEndpoints:
         # Layout tabs should be subset of valid tabs
         assert tab_ids.issubset(valid_ids), f"Layout has invalid tabs: {tab_ids - valid_ids}"
         
-        # Check aliases exist for removed tabs (human, tickets -> tasks)
-        assert 'human: "tasks"' in hook_content or 'tickets: "tasks"' in hook_content, \
-            "Aliases for human/tickets should exist to redirect old URLs"
+        # Valid tabs should include the full set of visible top-level tabs
+        assert "human" in valid_ids, "human tab should be valid in dashboard routing"
+        assert "tickets" in valid_ids, "tickets tab should be valid in dashboard routing"

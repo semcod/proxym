@@ -100,13 +100,11 @@ main() {
     require_cmd curl
     echo "Checking dashboard at ${PROXYM_URL}"
     check_status "/health" "Health endpoint is reachable"
-    check_contains "/dashboard-ui" "/dashboard-tickets.jsx" "Dashboard HTML loads tickets bundle"
+    check_contains "/dashboard-ui" "/dashboard-tasks.jsx" "Dashboard HTML loads unified tasks bundle"
     check_contains "/dashboard-ui" "/dashboard-system.jsx" "Dashboard HTML loads system bundle"
     check_contains "/dashboard-ui" "/dashboard-setup.jsx" "Dashboard HTML loads setup bundle"
-    check_contains "/dashboard-system.jsx" 'section === "human"' "System panel exposes the human section"
-    check_contains "/dashboard-system.jsx" "HumanTaskPanel" "System panel renders HumanTaskPanel"
-    check_contains "/dashboard-setup.jsx" "HumanTaskPanel" "Setup panel renders HumanTaskPanel"
-    check_contains "/dashboard-tickets.jsx" "TableExport" "Tickets panel includes table export"
+    check_contains "/dashboard-tasks.jsx" "filterAgent" "Tasks panel includes agent filter (human/auto)"
+    check_contains "/dashboard-tasks.jsx" "TableExport" "Tasks panel includes table export"
   fi
 
   if [[ "$RUN_GUI" -eq 1 ]]; then
