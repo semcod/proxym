@@ -5,8 +5,8 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 208
-- **Lines**: 53504
-- **Functions**: 1915
+- **Lines**: 53510
+- **Functions**: 1916
 - **Classes**: 141
 - **Avg CC**: 4.4
 - **Critical (CC≥10)**: 173
@@ -111,12 +111,12 @@
 - `_system.py` — 156L, 4 methods, CC↑13
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 9513L, 644 functions)
+### src/proxym/dashboard/components/ (21 files, 9515L, 645 functions)
 
 - `tasks.jsx` — 1580L, 96 methods, CC↑104
 - `tickets.jsx` — 1449L, 87 methods, CC↑94
 - `tools.jsx` — 1563L, 110 methods, CC↑87
-- `projects.jsx` — 789L, 48 methods, CC↑75
+- `projects.jsx` — 791L, 49 methods, CC↑75
 - `human.jsx` — 366L, 18 methods, CC↑65
 - _16 more files_
 

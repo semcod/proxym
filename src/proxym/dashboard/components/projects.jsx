@@ -35,6 +35,15 @@ const PROJECTS_THEME_CONTROL_STYLE = {
   color: "var(--dashboard-text)",
 };
 
+// ── Utility functions ───────────────────────────────────────────
+
+function _normalizeApiResult(result, errorMessage) {
+  if (result === null || result === undefined) {
+    throw new Error(errorMessage || "API returned null/undefined");
+  }
+  return result;
+}
+
 function _projectKey(project) {
   if (!project) return "";
   return project.project_key || (project.source_path ? project.id : project.name) || project.id || project.name || "";
@@ -295,11 +304,24 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
             {project.description && <span className="block truncate text-xs text-gray-400">{project.description}</span>}
           </span>
         </button>
-        <button onClick={handleDelete} disabled={deleting}
-          className="text-xs text-gray-400 hover:text-red-500 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors"
-          title="Delete project">
-          ✕
-        </button>
+        <div className="flex gap-1">
+          <button 
+            onClick={(e) => {
+              e.stopPropagation();
+              // TODO: Implement edit functionality
+              console.log("Edit project:", project.id);
+            }}
+            className="text-xs text-gray-400 hover:text-blue-500 px-1.5 py-0.5 rounded hover:bg-blue-50 transition-colors"
+            title="Edit project"
+          >
+            ✎
+          </button>
+          <button onClick={handleDelete} disabled={deleting}
+            className="text-xs text-gray-400 hover:text-red-500 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors"
+            title="Delete project">
+            ✕
+          </button>
+        </div>
       </div>
 
       {project.source_path && (
@@ -549,22 +571,7 @@ function QuickCreateProject({ onCreated }) {
           />
         </div>
 
-        <div className="space-y-2">
-          <label className="text-xs font-medium text-gray-600" htmlFor="project-primary-tool-input">Primary tool</label>
-          <select
-            id="project-primary-tool-input"
-            value={defaultTool}
-            onChange={e => setDefaultTool(e.target.value)}
-            className="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm"
-            style={PROJECTS_THEME_CONTROL_STYLE}
-          >
-            <option value="">No primary tool</option>
-            {toolOptions.map((tool) => (
-              <option key={tool.key} value={tool.value}>{tool.label}</option>
-            ))}
-          </select>
-        </div>
-
+        
         <div className="grid gap-3 lg:grid-cols-2">
           <MultiSelectSection
             title="Environments"
@@ -646,15 +653,257 @@ function QuickCreateProject({ onCreated }) {
   );
 }
 
+// ── ProjectEditForm ────────────────────────────────────────────
+
+function ProjectEditForm({ project, onSaved, onCancel, options }) {
+  const [name, setName] = useState(project.name || "");
+  const [description, setDescription] = useState(project.description || "");
+  const [selectedEnvs, setSelectedEnvs] = useState(project.assigned_environments?.map(e => e.id) || []);
+  const [selectedTools, setSelectedTools] = useState(project.assigned_tools || []);
+  const [selectedLlms, setSelectedLlms] = useState(project.assigned_llms || []);
+  const [selectedUsers, setSelectedUsers] = useState(project.assigned_users?.map(u => u.id) || []);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState("");
+
+  const toolOptions = React.useMemo(() => {
+    const seen = new Set();
+    return (Array.isArray(options.tools) ? options.tools : [])
+      .map((tool) => {
+        const nameValue = tool?.name || tool?.id || tool;
+        if (!nameValue || seen.has(nameValue)) return null;
+        seen.add(nameValue);
+        return {
+          key: nameValue,
+          value: nameValue,
+          label: nameValue,
+          meta: tool?.default_model || tool?.description || tool?.default_instance || "",
+        };
+      })
+      .filter(Boolean);
+  }, [options.tools]);
+
+  const modelOptions = React.useMemo(() => {
+    const seen = new Set();
+    return (Array.isArray(options.models) ? options.models : [])
+      .map((model) => {
+        const value = model?.id || model?.name || model?.model || model?.provider || String(model);
+        if (!value || seen.has(value)) return null;
+        seen.add(value);
+        return {
+          key: value,
+          value,
+          label: model?.name || model?.id || model?.model || value,
+          meta: model?.provider || model?.type || model?.model || "",
+        };
+      })
+      .filter(Boolean);
+  }, [options.models]);
+
+  const userOptions = React.useMemo(() => {
+    const seen = new Set();
+    return (Array.isArray(options.users) ? options.users : [])
+      .map((user) => {
+        const value = user?.id || user;
+        if (!value || seen.has(value)) return null;
+        seen.add(value);
+        return {
+          key: value,
+          value,
+          label: user?.name || user?.email || value,
+          meta: user?.role || user?.email || "",
+        };
+      })
+      .filter(Boolean);
+  }, [options.users]);
+
+  const handleSave = async () => {
+    if (!name.trim()) { setError("Project name is required"); return; }
+    setSubmitting(true);
+    setError("");
+    try {
+      const payload = {
+        name: name.trim(),
+        description: description.trim(),
+        environment_ids: selectedEnvs,
+        tool_names: selectedTools,
+        llm_names: selectedLlms,
+        user_ids: selectedUsers,
+      };
+      await _normalizeApiResult(await put(`/dashboard/projects/${project.id}`, payload), "Failed to update project");
+      if (onSaved) onSaved();
+    } catch (e) {
+      setError(e.message || "Failed to update project");
+    }
+    setSubmitting(false);
+  };
+
+  return (
+    <div className="rounded-xl shadow-sm border p-5 transition-colors bg-gradient-to-r from-amber-50 to-orange-50 border-amber-200" style={PROJECTS_THEME_SURFACE_STYLE}>
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <h3 className="text-sm font-semibold text-gray-900">Edit Project</h3>
+          <p className="text-xs text-gray-500">Modify project details and assignments</p>
+        </div>
+        <button type="button" onClick={onCancel} className="text-xs text-gray-500 hover:text-gray-700">Cancel</button>
+      </div>
+
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-gray-600" htmlFor="edit-project-name-input">Project Name *</label>
+          <textarea
+            id="edit-project-name-input"
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder="What should this project be called?"
+            rows="2"
+            className="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none resize-none"
+            style={PROJECTS_THEME_CONTROL_STYLE}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                handleSave();
+              }
+            }}
+          />
+        </div>
+
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-gray-600" htmlFor="edit-project-description-input">Description</label>
+          <input
+            id="edit-project-description-input"
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            placeholder="Optional project notes"
+            className="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none"
+            style={PROJECTS_THEME_CONTROL_STYLE}
+          />
+        </div>
+
+        <div className="grid gap-3 lg:grid-cols-2">
+          <MultiSelectSection
+            title="Environments"
+            subtitle="Attach many environments to the project"
+            icon="🖥️"
+            items={options.environments}
+            selectedValues={selectedEnvs}
+            onToggle={(envId) => setSelectedEnvs((prev) => _toggleValue(prev, envId))}
+            loading={false}
+            itemKey={(env) => env.id}
+            itemLabel={(env) => env.name || env.id}
+            itemMeta={_environmentMeta}
+            emptyMessage="No environments available"
+          />
+
+          <MultiSelectSection
+            title="Tools"
+            subtitle="Choose one or many tool runtimes"
+            icon="🔧"
+            items={toolOptions}
+            selectedValues={selectedTools}
+            onToggle={(toolName) => setSelectedTools((prev) => _toggleValue(prev, toolName))}
+            loading={false}
+            itemKey={(tool) => tool.value}
+            itemLabel={(tool) => tool.label}
+            itemMeta={(tool) => tool.meta}
+            emptyMessage="No tools available"
+          />
+
+          <MultiSelectSection
+            title="LLMs"
+            subtitle="Attach any number of models"
+            icon="🤖"
+            items={modelOptions}
+            selectedValues={selectedLlms}
+            onToggle={(modelKey) => setSelectedLlms((prev) => _toggleValue(prev, modelKey))}
+            loading={false}
+            itemKey={(model) => model.value}
+            itemLabel={(model) => model.label}
+            itemMeta={(model) => model.meta}
+            emptyMessage="No models available"
+          />
+
+          <MultiSelectSection
+            title="Users"
+            subtitle="Assign multiple users to the project"
+            icon="👤"
+            items={userOptions}
+            selectedValues={selectedUsers}
+            onToggle={(userId) => setSelectedUsers((prev) => _toggleValue(prev, userId))}
+            loading={false}
+            itemKey={(user) => user.value}
+            itemLabel={(user) => user.label}
+            itemMeta={(user) => user.meta}
+            emptyMessage="No users available"
+          />
+        </div>
+
+        <div className="flex gap-2 pt-1">
+          <button
+            onClick={handleSave}
+            disabled={submitting || !name.trim()}
+            className="flex-1 px-4 py-2 bg-amber-600 text-white text-sm font-medium rounded-lg hover:bg-amber-700 disabled:opacity-50 transition-colors"
+          >
+            {submitting ? "Saving..." : "Save Changes"}
+          </button>
+          <button
+            type="button"
+            onClick={onCancel}
+            className="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+          >
+            Cancel
+          </button>
+        </div>
+
+        {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
+      </div>
+    </div>
+  );
+}
+
 // ── ProjectsPanel (main) ─────────────────────────────────────
 function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMode, setLastAction, setViewMode, setContext }) {
   const { projects, loading, refresh } = useProjects();
   const [expandedProject, setExpandedProject] = useState(null);
+  const [editingProjectId, setEditingProjectId] = useState(null);
+  const [projectOptions, setProjectOptions] = useState({
+    environments: [],
+    tools: [],
+    models: [],
+    users: []
+  });
 
   useEffect(() => {
     const isProjectTicketsView = lastAction === "view_project_tickets" || viewMode === "project_tickets";
     setExpandedProject(isProjectTicketsView ? selectedProject : null);
   }, [selectedProject, lastAction, viewMode]);
+
+  useEffect(() => {
+    const loadProjectOptions = async () => {
+      try {
+        const [envsData, toolsData, modelsData, usersData] = await Promise.all([
+          get("/dashboard/environments"),
+          get("/dashboard/tools"),
+          get("/v1/models"),
+          get("/dashboard/users"),
+        ]);
+        let modelList = [];
+        if (Array.isArray(modelsData?.data)) {
+          modelList = modelsData.data;
+        } else if (Array.isArray(modelsData?.models)) {
+          modelList = modelsData.models;
+        }
+        setProjectOptions({
+          environments: envsData?.environments || [],
+          tools: toolsData?.tools || [],
+          models: modelList,
+          users: usersData?.users || []
+        });
+      } catch (e) {
+        console.error("Failed to load project options:", e);
+      }
+    };
+    loadProjectOptions();
+  }, []);
 
   const syncProjectUrl = useCallback((projectKey, action, view) => {
     const url = new URL(globalThis.location.href);
@@ -675,15 +924,40 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
   const handleSelectProject = useCallback((projectKey) => {
     setSelectedProject(projectKey);
     setExpandedProject(null);
+    setEditingProjectId(null);
     setLastAction("select_project");
     setViewMode(null);
     setContext("projects");
     syncProjectUrl(projectKey, "select_project", null);
   }, [setSelectedProject, setLastAction, setViewMode, setContext, syncProjectUrl]);
 
+  const handleEditProject = useCallback((project) => {
+    setSelectedProject(_projectKey(project));
+    setEditingProjectId(project.id);
+    setExpandedProject(null);
+    setLastAction("select_project");
+    setViewMode(null);
+    setContext("projects");
+    syncProjectUrl(_projectKey(project), "select_project", null);
+  }, [setSelectedProject, setLastAction, setViewMode, setContext, syncProjectUrl]);
+
+  const handleCancelEdit = useCallback(() => {
+    setEditingProjectId(null);
+    setLastAction("select_project");
+    setViewMode(null);
+    setContext("projects");
+    syncProjectUrl(selectedProject, "select_project", null);
+  }, [selectedProject, setLastAction, setViewMode, setContext, syncProjectUrl]);
+
+  const handleProjectSaved = useCallback(async () => {
+    setEditingProjectId(null);
+    await refresh();
+  }, [refresh]);
+
   const handleToggleTickets = useCallback((projectKey) => {
     if (!projectKey) {
       setExpandedProject(null);
+      setEditingProjectId(null);
       setLastAction("select_project");
       setViewMode(null);
       setContext("projects");
@@ -691,6 +965,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
       return;
     }
     setSelectedProject(projectKey);
+    setEditingProjectId(null);
     if (expandedProject === projectKey) {
       setExpandedProject(null);
       setLastAction("select_project");
@@ -705,6 +980,8 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
     setContext("projects");
     syncProjectUrl(projectKey, "view_project_tickets", "project_tickets");
   }, [expandedProject, selectedProject, setSelectedProject, setLastAction, setViewMode, setContext, syncProjectUrl]);
+
+  const editingProject = projects.find(p => p.id === editingProjectId);
 
   const stats = React.useMemo(() => ({
     total: projects.length,
@@ -723,7 +1000,16 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
 
   return (
     <div className="space-y-4">
-      <QuickCreateProject onCreated={refresh} />
+      {editingProject && (
+        <ProjectEditForm
+          project={editingProject}
+          onSaved={handleProjectSaved}
+          onCancel={handleCancelEdit}
+          options={projectOptions}
+        />
+      )}
+
+      <QuickCreateProject onCreated={refresh} options={projectOptions} />
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -782,6 +1068,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
               onSelect={handleSelectProject}
               showingTickets={expandedProject === _projectKey(p)}
               onToggleTickets={handleToggleTickets}
+              onEdit={handleEditProject}
             />
           ))
         )}
