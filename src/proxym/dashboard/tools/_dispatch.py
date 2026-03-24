@@ -18,6 +18,7 @@ class DispatchRequest(BaseModel):
     mode: str = Field("", description="Agent mode (code, architect, debug, ask)")
     model: str = Field("", description="Model alias or full name")
     project_dir: str = Field("", description="Project directory")
+    instance: str = Field("", description="Tool instance name (host, docker, etc.)")
 
 
 class PreviewPromptRequest(BaseModel):
@@ -51,7 +52,8 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
         from proxym.dashboard.tickets import ToolAssignment
 
         mgr = _tickets()
-        mgr.assign_tool(ticket.id, ToolAssignment(tool=tool.name, agent_mode=req.mode, model=req.model))
+        instance_name = req.instance or ""
+        mgr.assign_tool(ticket.id, ToolAssignment(tool=tool.name, agent_mode=req.mode, model=req.model, instance=instance_name))
         updated = mgr.get_ticket(ticket.id)
         return {
             "job": None,
@@ -61,6 +63,11 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
 
     environment = get_tool_environment_snapshot(req.tool)
     project_dir = req.project_dir or (environment.get("path") if environment else "") or _default_project_dir(ticket.project_id)
+
+    # Get instance from request or environment, and update environment if request specifies one
+    if req.instance and environment:
+        environment = dict(environment)
+        environment["tool_instance_name"] = req.instance
 
     from proxym.tools.executor import ToolExecutor
     executor = ToolExecutor.get()

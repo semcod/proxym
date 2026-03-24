@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-23T22:37:09Z'
+  analyzed_at: '2026-03-23T22:50:49Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 51460
-    functions: 1806
+    lines: 51944
+    functions: 1828
     classes: 140
 health:
   cc_avg: 4.4
-  critical_count: 162
+  critical_count: 156
   critical_limit: 10
   duplicates: 0
   cycles: 0
@@ -1982,7 +1982,7 @@ modules:
   classes: 4
   methods: 14
   cc_max: 21
-  inbound_deps: 1
+  inbound_deps: 0
   exports:
   - name: SourceType
     type: class
@@ -2090,6 +2090,35 @@ modules:
     cc: 19
     flag: split
     fan_out: 15
+- path: src/proxym/dashboard/panel.jsx
+  lines: 70
+  classes: 0
+  methods: 7
+  cc_max: 19
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 19
+    flag: split
+  - name: useEffect
+    type: function
+    cc: 19
+    flag: split
+  - name: useCallback
+    type: function
+    cc: 19
+    flag: split
+  - name: Dashboard
+    type: function
+    cc: 19
+    flag: split
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
   lines: 456
   classes: 8
@@ -2276,55 +2305,6 @@ modules:
   - name: requiresHuman
     type: function
     cc: 3
-- path: src/proxym/dashboard/users.py
-  lines: 808
-  classes: 3
-  methods: 35
-  cc_max: 17
-  inbound_deps: 0
-  exports:
-  - name: UserRole
-    type: class
-    cc_avg: 0.0
-  - name: User
-    type: class
-    cc_avg: 1.0
-  - name: UserManager
-    type: class
-    cc_avg: 6.8
-    methods:
-    - name: _repo_root_from_candidate
-      cc: 10
-    - name: _resolve_git_dir
-      cc: 11
-      fan_out: 13
-    - name: _read_git_ref
-      cc: 14
-      fan_out: 16
-    - name: _iter_git_starting_shas
-      cc: 10
-      fan_out: 18
-    - name: _read_pack_index
-      cc: 13
-      fan_out: 10
-    - name: _apply_pack_delta
-      cc: 13
-    - name: _read_pack_object
-      cc: 12
-      fan_out: 10
-    - name: _collect_git_authors_from_objects
-      cc: 17
-      flag: split
-      fan_out: 18
-    - name: _discover_git_user
-      cc: 14
-      fan_out: 12
-    - name: _resolve_git_repo_root
-      cc: 11
-      fan_out: 15
-    - name: sync_from_git_log
-      cc: 14
-      fan_out: 13
 - path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
   lines: 75
   classes: 0
@@ -2366,35 +2346,6 @@ modules:
   - name: renderCurrentTool
     type: function
     cc: 5
-- path: src/proxym/dashboard/panel.jsx
-  lines: 67
-  classes: 0
-  methods: 7
-  cc_max: 16
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 16
-    flag: split
-  - name: useEffect
-    type: function
-    cc: 16
-    flag: split
-  - name: useCallback
-    type: function
-    cc: 16
-    flag: split
-  - name: Dashboard
-    type: function
-    cc: 16
-    flag: split
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
 - path: src/proxym/accounts/__init__.py
   lines: 398
   classes: 8
@@ -2700,6 +2651,42 @@ modules:
     type: function
     cc: 13
     fan_out: 14
+- path: src/proxym/dashboard/users.py
+  lines: 912
+  classes: 3
+  methods: 56
+  cc_max: 13
+  inbound_deps: 0
+  exports:
+  - name: UserRole
+    type: class
+    cc_avg: 0.0
+  - name: User
+    type: class
+    cc_avg: 1.0
+  - name: UserManager
+    type: class
+    cc_avg: 4.7
+    methods:
+    - name: _iter_git_ref_names
+      cc: 8
+      fan_out: 10
+    - name: _repo_root_from_candidate
+      cc: 10
+    - name: _resolve_git_dir
+      cc: 11
+      fan_out: 13
+    - name: _read_pack_index
+      cc: 13
+      fan_out: 10
+    - name: _apply_pack_delta
+      cc: 13
+    - name: _read_pack_object
+      cc: 12
+      fan_out: 10
+    - name: _collect_git_authors_from_objects
+      cc: 7
+      fan_out: 13
 - path: src/proxym/cli/tickets.py
   lines: 307
   classes: 0
@@ -3956,7 +3943,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 301
+  lines: 298
   classes: 0
   methods: 41
   cc_max: 8
@@ -4175,9 +4162,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/cli/context.py
-  lines: 97
+  lines: 101
   classes: 0
-  methods: 5
+  methods: 6
   cc_max: 7
   inbound_deps: 0
   exports:
@@ -4698,7 +4685,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/storage.py
-  lines: 130
+  lines: 136
   classes: 1
   methods: 6
   cc_max: 6
@@ -5321,7 +5308,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/layout.jsx
-  lines: 60
+  lines: 63
   classes: 0
   methods: 3
   cc_max: 3
@@ -6220,19 +6207,19 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split EnvironmentsPanel (CC=59 → target CC<10)
-    impact: high
-    effort: low
-    module: environments.jsx
-  - action: Split useTicketFilters (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: TicketsPanelRefactored.jsx
   - action: Split TicketCard (CC=42 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
   - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketsPanel (CC=87 → target CC<10)
     impact: high
     effort: low
     module: tickets.jsx
@@ -6249,6 +6236,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-23'
   cc_avg: 4.4
-  critical: 162
-  lines: 51460
+  critical: 156
+  lines: 51944
   note: Automated analysis

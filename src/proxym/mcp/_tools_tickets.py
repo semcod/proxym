@@ -80,7 +80,7 @@ async def tool_ticket_assign(req: TicketAssignRequest) -> dict[str, Any]:
     try:
         mgr = _get_tickets()
         from proxym.dashboard.tickets import ToolAssignment
-        assignment = ToolAssignment(tool=req.tool)
+        assignment = ToolAssignment(tool=req.tool, instance="")
         if mgr.assign_tool(req.ticket_id, assignment):
             ticket = mgr.get_ticket(req.ticket_id)
             return {"ticket": ticket.summary(), "message": f"Assigned {req.tool} to {req.ticket_id}"}

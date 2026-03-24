@@ -58,6 +58,7 @@ class ToolAssignment(BaseModel):
     tool: str  # vscode, aider, claude-code, windsurf, cursor, etc.
     agent_mode: str = ""  # code, architect, debug, ask
     model: str = ""  # model alias or full name
+    instance: str = ""  # tool instance name (host, docker, etc.)
     started_at: float = 0
     completed_at: float = 0
 

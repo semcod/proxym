@@ -312,7 +312,7 @@ class TestToolQueueOperations:
         if not data.get("jobs"):
             pytest.skip("No jobs available for testing")
 
-        job_id = data["jobs"][0]["job_id"]
+        job_id = data["jobs"][0]["id"]
 
         # Get job detail
         resp = await api_client.get(f"/dashboard/tools/queue/jobs/{job_id}")

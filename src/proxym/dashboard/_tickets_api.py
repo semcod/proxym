@@ -218,7 +218,7 @@ async def create_ticket(
 
     # Od razu przypisz narzędzie jeśli podane
     if tool:
-        assignment = ToolAssignment(tool=tool)
+        assignment = ToolAssignment(tool=tool, instance="")
         mgr.assign_tool(created.id, assignment)
 
         tool_def = None
@@ -326,9 +326,10 @@ async def assign_ticket_tool(
     tool: str = Body(...),
     agent_mode: str = Body(""),
     model: str = Body(""),
+    instance: str = Body(""),
 ):
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
-    assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model)
+    assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model, instance=instance)
     if _tickets().assign_tool(ticket_id, assignment):
         return {"ok": True, "ticket": _tickets().get_ticket(ticket_id).summary()}
     raise HTTPException(404, TICKET_NOT_FOUND)
