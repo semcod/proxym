@@ -251,10 +251,34 @@ function useTasksData() {
     }
   }, []);
 
+  useEffect(() => { refresh(); }, [refresh]);
+
+  // SSE: subscribe to domain events for real-time task/ticket/job updates
   useEffect(() => {
-    refresh();
-    const timer = setInterval(refresh, 12000);
-    return () => clearInterval(timer);
+    const apiUrl = window.APP_CONFIG?.api_url || "http://localhost:4000";
+    const apiKey = window.APP_CONFIG?.api_key || "sk-proxy-local-dev";
+    let es;
+    try {
+      es = new EventSource(`${apiUrl}/dashboard/events/stream?token=${encodeURIComponent(apiKey)}`);
+      es.onmessage = (evt) => {
+        try {
+          const event = JSON.parse(evt.data);
+          const taskEvents = [
+            "TaskCreated", "TaskUpdated", "TaskDeleted",
+            "TaskAssigned", "TaskCompleted", "TaskFailed",
+            "JobDispatched", "JobCompleted", "JobFailed",
+            "ProjectCreated", "ProjectUpdated", "ProjectRemoved",
+          ];
+          if (taskEvents.includes(event.event_type)) {
+            refresh();
+          }
+        } catch (_) { /* ignore parse errors */ }
+      };
+      es.onerror = () => {};
+    } catch (_) { /* SSE not available */ }
+    // Fallback polling at 30s in case SSE connection drops
+    const timer = setInterval(refresh, 30000);
+    return () => { clearInterval(timer); if (es) es.close(); };
   }, [refresh]);
 
   return { tickets, sprints, milestones, projects, queue, jobs, tools, loading, refresh };
@@ -482,7 +506,7 @@ function TaskJobResult({ result }) {
 
 // ── TaskStatusActions — expandable status change buttons ─────
 
-function TaskStatusActions({ ticket, onRefresh }) {
+function TaskStatusActions({ ticket, ticketJob, onRefresh }) {
   const [expanded, setExpanded] = useState(false);
 
   const handleStatusChange = async (newStatus) => {
@@ -504,9 +528,54 @@ function TaskStatusActions({ ticket, onRefresh }) {
               {s.replace("_", " ")}
             </button>
           ))}
+          <TicketDispatchButton ticket={ticket} ticketJob={ticketJob} onRefresh={onRefresh} />
         </div>
       )}
     </div>
+  );
+}
+
+function TicketDispatchButton({ ticket, ticketJob, onRefresh, className = "" }) {
+  const [busy, setBusy] = useState(false);
+  const assignedTool = ticket.assigned_tool || null;
+  const toolName = assignedTool?.tool || "";
+  const job = ticketJob || ticket.last_job;
+  const isActive = job?.status === "queued" || job?.status === "running";
+
+  if (!toolName) return null;
+
+  const handleDispatch = async (e) => {
+    e.stopPropagation();
+    if (busy || isActive) return;
+    setBusy(true);
+    try {
+      await post("/dashboard/tools/dispatch", {
+        ticket_id: ticket.id,
+        tool: toolName,
+        mode: assignedTool?.agent_mode || "",
+        model: assignedTool?.model || "",
+        instance: assignedTool?.instance || "",
+      });
+      if (onRefresh) onRefresh();
+    } catch (err) {
+      console.error("Dispatch failed:", err);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const label = toolName === "human" ? "Assign human" : "Dispatch now";
+
+  return (
+    <button
+      type="button"
+      onClick={handleDispatch}
+      disabled={busy || isActive}
+      title={isActive ? "A job for this ticket is already queued or running" : `Dispatch ${toolName}`}
+      className={`text-[11px] px-2 py-0.5 rounded border border-indigo-200 text-indigo-700 hover:bg-indigo-50 disabled:cursor-not-allowed disabled:opacity-50 ${className}`}
+    >
+      {busy ? "Dispatching..." : isActive ? "Running..." : label}
+    </button>
   );
 }
 
@@ -727,7 +796,7 @@ function TaskTicketCard({ ticket, jobs, tools, onRefresh, isSelected = false, on
           {isActive && <TaskInlineLogs jobId={job?.id} onDone={onRefresh} />}
           {isFailed && <TaskJobError error={job.error} />}
           {isDone && job.result?.stdout && <TaskJobResult result={job.result} />}
-          <TaskStatusActions ticket={ticket} onRefresh={onRefresh} />
+          <TaskStatusActions ticket={ticket} ticketJob={job} onRefresh={onRefresh} />
         </div>
       </div>
     </div>
@@ -1510,6 +1579,13 @@ function TasksPanel() {
                             <option value="human">human</option>
                           )}
                         </select>
+                        <div className="mt-2">
+                          <TicketDispatchButton
+                            ticket={t}
+                            ticketJob={jobs.find((job) => job.ticket_id === t.id) || t.last_job}
+                            onRefresh={refresh}
+                          />
+                        </div>
                       </td>
                       <td className="py-2 px-3 text-xs">
                         <select

@@ -306,6 +306,29 @@ class ToolExecutor:
                        duration=f"{job.finished_at - job.started_at:.1f}s")
             self._sync_ticket_execution(job)
             self._persist_job(job)
+            self._emit_job_event(job)
+
+    def _emit_job_event(self, job: ToolJob) -> None:
+        """Emit a domain event when a job finishes (best-effort)."""
+        try:
+            from proxym.domain.setup import get_event_store
+            from proxym.domain.events import JobCompleted, JobFailed
+
+            store = get_event_store()
+            event_cls = JobCompleted if job.status == JobStatus.DONE else JobFailed
+            store.append(event_cls(
+                aggregate_id=job.id,
+                actor="executor",
+                data={
+                    "ticket_id": job.ticket_id,
+                    "tool": job.tool_name,
+                    "status": job.status.value,
+                    "duration_s": round(job.finished_at - job.started_at, 2) if job.started_at else 0,
+                    "error": job.error[:300] if job.error else "",
+                },
+            ))
+        except Exception:
+            pass
 
     def _sync_ticket_execution(self, job: ToolJob) -> None:
         """Write job status back to the ticket's last_execution field."""

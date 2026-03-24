@@ -9,9 +9,11 @@ from pydantic import BaseModel
 
 from proxym.observability import log_call
 from proxym.storage import DEFAULT_SQLITE_PATH
-from proxym.tools.executor import ToolExecutor
+from proxym.tools import ToolRegistry
+from proxym.tools.executor import JobStatus, ToolExecutor
 from proxym.dashboard._environments_api import get_tool_environment_snapshot
 from proxym.dashboard.tickets import (
+    JobExecution,
     Milestone,
     MilestoneStatus,
     Sprint,
@@ -25,6 +27,13 @@ from proxym.dashboard.tickets import (
     ToolAssignment,
 )
 from proxym.dashboard.tools._helpers import _default_project_dir, _job_snapshot
+from proxym.domain.events import (
+    TaskAssigned,
+    TaskCreated,
+    TaskDeleted,
+    TaskUpdated,
+    JobDispatched,
+)
 
 router = APIRouter(tags=["tickets"])
 
@@ -41,6 +50,102 @@ def _tickets() -> TicketManager:
         persist = DEFAULT_SQLITE_PATH
         _ticket_mgr = TicketManager(persist_path=persist)
     return _ticket_mgr
+
+
+def _emit_event(event) -> None:
+    """Emit a domain event to the global EventStore (best-effort)."""
+    try:
+        from proxym.domain.setup import get_event_store
+        get_event_store().append(event)
+    except Exception:
+        pass
+
+
+def _ticket_has_active_job(ticket_id: str) -> bool:
+    active_statuses = {JobStatus.QUEUED, JobStatus.RUNNING}
+    return any(job.status in active_statuses for job in ToolExecutor.get().get_jobs_for_ticket(ticket_id))
+
+
+def _build_job_execution(job, environment_snapshot: dict[str, object] | None) -> JobExecution:
+    env = environment_snapshot or {}
+    raw_tool_instance = env.get("tool_instance")
+    tool_instance = raw_tool_instance if isinstance(raw_tool_instance, dict) else {}
+    return JobExecution(
+        job_id=job.id,
+        tool=job.tool_name,
+        mode=job.mode,
+        model=job.model,
+        project_dir=job.project_dir,
+        environment_id=str(env.get("id", "")),
+        environment_name=str(env.get("name", "")),
+        environment_kind=str(env.get("kind", "")),
+        environment_target=str(env.get("target", "")),
+        environment_tool_instance_name=str(env.get("tool_instance_name", "")),
+        environment_tool_instance=tool_instance,
+        prompt_excerpt=job.prompt[:400].strip(),
+        prompt_length=len(job.prompt),
+        status=job.status.value,
+        success=None,
+        exit_code=None,
+    )
+
+
+async def _enqueue_ticket_job(
+    ticket: Ticket,
+    tool_def,
+    mode: str = "",
+    model: str = "",
+    instance: str = "",
+    project_dir: str = "",
+) -> tuple[object, JobExecution]:
+    environment_snapshot = dict(get_tool_environment_snapshot(tool_def.name) or {})
+    if instance:
+        environment_snapshot["tool_instance_name"] = instance
+        tool_instance = tool_def.get_instance(instance)
+        if tool_instance:
+            environment_snapshot["tool_instance"] = tool_instance.summary()
+
+    resolved_project_dir = project_dir or (environment_snapshot.get("path") if environment_snapshot else "") or _default_project_dir(ticket.project_id)
+
+    executor = ToolExecutor.get()
+    await executor.start()
+    job = executor.enqueue(ticket, tool_def, resolved_project_dir, mode, model, environment=environment_snapshot)
+    execution = _build_job_execution(job, environment_snapshot)
+    _tickets().update_ticket(ticket.id, {"last_execution": execution})
+    return job, execution
+
+
+async def _maybe_auto_dispatch_ticket(ticket_id: str) -> bool:
+    mgr = _tickets()
+    ticket = mgr.get_ticket(ticket_id)
+    if not ticket or ticket.status != TicketStatus.IN_PROGRESS:
+        return False
+
+    assignment = ticket.assigned_tool
+    if not assignment or assignment.tool == "human":
+        return False
+
+    if _ticket_has_active_job(ticket_id):
+        return False
+
+    tool_def = ToolRegistry.get().get_tool(assignment.tool)
+    if not tool_def:
+        return False
+
+    try:
+        await _enqueue_ticket_job(
+            ticket,
+            tool_def,
+            mode=assignment.agent_mode or "",
+            model=assignment.model or "",
+            instance=assignment.instance or "",
+        )
+        return True
+    except Exception as exc:
+        import structlog
+
+        structlog.get_logger().warning("auto_dispatch_failed", ticket=ticket.id, error=str(exc))
+        return False
 
 
 # ── Pydantic models ──────────────────────────────────────────
@@ -216,6 +321,12 @@ async def create_ticket(
     mgr = _tickets()
     created = mgr.create_ticket(ticket)
 
+    _emit_event(TaskCreated(
+        aggregate_id=created.id,
+        actor="api",
+        data={"task": task_text, "project_id": project_id or "", "priority": priority},
+    ))
+
     # Od razu przypisz narzędzie jeśli podane
     if tool:
         assignment = ToolAssignment(tool=tool, instance="")
@@ -300,6 +411,7 @@ async def update_ticket(
     actual_hours: float | None = Body(None),
 ):
     """Update a ticket's fields."""
+    previous_status = _tickets().get_ticket(ticket_id).status if _tickets().get_ticket(ticket_id) else None
     updates = {k: v for k, v in {
         "task": task, "title": title, "project_id": project_id,
         "description": description, "status": status, "priority": priority,
@@ -309,6 +421,16 @@ async def update_ticket(
     ticket = _tickets().update_ticket(ticket_id, updates)
     if not ticket:
         raise HTTPException(404, TICKET_NOT_FOUND)
+
+    _emit_event(TaskUpdated(
+        aggregate_id=ticket_id,
+        actor="api",
+        data={k: str(v) for k, v in updates.items()},
+    ))
+
+    if previous_status != TicketStatus.IN_PROGRESS and ticket.status == TicketStatus.IN_PROGRESS:
+        await _maybe_auto_dispatch_ticket(ticket_id)
+
     return ticket.summary()
 
 
@@ -316,7 +438,9 @@ async def update_ticket(
 async def delete_ticket(ticket_id: str):
     """Delete a ticket."""
     from proxym.dashboard.utils.delete_ticket import delete_item
-    return delete_item(_tickets().delete_ticket, ticket_id, TICKET_NOT_FOUND)
+    result = delete_item(_tickets().delete_ticket, ticket_id, TICKET_NOT_FOUND)
+    _emit_event(TaskDeleted(aggregate_id=ticket_id, actor="api"))
+    return result
 
 
 @router.post("/tickets/{ticket_id}/assign")
@@ -331,6 +455,12 @@ async def assign_ticket_tool(
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
     assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model, instance=instance)
     if _tickets().assign_tool(ticket_id, assignment):
+        _emit_event(TaskAssigned(
+            aggregate_id=ticket_id,
+            actor="api",
+            data={"tool": tool, "agent_mode": agent_mode, "model": model},
+        ))
+        await _maybe_auto_dispatch_ticket(ticket_id)
         return {"ok": True, "ticket": _tickets().get_ticket(ticket_id).summary()}
     raise HTTPException(404, TICKET_NOT_FOUND)
 

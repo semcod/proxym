@@ -19,6 +19,7 @@ from proxym.dashboard.tools import router as tools_router
 from proxym.dashboard._users_api import router as users_router
 from proxym.dashboard._vms import router as vms_router
 from proxym.dashboard._vms import list_vms, start_vm, stop_vm, snapshot_vm
+from proxym.dashboard._events_sse import router as events_router
 
 # Main dashboard router
 router = APIRouter(prefix="/dashboard", tags=["dashboard"])
@@ -33,3 +34,4 @@ router.include_router(tickets_router)
 router.include_router(tools_router)
 router.include_router(users_router)
 router.include_router(system_router)
+router.include_router(events_router)

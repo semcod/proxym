@@ -3,10 +3,8 @@
 // Includes: callout linking to the dedicated Tasks tab
 
 const useState = React.useState;
-const useEffect = React.useEffect;
 const useMemo = React.useMemo;
 
-const SETUP_STORAGE_KEY = "proxym.setup.panel.v1";
 const EMPTY_COMPLETED = Object.create(null);
 const SETUP_CONTROL_STYLE = {
   backgroundColor: "var(--dashboard-surface)",
@@ -171,29 +169,13 @@ const DEFAULT_SETUP_VALUES = {
   ollamaUrl: "http://localhost:11434",
 };
 
-function _setupReadStorage() {
-  try {
-    const raw = globalThis.localStorage?.getItem(SETUP_STORAGE_KEY);
-    if (!raw) return { values: DEFAULT_SETUP_VALUES, completed: EMPTY_COMPLETED };
-    const parsed = JSON.parse(raw);
-    const parsedValues = parsed && typeof parsed.values === "object" && parsed.values !== null
-      ? parsed.values
-      : null;
-    return {
-      values: parsedValues ? { ...DEFAULT_SETUP_VALUES, ...parsedValues } : DEFAULT_SETUP_VALUES,
-      completed: parsed && typeof parsed === "object" && parsed.completed ? parsed.completed : EMPTY_COMPLETED,
-    };
-  } catch {
-    return { values: DEFAULT_SETUP_VALUES, completed: EMPTY_COMPLETED };
-  }
-}
-
-function _setupWriteStorage(state) {
-  try {
-    globalThis.localStorage?.setItem(SETUP_STORAGE_KEY, JSON.stringify(state));
-  } catch {
-    // Ignore storage errors; the panel still works without persistence.
-  }
+function _setupInitialValues() {
+  const config = globalThis.APP_CONFIG || {};
+  return {
+    projectRoot: config.watch_dir || DEFAULT_SETUP_VALUES.projectRoot,
+    dashboardUrl: config.dashboard_api_url || DEFAULT_SETUP_VALUES.dashboardUrl,
+    ollamaUrl: config.ollama_base_url || DEFAULT_SETUP_VALUES.ollamaUrl,
+  };
 }
 
 function _setupCommandBlock(values) {
@@ -219,8 +201,7 @@ function _setupEnvSnippet(values, secretValues) {
 }
 
 function SetupPanel() {
-  const persisted = useMemo(_setupReadStorage, []);
-  const [values, setValues] = useState(persisted.values);
+  const [values, setValues] = useState(() => _setupInitialValues());
   const [secretValues, setSecretValues] = useState({
     masterKey: "",
     anthropicKey: "",
@@ -228,12 +209,8 @@ function SetupPanel() {
     openrouterKey: "",
     googleKey: "",
   });
-  const [completed, setCompleted] = useState(persisted.completed);
+  const [completed, setCompleted] = useState(EMPTY_COMPLETED);
   const [copiedId, setCopiedId] = useState("");
-
-  useEffect(() => {
-    _setupWriteStorage({ values, completed });
-  }, [values, completed]);
 
   const checkedCount = Object.values(completed).filter(Boolean).length;
   const autoCount = SETUP_STEPS.filter(step => step.kind === "auto").length;

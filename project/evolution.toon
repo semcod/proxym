@@ -1,4 +1,4 @@
-# code2llm/evolution | 1933 func | 208f | 2026-03-24
+# code2llm/evolution | 1972 func | 206f | 2026-03-24
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/users.py
@@ -13,33 +13,33 @@ NEXT[10] (ranked by impact):
       WHY: CC=87 exceeds 15
       EFFORT: ~1h  IMPACT: 4872
 
-  [4] !! SPLIT-FUNC      EnvironmentsPanel  CC=59  fan=42
+  [4] !! SPLIT-FUNC      ProjectFormUnified  CC=129  fan=31
+      WHY: CC=129 exceeds 15
+      EFFORT: ~1h  IMPACT: 3999
+
+  [5] !! SPLIT-FUNC      EnvironmentsPanel  CC=59  fan=42
       WHY: CC=59 exceeds 15
       EFFORT: ~1h  IMPACT: 2478
 
-  [5] !! SPLIT-FUNC      TicketDispatchTable  CC=87  fan=27
+  [6] !! SPLIT-FUNC      TicketDispatchTable  CC=87  fan=27
       WHY: CC=87 exceeds 15
       EFFORT: ~1h  IMPACT: 2349
 
-  [6] !! SPLIT-FUNC      ToolHealthPanel  CC=76  fan=26
+  [7] !! SPLIT-FUNC      ToolHealthPanel  CC=76  fan=26
       WHY: CC=76 exceeds 15
       EFFORT: ~1h  IMPACT: 1976
-
-  [7] !! SPLIT-FUNC      QuickCreateProject  CC=61  fan=25
-      WHY: CC=61 exceeds 15
-      EFFORT: ~1h  IMPACT: 1525
 
   [8] !! SPLIT-FUNC      HumanTaskPanel  CC=65  fan=19
       WHY: CC=65 exceeds 15
       EFFORT: ~1h  IMPACT: 1235
 
-  [9] !! SPLIT-FUNC      ProjectEditForm  CC=52  fan=22
-      WHY: CC=52 exceeds 15
-      EFFORT: ~1h  IMPACT: 1144
-
-  [10] !! SPLIT-FUNC      ToolsPanel  CC=57  fan=20
+  [9] !! SPLIT-FUNC      ToolsPanel  CC=57  fan=20
       WHY: CC=57 exceeds 15
       EFFORT: ~1h  IMPACT: 1140
+
+  [10] !! SPLIT-FUNC      QuickTaskCreator  CC=31  fan=27
+      WHY: CC=31 exceeds 15
+      EFFORT: ~1h  IMPACT: 837
 
 
 RISKS[3]:
@@ -49,9 +49,9 @@ RISKS[3]:
 
 METRICS-TARGET:
   CC̄:          4.5 → ≤3.1
-  max-CC:      120 → ≤20
+  max-CC:      129 → ≤20
   god-modules: 8 → 0
-  high-CC(≥15): 75 → ≤37
+  high-CC(≥15): 79 → ≤39
   hub-types:   0 → ≤0
 
 HISTORY:

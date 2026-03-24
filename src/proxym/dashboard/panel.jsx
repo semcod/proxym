@@ -61,7 +61,18 @@ function Dashboard() {
         {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
         {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
         {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
-        {data.tab === "tasks" && <TasksPanelRefactored />}
+        {data.tab === "tasks" && (
+          <TasksPanelRefactored
+            viewMode={data.viewMode}
+            setViewMode={data.setViewMode}
+            filterStatus={data.filterStatus}
+            setFilterStatus={data.setFilterStatus}
+            filterAgent={data.filterAgent}
+            setFilterAgent={data.setFilterAgent}
+            searchQuery={data.searchQuery}
+            setSearchQuery={data.setSearchQuery}
+          />
+        )}
         {data.tab === "tickets" && (
           <TicketsPanelRefactored
             selectedTicket={data.selectedTicket}
