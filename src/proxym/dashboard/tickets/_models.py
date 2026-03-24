@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import time
 import uuid
+from datetime import datetime, timezone
 from enum import Enum
 from typing import Any
 
@@ -169,6 +170,14 @@ class Ticket(BaseModel):
             data["task"] = data["title"]
         if "last_job" in data and "last_execution" not in data:
             data["last_execution"] = data["last_job"]
+        # Auto-assign project by date (DDMMYYYY) when not provided
+        if not data.get("project_id"):
+            created = data.get("created_at")
+            if created and isinstance(created, (int, float)) and created > 0:
+                dt = datetime.fromtimestamp(created, tz=timezone.utc)
+            else:
+                dt = datetime.now(tz=timezone.utc)
+            data["project_id"] = dt.strftime("%d%m%Y")
         super().__init__(**data)
         # Auto-generate title from task if not provided
         if not self.title and self.task:

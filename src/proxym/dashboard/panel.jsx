@@ -12,11 +12,22 @@ const useCallback = React.useCallback;
 
 function Dashboard() {
   const data = useDashboardData();
+  const rootStyle = {
+    backgroundColor: "var(--dashboard-bg)",
+    color: "var(--dashboard-text)",
+  };
 
   return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      <DashboardHeader connected={data.connected} lastRefresh={data.lastRefresh} health={data.health} onRefresh={data.refresh} />
-      <TabNav tab={data.tab} onTabChange={data.setTab} />
+    <div className="min-h-screen pb-20 transition-colors duration-200" data-theme={data.theme} style={rootStyle}>
+      <DashboardHeader
+        connected={data.connected}
+        lastRefresh={data.lastRefresh}
+        health={data.health}
+        onRefresh={data.refresh}
+        theme={data.theme}
+        onToggleTheme={data.toggleTheme}
+      />
+      <TabNav tab={data.tab} onTabChange={data.setTab} theme={data.theme} />
       <main className="max-w-7xl mx-auto px-6 py-6">
         {/* Main tabs */}
         {data.tab === "home" && <HomeTab health={data.health} connected={data.connected} budget={data.budget} costs={data.costs} />}

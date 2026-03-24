@@ -61,6 +61,54 @@ class ScanReq(BaseModel):
     directory: str                    # folder do skanowania
 
 
+# --- Helpers ---
+
+def _enrich_project(project) -> dict[str, Any]:
+    """Add assignment counts to project payload: tickets, environments, tools, users."""
+    data = project.model_dump()
+    pid = project.id
+    pname = project.name
+
+    # Tickets assigned to this project (by id or name)
+    try:
+        from proxym.dashboard._tickets_api import _tickets
+        mgr = _tickets()
+        all_tickets = mgr.list_tickets()
+        matched = [t for t in all_tickets if t.project_id in (pid, pname)]
+        data["ticket_count"] = len(matched)
+        # Unique tools used across tickets
+        tools_used = set()
+        for t in matched:
+            if t.assigned_tool and t.assigned_tool.tool:
+                tools_used.add(t.assigned_tool.tool)
+        data["assigned_tools"] = sorted(tools_used)
+    except Exception:
+        data["ticket_count"] = 0
+        data["assigned_tools"] = []
+
+    # Environments
+    try:
+        from proxym.dashboard._environments_api import get_environment_registry
+        env_reg = get_environment_registry()
+        envs = []
+        for env_id, env in env_reg.environments.items():
+            envs.append({"id": env_id, "name": env.name, "kind": env.kind.value if hasattr(env.kind, "value") else str(env.kind)})
+        data["assigned_environments"] = envs
+    except Exception:
+        data["assigned_environments"] = []
+
+    # Users
+    try:
+        from proxym.dashboard.users import UserManager
+        user_mgr = UserManager.get()
+        users = [{"id": u.id, "name": u.name or u.email or u.id} for u in user_mgr.users.values()]
+        data["assigned_users"] = users
+    except Exception:
+        data["assigned_users"] = []
+
+    return data
+
+
 # --- Endpoints ---
 
 @router.get("/projects")
@@ -68,12 +116,13 @@ async def list_projects(
     status: str | None = None,
     source_type: str | None = None,
 ) -> list[dict[str, Any]]:
-    """Lista wszystkich projektów."""
+    """Lista wszystkich projektów z informacją o przypisanych obiektach."""
     reg = _get_registry()
     from proxym.projects import ProjectStatus, SourceType
     s = ProjectStatus(status) if status else None
     st = SourceType(source_type) if source_type else None
-    return [p.model_dump() for p in reg.list_projects(status=s, source_type=st)]
+    projects = reg.list_projects(status=s, source_type=st)
+    return [_enrich_project(p) for p in projects]
 
 
 @router.get("/projects/{project_id}")
@@ -87,7 +136,7 @@ async def get_project(project_id: str) -> dict[str, Any]:
 @router.post("/projects")
 @log_call(level="info")
 async def add_project(req: AddProjectReq) -> dict[str, Any]:
-    """Dodaj projekt — auto-detect typu z podanych parametrów."""
+    """Dodaj projekt — po nazwie lub z pełną konfiguracją."""
     reg = _get_registry()
 
     if req.path:
@@ -102,37 +151,41 @@ async def add_project(req: AddProjectReq) -> dict[str, Any]:
             default_tool=req.default_tool,
             description=req.description,
         )
-        return reg.add(project).model_dump()
+        return _enrich_project(reg.add(project))
 
     elif req.git_url:
-        # Git repo
         settings = get_settings()
         clone_to = req.clone_to or settings.projects_root or "~/github"
-        return reg.add_git_repo(req.git_url, clone_to=clone_to).model_dump()
+        return _enrich_project(reg.add_git_repo(req.git_url, clone_to=clone_to))
 
     elif req.ssh_host and req.ssh_path:
-        # SSH remote
-        return reg.add_ssh_project(
-            host=req.ssh_host,
-            path=req.ssh_path,
-            user=req.ssh_user,
-            ssh_key=req.ssh_key,
-            name=req.name,
-        ).model_dump()
+        return _enrich_project(reg.add_ssh_project(
+            host=req.ssh_host, path=req.ssh_path,
+            user=req.ssh_user, ssh_key=req.ssh_key, name=req.name,
+        ))
 
     elif req.ftp_url:
         from proxym.projects import Project, SourceType
         name = req.name or req.ftp_url.rsplit("/", 1)[-1]
         project = Project(
-            name=name,
-            source_type=SourceType.ftp,
-            source_path=req.ftp_url,
+            name=name, source_type=SourceType.ftp,
+            source_path=req.ftp_url, description=req.description,
+        )
+        return _enrich_project(reg.add(project))
+
+    elif req.name:
+        # Name-only project (lightweight label)
+        from proxym.projects import Project, SourceType
+        project = Project(
+            name=req.name,
+            source_type=SourceType.local,
+            source_path="",
             description=req.description,
         )
-        return reg.add(project).model_dump()
+        return _enrich_project(reg.add(project))
 
     else:
-        raise HTTPException(400, "Provide at least one: path, git_url, ssh_host+ssh_path, or ftp_url")
+        raise HTTPException(400, "Provide at least 'name'.")
 
 
 @router.put("/projects/{project_id}")
@@ -165,13 +218,18 @@ async def scan_directory(req: ScanReq) -> dict[str, Any]:
 
 @router.get("/projects/{project_id}/tickets")
 async def project_tickets(project_id: str) -> list[dict[str, Any]]:
-    """Tickety powiązane z projektem."""
+    """Tickety powiązane z projektem (match by id or name)."""
     from proxym.dashboard._tickets_api import _tickets
     mgr = _tickets()
+    # Also resolve project name for matching
+    project = _get_registry().get(project_id)
+    match_values = {project_id}
+    if project:
+        match_values.add(project.name)
     all_tickets = mgr.list_tickets()
     return [
         t.summary() for t in all_tickets
-        if getattr(t, "project_id", None) == project_id
+        if getattr(t, "project_id", None) in match_values
     ]
 
 

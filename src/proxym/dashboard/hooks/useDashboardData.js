@@ -78,6 +78,40 @@ function useLogs() {
   return { logs, logsError, logsSource, refresh };
 }
 
+const DASHBOARD_THEME_STORAGE_KEY = globalThis.PROXYM_DASHBOARD_THEME_STORAGE_KEY || "proxym.dashboard.theme";
+
+const normalizeDashboardTheme = (theme) => (theme === "dark" ? "dark" : "white");
+
+const getInitialDashboardTheme = () => {
+  try {
+    const storedTheme = globalThis.localStorage?.getItem(DASHBOARD_THEME_STORAGE_KEY);
+    if (storedTheme) {
+      return normalizeDashboardTheme(storedTheme);
+    }
+  } catch {
+  }
+
+  const prefersDark = globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
+  return prefersDark ? "dark" : "white";
+};
+
+const applyDashboardTheme = (theme) => {
+  const normalizedTheme = normalizeDashboardTheme(theme);
+  const root = globalThis.document?.documentElement;
+
+  if (root) {
+    root.dataset.theme = normalizedTheme;
+    root.style.colorScheme = normalizedTheme === "dark" ? "dark" : "light";
+  }
+
+  try {
+    globalThis.localStorage?.setItem(DASHBOARD_THEME_STORAGE_KEY, normalizedTheme);
+  } catch {
+  }
+
+  return normalizedTheme;
+};
+
 // Helper functions for URL parameters
 const getUrlParams = () => {
   const params = new URLSearchParams(globalThis.location.search);
@@ -183,9 +217,18 @@ function useDashboardData() {
   const [viewMode, setViewMode] = useState(urlParams.viewMode);
   const [context, setContext] = useState(normalizeDashboardContext(urlParams.context));
   const canonicalizedUrlRef = React.useRef(false);
+  const [theme, setThemeState] = useState(getInitialDashboardTheme);
 
   // Track navigation history
   const [navigationHistory, setNavigationHistory] = useState([]);
+
+  useEffect(() => {
+    applyDashboardTheme(theme);
+  }, [theme]);
+
+  const toggleTheme = useCallback(() => {
+    setThemeState((currentTheme) => (currentTheme === "dark" ? "white" : "dark"));
+  }, []);
 
   useEffect(() => {
     if (canonicalizedUrlRef.current) return;
@@ -331,6 +374,8 @@ function useDashboardData() {
     viewMode, setViewMode: setViewModeWithUrl,
     context, setContext: setContextWithUrl,
     navigationHistory,
+    theme,
+    toggleTheme,
     health: healthHook.health,
     connected: healthHook.connected,
     budget: budgetHook.budget,
