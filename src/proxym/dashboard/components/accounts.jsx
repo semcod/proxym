@@ -3,11 +3,21 @@
 
 const PROVIDERS = ["anthropic","openai","openrouter","google","deepseek","groq","mistral","windsurf","cursor","github_copilot"];
 const EMPTY_FORM = { name: "", provider: "anthropic", api_key: "", email: "", daily_budget_usd: 5, monthly_budget_usd: 60 };
+const THEME_SURFACE_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+const THEME_CONTROL_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
 
 function AccountRow({ account }) {
   const a = account;
   return (
-    <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+    <div className="flex items-center justify-between p-3 rounded-lg border transition-colors" style={THEME_SURFACE_STYLE}>
       <div>
         <div className="flex items-center gap-2">
           <span className="font-medium text-sm">{a.name}</span>
@@ -34,15 +44,15 @@ function NewAccountForm({ onSubmit, onCancel }) {
   };
 
   return (
-    <div className="mt-4 p-4 bg-blue-50 rounded-lg space-y-2">
+    <div className="mt-4 p-4 rounded-lg space-y-2 border" style={THEME_SURFACE_STYLE}>
       <div className="grid grid-cols-2 gap-2">
-        <input className="px-2 py-1.5 border rounded text-sm" placeholder="Account name" value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
-        <select className="px-2 py-1.5 border rounded text-sm" value={form.provider} onChange={e => setForm({...form, provider: e.target.value})}>
+        <input className="px-2 py-1.5 border rounded text-sm" style={THEME_CONTROL_STYLE} placeholder="Account name" value={form.name} onChange={e => setForm({...form, name: e.target.value})} />
+        <select className="px-2 py-1.5 border rounded text-sm" style={THEME_CONTROL_STYLE} value={form.provider} onChange={e => setForm({...form, provider: e.target.value})}>
           {PROVIDERS.map(p => <option key={p} value={p}>{p}</option>)}
         </select>
-        <input className="px-2 py-1.5 border rounded text-sm col-span-2" placeholder="API Key" type="password" value={form.api_key} onChange={e => setForm({...form, api_key: e.target.value})} />
-        <input className="px-2 py-1.5 border rounded text-sm" placeholder="Daily budget $" type="number" value={form.daily_budget_usd} onChange={e => setForm({...form, daily_budget_usd: +e.target.value})} />
-        <input className="px-2 py-1.5 border rounded text-sm" placeholder="Monthly budget $" type="number" value={form.monthly_budget_usd} onChange={e => setForm({...form, monthly_budget_usd: +e.target.value})} />
+        <input className="px-2 py-1.5 border rounded text-sm col-span-2" style={THEME_CONTROL_STYLE} placeholder="API Key" type="password" value={form.api_key} onChange={e => setForm({...form, api_key: e.target.value})} />
+        <input className="px-2 py-1.5 border rounded text-sm" style={THEME_CONTROL_STYLE} placeholder="Daily budget $" type="number" value={form.daily_budget_usd} onChange={e => setForm({...form, daily_budget_usd: +e.target.value})} />
+        <input className="px-2 py-1.5 border rounded text-sm" style={THEME_CONTROL_STYLE} placeholder="Monthly budget $" type="number" value={form.monthly_budget_usd} onChange={e => setForm({...form, monthly_budget_usd: +e.target.value})} />
       </div>
       <div className="flex gap-2">
         <button onClick={handleSubmit} className="px-3 py-1.5 bg-blue-600 text-white rounded text-sm hover:bg-blue-700">Create</button>

@@ -23,6 +23,120 @@ function useProjects() {
   return { projects, loading, refresh };
 }
 
+const PROJECTS_THEME_SURFACE_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+
+const PROJECTS_THEME_CONTROL_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+
+function _projectKey(project) {
+  if (!project) return "";
+  return project.project_key || (project.source_path ? project.id : project.name) || project.id || project.name || "";
+}
+
+function _labelFrom(item, fallback = "") {
+  if (!item) return fallback;
+  return item.name || item.title || item.label || item.id || String(item);
+}
+
+function _metaFrom(item) {
+  if (!item || typeof item !== "object") return "";
+  return item.kind || item.role || item.default_model || item.default_instance || item.provider || item.engine || "";
+}
+
+function _environmentMeta(env) {
+  if (!env || typeof env !== "object") return "";
+  const kind = env.kind || "";
+  const path = env.path || "";
+  if (kind && path) return `${kind} · ${path}`;
+  return kind || path || "";
+}
+
+function _toggleValue(list, value) {
+  const current = Array.isArray(list) ? list : [];
+  return current.includes(value) ? current.filter((item) => item !== value) : [...current, value];
+}
+
+function MultiSelectSection({
+  title,
+  subtitle,
+  icon,
+  items,
+  selectedValues,
+  onToggle,
+  loading = false,
+  emptyMessage = "No items available",
+  itemKey = (item) => item?.id || item?.name || item,
+  itemLabel = _labelFrom,
+  itemMeta = _metaFrom,
+}) {
+  const selectedSet = new Set(selectedValues || []);
+  const selectedItems = (Array.isArray(items) ? items : []).filter((item) => selectedSet.has(itemKey(item)));
+  const hasItems = Array.isArray(items) && items.length > 0;
+  let listContent = null;
+
+  if (loading) {
+    listContent = <p className="text-xs text-gray-500">Loading…</p>;
+  } else if (hasItems) {
+    listContent = items.map((item) => {
+      const value = itemKey(item);
+      const checked = selectedSet.has(value);
+      return (
+        <label key={value} className="flex cursor-pointer items-start gap-2 rounded-md px-2 py-1.5 hover:bg-blue-50">
+          <input
+            type="checkbox"
+            checked={checked}
+            onChange={() => onToggle(value)}
+            className="mt-0.5 h-4 w-4 rounded border-blue-300 text-blue-600 focus:ring-blue-500"
+          />
+          <span className="min-w-0 flex-1 text-xs text-gray-700">
+            <span className="block truncate font-medium">{itemLabel(item, value)}</span>
+            {itemMeta(item) && <span className="block truncate text-[11px] text-gray-500">{itemMeta(item)}</span>}
+          </span>
+        </label>
+      );
+    });
+  } else {
+    listContent = <p className="text-xs text-gray-500">{emptyMessage}</p>;
+  }
+
+  return (
+    <div className="rounded-lg border p-3 shadow-sm" style={PROJECTS_THEME_SURFACE_STYLE}>
+      <div className="mb-2 flex items-start justify-between gap-2">
+        <div>
+          <h4 className="text-xs font-semibold text-gray-700">{icon} {title}</h4>
+          {subtitle && <p className="text-[11px] text-gray-500">{subtitle}</p>}
+        </div>
+        <span className="text-[11px] text-gray-500">{selectedValues?.length || 0} selected</span>
+      </div>
+
+      <div className="max-h-44 space-y-1 overflow-y-auto pr-1">
+        {listContent}
+      </div>
+
+      {selectedItems.length > 0 && (
+        <div className="mt-2 flex flex-wrap gap-1">
+          {selectedItems.map((item) => {
+            const value = itemKey(item);
+            return (
+              <span key={value} className="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[11px]" style={PROJECTS_THEME_CONTROL_STYLE}>
+                <span className="max-w-[170px] truncate">{itemLabel(item, value)}</span>
+                <button type="button" onClick={() => onToggle(value)} className="font-bold text-blue-500 hover:text-blue-700">×</button>
+              </span>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
 // ── AssignmentBadge — small count badge with icon ─────────────
 
 function AssignmentBadge({ icon, label, count, color }) {
@@ -117,11 +231,17 @@ function TicketTable({ tickets, project }) {
 function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets, onToggleTickets }) {
   const [tickets, setTickets] = useState(null);
   const [deleting, setDeleting] = useState(false);
+  const projectKey = _projectKey(project);
+  const assignedTools = project.assigned_tool_details || (project.assigned_tools || []).map((name) => ({ name }));
+  const assignedEnvironments = project.assigned_environments || [];
+  const assignedLlms = project.assigned_llms || [];
+  const assignedUsers = project.assigned_users || [];
 
   const ticketCount = project.ticket_count || 0;
-  const envCount = (project.assigned_environments || []).length;
-  const toolCount = (project.assigned_tools || []).length;
-  const userCount = (project.assigned_users || []).length;
+  const envCount = assignedEnvironments.length;
+  const toolCount = assignedTools.length;
+  const llmCount = assignedLlms.length;
+  const userCount = assignedUsers.length;
 
   const handleToggleTickets = async (e) => {
     e.stopPropagation();
@@ -129,12 +249,13 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
       onToggleTickets(null);
       return;
     }
-    onToggleTickets(project.id);
+    onToggleTickets(projectKey);
     if (tickets === null) {
       try {
-        const data = await get(`/dashboard/projects/${project.id}/tickets`);
+        const data = await get(`/dashboard/projects/${projectKey}/tickets`);
         setTickets(Array.isArray(data) ? data : []);
       } catch (err) {
+        console.error("Failed to load project tickets:", err);
         setTickets([]);
       }
     }
@@ -149,32 +270,31 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
       onRefresh();
     } catch (err) {
       console.error("Delete failed:", err);
+    } finally {
+      setDeleting(false);
     }
-    setDeleting(false);
   };
 
   return (
     <div
-      className={`bg-white rounded-lg border p-4 hover:shadow-md transition-shadow cursor-pointer text-left w-full ${
+      className={`bg-white rounded-lg border p-4 hover:shadow-md transition-shadow text-left w-full ${
         isSelected ? "border-blue-400 bg-blue-50" : "border-gray-200"
       }`}
-      onClick={() => onSelect(project.id)}
-      role="button"
-      tabIndex={0}
-      aria-pressed={isSelected}
-      aria-label={`Project ${project.name}`}
     >
-      {/* Header: name + description */}
       <div className="flex items-center justify-between mb-3">
-        <div className="flex items-center gap-2 min-w-0">
+        <button
+          type="button"
+          onClick={() => onSelect(projectKey)}
+          className="flex min-w-0 flex-1 items-center gap-2 text-left"
+          aria-pressed={isSelected}
+          aria-label={`Select project ${project.name}`}
+        >
           <span className="text-lg">📋</span>
-          <h4 className="font-semibold text-gray-900 truncate text-base">{project.name}</h4>
-          {project.source_path && (
-            <span className="text-xs text-gray-400 font-mono truncate max-w-[200px]" title={project.source_path}>
-              {project.source_path}
-            </span>
-          )}
-        </div>
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold text-gray-900 text-base">{project.name}</span>
+            {project.description && <span className="block truncate text-xs text-gray-400">{project.description}</span>}
+          </span>
+        </button>
         <button onClick={handleDelete} disabled={deleting}
           className="text-xs text-gray-400 hover:text-red-500 px-1.5 py-0.5 rounded hover:bg-red-50 transition-colors"
           title="Delete project">
@@ -182,31 +302,44 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
         </button>
       </div>
 
-      {project.description && (
-        <p className="text-xs text-gray-500 mb-3 truncate">{project.description}</p>
+      {project.source_path && (
+        <div className="mb-3 text-xs text-gray-400 font-mono truncate" title={project.source_path}>
+          {project.source_path}
+        </div>
       )}
 
-      {/* Assignment badges */}
       <div className="flex flex-wrap gap-2 mb-3">
         <AssignmentBadge icon="📝" label="Tasks" count={ticketCount} color="bg-blue-50 border-blue-200 text-blue-700" />
         <AssignmentBadge icon="🖥️" label="Envs" count={envCount} color="bg-emerald-50 border-emerald-200 text-emerald-700" />
         <AssignmentBadge icon="🔧" label="Tools" count={toolCount} color="bg-amber-50 border-amber-200 text-amber-700" />
+        <AssignmentBadge icon="🤖" label="LLMs" count={llmCount} color="bg-indigo-50 border-indigo-200 text-indigo-700" />
         <AssignmentBadge icon="👤" label="Users" count={userCount} color="bg-purple-50 border-purple-200 text-purple-700" />
       </div>
 
-      {/* Tool names */}
       {toolCount > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
-          {project.assigned_tools.map(t => (
-            <span key={t} className="text-xs px-2 py-0.5 bg-orange-50 text-orange-600 rounded-full border border-orange-200">{t}</span>
+          {assignedTools.map((tool) => (
+            <span key={tool.name} className="text-xs px-2 py-0.5 bg-orange-50 text-orange-600 rounded-full border border-orange-200">
+              {tool.name}
+              {tool.default_model ? <span className="text-orange-400"> · {tool.default_model}</span> : null}
+            </span>
           ))}
         </div>
       )}
 
-      {/* Environment names */}
+      {assignedLlms.length > 0 && (
+        <div className="flex flex-wrap gap-1 mb-2">
+          {assignedLlms.map((llm) => (
+            <span key={llm} className="text-xs px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-full border border-indigo-200">
+              {llm}
+            </span>
+          ))}
+        </div>
+      )}
+
       {envCount > 0 && (
         <div className="flex flex-wrap gap-1 mb-2">
-          {project.assigned_environments.map(e => (
+          {assignedEnvironments.map((e) => (
             <span key={e.id} className="text-xs px-2 py-0.5 bg-teal-50 text-teal-600 rounded-full border border-teal-200">
               {e.name} <span className="text-teal-400">({e.kind})</span>
             </span>
@@ -214,7 +347,17 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
         </div>
       )}
 
-      {/* Actions */}
+      {userCount > 0 && (
+        <div className="flex flex-wrap gap-1 mb-2">
+          {assignedUsers.map((user) => (
+            <span key={user.id} className="text-xs px-2 py-0.5 bg-purple-50 text-purple-600 rounded-full border border-purple-200">
+              {user.name}
+              {user.role ? <span className="text-purple-400"> · {user.role}</span> : null}
+            </span>
+          ))}
+        </div>
+      )}
+
       <div className="flex items-center gap-2">
         <button onClick={handleToggleTickets}
           className="text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200">
@@ -222,7 +365,6 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
         </button>
       </div>
 
-      {/* Inline ticket table */}
       {showingTickets && (
         <>
           {tickets === null && <p className="text-xs text-gray-400 mt-3">Loading...</p>}
@@ -233,55 +375,132 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
   );
 }
 
-// ── QuickCreateProject — form with multi-select for envs and tools ─
+// ── QuickCreateProject — visible form with multi-selects ──────
 
-function QuickCreateProject({ onAdded, onCancel }) {
+function QuickCreateProject({ onCreated }) {
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [defaultTool, setDefaultTool] = useState("");
   const [selectedEnvs, setSelectedEnvs] = useState([]);
+  const [selectedTools, setSelectedTools] = useState([]);
+  const [selectedLlms, setSelectedLlms] = useState([]);
+  const [selectedUsers, setSelectedUsers] = useState([]);
+  const [environments, setEnvironments] = useState([]);
+  const [tools, setTools] = useState([]);
+  const [models, setModels] = useState([]);
+  const [users, setUsers] = useState([]);
+  const [loading, setLoading] = useState({ environments: true, tools: true, models: true, users: true });
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-  const [expandedSection, setExpandedSection] = useState("basic");
-  const [environments, setEnvironments] = useState([]);
-  const [loadingEnvs, setLoadingEnvs] = useState(false);
 
-  const tools = ["aider", "claude-code", "vscode", "windsurf", "cursor", "roo-code", "cline", "browser"];
-
-  // Load environments on mount
   useEffect(() => {
-    const loadEnvs = async () => {
-      setLoadingEnvs(true);
+    const loadOptions = async () => {
       try {
-        const data = await get("/dashboard/environments");
-        if (data?.environments) {
-          setEnvironments(data.environments);
+        const [envsData, toolsData, modelsData, usersData] = await Promise.all([
+          get("/dashboard/environments"),
+          get("/dashboard/tools"),
+          get("/v1/models"),
+          get("/dashboard/users"),
+        ]);
+        let modelList = [];
+        if (Array.isArray(modelsData?.data)) {
+          modelList = modelsData.data;
+        } else if (Array.isArray(modelsData?.models)) {
+          modelList = modelsData.models;
         }
+
+        setEnvironments(envsData?.environments || []);
+        setTools(toolsData?.tools || []);
+        setModels(modelList);
+        setUsers(usersData?.users || []);
       } catch (e) {
-        console.error("Failed to load environments:", e);
+        console.error("Failed to load project create options:", e);
+      } finally {
+        setLoading({ environments: false, tools: false, models: false, users: false });
       }
-      setLoadingEnvs(false);
     };
-    loadEnvs();
+    loadOptions();
   }, []);
 
-  const handleAddEnv = (envId) => {
-    setSelectedEnvs(prev =>
-      prev.includes(envId) ? prev.filter(e => e !== envId) : [...prev, envId]
-    );
-  };
+  const resetForm = useCallback(() => {
+    setName("");
+    setDescription("");
+    setDefaultTool("");
+    setSelectedEnvs([]);
+    setSelectedTools([]);
+    setSelectedLlms([]);
+    setSelectedUsers([]);
+    setError("");
+  }, []);
+
+  const toolOptions = React.useMemo(() => {
+    const seen = new Set();
+    return (Array.isArray(tools) ? tools : [])
+      .map((tool) => {
+        const nameValue = tool?.name || tool?.id || tool;
+        if (!nameValue || seen.has(nameValue)) return null;
+        seen.add(nameValue);
+        return {
+          key: nameValue,
+          value: nameValue,
+          label: nameValue,
+          meta: tool?.default_model || tool?.description || tool?.default_instance || "",
+        };
+      })
+      .filter(Boolean);
+  }, [tools]);
+
+  const modelOptions = React.useMemo(() => {
+    const seen = new Set();
+    return (Array.isArray(models) ? models : [])
+      .map((model) => {
+        const value = model?.id || model?.name || model?.model || model?.provider || String(model);
+        if (!value || seen.has(value)) return null;
+        seen.add(value);
+        return {
+          key: value,
+          value,
+          label: model?.name || model?.id || model?.model || value,
+          meta: model?.provider || model?.type || model?.model || "",
+        };
+      })
+      .filter(Boolean);
+  }, [models]);
+
+  const userOptions = React.useMemo(() => {
+    const seen = new Set();
+    return (Array.isArray(users) ? users : [])
+      .map((user) => {
+        const value = user?.id || user;
+        if (!value || seen.has(value)) return null;
+        seen.add(value);
+        return {
+          key: value,
+          value,
+          label: user?.name || user?.email || value,
+          meta: user?.role || user?.email || "",
+        };
+      })
+      .filter(Boolean);
+  }, [users]);
 
   const handleCreate = async () => {
     if (!name.trim()) { setError("Project name is required"); return; }
     setSubmitting(true);
     setError("");
     try {
-      const payload = { name: name.trim() };
-      if (description.trim()) payload.description = description.trim();
-      if (defaultTool) payload.default_tool = defaultTool;
+      const payload = {
+        name: name.trim(),
+        description: description.trim(),
+        default_tool: defaultTool || null,
+        environment_ids: selectedEnvs,
+        tool_names: Array.from(new Set([...selectedTools, ...(defaultTool ? [defaultTool] : [])])),
+        llm_names: selectedLlms,
+        user_ids: selectedUsers,
+      };
       await post("/dashboard/projects", payload);
-      // Note: Environment assignment would happen via a separate endpoint if needed
-      onAdded();
+      resetForm();
+      if (onCreated) onCreated();
     } catch (e) {
       setError(e.message || "Failed to create project");
     }
@@ -289,115 +508,138 @@ function QuickCreateProject({ onAdded, onCancel }) {
   };
 
   return (
-    <div className="rounded-xl shadow-sm border p-5 transition-colors bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200"
-      style={{backgroundColor: "var(--dashboard-surface, #f9fafb)", borderColor: "var(--dashboard-border, #e5e7eb)"}}>
-
-      <div className="flex items-center justify-between mb-4">
-        <h3 className="text-sm font-semibold text-gray-900">Quick Create Project</h3>
+    <div className="rounded-xl shadow-sm border p-5 transition-colors bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200" style={PROJECTS_THEME_SURFACE_STYLE}>
+      <div className="flex items-center justify-between mb-3">
+        <div>
+          <h3 className="text-sm font-semibold text-gray-900">Quick Create</h3>
+          <p className="text-xs text-gray-500">Project = name + attached environments, tools, LLMs and users</p>
+        </div>
+        <button type="button" onClick={resetForm} className="text-xs text-gray-500 hover:text-gray-700">Reset</button>
       </div>
 
-      <div className="space-y-3">
-        {/* Basic info */}
+      <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-xs font-medium text-gray-600">Project Name *</label>
+          <label className="text-xs font-medium text-gray-600" htmlFor="project-name-input">Project Name *</label>
           <textarea
+            id="project-name-input"
             value={name}
             onChange={e => setName(e.target.value)}
-            placeholder="Project name (e.g. 24032026)..."
+            placeholder="What should this project be called?"
             rows="2"
             className="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none resize-none"
-            onKeyDown={e => e.key === "Enter" && e.ctrlKey && handleCreate()}
+            style={PROJECTS_THEME_CONTROL_STYLE}
+            onKeyDown={(e) => {
+              if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) {
+                e.preventDefault();
+                handleCreate();
+              }
+            }}
           />
-          <p className="text-xs text-gray-500">Describe what this project is about</p>
         </div>
 
-        {/* Description */}
         <div className="space-y-2">
-          <label className="text-xs font-medium text-gray-600">Description (optional)</label>
+          <label className="text-xs font-medium text-gray-600" htmlFor="project-description-input">Description</label>
           <input
+            id="project-description-input"
             value={description}
             onChange={e => setDescription(e.target.value)}
-            placeholder="e.g., AI proxy with semantic caching..."
-            className="w-full px-3 py-1.5 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none"
+            placeholder="Optional project notes"
+            className="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none"
+            style={PROJECTS_THEME_CONTROL_STYLE}
           />
         </div>
 
-        {/* Tool selection */}
         <div className="space-y-2">
-          <label className="text-xs font-medium text-gray-600">Default Tool</label>
+          <label className="text-xs font-medium text-gray-600" htmlFor="project-primary-tool-input">Primary tool</label>
           <select
+            id="project-primary-tool-input"
             value={defaultTool}
             onChange={e => setDefaultTool(e.target.value)}
-            className="w-full px-3 py-1.5 border border-blue-200 rounded-lg text-sm">
-            <option value="">No default tool</option>
-            {tools.map(t => (
-              <option key={t} value={t}>{t}</option>
+            className="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm"
+            style={PROJECTS_THEME_CONTROL_STYLE}
+          >
+            <option value="">No primary tool</option>
+            {toolOptions.map((tool) => (
+              <option key={tool.key} value={tool.value}>{tool.label}</option>
             ))}
           </select>
         </div>
 
-        {/* Multi-select Environments */}
-        <div className="space-y-2">
-          <button
-            onClick={() => setExpandedSection(expandedSection === "envs" ? "" : "envs")}
-            className="w-full text-left px-3 py-1.5 bg-blue-100 text-blue-900 rounded-lg text-xs font-medium hover:bg-blue-200 transition-colors flex items-center justify-between">
-            <span>🖥️ Environments ({selectedEnvs.length})</span>
-            <span>{expandedSection === "envs" ? "▼" : "▶"}</span>
-          </button>
-          {expandedSection === "envs" && (
-            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-2 max-h-48 overflow-y-auto">
-              {loadingEnvs ? (
-                <p className="text-xs text-gray-500">Loading environments...</p>
-              ) : environments.length === 0 ? (
-                <p className="text-xs text-gray-500">No environments available</p>
-              ) : (
-                environments.map(env => (
-                  <label key={env.id} className="flex items-center gap-2 p-1.5 hover:bg-blue-100 rounded cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={selectedEnvs.includes(env.id)}
-                      onChange={() => handleAddEnv(env.id)}
-                      className="rounded"
-                    />
-                    <span className="text-xs text-gray-700 flex-1">
-                      {env.name} <span className="text-gray-500">({env.kind})</span>
-                    </span>
-                  </label>
-                ))
-              )}
-            </div>
-          )}
-          {selectedEnvs.length > 0 && (
-            <div className="flex flex-wrap gap-1">
-              {selectedEnvs.map(envId => {
-                const env = environments.find(e => e.id === envId);
-                return (
-                  <span key={envId} className="text-xs px-2 py-1 bg-teal-100 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1">
-                    {env?.name}
-                    <button onClick={() => handleAddEnv(envId)} className="text-teal-500 hover:text-teal-700 font-bold">✕</button>
-                  </span>
-                );
-              })}
-            </div>
-          )}
+        <div className="grid gap-3 lg:grid-cols-2">
+          <MultiSelectSection
+            title="Environments"
+            subtitle="Attach many environments to the project"
+            icon="🖥️"
+            items={environments}
+            selectedValues={selectedEnvs}
+            onToggle={(envId) => setSelectedEnvs((prev) => _toggleValue(prev, envId))}
+            loading={loading.environments}
+            itemKey={(env) => env.id}
+            itemLabel={(env) => env.name || env.id}
+            itemMeta={_environmentMeta}
+            emptyMessage="No environments available"
+          />
+
+          <MultiSelectSection
+            title="Tools"
+            subtitle="Choose one or many tool runtimes"
+            icon="🔧"
+            items={toolOptions}
+            selectedValues={selectedTools}
+            onToggle={(toolName) => setSelectedTools((prev) => _toggleValue(prev, toolName))}
+            loading={loading.tools}
+            itemKey={(tool) => tool.value}
+            itemLabel={(tool) => tool.label}
+            itemMeta={(tool) => tool.meta}
+            emptyMessage="No tools available"
+          />
+
+          <MultiSelectSection
+            title="LLMs"
+            subtitle="Attach any number of models"
+            icon="🤖"
+            items={modelOptions}
+            selectedValues={selectedLlms}
+            onToggle={(modelKey) => setSelectedLlms((prev) => _toggleValue(prev, modelKey))}
+            loading={loading.models}
+            itemKey={(model) => model.value}
+            itemLabel={(model) => model.label}
+            itemMeta={(model) => model.meta}
+            emptyMessage="No models available"
+          />
+
+          <MultiSelectSection
+            title="Users"
+            subtitle="Assign multiple users to the project"
+            icon="👤"
+            items={userOptions}
+            selectedValues={selectedUsers}
+            onToggle={(userId) => setSelectedUsers((prev) => _toggleValue(prev, userId))}
+            loading={loading.users}
+            itemKey={(user) => user.value}
+            itemLabel={(user) => user.label}
+            itemMeta={(user) => user.meta}
+            emptyMessage="No users available"
+          />
         </div>
 
-        {/* Action buttons */}
-        <div className="flex gap-2 pt-2">
+        <div className="flex gap-2 pt-1">
           <button
             onClick={handleCreate}
             disabled={submitting || !name.trim()}
-            className="flex-1 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+            className="flex-1 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors"
+          >
             {submitting ? "Creating..." : "Create Project"}
           </button>
           <button
-            onClick={onCancel}
-            className="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
-            Cancel
+            type="button"
+            onClick={resetForm}
+            className="px-4 py-2 bg-gray-100 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-200 transition-colors"
+          >
+            Clear
           </button>
         </div>
 
-        {/* Error message */}
         {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
       </div>
     </div>
@@ -405,53 +647,72 @@ function QuickCreateProject({ onAdded, onCancel }) {
 }
 
 // ── ProjectsPanel (main) ─────────────────────────────────────
-function ProjectsPanel({ selectedProject, setSelectedProject }) {
+function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMode, setLastAction, setViewMode, setContext }) {
   const { projects, loading, refresh } = useProjects();
-  const [showAdd, setShowAdd] = useState(false);
   const [expandedProject, setExpandedProject] = useState(null);
 
-  // Read URL parameters
   useEffect(() => {
-    const params = new URLSearchParams(globalThis.location.search);
-    const projectId = params.get("project");
-    const showTickets = params.get("show_tickets");
-    if (projectId) {
-      setSelectedProject(projectId);
-      if (showTickets === "true") {
-        setExpandedProject(projectId);
-      }
-    }
-  }, [setSelectedProject]);
+    const isProjectTicketsView = lastAction === "view_project_tickets" || viewMode === "project_tickets";
+    setExpandedProject(isProjectTicketsView ? selectedProject : null);
+  }, [selectedProject, lastAction, viewMode]);
 
-  // Update URL when selected project changes
-  const handleSelectProject = useCallback((projectId) => {
-    setSelectedProject(projectId);
-    const url = new URL(globalThis.location);
-    url.hash = "#projects"; // Ensure hash is set with #
-    url.searchParams.set("project", projectId);
-    url.searchParams.delete("show_tickets");
-    window.history.replaceState({}, '', url);
-  }, [setSelectedProject]);
-
-  // Update URL when toggling tickets
-  const handleToggleTickets = useCallback((projectId) => {
-    const url = new URL(globalThis.location);
-    url.hash = "#projects"; // Ensure hash is set with #
-    if (projectId) {
-      url.searchParams.set("project", projectId);
-      url.searchParams.set("show_tickets", "true");
-      setExpandedProject(projectId);
+  const syncProjectUrl = useCallback((projectKey, action, view) => {
+    const url = new URL(globalThis.location.href);
+    url.hash = "#projects";
+    if (projectKey) {
+      url.searchParams.set("project", projectKey);
     } else {
-      url.searchParams.delete("show_tickets");
-      setExpandedProject(null);
+      url.searchParams.delete("project");
     }
-    window.history.replaceState({}, '', url);
+    if (action) url.searchParams.set("action", action);
+    else url.searchParams.delete("action");
+    if (view) url.searchParams.set("view", view);
+    else url.searchParams.delete("view");
+    url.searchParams.set("context", "projects");
+    globalThis.history.replaceState({}, "", url);
   }, []);
+
+  const handleSelectProject = useCallback((projectKey) => {
+    setSelectedProject(projectKey);
+    setExpandedProject(null);
+    setLastAction("select_project");
+    setViewMode(null);
+    setContext("projects");
+    syncProjectUrl(projectKey, "select_project", null);
+  }, [setSelectedProject, setLastAction, setViewMode, setContext, syncProjectUrl]);
+
+  const handleToggleTickets = useCallback((projectKey) => {
+    if (!projectKey) {
+      setExpandedProject(null);
+      setLastAction("select_project");
+      setViewMode(null);
+      setContext("projects");
+      syncProjectUrl(selectedProject, "select_project", null);
+      return;
+    }
+    setSelectedProject(projectKey);
+    if (expandedProject === projectKey) {
+      setExpandedProject(null);
+      setLastAction("select_project");
+      setViewMode(null);
+      setContext("projects");
+      syncProjectUrl(projectKey, "select_project", null);
+      return;
+    }
+    setExpandedProject(projectKey);
+    setLastAction("view_project_tickets");
+    setViewMode("project_tickets");
+    setContext("projects");
+    syncProjectUrl(projectKey, "view_project_tickets", "project_tickets");
+  }, [expandedProject, selectedProject, setSelectedProject, setLastAction, setViewMode, setContext, syncProjectUrl]);
 
   const stats = React.useMemo(() => ({
     total: projects.length,
     totalTickets: projects.reduce((sum, p) => sum + (p.ticket_count || 0), 0),
     totalEnvs: projects.reduce((sum, p) => sum + (p.assigned_environments || []).length, 0),
+    totalTools: projects.reduce((sum, p) => sum + (p.assigned_tools || []).length, 0),
+    totalLlms: projects.reduce((sum, p) => sum + (p.assigned_llms || []).length, 0),
+    totalUsers: projects.reduce((sum, p) => sum + (p.assigned_users || []).length, 0),
   }), [projects]);
 
   if (loading) {
@@ -460,8 +721,10 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
 
   return (
     <div className="space-y-4">
+      <QuickCreateProject onCreated={refresh} />
+
       {/* Stats */}
-      <div className="grid grid-cols-3 gap-3">
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         <div className="bg-white rounded-lg border p-3 text-center">
           <div className="text-2xl font-bold text-gray-900">{stats.total}</div>
           <div className="text-xs text-gray-500">Projects</div>
@@ -474,16 +737,24 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
           <div className="text-2xl font-bold text-emerald-600">{stats.totalEnvs}</div>
           <div className="text-xs text-gray-500">Environments</div>
         </div>
+        <div className="bg-white rounded-lg border p-3 text-center">
+          <div className="text-2xl font-bold text-amber-600">{stats.totalTools}</div>
+          <div className="text-xs text-gray-500">Tools</div>
+        </div>
+        <div className="bg-white rounded-lg border p-3 text-center">
+          <div className="text-2xl font-bold text-indigo-600">{stats.totalLlms}</div>
+          <div className="text-xs text-gray-500">LLMs</div>
+        </div>
+        <div className="bg-white rounded-lg border p-3 text-center">
+          <div className="text-2xl font-bold text-purple-600">{stats.totalUsers}</div>
+          <div className="text-xs text-gray-500">Users</div>
+        </div>
       </div>
 
       {/* Toolbar */}
       <div className="flex items-center justify-between flex-wrap gap-2">
-        <div className="text-sm text-gray-500">{projects.length} project{projects.length !== 1 ? "s" : ""}</div>
+        <div className="text-sm text-gray-500">{projects.length} project{projectCountSuffix}</div>
         <div className="flex gap-2">
-          <button onClick={() => setShowAdd(!showAdd)}
-            className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
-            {showAdd ? "✕ Cancel" : "+ Quick Create"}
-          </button>
           <button onClick={refresh}
             className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200">
             ↻ Refresh
@@ -491,31 +762,23 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
         </div>
       </div>
 
-      {/* Quick Create form */}
-      {showAdd && (
-        <QuickCreateProject
-          onAdded={() => { setShowAdd(false); refresh(); }}
-          onCancel={() => setShowAdd(false)}
-        />
-      )}
-
       {/* Project cards */}
       <div className="space-y-3">
         {projects.length === 0 ? (
           <Card title="No projects">
             <p className="text-gray-500 text-sm">
-              No projects yet. Click "+ Quick Create" to create one, or tickets will auto-create date-based projects.
+              No projects yet. Use the quick create form above, or tickets will auto-create date-based projects.
             </p>
           </Card>
         ) : (
-          projects.map(p => (
+          projects.map((p) => (
             <ProjectCard
               key={p.id}
               project={p}
               onRefresh={refresh}
-              isSelected={selectedProject === p.id}
+              isSelected={selectedProject === _projectKey(p)}
               onSelect={handleSelectProject}
-              showingTickets={expandedProject === p.id}
+              showingTickets={expandedProject === _projectKey(p)}
               onToggleTickets={handleToggleTickets}
             />
           ))

@@ -7,6 +7,7 @@ import os
 # Add parent directory to path to import utils
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from utils.main import create_validation_main
 from utils.validation_common import (
     validate_jsx_component,
     count_complexity,
@@ -14,23 +15,23 @@ from utils.validation_common import (
     print_complexity_analysis,
     print_summary_footer,
     run_validation,
-    run_validation_main,
 )
 
 
 def main():
     """Validate ToolsPanel refactoring."""
-    return run_validation_main(
+    return create_validation_main(
         title="ToolsPanel Refactoring",
         components={
             'ToolsRegistry.jsx': ['ToolsRegistry'],
             'ToolsJobQueue.jsx': ['ToolsJobQueue'],
             'ToolsDispatch.jsx': ['ToolsDispatch'],
+            'ProviderConfigPanel.jsx': ['ProviderConfigPanel'],
             'ToolsPanelRefactored.jsx': ['ToolsPanelRefactored']
         },
         base_path='src/proxym/dashboard/components/tools',
         original_file='src/proxym/dashboard/components/tools.jsx',
-        benefits_bullet='tool management'
+        benefits_bullet='tools management'
     )
 
 if __name__ == "__main__":

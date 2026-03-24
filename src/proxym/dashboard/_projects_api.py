@@ -48,6 +48,10 @@ class AddProjectReq(BaseModel):
     ftp_url: str | None = None       # ftp://host/path
     default_tool: str | None = None
     description: str = ""
+    environment_ids: list[str] = Field(default_factory=list)
+    tool_names: list[str] = Field(default_factory=list)
+    llm_names: list[str] = Field(default_factory=list)
+    user_ids: list[str] = Field(default_factory=list)
 
 
 class UpdateProjectReq(BaseModel):
@@ -55,6 +59,10 @@ class UpdateProjectReq(BaseModel):
     default_tool: str | None = None
     description: str | None = None
     status: str | None = None
+    environment_ids: list[str] | None = None
+    tool_names: list[str] | None = None
+    llm_names: list[str] | None = None
+    user_ids: list[str] | None = None
 
 
 class ScanReq(BaseModel):
@@ -66,6 +74,7 @@ class ScanReq(BaseModel):
 def _enrich_project(project) -> dict[str, Any]:
     """Add assignment counts to project payload: tickets, environments, tools, users."""
     data = project.model_dump()
+    data["project_key"] = project.name if not getattr(project, "source_path", "") else project.id
     pid = project.id
     pname = project.name
 
@@ -74,39 +83,97 @@ def _enrich_project(project) -> dict[str, Any]:
         from proxym.dashboard._tickets_api import _tickets
         mgr = _tickets()
         all_tickets = mgr.list_tickets()
-        matched = [t for t in all_tickets if t.project_id in (pid, pname)]
+        matched = [t for t in all_tickets if t.project_id in (pid, pname, data["project_key"])]
         data["ticket_count"] = len(matched)
-        # Unique tools used across tickets
-        tools_used = set()
-        for t in matched:
-            if t.assigned_tool and t.assigned_tool.tool:
-                tools_used.add(t.assigned_tool.tool)
-        data["assigned_tools"] = sorted(tools_used)
     except Exception:
+        matched = []
         data["ticket_count"] = 0
+
+    # Project-scoped tools: prefer explicit project assignment, fallback to ticket usage
+    try:
+        explicit_tools = list(getattr(project, "tool_names", []) or [])
+        if explicit_tools:
+            data["assigned_tools"] = explicit_tools
+        else:
+            tools_used = sorted({
+                t.assigned_tool.tool
+                for t in matched
+                if getattr(t, "assigned_tool", None) and getattr(t.assigned_tool, "tool", "")
+            })
+            data["assigned_tools"] = tools_used
+    except Exception:
         data["assigned_tools"] = []
 
-    # Environments
+    # Project-scoped environments
     try:
         from proxym.dashboard._environments_api import get_environment_registry
         env_reg = get_environment_registry()
         envs = []
-        for env_id, env in env_reg.environments.items():
-            envs.append({"id": env_id, "name": env.name, "kind": env.kind.value if hasattr(env.kind, "value") else str(env.kind)})
+        for env_id in getattr(project, "environment_ids", []) or []:
+            env = env_reg.get(env_id)
+            if env:
+                envs.append({
+                    "id": env.id,
+                    "name": env.name,
+                    "kind": env.kind.value if hasattr(env.kind, "value") else str(env.kind),
+                    "path": env.path,
+                    "target": env.target_label(),
+                })
         data["assigned_environments"] = envs
     except Exception:
         data["assigned_environments"] = []
+
+    # Project-scoped tools and LLMs
+    try:
+        from proxym.tools import ToolRegistry
+        reg_tools = ToolRegistry.get()
+        tools = []
+        for tool_name in getattr(project, "tool_names", []) or []:
+            tool = reg_tools.get_tool(tool_name)
+            if tool:
+                tools.append({
+                    "name": tool.name,
+                    "default_model": tool.default_model,
+                    "default_instance": tool.default_instance,
+                    "description": tool.description,
+                })
+            else:
+                tools.append({"name": tool_name, "default_model": "", "default_instance": "", "description": ""})
+        data["assigned_tool_details"] = tools
+    except Exception:
+        data["assigned_tool_details"] = []
+
+    try:
+        data["assigned_llms"] = list(getattr(project, "llm_names", []) or [])
+    except Exception:
+        data["assigned_llms"] = []
 
     # Users
     try:
         from proxym.dashboard.users import UserManager
         user_mgr = UserManager.get()
-        users = [{"id": u.id, "name": u.name or u.email or u.id} for u in user_mgr.users.values()]
+        users = []
+        for user_id in getattr(project, "user_ids", []) or []:
+            user = user_mgr.get_user(user_id)
+            if user:
+                users.append({"id": user.id, "name": user.name or user.email or user.id, "email": user.email, "role": user.role})
         data["assigned_users"] = users
     except Exception:
         data["assigned_users"] = []
 
     return data
+
+
+def _get_project(project_id: str):
+    reg = _get_registry()
+    project = reg.get(project_id)
+    if not project:
+        project = reg.find_by_name(project_id)
+    return project
+
+
+def _logical_project_key(project) -> str:
+    return project.name if not getattr(project, "source_path", "") else project.id
 
 
 # --- Endpoints ---
@@ -127,10 +194,10 @@ async def list_projects(
 
 @router.get("/projects/{project_id}")
 async def get_project(project_id: str) -> dict[str, Any]:
-    project = _get_registry().get(project_id)
+    project = _get_project(project_id)
     if not project:
         raise HTTPException(404, f"Project {project_id} not found")
-    return project.model_dump()
+    return _enrich_project(project)
 
 
 @router.post("/projects")
@@ -150,6 +217,10 @@ async def add_project(req: AddProjectReq) -> dict[str, Any]:
             local_path=path,
             default_tool=req.default_tool,
             description=req.description,
+            environment_ids=req.environment_ids,
+            tool_names=req.tool_names,
+            llm_names=req.llm_names,
+            user_ids=req.user_ids,
         )
         return _enrich_project(reg.add(project))
 
@@ -170,6 +241,11 @@ async def add_project(req: AddProjectReq) -> dict[str, Any]:
         project = Project(
             name=name, source_type=SourceType.ftp,
             source_path=req.ftp_url, description=req.description,
+            default_tool=req.default_tool,
+            environment_ids=req.environment_ids,
+            tool_names=req.tool_names,
+            llm_names=req.llm_names,
+            user_ids=req.user_ids,
         )
         return _enrich_project(reg.add(project))
 
@@ -180,7 +256,13 @@ async def add_project(req: AddProjectReq) -> dict[str, Any]:
             name=req.name,
             source_type=SourceType.local,
             source_path="",
+            local_path="",
+            default_tool=req.default_tool,
             description=req.description,
+            environment_ids=req.environment_ids,
+            tool_names=req.tool_names,
+            llm_names=req.llm_names,
+            user_ids=req.user_ids,
         )
         return _enrich_project(reg.add(project))
 
@@ -194,7 +276,7 @@ async def update_project(project_id: str, req: UpdateProjectReq) -> dict[str, An
     result = _get_registry().update(project_id, updates)
     if not result:
         raise HTTPException(404)
-    return result.model_dump()
+    return _enrich_project(result)
 
 
 @router.delete("/projects/{project_id}")
@@ -222,10 +304,11 @@ async def project_tickets(project_id: str) -> list[dict[str, Any]]:
     from proxym.dashboard._tickets_api import _tickets
     mgr = _tickets()
     # Also resolve project name for matching
-    project = _get_registry().get(project_id)
+    project = _get_project(project_id)
     match_values = {project_id}
     if project:
         match_values.add(project.name)
+        match_values.add(_logical_project_key(project))
     all_tickets = mgr.list_tickets()
     return [
         t.summary() for t in all_tickets
@@ -237,14 +320,14 @@ async def project_tickets(project_id: str) -> list[dict[str, Any]]:
 async def create_project_ticket(project_id: str, req: dict[str, Any]) -> dict[str, Any]:
     """Stwórz ticket od razu powiązany z projektem."""
     # Ensure project exists
-    project = _get_registry().get(project_id)
+    project = _get_project(project_id)
     if not project:
         raise HTTPException(404, f"Project {project_id} not found")
 
     from proxym.dashboard._tickets_api import CreateTicketReq, create_ticket
 
     payload = dict(req or {})
-    payload["project_id"] = project_id
+    payload["project_id"] = _logical_project_key(project)
     try:
         ticket_req = CreateTicketReq(**payload)
     except ValidationError as e:

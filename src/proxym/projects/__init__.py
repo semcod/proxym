@@ -47,6 +47,10 @@ class Project(BaseModel):
     default_tool: str | None = None    # domyślne narzędzie: "aider", "claude-code"
     account_id: str | None = None      # domyślne konto (dla kosztów)
     vm_id: str | None = None           # powiązany VM
+    environment_ids: list[str] = Field(default_factory=list)
+    tool_names: list[str] = Field(default_factory=list)
+    llm_names: list[str] = Field(default_factory=list)
+    user_ids: list[str] = Field(default_factory=list)
 
     # Statystyki
     ticket_count: int = 0
@@ -79,7 +83,7 @@ class ProjectRegistry:
     @log_call()
     def add(self, project: Project) -> Project:
         """Dodaj projekt. Auto-detect metadata jeśli local."""
-        if project.source_type == SourceType.local:
+        if project.source_type == SourceType.local and (project.local_path or project.source_path):
             project = self._enrich_local(project)
         self._projects[project.id] = project
         self._save()

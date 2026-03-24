@@ -8,6 +8,19 @@ const useMemo = React.useMemo;
 
 const SETUP_STORAGE_KEY = "proxym.setup.panel.v1";
 const EMPTY_COMPLETED = Object.create(null);
+const SETUP_CONTROL_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+const SETUP_SURFACE_STYLE = {
+  backgroundColor: "var(--dashboard-surface-alt)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+const SETUP_MUTED_STYLE = {
+  color: "var(--dashboard-text-muted)",
+};
 
 const SETUP_STEPS = [
   {
@@ -263,19 +276,19 @@ function SetupPanel() {
     <div className="space-y-4">
       <Card title="Checklist uruchomienia i konfiguracji" badge={<StatusBadge ok={checkedCount > 0} label={`${checkedCount}/${SETUP_STEPS.length} odhaczone`} />}>
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm mb-4">
-          <div className="rounded-lg bg-blue-50 p-3">
+          <div className="rounded-lg border p-3" style={SETUP_SURFACE_STYLE}>
             <div className="text-xs text-blue-700">Auto</div>
             <div className="text-lg font-semibold text-blue-900">{autoCount}</div>
           </div>
-          <div className="rounded-lg bg-amber-50 p-3">
+          <div className="rounded-lg border p-3" style={SETUP_SURFACE_STYLE}>
             <div className="text-xs text-amber-700">Manual</div>
             <div className="text-lg font-semibold text-amber-900">{manualCount}</div>
           </div>
-          <div className="rounded-lg bg-red-50 p-3">
+          <div className="rounded-lg border p-3" style={SETUP_SURFACE_STYLE}>
             <div className="text-xs text-red-700">sudo / root</div>
             <div className="text-lg font-semibold text-red-900">{rootCount}</div>
           </div>
-          <div className="rounded-lg bg-emerald-50 p-3">
+          <div className="rounded-lg border p-3" style={SETUP_SURFACE_STYLE}>
             <div className="text-xs text-emerald-700">Done</div>
             <div className="text-lg font-semibold text-emerald-900">{checkedCount}</div>
           </div>
@@ -326,6 +339,7 @@ function SetupPanel() {
               value={values.projectRoot}
               onChange={e => setField("projectRoot", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="/home/tom/github/wronai/proxy"
             />
           </label>
@@ -335,6 +349,7 @@ function SetupPanel() {
               value={values.dashboardUrl}
               onChange={e => setField("dashboardUrl", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="http://localhost:4000"
             />
           </label>
@@ -344,6 +359,7 @@ function SetupPanel() {
               value={values.ollamaUrl}
               onChange={e => setField("ollamaUrl", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="http://localhost:11434"
             />
           </label>
@@ -354,6 +370,7 @@ function SetupPanel() {
               value={secretValues.masterKey}
               onChange={e => setSecretField("masterKey", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="sk-proxy-local-dev"
               autoComplete="off"
             />
@@ -365,6 +382,7 @@ function SetupPanel() {
               value={secretValues.anthropicKey}
               onChange={e => setSecretField("anthropicKey", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="sk-ant-..."
               autoComplete="off"
             />
@@ -376,6 +394,7 @@ function SetupPanel() {
               value={secretValues.openaiKey}
               onChange={e => setSecretField("openaiKey", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="sk-..."
               autoComplete="off"
             />
@@ -387,6 +406,7 @@ function SetupPanel() {
               value={secretValues.openrouterKey}
               onChange={e => setSecretField("openrouterKey", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="sk-or-..."
               autoComplete="off"
             />
@@ -398,13 +418,14 @@ function SetupPanel() {
               value={secretValues.googleKey}
               onChange={e => setSecretField("googleKey", e.target.value)}
               className="mt-1 w-full px-3 py-2 border rounded-lg text-sm"
+              style={SETUP_CONTROL_STYLE}
               placeholder="AIza..."
               autoComplete="off"
             />
           </label>
         </div>
 
-        <div className="mt-3 rounded-lg bg-gray-50 border p-3">
+        <div className="mt-3 rounded-lg border p-3" style={SETUP_SURFACE_STYLE}>
           <div className="flex items-center justify-between gap-2 mb-2">
             <div className="text-xs font-medium text-gray-700">Podgląd komend / wartości</div>
             <button
@@ -414,7 +435,7 @@ function SetupPanel() {
               Kopiuj wartości
             </button>
           </div>
-          <pre className="text-[11px] font-mono text-gray-600 whitespace-pre-wrap">{oneLineSummary}</pre>
+          <pre className="text-[11px] font-mono text-gray-600 whitespace-pre-wrap" style={SETUP_MUTED_STYLE}>{oneLineSummary}</pre>
         </div>
       </Card>
 

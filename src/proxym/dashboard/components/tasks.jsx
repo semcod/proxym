@@ -8,6 +8,11 @@ const TICKET_STATUSES = ["backlog", "todo", "in_progress", "in_review", "done", 
 const TICKET_PRIORITIES = ["critical", "high", "medium", "low"];
 const TICKET_TYPES = ["task", "bug", "feature", "refactor", "test", "docs"];
 const TOOLS = ["vscode", "aider", "claude-code", "windsurf", "cursor", "roo-code", "continue", "copilot", "human"];
+const TASKS_THEME_CONTROL_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
 
 const STATUS_COLORS = {
   backlog: "bg-gray-100 text-gray-600",
@@ -986,6 +991,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
             placeholder="What needs to be done? Describe in one sentence..."
             rows={2}
             className="flex-1 px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none resize-none"
+            style={TASKS_THEME_CONTROL_STYLE}
             autoFocus
           />
           <button
@@ -1004,6 +1010,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
             value={projectId}
             onChange={e => { setProjectId(e.target.value); setSprintId(""); }}
             className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+            style={TASKS_THEME_CONTROL_STYLE}
           >
             <option value="">No project</option>
             {projects.map(p => (
@@ -1016,6 +1023,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
             value={sprintId}
             onChange={e => setSprintId(e.target.value)}
             className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+            style={TASKS_THEME_CONTROL_STYLE}
             disabled={!projectId}
           >
             <option value="">No sprint</option>
@@ -1032,6 +1040,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
             value={priority}
             onChange={e => setPriority(e.target.value)}
             className={priorityClassName}
+            style={TASKS_THEME_CONTROL_STYLE}
           >
             <option value="low">Low</option>
             <option value="medium">Medium</option>
@@ -1044,6 +1053,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
             value={type}
             onChange={e => setType(e.target.value)}
             className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+            style={TASKS_THEME_CONTROL_STYLE}
           >
             {TICKET_TYPES.map(t => (
               <option key={t} value={t}>{TYPE_ICONS[t]} {t.replace("_", " ")}</option>
@@ -1055,6 +1065,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
             value={tool}
             onChange={e => setTool(e.target.value)}
             className="text-xs px-2 py-1.5 border border-blue-200 rounded text-gray-700 bg-white"
+            style={TASKS_THEME_CONTROL_STYLE}
           >
             {toolOptions.map(t => (
               <option key={t.key} value={t.value}>{t.icon} {t.label}</option>

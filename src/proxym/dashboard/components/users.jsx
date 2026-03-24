@@ -7,6 +7,18 @@ const USER_ROLE_COLORS = {
   viewer: "bg-gray-100 text-gray-600",
 };
 
+const USERS_THEME_SURFACE_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+
+const USERS_THEME_CONTROL_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+
 const useRef = React.useRef;
 
 // ── Hook: useUsers ──────────────────────────────────────────
@@ -98,7 +110,7 @@ function UserCard({ user, isDefault, onSetDefault }) {
   const roleClass = USER_ROLE_COLORS[user.role] || USER_ROLE_COLORS.viewer;
 
   return (
-    <div className={`bg-white border rounded-lg p-4 hover:shadow-sm transition-shadow ${isDefault ? 'border-purple-300 bg-purple-50' : 'border-gray-200'}`}>
+    <div className="border rounded-lg p-4 hover:shadow-sm transition-colors" style={USERS_THEME_SURFACE_STYLE}>
       <div className="flex items-start justify-between">
         <div className="flex items-center gap-3">
           <div className={`w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium ${isDefault ? 'bg-purple-200 text-purple-700' : 'bg-gray-200 text-gray-600'}`}>
@@ -189,12 +201,13 @@ function CreateUserForm({ onCreated, onCancel }) {
   const field = (name, value) => setForm(prev => ({ ...prev, [name]: value }));
 
   return (
-    <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-blue-200 p-4 space-y-3">
+    <form onSubmit={handleSubmit} className="rounded-lg border border-blue-200 p-4 space-y-3" style={USERS_THEME_SURFACE_STYLE}>
       <h4 className="font-medium text-blue-900">New User</h4>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <input
           className="w-full px-3 py-2 border rounded text-sm"
+          style={USERS_THEME_CONTROL_STYLE}
           placeholder="Full name *"
           value={form.name}
           onChange={e => field("name", e.target.value)}
@@ -202,6 +215,7 @@ function CreateUserForm({ onCreated, onCancel }) {
         />
         <input
           className="w-full px-3 py-2 border rounded text-sm"
+          style={USERS_THEME_CONTROL_STYLE}
           placeholder="Email *"
           type="email"
           value={form.email}
@@ -213,12 +227,14 @@ function CreateUserForm({ onCreated, onCancel }) {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         <input
           className="w-full px-3 py-2 border rounded text-sm"
+          style={USERS_THEME_CONTROL_STYLE}
           placeholder="Username"
           value={form.username}
           onChange={e => field("username", e.target.value)}
         />
         <select
           className="w-full px-3 py-2 border rounded text-sm"
+          style={USERS_THEME_CONTROL_STYLE}
           value={form.role}
           onChange={e => field("role", e.target.value)}
         >
@@ -317,19 +333,19 @@ function UsersPanel() {
     <div className="space-y-6">
       {/* Stats */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
-        <div className="bg-white rounded-lg border p-3 text-center">
+        <div className="rounded-lg border p-3 text-center" style={USERS_THEME_SURFACE_STYLE}>
           <div className="text-2xl font-bold text-gray-900">{users.length}</div>
           <div className="text-xs text-gray-500">Total Users</div>
         </div>
-        <div className="bg-white rounded-lg border p-3 text-center">
+        <div className="rounded-lg border p-3 text-center" style={USERS_THEME_SURFACE_STYLE}>
           <div className="text-2xl font-bold text-emerald-600">{activeUsers.length}</div>
           <div className="text-xs text-gray-500">Active</div>
         </div>
-        <div className="bg-white rounded-lg border p-3 text-center">
+        <div className="rounded-lg border p-3 text-center" style={USERS_THEME_SURFACE_STYLE}>
           <div className="text-2xl font-bold text-purple-600">{users.filter(u => u.git_configured).length}</div>
           <div className="text-xs text-gray-500">From Git</div>
         </div>
-        <div className="bg-white rounded-lg border p-3 text-center">
+        <div className="rounded-lg border p-3 text-center" style={USERS_THEME_SURFACE_STYLE}>
           <div className="text-2xl font-bold text-blue-600">{defaultUser ? 1 : 0}</div>
           <div className="text-xs text-gray-500">Default User</div>
         </div>
@@ -337,7 +353,7 @@ function UsersPanel() {
 
       {/* Default User Info */}
       {defaultUser && (
-        <div className="bg-purple-50 rounded-lg border border-purple-200 p-4">
+        <div className="rounded-lg border border-purple-200 p-4" style={USERS_THEME_SURFACE_STYLE}>
           <div className="flex items-center gap-2 mb-2">
             <span className="text-purple-700 font-medium">Default (Delegated) User</span>
             <span className="text-xs px-2 py-0.5 rounded-full bg-purple-100 text-purple-700">
@@ -414,7 +430,7 @@ function UsersPanel() {
       </Card>
 
       {/* Info Box */}
-      <div className="bg-blue-50 rounded-lg border border-blue-200 p-4 text-sm">
+      <div className="rounded-lg border border-blue-200 p-4 text-sm" style={USERS_THEME_SURFACE_STYLE}>
         <div className="font-medium text-blue-900 mb-1">About Git-based Users</div>
         <p className="text-blue-800">
           Users are automatically discovered from git commit history (author name and email).

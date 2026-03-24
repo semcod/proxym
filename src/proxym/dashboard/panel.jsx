@@ -44,7 +44,17 @@ function Dashboard() {
             refresh={data.refresh}
           />
         )}
-        {data.tab === "projects" && <ProjectsPanel selectedProject={data.selectedProject} setSelectedProject={data.setSelectedProject} />}
+        {data.tab === "projects" && (
+          <ProjectsPanel
+            selectedProject={data.selectedProject}
+            setSelectedProject={data.setSelectedProject}
+            lastAction={data.lastAction}
+            viewMode={data.viewMode}
+            setLastAction={data.setLastAction}
+            setViewMode={data.setViewMode}
+            setContext={data.setContext}
+          />
+        )}
         {data.tab === "diagnostics" && <DiagnosticsPanel />}
         {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
         {/* More dropdown tabs (legacy, still accessible) */}
