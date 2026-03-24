@@ -25,6 +25,7 @@ function DashboardHeader({ connected, lastRefresh, health, onRefresh, theme, onT
   const headerClass = isDark ? "bg-slate-900 border-slate-700" : "bg-white border-gray-200";
   const titleClass = isDark ? "text-slate-100" : "text-gray-900";
   const subtitleClass = isDark ? "text-slate-400" : "text-gray-500";
+  const themeLabel = isDark ? "dark" : "white";
   const toggleClass = isDark
     ? "border-slate-700 bg-slate-800 text-slate-100 hover:bg-slate-700"
     : "border-gray-200 bg-gray-100 text-gray-700 hover:bg-gray-200";
@@ -48,8 +49,11 @@ function DashboardHeader({ connected, lastRefresh, health, onRefresh, theme, onT
             type="button"
             onClick={onToggleTheme}
             className={`px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors ${toggleClass}`}
+            title="Przełącz wygląd white/dark"
+            aria-pressed={isDark}
           >
-            {isDark ? "Switch to white" : "Switch to dark"}
+            <span className="mr-1">{isDark ? "🌙" : "☀️"}</span>
+            Wygląd: {themeLabel}
           </button>
           <StatusBadge ok={connected} label={connected ? "Connected" : "Disconnected"} />
           <span className={`text-xs ${isDark ? "text-slate-400" : "text-gray-400"}`}>{lastRefresh?.toLocaleTimeString()}</span>
