@@ -35,6 +35,7 @@ TOOL="${TOOL:-aider}"
 MODEL="${MODEL:-}"
 DRY_RUN=false
 SKIP_DISPATCH=false
+CLEAN=false
 LOG_FILE=""
 SPRINT_ID=""
 PROJECT_ID=""
@@ -45,6 +46,7 @@ while [[ $# -gt 0 ]]; do
   case "$1" in
     --dry-run)       DRY_RUN=true; shift ;;
     --skip-dispatch) SKIP_DISPATCH=true; shift ;;
+    --clean)         CLEAN=true; shift ;;
     --project-dir)   PROJECT_DIR="$2"; shift 2 ;;
     --tool)          TOOL="$2"; shift 2 ;;
     --model)         MODEL="$2"; shift 2 ;;
@@ -60,6 +62,18 @@ done
 CLI="proxym --proxy $PROXYM_URL"
 LOG_FILE="$PROJECT_DIR/.proxym/run.log"
 
+# ── Trap for graceful shutdown ────────────────────────────────────────────────
+
+_cleanup() {
+  local exit_code=$?
+  if [[ $exit_code -ne 0 ]]; then
+    echo -e "\n${RED}${BOLD}Interrupted (exit code ${exit_code})${RESET}"
+    _log "INTERRUPTED: exit code ${exit_code}, SPRINT=${SPRINT_ID}, PROJECT=${PROJECT_ID}, TICKETS=${#TICKET_IDS[@]:-0}"
+    echo -e "  ${DIM}State saved to: ${LOG_FILE}${RESET}"
+  fi
+}
+trap _cleanup EXIT INT TERM
+
 # ── Color helpers ────────────────────────────────────────────────────────────
 
 RED='\033[0;31m'; GREEN='\033[0;32m'; YELLOW='\033[1;33m'
@@ -72,6 +86,7 @@ _warn() { echo -e "  ${YELLOW}⚠${RESET} $1"; }
 _fail() { echo -e "  ${RED}✗${RESET} $1"; }
 _info() { echo -e "  ${DIM}$1${RESET}"; }
 _log()  { echo "[$(date +%H:%M:%S)] $1" >> "$LOG_FILE" 2>/dev/null || true; }
+_date_iso() { date -u +"%Y-%m-%dT%H:%M:%S%z" 2>/dev/null || date -Iseconds 2>/dev/null || date; }
 
 # ── API helpers ──────────────────────────────────────────────────────────────
 
@@ -95,9 +110,73 @@ _api_ok() {
   [[ "$code" =~ ^2 ]]
 }
 
+_api_with_status() {
+  # Usage: _api_with_status METHOD PATH [BODY]
+  # Prints: HTTP_CODE<TAB>BODY
+  local method="$1" path="$2" body="${3:-}"
+  local url="${PROXYM_URL}/dashboard${path}"
+  local args=(-s -w "\n%{http_code}" -X "$method" -H "Content-Type: application/json")
+  [[ -n "$body" ]] && args+=(-d "$body")
+  local raw
+  raw=$(curl "${args[@]}" "$url" 2>/dev/null || echo -e "\n000")
+  local code
+  code=$(echo "$raw" | tail -1)
+  local resp_body
+  resp_body=$(echo "$raw" | sed '$d')
+  echo -e "${code}\t${resp_body}"
+}
+
+_api_check() {
+  # Usage: local result; result=$(_api_check METHOD PATH [BODY])
+  # Returns body if 2xx, empty + warns if error
+  local raw
+  raw=$(_api_with_status "$@")
+  local code
+  code=$(echo "$raw" | cut -f1)
+  local body
+  body=$(echo "$raw" | cut -f2-)
+  if [[ "$code" =~ ^2 ]]; then
+    echo "$body"
+  else
+    _warn "API ${1} ${2} returned HTTP ${code}"
+    _log "API ERROR: ${1} ${2} → HTTP ${code}: ${body}"
+    echo ""
+  fi
+}
+
+_json_build() {
+  # Build a JSON object from key=value pairs using jq if available, else python3.
+  # Usage: _json_build key1=val1 key2=val2 ...
+  # Values that look like numbers or booleans are kept as-is; others become strings.
+  if command -v jq &>/dev/null; then
+    local args=()
+    local filter="{"
+    local first=true
+    for pair in "$@"; do
+      local key="${pair%%=*}"
+      local val="${pair#*=}"
+      if $first; then first=false; else filter+=","; fi
+      filter+="\"${key}\": \$${key}"
+      args+=(--arg "$key" "$val")
+    done
+    filter+="}"
+    jq -n "${args[@]}" "$filter"
+  else
+    python3 -c "
+import json, sys
+d = {}
+for arg in sys.argv[1:]:
+    k, _, v = arg.partition('=')
+    d[k] = v
+print(json.dumps(d))
+" "$@"
+  fi
+}
+
 _jq() {
   # Portable jq: use python if jq not installed
   # Always returns raw strings (no surrounding quotes)
+  # Supports: .field, .field.sub, .[] | .field
   if command -v jq &>/dev/null; then
     jq -r "$@"
   else
@@ -105,20 +184,33 @@ _jq() {
 import sys, json
 data = json.load(sys.stdin)
 path = sys.argv[1] if len(sys.argv) > 1 else '.'
-# Simple .field or .field.subfield extraction
-parts = [p for p in path.split('.') if p]
-for p in parts:
-    if isinstance(data, dict):
-        data = data.get(p, '')
-    elif isinstance(data, list) and p.isdigit():
-        data = data[int(p)] if int(p) < len(data) else ''
-    else:
-        data = ''
-        break
-if isinstance(data, str):
-    print(data)
+
+# Handle '.[] | .field' pattern
+if '.[]' in path:
+    parts = path.split('|')
+    field = parts[1].strip().lstrip('.') if len(parts) > 1 else ''
+    items = data if isinstance(data, list) else list(data.values()) if isinstance(data, dict) else []
+    for item in items:
+        if field and isinstance(item, dict):
+            v = item.get(field, '')
+            print(v if isinstance(v, str) else json.dumps(v))
+        else:
+            print(item if isinstance(item, str) else json.dumps(item))
 else:
-    print(json.dumps(data))
+    # Simple .field or .field.subfield extraction
+    parts = [p for p in path.split('.') if p]
+    for p in parts:
+        if isinstance(data, dict):
+            data = data.get(p, '')
+        elif isinstance(data, list) and p.isdigit():
+            data = data[int(p)] if int(p) < len(data) else ''
+        else:
+            data = ''
+            break
+    if isinstance(data, str):
+        print(data)
+    else:
+        print(json.dumps(data))
 " "$@"
   fi
 }
@@ -590,7 +682,7 @@ print(json.dumps({
     'created_at': sys.argv[5],
     'project_dir': sys.argv[6],
 }, indent=2))
-" "${PROJECT_ID}" "${ENV_ID}" "${PROXYM_URL}" "${TOOL}" "$(date -Iseconds)" "${PROJECT_DIR}" \
+" "${PROJECT_ID}" "${ENV_ID}" "${PROXYM_URL}" "${TOOL}" "$(_date_iso)" "${PROJECT_DIR}" \
     > "${PROJECT_DIR}/.proxym/metadata.json"
   _ok "Metadata saved to .proxym/metadata.json"
 }
@@ -659,6 +751,26 @@ print(json.dumps({
 _create_sprint_and_tickets() {
   _hdr "Phase 3 · Create Sprint & Tickets"
 
+  # ── Idempotency: check if a previous run already created tickets ──
+  local manifest="${PROJECT_DIR}/.proxym/tickets.manifest"
+  if [[ -f "$manifest" ]] && ! $CLEAN; then
+    local existing_count
+    existing_count=$(grep -c '^TKT-' "$manifest" 2>/dev/null || echo 0)
+    if [[ "$existing_count" -gt 0 ]]; then
+      _warn "Found existing manifest with ${existing_count} tickets (from previous run)"
+      _info "Use --clean to start fresh, or continuing with existing tickets"
+      # Load existing ticket IDs from manifest
+      while IFS=$'\t ' read -r tid ttool tname; do
+        [[ "$tid" == \#* || -z "$tid" ]] && continue
+        TICKET_IDS+=("$tid")
+        TICKET_TOOLS+=("$ttool")
+        TICKET_NAMES+=("$tname")
+      done < "$manifest"
+      _ok "Loaded ${#TICKET_IDS[@]} existing tickets from manifest"
+      return 0
+    fi
+  fi
+
   if $DRY_RUN; then
     _info "[dry-run] Would create sprint and tickets"
   fi
@@ -670,7 +782,7 @@ _create_sprint_and_tickets() {
     sprint_resp=$($CLI sprint create \
       --name "TODO App MVP" \
       --goal "Generate a fully working TypeScript TODO CLI app" 2>&1) || true
-    SPRINT_ID=$(echo "$sprint_resp" | grep -oP 'SPR-[A-F0-9]+' | head -1)
+    SPRINT_ID=$(echo "$sprint_resp" | grep -oE 'SPR-[A-F0-9]+' | head -1)
     if [[ -n "$SPRINT_ID" ]]; then
       _ok "Sprint created: ${SPRINT_ID}"
       _log "Sprint: ${SPRINT_ID}"
@@ -682,108 +794,40 @@ _create_sprint_and_tickets() {
     _info "[dry-run] Would create sprint 'TODO App MVP'"
   fi
 
-  # ── Ticket definitions ──
+  # ── Ticket definitions (loaded from tickets.json) ──
   # Each ticket maps to a specific piece of the TODO app.
   # The AI tool receives the ticket description + spec.md as context.
-  _step "Creating tickets..."
+  _step "Creating tickets from ${SCRIPT_DIR}/tickets.json..."
+
+  local tickets_file="${SCRIPT_DIR}/tickets.json"
+  if [[ ! -f "$tickets_file" ]]; then
+    _fail "tickets.json not found at ${tickets_file}"
+    return 1
+  fi
 
   local spec_context
   spec_context="Refer to spec.md in the project root for the full specification."
 
-  _create_ticket \
-    "Implement TodoStore class in src/store.ts" \
-    "feature" "high" "$TOOL" \
-    "Implement the TodoStore class in src/store.ts. Requirements:
-- Load/save todos from JSON file (path from TODO_FILE env or ~/.todo-app/todos.json)
-- Auto-create storage directory on first use
-- CRUD: create(input) -> Todo, getById(id), getAll(), update(id, input), delete(id)
-- Stats: stats() -> TodoStats with counts by status and priority
-- Atomic writes: write to .tmp file then rename
-- Use crypto.randomUUID() for IDs, ISO 8601 dates
-- Import types from ./types.js
-${spec_context}"
+  # Read tickets from JSON and create each one
+  local ticket_count
+  ticket_count=$(python3 -c "import json; print(len(json.load(open('${tickets_file}'))))")
 
-  _create_ticket \
-    "Implement output formatters in src/format.ts" \
-    "feature" "medium" "$TOOL" \
-    "Implement formatting functions in src/format.ts:
-- shortId(id): return first 8 chars of UUID
-- colorPriority(priority): ANSI color codes (red=high, yellow=medium, green=low)
-- formatTodoRow(todo): single line '[x] short-id  title  priority'
-- formatTodoDetail(todo): multi-line with all fields
-- formatStats(stats): summary with counts and percentages
-- Import types from ./types.js
-${spec_context}"
-
-  _create_ticket \
-    "Implement CLI commands in src/commands.ts" \
-    "feature" "high" "$TOOL" \
-    "Implement command handler functions in src/commands.ts:
-- addCommand(title, options): create todo via store, print confirmation
-- listCommand(options): list todos, optional --filter done/pending, --priority high/medium/low
-- showCommand(id): show detail view, exit 2 if not found
-- doneCommand(id): mark done, print confirmation
-- undoneCommand(id): mark not done
-- editCommand(id, options): update fields (--title, --description, --priority)
-- removeCommand(id): delete, print confirmation
-- statsCommand(): print stats using format.ts
-- clearCommand(options): remove all done todos, require --yes flag
-- Use TodoStore from ./store.js and formatters from ./format.js
-- Handle errors gracefully, exit(1) on error, exit(2) on not-found
-${spec_context}"
-
-  _create_ticket \
-    "Implement CLI entry point in src/index.ts" \
-    "feature" "high" "$TOOL" \
-    "Implement the CLI entry point in src/index.ts using Commander.js:
-- Import { Command } from 'commander'
-- Register all commands: add, list, show, done, undone, edit, remove, stats, clear
-- add: argument <title>, options --description/-d, --priority/-p (default medium)
-- list: options --filter/-f (all/done/pending), --priority
-- show/done/undone/remove: argument <id>
-- edit: argument <id>, options --title, --description, --priority
-- clear: option --yes/-y
-- stats: no arguments
-- Set version from package.json or hardcode '0.1.0'
-- Add shebang: #!/usr/bin/env node
-- Import commands from ./commands.js
-${spec_context}"
-
-  _create_ticket \
-    "Write unit tests for TodoStore in tests/store.test.ts" \
-    "test" "high" "$TOOL" \
-    "Write comprehensive unit tests for TodoStore in tests/store.test.ts:
-- Use vitest (describe, it, expect, beforeEach, afterEach)
-- Use a temp directory (fs.mkdtempSync) for each test, clean up after
-- Set TODO_FILE env var to point to temp dir
-- Test: create a todo → verify all fields
-- Test: list empty store returns []
-- Test: list after adding 3 todos returns 3
-- Test: update title, priority, done status
-- Test: delete by ID
-- Test: getById returns undefined for non-existent ID
-- Test: stats returns correct counts
-- Test: persistence — create, new store instance, verify data preserved
-- Import TodoStore from ../src/store.js
-At least 10 test cases."
-
-  _create_ticket \
-    "Write integration tests for CLI in tests/commands.test.ts" \
-    "test" "medium" "$TOOL" \
-    "Write integration tests for CLI command handlers in tests/commands.test.ts:
-- Test the command functions from ../src/commands.js
-- Use temp directory for store
-- Test add + list roundtrip
-- Test done/undone toggling
-- Test remove
-- Test stats output
-At least 5 test cases."
-
-  _create_ticket \
-    "npm install, build, and verify project compiles" \
-    "task" "critical" "none" \
-    "Run npm install, npm run build, npm run typecheck in the project directory.
-This is a verification step — if it fails, a human ticket will be created."
+  for idx in $(seq 0 $((ticket_count - 1))); do
+    local t_title t_type t_priority t_tool t_desc
+    eval "$(python3 -c "
+import json, sys, shlex
+tickets = json.load(open(sys.argv[1]))
+t = tickets[int(sys.argv[2])]
+tool = t['tool'].replace('__TOOL__', sys.argv[3])
+desc = t['description'].replace('__SPEC_CONTEXT__', sys.argv[4])
+print(f't_title={shlex.quote(t[\"title\"])}')
+print(f't_type={shlex.quote(t[\"type\"])}')
+print(f't_priority={shlex.quote(t[\"priority\"])}')
+print(f't_tool={shlex.quote(tool)}')
+print(f't_desc={shlex.quote(desc)}')
+" "$tickets_file" "$idx" "$TOOL" "$spec_context")"
+    _create_ticket "$t_title" "$t_type" "$t_priority" "$t_tool" "$t_desc"
+  done
 
   echo ""
   _ok "Created ${#TICKET_IDS[@]} tickets"
@@ -791,7 +835,7 @@ This is a verification step — if it fails, a human ticket will be created."
   # Save ticket manifest
   if ! $DRY_RUN; then
     {
-      echo "# Ticket Manifest — generated $(date -Iseconds)"
+      echo "# Ticket Manifest — generated $(_date_iso)"
       echo "# Sprint: ${SPRINT_ID}"
       echo "# Project: ${PROJECT_ID} (${PROJECT_DIR})"
       echo "#"
@@ -1115,7 +1159,7 @@ _save_report() {
   cat > "$report_file" << REPORT
 # Proxym Run Report
 
-- **Date**: $(date -Iseconds)
+- **Date**: $(_date_iso)
 - **Project**: todo-app-ts
 - **Directory**: ${PROJECT_DIR}
 - **Proxym URL**: ${PROXYM_URL}
@@ -1212,11 +1256,20 @@ main() {
   echo "  ╚═══════════════════════════════════════════════════════════╝"
   echo -e "${RESET}"
 
+  # Handle --clean: remove existing project and start fresh
+  if $CLEAN; then
+    if [[ -d "${PROJECT_DIR}" ]]; then
+      _warn "Removing existing project at ${PROJECT_DIR}..."
+      rm -rf "${PROJECT_DIR}"
+      _ok "Cleaned ${PROJECT_DIR}"
+    fi
+  fi
+
   # Initialize log
   mkdir -p "$(dirname "$LOG_FILE")" 2>/dev/null || true
-  _log "=== RUN START: $(date -Iseconds) ==="
+  _log "=== RUN START: $(_date_iso) ==="
   _log "Config: TOOL=${TOOL} PROJECT_DIR=${PROJECT_DIR} PROXYM_URL=${PROXYM_URL}"
-  _log "Flags: DRY_RUN=${DRY_RUN} SKIP_DISPATCH=${SKIP_DISPATCH}"
+  _log "Flags: DRY_RUN=${DRY_RUN} SKIP_DISPATCH=${SKIP_DISPATCH} CLEAN=${CLEAN}"
 
   _check_prerequisites
   _create_project_scaffold

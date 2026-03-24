@@ -5,7 +5,7 @@ import shutil
 from typing import Any
 
 import structlog
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from proxym.tools import ToolRegistry
 
@@ -65,23 +65,39 @@ def _apply_provider_health(diag: dict[str, Any], configured_providers: dict[str,
     })
 
 
+# ── Tool-specific install fix registry ─────────────────────
+
+_BINARY_MISSING_FIXES: dict[str, callable] = {
+    "aider": lambda tool: _aider_install_fix(),
+    "claude-code": lambda tool: {
+        "action": "install",
+        "label": "Install claude-code",
+        "command": "npm install -g @anthropic-ai/claude-code",
+        "description": "Install Claude Code CLI tool",
+    },
+}
+
+_DESKTOP_IDE_TOOLS = {"windsurf", "cursor"}
+
+_DOCKER_REQUIRED_TOOLS: dict[str, tuple[str, str, str]] = {
+    # tool_name -> (issue_msg, docker_profile, label)
+    "vscode": ("Docker-backed VS Code container not running", "vscode", "Start VS Code container"),
+    "roo-code": ("Docker-backed VS Code container not running", "vscode", "Start VS Code container"),
+    "cline": ("Docker-backed VS Code container not running", "vscode", "Start VS Code container"),
+    "browser": ("Open WebUI container not running", "webui", "Start Open WebUI"),
+}
+
+
 def _apply_runtime_health(diag: dict[str, Any], tool) -> None:
     if tool.name == "human":
         return
 
+    # Binary missing — use registry or generic message
     if tool.binary and not diag["binary_found"]:
-        if tool.name == "aider":
+        if tool.name in _BINARY_MISSING_FIXES:
             diag["issues"].append(f"{tool.binary} binary not found on PATH")
-            diag["fixes"].append(_aider_install_fix())
-        elif tool.name == "claude-code":
-            diag["issues"].append(f"{tool.binary} binary not found on PATH")
-            diag["fixes"].append({
-                "action": "install",
-                "label": "Install claude-code",
-                "command": "npm install -g @anthropic-ai/claude-code",
-                "description": "Install Claude Code CLI tool",
-            })
-        elif tool.name in ("windsurf", "cursor"):
+            diag["fixes"].append(_BINARY_MISSING_FIXES[tool.name](tool))
+        elif tool.name in _DESKTOP_IDE_TOOLS:
             diag["issues"].append(f"{tool.name} is a desktop IDE — not available in container")
             diag["fixes"].append({
                 "action": "info",
@@ -90,15 +106,11 @@ def _apply_runtime_health(diag: dict[str, Any], tool) -> None:
                 "description": "Desktop IDE tool — dispatch works but actual execution requires host",
             })
 
+    # Detect available instances by kind
     for inst in tool.instances:
-        if inst.kind == "docker" and inst.is_available:
-            diag["docker_instance"] = True
-            break
-        if inst.kind == "kvm" and inst.is_available:
-            diag["kvm_instance"] = True
-            break
-        if inst.kind == "vm" and inst.is_available:
-            diag["vm_instance"] = True
+        kind_key = f"{inst.kind}_instance"
+        if kind_key in diag and inst.is_available:
+            diag[kind_key] = True
             break
 
     # Check for KVM/VM-based tools that need VM access
@@ -123,22 +135,15 @@ def _apply_runtime_health(diag: dict[str, Any], tool) -> None:
                     "description": f"VM host {vm_inst.vm_host} not reachable. Check VM status and SSH connectivity.",
                 })
 
-    if tool.name in ("vscode", "roo-code", "cline") and not diag["docker_instance"]:
-        diag["issues"].append("Docker-backed VS Code container not running")
+    # Docker-required tools — registry-based
+    if tool.name in _DOCKER_REQUIRED_TOOLS and not diag["docker_instance"]:
+        issue_msg, profile, label = _DOCKER_REQUIRED_TOOLS[tool.name]
+        diag["issues"].append(issue_msg)
         diag["fixes"].append({
             "action": "start_container",
-            "label": "Start VS Code container",
-            "command": "docker compose --profile vscode up -d",
-            "description": "Start the VS Code Web container used by roo-code, cline, and vscode tools",
-        })
-
-    if tool.name == "browser" and not diag["docker_instance"]:
-        diag["issues"].append("Open WebUI container not running")
-        diag["fixes"].append({
-            "action": "start_container",
-            "label": "Start Open WebUI",
-            "command": "docker compose --profile webui up -d",
-            "description": "Start the browser-based chat container",
+            "label": label,
+            "command": f"docker compose --profile {profile} up -d",
+            "description": f"Start the container (profile: {profile}) used by {tool.name}",
         })
 
 
@@ -152,6 +157,19 @@ def _finalize_health_status(diag: dict[str, Any]) -> None:
 
 
 # ── Endpoint ─────────────────────────────────────────────
+
+@router.get("/readiness")
+async def tools_readiness(request: Request) -> dict[str, Any]:
+    """Return cached tool readiness snapshot from the startup orchestrator.
+
+    This is fast (no re-probe) and reflects the last startup/periodic check.
+    The orchestrator probes all tools at boot and every 120s, emitting SSE events.
+    """
+    orchestrator = getattr(request.app.state, "tool_orchestrator", None)
+    if orchestrator is None:
+        return {"error": "orchestrator not started", "tools": [], "summary": {}}
+    return orchestrator.snapshot
+
 
 @router.get("/healthcheck")
 async def tools_healthcheck() -> dict[str, Any]:

@@ -90,79 +90,56 @@ def _result_to_dict(result) -> dict[str, Any]:
     }
 
 
+# --- Shared validation helper ---
+
+def _validate_single(
+    validator_name: str,
+    validator_import_path: str,
+    validator_class_name: str,
+    req: ValidateSyntaxReq,
+) -> dict[str, Any]:
+    """Run a single vallm validator and return the result dict."""
+    if not _try_import_vallm():
+        return {"error": "vallm not installed", "available": False}
+
+    try:
+        import importlib
+        mod = importlib.import_module(validator_import_path)
+        validator_cls = getattr(mod, validator_class_name)
+        validator = validator_cls()
+        proposal = _make_proposal(req.code, req.language, getattr(req, "filename", None))
+        result = validator.validate(proposal, {})
+
+        _emit_validation_event(validator_name, req.language, result)
+
+        return {
+            "validator": validator_name,
+            "language": req.language,
+            **_result_to_dict(result),
+        }
+    except Exception as exc:
+        logger.warning(f"vallm_{validator_name}_error", error=str(exc))
+        return {"validator": validator_name, "error": str(exc), "score": 0.0}
+
+
 # --- Endpoints ---
 
 @router.post("/tools/validate_syntax")
 async def tool_validate_syntax(req: ValidateSyntaxReq) -> dict[str, Any]:
     """Validate code syntax using vallm SyntaxValidator."""
-    if not _try_import_vallm():
-        return {"error": "vallm not installed", "available": False}
-
-    try:
-        from vallm.validators.syntax import SyntaxValidator
-        validator = SyntaxValidator()
-        proposal = _make_proposal(req.code, req.language, req.filename)
-        result = validator.validate(proposal, {})
-
-        # Emit domain event
-        _emit_validation_event("syntax", req.language, result)
-
-        return {
-            "validator": "syntax",
-            "language": req.language,
-            **_result_to_dict(result),
-        }
-    except Exception as exc:
-        logger.warning("vallm_syntax_error", error=str(exc))
-        return {"validator": "syntax", "error": str(exc), "score": 0.0}
+    return _validate_single("syntax", "vallm.validators.syntax", "SyntaxValidator", req)
 
 
 @router.post("/tools/validate_imports")
 async def tool_validate_imports(req: ValidateSyntaxReq) -> dict[str, Any]:
     """Validate code imports using vallm ImportValidator."""
-    if not _try_import_vallm():
-        return {"error": "vallm not installed", "available": False}
-
-    try:
-        from vallm.validators.imports import ImportValidator
-        validator = ImportValidator()
-        proposal = _make_proposal(req.code, req.language, req.filename)
-        result = validator.validate(proposal, {})
-
-        _emit_validation_event("imports", req.language, result)
-
-        return {
-            "validator": "imports",
-            "language": req.language,
-            **_result_to_dict(result),
-        }
-    except Exception as exc:
-        logger.warning("vallm_imports_error", error=str(exc))
-        return {"validator": "imports", "error": str(exc), "score": 0.0}
+    return _validate_single("imports", "vallm.validators.imports", "ImportValidator", req)
 
 
 @router.post("/tools/validate_security")
 async def tool_validate_security(req: ValidateSecurityReq) -> dict[str, Any]:
     """Validate code security using vallm SecurityValidator."""
-    if not _try_import_vallm():
-        return {"error": "vallm not installed", "available": False}
-
-    try:
-        from vallm.validators.security import SecurityValidator
-        validator = SecurityValidator()
-        proposal = _make_proposal(req.code, req.language)
-        result = validator.validate(proposal, {})
-
-        _emit_validation_event("security", req.language, result)
-
-        return {
-            "validator": "security",
-            "language": req.language,
-            **_result_to_dict(result),
-        }
-    except Exception as exc:
-        logger.warning("vallm_security_error", error=str(exc))
-        return {"validator": "security", "error": str(exc), "score": 0.0}
+    return _validate_single("security", "vallm.validators.security", "SecurityValidator", req)
 
 
 @router.post("/tools/validate_code")

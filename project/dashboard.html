@@ -60,17 +60,17 @@
 <p style="color:var(--muted);font-size:.85rem;">
   Analyzed 2026-03-24 by code2llm
   &nbsp;·&nbsp; Primary language: <strong>python</strong>
-  &nbsp;·&nbsp; Python: 168, JavaScript: 72, Shell: 8
+  &nbsp;·&nbsp; Python: 170, JavaScript: 72, Shell: 8
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">2,122</div><div class="label">Functions</div></div>
-  <div class="card"><div class="value">205</div><div class="label">Classes</div></div>
-  <div class="card"><div class="value">215</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">58,003</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">2,138</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">208</div><div class="label">Classes</div></div>
+  <div class="card"><div class="value">217</div><div class="label">Files</div></div>
+  <div class="card"><div class="value">58,422</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">4.6</div><div class="label">Avg CC</div></div>
-  <div class="card"><div class="value">207</div><div class="label">Critical (CC≥10)</div></div>
+  <div class="card"><div class="value">208</div><div class="label">Critical (CC≥10)</div></div>
   <div class="card"><div class="value">1</div><div class="label">Duplicates</div></div>
   <div class="card"><div class="value">0</div><div class="label">Cycles</div></div>
 </div>
@@ -96,7 +96,7 @@
     <canvas id="evoChart" height="200"></canvas>
   </div>
   <div>
-    <h2>Top Modules (248)</h2>
+    <h2>Top Modules (250)</h2>
     <div class="card"><div class="table-wrap">
     <table>
       <thead><tr><th>Module</th><th>Path</th><th style="text-align:right">Lines</th><th style="text-align:right">Funcs</th><th style="text-align:right">Classes</th><th style="text-align:right">CC max</th></tr></thead>
@@ -152,8 +152,8 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_tickets_api.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard</td>
-                <td style="text-align:right">675</td>
-                <td style="text-align:right">26</td>
+                <td style="text-align:right">676</td>
+                <td style="text-align:right">25</td>
                 <td style="text-align:right">8</td>
                 <td style="text-align:right">18</td>
             </tr>
@@ -216,10 +216,10 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>executor.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/tools</td>
-                <td style="text-align:right">412</td>
+                <td style="text-align:right">426</td>
                 <td style="text-align:right">18</td>
                 <td style="text-align:right">3</td>
-                <td style="text-align:right">21</td>
+                <td style="text-align:right">25</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>useDashboardData.js</td>
@@ -294,14 +294,14 @@
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
-                <td>TicketsPanel</td>
+                <td>TicketDispatchTable</td>
                 <td>cc_exceeded</td>
                 <td>87</td>
                 <td>15</td>
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
-                <td>TicketDispatchTable</td>
+                <td>TicketsPanel</td>
                 <td>cc_exceeded</td>
                 <td>87</td>
                 <td>15</td>
@@ -427,17 +427,14 @@
                 <td>Orchestrates 31 calls</td>
             </tr>
             <tr>
+                <td><strong>DiagnosticsPanel</strong></td>
+                <td>30</td>
+                <td>Orchestrates 30 calls</td>
+            </tr>
+            <tr>
                 <td><strong>run_all_tests</strong></td>
                 <td>28</td>
                 <td>Run all diagnostic tests and return comprehensive status.</td>
-            </tr>
-            <tr>
-                <td><strong>chat_completions</strong></td>
-                <td>27</td>
-                <td>OpenAI-compatible chat completions with intelligent routing.
-
-Extra headers:
-  X</td>
             </tr></tbody>
 </table>
 </div></div>
@@ -451,19 +448,19 @@ Extra headers:
   <tbody>
             <tr>
                 <td>1</td>
-                <td>Split enrich_project (CC=28 → target CC<10)</td>
+                <td>Split ToolExecutor._sync_ticket_execution (CC=25 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>2</td>
-                <td>Split _apply_runtime_health (CC=28 → target CC<10)</td>
+                <td>Split enrich_project (CC=28 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>3</td>
-                <td>Split DiagnosticsPanel (CC=26 → target CC<10)</td>
+                <td>Split DiagnosticsPanel (CC=40 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
@@ -523,19 +520,19 @@ Extra headers:
             </tr>
             <tr>
                 <td>13</td>
-                <td>Split TicketCard (CC=42 → target CC<10)</td>
+                <td>Split ToolCard (CC=26 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>14</td>
-                <td>Split TicketHistoryItem (CC=42 → target CC<10)</td>
+                <td>Split JobRow (CC=35 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
                 <td>15</td>
-                <td>Split TicketDetailPanel (CC=94 → target CC<10)</td>
+                <td>Split JobDetailsPanel (CC=77 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr></tbody>
@@ -544,7 +541,7 @@ Extra headers:
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-24 18:53</footer>
+<footer>Generated by code2llm on 2026-03-24 19:41</footer>
 
 <script>
 const evoCtx = document.getElementById('evoChart').getContext('2d');
@@ -554,7 +551,7 @@ new Chart(evoCtx, {
     labels: ['2026-03-21', '2026-03-22', '2026-03-23', '2026-03-24'],
     datasets: [
       { label: 'CC avg', data: [3.3, 3.6, 4.4, 4.6], borderColor: '#3b82f6', tension: .3, yAxisID: 'y' },
-      { label: 'Critical', data: [12, 31, 156, 207], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
+      { label: 'Critical', data: [12, 31, 156, 208], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
     ]
   },
   options: {
@@ -575,7 +572,7 @@ new Chart(langCtx, {
   data: {
     labels: ['Python', 'JavaScript', 'Shell'],
     datasets: [{
-      data: [168, 72, 8],
+      data: [170, 72, 8],
       backgroundColor: ['#3572A5', '#f7df1e', '#89e051'],
       borderColor: 'var(--border)', borderWidth: 1
     }]
@@ -594,7 +591,7 @@ new Chart(modLinesCtx, {
   type: 'bar',
   data: {
     labels: ['tasks.jsx', 'tools.jsx', 'tickets.jsx', 'projects.jsx', 'users.py', 'coverage_html_cb_dd2e7eb5.js', '_tickets_api.py', 'setup.jsx', 'environments.jsx', '__init__.py', 'validate_system.sh', '_manager.py', '_environments_api.py', 'users.jsx', 'executor.py'],
-    datasets: [{ label: 'Lines', data: [1697, 1586, 1473, 1070, 928, 735, 675, 649, 611, 572, 531, 464, 460, 457, 412],
+    datasets: [{ label: 'Lines', data: [1697, 1586, 1473, 1070, 928, 735, 676, 649, 611, 572, 531, 464, 460, 457, 426],
       backgroundColor: '#3b82f6'
     }]
   },
@@ -613,7 +610,7 @@ const modFuncsCtx = document.getElementById('modFuncsChart').getContext('2d');
 new Chart(modFuncsCtx, {
   type: 'bar',
   data: {
-    labels: ['tools.jsx', 'tasks.jsx', 'tickets.jsx', 'projects.jsx', 'useDashboardData.js', 'coverage_html_cb_dd2e7eb5.js', 'users.py', 'home.jsx', '_manager.py', 'setup.jsx', 'vms.jsx', '_environments_api.py', 'environments.jsx', 'voice_engine.jsx', '_tickets_api.py'],
+    labels: ['tools.jsx', 'tasks.jsx', 'tickets.jsx', 'projects.jsx', 'useDashboardData.js', 'coverage_html_cb_dd2e7eb5.js', 'users.py', 'home.jsx', '_manager.py', 'setup.jsx', 'vms.jsx', '_environments_api.py', 'environments.jsx', 'voice_engine.jsx', 'TicketManagerRefactored.py'],
     datasets: [{ label: 'Functions', data: [112, 110, 89, 72, 67, 65, 58, 38, 34, 33, 33, 33, 30, 30, 26],
       backgroundColor: '#22c55e'
     }]

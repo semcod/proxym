@@ -426,6 +426,49 @@ proxym ticket board
 proxym obs health
 ```
 
+### Scenariusz E: Automatyczne generowanie projektu TypeScript
+
+Pełny przykład end-to-end: scaffold → rejestracja → tickety → AI dispatch → weryfikacja.
+Szczegóły w `examples/todo-app-ts/`.
+
+```bash
+# 1. Uruchom pełny scenariusz (domyślnie ~/projects/todo-app-ts, tool: aider)
+bash examples/todo-app-ts/run.sh
+
+# 2. Lub dry-run — pokaż plan bez wykonywania
+bash examples/todo-app-ts/run.sh --dry-run
+
+# 3. Tylko setup (projekt + tickety, bez dispatch do AI)
+bash examples/todo-app-ts/run.sh --skip-dispatch
+
+# 4. Z innym narzędziem i katalogiem
+bash examples/todo-app-ts/run.sh --tool claude-code --project-dir /tmp/my-todo
+
+# 5. Po zakończeniu — sprawdź projekt na dysku (działa bez proxym!)
+cd ~/projects/todo-app-ts
+npm install && npm run build && npm test
+node dist/index.js add "Hello" --priority high
+node dist/index.js list
+
+# 6. Weryfikacja automatyczna (9 sekcji: struktura, kod, build, testy, smoke)
+bash examples/todo-app-ts/verify.sh ~/projects/todo-app-ts
+
+# 7. Weryfikacja z proxym (sprawdza też tickety i board)
+bash examples/todo-app-ts/verify.sh ~/projects/todo-app-ts --with-proxym
+
+# 8. Sprawdź human tickety (tworzone automatycznie na błędy)
+proxym ticket list --status todo
+proxym ticket board
+```
+
+Skrypt automatycznie:
+- Tworzy scaffold TypeScript na dysku (package.json, tsconfig, src/, tests/)
+- Rejestruje projekt i środowisko w proxym
+- Tworzy sprint z 7 ticketami (store, format, commands, CLI, testy)
+- Dispatchuje tickety do AI (aider/claude-code)
+- Weryfikuje build i testy po każdym kroku
+- Tworzy tickety `human` gdy coś wymaga ręcznej interwencji
+
 ---
 
 ## 9. Testowanie przez Playwright (GUI)

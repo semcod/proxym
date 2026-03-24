@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T18:53:54Z'
+  analyzed_at: '2026-03-24T19:41:37Z'
   tool: code2llm
   stats:
-    files: 215
-    lines: 58003
-    functions: 2122
-    classes: 205
+    files: 217
+    lines: 58422
+    functions: 2138
+    classes: 208
 health:
   cc_avg: 4.6
-  critical_count: 207
+  critical_count: 208
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -33,12 +33,12 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketsPanel
+    target: TicketDispatchTable
     value: 87
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketDispatchTable
+    target: TicketsPanel
     value: 87
     limit: 15
     severity: critical
@@ -103,18 +103,18 @@ health:
     limit: 10
     severity: critical
   - type: cc_exceeded
+    target: DiagnosticsPanel
+    value: 40
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
+    target: ToolHealthPanelRefactored
+    value: 40
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
     target: TasksPanelRefactored
     value: 39
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: TaskCardMeta
-    value: 37
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
-    target: TasksRecentJobs
-    value: 37
     limit: 15
     severity: critical
 modules:
@@ -1497,6 +1497,99 @@ modules:
   - name: handleCloseJobDetails
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/diagnostics.jsx
+  lines: 208
+  classes: 0
+  methods: 9
+  cc_max: 40
+  inbound_deps: 0
+  exports:
+  - name: DiagnosticsPanel
+    type: function
+    cc: 40
+    flag: split
+    fan_out: 30
+  - name: runTests
+    type: function
+    cc: 3
+  - name: r
+    type: function
+    cc: 1
+  - name: loadToolReadiness
+    type: function
+    cc: 3
+  - name: find
+    type: function
+    cc: 7
+  - name: copyErrorsToClipboard
+    type: function
+    cc: 7
+  - name: failedTests
+    type: function
+    cc: 5
+  - name: lines
+    type: function
+    cc: 4
+  - name: issues
+    type: function
+    cc: 3
+- path: src/proxym/dashboard/components/tools/ToolHealthPanelRefactored.jsx
+  lines: 197
+  classes: 0
+  methods: 16
+  cc_max: 40
+  inbound_deps: 0
+  exports:
+  - name: ToolHealthPanelRefactored
+    type: function
+    cc: 40
+    flag: split
+    fan_out: 27
+  - name: loadReadiness
+    type: function
+    cc: 6
+  - name: data
+    type: function
+    cc: 3
+  - name: loadHealth
+    type: function
+    cc: 7
+  - name: events
+    type: function
+    cc: 1
+  - name: handleProviderChange
+    type: function
+    cc: 2
+  - name: handleAutoFix
+    type: function
+    cc: 6
+  - name: action
+    type: function
+    cc: 1
+  - name: result
+    type: function
+    cc: 1
+  - name: handleBulkAutoFix
+    type: function
+    cc: 8
+  - name: executed
+    type: function
+    cc: 1
+  - name: humanRequired
+    type: function
+    cc: 1
+  - name: failed
+    type: function
+    cc: 1
+  - name: summary
+    type: function
+    cc: 2
+  - name: tools
+    type: function
+    cc: 2
+  - name: degradedCount
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx
   lines: 136
   classes: 0
@@ -1889,57 +1982,6 @@ modules:
   - name: visibleSprints
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/tools/ToolHealthPanelRefactored.jsx
-  lines: 168
-  classes: 0
-  methods: 14
-  cc_max: 31
-  inbound_deps: 0
-  exports:
-  - name: ToolHealthPanelRefactored
-    type: function
-    cc: 31
-    flag: split
-    fan_out: 20
-  - name: loadHealth
-    type: function
-    cc: 7
-  - name: data
-    type: function
-    cc: 3
-  - name: handleProviderChange
-    type: function
-    cc: 2
-  - name: handleAutoFix
-    type: function
-    cc: 6
-  - name: action
-    type: function
-    cc: 1
-  - name: result
-    type: function
-    cc: 1
-  - name: handleBulkAutoFix
-    type: function
-    cc: 8
-  - name: executed
-    type: function
-    cc: 1
-  - name: humanRequired
-    type: function
-    cc: 1
-  - name: failed
-    type: function
-    cc: 1
-  - name: summary
-    type: function
-    cc: 2
-  - name: tools
-    type: function
-    cc: 2
-  - name: degradedCount
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/diagnostics/DiagConfig.jsx
   lines: 59
   classes: 0
@@ -1996,17 +2038,6 @@ modules:
   - name: isSelected
     type: function
     cc: 1
-- path: src/proxym/dashboard/tools/_health.py
-  lines: 199
-  classes: 0
-  methods: 5
-  cc_max: 28
-  inbound_deps: 1
-  exports:
-  - name: tools_healthcheck
-    type: function
-    cc: 4
-    fan_out: 13
 - path: src/proxym/domain/handlers/project_handler.py
   lines: 362
   classes: 2
@@ -2029,39 +2060,36 @@ modules:
     cc: 28
     flag: split
     fan_out: 19
-- path: src/proxym/dashboard/components/diagnostics.jsx
-  lines: 149
-  classes: 0
-  methods: 8
-  cc_max: 26
+- path: src/proxym/tools/executor.py
+  lines: 426
+  classes: 3
+  methods: 18
+  cc_max: 25
   inbound_deps: 0
   exports:
-  - name: DiagnosticsPanel
-    type: function
-    cc: 26
-    flag: split
-    fan_out: 22
-  - name: runTests
-    type: function
-    cc: 3
-  - name: r
-    type: function
-    cc: 1
-  - name: find
-    type: function
-    cc: 7
-  - name: copyErrorsToClipboard
-    type: function
-    cc: 7
-  - name: failedTests
-    type: function
-    cc: 5
-  - name: lines
-    type: function
-    cc: 4
-  - name: issues
-    type: function
-    cc: 3
+  - name: JobStatus
+    type: class
+    cc_avg: 0.0
+  - name: ToolJob
+    type: class
+    cc_avg: 4.0
+  - name: ToolExecutor
+    type: class
+    cc_avg: 5.5
+    methods:
+    - name: _load_jobs
+      cc: 12
+      fan_out: 11
+    - name: _persist_job
+      cc: 9
+      fan_out: 11
+    - name: _execute_job
+      cc: 8
+      fan_out: 10
+    - name: _sync_ticket_execution
+      cc: 25
+      flag: split
+      fan_out: 20
 - path: src/proxym/dashboard/components/users.jsx
   lines: 457
   classes: 0
@@ -2654,6 +2682,20 @@ modules:
   - name: width
     type: function
     cc: 2
+- path: src/proxym/dashboard/tools/_health.py
+  lines: 217
+  classes: 0
+  methods: 6
+  cc_max: 21
+  inbound_deps: 1
+  exports:
+  - name: tools_readiness
+    type: function
+    cc: 2
+  - name: tools_healthcheck
+    type: function
+    cc: 4
+    fan_out: 13
 - path: src/proxym/projects/__init__.py
   lines: 303
   classes: 4
@@ -2686,36 +2728,6 @@ modules:
       fan_out: 10
     - name: _load
       cc: 10
-- path: src/proxym/tools/executor.py
-  lines: 412
-  classes: 3
-  methods: 18
-  cc_max: 21
-  inbound_deps: 0
-  exports:
-  - name: JobStatus
-    type: class
-    cc_avg: 0.0
-  - name: ToolJob
-    type: class
-    cc_avg: 4.0
-  - name: ToolExecutor
-    type: class
-    cc_avg: 5.3
-    methods:
-    - name: _load_jobs
-      cc: 12
-      fan_out: 11
-    - name: _persist_job
-      cc: 9
-      fan_out: 11
-    - name: _execute_job
-      cc: 8
-      fan_out: 10
-    - name: _sync_ticket_execution
-      cc: 21
-      flag: split
-      fan_out: 19
 - path: src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx
   lines: 51
   classes: 0
@@ -2806,9 +2818,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 675
+  lines: 676
   classes: 8
-  methods: 26
+  methods: 25
   cc_max: 18
   inbound_deps: 9
   exports:
@@ -2901,6 +2913,23 @@ modules:
   - name: delete_milestone
     type: function
     cc: 1
+- path: src/proxym/tools/startup.py
+  lines: 221
+  classes: 1
+  methods: 7
+  cc_max: 18
+  inbound_deps: 0
+  exports:
+  - name: ToolStartupOrchestrator
+    type: class
+    cc_avg: 5.0
+    methods:
+    - name: _probe_all
+      cc: 4
+      fan_out: 13
+    - name: _probe_tool
+      cc: 18
+      flag: split
 - path: src/proxym/dashboard/components/tools/DiagnosticActions.jsx
   lines: 86
   classes: 0
@@ -3704,7 +3733,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_models.py
-  lines: 243
+  lines: 247
   classes: 11
   methods: 4
   cc_max: 12
@@ -3823,6 +3852,20 @@ modules:
   - name: repair_job
     type: function
     cc: 5
+- path: src/proxym/main.py
+  lines: 234
+  classes: 0
+  methods: 2
+  cc_max: 12
+  inbound_deps: 0
+  exports:
+  - name: lifespan
+    type: function
+    cc: 12
+    fan_out: 18
+  - name: cli
+    type: function
+    cc: 3
 - path: src/proxym/cli/diagnostics.py
   lines: 148
   classes: 0
@@ -4043,20 +4086,6 @@ modules:
     type: function
     cc: 11
     fan_out: 23
-- path: src/proxym/main.py
-  lines: 224
-  classes: 0
-  methods: 2
-  cc_max: 11
-  inbound_deps: 0
-  exports:
-  - name: lifespan
-    type: function
-    cc: 11
-    fan_out: 15
-  - name: cli
-    type: function
-    cc: 3
 - path: scripts/seed_sprint8.py
   lines: 229
   classes: 0
@@ -4677,9 +4706,9 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/dashboard/_users_api.py
-  lines: 215
+  lines: 209
   classes: 2
-  methods: 10
+  methods: 9
   cc_max: 8
   inbound_deps: 1
   exports:
@@ -4890,9 +4919,9 @@ modules:
     type: class
     cc_avg: 3.4
 - path: src/proxym/ctl.py
-  lines: 273
+  lines: 337
   classes: 0
-  methods: 15
+  methods: 20
   cc_max: 7
   inbound_deps: 9
   exports:
@@ -4942,6 +4971,22 @@ modules:
   - name: log_shortcut
     type: function
     cc: 1
+  - name: jobs_shortcut
+    type: function
+    cc: 1
+  - name: board_shortcut
+    type: function
+    cc: 1
+  - name: config_group
+    type: function
+    cc: 1
+  - name: config_set
+    type: function
+    cc: 2
+    fan_out: 10
+  - name: config_get
+    type: function
+    cc: 4
 - path: src/proxym/dashboard/components/overview.jsx
   lines: 100
   classes: 0
@@ -5028,8 +5073,8 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/domain/events.py
-  lines: 332
-  classes: 25
+  lines: 348
+  classes: 27
   methods: 11
   cc_max: 7
   inbound_deps: 0
@@ -5094,6 +5139,12 @@ modules:
   - name: JobFailed
     type: class
     cc_avg: 0.0
+  - name: ToolReadinessProbed
+    type: class
+    cc_avg: 0.0
+  - name: ToolStartupComplete
+    type: class
+    cc_avg: 0.0
   - name: MCPToolInvoked
     type: class
     cc_avg: 0.0
@@ -5139,9 +5190,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/mcp/_tools_vallm.py
-  lines: 341
+  lines: 318
   classes: 3
-  methods: 9
+  methods: 10
   cc_max: 7
   inbound_deps: 0
   exports:
@@ -5156,13 +5207,13 @@ modules:
     cc_avg: 0.0
   - name: tool_validate_syntax
     type: function
-    cc: 3
+    cc: 1
   - name: tool_validate_imports
     type: function
-    cc: 3
+    cc: 1
   - name: tool_validate_security
     type: function
-    cc: 3
+    cc: 1
   - name: tool_validate_code
     type: function
     cc: 7
@@ -5736,7 +5787,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 4
-  inbound_deps: 5
+  inbound_deps: 6
   exports:
   - name: cls
     type: function
@@ -5854,7 +5905,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 4
-  inbound_deps: 3
+  inbound_deps: 2
 - path: src/proxym/mcp/_tools_tickets.py
   lines: 198
   classes: 3
@@ -6015,7 +6066,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 32
+  inbound_deps: 33
   exports:
   - name: Settings
     type: class
@@ -6358,6 +6409,16 @@ modules:
   methods: 1
   cc_max: 2
   inbound_deps: 2
+- path: src/proxym/dashboard/utils/_emit_event.py
+  lines: 12
+  classes: 0
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: emit_event
+    type: function
+    cc: 2
 - path: src/proxym/domain/setup.py
   lines: 162
   classes: 0
@@ -7076,24 +7137,23 @@ hotspots:
 - name: ProjectFormUnified
   fan_out: 31
   note: Orchestrates 31 calls
+- name: DiagnosticsPanel
+  fan_out: 30
+  note: Orchestrates 30 calls
 - name: run_all_tests
   fan_out: 28
   note: Run all diagnostic tests and return comprehensive status.
-- name: chat_completions
-  fan_out: 27
-  note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
-    \  X"
 refactoring:
   priorities:
+  - action: Split ToolExecutor._sync_ticket_execution (CC=25 → target CC<10)
+    impact: high
+    effort: low
+    module: executor.py
   - action: Split enrich_project (CC=28 → target CC<10)
     impact: high
     effort: low
     module: project_handler.py
-  - action: Split _apply_runtime_health (CC=28 → target CC<10)
-    impact: high
-    effort: low
-    module: _health.py
-  - action: Split DiagnosticsPanel (CC=26 → target CC<10)
+  - action: Split DiagnosticsPanel (CC=40 → target CC<10)
     impact: high
     effort: low
     module: diagnostics.jsx
@@ -7133,18 +7193,18 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TicketCard (CC=42 → target CC<10)
+  - action: Split ToolCard (CC=26 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
-  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    module: tools.jsx
+  - action: Split JobRow (CC=35 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
-  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    module: tools.jsx
+  - action: Split JobDetailsPanel (CC=77 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7163,6 +7223,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.6
-  critical: 207
-  lines: 58003
+  critical: 208
+  lines: 58422
   note: Automated analysis
