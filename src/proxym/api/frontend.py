@@ -170,7 +170,7 @@ def _register_component_routes(rtr: APIRouter, base_dir: str) -> None:
 def _register_component_tree_routes(rtr: APIRouter, base_dir: str) -> None:
     """Register nested refactored dashboard components as global scripts."""
     components_dir = os.path.join(base_dir, "components")
-    for tree_root in ("tasks", "tickets", "tools", "human"):
+    for tree_root in ("shared", "tasks", "tickets", "tools", "human"):
         tree_dir = os.path.join(components_dir, tree_root)
         if not os.path.isdir(tree_dir):
             continue

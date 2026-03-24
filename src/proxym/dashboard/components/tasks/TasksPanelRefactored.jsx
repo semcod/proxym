@@ -124,7 +124,7 @@ function TasksPanelRefactored({
       )}
 
       {view === "table" && (
-        <TasksTable filteredTasks={filtered} />
+        <TasksTable filteredTasks={filtered} tools={tools} projects={projects} onRefresh={refresh} />
       )}
 
       {/* Recent jobs table (collapsed) */}

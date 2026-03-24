@@ -712,7 +712,7 @@ class UserManager:
         self._store = SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
         if persist_path and persist_path.exists():
             self._load()
-        else:
+        if not self.users:
             # Try to auto-discover current git user
             self._discover_git_user()
 

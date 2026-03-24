@@ -6,6 +6,7 @@ ensuring consistent behavior across all interfaces.
 """
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
@@ -13,6 +14,7 @@ from pydantic import BaseModel, Field, ValidationError
 
 from proxym.config import get_settings
 from proxym.observability import log_call
+from proxym.projects import Project, SourceType
 from proxym.storage import DEFAULT_SQLITE_PATH
 
 router = APIRouter(tags=["projects"])
@@ -34,6 +36,7 @@ def _get_registry():
         root = settings.projects_root
         if root:
             _registry.scan_directory(root)
+        _seed_workspace_project(_registry)
     return _registry
 
 
@@ -106,6 +109,36 @@ def _get_project(project_id: str):
 
 def _logical_project_key(project) -> str:
     return project.name if not getattr(project, "source_path", "") else project.id
+
+
+def _seed_workspace_project(registry) -> None:
+    """Ensure the active proxym workspace is represented in the registry.
+
+    Users are auto-discovered from the current git repository, while projects
+    are usually persisted in the registry. When the registry has not been
+    populated yet, the current workspace would otherwise look empty in the
+    dashboard even though the repo is active.
+    """
+    workspace_root = Path(__file__).resolve().parents[3]
+    if not workspace_root.exists() or not workspace_root.is_dir():
+        return
+
+    if registry.find_by_path(str(workspace_root)):
+        return
+
+    has_project_markers = any(
+        (workspace_root / marker).exists()
+        for marker in (".git", "pyproject.toml", "package.json", "Cargo.toml")
+    )
+    if not has_project_markers:
+        return
+
+    registry.add(Project(
+        name=workspace_root.name,
+        source_type=SourceType.local,
+        source_path=str(workspace_root),
+        local_path=str(workspace_root),
+    ))
 
 
 # --- Endpoints (delegate to CQRS buses) ---

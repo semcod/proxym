@@ -1,4 +1,4 @@
-# proxy/flow | 2061 func | 12 pipelines | 15 hub-types | 2026-03-24
+# proxy/flow | 2067 func | 12 pipelines | 15 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:7, IO:2, NLP:1, Refactor:1, Unknown:1):
   Src [IO]: Path | None → bool
@@ -504,7 +504,7 @@ CONTRACTS:
       OUT: T
 
 
-DATA_TYPES (by cross-function usage) [858 annotated, 63 inferred / 2061 functions]:
+DATA_TYPES (by cross-function usage) [858 annotated, 63 inferred / 2067 functions]:
   str                  consumed:454 produced:75   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:39  produced:145  !! HUB-TYPE → split interface
   str | None           consumed:120 produced:14   !! HUB-TYPE → split interface
@@ -559,10 +559,10 @@ DATA_TYPES (by cross-function usage) [858 annotated, 63 inferred / 2061 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, install_voice_deps, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, events_stream
-  Cache:     ct, get, post, put, del, r, apiCall, r, _callLLM, res
+  IO:        main, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, install_voice_deps, main
+  Cache:     ct, get, post, put, del, stored_list, r, apiCall, r, _callLLM
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms
-  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
+  Pure:      cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd, fix_cmd
 
   PIPELINE PURITY:
     Src             ███░ 75% pure

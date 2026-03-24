@@ -126,7 +126,7 @@ function HumanTaskPanelRefactored({
       )}
 
       {view === "table" && (
-        <HumanTaskTable filteredTasks={filtered} />
+        <HumanTaskTable filteredTasks={filtered} tools={tools} projects={projects} onRefresh={refresh} />
       )}
 
       {/* Human Jobs */}
