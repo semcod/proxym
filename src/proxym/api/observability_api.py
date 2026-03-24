@@ -79,3 +79,33 @@ def obs_repair_history(limit: int = 20) -> list[dict]:
     from proxym.observability.repair_agent import RepairAgent
     agent = RepairAgent()
     return agent.get_history(limit=limit)
+
+
+# ── Domain Events (CQRS Event Sourcing) ─────────────────
+
+@router.get("/observability/domain-events")
+def obs_domain_events(
+    limit: int = 100,
+    event_type: str | None = None,
+    aggregate_id: str | None = None,
+) -> dict[str, Any]:
+    """Domain events from the CQRS event store — audit trail for all state changes.
+
+    Returns events filtered by type and/or aggregate_id.
+    """
+    try:
+        from proxym.domain.setup import get_event_store
+        store = get_event_store()
+
+        if aggregate_id:
+            events = store.events_for(aggregate_id)
+        else:
+            events = store.all_events(event_type=event_type, limit=limit)
+
+        return {
+            "total": store.count(),
+            "returned": len(events),
+            "events": [e.to_dict() for e in events[-limit:]],
+        }
+    except Exception as exc:
+        return {"total": 0, "returned": 0, "events": [], "error": str(exc)}

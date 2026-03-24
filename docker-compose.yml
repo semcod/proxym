@@ -35,6 +35,7 @@ services:
     volumes:
       - ./project:/app/project:ro
       - ./.git:/app/.git:ro
+      - vscode-user-data:/app/vscode-user-data:ro
       - proxym-data:/app/data
     networks:
       - proxym-net
@@ -72,6 +73,7 @@ services:
       - ./frontend:/app/frontend:rw
       - ./project:/app/project:ro
       - ./.git:/app/.git:ro
+      - vscode-user-data:/app/vscode-user-data:ro
       - proxym-data:/app/data
     networks:
       - proxym-net
@@ -116,7 +118,8 @@ services:
       WORKSPACE_NAME: ${VSCODE_WORKSPACE_NAME:-proxym}
       PASSWORD: ${VSCODE_PASSWORD:-proxym-vscode}
       PROXYM_API_BASE: ${PROXYM_API_BASE:-http://proxy:4000/v1}
-      PROXYM_API_KEY: ${AI_PROXY_MASTER_KEY:-sk-proxy-local-dev}
+      AI_PROXY_MASTER_KEY: ${AI_PROXY_MASTER_KEY:-sk-proxy-local-dev}
+      PROXYM_API_KEY: ${PROXYM_API_KEY:-}
       VSCODE_MODEL_CODE: ${VSCODE_MODEL_CODE:-balanced}
       VSCODE_MODEL_ARCHITECT: ${VSCODE_MODEL_ARCHITECT:-free}
       VSCODE_MODEL_DEBUG: ${VSCODE_MODEL_DEBUG:-cheap}

@@ -296,3 +296,51 @@ class TestCLIObservability:
         assert "error=boom" in result.output
         assert "error_type=RuntimeError" in result.output
         assert "duration_ms=12.3" in result.output
+
+
+class TestCLIProjects:
+    """Tests for proxym project commands."""
+
+    @patch("proxym.cli._client.make_client")
+    def test_project_update_calls_put(self, mock_make_client):
+        """proxym project update resolves the project and calls PUT with the expected payload."""
+        mock_client = MagicMock()
+        mock_client.get.return_value.json.return_value = [
+            {"id": "proj-123", "name": "demo"},
+        ]
+        mock_client.put.return_value.json.return_value = {
+            "id": "proj-123",
+            "name": "renamed",
+            "source_type": "local",
+        }
+        # make_client is a context manager: with make_client(...) as c:
+        mock_make_client.return_value.__enter__ = MagicMock(return_value=mock_client)
+        mock_make_client.return_value.__exit__ = MagicMock(return_value=False)
+
+        runner = CliRunner()
+        result = runner.invoke(main, [
+            "project", "update", "demo",
+            "--name", "renamed",
+            "--description", "updated",
+            "--tool", "aider",
+            "--tool-name", "vscode",
+            "--env", "env-1",
+            "--llm", "gpt-4o",
+            "--user", "user-1",
+        ])
+
+        assert result.exit_code == 0
+        mock_client.get.assert_called_once_with("/dashboard/projects")
+        mock_client.put.assert_called_once_with(
+            "/dashboard/projects/proj-123",
+            json={
+                "name": "renamed",
+                "description": "updated",
+                "default_tool": "aider",
+                "tool_names": ["vscode", "aider"],
+                "environment_ids": ["env-1"],
+                "llm_names": ["gpt-4o"],
+                "user_ids": ["user-1"],
+            },
+        )
+        assert "Updated: renamed (proj-123)" in result.output

@@ -244,7 +244,7 @@ function TicketTable({ tickets, project }) {
 
 // ── ProjectCard — name + assignment overview ──────────────────
 
-function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets, onToggleTickets, onEdit }) {
+function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets, onToggleTickets, onEdit = () => {} }) {
   const [tickets, setTickets] = useState(null);
   const [deleting, setDeleting] = useState(false);
   const projectKey = _projectKey(project);
@@ -428,18 +428,22 @@ function QuickCreateProject({ onCreated, options = {} }) {
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const environmentOptionsSource = Array.isArray(options.environments) ? options.environments : [];
+  const toolOptionsSource = Array.isArray(options.tools) ? options.tools : [];
+  const modelOptionsSource = Array.isArray(options.models) ? options.models : [];
+  const userOptionsSource = Array.isArray(options.users) ? options.users : [];
 
   const toolOptions = React.useMemo(() => {
     const seen = new Set();
     return toolOptionsSource
       .map((tool) => {
-        const nameValue = tool?.name || tool?.id || tool;
-        if (!nameValue || seen.has(nameValue)) return null;
-        seen.add(nameValue);
+        const value = tool?.name || tool?.id || String(tool);
+        if (!value || seen.has(value)) return null;
+        seen.add(value);
         return {
-          key: nameValue,
-          value: nameValue,
-          label: nameValue,
+          key: value,
+          value,
+          label: tool?.name || tool?.id || value,
           meta: tool?.default_model || tool?.description || tool?.default_instance || "",
         };
       })
@@ -590,7 +594,7 @@ function QuickCreateProject({ onCreated, options = {} }) {
             title="Environments"
             subtitle="Attach many environments to the project"
             icon="🖥️"
-            items={environmentOptions}
+            items={environmentOptionsSource}
             selectedValues={selectedEnvs}
             onToggle={(envId) => setSelectedEnvs((prev) => _toggleValue(prev, envId))}
             loading={false}
@@ -684,11 +688,27 @@ function ProjectEditForm({ project, onSaved, onCancel, options = {} }) {
   );
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
-
-  const environmentOptions = Array.isArray(options.environments) ? options.environments : [];
+  const environmentOptionsSource = Array.isArray(options.environments) ? options.environments : [];
   const toolOptionsSource = Array.isArray(options.tools) ? options.tools : [];
   const modelOptionsSource = Array.isArray(options.models) ? options.models : [];
   const userOptionsSource = Array.isArray(options.users) ? options.users : [];
+
+  const toolOptions = React.useMemo(() => {
+    const seen = new Set();
+    return toolOptionsSource
+      .map((tool) => {
+        const value = tool?.name || tool?.id || String(tool);
+        if (!value || seen.has(value)) return null;
+        seen.add(value);
+        return {
+          key: value,
+          value,
+          label: tool?.name || tool?.id || value,
+          meta: tool?.default_model || tool?.description || tool?.default_instance || "",
+        };
+      })
+      .filter(Boolean);
+  }, [toolOptionsSource]);
 
   const handleSave = async () => {
     if (!name.trim()) { setError("Project name is required"); return; }
@@ -789,7 +809,7 @@ function ProjectEditForm({ project, onSaved, onCancel, options = {} }) {
             title="Environments"
             subtitle="Attach many environments to the project"
             icon="🖥️"
-            items={options.environments}
+            items={environmentOptionsSource}
             selectedValues={selectedEnvs}
             onToggle={(envId) => setSelectedEnvs((prev) => _toggleValue(prev, envId))}
             loading={false}
@@ -803,13 +823,13 @@ function ProjectEditForm({ project, onSaved, onCancel, options = {} }) {
             title="Tools"
             subtitle="Choose one or many tool runtimes"
             icon="🔧"
-            items={toolOptionsSource}
+            items={toolOptions}
             selectedValues={selectedTools}
             onToggle={(toolName) => setSelectedTools((prev) => _toggleValue(prev, toolName))}
             loading={false}
-            itemKey={(tool) => tool.name}
-            itemLabel={(tool) => tool.name}
-            itemMeta={(tool) => tool.default_model || tool.description || tool.default_instance || ""}
+            itemKey={(tool) => tool.value}
+            itemLabel={(tool) => tool.label}
+            itemMeta={(tool) => tool.meta}
             emptyMessage="No tools available"
           />
 
@@ -1014,6 +1034,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
     <div className="space-y-4">
       {editingProject && (
         <ProjectForm
+          key={editingProject.id}
           project={editingProject}
           onSaved={handleProjectSaved}
           onCancel={handleCancelEdit}
@@ -1022,6 +1043,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject, lastAction, viewMo
       )}
 
       <ProjectForm
+        key="project-create"
         project={null}
         onSaved={handleProjectSaved}
         onCancel={handleCancelEdit}

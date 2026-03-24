@@ -6,8 +6,13 @@
 
 set -euo pipefail
 
-USER_DATA_DIR="${USER_DATA_DIR:-/home/coder/.local/share/code-server/User}"
+export USER_DATA_DIR="${USER_DATA_DIR:-/home/coder/.local/share/code-server/User}"
+export PROXYM_API_BASE="${PROXYM_API_BASE:-http://proxy:4000/v1}"
+export PROXYM_API_KEY="${PROXYM_API_KEY:-${AI_PROXY_MASTER_KEY:-sk-proxy-local-dev}}"
+export WORKSPACE_NAME="${WORKSPACE_NAME:-proxym}"
+
 SETTINGS_FILE="${USER_DATA_DIR}/settings.json"
+export SETTINGS_FILE
 KEYBINDINGS_FILE="${USER_DATA_DIR}/keybindings.json"
 
 # Utwórz katalogi jeśli nie istnieją
@@ -18,21 +23,48 @@ echo "  API Base:  ${PROXYM_API_BASE}"
 echo "  Workspace: /home/coder/project (${WORKSPACE_NAME:-proxym})"
 
 # ── Generuj settings.json ────────────────────────────────────
-# Zastępuje istniejący tylko jeśli różni się klucz PROXYM_API_BASE,
-# żeby nie nadpisywać zmian robionych ręcznie przez użytkownika.
-EXISTING_BASE=""
+# Aktualizuje settings.json, jeśli brakuje pliku albo konfiguracja Roo Code
+# jest niekompletna. Pozostałe ustawienia użytkownika zostają nietknięte.
+NEEDS_REFRESH="1"
 if [ -f "${SETTINGS_FILE}" ]; then
-    EXISTING_BASE=$(python3 -c "
-import json, sys
+    NEEDS_REFRESH=$(python3 - <<'PYEOF'
+import json
+import os
+
+required_modes = {"code", "architect", "debug", "ask"}
+
 try:
-    d = json.load(open('${SETTINGS_FILE}'))
-    print(d.get('roo-cline.openAiBaseUrl', ''))
-except: pass
-" 2>/dev/null || true)
+    with open(os.environ["SETTINGS_FILE"], "r", encoding="utf-8") as f:
+        data = json.load(f)
+except Exception:
+    print("1")
+else:
+    modes = data.get("roo-cline.modeApiConfigs")
+    if not isinstance(modes, dict):
+        modes = {}
+
+    complete = (
+        data.get("roo-cline.apiProvider") == "openai"
+        and data.get("roo-cline.openAiBaseUrl") == os.environ["PROXYM_API_BASE"]
+        and bool(data.get("roo-cline.openAiApiKey"))
+        and required_modes.issubset(set(modes))
+        and all(
+            isinstance(modes.get(mode), dict)
+            and modes[mode].get("apiProvider") == "openai"
+            and bool(modes[mode].get("openAiBaseUrl"))
+            and bool(modes[mode].get("openAiApiKey"))
+            and bool(modes[mode].get("openAiModelId"))
+            for mode in required_modes
+        )
+        and "proxym" in (data.get("roo-cline.mcpServers") or {})
+    )
+    print("0" if complete else "1")
+PYEOF
+    )
 fi
 
-if [ "${EXISTING_BASE}" != "${PROXYM_API_BASE}" ]; then
-    echo "  settings.json: aktualizuję (API Base się zmieniło)"
+if [ "${NEEDS_REFRESH}" != "0" ]; then
+    echo "  settings.json: aktualizuję (brak lub niekompletna konfiguracja Roo Code)"
     python3 - <<'PYEOF'
 import json, os
 
