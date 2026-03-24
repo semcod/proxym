@@ -1,12 +1,12 @@
-# redup/duplication | 3 groups | 140f 22246L | 2026-03-24
+# redup/duplication | 3 groups | 140f 22244L | 2026-03-24
 
 SUMMARY:
   files_scanned: 140
-  total_lines:   22246
+  total_lines:   22244
   dup_groups:    3
   dup_fragments: 6
   saved_lines:   38
-  scan_ms:       2212
+  scan_ms:       2914
 
 DUPLICATES[3] (ranked by impact):
   [39317a99a82627a3]   STRU  tool_validate_syntax  L=22 N=2 saved=22 sim=1.00

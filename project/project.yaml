@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T16:33:17Z'
+  analyzed_at: '2026-03-24T16:39:30Z'
   tool: code2llm
   stats:
-    files: 210
-    lines: 56569
-    functions: 2061
+    files: 211
+    lines: 56698
+    functions: 2067
     classes: 191
 health:
   cc_avg: 4.6
@@ -329,7 +329,7 @@ modules:
 - path: src/proxym/dashboard/components/tasks.jsx
   lines: 1697
   classes: 0
-  methods: 111
+  methods: 110
   cc_max: 129
   inbound_deps: 0
   exports:
@@ -388,23 +388,20 @@ modules:
     cc: 1
   - name: useTasksData
     type: function
-    cc: 22
+    cc: 16
     flag: split
-    fan_out: 22
+    fan_out: 21
   - name: refresh
     type: function
     cc: 12
     fan_out: 12
-  - name: apiUrl
-    type: function
-    cc: 4
-  - name: apiKey
-    type: function
-    cc: 4
-  - name: event
-    type: function
-    cc: 2
   - name: timer
+    type: function
+    cc: 1
+  - name: taskEvents
+    type: function
+    cc: 1
+  - name: unsubscribe
     type: function
     cc: 1
   - name: TaskCardHeader
@@ -680,15 +677,14 @@ modules:
 - path: src/proxym/dashboard/components/tickets.jsx
   lines: 1473
   classes: 0
-  methods: 90
+  methods: 89
   cc_max: 94
   inbound_deps: 0
   exports:
   - name: useTickets
     type: function
-    cc: 18
-    flag: split
-    fan_out: 20
+    cc: 11
+    fan_out: 18
   - name: refreshTickets
     type: function
     cc: 3
@@ -707,15 +703,12 @@ modules:
   - name: refresh
     type: function
     cc: 1
-  - name: apiUrl
+  - name: ticketEvents
     type: function
-    cc: 4
-  - name: apiKey
+    cc: 1
+  - name: unsubscribe
     type: function
-    cc: 4
-  - name: event
-    type: function
-    cc: 2
+    cc: 1
   - name: TicketCard
     type: function
     cc: 42
@@ -960,7 +953,7 @@ modules:
 - path: src/proxym/dashboard/components/tools.jsx
   lines: 1586
   classes: 0
-  methods: 113
+  methods: 112
   cc_max: 87
   inbound_deps: 0
   exports:
@@ -1016,8 +1009,8 @@ modules:
     cc: 1
   - name: useTools
     type: function
-    cc: 14
-    fan_out: 17
+    cc: 7
+    fan_out: 15
   - name: refreshTools
     type: function
     cc: 3
@@ -1030,15 +1023,12 @@ modules:
   - name: refresh
     type: function
     cc: 1
-  - name: apiUrl
+  - name: toolEvents
     type: function
-    cc: 4
-  - name: apiKey
+    cc: 1
+  - name: unsubscribe
     type: function
-    cc: 4
-  - name: event
-    type: function
-    cc: 2
+    cc: 1
   - name: ToolCard
     type: function
     cc: 26
@@ -1807,9 +1797,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx
-  lines: 208
+  lines: 217
   classes: 0
-  methods: 19
+  methods: 23
   cc_max: 31
   inbound_deps: 0
   exports:
@@ -1853,8 +1843,20 @@ modules:
     cc: 1
   - name: TicketsPanelRefactored
     type: function
-    cc: 6
+    cc: 10
     fan_out: 12
+  - name: filterStatus
+    type: function
+    cc: 3
+  - name: setFilterStatus
+    type: function
+    cc: 3
+  - name: searchQuery
+    type: function
+    cc: 3
+  - name: setSearchQuery
+    type: function
+    cc: 3
   - name: filtered
     type: function
     cc: 3
@@ -2721,7 +2723,7 @@ modules:
     flag: split
     fan_out: 15
 - path: src/proxym/dashboard/panel.jsx
-  lines: 107
+  lines: 118
   classes: 0
   methods: 7
   cc_max: 19
@@ -2938,6 +2940,51 @@ modules:
       fan_out: 15
     - name: get_cost_summary
       cc: 10
+- path: src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx
+  lines: 143
+  classes: 0
+  methods: 13
+  cc_max: 15
+  inbound_deps: 0
+  exports:
+  - name: HumanTaskPanelRefactored
+    type: function
+    cc: 15
+    flag: split
+    fan_out: 11
+  - name: view
+    type: function
+    cc: 2
+  - name: setView
+    type: function
+    cc: 2
+  - name: filterStatus
+    type: function
+    cc: 2
+  - name: setFilterStatus
+    type: function
+    cc: 2
+  - name: filtered
+    type: function
+    cc: 2
+  - name: boardColumns
+    type: function
+    cc: 2
+  - name: humanJobs
+    type: function
+    cc: 2
+  - name: stats
+    type: function
+    cc: 2
+  - name: handleStartStop
+    type: function
+    cc: 2
+  - name: handleViewChange
+    type: function
+    cc: 1
+  - name: handleFilterChange
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/tools/BulkAutoFix.jsx
   lines: 62
   classes: 0
@@ -3712,38 +3759,6 @@ modules:
   - name: skipped
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx
-  lines: 140
-  classes: 0
-  methods: 9
-  cc_max: 11
-  inbound_deps: 0
-  exports:
-  - name: HumanTaskPanelRefactored
-    type: function
-    cc: 11
-    fan_out: 11
-  - name: filtered
-    type: function
-    cc: 2
-  - name: boardColumns
-    type: function
-    cc: 2
-  - name: humanJobs
-    type: function
-    cc: 2
-  - name: stats
-    type: function
-    cc: 2
-  - name: handleStartStop
-    type: function
-    cc: 2
-  - name: handleViewChange
-    type: function
-    cc: 1
-  - name: handleFilterChange
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/human/HumanTaskTable.jsx
   lines: 95
   classes: 0
@@ -4581,6 +4596,17 @@ modules:
   - name: get_model
     type: function
     cc: 1
+- path: scripts/fix_corrupted_db.py
+  lines: 68
+  classes: 0
+  methods: 1
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: main
+    type: function
+    cc: 7
+    fan_out: 11
 - path: src/proxym/api/_pipeline.py
   lines: 299
   classes: 1
@@ -5063,7 +5089,7 @@ modules:
     type: class
     cc_avg: 5.0
 - path: src/proxym/api/frontend.py
-  lines: 265
+  lines: 266
   classes: 0
   methods: 11
   cc_max: 6
@@ -6610,7 +6636,7 @@ modules:
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 15
+  inbound_deps: 16
   exports:
   - name: print
     type: function
@@ -6742,7 +6768,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/domain/queries/__init__.py
-  lines: 13
+  lines: 15
   classes: 0
   methods: 0
   cc_max: 0
@@ -6929,5 +6955,5 @@ evolution:
 - date: '2026-03-24'
   cc_avg: 4.6
   critical: 203
-  lines: 56569
+  lines: 56698
   note: Automated analysis

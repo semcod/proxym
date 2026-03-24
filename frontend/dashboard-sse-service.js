@@ -43,6 +43,17 @@
             
             this.isConnecting = true;
             
+            // Wait for APP_CONFIG to be loaded from /config before connecting
+            const configReady = globalThis.__APP_CONFIG_READY__ || Promise.resolve(globalThis.APP_CONFIG);
+            configReady.then(() => this._doConnect()).catch(() => this._doConnect());
+        }
+        
+        _doConnect() {
+            if (this.eventSource) {
+                this.isConnecting = false;
+                return;
+            }
+            
             const apiUrl = globalThis.APP_CONFIG?.api_url || globalThis.location.origin;
             const apiKey = globalThis.APP_CONFIG?.api_key || "sk-proxy-local-dev";
             const sseUrl = new URL("/dashboard/events/stream", apiUrl);
