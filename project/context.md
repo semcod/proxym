@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 207
-- **Lines**: 52628
-- **Functions**: 1859
+- **Lines**: 52745
+- **Functions**: 1864
 - **Classes**: 141
 - **Avg CC**: 4.4
-- **Critical (CC≥10)**: 163
+- **Critical (CC≥10)**: 165
 
 ## Architecture
 
@@ -234,10 +234,10 @@
 - `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 332L, 19 methods, CC↑9
 
-### src/proxym/tools/ (2 files, 844L, 31 functions)
+### src/proxym/tools/ (2 files, 961L, 36 functions)
 
-- `executor.py` — 331L, 14 methods, CC↑21
-- `__init__.py` — 513L, 17 methods, CC↑9
+- `executor.py` — 389L, 17 methods, CC↑21
+- `__init__.py` — 572L, 19 methods, CC↑10
 
 ### src/proxym/tools/adapters/ (9 files, 747L, 18 functions)
 
@@ -334,7 +334,7 @@
 - **UsersPanel** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=5.4)
   - `_enrich_local` CC=21 ⚠ split
-- **ToolExecutor** (class, CC̄=4.8)
+- **ToolExecutor** (class, CC̄=5.3)
   - `_sync_ticket_execution` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **BulkOperations** (function, CC=20) ⚠ split

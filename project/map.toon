@@ -1,4 +1,4 @@
-# proxy | 231f 35491L | python:156,javascript:67,shell:8
+# proxy | 231f 35608L | python:156,javascript:67,shell:8
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[231]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -193,7 +193,7 @@ M[231]:
   src/proxym/router/__init__.py,352
   src/proxym/router/strategy.py,332
   src/proxym/storage.py,136
-  src/proxym/tools/__init__.py,513
+  src/proxym/tools/__init__.py,572
   src/proxym/tools/adapters/__init__.py,65
   src/proxym/tools/adapters/_aider.py,23
   src/proxym/tools/adapters/_base.py,100
@@ -203,7 +203,7 @@ M[231]:
   src/proxym/tools/adapters/_result.py,38
   src/proxym/tools/adapters/_shell.py,96
   src/proxym/tools/adapters/_vscode.py,113
-  src/proxym/tools/executor.py,331
+  src/proxym/tools/executor.py,389
   src/proxym/utils/__init__.py,1
   src/proxym/utils/get_settings.py,12
   src/proxym/utils/messages.py,11
@@ -810,7 +810,7 @@ D:
     e: JobStatus,ToolJob,ToolExecutor
     JobStatus(str,Enum):
     ToolJob: summary(0)  # A single tool execution job...
-    ToolExecutor: __init__(1),get(0),start(0),stop(1),enqueue(6),get_job(1),get_jobs_for_ticket(1),list_jobs(2),cancel_job(1),queue_summary(0),_worker_loop(0),_execute_job(1),_sync_ticket_execution(1)  # Async executor for tool jobs with a bounded queue...
+    ToolExecutor: __init__(1),_init_store(0),_load_jobs(0),_persist_job(1),get(0),start(0),stop(1),enqueue(6),get_job(1),get_jobs_for_ticket(1),list_jobs(2),cancel_job(1),queue_summary(0),_worker_loop(0),_execute_job(1),_sync_ticket_execution(1)  # Async executor for tool jobs with a bounded queue...
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -1473,6 +1473,16 @@ Try...
     scan_directory(req)
     project_tickets(project_id)
     create_project_ticket(project_id;req)
+  src/proxym/tools/__init__.py:
+    e: ToolCategory,ToolCapability,ToolInstance,ToolDefinition,ToolRegistry,_host_instance,_docker_instance,_kvm_instance
+    ToolCategory(str,Enum):  # High-level tool categories...
+    ToolCapability(str,Enum):  # Capabilities a tool can advertise...
+    ToolInstance: _check_vm_available(0),summary(0)  # Concrete runtime instance for a registered tool...
+    ToolDefinition: summary(0),get_instance(1)  # Describes a registered development tool...
+    ToolRegistry: __init__(1),_apply_env_overrides(0),get(1),register(1),unregister(1),get_tool(1),list_tools(2),update_tool(2),_load_overrides(0),_save_overrides(0),list_available(0),summary(0)  # Singleton registry of available development tools...
+    _host_instance(binary;description)
+    _docker_instance()
+    _kvm_instance()
   src/proxym/cli/observability.py:
     e: _short_value,_format_entry,cmd_obs_errors,cmd_obs_health,cmd_obs_repair,cmd_obs_logs
     _short_value(value;limit)
@@ -1545,16 +1555,6 @@ Try...
     DeltaBuffer: __init__(4),scan(0),compute_delta(0),_make_full_payload(4),_classify_changes(1),_build_diff_text(4),_build_full_context(1),_estimate_tokens(1),get_stats(0)  # Maintains file snapshots and computes minimal diffs.
 
 Parame...
-  src/proxym/tools/__init__.py:
-    e: ToolCategory,ToolCapability,ToolInstance,ToolDefinition,ToolRegistry,_host_instance,_docker_instance,_kvm_instance
-    ToolCategory(str,Enum):  # High-level tool categories...
-    ToolCapability(str,Enum):  # Capabilities a tool can advertise...
-    ToolInstance: _check_vm_available(0),summary(0)  # Concrete runtime instance for a registered tool...
-    ToolDefinition: summary(0),get_instance(1)  # Describes a registered development tool...
-    ToolRegistry: __init__(0),_apply_env_overrides(0),get(0),register(1),unregister(1),get_tool(1),list_tools(2),update_tool(2),list_available(0),summary(0)  # Singleton registry of available development tools...
-    _host_instance(binary;description)
-    _docker_instance()
-    _kvm_instance()
   src/proxym/virt/browser_profiles.py:
     e: BrowserProfile,AppDataSync,detect_firefox_profiles,detect_all_profiles,detect_chrome_profiles,detect_chromium_profiles,generate_app_data_sync,_detect_chromium_family,_scan_cookies,_scan_firefox_cookies,_scan_chrome_cookies,_dir_size_mb,_chrome_config_dir
     BrowserProfile: to_dict(0)  # Detected browser profile on the host...
@@ -1813,15 +1813,15 @@ Parameters
     sprint_create(ctx;name;goal;start;end)
     sprint_update(ctx;sprint_id;name;status;goal)
     sprint_board(ctx;sprint)
+  src/proxym/tools/adapters/_shell.py:
+    e: ShellAdapter
+    ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
   src/proxym/tools/adapters/_vscode.py:
     e: VSCodeAdapter
     VSCodeAdapter(BaseAdapter): build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server (starts container, sen...
   src/proxym/tools/adapters/_base.py:
     e: BaseAdapter
     BaseAdapter(ABC): __init__(1),build_args(5),run(7)  # Base class for tool adapters...
-  src/proxym/tools/adapters/_shell.py:
-    e: ShellAdapter
-    ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
   src/proxym/dashboard/utils/formatters.js:
     e: formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize
     formatDate()
@@ -1861,13 +1861,6 @@ Parameters
   src/proxym/virt/_snapshot.py:
     e: _SnapshotMixin
     _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
-  src/proxym/cli/browser.py:
-    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
-    cmd_browser_list(args)
-    cmd_browser_assign(args)
-    _vm_browser_action(args;endpoint;ok_msg;fail_msg)
-    cmd_browser_sync(args)
-    cmd_browser_snapshot(args)
   src/proxym/cli/system.py:
     e: cmd_serve,_fetch_all_status,_format_status_data,_print_status_human,cmd_status,cmd_models
     cmd_serve(args)
@@ -1876,6 +1869,13 @@ Parameters
     _print_status_human(output)
     cmd_status(args)
     cmd_models(args)
+  src/proxym/cli/browser.py:
+    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
+    cmd_browser_list(args)
+    cmd_browser_assign(args)
+    _vm_browser_action(args;endpoint;ok_msg;fail_msg)
+    cmd_browser_sync(args)
+    cmd_browser_snapshot(args)
   src/proxym/cli/tts.py:
     e: TTSEngine
     TTSEngine: __init__(2),_validate(0),speak(1),_speak_espeak(1),_speak_piper(1)  # Text-to-speech engine with pluggable backends.
@@ -2258,22 +2258,22 @@ Populated by ``dete...
     i: ../Card,../TaskTicketCard,react
     e: HumanTaskList
     HumanTaskList()
-  validate_dispatch_table_refactoring.py:
-    e: main
-    main()
-  validate_tasks_panel_refactoring.py:
+  validate_human_task_refactoring.py:
     e: main
     main()
   validate_tool_health_refactoring.py:
     e: main
     main()
+  validate_refactoring.py:
+    e: main
+    main()
+  validate_dispatch_table_refactoring.py:
+    e: main
+    main()
   validate_tools_panel_refactoring.py:
     e: main
     main()
-  validate_human_task_refactoring.py:
-    e: main
-    main()
-  validate_refactoring.py:
+  validate_tasks_panel_refactoring.py:
     e: main
     main()
   src/proxym/mcp/_helpers.py:
@@ -2307,9 +2307,6 @@ Populated by ``dete...
     obs_health(ctx)
     obs_logs(ctx;limit;level)
     obs_repair(ctx;error;mode;from_logs)
-  src/proxym/cli/_groups/vscode_ctl.py:
-    e: vscode
-    vscode()
   src/proxym/cli/_groups/vms_ctl.py:
     e: vm,vm_create,vm_stop,vm_snapshot,vm_switch,vm_ssh,vm_bulk_delete
     vm()
@@ -2319,15 +2316,18 @@ Populated by ``dete...
     vm_switch(ctx;vm_id;project)
     vm_ssh(ctx;vm_id;user)
     vm_bulk_delete(ctx;vm_ids)
+  src/proxym/cli/_groups/vscode_ctl.py:
+    e: vscode
+    vscode()
+  src/proxym/cli/_groups/browser_ctl.py:
+    e: browser,browser_assign
+    browser()
+    browser_assign(ctx;profile;account)
   src/proxym/virt/utils/detect_chrome_profiles.py:
     e: _detect_browser_profile,detect_chrome_profiles,detect_chromium_profiles
     _detect_browser_profile(browser_name;config_path)
     detect_chrome_profiles()
     detect_chromium_profiles()
-  src/proxym/cli/_groups/browser_ctl.py:
-    e: browser,browser_assign
-    browser()
-    browser_assign(ctx;profile;account)
   src/proxym/tools/adapters/_human.py:
     e: HumanAdapter
     HumanAdapter(BaseAdapter): build_args(5),run(7)  # Adapter for human/manual tasks — returns a result indicating...
@@ -2381,12 +2381,23 @@ Populated by ``dete...
   src/proxym/dashboard/tools/utils/__init__.py:
   frontend/proxym-dashboard.jsx:
   project.sh:
-  scripts/jetson-entrypoint.sh:
-  scripts/setup.sh:
   scripts/evaluate_llm_work.sh:
     e: check,skip
     check()
     skip()
+  scripts/jetson-entrypoint.sh:
+  scripts/setup.sh:
+  scripts/check_dashboard.sh:
+    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
+    usage()
+    log_pass()
+    log_fail()
+    log_info()
+    require_cmd()
+    check_contains()
+    check_status()
+    main()
+  scripts/proxym-voice-server.sh:
   scripts/validate_system.sh:
     e: api,parse_response,phase_health,phase_tools,phase_executor,dispatch_and_monitor,phase_lifecycle,phase_queue_logs,phase_tickets,phase_healthcheck,summary
     api()
@@ -2400,17 +2411,6 @@ Populated by ``dete...
     phase_tickets()
     phase_healthcheck()
     summary()
-  scripts/check_dashboard.sh:
-    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
-    usage()
-    log_pass()
-    log_fail()
-    log_info()
-    require_cmd()
-    check_contains()
-    check_status()
-    main()
-  scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print
     print()

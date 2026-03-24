@@ -2,9 +2,40 @@
 // Board with inline job logs, queue controls, QuickDo at top.
 // Depends on: React (useState, useCallback, useEffect, useMemo),
 //             Card, StatusBadge, get, post, put from api.js,
-//             QuickDo from home.jsx,
-//             TICKET_STATUSES, STATUS_COLORS, PRIORITY_COLORS, TYPE_ICONS, TOOLS from tickets.jsx,
-//             JOB_STATUS_COLORS from tools.jsx
+//             QuickDo from home.jsx
+
+const TICKET_STATUSES = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled"];
+const TICKET_PRIORITIES = ["critical", "high", "medium", "low"];
+const TICKET_TYPES = ["task", "bug", "feature", "refactor", "test", "docs"];
+const TOOLS = ["vscode", "aider", "claude-code", "windsurf", "cursor", "roo-code", "continue", "copilot", "human"];
+
+const STATUS_COLORS = {
+  backlog: "bg-gray-100 text-gray-600",
+  todo: "bg-blue-100 text-blue-700",
+  in_progress: "bg-amber-100 text-amber-700",
+  in_review: "bg-purple-100 text-purple-700",
+  done: "bg-emerald-100 text-emerald-700",
+  cancelled: "bg-red-100 text-red-600",
+};
+
+const PRIORITY_COLORS = {
+  critical: "bg-red-200 text-red-800",
+  high: "bg-orange-100 text-orange-700",
+  medium: "bg-yellow-100 text-yellow-700",
+  low: "bg-gray-100 text-gray-600",
+};
+
+const TYPE_ICONS = {
+  task: "📋", bug: "🐛", feature: "✨", refactor: "🔧", test: "🧪", docs: "📄",
+};
+
+const JOB_STATUS_COLORS = {
+  queued: "bg-gray-100 text-gray-600",
+  running: "bg-amber-100 text-amber-700",
+  done: "bg-emerald-100 text-emerald-700",
+  failed: "bg-red-100 text-red-600",
+  cancelled: "bg-gray-200 text-gray-500",
+};
 
 // ── Table Export Component ─────────────────────────────────────
 

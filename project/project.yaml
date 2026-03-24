@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T09:42:45Z'
+  analyzed_at: '2026-03-24T11:12:10Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 52628
-    functions: 1859
+    lines: 52745
+    functions: 1864
     classes: 141
 health:
   cc_avg: 4.4
-  critical_count: 163
+  critical_count: 165
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -1238,7 +1238,7 @@ modules:
   classes: 0
   methods: 33
   cc_max: 36
-  inbound_deps: 22
+  inbound_deps: 23
   exports:
   - name: useVMSort
     type: function
@@ -2038,9 +2038,9 @@ modules:
     - name: _load
       cc: 10
 - path: src/proxym/tools/executor.py
-  lines: 331
+  lines: 389
   classes: 3
-  methods: 14
+  methods: 17
   cc_max: 21
   inbound_deps: 0
   exports:
@@ -2052,8 +2052,14 @@ modules:
     cc_avg: 4.0
   - name: ToolExecutor
     type: class
-    cc_avg: 4.8
+    cc_avg: 5.3
     methods:
+    - name: _load_jobs
+      cc: 12
+      fan_out: 11
+    - name: _persist_job
+      cc: 9
+      fan_out: 11
     - name: _sync_ticket_execution
       cc: 21
       flag: split
@@ -3753,6 +3759,32 @@ modules:
     type: function
     cc: 10
     fan_out: 19
+- path: src/proxym/tools/__init__.py
+  lines: 572
+  classes: 5
+  methods: 19
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: ToolCategory
+    type: class
+    cc_avg: 0.0
+  - name: ToolCapability
+    type: class
+    cc_avg: 0.0
+  - name: ToolInstance
+    type: class
+    cc_avg: 5.0
+  - name: ToolDefinition
+    type: class
+    cc_avg: 4.0
+  - name: ToolRegistry
+    type: class
+    cc_avg: 4.5
+    methods:
+    - name: _load_overrides
+      cc: 10
+      fan_out: 10
 - path: utils/validation_common.py
   lines: 206
   classes: 0
@@ -4025,28 +4057,6 @@ modules:
   - name: Router
     type: class
     cc_avg: 3.0
-- path: src/proxym/tools/__init__.py
-  lines: 513
-  classes: 5
-  methods: 17
-  cc_max: 9
-  inbound_deps: 0
-  exports:
-  - name: ToolCategory
-    type: class
-    cc_avg: 0.0
-  - name: ToolCapability
-    type: class
-    cc_avg: 0.0
-  - name: ToolInstance
-    type: class
-    cc_avg: 5.0
-  - name: ToolDefinition
-    type: class
-    cc_avg: 4.0
-  - name: ToolRegistry
-    type: class
-    cc_avg: 3.2
 - path: src/proxym/virt/_config.py
   lines: 94
   classes: 3
@@ -6321,6 +6331,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.4
-  critical: 163
-  lines: 52628
+  critical: 165
+  lines: 52745
   note: Automated analysis

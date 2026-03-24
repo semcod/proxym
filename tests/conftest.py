@@ -44,11 +44,17 @@ def clear_settings_cache():
     projects_mod._registry = ProjectRegistry()
     
     # Reset ToolExecutor singleton and stop any running worker
-    from proxym.tools.executor import ToolExecutor
+    from proxym.tools.executor import ToolExecutor, _JOBS_NAMESPACE
     executor = ToolExecutor._instance
     if executor:
         executor._running = False
         executor._jobs = {}
+        # Clear persistent job storage
+        if executor._store:
+            try:
+                executor._store.save_namespace(_JOBS_NAMESPACE, {})
+            except Exception:
+                pass
         # Don't try to cancel tasks across event loops - just reset the instance
         executor._worker_task = None
         try:
