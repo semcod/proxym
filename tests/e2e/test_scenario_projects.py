@@ -111,15 +111,19 @@ class TestProjectScanAndAdd:
         assert p["source_type"] == "ssh"
         assert "deploy@192.168.1.50" in p["source_path"]
 
-    def test_add_without_any_source_returns_400(self, client):
-        """Brak źródła → 400.
+    def test_add_without_any_source_returns_200(self, client):
+        """Name-only project creation → 200.
 
-        NIE MOŻE:
+        MUSI:
         - Zwrócić 200
-        - Stworzyć pusty projekt
+        - Stworzyć projekt z podaną nazwą
+        - source_type = local (default)
         """
         r = client.post("/dashboard/projects", json={"name": "nothing"})
-        assert r.status_code == 400
+        assert r.status_code == 200
+        p = r.json()
+        assert p["name"] == "nothing"
+        assert p["source_type"] == "local"
 
     def test_list_projects_with_filters(self, client, tmp_path):
         """Listowanie z filtrami.

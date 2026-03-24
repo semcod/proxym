@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 207
-- **Lines**: 52784
-- **Functions**: 1876
+- **Files**: 208
+- **Lines**: 53504
+- **Functions**: 1915
 - **Classes**: 141
 - **Avg CC**: 4.4
-- **Critical (CC≥10)**: 164
+- **Critical (CC≥10)**: 173
 
 ## Architecture
 
@@ -25,7 +25,7 @@
 
 - `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
 
-### root/ (7 files, 251L, 6 functions)
+### root/ (7 files, 252L, 6 functions)
 
 - `validate_dispatch_table_refactoring.py` — 39L, 1 methods, CC↑1
 - `validate_human_task_refactoring.py` — 39L, 1 methods, CC↑1
@@ -72,7 +72,7 @@
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (16 files, 2151L, 105 functions)
+### src/proxym/cli/ (16 files, 2139L, 105 functions)
 
 - `smart_defaults.py` — 109L, 4 methods, CC↑13
 - `tickets.py` — 307L, 14 methods, CC↑12
@@ -90,9 +90,9 @@
 - `_shared.py` — 84L, 7 methods, CC↑2
 - _8 more files_
 
-### src/proxym/cli/utils/ (1 files, 22L, 1 functions)
+### src/proxym/cli/utils/ (1 files, 46L, 3 functions)
 
-- `cmd_sessions_list.py` — 22L, 1 methods, CC↑3
+- `cmd_sessions_list.py` — 46L, 3 methods, CC↑3
 
 ### src/proxym/context/ (5 files, 607L, 23 functions)
 
@@ -102,22 +102,22 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 2983L, 173 functions)
+### src/proxym/dashboard/ (13 files, 3076L, 175 functions)
 
+- `_projects_api.py` — 338L, 12 methods, CC↑28
 - `_tickets_api.py` — 457L, 20 methods, CC↑17
-- `panel.jsx` — 79L, 7 methods, CC↑17
-- `_projects_api.py` — 255L, 10 methods, CC↑14
+- `panel.jsx` — 89L, 7 methods, CC↑17
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 8928L, 610 functions)
+### src/proxym/dashboard/components/ (21 files, 9513L, 644 functions)
 
-- `tasks.jsx` — 1569L, 96 methods, CC↑104
+- `tasks.jsx` — 1580L, 96 methods, CC↑104
 - `tickets.jsx` — 1449L, 87 methods, CC↑94
 - `tools.jsx` — 1563L, 110 methods, CC↑87
+- `projects.jsx` — 789L, 48 methods, CC↑75
 - `human.jsx` — 366L, 18 methods, CC↑65
-- `environments.jsx` — 611L, 30 methods, CC↑59
 - _16 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
@@ -221,9 +221,9 @@
 - `watchdog.py` — 211L, 13 methods, CC↑7
 - `health_events.py` — 93L, 7 methods, CC↑6
 
-### src/proxym/projects/ (1 files, 299L, 14 functions)
+### src/proxym/projects/ (1 files, 303L, 14 functions)
 
-- `__init__.py` — 299L, 14 methods, CC↑21
+- `__init__.py` — 303L, 14 methods, CC↑21
 
 ### src/proxym/providers/ (1 files, 331L, 4 functions)
 
@@ -276,9 +276,10 @@
 - `__init__.py` — 146L, 5 methods, CC↑5
 - `client.py` — 4L, 0 methods, CC↑0
 
-### utils/ (2 files, 207L, 9 functions)
+### utils/ (3 files, 232L, 10 functions)
 
 - `validation_common.py` — 206L, 9 methods, CC↑10
+- `main.py` — 25L, 1 methods, CC↑1
 - `__init__.py` — 1L, 0 methods, CC↑0
 
 ## Key Exports
@@ -307,6 +308,12 @@
 - **HealthTrends** (function, CC=15) ⚠ split
 - **ToolHealthPanel** (function, CC=76) ⚠ split
 - **ToolsPanel** (function, CC=57) ⚠ split
+- **MultiSelectSection** (function, CC=15) ⚠ split
+- **TicketTable** (function, CC=16) ⚠ split
+- **ProjectCard** (function, CC=26) ⚠ split
+- **QuickCreateProject** (function, CC=75) ⚠ split
+- **modelOptions** (function, CC=24) ⚠ split
+- **ProjectsPanel** (function, CC=16) ⚠ split
 - **useHumanTasks** (function, CC=18) ⚠ split
 - **HumanTaskPanel** (function, CC=65) ⚠ split
 - **EnvironmentsPanel** (function, CC=59) ⚠ split
@@ -319,7 +326,6 @@
 - **ToolHealthPanelRefactored** (function, CC=31) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
-- **ProjectCard** (function, CC=26) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
 - **TicketManager** (class, CC̄=4.6)
   - `_apply_filters` CC=22 ⚠ split
@@ -332,7 +338,7 @@
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
 - **UsersPanel** (function, CC=21) ⚠ split
-- **ProjectRegistry** (class, CC̄=5.4)
+- **ProjectRegistry** (class, CC̄=5.5)
   - `_enrich_local` CC=21 ⚠ split
 - **ToolExecutor** (class, CC̄=5.3)
   - `_sync_ticket_execution` CC=21 ⚠ split
@@ -372,24 +378,24 @@
 - **TasksPanel** — fan-out=44: Orchestrates 44 calls
 - **EnvironmentsPanel** — fan-out=42: Orchestrates 42 calls
 - **useDashboardData** — fan-out=39: Orchestrates 39 calls
+- **QuickCreateProject** — fan-out=37: Orchestrates 37 calls
 - **VoiceChat** — fan-out=31: Orchestrates 31 calls
 - **create_ticket** — fan-out=29: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
-- **run_all_tests** — fan-out=28: Run all diagnostic tests and return comprehensive status.
 
 ## Refactoring Priorities
 
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
-| 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
-| 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
-| 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 5 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 6 | Split TicketCard (CC=42 → target CC<10) | high | low |
-| 7 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
-| 8 | Split TicketDetailPanel (CC=94 → target CC<10) | high | low |
-| 9 | Split TicketsPanel (CC=87 → target CC<10) | high | low |
-| 10 | Split filtered (CC=31 → target CC<10) | high | low |
+| 1 | Split _enrich_project (CC=28 → target CC<10) | high | low |
+| 2 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
+| 3 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
+| 4 | Split LogPanel (CC=34 → target CC<10) | high | low |
+| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
+| 7 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
+| 8 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
+| 9 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
+| 10 | Split TaskBulkEditBar (CC=30 → target CC<10) | high | low |
 
 ## Context for LLM
 
