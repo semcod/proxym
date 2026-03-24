@@ -232,7 +232,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.TEST_RUN, ToolCapability.CHAT,
         ],
-        default_model="smart",
+        default_model="balanced",
         modes=["code", "architect", "ask"],
         instances=[
             _host_instance("aider", "Run the aider CLI directly on the host."),
@@ -256,7 +256,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.FILE_CREATE, ToolCapability.CHAT,
             ToolCapability.DEBUG, ToolCapability.ARCHITECT,
         ],
-        default_model="smart",
+        default_model="balanced",
         modes=["code", "architect", "debug", "ask"],
         instances=[
             _host_instance("claude", "Run the Claude Code CLI directly on the host."),
@@ -279,7 +279,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.FILE_CREATE, ToolCapability.CHAT,
         ],
-        default_model="smart",
+        default_model="balanced",
         modes=["code", "architect"],
         instances=[
             _host_instance("windsurf", "Launch the Windsurf desktop app on the host."),
@@ -302,7 +302,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.FILE_CREATE, ToolCapability.CHAT,
         ],
-        default_model="smart",
+        default_model="balanced",
         modes=["code", "architect"],
         instances=[
             _host_instance("cursor", "Launch the Cursor desktop app on the host."),
@@ -324,7 +324,7 @@ _BUILTINS: list[ToolDefinition] = [
         capabilities=[
             ToolCapability.CODE_EDIT, ToolCapability.CHAT,
         ],
-        default_model="smart",
+        default_model="balanced",
         modes=["code"],
         default_instance="docker",
         instances=[
@@ -348,7 +348,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.CHAT, ToolCapability.DEBUG,
         ],
-        default_model="smart",
+        default_model="balanced",
         modes=["code", "architect", "debug", "ask"],
         default_instance="docker",
         instances=[
@@ -371,7 +371,7 @@ _BUILTINS: list[ToolDefinition] = [
         capabilities=[
             ToolCapability.CODE_EDIT, ToolCapability.CHAT,
         ],
-        default_model="smart",
+        default_model="balanced",
         modes=["code"],
         default_instance="docker",
         instances=[
@@ -392,7 +392,7 @@ _BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.BROWSER,
         binary="",
         capabilities=[ToolCapability.CHAT],
-        default_model="smart",
+        default_model="balanced",
         modes=[],
         default_instance="docker",
         instances=[
@@ -406,6 +406,80 @@ _BUILTINS: list[ToolDefinition] = [
             ),
         ],
         description="Browser-based chat (Open WebUI, ChatGPT, etc.)",
+    ),
+    ToolDefinition(
+        name="codex",
+        category=ToolCategory.AGENT_CLI,
+        binary="codex",
+        capabilities=[
+            ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
+            ToolCapability.FILE_CREATE, ToolCapability.CHAT,
+        ],
+        default_model="balanced",
+        modes=["code", "ask"],
+        instances=[
+            _host_instance("codex", "Run the OpenAI Codex CLI directly on the host."),
+        ],
+        description="OpenAI Codex CLI — agentive terminal assistant",
+    ),
+    ToolDefinition(
+        name="goose",
+        category=ToolCategory.AGENT_CLI,
+        binary="goose",
+        capabilities=[
+            ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
+            ToolCapability.REFACTOR, ToolCapability.CHAT,
+        ],
+        default_model="balanced",
+        modes=["code", "ask"],
+        instances=[
+            _host_instance("goose", "Run Goose CLI directly on the host."),
+        ],
+        description="Goose — autonomous coding assistant by Block",
+    ),
+    ToolDefinition(
+        name="open-interpreter",
+        category=ToolCategory.AGENT_CLI,
+        binary="interpreter",
+        capabilities=[
+            ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
+            ToolCapability.TEST_RUN, ToolCapability.CHAT,
+        ],
+        default_model="balanced",
+        modes=["code", "ask"],
+        instances=[
+            _host_instance("interpreter", "Run Open Interpreter CLI on the host."),
+        ],
+        description="Open Interpreter — agent executing code and shell commands",
+    ),
+    ToolDefinition(
+        name="plandex",
+        category=ToolCategory.AGENT_CLI,
+        binary="plandex",
+        capabilities=[
+            ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
+            ToolCapability.ARCHITECT, ToolCapability.REFACTOR,
+        ],
+        default_model="balanced",
+        modes=["code", "architect"],
+        instances=[
+            _host_instance("plandex", "Run Plandex CLI on the host."),
+        ],
+        description="Plandex — multi-file planning and coding agent",
+    ),
+    ToolDefinition(
+        name="llm-cli",
+        category=ToolCategory.AGENT_CLI,
+        binary="llm",
+        capabilities=[
+            ToolCapability.CHAT, ToolCapability.CODE_REVIEW,
+        ],
+        default_model="balanced",
+        modes=["ask"],
+        instances=[
+            _host_instance("llm", "Run llm CLI (Simon Willison) on the host."),
+        ],
+        description="llm CLI — universal LLM client, pipe-friendly",
     ),
     ToolDefinition(
         name="human",

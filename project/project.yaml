@@ -3,13 +3,13 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T19:41:37Z'
+  analyzed_at: '2026-03-24T20:07:29Z'
   tool: code2llm
   stats:
-    files: 217
-    lines: 58422
-    functions: 2138
-    classes: 208
+    files: 223
+    lines: 58595
+    functions: 2147
+    classes: 213
 health:
   cc_avg: 4.6
   critical_count: 208
@@ -72,6 +72,11 @@ health:
     value: 56
     limit: 10
     severity: critical
+  - type: high_fan_out
+    target: useDashboardData
+    value: 50
+    limit: 10
+    severity: critical
   - type: cc_exceeded
     target: ToolsJobQueue
     value: 48
@@ -80,11 +85,6 @@ health:
   - type: high_fan_out
     target: TasksPanel
     value: 46
-    limit: 10
-    severity: critical
-  - type: high_fan_out
-    target: useDashboardData
-    value: 44
     limit: 10
     severity: critical
   - type: cc_exceeded
@@ -1657,25 +1657,14 @@ modules:
   - name: handleFilterChange
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/human/HumanJobsList.jsx
-  lines: 81
+- path: src/proxym/dashboard/components/shared/RecentJobsList.jsx
+  lines: 82
   classes: 0
   methods: 1
   cc_max: 37
   inbound_deps: 0
   exports:
-  - name: HumanJobsList
-    type: function
-    cc: 37
-    flag: split
-- path: src/proxym/dashboard/components/tasks/TasksRecentJobs.jsx
-  lines: 81
-  classes: 0
-  methods: 1
-  cc_max: 37
-  inbound_deps: 0
-  exports:
-  - name: TasksRecentJobs
+  - name: RecentJobsList
     type: function
     cc: 37
     flag: split
@@ -2038,6 +2027,218 @@ modules:
   - name: isSelected
     type: function
     cc: 1
+- path: src/proxym/dashboard/hooks/useDashboardData.js
+  lines: 446
+  classes: 0
+  methods: 70
+  cc_max: 28
+  inbound_deps: 0
+  exports:
+  - name: useHealth
+    type: function
+    cc: 1
+  - name: refresh
+    type: function
+    cc: 2
+  - name: h
+    type: function
+    cc: 1
+  - name: useBudget
+    type: function
+    cc: 1
+  - name: useModels
+    type: function
+    cc: 3
+  - name: m
+    type: function
+    cc: 1
+  - name: useProviders
+    type: function
+    cc: 3
+  - name: p
+    type: function
+    cc: 1
+  - name: useResources
+    type: function
+    cc: 5
+  - name: useLogs
+    type: function
+    cc: 8
+  - name: l
+    type: function
+    cc: 2
+  - name: normalizeDashboardTheme
+    type: function
+    cc: 4
+  - name: getInitialDashboardTheme
+    type: function
+    cc: 4
+  - name: prefersDark
+    type: function
+    cc: 1
+  - name: applyDashboardTheme
+    type: function
+    cc: 4
+  - name: normalizedTheme
+    type: function
+    cc: 3
+  - name: root
+    type: function
+    cc: 3
+  - name: getUrlParams
+    type: function
+    cc: 10
+  - name: params
+    type: function
+    cc: 1
+  - name: DASHBOARD_VALID_TABS
+    type: function
+    cc: 4
+  - name: normalizeDashboardTab
+    type: function
+    cc: 4
+  - name: normalized
+    type: function
+    cc: 1
+  - name: normalizeDashboardAction
+    type: function
+    cc: 5
+  - name: normalizeDashboardContext
+    type: function
+    cc: 4
+  - name: updateUrlParams
+    type: function
+    cc: 2
+  - name: url
+    type: function
+    cc: 2
+  - name: useDashboardData
+    type: function
+    cc: 28
+    flag: split
+    fan_out: 50
+  - name: getInitialRoute
+    type: function
+    cc: 1
+  - name: hash
+    type: function
+    cc: 1
+  - name: tab
+    type: function
+    cc: 1
+  - name: initialRoute
+    type: function
+    cc: 1
+  - name: urlParams
+    type: function
+    cc: 1
+  - name: canonicalizedUrlRef
+    type: function
+    cc: 1
+  - name: stateRef
+    type: function
+    cc: 1
+  - name: toggleTheme
+    type: function
+    cc: 2
+  - name: currentUrl
+    type: function
+    cc: 1
+  - name: currentHash
+    type: function
+    cc: 1
+  - name: currentAction
+    type: function
+    cc: 1
+  - name: currentContext
+    type: function
+    cc: 1
+  - name: legacyTaskRoute
+    type: function
+    cc: 1
+  - name: canonicalTab
+    type: function
+    cc: 1
+  - name: canonicalAction
+    type: function
+    cc: 1
+  - name: canonicalContext
+    type: function
+    cc: 1
+  - name: setTab
+    type: function
+    cc: 1
+    fan_out: 10
+  - name: normalizedTab
+    type: function
+    cc: 1
+  - name: setSelectedProjectWithUrl
+    type: function
+    cc: 1
+  - name: setSelectedTicketWithUrl
+    type: function
+    cc: 1
+  - name: setSelectedToolWithUrl
+    type: function
+    cc: 1
+  - name: setViewModeWithUrl
+    type: function
+    cc: 1
+  - name: setContextWithUrl
+    type: function
+    cc: 1
+  - name: setFilterStatusWithUrl
+    type: function
+    cc: 1
+  - name: setFilterAgentWithUrl
+    type: function
+    cc: 1
+  - name: setSearchQueryWithUrl
+    type: function
+    cc: 1
+  - name: healthHook
+    type: function
+    cc: 2
+  - name: budgetHook
+    type: function
+    cc: 2
+  - name: modelsHook
+    type: function
+    cc: 2
+  - name: providersHook
+    type: function
+    cc: 2
+  - name: resourcesHook
+    type: function
+    cc: 2
+  - name: logsHook
+    type: function
+    cc: 2
+  - name: isUp
+    type: function
+    cc: 2
+  - name: handleKeyDown
+    type: function
+    cc: 14
+  - name: tag
+    type: function
+    cc: 2
+  - name: key
+    type: function
+    cc: 2
+  - name: handleHashChange
+    type: function
+    cc: 2
+  - name: newTab
+    type: function
+    cc: 1
+  - name: handlePopState
+    type: function
+    cc: 5
+    fan_out: 13
+  - name: i
+    type: function
+    cc: 1
 - path: src/proxym/domain/handlers/project_handler.py
   lines: 362
   classes: 2
@@ -2237,209 +2438,6 @@ modules:
     type: function
     cc: 1
   - name: label
-    type: function
-    cc: 1
-- path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 399
-  classes: 0
-  methods: 67
-  cc_max: 24
-  inbound_deps: 0
-  exports:
-  - name: useHealth
-    type: function
-    cc: 1
-  - name: refresh
-    type: function
-    cc: 2
-  - name: h
-    type: function
-    cc: 1
-  - name: useBudget
-    type: function
-    cc: 1
-  - name: useModels
-    type: function
-    cc: 3
-  - name: m
-    type: function
-    cc: 1
-  - name: useProviders
-    type: function
-    cc: 3
-  - name: p
-    type: function
-    cc: 1
-  - name: useResources
-    type: function
-    cc: 5
-  - name: useLogs
-    type: function
-    cc: 8
-  - name: l
-    type: function
-    cc: 2
-  - name: normalizeDashboardTheme
-    type: function
-    cc: 4
-  - name: getInitialDashboardTheme
-    type: function
-    cc: 4
-  - name: prefersDark
-    type: function
-    cc: 1
-  - name: applyDashboardTheme
-    type: function
-    cc: 4
-  - name: normalizedTheme
-    type: function
-    cc: 3
-  - name: root
-    type: function
-    cc: 3
-  - name: getUrlParams
-    type: function
-    cc: 10
-  - name: params
-    type: function
-    cc: 1
-  - name: DASHBOARD_VALID_TABS
-    type: function
-    cc: 4
-  - name: normalizeDashboardTab
-    type: function
-    cc: 4
-  - name: normalized
-    type: function
-    cc: 1
-  - name: normalizeDashboardAction
-    type: function
-    cc: 5
-  - name: normalizeDashboardContext
-    type: function
-    cc: 4
-  - name: updateUrlParams
-    type: function
-    cc: 2
-  - name: url
-    type: function
-    cc: 2
-  - name: useDashboardData
-    type: function
-    cc: 24
-    flag: split
-    fan_out: 44
-  - name: getInitialRoute
-    type: function
-    cc: 1
-  - name: hash
-    type: function
-    cc: 1
-  - name: tab
-    type: function
-    cc: 1
-  - name: initialRoute
-    type: function
-    cc: 1
-  - name: urlParams
-    type: function
-    cc: 1
-  - name: canonicalizedUrlRef
-    type: function
-    cc: 1
-  - name: stateRef
-    type: function
-    cc: 1
-  - name: toggleTheme
-    type: function
-    cc: 2
-  - name: currentUrl
-    type: function
-    cc: 1
-  - name: currentHash
-    type: function
-    cc: 1
-  - name: currentAction
-    type: function
-    cc: 1
-  - name: currentContext
-    type: function
-    cc: 1
-  - name: legacyTaskRoute
-    type: function
-    cc: 1
-  - name: canonicalTab
-    type: function
-    cc: 1
-  - name: canonicalAction
-    type: function
-    cc: 1
-  - name: canonicalContext
-    type: function
-    cc: 1
-  - name: setTab
-    type: function
-    cc: 1
-    fan_out: 10
-  - name: normalizedTab
-    type: function
-    cc: 1
-  - name: setSelectedProjectWithUrl
-    type: function
-    cc: 1
-  - name: setSelectedTicketWithUrl
-    type: function
-    cc: 1
-  - name: setSelectedToolWithUrl
-    type: function
-    cc: 1
-  - name: setViewModeWithUrl
-    type: function
-    cc: 1
-  - name: setContextWithUrl
-    type: function
-    cc: 1
-  - name: setFilterStatusWithUrl
-    type: function
-    cc: 1
-  - name: setFilterAgentWithUrl
-    type: function
-    cc: 1
-  - name: setSearchQueryWithUrl
-    type: function
-    cc: 1
-  - name: handleHashChange
-    type: function
-    cc: 2
-  - name: newTab
-    type: function
-    cc: 1
-  - name: handlePopState
-    type: function
-    cc: 5
-    fan_out: 13
-  - name: healthHook
-    type: function
-    cc: 2
-  - name: budgetHook
-    type: function
-    cc: 2
-  - name: modelsHook
-    type: function
-    cc: 2
-  - name: providersHook
-    type: function
-    cc: 2
-  - name: resourcesHook
-    type: function
-    cc: 2
-  - name: logsHook
-    type: function
-    cc: 2
-  - name: isUp
-    type: function
-    cc: 2
-  - name: i
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_manager.py
@@ -3650,6 +3648,52 @@ modules:
   - name: HomeTab
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/layout.jsx
+  lines: 93
+  classes: 0
+  methods: 13
+  cc_max: 12
+  inbound_deps: 0
+  exports:
+  - name: ALL_TAB_IDS
+    type: function
+    cc: 12
+  - name: DashboardHeader
+    type: function
+    cc: 12
+  - name: isDark
+    type: function
+    cc: 1
+  - name: headerClass
+    type: function
+    cc: 1
+  - name: titleClass
+    type: function
+    cc: 1
+  - name: subtitleClass
+    type: function
+    cc: 1
+  - name: themeLabel
+    type: function
+    cc: 1
+  - name: toggleClass
+    type: function
+    cc: 1
+  - name: refreshClass
+    type: function
+    cc: 1
+  - name: TabNav
+    type: function
+    cc: 5
+  - name: navClass
+    type: function
+    cc: 1
+  - name: activeTabClass
+    type: function
+    cc: 1
+  - name: inactiveTabClass
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/shared/ViewControls.jsx
   lines: 103
   classes: 0
@@ -3935,52 +3979,6 @@ modules:
   - name: skipped
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/layout.jsx
-  lines: 92
-  classes: 0
-  methods: 13
-  cc_max: 11
-  inbound_deps: 0
-  exports:
-  - name: ALL_TAB_IDS
-    type: function
-    cc: 11
-  - name: DashboardHeader
-    type: function
-    cc: 11
-  - name: isDark
-    type: function
-    cc: 1
-  - name: headerClass
-    type: function
-    cc: 1
-  - name: titleClass
-    type: function
-    cc: 1
-  - name: subtitleClass
-    type: function
-    cc: 1
-  - name: themeLabel
-    type: function
-    cc: 1
-  - name: toggleClass
-    type: function
-    cc: 1
-  - name: refreshClass
-    type: function
-    cc: 1
-  - name: TabNav
-    type: function
-    cc: 5
-  - name: navClass
-    type: function
-    cc: 1
-  - name: activeTabClass
-    type: function
-    cc: 1
-  - name: inactiveTabClass
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/voice_engine.jsx
   lines: 150
   classes: 0
@@ -5229,7 +5227,7 @@ modules:
     type: class
     cc_avg: 3.5
 - path: src/proxym/tools/adapters/_base.py
-  lines: 100
+  lines: 177
   classes: 1
   methods: 3
   cc_max: 7
@@ -5662,7 +5660,7 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/tools/adapters/_aider.py
-  lines: 23
+  lines: 37
   classes: 1
   methods: 1
   cc_max: 5
@@ -6460,13 +6458,53 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/tools/adapters/_claude_code.py
-  lines: 18
+  lines: 28
   classes: 1
   methods: 1
   cc_max: 2
   inbound_deps: 0
   exports:
   - name: ClaudeCodeAdapter
+    type: class
+    cc_avg: 2.0
+- path: src/proxym/tools/adapters/_codex.py
+  lines: 18
+  classes: 1
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: CodexAdapter
+    type: class
+    cc_avg: 2.0
+- path: src/proxym/tools/adapters/_goose.py
+  lines: 17
+  classes: 1
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: GooseAdapter
+    type: class
+    cc_avg: 2.0
+- path: src/proxym/tools/adapters/_interpreter.py
+  lines: 18
+  classes: 1
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: InterpreterAdapter
+    type: class
+    cc_avg: 2.0
+- path: src/proxym/tools/adapters/_llm_cli.py
+  lines: 18
+  classes: 1
+  methods: 1
+  cc_max: 2
+  inbound_deps: 0
+  exports:
+  - name: LLMCliAdapter
     type: class
     cc_avg: 2.0
 - path: src/proxym/tools/adapters/_result.py
@@ -6632,6 +6670,16 @@ modules:
   - name: vscode
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/human/HumanJobsList.jsx
+  lines: 9
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: HumanJobsList
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/human/HumanTaskStats.jsx
   lines: 33
   classes: 0
@@ -6650,6 +6698,16 @@ modules:
   inbound_deps: 0
   exports:
   - name: HumanViewControls
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/components/tasks/TasksRecentJobs.jsx
+  lines: 9
+  classes: 0
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: TasksRecentJobs
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tasks/TasksViewControls.jsx
@@ -6728,6 +6786,16 @@ modules:
   inbound_deps: 0
   exports:
   - name: HumanAdapter
+    type: class
+    cc_avg: 1.0
+- path: src/proxym/tools/adapters/_plandex.py
+  lines: 15
+  classes: 1
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: PlandexAdapter
     type: class
     cc_avg: 1.0
 - path: src/proxym/virt/utils/detect_chrome_profiles.py
@@ -7116,12 +7184,12 @@ hotspots:
 - name: TicketsPanel
   fan_out: 56
   note: Orchestrates 56 calls
+- name: useDashboardData
+  fan_out: 50
+  note: Orchestrates 50 calls
 - name: TasksPanel
   fan_out: 46
   note: Orchestrates 46 calls
-- name: useDashboardData
-  fan_out: 44
-  note: Orchestrates 44 calls
 - name: EnvironmentsPanel
   fan_out: 42
   note: Orchestrates 42 calls
@@ -7153,6 +7221,10 @@ refactoring:
     impact: high
     effort: low
     module: project_handler.py
+  - action: Split useDashboardData (CC=28 → target CC<10)
+    impact: high
+    effort: low
+    module: useDashboardData.js
   - action: Split DiagnosticsPanel (CC=40 → target CC<10)
     impact: high
     effort: low
@@ -7169,30 +7241,6 @@ refactoring:
     impact: high
     effort: low
     module: vms.jsx
-  - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TaskCardMeta (CC=37 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TaskJobBadge (CC=25 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TaskBulkEditBar (CC=30 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split QuickTaskCreator (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TasksPanel (CC=129 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
   - action: Split ToolCard (CC=26 → target CC<10)
     impact: high
     effort: low
@@ -7205,6 +7253,26 @@ refactoring:
     impact: high
     effort: low
     module: tools.jsx
+  - action: Split TicketDispatchTable (CC=87 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolHealthPanel (CC=76 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split ToolsPanel (CC=57 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split TaskCardMeta (CC=37 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7224,5 +7292,5 @@ evolution:
 - date: '2026-03-24'
   cc_avg: 4.6
   critical: 208
-  lines: 58422
+  lines: 58595
   note: Automated analysis

@@ -1,10 +1,10 @@
-# vallm batch | 412f | 276✓ 136✗
+# vallm batch | 429f | 289✓ 140✗
 
 SUMMARY:
-  total: 412
-  passed: 276
-  failed: 136
-  success: 67.0%
+  total: 429
+  passed: 289
+  failed: 140
+  success: 67.4%
 
 FILES:
   [json]
@@ -12,6 +12,12 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ examples/todo-app-ts/tickets.json
+      verdict: pass
+      score: 1.00
+    ✓ examples/todo-app-ts/templates/tsconfig.json
+      verdict: pass
+      score: 1.00
+    ✓ examples/todo-app-ts/templates/package.json
       verdict: pass
       score: 1.00
   [yaml]
@@ -745,10 +751,19 @@ FILES:
       score: 0.97
       issues: 1
         [warning] complexity.lizard_length: _llm_fallback_execute: 122 lines exceeds limit 100@94
+    ✓ src/proxym/tools/adapters/_llm_cli.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/tools/adapters/_plandex.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/tools/adapters/_result.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/tools/adapters/_vscode.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/tools/adapters/_codex.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/tools/adapters/__init__.py
@@ -758,6 +773,12 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/tools/adapters/_aider.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/tools/adapters/_goose.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/tools/adapters/_interpreter.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/tools/adapters/_base.py
@@ -884,11 +905,9 @@ FILES:
     ✓ services/vscode/entrypoint.sh
       verdict: pass
       score: 1.00
-    ✗ examples/todo-app-ts/run.sh
-      verdict: fail
-      score: 0.00
-      issues: 1
-        [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in bash
+    ✓ examples/todo-app-ts/run.sh
+      verdict: pass
+      score: 1.00
     ✓ examples/todo-app-ts/verify.sh
       verdict: pass
       score: 0.97
@@ -1282,6 +1301,12 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/shared/RecentJobsList.jsx
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@21
     ✗ src/proxym/dashboard/components/shared/ViewControls.jsx
       verdict: review
       score: 0.78
@@ -1292,6 +1317,37 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+  [typescript]
+    ✓ examples/todo-app-ts/templates/types.ts
+      verdict: pass
+      score: 1.00
+    ✗ examples/todo-app-ts/templates/store.test.ts
+      verdict: review
+      score: 0.67
+      issues: 1
+        [warning] js.import.resolvable: Module 'vitest' not found@16
+    ✓ examples/todo-app-ts/templates/commands.ts
+      verdict: pass
+      score: 1.00
+    ✓ examples/todo-app-ts/templates/index.ts
+      verdict: pass
+      score: 1.00
+    ✗ examples/todo-app-ts/templates/commands.test.ts
+      verdict: review
+      score: 0.67
+      issues: 1
+        [warning] js.import.resolvable: Module 'vitest' not found@4
+    ✗ examples/todo-app-ts/templates/vitest.config.ts
+      verdict: review
+      score: 0.67
+      issues: 1
+        [warning] js.import.resolvable: Module 'vitest/config' not found@1
+    ✓ examples/todo-app-ts/templates/format.ts
+      verdict: pass
+      score: 1.00
+    ✓ examples/todo-app-ts/templates/store.ts
+      verdict: pass
+      score: 1.00
 
 FAILED:
   ✗ HUMAN_TASK_REFACTORING_COMPLETE.md: Unsupported file type
@@ -1421,12 +1477,16 @@ FAILED:
   ✗ src/proxym/dashboard/components/human/HumanTaskStats.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/TableExport.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/TicketConstants.jsx: Validation review
+  ✗ src/proxym/dashboard/components/shared/RecentJobsList.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/ViewControls.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/EditableTicketTable.jsx: Validation review
   ✗ services/vscode/extensions.txt: Unsupported file type
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type
   ✗ examples/todo-app-ts/spec.md: Unsupported file type
-  ✗ examples/todo-app-ts/run.sh: Validation fail
   ✗ examples/todo-app-ts/prompts.md: Unsupported file type
   ✗ examples/todo-app-ts/README.md: Unsupported file type
+  ✗ examples/todo-app-ts/templates/store.test.ts: Validation review
+  ✗ examples/todo-app-ts/templates/commands.test.ts: Validation review
+  ✗ examples/todo-app-ts/templates/vitest.config.ts: Validation review
+  ✗ examples/todo-app-ts/templates/README.md: Unsupported file type
