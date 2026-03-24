@@ -424,6 +424,7 @@ Na podstawie audytu, oto rekomendowane tickety:
 | T-904 | ~~Dashboard: Project browser tab~~ ✅ | feature | medium | vscode | DONE — Projects tab w dashboard UI |
 | T-905 | ~~E2E: full stack smoke test~~ ✅ | test | high | claude-code | DONE — test_tool_health.py (8 classes, ~30 tests) + `make test-smoke` |
 | T-906 | ~~Redis persistence for CostLedger~~ ✅ | feature | medium | aider | DONE — Redis keys with TTL, graceful fallback to in-memory |
+| T-907 | ~~Ticket deduplication~~ ✅ | feature | medium | claude-code | DONE — `proxym ticket dedup [--execute]` + `POST /dashboard/tickets/dedup` + `TicketManager.find_duplicates()`. Usunięto 78 duplikatów z bazy. |
 
 ---
 
@@ -561,3 +562,4 @@ jobs:
 6. ~~**Następny sprint:** Adaptery narzędzi~~ ✅ DONE — AiderAdapter, ClaudeCodeAdapter, LLM fallback, ToolExecutor
 7. ~~**Następny sprint:** CI pipeline~~ ✅ DONE — .github/workflows/proxym-ci.yml
 8. **NEW:** SQLite persistence verified — all managers share single SQLite file, `PROXYM_DATA_DIR` env var, Docker volume persistence, 21 automated tests
+9. ~~**Ticket deduplication**~~ ✅ DONE — dodano `proxym ticket dedup [--execute]` + endpoint `POST /dashboard/tickets/dedup` + logika `TicketManager.find_duplicates()`. Usunięto 78 duplikatów z bazy.

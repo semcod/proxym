@@ -86,7 +86,13 @@ async def check_roo_cline_config() -> dict[str, Any]:
     errors: list[str] = []
 
     for settings_file in _SETTINGS_CANDIDATES:
-        if not settings_file.exists():
+        try:
+            exists = settings_file.exists()
+        except PermissionError:
+            errors.append(f"[Errno 13] Permission denied: '{settings_file}'")
+            continue
+
+        if not exists:
             continue
 
         result["settings_file_exists"] = True

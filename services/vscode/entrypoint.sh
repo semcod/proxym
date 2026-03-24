@@ -17,6 +17,8 @@ KEYBINDINGS_FILE="${USER_DATA_DIR}/keybindings.json"
 
 # Utwórz katalogi jeśli nie istnieją
 mkdir -p "${USER_DATA_DIR}"
+# Allow proxym container (uid 13) to read settings via shared volume
+chmod o+rX "${USER_DATA_DIR}"
 
 echo "→ proxym VSCode: generuję konfigurację..."
 echo "  API Base:  ${PROXYM_API_BASE}"
@@ -213,6 +215,7 @@ with open(settings_file, "w") as f:
 
 print("  ✅ settings.json zapisany")
 PYEOF
+    chmod o+r "${SETTINGS_FILE}"
 else
     echo "  settings.json: bez zmian (API Base niezmieniony)"
 fi
@@ -245,6 +248,7 @@ with open(settings_file, "w") as f:
 
 print("  ✅ Trust wyłączony, Theme: Dark+")
 PYEOF
+chmod o+r "${SETTINGS_FILE}"
 
 # ── Generuj keybindings.json ─────────────────────────────────
 if [ ! -f "${KEYBINDINGS_FILE}" ]; then

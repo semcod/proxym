@@ -1,18 +1,30 @@
 """Click wrappers: ticket + sprint groups — split from ctl.py."""
+
 from __future__ import annotations
 
 import click
 
+from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import passthrough_arg
 from proxym.cli.tickets import (
-    cmd_ticket_list, cmd_ticket_create, cmd_ticket_show, cmd_ticket_update,
-    cmd_ticket_assign, cmd_ticket_comment, cmd_ticket_delete,
-    cmd_sprint_list, cmd_sprint_create, cmd_sprint_show, cmd_sprint_update,
-    cmd_sprint_delete, cmd_board,
+    cmd_board,
+    cmd_sprint_create,
+    cmd_sprint_delete,
+    cmd_sprint_list,
+    cmd_sprint_show,
+    cmd_sprint_update,
+    cmd_ticket_assign,
+    cmd_ticket_comment,
+    cmd_ticket_create,
+    cmd_ticket_dedup,
+    cmd_ticket_delete,
+    cmd_ticket_list,
+    cmd_ticket_show,
+    cmd_ticket_update,
 )
-from proxym.cli._groups._shared import make_args as _make_args, passthrough_arg
-
 
 # ── Ticket group ─────────────────────────────────────────────
+
 
 @click.group(name="ticket")
 def ticket():
@@ -21,15 +33,17 @@ def ticket():
 
 
 for _name, _handler, _help, _arg in [
-    ("show",   cmd_ticket_show,   "Show ticket details.",  "ticket_id"),
-    ("delete", cmd_ticket_delete, "Delete a ticket.",      "ticket_id"),
+    ("show", cmd_ticket_show, "Show ticket details.", "ticket_id"),
+    ("delete", cmd_ticket_delete, "Delete a ticket.", "ticket_id"),
 ]:
     ticket.add_command(passthrough_arg(_name, _handler, _help, arg_name=_arg))
 
 
 @ticket.command(name="list")
 @click.option("--status", default=None, help="Filter by status (todo, in_progress, done, ...)")
-@click.option("--tool", default=None, help="Filter by assigned tool (vscode, aider, claude-code, ...)")
+@click.option(
+    "--tool", default=None, help="Filter by assigned tool (vscode, aider, claude-code, ...)"
+)
 @click.option("--sprint", default=None, help="Filter by sprint ID")
 @click.option("--priority", default=None, help="Filter by priority (critical, high, medium, low)")
 @click.option("--tag", default=None, help="Filter by tag")
@@ -45,12 +59,15 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag):
 @click.option("-p", "--project", default=None, help="Project name or ID")
 @click.option("-t", "--tool", default=None, help="Assign tool (aider, claude-code, ...)")
 @click.option("--priority", default="medium", help="Priority: critical, high, medium, low")
-@click.option("--type", "ticket_type", default="task", help="Type: task, bug, feature, refactor, test, docs")
+@click.option(
+    "--type", "ticket_type", default="task", help="Type: task, bug, feature, refactor, test, docs"
+)
 @click.option("--sprint", default=None, help="Sprint ID")
 @click.pass_context
 def ticket_add(ctx: click.Context, task, project, tool, priority, ticket_type, sprint):
     """Create a ticket (minimalistic). Example: proxym ticket add 'fix the router bug'"""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
 
     project_id = None
@@ -82,17 +99,30 @@ def ticket_add(ctx: click.Context, task, project, tool, priority, ticket_type, s
 @ticket.command(name="create")
 @click.option("--title", required=True, help="Ticket title (legacy — prefer 'ticket add')")
 @click.option("--description", default=None, help="Description")
-@click.option("--type", "type", default="task", help="Type: task, bug, feature, refactor, test, docs")
+@click.option(
+    "--type", "type", default="task", help="Type: task, bug, feature, refactor, test, docs"
+)
 @click.option("--priority", default="medium", help="Priority: critical, high, medium, low")
 @click.option("--sprint", default=None, help="Sprint ID to assign to")
 @click.option("--tags", default=None, help="Comma-separated tags")
 @click.option("--files", default=None, help="Comma-separated file paths")
 @click.option("--hours", type=float, default=None, help="Estimated hours")
 @click.pass_context
-def ticket_create(ctx: click.Context, title, description, type, priority, sprint, tags, files, hours):
+def ticket_create(
+    ctx: click.Context, title, description, type, priority, sprint, tags, files, hours
+):
     """Create a new ticket (legacy — prefer 'ticket add')."""
-    args = _make_args(ctx, title=title, description=description, type=type,
-                      priority=priority, sprint=sprint, tags=tags, files=files, hours=hours)
+    args = _make_args(
+        ctx,
+        title=title,
+        description=description,
+        type=type,
+        priority=priority,
+        sprint=sprint,
+        tags=tags,
+        files=files,
+        hours=hours,
+    )
     cmd_ticket_create(args)
 
 
@@ -106,14 +136,23 @@ def ticket_create(ctx: click.Context, title, description, type, priority, sprint
 @click.pass_context
 def ticket_update(ctx: click.Context, ticket_id, title, status, priority, type, hours):
     """Update a ticket."""
-    args = _make_args(ctx, ticket_id=ticket_id, title=title, status=status,
-                      priority=priority, type=type, hours=hours)
+    args = _make_args(
+        ctx,
+        ticket_id=ticket_id,
+        title=title,
+        status=status,
+        priority=priority,
+        type=type,
+        hours=hours,
+    )
     cmd_ticket_update(args)
 
 
 @ticket.command(name="assign")
 @click.argument("ticket_id")
-@click.option("--tool", required=True, help="Tool name (vscode, aider, claude-code, windsurf, cursor)")
+@click.option(
+    "--tool", required=True, help="Tool name (vscode, aider, claude-code, windsurf, cursor)"
+)
 @click.option("--mode", default=None, help="Agent mode (code, architect, debug, ask)")
 @click.option("--model", default=None, help="Model name or alias")
 @click.pass_context
@@ -143,7 +182,17 @@ def ticket_board(ctx: click.Context, sprint):
     cmd_board(args)
 
 
+@ticket.command(name="dedup")
+@click.option("--execute", is_flag=True, help="Actually remove duplicates (default: dry run)")
+@click.pass_context
+def ticket_dedup(ctx: click.Context, execute: bool):
+    """Find and remove duplicate tickets (dry run by default)."""
+    args = _make_args(ctx, dry_run=not execute)
+    cmd_ticket_dedup(args)
+
+
 # ── Sprint group ─────────────────────────────────────────────
+
 
 @click.group(name="sprint")
 def sprint():
@@ -152,14 +201,16 @@ def sprint():
 
 
 for _name, _handler, _help, _arg in [
-    ("show",   cmd_sprint_show,   "Show sprint details and stats.",  "sprint_id"),
-    ("delete", cmd_sprint_delete, "Delete a sprint.",                "sprint_id"),
+    ("show", cmd_sprint_show, "Show sprint details and stats.", "sprint_id"),
+    ("delete", cmd_sprint_delete, "Delete a sprint.", "sprint_id"),
 ]:
     sprint.add_command(passthrough_arg(_name, _handler, _help, arg_name=_arg))
 
 
 @sprint.command(name="list")
-@click.option("--status", default=None, help="Filter by status (planning, active, completed, cancelled)")
+@click.option(
+    "--status", default=None, help="Filter by status (planning, active, completed, cancelled)"
+)
 @click.pass_context
 def sprint_list(ctx: click.Context, status):
     """List sprints."""

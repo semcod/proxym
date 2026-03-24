@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.87] — 2026-03-24
+
+### Added
+- **Ticket deduplication** — `proxym ticket dedup [--execute]` CLI command and `POST /dashboard/tickets/dedup` API endpoint
+  - Finds duplicate tickets by normalised (task, project_id, type) tuple
+  - Keeps the ticket with the most activity (comments, tool assignments, latest updates)
+  - Dry-run mode by default; use `--execute` to apply changes
+  - Integrated into both CLI shell and web API (dashboard)
+- `TicketManager.find_duplicates()` method in the core ticket manager
+
+### Fixed
+- Cleaned up 78 duplicate tickets from the database using the new dedup tool
+
+### Docs
+- Updated `CLI_USAGE.md` with dedup command documentation
+- Updated `API.md` with `POST /tickets/dedup` endpoint reference
+- Updated TODO audit report with completed dedup task
+
 ## [Unreleased]
 
 ### Added
@@ -45,6 +63,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CLI accounts**: Guard `status_code >= 400` check with `isinstance(int)` to handle `MagicMock` responses
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
+
+## [0.1.87] - 2026-03-24
+
+### Docs
+- Update CHANGELOG.md
+- Update TODO/proxym-audit-report.md
+- Update docs/API.md
+- Update docs/CLI_USAGE.md
+
+### Test
+- Update test_tickets.py
+
+### Other
+- Update services/vscode/entrypoint.sh
 
 ## [0.1.86] - 2026-03-24
 
