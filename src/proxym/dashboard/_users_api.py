@@ -19,13 +19,7 @@ logger = structlog.get_logger()
 router = APIRouter(prefix="/users", tags=["users"])
 
 
-def _emit_event(event) -> None:
-    """Emit a domain event to the global EventStore (best-effort)."""
-    try:
-        from proxym.domain.setup import get_event_store
-        get_event_store().append(event)
-    except Exception:
-        pass
+from proxym.dashboard.utils._emit_event import emit_event as _emit_event
 
 
 # ── Request models ────────────────────────────────────────

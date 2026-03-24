@@ -53,14 +53,7 @@ def _tickets() -> TicketManager:
     return _ticket_mgr
 
 
-def _emit_event(event) -> None:
-    """Emit a domain event to the global EventStore (best-effort)."""
-    try:
-        from proxym.domain.setup import get_event_store
-
-        get_event_store().append(event)
-    except Exception:
-        pass
+from proxym.dashboard.utils._emit_event import emit_event as _emit_event
 
 
 def _ticket_has_active_job(ticket_id: str) -> bool:
@@ -315,6 +308,8 @@ async def create_ticket(
     milestone_id: str = Body(""),
     tags: list[str] = Body(default_factory=list),
     files: list[str] = Body(default_factory=list),
+    context_files: list[str] = Body(default_factory=list),
+    depends_on: list[str] = Body(default_factory=list),
     estimated_hours: float = Body(0),
     tool: str | None = Body(None),
 ):
@@ -335,6 +330,8 @@ async def create_ticket(
         sprint_id=sprint_id,
         tags=tags,
         files=files,
+        context_files=context_files,
+        depends_on=depends_on,
         estimated_hours=estimated_hours,
     )
     mgr = _tickets()
@@ -470,6 +467,8 @@ async def update_ticket(
     milestone_id: str | None = Body(None),
     tags: list[str] | None = Body(None),
     files: list[str] | None = Body(None),
+    context_files: list[str] | None = Body(None),
+    depends_on: list[str] | None = Body(None),
     estimated_hours: float | None = Body(None),
     actual_hours: float | None = Body(None),
 ):
@@ -489,6 +488,8 @@ async def update_ticket(
             "sprint_id": sprint_id,
             "tags": tags,
             "files": files,
+            "context_files": context_files,
+            "depends_on": depends_on,
             "estimated_hours": estimated_hours,
             "actual_hours": actual_hours,
         }.items()

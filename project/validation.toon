@@ -1,10 +1,10 @@
-# vallm batch | 400f | 271✓ 129✗
+# vallm batch | 407f | 275✓ 132✗
 
 SUMMARY:
-  total: 400
-  passed: 271
-  failed: 129
-  success: 67.8%
+  total: 407
+  passed: 275
+  failed: 132
+  success: 67.6%
 
 FILES:
   [json]
@@ -374,6 +374,12 @@ FILES:
     ✓ src/proxym/middleware/__init__.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/tools/startup.py
+      verdict: pass
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: _probe_tool has cyclomatic complexity 18 (max: 15)@139
+        [warning] complexity.lizard_cc: _probe_tool: CC=18 exceeds limit 15@139
     ✓ src/proxym/tools/__init__.py
       verdict: pass
       score: 1.00
@@ -381,9 +387,9 @@ FILES:
       verdict: pass
       score: 0.96
       issues: 3
-        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 21 (max: 15)@333
-        [warning] complexity.maintainability: Low maintainability index: 18.1 (threshold: 20)
-        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=21 exceeds limit 15@333
+        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 25 (max: 15)@333
+        [warning] complexity.maintainability: Low maintainability index: 16.9 (threshold: 20)
+        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=25 exceeds limit 15@333
     ✓ src/proxym/tools/prompt_builder.py
       verdict: pass
       score: 1.00
@@ -845,6 +851,9 @@ FILES:
     ✓ project.sh
       verdict: pass
       score: 1.00
+    ✓ examples/cli_shell_scenario.sh
+      verdict: pass
+      score: 1.00
     ✓ scripts/jetson-entrypoint.sh
       verdict: pass
       score: 1.00
@@ -869,6 +878,20 @@ FILES:
     ✓ services/vscode/entrypoint.sh
       verdict: pass
       score: 1.00
+    ✓ examples/todo-app-ts/run.sh
+      verdict: pass
+      score: 0.83
+      issues: 5
+        [warning] complexity.lizard_cc: _create_project_scaffold: CC=17 exceeds limit 15@169
+        [warning] complexity.lizard_length: _create_project_scaffold: 205 lines exceeds limit 100@169
+        [warning] complexity.lizard_length: _create_sprint_and_tickets: 129 lines exceeds limit 100@659
+        [warning] complexity.lizard_cc: _verify_project: CC=19 exceeds limit 15@982
+        [warning] complexity.lizard_length: _verify_project: 104 lines exceeds limit 100@982
+    ✓ examples/todo-app-ts/verify.sh
+      verdict: pass
+      score: 0.97
+      issues: 1
+        [warning] complexity.lizard_cc: _verify_smoke_test: CC=27 exceeds limit 15@386
   [javascript]
     ✓ frontend/dashboard-sse-service.js
       verdict: pass
@@ -1283,6 +1306,7 @@ FAILED:
   ✗ docker-compose.prod.yml: Unsupported file type
   ✗ .toonignore: Unsupported file type
   ✗ REFACTORING_PROGRESS_UPDATE.md: Unsupported file type
+  ✗ example.txt: Unsupported file type
   ✗ CHANGELOG.md: Unsupported file type
   ✗ CURRENT_STATUS_REPORT.md: Unsupported file type
   ✗ REFACTORING_GUIDE.md: Unsupported file type
@@ -1399,3 +1423,5 @@ FAILED:
   ✗ services/vscode/extensions.txt: Unsupported file type
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type
+  ✗ examples/todo-app-ts/spec.md: Unsupported file type
+  ✗ examples/todo-app-ts/README.md: Unsupported file type

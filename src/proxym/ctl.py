@@ -269,5 +269,69 @@ def log_shortcut(ctx, lines):
     ctx.invoke(logs_cmd, lines=lines, level=None)
 
 
+@cli.command("jobs")
+@click.option("--status", default=None, help="Filter: queued, running, done, failed, cancelled")
+@click.option("--limit", default=20, type=int, help="Max jobs to show")
+@click.pass_context
+def jobs_shortcut(ctx, status, limit):
+    """Shortcut: list jobs.  = proxym tools jobs"""
+    from proxym.cli._groups.tools_ctl import tools_jobs
+    ctx.invoke(tools_jobs, status=status, limit=limit)
+
+
+@cli.command("board")
+@click.option("--sprint", default=None, help="Filter board by sprint ID")
+@click.pass_context
+def board_shortcut(ctx, sprint):
+    """Shortcut: show kanban board.  = proxym ticket board"""
+    from proxym.cli._groups.tickets_ctl import ticket_board
+    ctx.invoke(ticket_board, sprint=sprint)
+
+
+@cli.group("config")
+def config_group():
+    """Manage persistent proxym configuration."""
+    pass
+
+
+@config_group.command("set")
+@click.argument("key")
+@click.argument("value")
+def config_set(key: str, value: str):
+    """Set a config value.  Example: proxym config set proxy_url http://localhost:4000"""
+    import json
+    from pathlib import Path
+    config_path = Path.home() / ".config" / "proxym" / "config.json"
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config: dict = {}
+    if config_path.exists():
+        config = json.loads(config_path.read_text())
+    config[key] = value
+    config_path.write_text(json.dumps(config, indent=2) + "\n")
+    click.echo(f"  ✓ {key} = {value}")
+    click.echo(f"  Saved to {config_path}")
+
+
+@config_group.command("get")
+@click.argument("key", required=False, default=None)
+def config_get(key: str | None):
+    """Show config values.  Example: proxym config get proxy_url"""
+    import json
+    from pathlib import Path
+    config_path = Path.home() / ".config" / "proxym" / "config.json"
+    if not config_path.exists():
+        click.echo("  No config file found.")
+        return
+    config = json.loads(config_path.read_text())
+    if key:
+        click.echo(f"  {key} = {config.get(key, '(not set)')}")
+    else:
+        for k, v in config.items():
+            click.echo(f"  {k} = {v}")
+
+
+cli.add_command(config_group)
+
+
 # CLI entry point
 main = cli

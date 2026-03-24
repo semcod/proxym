@@ -27,7 +27,23 @@ function ToolHealthPanelRefactored() {
     retry: "bg-amber-100 text-amber-700",
   };
 
-  // Load health data
+  // Load cached readiness snapshot (fast, no re-probe)
+  const loadReadiness = useCallback(async () => {
+    try {
+      const data = await get("/dashboard/tools/readiness");
+      if (data && data.tools && data.tools.length > 0) {
+        setHealth(data);
+        setAvailableProviders(data.providers_configured || []);
+        setLoading(false);
+        return true;
+      }
+    } catch (e) {
+      console.warn("Readiness snapshot not available, falling back to healthcheck", e);
+    }
+    return false;
+  }, []);
+
+  // Full health check (slow, re-probes everything)
   const loadHealth = useCallback(async () => {
     setLoading(true);
     try {
@@ -42,8 +58,21 @@ function ToolHealthPanelRefactored() {
     }
   }, []);
 
-  // Initialize health data
-  useEffect(() => { loadHealth(); }, [loadHealth]);
+  // Initialize: fast snapshot first, then full check only if needed
+  useEffect(() => {
+    loadReadiness().then(ok => { if (!ok) loadHealth(); });
+  }, [loadReadiness, loadHealth]);
+
+  // Subscribe to SSE for live tool readiness updates
+  useEffect(() => {
+    if (!globalThis.SSEService) return;
+    const events = new Set(["ToolStartupComplete"]);
+    return globalThis.SSEService.subscribe(
+      "ToolHealthPanel",
+      events,
+      () => { loadReadiness(); }
+    );
+  }, [loadReadiness]);
 
   // Handle provider change
   const handleProviderChange = async (toolName, provider) => {

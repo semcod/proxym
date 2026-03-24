@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+set +e  # Intentional: we track pass/fail ourselves via $PASS/$FAIL counters;
+#        errexit would abort on first non-zero which breaks our test harness.
 ###############################################################################
 # verify.sh — Standalone verification for the todo-app-ts project
 #
@@ -14,7 +16,7 @@
 #   0 — all checks passed
 #   1 — some checks failed (see output)
 ###############################################################################
-set -euo pipefail
+set -uo pipefail
 
 PROJECT_DIR="${1:-$HOME/projects/todo-app-ts}"
 WITH_PROXYM=false
@@ -59,17 +61,15 @@ _check_file() {
   if [[ -f "$full" ]]; then
     local size
     size=$(wc -c < "$full" 2>/dev/null || echo 0)
-    if (( size > 50 )); then
+    if (( size > 80 )); then
       _ok "${label} (${size} bytes)"
-      return 0
     else
       _warn "${label} exists but looks like a stub (${size} bytes)"
-      return 1
     fi
   else
     _fail "${label} — file missing"
-    return 1
   fi
+  return 0
 }
 
 # ── Helper: check file contains a pattern ────────────────────────────────────
@@ -77,13 +77,12 @@ _check_file() {
 _check_contains() {
   local path="$1" pattern="$2" label="$3"
   local full="${PROJECT_DIR}/${path}"
-  if [[ -f "$full" ]] && grep -qaE "$pattern" "$full" 2>/dev/null; then
+  if [[ -f "$full" ]] && grep -qE "$pattern" "$full" >/dev/null 2>&1; then
     _ok "$label"
-    return 0
   else
     _fail "$label"
-    return 1
   fi
+  return 0
 }
 
 # ── Helper: check file does NOT contain the stub marker ──────────────────────
@@ -93,13 +92,13 @@ _check_not_stub() {
   local full="${PROJECT_DIR}/${path}"
   if [[ ! -f "$full" ]]; then
     _fail "${label} — file missing"
-    return 1
+    return 0
   fi
-  if grep -qa "TODO: Implement" "$full" 2>/dev/null; then
+  if grep -q "TODO: Implement" "$full" >/dev/null 2>&1; then
     _warn "${label} — still contains TODO stub markers"
-    return 1
+  else
+    _ok "${label} — implemented (no stub markers)"
   fi
-  _ok "${label} — implemented (no stub markers)"
   return 0
 }
 
@@ -116,7 +115,7 @@ _verify_structure() {
     echo "  Create it by running:"
     echo "    bash examples/todo-app-ts/run.sh --project-dir ${PROJECT_DIR}"
     echo ""
-    return 1
+    return 0
   fi
   _ok "Project directory exists: ${PROJECT_DIR}"
 
@@ -211,7 +210,7 @@ _verify_package_json() {
 
   if [[ ! -f "${PROJECT_DIR}/package.json" ]]; then
     _fail "package.json missing"
-    return 1
+    return 0
   fi
 
   # Check scripts
@@ -234,9 +233,9 @@ d = json.load(open('${PROJECT_DIR}/package.json'))
 print('yes' if 'typecheck' in d.get('scripts', {}) else 'no')
 " 2>/dev/null || echo "no")
 
-  [[ "$has_build" == "yes" ]]     && _ok "script: build"     || _fail "missing script: build"
-  [[ "$has_test" == "yes" ]]      && _ok "script: test"      || _fail "missing script: test"
-  [[ "$has_typecheck" == "yes" ]] && _ok "script: typecheck" || _warn "missing script: typecheck"
+  if [[ "$has_build" == "yes" ]]; then _ok "script: build"; else _fail "missing script: build"; fi
+  if [[ "$has_test" == "yes" ]]; then _ok "script: test"; else _fail "missing script: test"; fi
+  if [[ "$has_typecheck" == "yes" ]]; then _ok "script: typecheck"; else _warn "missing script: typecheck"; fi
 
   # Check dependencies
   _check_contains "package.json" "commander"   "dependency: commander"
@@ -266,7 +265,6 @@ _verify_npm_install() {
     else
       _fail "npm install failed"
       echo "$output" | tail -10 | sed 's/^/    /'
-      return 1
     fi
   fi
 
@@ -306,7 +304,6 @@ _verify_typecheck() {
     error_count=$(echo "$output" | grep -c "error TS" || echo "?")
     _fail "TypeScript: ${error_count} error(s)"
     echo "$output" | grep "error TS" | head -10 | sed 's/^/    /'
-    return 1
   fi
 }
 
@@ -334,7 +331,6 @@ _verify_build() {
   else
     _fail "Build failed"
     echo "$output" | tail -10 | sed 's/^/    /'
-    return 1
   fi
 
   # Check output
@@ -372,16 +368,15 @@ _verify_tests() {
   if [[ $exit_code -eq 0 ]]; then
     _ok "All tests passed"
     # Extract summary line
-    echo "$output" | grep -aE "(Tests|✓|✗|passed|failed|PASS|FAIL)" | head -5 | sed 's/^/    /'
+    echo "$output" | grep -E "(Tests|✓|✗|passed|failed|PASS|FAIL)" | head -5 | sed 's/^/    /'
   else
     _fail "Tests failed (exit code ${exit_code})"
     echo "$output" | tail -20 | sed 's/^/    /'
-    return 1
   fi
 
   # Count test cases
   local test_count
-  test_count=$(echo "$output" | grep -caE "(✓|✗|PASS|FAIL|passed)" || echo "?")
+  test_count=$(echo "$output" | grep -cE "(✓|✗|PASS|FAIL|passed)" || echo "?")
   _info "Detected ~${test_count} test result lines"
 }
 
@@ -389,23 +384,24 @@ _verify_tests() {
 # SECTION 8: Functional smoke test
 ###############################################################################
 
-_verify_smoke_test() {
-  _hdr "8. Functional Smoke Test"
+# ── Smoke test helpers (split from monolithic _verify_smoke_test) ──────────
 
-  if [[ ! -f "${PROJECT_DIR}/dist/index.js" ]]; then
-    _skip "dist/index.js not found — build first"
-    return 0
+_smoke_extract_task_id() {
+  # Extract first task ID from TODO_FILE (handles both array and object formats)
+  if [[ -f "${TODO_FILE}" ]]; then
+    python3 -c "
+import json, sys
+with open(sys.argv[1]) as f:
+    data = json.load(f)
+todos = data if isinstance(data, list) else data.get('todos', [])
+if todos:
+    print(todos[0].get('id', ''))
+" "${TODO_FILE}" 2>/dev/null || echo ""
   fi
+}
 
-  # Use a temp directory for todo storage so we don't pollute the user's home
-  local tmp_store
-  tmp_store=$(mktemp -d)
-  export TODO_FILE="${tmp_store}/todos.json"
-  trap "rm -rf '${tmp_store}'" EXIT
-
-  local cli="node ${PROJECT_DIR}/dist/index.js"
-
-  # Test: add
+_smoke_test_add() {
+  local cli="$1"
   _info "Testing 'add' command..."
   local add_out add_exit=0
   add_out=$(timeout 10 $cli add "Buy groceries" --priority high 2>&1) || add_exit=$?
@@ -416,17 +412,19 @@ _verify_smoke_test() {
     _info "Output: ${add_out}"
   fi
 
-  # Test: add another
+  # Add more items for subsequent tests
   timeout 10 $cli add "Write documentation" --priority medium 2>&1 >/dev/null || true
   timeout 10 $cli add "Fix bug in parser" --priority low 2>&1 >/dev/null || true
+}
 
-  # Test: list
+_smoke_test_list() {
+  local cli="$1"
   _info "Testing 'list' command..."
   local list_out list_exit=0
   list_out=$(timeout 10 $cli list 2>&1) || list_exit=$?
   if [[ $list_exit -eq 0 ]]; then
     _ok "list: exit code 0"
-    if echo "$list_out" | grep -qai "groceries"; then
+    if echo "$list_out" | grep -qi "groceries"; then
       _ok "list: shows 'Buy groceries'"
     else
       _warn "list: output doesn't contain expected task"
@@ -437,7 +435,28 @@ _verify_smoke_test() {
     _info "Output: ${list_out}"
   fi
 
-  # Test: stats
+  # Test: list --filter and --priority options
+  _info "Testing 'list --filter pending'..."
+  local filter_out filter_exit=0
+  filter_out=$(timeout 10 $cli list --filter pending 2>&1) || filter_exit=$?
+  if [[ $filter_exit -eq 0 ]]; then
+    _ok "list --filter pending: exit code 0"
+  else
+    _warn "list --filter pending: exit code ${filter_exit}"
+  fi
+
+  _info "Testing 'list --priority high'..."
+  local prio_out prio_exit=0
+  prio_out=$(timeout 10 $cli list --priority high 2>&1) || prio_exit=$?
+  if [[ $prio_exit -eq 0 ]]; then
+    _ok "list --priority high: exit code 0"
+  else
+    _warn "list --priority high: exit code ${prio_exit}"
+  fi
+}
+
+_smoke_test_stats() {
+  local cli="$1"
   _info "Testing 'stats' command..."
   local stats_out stats_exit=0
   stats_out=$(timeout 10 $cli stats 2>&1) || stats_exit=$?
@@ -446,22 +465,11 @@ _verify_smoke_test() {
   else
     _warn "stats: exit code ${stats_exit}"
   fi
+}
 
-  # Test: done (try to mark first task)
+_smoke_test_done() {
+  local cli="$1" task_id="$2"
   _info "Testing 'done' command..."
-  # Extract an ID from the list output or the stored file
-  local task_id=""
-  if [[ -f "${TODO_FILE}" ]]; then
-    task_id=$(python3 -c "
-import json
-with open('${TODO_FILE}') as f:
-    data = json.load(f)
-todos = data if isinstance(data, list) else data.get('todos', [])
-if todos:
-    print(todos[0].get('id', ''))
-" 2>/dev/null || echo "")
-  fi
-
   if [[ -n "$task_id" ]]; then
     local done_out done_exit=0
     done_out=$(timeout 10 $cli done "$task_id" 2>&1) || done_exit=$?
@@ -473,8 +481,42 @@ if todos:
   else
     _warn "done: could not extract task ID from storage"
   fi
+}
 
-  # Test: remove
+_smoke_test_undone() {
+  local cli="$1" task_id="$2"
+  _info "Testing 'undone' command..."
+  if [[ -n "$task_id" ]]; then
+    local undone_out undone_exit=0
+    undone_out=$(timeout 10 $cli undone "$task_id" 2>&1) || undone_exit=$?
+    if [[ $undone_exit -eq 0 ]]; then
+      _ok "undone: exit code 0 (unmarked ${task_id:0:8}...)"
+    else
+      _warn "undone: exit code ${undone_exit}"
+    fi
+  else
+    _skip "undone: no task ID available"
+  fi
+}
+
+_smoke_test_edit() {
+  local cli="$1" task_id="$2"
+  _info "Testing 'edit' command..."
+  if [[ -n "$task_id" ]]; then
+    local edit_out edit_exit=0
+    edit_out=$(timeout 10 $cli edit "$task_id" --title "Updated groceries" 2>&1) || edit_exit=$?
+    if [[ $edit_exit -eq 0 ]]; then
+      _ok "edit: exit code 0"
+    else
+      _warn "edit: exit code ${edit_exit}"
+    fi
+  else
+    _skip "edit: no task ID available"
+  fi
+}
+
+_smoke_test_remove() {
+  local cli="$1" task_id="$2"
   _info "Testing 'remove' command..."
   if [[ -n "$task_id" ]]; then
     local rm_out rm_exit=0
@@ -487,8 +529,28 @@ if todos:
   else
     _skip "remove: no task ID available"
   fi
+}
 
-  # Test: error handling — show non-existent ID
+_smoke_test_clear() {
+  local cli="$1"
+  _info "Testing 'clear --yes' command..."
+  # First mark a task done so clear has something to remove
+  local tid
+  tid=$(_smoke_extract_task_id)
+  if [[ -n "$tid" ]]; then
+    timeout 10 $cli done "$tid" 2>&1 >/dev/null || true
+  fi
+  local clear_out clear_exit=0
+  clear_out=$(timeout 10 $cli clear --yes 2>&1) || clear_exit=$?
+  if [[ $clear_exit -eq 0 ]]; then
+    _ok "clear --yes: exit code 0"
+  else
+    _warn "clear --yes: exit code ${clear_exit}"
+  fi
+}
+
+_smoke_test_error_handling() {
+  local cli="$1"
   _info "Testing error handling..."
   local err_out err_exit=0
   err_out=$(timeout 10 $cli show "nonexistent-id-00000000" 2>&1) || err_exit=$?
@@ -497,6 +559,50 @@ if todos:
   else
     _warn "show non-existent: returned exit 0 (expected non-zero)"
   fi
+}
+
+_smoke_test_shebang() {
+  _info "Testing shebang in dist/index.js..."
+  if head -1 "${PROJECT_DIR}/dist/index.js" | grep -q '#!/usr/bin/env node'; then
+    _ok "dist/index.js has shebang (#!/usr/bin/env node)"
+  else
+    _warn "dist/index.js missing shebang (#!/usr/bin/env node)"
+  fi
+}
+
+_verify_smoke_test() {
+  _hdr "8. Functional Smoke Test"
+
+  if [[ ! -f "${PROJECT_DIR}/dist/index.js" ]]; then
+    _skip "dist/index.js not found — build first"
+    return 0
+  fi
+
+  # Check shebang first (doesn't need runtime)
+  _smoke_test_shebang
+
+  # Use a temp directory for todo storage so we don't pollute the user's home
+  local tmp_store
+  tmp_store=$(mktemp -d)
+  export TODO_FILE="${tmp_store}/todos.json"
+  trap "rm -rf '${tmp_store}'" EXIT
+
+  local cli="node ${PROJECT_DIR}/dist/index.js"
+
+  _smoke_test_add "$cli"
+  _smoke_test_list "$cli"
+  _smoke_test_stats "$cli"
+
+  # Extract task ID for mutation tests
+  local task_id
+  task_id=$(_smoke_extract_task_id)
+
+  _smoke_test_done "$cli" "$task_id"
+  _smoke_test_undone "$cli" "$task_id"
+  _smoke_test_edit "$cli" "$task_id"
+  _smoke_test_clear "$cli"
+  _smoke_test_remove "$cli" "$task_id"
+  _smoke_test_error_handling "$cli"
 
   # Cleanup
   unset TODO_FILE
@@ -517,7 +623,7 @@ _verify_proxym() {
   # Check server
   if ! timeout 5 curl -sf "${PROXYM_URL}/health" >/dev/null 2>&1; then
     _fail "Proxym server not reachable at ${PROXYM_URL}"
-    return 1
+    return 0
   fi
   _ok "Proxym server reachable"
 
@@ -526,7 +632,7 @@ _verify_proxym() {
   # Check project exists
   local proj_output
   proj_output=$(timeout 10 $CLI projects 2>&1) || true
-  if echo "$proj_output" | grep -qa "todo-app-ts"; then
+  if echo "$proj_output" | grep -q "todo-app-ts"; then
     _ok "Project 'todo-app-ts' registered in proxym"
   else
     _warn "Project 'todo-app-ts' not found in proxym registry"
@@ -536,15 +642,15 @@ _verify_proxym() {
   local ticket_output
   ticket_output=$(timeout 10 $CLI ticket list 2>&1) || true
   local ticket_count
-  ticket_count=$(echo "$ticket_output" | grep -ca "TKT-" || echo 0)
+  ticket_count=$(echo "$ticket_output" | grep -c "TKT-" || echo 0)
   _ok "Tickets in proxym: ${ticket_count}"
 
   # Check for human tickets
   local human_tickets
-  human_tickets=$(echo "$ticket_output" | grep -ca "human" || echo 0)
+  human_tickets=$(echo "$ticket_output" | grep -c "human" || echo 0)
   if [[ "$human_tickets" -gt 0 ]]; then
     _warn "Human intervention tickets: ${human_tickets}"
-    echo "$ticket_output" | grep -a "human" | head -5 | sed 's/^/    /'
+    echo "$ticket_output" | grep "human" | head -5 | sed 's/^/    /'
   else
     _ok "No human intervention tickets (everything auto-completed)"
   fi

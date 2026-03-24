@@ -157,6 +157,8 @@ class Ticket(BaseModel):
     last_execution: JobExecution | None = None
     tags: list[str] = Field(default_factory=list)
     files: list[str] = Field(default_factory=list)  # affected file paths
+    context_files: list[str] = Field(default_factory=list)  # files AI should read for context
+    depends_on: list[str] = Field(default_factory=list)  # ticket IDs this depends on
     comments: list[TicketComment] = Field(default_factory=list)
     estimated_hours: float = 0
     actual_hours: float = 0
@@ -201,6 +203,8 @@ class Ticket(BaseModel):
             "last_job": self.last_execution.model_dump() if self.last_execution else None,
             "tags": self.tags,
             "files": self.files,
+            "context_files": self.context_files,
+            "depends_on": self.depends_on,
             "comments_count": len(self.comments),
             "estimated_hours": self.estimated_hours,
             "actual_hours": self.actual_hours,

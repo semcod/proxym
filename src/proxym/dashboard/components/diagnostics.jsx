@@ -7,6 +7,7 @@ function DiagnosticsPanel() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [copied, setCopied] = useState(false);
+  const [toolReadiness, setToolReadiness] = useState(null);
 
   const runTests = useCallback(async () => {
     setLoading(true);
@@ -20,6 +21,26 @@ function DiagnosticsPanel() {
   }, []);
 
   useEffect(() => { runTests(); }, [runTests]);
+
+  // Load tool readiness snapshot (fast, cached from startup orchestrator)
+  const loadToolReadiness = useCallback(async () => {
+    try {
+      const r = await fetch(`${_api()}/tools/readiness`, { headers: _headers() });
+      if (r.ok) { setToolReadiness(await r.json()); }
+    } catch (e) { /* ignore */ }
+  }, []);
+
+  useEffect(() => { loadToolReadiness(); }, [loadToolReadiness]);
+
+  // SSE subscription for live tool readiness updates
+  useEffect(() => {
+    if (!globalThis.SSEService) return;
+    return globalThis.SSEService.subscribe(
+      "DiagnosticsToolReadiness",
+      new Set(["ToolStartupComplete"]),
+      () => { loadToolReadiness(); }
+    );
+  }, [loadToolReadiness]);
 
   const find = (svc) => results?.tests?.find(t => t.service === svc);
 
@@ -89,6 +110,44 @@ function DiagnosticsPanel() {
       {error && (
         <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-sm text-red-800">
           Błąd: {error}
+        </div>
+      )}
+
+      {/* Tool Readiness (from startup orchestrator) */}
+      {toolReadiness && toolReadiness.tools && toolReadiness.tools.length > 0 && (
+        <div>
+          <h3 className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-3">Gotowość narzędzi (auto-test przy starcie)</h3>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2">
+            {toolReadiness.tools.map(t => (
+              <div key={t.name} className={`px-3 py-2 rounded-lg border text-xs ${
+                t.status === "ok" ? "bg-emerald-50 border-emerald-200" :
+                t.status === "degraded" ? "bg-amber-50 border-amber-200" :
+                "bg-red-50 border-red-200"
+              }`}>
+                <div className="flex items-center justify-between">
+                  <span className="font-semibold text-gray-900">{t.name}</span>
+                  <span className={`px-1.5 py-0.5 rounded text-[10px] font-bold ${
+                    t.status === "ok" ? "bg-emerald-100 text-emerald-700" :
+                    t.status === "degraded" ? "bg-amber-100 text-amber-700" :
+                    "bg-red-100 text-red-700"
+                  }`}>{t.status.toUpperCase()}</span>
+                </div>
+                {t.issues && t.issues.length > 0 && (
+                  <div className="text-[10px] text-gray-500 mt-1 truncate" title={t.issues.join("; ")}>
+                    {t.issues[0]}
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+          {toolReadiness.summary && (
+            <div className="mt-2 flex items-center gap-4 text-xs text-gray-500">
+              <span>🟢 {toolReadiness.summary.ok} ok</span>
+              <span>🟡 {toolReadiness.summary.degraded} degraded</span>
+              <span>🔴 {toolReadiness.summary.unavailable} unavailable</span>
+              <span className="ml-auto">Probe: {toolReadiness.probe_duration_s}s, co {120}s</span>
+            </div>
+          )}
         </div>
       )}
 

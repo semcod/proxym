@@ -132,6 +132,12 @@ async def lifespan(app: FastAPI):
     await tool_executor.start()
     app.state.tool_executor = tool_executor  # type: ignore[attr-defined]
 
+    # Start tool startup orchestrator (probes all tools, emits readiness events via SSE)
+    from proxym.tools.startup import ToolStartupOrchestrator
+    orchestrator = ToolStartupOrchestrator(probe_interval=120)
+    await orchestrator.start()
+    app.state.tool_orchestrator = orchestrator  # type: ignore[attr-defined]
+
     # Start health watchdog
     if settings.watchdog_enabled:
         from proxym.observability.watchdog import HealthWatchdog
@@ -154,6 +160,10 @@ async def lifespan(app: FastAPI):
     # Shutdown tool executor
     if hasattr(app.state, "tool_executor"):
         await app.state.tool_executor.stop()
+
+    # Shutdown tool orchestrator
+    if hasattr(app.state, "tool_orchestrator"):
+        await app.state.tool_orchestrator.stop()
 
     # Shutdown watchdog
     if hasattr(app.state, "watchdog"):
