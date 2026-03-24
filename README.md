@@ -1,7 +1,9 @@
 Tworzenie projektu w proxym
+
 ![img.png](img.png)
 
 Widok na liście projektów
+
 ![img_1.png](img_1.png)
 
 # Proxym — Intelligent Multi-Provider LLM Gateway
