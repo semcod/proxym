@@ -627,6 +627,38 @@ DELETE /dashboard/tickets/{ticket_id}
 
 Deletes a ticket.
 
+### Deduplicate Tickets
+
+Find and remove duplicate tickets. Duplicates are tickets with identical normalised (task, project_id, type).
+
+```
+POST /dashboard/tickets/dedup
+```
+
+**Request body:**
+```json
+{
+  "dry_run": true
+}
+```
+
+| Parameter | Type | Default | Description |
+|-----------|------|---------|-------------|
+| `dry_run` | bool | `true` | If true, only report duplicates without removing them |
+
+**Response:**
+```json
+{
+  "duplicate_groups": 3,
+  "total_duplicates": 78,
+  "kept": ["TKT-0BA126", "TKT-25BA51", "TKT-C1871B"],
+  "removed": ["TKT-780D93", "TKT-F46498", "..."],
+  "dry_run": true
+}
+```
+
+**CLI equivalent:** `proxym ticket dedup [--execute]`
+
 ### Add Comment
 
 ```

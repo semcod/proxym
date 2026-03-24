@@ -157,6 +157,10 @@ proxym ticket comment <ticket-id> --content "Fix wdrożony, testy przechodzą"
 
 # Kanban board
 proxym ticket board
+
+# Deduplikacja — znajdź i usuń duplikaty ticketów
+proxym ticket dedup                 # dry run — tylko pokaż co by zostało usunięte
+proxym ticket dedup --execute       # faktycznie usuń duplikaty
 ```
 
 ### 3.4 Sprinty
@@ -479,6 +483,9 @@ proxym ticket list
 echo "=== 6. Board ==="
 proxym ticket board
 
+echo "=== 6b. Deduplikacja ticketów ==="
+proxym ticket dedup
+
 echo "=== 7. Observability ==="
 proxym obs errors
 proxym obs health
@@ -506,6 +513,7 @@ Lub użyj gotowego skryptu: `scripts/evaluate_llm_work.sh`
 | Skanuj projekty | `proxym project scan ~/github/wronai` |
 | Lista projektów | `proxym projects` |
 | Nowy ticket | `proxym ticket add "opis" -p projekt` |
+| Deduplikacja | `proxym ticket dedup --execute` |
 | Zlecenie AI | `proxym do "opis" --on projekt` |
 | Fix buga | `proxym fix "opis" --on projekt` |
 | Refactoring | `proxym refactor "opis" --on projekt` |

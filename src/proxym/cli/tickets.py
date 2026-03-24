@@ -247,7 +247,9 @@ def cmd_sprint_show(args):
         print(f"  Goal: {data['goal']}")
     if data.get("start_date"):
         print(f"  Period: {data['start_date']} → {data.get('end_date', '...')}")
-    print(f"  Tickets: {data['tickets_total']} total, {data['tickets_done']} done, {data['tickets_in_progress']} in progress")
+    print(
+        f"  Tickets: {data['tickets_total']} total, {data['tickets_done']} done, {data['tickets_in_progress']} in progress"
+    )
 
     stats = data.get("stats", {})
     if stats.get("by_tool"):
@@ -282,6 +284,48 @@ def cmd_sprint_update(args):
 def cmd_sprint_delete(args):
     """Delete a sprint."""
     _delete_entity(args, f"/dashboard/sprints/{args.sprint_id}", args.sprint_id, "Sprint")
+
+
+def cmd_ticket_dedup(args):
+    """Find and remove duplicate tickets."""
+    dry_run = getattr(args, "dry_run", True)
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
+        r = c.post("/dashboard/tickets/dedup", json={"dry_run": dry_run})
+        data = r.json()
+
+    if print_json_if_yaml(args, data):
+        return
+
+    mode = "DRY RUN" if data.get("dry_run") else "EXECUTED"
+    print(f"\n  Ticket Deduplication [{mode}]\n")
+    print(f"  Duplicate groups found: {data.get('duplicate_groups', 0)}")
+    print(f"  Total duplicates:       {data.get('total_duplicates', 0)}")
+
+    kept = data.get("kept", [])
+    removed = data.get("removed", [])
+
+    if kept:
+        print(f"\n  Kept ({len(kept)}):")
+        for tid in kept[:20]:
+            print(f"    ✓ {tid}")
+        if len(kept) > 20:
+            print(f"    ... and {len(kept) - 20} more")
+
+    if removed:
+        action = "Would remove" if data.get("dry_run") else "Removed"
+        print(f"\n  {action} ({len(removed)}):")
+        for tid in removed[:30]:
+            print(f"    ✗ {tid}")
+        if len(removed) > 30:
+            print(f"    ... and {len(removed) - 30} more")
+
+    if not removed:
+        print("\n  No duplicates found. ✓")
+    elif data.get("dry_run"):
+        print(f"\n  Run with --execute to remove {len(removed)} duplicates.")
+    else:
+        print(f"\n  ✓ Removed {len(removed)} duplicate tickets.")
+    print()
 
 
 def cmd_board(args):

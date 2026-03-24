@@ -25,6 +25,7 @@ class TicketManager:
 
     def __init__(self, persist_path=None):
         from pathlib import Path
+
         self.tickets: dict[str, Ticket] = {}
         self.sprints: dict[str, Sprint] = {}
         self.milestones: dict[str, Milestone] = {}
@@ -32,6 +33,7 @@ class TicketManager:
         self._store = None
         if self._persist_path is not None:
             from proxym.storage import SQLiteNamespaceStore
+
             self._store = SQLiteNamespaceStore(self._persist_path)
         if persist_path and persist_path.exists():
             self._load()
@@ -125,6 +127,7 @@ class TicketManager:
 
     def delete_ticket(self, ticket_id: str) -> bool:
         from proxym.dashboard.utils.delete_ticket import delete_ticket_from_dict
+
         return delete_ticket_from_dict(self.tickets, ticket_id, self._save)
 
     def add_comment(self, ticket_id: str, comment: TicketComment) -> bool:
@@ -150,7 +153,9 @@ class TicketManager:
 
     def ticket_context(self, ticket: Ticket) -> dict[str, Any]:
         sprint = self.get_sprint(ticket.sprint_id) if ticket.sprint_id else None
-        milestone = self.get_milestone(sprint.milestone_id) if sprint and sprint.milestone_id else None
+        milestone = (
+            self.get_milestone(sprint.milestone_id) if sprint and sprint.milestone_id else None
+        )
         return {
             "sprint_name": sprint.name if sprint else "",
             "sprint_status": sprint.status.value if sprint else "",
@@ -177,7 +182,9 @@ class TicketManager:
         return data
 
     def milestone_overview(self, milestone: Milestone) -> dict[str, Any]:
-        return milestone.summary(self.milestone_sprints(milestone.id), self.milestone_tickets(milestone.id))
+        return milestone.summary(
+            self.milestone_sprints(milestone.id), self.milestone_tickets(milestone.id)
+        )
 
     # ── Milestones ────────────────────────────────────────────
 
@@ -239,7 +246,9 @@ class TicketManager:
         total_estimated = 0.0
         total_actual = 0.0
         for sprint in sprints:
-            sprint_status_counts[sprint.status.value] = sprint_status_counts.get(sprint.status.value, 0) + 1
+            sprint_status_counts[sprint.status.value] = (
+                sprint_status_counts.get(sprint.status.value, 0) + 1
+            )
         for ticket in tickets:
             by_status[ticket.status.value] = by_status.get(ticket.status.value, 0) + 1
             if ticket.assigned_tool:
@@ -273,7 +282,9 @@ class TicketManager:
     def get_sprint(self, sprint_id: str) -> Sprint | None:
         return self.sprints.get(sprint_id)
 
-    def list_sprints(self, status: SprintStatus | None = None, milestone_id: str | None = None) -> list[Sprint]:
+    def list_sprints(
+        self, status: SprintStatus | None = None, milestone_id: str | None = None
+    ) -> list[Sprint]:
         result = list(self.sprints.values())
         if status:
             result = [s for s in result if s.status == status]
@@ -332,13 +343,75 @@ class TicketManager:
 
     # ── Board view ────────────────────────────────────────────
 
-    def board(self, sprint_id: str | None = None, milestone_id: str | None = None) -> dict[str, list[dict]]:
+    def board(
+        self, sprint_id: str | None = None, milestone_id: str | None = None
+    ) -> dict[str, list[dict]]:
         """Kanban board view: columns by status."""
         tickets = self.list_tickets(sprint_id=sprint_id, milestone_id=milestone_id)
         columns: dict[str, list[dict]] = {s.value: [] for s in TicketStatus}
         for t in tickets:
             columns[t.status.value].append(self.ticket_overview(t))
         return columns
+
+    # ── Deduplication ─────────────────────────────────────────
+
+    def find_duplicates(self, dry_run: bool = True) -> dict[str, Any]:
+        """Find and optionally remove duplicate tickets.
+
+        Tickets are considered duplicates when they share the same
+        normalised (task, project_id, type) tuple.  From each group the
+        ticket with the most activity is kept (comments, tool assignment,
+        latest update).
+        """
+        import re
+        from collections import defaultdict
+
+        def _normalize(text: str) -> str:
+            return re.sub(r"\s+", " ", text.strip().lower())
+
+        def _score(t: "Ticket") -> tuple:
+            """Higher = better candidate to keep."""
+            has_tool = 1 if t.assigned_tool else 0
+            has_exec = 1 if t.last_execution else 0
+            return (
+                has_tool + has_exec,
+                len(t.comments),
+                t.updated_at,
+                t.created_at,
+            )
+
+        groups: dict[tuple, list[Ticket]] = defaultdict(list)
+        for ticket in self.tickets.values():
+            key = (
+                _normalize(ticket.task or ticket.title),
+                ticket.project_id or "",
+                ticket.type.value,
+            )
+            groups[key].append(ticket)
+
+        dup_groups = {k: v for k, v in groups.items() if len(v) > 1}
+        removed_ids: list[str] = []
+        kept_ids: list[str] = []
+
+        for key, tickets in dup_groups.items():
+            ranked = sorted(tickets, key=_score, reverse=True)
+            keeper = ranked[0]
+            kept_ids.append(keeper.id)
+            for dup in ranked[1:]:
+                removed_ids.append(dup.id)
+                if not dry_run:
+                    self.tickets.pop(dup.id, None)
+
+        if not dry_run and removed_ids:
+            self._save()
+
+        return {
+            "duplicate_groups": len(dup_groups),
+            "total_duplicates": len(removed_ids),
+            "kept": kept_ids,
+            "removed": removed_ids,
+            "dry_run": dry_run,
+        }
 
     # ── Persistence ───────────────────────────────────────────
 
@@ -347,15 +420,19 @@ class TicketManager:
             return
         if self._store is None:
             from proxym.storage import SQLiteNamespaceStore
+
             self._store = SQLiteNamespaceStore(self._persist_path)
-        self._store.save_namespaces({
-            "tickets": {tid: t.model_dump() for tid, t in self.tickets.items()},
-            "sprints": {sid: s.model_dump() for sid, s in self.sprints.items()},
-            "milestones": {mid: m.model_dump() for mid, m in self.milestones.items()},
-        })
+        self._store.save_namespaces(
+            {
+                "tickets": {tid: t.model_dump() for tid, t in self.tickets.items()},
+                "sprints": {sid: s.model_dump() for sid, s in self.sprints.items()},
+                "milestones": {mid: m.model_dump() for mid, m in self.milestones.items()},
+            }
+        )
 
     def _load(self):
         import json
+
         from proxym.storage import is_sqlite_database
 
         if not self._persist_path or not self._persist_path.exists():
