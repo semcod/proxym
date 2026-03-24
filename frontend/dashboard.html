@@ -7,6 +7,13 @@
     <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
     <script>
+        globalThis.useState = React.useState;
+        globalThis.useEffect = React.useEffect;
+        globalThis.useMemo = React.useMemo;
+        globalThis.useCallback = React.useCallback;
+        globalThis.useRef = React.useRef;
+    </script>
+    <script>
         // Configure Babel
         globalThis.Babel = {
             presets: ['react', 'env'],
@@ -389,7 +396,7 @@
             api_key: "sk-proxy-local-dev",
             debug: false
         };
-        globalThis.__APP_CONFIG_READY__ = (async () => {
+        async function loadDashboardConfig() {
             try {
                 const response = await fetch("/config");
                 if (!response.ok) return globalThis.APP_CONFIG;
@@ -404,7 +411,9 @@
                 console.warn("Failed to load config, using defaults:", e);
                 return globalThis.APP_CONFIG;
             }
-        })();
+        }
+
+        globalThis.__APP_CONFIG_READY__ = loadDashboardConfig();
     </script>
     <script src="/dashboard-api.js"></script>
     <script src="/dashboard-formatters.js"></script>
@@ -419,6 +428,7 @@
     <script type="text/babel" src="/dashboard-projects.jsx"></script>
     <script type="text/babel" src="/dashboard-logs.jsx"></script>
     <script type="text/babel" src="/dashboard-tools.jsx"></script>
+    <script type="text/babel" src="/dashboard-tickets.jsx"></script>
     <script type="text/babel" src="/dashboard-environments.jsx"></script>
     <script type="text/babel" src="/dashboard-voice-schemas.jsx"></script>
     <script type="text/babel" src="/dashboard-voice-engine.jsx"></script>
@@ -426,8 +436,44 @@
     <script type="text/babel" src="/dashboard-diagnostics.jsx"></script>
     <script type="text/babel" src="/dashboard-home.jsx"></script>
     <script type="text/babel" src="/dashboard-tasks.jsx"></script>
+    <script type="text/babel" src="/dashboard-human.jsx"></script>
     <script type="text/babel" src="/dashboard-system.jsx"></script>
     <script type="text/babel" src="/dashboard-setup.jsx"></script>
+    <script type="text/babel" src="/dashboard-tasks-TasksViewControls.jsx"></script>
+    <script type="text/babel" src="/dashboard-tasks-TasksBoard.jsx"></script>
+    <script type="text/babel" src="/dashboard-tasks-TasksList.jsx"></script>
+    <script type="text/babel" src="/dashboard-tasks-TasksTable.jsx"></script>
+    <script type="text/babel" src="/dashboard-tasks-TasksRecentJobs.jsx"></script>
+    <script type="text/babel" src="/dashboard-tasks-TasksPanelRefactored.jsx"></script>
+    <script type="text/babel" src="/dashboard-tickets-TicketFilters.jsx"></script>
+    <script type="text/babel" src="/dashboard-tickets-TicketStats.jsx"></script>
+    <script type="text/babel" src="/dashboard-tickets-BulkOperations.jsx"></script>
+    <script type="text/babel" src="/dashboard-tickets-TicketList.jsx"></script>
+    <script type="text/babel" src="/dashboard-tickets-TicketsPanelRefactored.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-TicketStatusBadges.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ProjectInfoResolver.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-DispatchActions.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-DispatchTableHeader.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-DispatchTableRow.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolAvailabilityAlert.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ProviderConfigPanel.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-DiagnosticActions.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolHealthDisplay.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolHealthCard.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-BulkAutoFix.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-TicketDispatchTableRefactored.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolsRegistry.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolHealthPanelRefactored.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolsDispatch.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolsJobQueue.jsx"></script>
+    <script type="text/babel" src="/dashboard-tools-ToolsPanelRefactored.jsx"></script>
+    <script type="text/babel" src="/dashboard-human-HumanViewControls.jsx"></script>
+    <script type="text/babel" src="/dashboard-human-HumanTaskBoard.jsx"></script>
+    <script type="text/babel" src="/dashboard-human-HumanTaskList.jsx"></script>
+    <script type="text/babel" src="/dashboard-human-HumanTaskTable.jsx"></script>
+    <script type="text/babel" src="/dashboard-human-HumanJobsList.jsx"></script>
+    <script type="text/babel" src="/dashboard-human-HumanTaskStats.jsx"></script>
+    <script type="text/babel" src="/dashboard-human-HumanTaskPanelRefactored.jsx"></script>
     <script type="text/babel" src="/proxym-dashboard.jsx"></script>
     <script>
         // Handle loading complete

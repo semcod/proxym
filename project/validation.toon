@@ -935,14 +935,19 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/projects.jsx
       verdict: review
-      score: 0.61
-      issues: 6
+      score: 0.56
+      issues: 11
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@389
-        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@429
-        [warning] complexity.lizard_cc: (anonymous): CC=47 exceeds limit 15@446
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@423
         [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@463
-        [warning] complexity.lizard_length: (anonymous): 127 lines exceeds limit 100@504
+        [warning] complexity.lizard_cc: (anonymous): CC=47 exceeds limit 15@480
+        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@497
+        [warning] complexity.lizard_length: (anonymous): 112 lines exceeds limit 100@538
+        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@673
+        [warning] complexity.lizard_cc: (anonymous): CC=47 exceeds limit 15@690
+        [warning] complexity.lizard_cc: (anonymous): CC=27 exceeds limit 15@707
+        [warning] complexity.lizard_length: (anonymous): 112 lines exceeds limit 100@746
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@885
     ✗ src/proxym/dashboard/components/home.jsx
       verdict: review
       score: 0.71

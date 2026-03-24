@@ -1,4 +1,4 @@
-# proxy | 295f 51719L | python:229/javascript:66
+# proxy | 295f 52034L | python:229/javascript:66
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[295]:
   docs/open-webui-tools/proxym_tools.py,75
@@ -98,10 +98,10 @@ M[295]:
   src/proxym/dashboard/components/logs.jsx,138
   src/proxym/dashboard/components/models.jsx,171
   src/proxym/dashboard/components/overview.jsx,93
-  src/proxym/dashboard/components/projects.jsx,714
+  src/proxym/dashboard/components/projects.jsx,981
   src/proxym/dashboard/components/setup.jsx,523
   src/proxym/dashboard/components/system.jsx,96
-  src/proxym/dashboard/components/tasks.jsx,1420
+  src/proxym/dashboard/components/tasks.jsx,1443
   src/proxym/dashboard/components/tasks/TasksBoard.jsx,30
   src/proxym/dashboard/components/tasks/TasksList.jsx,20
   src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx,79
@@ -847,7 +847,7 @@ D:
     snapshot_vm(vm_id:str;name:str='')
     switch_project(vm_id:str;req:SwitchProjectReq)
   src/proxym/dashboard/api.js:
-    e: _debug,_headers,_key,_api
+    e: _key,_debug,_api,_headers
     _api()
     _key()
     _debug()
@@ -857,7 +857,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountsPanel,NewAccountForm,AccountRow
+    e: NewAccountForm,AccountsPanel,AccountRow
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -869,11 +869,11 @@ D:
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
-    e: DiagRooConfig,DiagProviders
+    e: DiagProviders,DiagRooConfig
     DiagRooConfig()
     DiagProviders()
   src/proxym/dashboard/components/diagnostics/DiagExtensions.jsx:
-    e: DiagCopilot,DiagExtensions
+    e: DiagExtensions,DiagCopilot
     DiagExtensions()
     DiagCopilot()
   src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx:
@@ -881,12 +881,12 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagRow,_diagWarnBadge,_diagBadge
+    e: _diagWarnBadge,_diagBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/environments.jsx:
-    e: _environmentToolLabel,EnvironmentsPanel,_environmentFormFromItem,_toolInstanceLabel,_toolCurrentInstanceName,_environmentFormToPayload,_toolInstanceNames,_environmentKindMeta
+    e: EnvironmentsPanel,_environmentKindMeta,_toolInstanceNames,_environmentToolLabel,_environmentFormToPayload,_environmentFormFromItem,_toolCurrentInstanceName,_toolInstanceLabel
     _environmentKindMeta(kind)
     _environmentFormToPayload(form)
     _environmentFormFromItem(item)
@@ -896,7 +896,7 @@ D:
     _toolInstanceLabel(instance)
     EnvironmentsPanel()
   src/proxym/dashboard/components/home.jsx:
-    e: QuickDoCompact,HomeTab,_ticketToEvent,QuickDo,HealthCard,useQuickDo,_jobToEvent,ActivityRow
+    e: _jobIcon,HealthCard,QuickDoFeedback,QuickDoCompact,HomeTab,ActivityRow,_fmtTime,useQuickDo
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -940,48 +940,48 @@ D:
     e: HumanViewControls
     HumanViewControls()
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogPanel,useLogFilter,LogRow
+    e: LogRow,useLogFilter,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
   src/proxym/dashboard/components/models.jsx:
-    e: TableExport,ModelsTable
+    e: ModelsTable,TableExport
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: CostSummary,BudgetCards,SystemCard,OverviewTab,ProvidersCard
+    e: ProvidersCard,OverviewTab,BudgetCards,CostSummary,SystemCard
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: MultiSelectSection,_toggleValue,QuickCreateProject,ProjectsPanel,_projectKey,AssignmentBadge,_metaFrom,useProjects
+    e: useProjects,_environmentMeta,MultiSelectSection,TicketTable,ProjectEditForm,ProjectCard,_normalizeApiResult,QuickCreateProject
     useProjects()
+    _normalizeApiResult(result;errorMessage)
     _projectKey(project)
     _labelFrom(item)
     _metaFrom(item)
     _environmentMeta(env)
     _toggleValue(list;value)
     MultiSelectSection()
-    AssignmentBadge()
   src/proxym/dashboard/components/setup.jsx:
-    e: _setupWriteStorage,_setupReadStorage,SetupPanel,_setupEnvSnippet,_setupCommandBlock
+    e: _setupEnvSnippet,_setupWriteStorage,_setupReadStorage,SetupPanel,_setupCommandBlock
     _setupReadStorage()
     _setupWriteStorage(state)
     _setupCommandBlock(values)
     _setupEnvSnippet(values;secretValues)
     SetupPanel()
   src/proxym/dashboard/components/system.jsx:
-    e: useSystemData,SystemPanel
+    e: SystemPanel,useSystemData
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: _humanRequestLabel,CreateSprintForm,TaskJobBadge,TaskTicketCard,TasksPanel,_isHumanTicket,TaskCardHeader,QuickTaskCreator
+    e: TaskJobError,_humanRequestLabel,CreateSprintForm,TaskCardHeader,_resolveJobEnvironment,TaskBulkEditBar,TaskInlineLogs,CreateMilestoneForm
     _resolveToolEnvironment(toolName;tools)
     _resolveJobEnvironment(ticket;job;tools)
     TableExport()
@@ -1015,7 +1015,7 @@ D:
     e: TasksViewControls
     TasksViewControls()
   src/proxym/dashboard/components/tickets.jsx:
-    e: useTickets,CreateTicketForm,_ticketExportCSV,CreateMilestoneForm,TicketExportMenu,TicketDetailPanel,SprintCard,_resolveToolEnvironment
+    e: TicketDetailPanel,TicketExportMenu,TicketCard,_resolveToolEnvironment,TicketHistoryItem,_ticketExportDownload,SprintCard,TicketsPanel
     _resolveToolEnvironment(toolName;tools)
     useTickets()
     TicketCard()
@@ -1034,7 +1034,7 @@ D:
     TicketFilters()
   src/proxym/dashboard/components/tickets/TicketList.jsx:
     i: react,./TicketCard
-    e: TableExport,TicketList
+    e: TicketList,TableExport
     TableExport()
     TicketList()
   src/proxym/dashboard/components/tickets/TicketStats.jsx:
@@ -1043,13 +1043,13 @@ D:
     TicketStats()
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx:
     i: react,.{/BulkOperations,/TicketFilters,/TicketList,/TicketStats},../../api.js
-    e: TicketsPanelRefactored,useTicketsData,useTicketStats,useTicketFilters
+    e: useTicketStats,TicketsPanelRefactored,useTicketsData,useTicketFilters
     useTicketFilters(tickets;selectedMilestone;selectedSprint;filterStatus;filterTool;filterPriority;...+1)
     useTicketStats(filtered)
     useTicketsData()
     TicketsPanelRefactored()
   src/proxym/dashboard/components/tools.jsx:
-    e: TableExport,useTools,JobRow,ToolCard,ToolsPanel,PredictiveAlerts,ToolHealthPanel,QueueSummary
+    e: HealthTrends,JobDetailsPanel,JobRow,ToolHealthPanel,useTools,ToolCard,TableExport,PredictiveAlerts
     TableExport()
     useTools()
     ToolCard()
@@ -1127,19 +1127,19 @@ D:
     e: ToolsRegistry
     ToolsRegistry()
   src/proxym/dashboard/components/ui.jsx:
-    e: CostBar,StatusBadge,StateBadge,Card
+    e: Card,StateBadge,StatusBadge,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/users.jsx:
-    e: UsersPanel,UserCard,CreateUserForm,useUsers
+    e: UserCard,CreateUserForm,useUsers,UsersPanel
     useUsers()
     UserCard()
     CreateUserForm()
     UsersPanel()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByLastStarted,_compareByName,VMCard,useVMSelection,_compareByCreated,useVMSort,_compareBySize,_compareByState
+    e: VMsPanel,_compareByLastStarted,VMCard,useVMSelection,_compareBySize,useVMSort,_compareByCreated,_compareByName
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -1149,7 +1149,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: _createRecognizer,VoiceBubbles,_bubbleStyle,VoiceChat,VoiceHistoryBox,VoiceHeader,_roleLabelStyle,_speakTTS
+    e: _speakTTS,_createRecognizer,VoiceHistoryBox,VoiceBubbles,_bubbleStyle,_roleLabelStyle,VoiceCommands,VoiceHeader
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -1159,7 +1159,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: apiCall,formatToolResult,setVoiceCredentials,matchDSL,_handleToolCalls,processVoiceInput,_buildMessages,executeDSL
+    e: _handleToolCalls,_handleDSL,_buildMessages,_callLLM,setVoiceCredentials,formatToolResult,processVoiceInput,matchDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -1169,7 +1169,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useHealth,useProviders,useModels,useBudget,useResources,useLogs,useDashboardData
+    e: useResources,useModels,useHealth,useLogs,useBudget,useDashboardData,useProviders
     useHealth()
     useBudget()
     useModels()
@@ -1301,7 +1301,7 @@ D:
     delete_item(delete_func;item_id:str;not_found_msg:str)
     delete_ticket_from_dict(tickets_dict:dict;ticket_id:str;save_func=None)->bool
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDate,formatDuration
+    e: formatDate,formatDuration,formatSize
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
