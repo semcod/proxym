@@ -23,20 +23,8 @@
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     <script>
         (function() {
-            const storageKey = "proxym.dashboard.theme";
-            globalThis.PROXYM_DASHBOARD_THEME_STORAGE_KEY = storageKey;
-            let theme = "white";
-
-            try {
-                const storedTheme = globalThis.localStorage?.getItem(storageKey);
-                if (storedTheme === "dark" || storedTheme === "white") {
-                    theme = storedTheme;
-                } else if (globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches) {
-                    theme = "dark";
-                }
-            } catch {
-                theme = globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches ? "dark" : "white";
-            }
+            const prefersDark = globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
+            const theme = prefersDark ? "dark" : "white";
 
             globalThis.document.documentElement.dataset.theme = theme;
             globalThis.document.documentElement.style.colorScheme = theme === "dark" ? "dark" : "light";
@@ -396,24 +384,26 @@
             api_key: "sk-proxy-local-dev",
             debug: false
         };
-        async function loadDashboardConfig() {
-            try {
-                const response = await fetch("/config");
+        globalThis.__APP_CONFIG_READY__ = fetch("/config")
+            .then((response) => {
                 if (!response.ok) return globalThis.APP_CONFIG;
-
-                const cfg = await response.json();
-                if (cfg) {
-                    globalThis.APP_CONFIG = cfg;
-                    console.log("Loaded config:", globalThis.APP_CONFIG);
-                }
-                return globalThis.APP_CONFIG;
-            } catch (e) {
+                return response.json().then((cfg) => {
+                    if (cfg) {
+                        globalThis.APP_CONFIG = cfg;
+                        if (globalThis.APP_CONFIG.debug) {
+                            console.log("Loaded config:", {
+                                ...globalThis.APP_CONFIG,
+                                api_key: "[redacted]",
+                            });
+                        }
+                    }
+                    return globalThis.APP_CONFIG;
+                });
+            })
+            .catch((e) => {
                 console.warn("Failed to load config, using defaults:", e);
                 return globalThis.APP_CONFIG;
-            }
-        }
-
-        globalThis.__APP_CONFIG_READY__ = loadDashboardConfig();
+            });
     </script>
     <script src="/dashboard-api.js"></script>
     <script src="/dashboard-formatters.js"></script>

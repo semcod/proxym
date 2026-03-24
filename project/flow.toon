@@ -1,4 +1,4 @@
-# proxy/flow | 1933 func | 12 pipelines | 14 hub-types | 2026-03-24
+# proxy/flow | 1972 func | 12 pipelines | 14 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:7, IO:2, NLP:1, Refactor:1, Unknown:1):
   Src [IO]: Path | None → bool
@@ -32,6 +32,16 @@ PIPELINES[12] (Core:7, IO:2, NLP:1, Refactor:1, Unknown:1):
               → _truncate(value:Any, max_len:int) → Any CC=9    pure ■
               PURITY: 5/7 pure  BOTTLENECK: chat_completions(CC=13)
 
+  Src [Core]: Request → T
+              → receive_delta(request:Request)          CC=9    pure ▶
+              → update_project(project_id:str, req:UpdateProjectReq) → dict[str, Any] CC=2    pure
+              → _cmd_bus()                              CC=1    pure
+              → get_command_bus() → CommandBus          CC=2    mutation
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 4/7 pure  BOTTLENECK: receive_delta(CC=9)
+
   Src [Unknown]: ? → ?
               → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
               → _build_context() → None                 CC=2    mutation
@@ -52,68 +62,59 @@ PIPELINES[12] (Core:7, IO:2, NLP:1, Refactor:1, Unknown:1):
               → cls()                                   CC=3    pure ■
               PURITY: 6/7 pure  BOTTLENECK: execute_autofix(CC=12)
 
-  Core [Core]: ? → dict
-              → main()                                  CC=1    pure ▶
-              → create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str) CC=9    IO
-              → print_complexity_analysis(files:list, base_path:str) CC=4    IO
-              → count_complexity(file_path:str) → dict  CC=6    IO ■
-              PURITY: 3/6 pure  BOTTLENECK: run_validation(CC=9)
-
-  Core [Core]: ? → dict
-              → main()                                  CC=1    pure ▶
-              → create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str) CC=9    IO
-              → print_complexity_analysis(files:list, base_path:str) CC=4    IO
-              → count_complexity(file_path:str) → dict  CC=6    IO ■
-              PURITY: 3/6 pure  BOTTLENECK: run_validation(CC=9)
-
-  Core [Core]: ? → dict
-              → main()                                  CC=1    pure ▶
-              → create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str) CC=9    IO
-              → print_complexity_analysis(files:list, base_path:str) CC=4    IO
-              → count_complexity(file_path:str) → dict  CC=6    IO ■
-              PURITY: 3/6 pure  BOTTLENECK: run_validation(CC=9)
-
-  Core [Core]: ? → dict
-              → main()                                  CC=1    pure ▶
-              → create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str) CC=9    IO
-              → print_complexity_analysis(files:list, base_path:str) CC=4    IO
-              → count_complexity(file_path:str) → dict  CC=6    IO ■
-              PURITY: 3/6 pure  BOTTLENECK: run_validation(CC=9)
-
-  Core [Core]: ? → dict
-              → main()                                  CC=1    pure ▶
-              → create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str) CC=9    IO
-              → print_complexity_analysis(files:list, base_path:str) CC=4    IO
-              → count_complexity(file_path:str) → dict  CC=6    IO ■
-              PURITY: 3/6 pure  BOTTLENECK: run_validation(CC=9)
-
-  Core [Core]: ? → dict
-              → main()                                  CC=1    pure ▶
-              → create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str) CC=1    pure
-              → run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str) CC=9    IO
-              → print_complexity_analysis(files:list, base_path:str) CC=4    IO
-              → count_complexity(file_path:str) → dict  CC=6    IO ■
-              PURITY: 3/6 pure  BOTTLENECK: run_validation(CC=9)
-
-  Src [Core]: str → T
-              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
-              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=17   pure  !!
-              → _default_project_dir(project_id:str | None) → str CC=6    pure
+  Src [Core]: str | None → T
+              → list_projects(status:str | None, source_type:str | None) → list[dict[str, Any]] CC=1    pure ▶
+              → _qry_bus()                              CC=1    pure
+              → get_query_bus() → QueryBus              CC=2    mutation
               → _get_registry()                         CC=3    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 4/6 pure  BOTTLENECK: create_ticket(CC=17)
+              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+
+  Src [Core]: str → T
+              → get_project(project_id:str) → dict[str, Any] CC=2    pure ▶
+              → _qry_bus()                              CC=1    pure
+              → get_query_bus() → QueryBus              CC=2    mutation
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+
+  Src [Core]: AddProjectReq → T
+              → add_project(req:AddProjectReq) → dict[str, Any] CC=2    pure ▶
+              → _cmd_bus()                              CC=1    pure
+              → get_command_bus() → CommandBus          CC=2    mutation
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+
+  Src [Core]: str → T
+              → remove_project(project_id:str) → dict[str, str] CC=2    pure ▶
+              → _cmd_bus()                              CC=1    pure
+              → get_command_bus() → CommandBus          CC=2    mutation
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+
+  Src [Core]: ScanReq → T
+              → scan_directory(req:ScanReq) → dict[str, Any] CC=1    pure ▶
+              → _cmd_bus()                              CC=1    pure
+              → get_command_bus() → CommandBus          CC=2    mutation
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+
+  Src [Core]: str → T
+              → project_tickets(project_id:str) → list[dict[str, Any]] CC=1    pure ▶
+              → _qry_bus()                              CC=1    pure
+              → get_query_bus() → QueryBus              CC=2    mutation
+              → _get_registry()                         CC=3    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -122,6 +123,7 @@ TRANSFORMS (fan-out ≥10):
   EnvironmentsPanel()                                     fan=42   !! mutation-heavy
   useDashboardData()                                      fan=39   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
+  ProjectFormUnified() → AnalysisResult                   fan=31   !! mutation-heavy
   create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=29   !! side-effects
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
@@ -129,7 +131,6 @@ TRANSFORMS (fan-out ≥10):
   TicketDispatchTable()                                   fan=27   !! side-effects
   ProjectsPanel() → AnalysisResult                        fan=26   !! side-effects
   ToolHealthPanel()                                       fan=26   !! side-effects
-  QuickCreateProject() → AnalysisResult                   fan=25   !! side-effects
   TableExport()                                           fan=23   !! side-effects
   TableExport()                                           fan=23   !! side-effects
 
@@ -233,6 +234,38 @@ CONTRACTS:
       OUT: Any
 
   Pipeline: Src
+    receive_delta(request:Request)
+      IN:  request:Request
+      OUT: None
+
+    update_project(project_id:str, req:UpdateProjectReq) → dict[str, Any]
+      IN:  project_id:str, req:UpdateProjectReq
+      OUT: dict[str, Any]
+
+    _cmd_bus()
+      IN:  ()
+      OUT: None
+
+    get_command_bus() → CommandBus
+      IN:  ()
+      OUT: CommandBus
+      SIDE-EFFECT: global(_command_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
     execute() → StreamingResponse | JSONResponse
       IN:  ()
       OUT: StreamingResponse | JSONResponse
@@ -294,187 +327,159 @@ CONTRACTS:
       IN:  ()
       OUT: None
 
-  Pipeline: Core
-    main()
+  Pipeline: Src
+    list_projects(status:str | None, source_type:str | None) → list[dict[str, Any]]
+      IN:  status:str | None, source_type:str | None
+      OUT: list[dict[str, Any]]
+
+    _qry_bus()
       IN:  ()
       OUT: None
 
-    create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
+    get_query_bus() → QueryBus
+      IN:  ()
+      OUT: QueryBus
+      SIDE-EFFECT: global(_query_bus)
 
-    run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_text:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print_complexity_analysis(files:list, base_path:str)
-      IN:  files:list, base_path:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    count_complexity(file_path:str) → dict
-      IN:  file_path:str
-      OUT: dict
-      SIDE-EFFECT: IO(open, f.readlines)
-
-  Pipeline: Core
-    main()
+    _get_registry()
       IN:  ()
       OUT: None
+      SIDE-EFFECT: global(_registry)
 
-    create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_text:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print_complexity_analysis(files:list, base_path:str)
-      IN:  files:list, base_path:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    count_complexity(file_path:str) → dict
-      IN:  file_path:str
-      OUT: dict
-      SIDE-EFFECT: IO(open, f.readlines)
-
-  Pipeline: Core
-    main()
+    get_settings() → Settings
       IN:  ()
-      OUT: None
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
 
-    create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_text:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print_complexity_analysis(files:list, base_path:str)
-      IN:  files:list, base_path:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    count_complexity(file_path:str) → dict
-      IN:  file_path:str
-      OUT: dict
-      SIDE-EFFECT: IO(open, f.readlines)
-
-  Pipeline: Core
-    main()
-      IN:  ()
-      OUT: None
-
-    create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_text:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print_complexity_analysis(files:list, base_path:str)
-      IN:  files:list, base_path:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    count_complexity(file_path:str) → dict
-      IN:  file_path:str
-      OUT: dict
-      SIDE-EFFECT: IO(open, f.readlines)
-
-  Pipeline: Core
-    main()
-      IN:  ()
-      OUT: None
-
-    create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_text:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print_complexity_analysis(files:list, base_path:str)
-      IN:  files:list, base_path:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    count_complexity(file_path:str) → dict
-      IN:  file_path:str
-      OUT: dict
-      SIDE-EFFECT: IO(open, f.readlines)
-
-  Pipeline: Core
-    main()
-      IN:  ()
-      OUT: None
-
-    create_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation_main(title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_bullet:str
-      OUT: None
-
-    run_validation(title:str, components:dict, base_path:str, original_file:str, benefits_text:str)
-      IN:  title:str, components:dict, base_path:str, original_file:str, benefits_text:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    print_complexity_analysis(files:list, base_path:str)
-      IN:  files:list, base_path:str
-      OUT: None
-      SIDE-EFFECT: IO(print, print, print)
-
-    count_complexity(file_path:str) → dict
-      IN:  file_path:str
-      OUT: dict
-      SIDE-EFFECT: IO(open, f.readlines)
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
 
   Pipeline: Src
-    create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
-      IN:  project_id:str, req:dict[str, Any]
+    get_project(project_id:str) → dict[str, Any]
+      IN:  project_id:str
       OUT: dict[str, Any]
 
-    create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
-      IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
+    _qry_bus()
+      IN:  ()
       OUT: None
-      SMELL: CC=17 → split
 
-    _default_project_dir(project_id:str | None) → str
-      IN:  project_id:str | None
-      OUT: str
+    get_query_bus() → QueryBus
+      IN:  ()
+      OUT: QueryBus
+      SIDE-EFFECT: global(_query_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    add_project(req:AddProjectReq) → dict[str, Any]
+      IN:  req:AddProjectReq
+      OUT: dict[str, Any]
+
+    _cmd_bus()
+      IN:  ()
+      OUT: None
+
+    get_command_bus() → CommandBus
+      IN:  ()
+      OUT: CommandBus
+      SIDE-EFFECT: global(_command_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    remove_project(project_id:str) → dict[str, str]
+      IN:  project_id:str
+      OUT: dict[str, str]
+
+    _cmd_bus()
+      IN:  ()
+      OUT: None
+
+    get_command_bus() → CommandBus
+      IN:  ()
+      OUT: CommandBus
+      SIDE-EFFECT: global(_command_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    scan_directory(req:ScanReq) → dict[str, Any]
+      IN:  req:ScanReq
+      OUT: dict[str, Any]
+
+    _cmd_bus()
+      IN:  ()
+      OUT: None
+
+    get_command_bus() → CommandBus
+      IN:  ()
+      OUT: CommandBus
+      SIDE-EFFECT: global(_command_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    project_tickets(project_id:str) → list[dict[str, Any]]
+      IN:  project_id:str
+      OUT: list[dict[str, Any]]
+
+    _qry_bus()
+      IN:  ()
+      OUT: None
+
+    get_query_bus() → QueryBus
+      IN:  ()
+      OUT: QueryBus
+      SIDE-EFFECT: global(_query_bus)
 
     _get_registry()
       IN:  ()
@@ -491,74 +496,74 @@ CONTRACTS:
       OUT: T
 
 
-DATA_TYPES (by cross-function usage) [789 annotated, 66 inferred / 1933 functions]:
-  str                  consumed:458 produced:75   !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:36  produced:121  !! HUB-TYPE → split interface
-  str | None           consumed:114 produced:14   !! HUB-TYPE → split interface
-  bool                 consumed:18  produced:41   !! HUB-TYPE → split interface
-  int                  consumed:51  produced:4    !! HUB-TYPE → split interface
-  click.Context        consumed:52  produced:0    !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:43 
-  dict                 consumed:30  produced:18   !! HUB-TYPE → split interface
-  list[str]            consumed:20  produced:21   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [830 annotated, 62 inferred / 1972 functions]:
+  str                  consumed:446 produced:75   !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:39  produced:133  !! HUB-TYPE → split interface
+  str | None           consumed:120 produced:14   !! HUB-TYPE → split interface
+  bool                 consumed:18  produced:43   !! HUB-TYPE → split interface
+  int                  consumed:53  produced:5    !! HUB-TYPE → split interface
+  click.Context        consumed:53  produced:0    !! HUB-TYPE → split interface
+  AnalysisResult       consumed:5   produced:44 
+  list[str]            consumed:22  produced:22   !! HUB-TYPE → split interface
+  dict                 consumed:27  produced:16   !! HUB-TYPE → split interface
+  Path                 consumed:30  produced:1    !! HUB-TYPE → split interface
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
-  Path                 consumed:29  produced:1    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  Path | None          consumed:9   produced:8  
-  list[dict]           consumed:8   produced:9  
+  Path | None          consumed:10  produced:8    !! HUB-TYPE → split interface
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:8   produced:9  
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
+  dict[str, Any] | None consumed:4   produced:8  
+  dict[str, str]       consumed:5   produced:6  
   CloneBoxResult       consumed:0   produced:11   output-heavy
   Ticket               consumed:8   produced:3  
-  list                 consumed:10  produced:0    !! HUB-TYPE → split interface
-  dict[str, str]       consumed:5   produced:5  
 
   HUB TYPES (consumed ≥10):
-    str → 458 consumers → split into:
+    str → 446 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict[str, Any] → 36 consumers → split into:
+    dict[str, Any] → 39 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 114 consumers → split into:
+    str | None → 120 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     bool → 18 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    int → 51 consumers → split into:
+    int → 53 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    click.Context → 52 consumers → split into:
+    click.Context → 53 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    dict → 30 consumers → split into:
+    list[str] → 22 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    dict → 27 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    list[str] → 20 consumers → split into:
+    Path → 30 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     float → 27 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    Path → 29 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    Path | None → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     VMConfig → 16 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[str] | None → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list → 10 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, install_voice_deps, main, validate_jsx_component, count_complexity, print_validation_header, print_component_validation, print_complexity_analysis, print_class_validation, print_summary_footer
-  Cache:     ct, get, post, put, del, stored_list, r, apiCall, r, _callLLM
-  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
-  Pure:      main, main, main, check_voice_deps, main, create_validation_main, main, run_validation_main, main, cli
+  IO:        install_voice_deps, main, web_cmd, main, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, events_stream
+  Cache:     ct, get, post, put, del, r, stored_list, apiCall, r, _callLLM
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
+  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
     Src             ███░ 75% pure
     Src             ███░ 85% pure
     Src             ██░░ 71% pure
+    Src             ██░░ 57% pure
     Src             ██░░ 71% pure
     Src             ███░ 85% pure
-    Core            ██░░ 50% pure
-    Core            ██░░ 50% pure
-    Core            ██░░ 50% pure
-    Core            ██░░ 50% pure
-    Core            ██░░ 50% pure
-    Core            ██░░ 50% pure
-    Src             ██░░ 66% pure
+    Src             ██░░ 50% pure
+    Src             ██░░ 50% pure
+    Src             ██░░ 50% pure
+    Src             ██░░ 50% pure
+    Src             ██░░ 50% pure
+    Src             ██░░ 50% pure

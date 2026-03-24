@@ -10,23 +10,53 @@ import TasksRecentJobs from './TasksRecentJobs';
 import QuickTaskCreator from '../QuickTaskCreator';
 import QueueBar from '../QueueBar';
 
-function TasksPanelRefactored() {
+function TasksPanelRefactored({
+  viewMode, setViewMode,
+  filterStatus: filterStatusProp, setFilterStatus: setFilterStatusProp,
+  filterAgent: filterAgentProp, setFilterAgent: setFilterAgentProp,
+  searchQuery: searchQueryProp, setSearchQuery: setSearchQueryProp,
+}) {
   // Custom hook for data
   const { tickets, sprints, projects, queue, jobs, tools, loading, refresh } = useTasksData();
   
-  // State management
-  const [view, setView] = useState("board"); // board | list | table
-  const [filterStatus, setFilterStatus] = useState("");
+  // Use URL-backed props when available, fall back to local state
+  const [localView, setLocalView] = useState("table");
+  const [localFilterStatus, setLocalFilterStatus] = useState("");
+  const [localFilterAgent, setLocalFilterAgent] = useState("");
+  const [localSearchQuery, setLocalSearchQuery] = useState("");
+
+  const view = viewMode || localView;
+  const setView = setViewMode || setLocalView;
+  const filterStatus = filterStatusProp !== undefined ? filterStatusProp : localFilterStatus;
+  const setFilterStatus = setFilterStatusProp || setLocalFilterStatus;
+  const filterAgent = filterAgentProp !== undefined ? filterAgentProp : localFilterAgent;
+  const setFilterAgent = setFilterAgentProp || setLocalFilterAgent;
+  const searchQuery = searchQueryProp !== undefined ? searchQueryProp : localSearchQuery;
+  const setSearchQuery = setSearchQueryProp || setLocalSearchQuery;
 
   // Computed values
   const filtered = useMemo(() => {
-    if (!filterStatus) return tickets;
-    return tickets.filter(t => t.status === filterStatus);
-  }, [tickets, filterStatus]);
+    let result = tickets;
+    if (filterAgent === "human") result = result.filter(t => t?.assigned_tool?.tool === "human");
+    else if (filterAgent === "auto") result = result.filter(t => t?.assigned_tool?.tool !== "human");
+    if (filterStatus) result = result.filter(t => t.status === filterStatus);
+    if (searchQuery && searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(t => (
+        (t.task || "").toLowerCase().includes(q)
+        || (t.title || "").toLowerCase().includes(q)
+        || (t.description || "").toLowerCase().includes(q)
+        || (t.id || "").toLowerCase().includes(q)
+        || (t.sprint_name || "").toLowerCase().includes(q)
+        || (t.milestone_name || "").toLowerCase().includes(q)
+        || (t.tags || []).some(tag => String(tag).toLowerCase().includes(q))
+      ));
+    }
+    return result;
+  }, [tickets, filterStatus, filterAgent, searchQuery]);
 
   const boardColumns = useMemo(() => {
     const cols = {};
-    // Simplified board columns: Backlog, To Do, In Progress, Done, Failed
     const boardStatuses = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled"];
     boardStatuses.forEach(s => { cols[s] = []; });
     filtered.forEach(t => {
@@ -66,9 +96,13 @@ function TasksPanelRefactored() {
       <TasksViewControls
         view={view}
         filterStatus={filterStatus}
+        filterAgent={filterAgent}
+        searchQuery={searchQuery}
         filteredCount={filtered.length}
         onViewChange={handleViewChange}
         onFilterChange={handleFilterChange}
+        onFilterAgentChange={setFilterAgent}
+        onSearchChange={setSearchQuery}
         onRefresh={refresh}
       />
 

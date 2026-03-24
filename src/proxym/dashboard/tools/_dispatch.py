@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 from proxym.dashboard._environments_api import get_tool_environment_snapshot
 from proxym.tools import ToolRegistry
 from proxym.dashboard.tools._helpers import _get_ticket, _default_project_dir
+from proxym.domain.events import JobDispatched, TaskAssigned
 
 router = APIRouter(tags=["tools"])
 
@@ -75,4 +76,21 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
     # before enqueueing so the job doesn't stay queued forever.
     await executor.start()
     job = executor.enqueue(ticket, tool, project_dir, req.mode, req.model, environment=environment)
+
+    try:
+        from proxym.domain.setup import get_event_store
+        store = get_event_store()
+        store.append(JobDispatched(
+            aggregate_id=job.id,
+            actor="api",
+            data={"ticket_id": req.ticket_id, "tool": tool.name, "mode": req.mode, "model": req.model},
+        ))
+        store.append(TaskAssigned(
+            aggregate_id=req.ticket_id,
+            actor="api",
+            data={"tool": tool.name, "job_id": job.id},
+        ))
+    except Exception:
+        pass
+
     return {"job": job.summary(), "message": f"Job {job.id} enqueued for {tool.name}"}

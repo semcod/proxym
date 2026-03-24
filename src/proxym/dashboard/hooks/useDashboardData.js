@@ -78,19 +78,9 @@ function useLogs() {
   return { logs, logsError, logsSource, refresh };
 }
 
-const DASHBOARD_THEME_STORAGE_KEY = globalThis.PROXYM_DASHBOARD_THEME_STORAGE_KEY || "proxym.dashboard.theme";
-
 const normalizeDashboardTheme = (theme) => (theme === "dark" ? "dark" : "white");
 
 const getInitialDashboardTheme = () => {
-  try {
-    const storedTheme = globalThis.localStorage?.getItem(DASHBOARD_THEME_STORAGE_KEY);
-    if (storedTheme) {
-      return normalizeDashboardTheme(storedTheme);
-    }
-  } catch {
-  }
-
   const prefersDark = globalThis.matchMedia?.("(prefers-color-scheme: dark)")?.matches;
   return prefersDark ? "dark" : "white";
 };
@@ -102,11 +92,6 @@ const applyDashboardTheme = (theme) => {
   if (root) {
     root.dataset.theme = normalizedTheme;
     root.style.colorScheme = normalizedTheme === "dark" ? "dark" : "light";
-  }
-
-  try {
-    globalThis.localStorage?.setItem(DASHBOARD_THEME_STORAGE_KEY, normalizedTheme);
-  } catch {
   }
 
   return normalizedTheme;
@@ -122,6 +107,9 @@ const getUrlParams = () => {
     lastAction: params.get('action') || null,
     viewMode: params.get('view') || null,
     context: params.get('context') || null,
+    filterStatus: params.get('status') || null,
+    filterAgent: params.get('agent') || null,
+    searchQuery: params.get('search') || null,
   };
 };
 
@@ -149,52 +137,26 @@ const normalizeDashboardContext = (context, legacyTaskRoute = false) => {
   return DASHBOARD_TAB_ALIASES[context] || context;
 };
 
-const updateUrlParams = (projectId, ticketId, toolId, lastAction, viewMode, context) => {
+const _setOrDelete = (url, key, value) => {
+  if (value) { url.searchParams.set(key, value); } else { url.searchParams.delete(key); }
+};
+
+const updateUrlParams = (params, usePush) => {
   const url = new URL(globalThis.location);
-  
-  // Update project parameter
-  if (projectId) {
-    url.searchParams.set('project', projectId);
+  _setOrDelete(url, 'project', params.projectId);
+  _setOrDelete(url, 'ticket', params.ticketId);
+  _setOrDelete(url, 'tool', params.toolId);
+  _setOrDelete(url, 'action', params.lastAction);
+  _setOrDelete(url, 'view', params.viewMode);
+  _setOrDelete(url, 'context', params.context);
+  _setOrDelete(url, 'status', params.filterStatus);
+  _setOrDelete(url, 'agent', params.filterAgent);
+  _setOrDelete(url, 'search', params.searchQuery);
+  if (usePush) {
+    globalThis.history.pushState({}, '', url);
   } else {
-    url.searchParams.delete('project');
+    globalThis.history.replaceState({}, '', url);
   }
-  
-  // Update ticket parameter
-  if (ticketId) {
-    url.searchParams.set('ticket', ticketId);
-  } else {
-    url.searchParams.delete('ticket');
-  }
-  
-  // Update tool parameter
-  if (toolId) {
-    url.searchParams.set('tool', toolId);
-  } else {
-    url.searchParams.delete('tool');
-  }
-  
-  // Update action parameter
-  if (lastAction) {
-    url.searchParams.set('action', lastAction);
-  } else {
-    url.searchParams.delete('action');
-  }
-  
-  // Update view mode parameter
-  if (viewMode) {
-    url.searchParams.set('view', viewMode);
-  } else {
-    url.searchParams.delete('view');
-  }
-  
-  // Update context parameter
-  if (context) {
-    url.searchParams.set('context', context);
-  } else {
-    url.searchParams.delete('context');
-  }
-  
-  globalThis.history.replaceState({}, '', url);
 };
 
 function useDashboardData() {
@@ -216,11 +178,28 @@ function useDashboardData() {
   const [lastAction, setLastAction] = useState(normalizeDashboardAction(urlParams.lastAction));
   const [viewMode, setViewMode] = useState(urlParams.viewMode);
   const [context, setContext] = useState(normalizeDashboardContext(urlParams.context));
+  const [filterStatus, setFilterStatus] = useState(urlParams.filterStatus || "");
+  const [filterAgent, setFilterAgent] = useState(urlParams.filterAgent || "");
+  const [searchQuery, setSearchQuery] = useState(urlParams.searchQuery || "");
   const canonicalizedUrlRef = React.useRef(false);
   const [theme, setThemeState] = useState(getInitialDashboardTheme);
 
   // Track navigation history
   const [navigationHistory, setNavigationHistory] = useState([]);
+
+  // Helper to build current URL params object from latest state
+  // We use refs so the helper always reads fresh values without re-creating callbacks
+  const stateRef = React.useRef({});
+  stateRef.current = {
+    projectId: selectedProject, ticketId: selectedTicket, toolId: selectedTool,
+    lastAction, viewMode, context, filterStatus, filterAgent, searchQuery,
+  };
+  const _pushUrl = useCallback((overrides) => {
+    updateUrlParams({ ...stateRef.current, ...overrides }, true);
+  }, []);
+  const _replaceUrl = useCallback((overrides) => {
+    updateUrlParams({ ...stateRef.current, ...overrides }, false);
+  }, []);
 
   useEffect(() => {
     applyDashboardTheme(theme);
@@ -260,7 +239,7 @@ function useDashboardData() {
       setLastAction(canonicalAction);
       setContext(canonicalContext);
       globalThis.location.hash = canonicalTab;
-      updateUrlParams(selectedProject, selectedTicket, selectedTool, canonicalAction, viewMode, canonicalContext);
+      _replaceUrl({ lastAction: canonicalAction, context: canonicalContext });
     }
   }, []);
 
@@ -272,7 +251,7 @@ function useDashboardData() {
     setLastAction(newAction);
     setContext(normalizedTab);
     globalThis.location.hash = normalizedTab;
-    updateUrlParams(selectedProject, selectedTicket, selectedTool, newAction, viewMode, normalizedTab);
+    _pushUrl({ lastAction: newAction, context: normalizedTab });
     
     // Update navigation history
     setNavigationHistory(prev => [...prev.slice(-9), {
@@ -282,41 +261,59 @@ function useDashboardData() {
       ticketId: selectedTicket,
       toolId: selectedTool
     }]);
-  }, [selectedProject, selectedTicket, selectedTool, viewMode]);
+  }, [selectedProject, selectedTicket, selectedTool, _pushUrl]);
 
   // Sync project selection to URL
   const setSelectedProjectWithUrl = useCallback((projectId) => {
     setSelectedProject(projectId);
     setLastAction('select_project');
-    updateUrlParams(projectId, selectedTicket, selectedTool, 'select_project', viewMode, context);
-  }, [selectedTicket, selectedTool, viewMode, context]);
+    _pushUrl({ projectId, lastAction: 'select_project' });
+  }, [_pushUrl]);
 
   // Sync ticket selection to URL
   const setSelectedTicketWithUrl = useCallback((ticketId) => {
     setSelectedTicket(ticketId);
     setLastAction('select_ticket');
-    updateUrlParams(selectedProject, ticketId, selectedTool, 'select_ticket', viewMode, context);
-  }, [selectedProject, selectedTool, viewMode, context]);
+    _pushUrl({ ticketId, lastAction: 'select_ticket' });
+  }, [_pushUrl]);
 
   // Sync tool selection to URL
   const setSelectedToolWithUrl = useCallback((toolId) => {
     setSelectedTool(toolId);
     setLastAction('select_tool');
-    updateUrlParams(selectedProject, selectedTicket, toolId, 'select_tool', viewMode, context);
-  }, [selectedProject, selectedTicket, viewMode, context]);
+    _pushUrl({ toolId, lastAction: 'select_tool' });
+  }, [_pushUrl]);
 
   // Update view mode
   const setViewModeWithUrl = useCallback((newViewMode) => {
     setViewMode(newViewMode);
     setLastAction('change_view');
-    updateUrlParams(selectedProject, selectedTicket, selectedTool, 'change_view', newViewMode, context);
-  }, [selectedProject, selectedTicket, selectedTool, context]);
+    _pushUrl({ viewMode: newViewMode, lastAction: 'change_view' });
+  }, [_pushUrl]);
 
   // Update context
   const setContextWithUrl = useCallback((newContext) => {
     setContext(newContext);
-    updateUrlParams(selectedProject, selectedTicket, selectedTool, lastAction, viewMode, newContext);
-  }, [selectedProject, selectedTicket, selectedTool, lastAction, viewMode]);
+    _pushUrl({ context: newContext });
+  }, [_pushUrl]);
+
+  // Sync filter status to URL
+  const setFilterStatusWithUrl = useCallback((newStatus) => {
+    setFilterStatus(newStatus);
+    _pushUrl({ filterStatus: newStatus });
+  }, [_pushUrl]);
+
+  // Sync filter agent to URL
+  const setFilterAgentWithUrl = useCallback((newAgent) => {
+    setFilterAgent(newAgent);
+    _pushUrl({ filterAgent: newAgent });
+  }, [_pushUrl]);
+
+  // Sync search query to URL (use replaceState to avoid flooding history)
+  const setSearchQueryWithUrl = useCallback((newQuery) => {
+    setSearchQuery(newQuery);
+    _replaceUrl({ searchQuery: newQuery });
+  }, [_replaceUrl]);
 
   // Listen to browser back/forward for hash changes
   useEffect(() => {
@@ -339,6 +336,12 @@ function useDashboardData() {
       setLastAction(params.lastAction);
       setViewMode(params.viewMode);
       setContext(params.context);
+      setFilterStatus(params.filterStatus || "");
+      setFilterAgent(params.filterAgent || "");
+      setSearchQuery(params.searchQuery || "");
+      // Also update hash-based tab
+      const newTab = globalThis.location.hash.replace("#", "") || "home";
+      setTabState(normalizeDashboardTab(newTab));
     };
     globalThis.addEventListener("popstate", handlePopState);
     return () => globalThis.removeEventListener("popstate", handlePopState);
@@ -373,6 +376,9 @@ function useDashboardData() {
     lastAction, setLastAction,
     viewMode, setViewMode: setViewModeWithUrl,
     context, setContext: setContextWithUrl,
+    filterStatus, setFilterStatus: setFilterStatusWithUrl,
+    filterAgent, setFilterAgent: setFilterAgentWithUrl,
+    searchQuery, setSearchQuery: setSearchQueryWithUrl,
     navigationHistory,
     theme,
     toggleTheme,

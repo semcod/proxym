@@ -16,6 +16,11 @@ from proxym.domain.commands.project_commands import (
     RemoveProjectCommand,
     ScanDirectoryCommand,
 )
+from proxym.domain.commands.task_commands import (
+    CreateTaskCommand,
+    AssignTaskCommand,
+    CompleteTaskCommand,
+)
 from proxym.domain.queries.project_queries import (
     ListProjectsQuery,
     GetProjectQuery,
@@ -25,6 +30,7 @@ from proxym.domain.handlers.project_handler import (
     ProjectCommandHandler,
     ProjectQueryHandler,
 )
+from proxym.domain.handlers.task_handler import TaskCommandHandler
 
 logger = structlog.get_logger()
 
@@ -61,6 +67,13 @@ def get_command_bus() -> CommandBus:
         _command_bus.register(UpdateProjectCommand, handler)
         _command_bus.register(RemoveProjectCommand, handler)
         _command_bus.register(ScanDirectoryCommand, handler)
+
+        # Register task command handler
+        from proxym.dashboard._tickets_api import _tickets
+        task_handler = TaskCommandHandler(_tickets(), store)
+        _command_bus.register(CreateTaskCommand, task_handler)
+        _command_bus.register(AssignTaskCommand, task_handler)
+        _command_bus.register(CompleteTaskCommand, task_handler)
 
         logger.info("command_bus_initialized", commands=_command_bus.registered_commands)
 

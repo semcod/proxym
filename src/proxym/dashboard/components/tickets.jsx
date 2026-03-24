@@ -92,6 +92,31 @@ function useTickets() {
 
   useEffect(() => { refresh(); }, [refresh]);
 
+  // SSE: subscribe to domain events for real-time ticket updates
+  useEffect(() => {
+    const apiUrl = window.APP_CONFIG?.api_url || "http://localhost:4000";
+    const apiKey = window.APP_CONFIG?.api_key || "sk-proxy-local-dev";
+    let es;
+    try {
+      es = new EventSource(`${apiUrl}/dashboard/events/stream?token=${encodeURIComponent(apiKey)}`);
+      es.onmessage = (evt) => {
+        try {
+          const event = JSON.parse(evt.data);
+          const ticketEvents = [
+            "TaskCreated", "TaskUpdated", "TaskDeleted",
+            "TaskAssigned", "TaskCompleted", "TaskFailed",
+            "JobDispatched", "JobCompleted", "JobFailed",
+          ];
+          if (ticketEvents.includes(event.event_type)) {
+            refreshTickets();
+          }
+        } catch (_) { /* ignore parse errors */ }
+      };
+      es.onerror = () => {};
+    } catch (_) { /* SSE not available */ }
+    return () => { if (es) es.close(); };
+  }, [refreshTickets]);
+
   return { tickets, sprints, milestones, tools, loading, refresh, refreshTickets, refreshSprints, refreshMilestones };
 }
 

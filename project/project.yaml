@@ -3,20 +3,25 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T15:09:37Z'
+  analyzed_at: '2026-03-24T16:13:27Z'
   tool: code2llm
   stats:
-    files: 208
-    lines: 53907
-    functions: 1933
-    classes: 141
+    files: 206
+    lines: 55288
+    functions: 1972
+    classes: 174
 health:
   cc_avg: 4.5
-  critical_count: 174
+  critical_count: 177
   critical_limit: 10
   duplicates: 1
   cycles: 0
   alerts:
+  - type: cc_exceeded
+    target: ProjectFormUnified
+    value: 129
+    limit: 15
+    severity: critical
   - type: cc_exceeded
     target: TasksPanel
     value: 120
@@ -28,12 +33,12 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketDispatchTable
+    target: TicketsPanel
     value: 87
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TicketsPanel
+    target: TicketDispatchTable
     value: 87
     limit: 15
     severity: critical
@@ -53,11 +58,6 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: QuickCreateProject
-    value: 61
-    limit: 15
-    severity: critical
-  - type: cc_exceeded
     target: EnvironmentsPanel
     value: 59
     limit: 15
@@ -71,11 +71,6 @@ health:
     target: TicketsPanel
     value: 56
     limit: 10
-    severity: critical
-  - type: cc_exceeded
-    target: ProjectEditForm
-    value: 52
-    limit: 15
     severity: critical
   - type: cc_exceeded
     target: ToolsJobQueue
@@ -117,7 +112,223 @@ health:
     value: 37
     limit: 15
     severity: critical
+  - type: cc_exceeded
+    target: HumanJobsList
+    value: 37
+    limit: 15
+    severity: critical
 modules:
+- path: src/proxym/dashboard/components/projects.jsx
+  lines: 996
+  classes: 0
+  methods: 69
+  cc_max: 129
+  inbound_deps: 0
+  exports:
+  - name: useProjects
+    type: function
+    cc: 12
+    fan_out: 14
+  - name: refresh
+    type: function
+    cc: 3
+  - name: data
+    type: function
+    cc: 1
+  - name: apiUrl
+    type: function
+    cc: 4
+  - name: apiKey
+    type: function
+    cc: 4
+  - name: event
+    type: function
+    cc: 2
+  - name: body
+    type: function
+    cc: 3
+  - name: detail
+    type: function
+    cc: 3
+  - name: kind
+    type: function
+    cc: 3
+  - name: path
+    type: function
+    cc: 3
+  - name: current
+    type: function
+    cc: 1
+  - name: MultiSelectSection
+    type: function
+    cc: 15
+    flag: split
+  - name: selectedSet
+    type: function
+    cc: 4
+  - name: selectedItems
+    type: function
+    cc: 4
+  - name: hasItems
+    type: function
+    cc: 4
+  - name: listContent
+    type: function
+    cc: 4
+  - name: value
+    type: function
+    cc: 9
+  - name: checked
+    type: function
+    cc: 1
+  - name: AssignmentBadge
+    type: function
+    cc: 1
+  - name: TicketTable
+    type: function
+    cc: 16
+    flag: split
+  - name: ProjectCard
+    type: function
+    cc: 28
+    flag: split
+    fan_out: 17
+  - name: projectKey
+    type: function
+    cc: 3
+  - name: assignedTools
+    type: function
+    cc: 3
+  - name: assignedEnvironments
+    type: function
+    cc: 5
+  - name: assignedLlms
+    type: function
+    cc: 5
+  - name: assignedUsers
+    type: function
+    cc: 5
+  - name: ticketCount
+    type: function
+    cc: 5
+  - name: envCount
+    type: function
+    cc: 5
+  - name: toolCount
+    type: function
+    cc: 5
+  - name: llmCount
+    type: function
+    cc: 5
+  - name: userCount
+    type: function
+    cc: 5
+  - name: handleToggleTickets
+    type: function
+    cc: 3
+  - name: handleDelete
+    type: function
+    cc: 3
+  - name: handleEdit
+    type: function
+    cc: 2
+  - name: ProjectFormUnified
+    type: function
+    cc: 129
+    flag: split
+    fan_out: 31
+  - name: environmentOptionsSource
+    type: function
+    cc: 17
+    flag: split
+  - name: toolOptionsSource
+    type: function
+    cc: 17
+    flag: split
+  - name: modelOptionsSource
+    type: function
+    cc: 17
+    flag: split
+  - name: userOptionsSource
+    type: function
+    cc: 17
+    flag: split
+  - name: toolOptions
+    type: function
+    cc: 17
+    flag: split
+  - name: seen
+    type: function
+    cc: 13
+  - name: modelOptions
+    type: function
+    cc: 23
+    flag: split
+  - name: userOptions
+    type: function
+    cc: 13
+  - name: handleSave
+    type: function
+    cc: 9
+  - name: resetForm
+    type: function
+    cc: 1
+  - name: handleSwitchToCreate
+    type: function
+    cc: 2
+  - name: handleSwitchToEdit
+    type: function
+    cc: 2
+  - name: isEditMode
+    type: function
+    cc: 1
+  - name: gradientClass
+    type: function
+    cc: 1
+  - name: accentColor
+    type: function
+    cc: 1
+  - name: idPrefix
+    type: function
+    cc: 1
+  - name: ProjectsPanel
+    type: function
+    cc: 26
+    flag: split
+    fan_out: 26
+  - name: isProjectTicketsView
+    type: function
+    cc: 1
+  - name: loadProjectOptions
+    type: function
+    cc: 9
+  - name: syncProjectUrl
+    type: function
+    cc: 4
+  - name: url
+    type: function
+    cc: 2
+  - name: handleSelectProject
+    type: function
+    cc: 1
+  - name: handleEditProject
+    type: function
+    cc: 1
+  - name: handleCancelEdit
+    type: function
+    cc: 1
+  - name: handleProjectSaved
+    type: function
+    cc: 1
+  - name: editingProject
+    type: function
+    cc: 6
+  - name: stats
+    type: function
+    cc: 6
+  - name: projectCountSuffix
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/tasks.jsx
   lines: 1603
   classes: 0
@@ -1099,195 +1310,6 @@ modules:
   - name: handleStartStop
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/projects.jsx
-  lines: 1095
-  classes: 0
-  methods: 63
-  cc_max: 61
-  inbound_deps: 0
-  exports:
-  - name: useProjects
-    type: function
-    cc: 3
-  - name: refresh
-    type: function
-    cc: 3
-  - name: data
-    type: function
-    cc: 1
-  - name: body
-    type: function
-    cc: 3
-  - name: detail
-    type: function
-    cc: 3
-  - name: kind
-    type: function
-    cc: 3
-  - name: path
-    type: function
-    cc: 3
-  - name: current
-    type: function
-    cc: 1
-  - name: MultiSelectSection
-    type: function
-    cc: 15
-    flag: split
-  - name: selectedSet
-    type: function
-    cc: 4
-  - name: selectedItems
-    type: function
-    cc: 4
-  - name: hasItems
-    type: function
-    cc: 4
-  - name: listContent
-    type: function
-    cc: 4
-  - name: value
-    type: function
-    cc: 9
-  - name: checked
-    type: function
-    cc: 1
-  - name: AssignmentBadge
-    type: function
-    cc: 1
-  - name: TicketTable
-    type: function
-    cc: 16
-    flag: split
-  - name: ProjectCard
-    type: function
-    cc: 28
-    flag: split
-    fan_out: 17
-  - name: projectKey
-    type: function
-    cc: 3
-  - name: assignedTools
-    type: function
-    cc: 3
-  - name: assignedEnvironments
-    type: function
-    cc: 5
-  - name: assignedLlms
-    type: function
-    cc: 5
-  - name: assignedUsers
-    type: function
-    cc: 5
-  - name: ticketCount
-    type: function
-    cc: 5
-  - name: envCount
-    type: function
-    cc: 5
-  - name: toolCount
-    type: function
-    cc: 5
-  - name: llmCount
-    type: function
-    cc: 5
-  - name: userCount
-    type: function
-    cc: 5
-  - name: handleToggleTickets
-    type: function
-    cc: 3
-  - name: handleDelete
-    type: function
-    cc: 3
-  - name: handleEdit
-    type: function
-    cc: 2
-  - name: QuickCreateProject
-    type: function
-    cc: 61
-    flag: split
-    fan_out: 25
-  - name: toolOptions
-    type: function
-    cc: 13
-  - name: seen
-    type: function
-    cc: 13
-  - name: nameValue
-    type: function
-    cc: 7
-  - name: modelOptions
-    type: function
-    cc: 23
-    flag: split
-  - name: userOptions
-    type: function
-    cc: 13
-  - name: handleSave
-    type: function
-    cc: 7
-  - name: resetForm
-    type: function
-    cc: 1
-  - name: ProjectEditForm
-    type: function
-    cc: 52
-    flag: split
-    fan_out: 22
-  - name: environmentOptions
-    type: function
-    cc: 7
-  - name: toolOptionsSource
-    type: function
-    cc: 7
-  - name: modelOptionsSource
-    type: function
-    cc: 7
-  - name: userOptionsSource
-    type: function
-    cc: 7
-  - name: ProjectForm
-    type: function
-    cc: 2
-  - name: ProjectsPanel
-    type: function
-    cc: 25
-    flag: split
-    fan_out: 26
-  - name: isProjectTicketsView
-    type: function
-    cc: 1
-  - name: loadProjectOptions
-    type: function
-    cc: 9
-  - name: syncProjectUrl
-    type: function
-    cc: 4
-  - name: url
-    type: function
-    cc: 2
-  - name: handleSelectProject
-    type: function
-    cc: 1
-  - name: handleEditProject
-    type: function
-    cc: 1
-  - name: handleCancelEdit
-    type: function
-    cc: 1
-  - name: handleProjectSaved
-    type: function
-    cc: 1
-  - name: editingProject
-    type: function
-    cc: 6
-  - name: stats
-    type: function
-    cc: 6
-  - name: projectCountSuffix
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/environments.jsx
   lines: 611
   classes: 0
@@ -1427,7 +1449,7 @@ modules:
   classes: 0
   methods: 33
   cc_max: 36
-  inbound_deps: 25
+  inbound_deps: 26
   exports:
   - name: useVMSort
     type: function
@@ -1688,47 +1710,6 @@ modules:
   - name: DiagProviders
     type: function
     cc: 10
-- path: src/proxym/dashboard/_projects_api.py
-  lines: 338
-  classes: 3
-  methods: 12
-  cc_max: 28
-  inbound_deps: 2
-  exports:
-  - name: AddProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: ScanReq
-    type: class
-    cc_avg: 0.0
-  - name: list_projects
-    type: function
-    cc: 4
-  - name: get_project
-    type: function
-    cc: 2
-  - name: add_project
-    type: function
-    cc: 11
-    fan_out: 15
-  - name: update_project
-    type: function
-    cc: 4
-  - name: remove_project
-    type: function
-    cc: 2
-  - name: scan_directory
-    type: function
-    cc: 2
-  - name: project_tickets
-    type: function
-    cc: 4
-  - name: create_project_ticket
-    type: function
-    cc: 4
 - path: src/proxym/dashboard/tools/_health.py
   lines: 199
   classes: 0
@@ -1740,6 +1721,28 @@ modules:
     type: function
     cc: 4
     fan_out: 13
+- path: src/proxym/domain/handlers/project_handler.py
+  lines: 359
+  classes: 2
+  methods: 12
+  cc_max: 28
+  inbound_deps: 1
+  exports:
+  - name: ProjectCommandHandler
+    type: class
+    cc_avg: 4.3
+    methods:
+    - name: _handle_add
+      cc: 11
+      fan_out: 15
+  - name: ProjectQueryHandler
+    type: class
+    cc_avg: 3.4
+  - name: enrich_project
+    type: function
+    cc: 28
+    flag: split
+    fan_out: 19
 - path: src/proxym/dashboard/components/diagnostics.jsx
   lines: 149
   classes: 0
@@ -2311,7 +2314,7 @@ modules:
   classes: 8
   methods: 20
   cc_max: 17
-  inbound_deps: 7
+  inbound_deps: 8
   exports:
   - name: CreateTicketReq
     type: class
@@ -2398,16 +2401,13 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/setup.jsx
-  lines: 554
+  lines: 531
   classes: 0
-  methods: 27
+  methods: 22
   cc_max: 17
   inbound_deps: 0
   exports:
   - name: useState
-    type: function
-    cc: 1
-  - name: useEffect
     type: function
     cc: 1
   - name: useMemo
@@ -2416,23 +2416,14 @@ modules:
   - name: EMPTY_COMPLETED
     type: function
     cc: 1
-  - name: raw
+  - name: config
     type: function
     cc: 2
-  - name: parsed
-    type: function
-    cc: 5
-  - name: parsedValues
-    type: function
-    cc: 5
   - name: SetupPanel
     type: function
     cc: 17
     flag: split
-    fan_out: 21
-  - name: persisted
-    type: function
-    cc: 1
+    fan_out: 20
   - name: checkedCount
     type: function
     cc: 1
@@ -2493,9 +2484,9 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 393
+  lines: 378
   classes: 0
-  methods: 62
+  methods: 60
   cc_max: 17
   inbound_deps: 0
   exports:
@@ -2532,24 +2523,18 @@ modules:
   - name: l
     type: function
     cc: 2
-  - name: DASHBOARD_THEME_STORAGE_KEY
-    type: function
-    cc: 7
   - name: normalizeDashboardTheme
     type: function
-    cc: 7
+    cc: 4
   - name: getInitialDashboardTheme
     type: function
-    cc: 7
-  - name: storedTheme
-    type: function
-    cc: 2
+    cc: 4
   - name: prefersDark
     type: function
     cc: 1
   - name: applyDashboardTheme
     type: function
-    cc: 6
+    cc: 4
   - name: normalizedTheme
     type: function
     cc: 3
@@ -2779,15 +2764,15 @@ modules:
     cc: 15
     flag: split
 - path: src/proxym/api/_diag_agent.py
-  lines: 221
+  lines: 230
   classes: 0
-  methods: 3
+  methods: 5
   cc_max: 14
   inbound_deps: 1
   exports:
   - name: check_copilot_conflict
     type: function
-    cc: 11
+    cc: 10
     fan_out: 10
   - name: check_agent_setup
     type: function
@@ -2796,17 +2781,6 @@ modules:
   - name: test_agent_completion
     type: function
     cc: 6
-    fan_out: 15
-- path: src/proxym/api/_diag_roo.py
-  lines: 81
-  classes: 0
-  methods: 1
-  cc_max: 14
-  inbound_deps: 2
-  exports:
-  - name: check_roo_cline_config
-    type: function
-    cc: 14
     fan_out: 15
 - path: src/proxym/api/_diag_vscode.py
   lines: 143
@@ -3076,6 +3050,16 @@ modules:
   methods: 3
   cc_max: 13
   inbound_deps: 2
+- path: src/proxym/api/_diag_roo.py
+  lines: 115
+  classes: 0
+  methods: 4
+  cc_max: 12
+  inbound_deps: 2
+  exports:
+  - name: check_roo_cline_config
+    type: function
+    cc: 12
 - path: src/proxym/cli/tickets.py
   lines: 307
   classes: 0
@@ -3751,7 +3735,7 @@ modules:
     cc: 10
     fan_out: 13
 - path: src/proxym/api/_diag_proxy.py
-  lines: 62
+  lines: 63
   classes: 0
   methods: 1
   cc_max: 10
@@ -3760,7 +3744,7 @@ modules:
   - name: check_llm_proxy
     type: function
     cc: 10
-    fan_out: 13
+    fan_out: 14
 - path: src/proxym/api/console.py
   lines: 177
   classes: 0
@@ -3779,6 +3763,43 @@ modules:
   - name: vm_console
     type: function
     cc: 3
+- path: src/proxym/cli/_groups/projects_ctl.py
+  lines: 286
+  classes: 0
+  methods: 11
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: project
+    type: function
+    cc: 1
+  - name: project_list
+    type: function
+    cc: 6
+    fan_out: 12
+  - name: project_add
+    type: function
+    cc: 8
+    fan_out: 13
+  - name: project_scan
+    type: function
+    cc: 3
+    fan_out: 11
+  - name: project_show
+    type: function
+    cc: 8
+    fan_out: 10
+  - name: project_update
+    type: function
+    cc: 5
+    fan_out: 12
+  - name: project_remove
+    type: function
+    cc: 2
+  - name: project_task
+    type: function
+    cc: 3
+    fan_out: 11
 - path: src/proxym/cli/observability.py
   lines: 147
   classes: 0
@@ -3970,41 +3991,6 @@ modules:
     - name: _load_overrides
       cc: 10
       fan_out: 10
-- path: utils/validation_common.py
-  lines: 206
-  classes: 0
-  methods: 9
-  cc_max: 10
-  inbound_deps: 1
-  exports:
-  - name: validate_jsx_component
-    type: function
-    cc: 10
-  - name: count_complexity
-    type: function
-    cc: 6
-  - name: print_validation_header
-    type: function
-    cc: 1
-  - name: print_component_validation
-    type: function
-    cc: 5
-  - name: print_complexity_analysis
-    type: function
-    cc: 4
-  - name: print_class_validation
-    type: function
-    cc: 5
-  - name: print_summary_footer
-    type: function
-    cc: 1
-  - name: run_validation
-    type: function
-    cc: 9
-    fan_out: 12
-  - name: run_validation_main
-    type: function
-    cc: 1
 - path: src/proxym/api/context_api.py
   lines: 152
   classes: 0
@@ -4312,39 +4298,6 @@ modules:
     type: function
     cc: 8
     fan_out: 12
-- path: src/proxym/cli/_groups/projects_ctl.py
-  lines: 202
-  classes: 0
-  methods: 7
-  cc_max: 8
-  inbound_deps: 0
-  exports:
-  - name: project
-    type: function
-    cc: 1
-  - name: project_list
-    type: function
-    cc: 6
-    fan_out: 12
-  - name: project_add
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: project_scan
-    type: function
-    cc: 3
-    fan_out: 11
-  - name: project_show
-    type: function
-    cc: 8
-    fan_out: 10
-  - name: project_remove
-    type: function
-    cc: 2
-  - name: project_task
-    type: function
-    cc: 7
-    fan_out: 13
 - path: src/proxym/cli/accounts.py
   lines: 124
   classes: 0
@@ -4706,6 +4659,88 @@ modules:
   - name: formatSize
     type: function
     cc: 4
+- path: src/proxym/domain/events.py
+  lines: 254
+  classes: 14
+  methods: 11
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: DomainEvent
+    type: class
+    cc_avg: 2.0
+  - name: ProjectCreated
+    type: class
+    cc_avg: 0.0
+  - name: ProjectUpdated
+    type: class
+    cc_avg: 0.0
+  - name: ProjectRemoved
+    type: class
+    cc_avg: 0.0
+  - name: ProjectScanned
+    type: class
+    cc_avg: 0.0
+  - name: TaskCreated
+    type: class
+    cc_avg: 0.0
+  - name: TaskAssigned
+    type: class
+    cc_avg: 0.0
+  - name: TaskCompleted
+    type: class
+    cc_avg: 0.0
+  - name: TaskFailed
+    type: class
+    cc_avg: 0.0
+  - name: MCPToolInvoked
+    type: class
+    cc_avg: 0.0
+  - name: MCPServerRegistered
+    type: class
+    cc_avg: 0.0
+  - name: ValidationRequested
+    type: class
+    cc_avg: 0.0
+  - name: ValidationCompleted
+    type: class
+    cc_avg: 0.0
+  - name: EventStore
+    type: class
+    cc_avg: 3.4
+    methods:
+    - name: _load
+      cc: 6
+      fan_out: 11
+- path: src/proxym/mcp/_tools_vallm.py
+  lines: 341
+  classes: 3
+  methods: 9
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: ValidateCodeReq
+    type: class
+    cc_avg: 0.0
+  - name: ValidateSyntaxReq
+    type: class
+    cc_avg: 0.0
+  - name: ValidateSecurityReq
+    type: class
+    cc_avg: 0.0
+  - name: tool_validate_syntax
+    type: function
+    cc: 3
+  - name: tool_validate_imports
+    type: function
+    cc: 3
+  - name: tool_validate_security
+    type: function
+    cc: 3
+  - name: tool_validate_code
+    type: function
+    cc: 7
+    fan_out: 14
 - path: src/proxym/observability/watchdog.py
   lines: 211
   classes: 1
@@ -5183,6 +5218,40 @@ modules:
   methods: 1
   cc_max: 4
   inbound_deps: 1
+- path: src/proxym/api/observability_api.py
+  lines: 111
+  classes: 1
+  methods: 8
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: RepairRequest
+    type: class
+    cc_avg: 0.0
+  - name: obs_logs
+    type: function
+    cc: 1
+  - name: obs_errors
+    type: function
+    cc: 1
+  - name: obs_health_events
+    type: function
+    cc: 1
+  - name: obs_health_summary
+    type: function
+    cc: 1
+  - name: obs_repair
+    type: function
+    cc: 3
+  - name: obs_repair_from_logs
+    type: function
+    cc: 2
+  - name: obs_repair_history
+    type: function
+    cc: 1
+  - name: obs_domain_events
+    type: function
+    cc: 4
 - path: src/proxym/dashboard/_costs.py
   lines: 65
   classes: 0
@@ -5199,12 +5268,63 @@ modules:
   - name: list_tools
     type: function
     cc: 4
+- path: src/proxym/dashboard/_events_sse.py
+  lines: 101
+  classes: 0
+  methods: 2
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: events_stream
+    type: function
+    cc: 2
+    fan_out: 17
+- path: src/proxym/dashboard/_projects_api.py
+  lines: 237
+  classes: 3
+  methods: 14
+  cc_max: 4
+  inbound_deps: 3
+  exports:
+  - name: AddProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: ScanReq
+    type: class
+    cc_avg: 0.0
+  - name: list_projects
+    type: function
+    cc: 1
+  - name: get_project
+    type: function
+    cc: 2
+  - name: add_project
+    type: function
+    cc: 2
+  - name: update_project
+    type: function
+    cc: 2
+  - name: remove_project
+    type: function
+    cc: 2
+  - name: scan_directory
+    type: function
+    cc: 1
+  - name: project_tickets
+    type: function
+    cc: 1
+  - name: create_project_ticket
+    type: function
+    cc: 4
 - path: src/proxym/dashboard/components/diagnostics/helpers.jsx
   lines: 22
   classes: 0
   methods: 4
   cc_max: 4
-  inbound_deps: 4
+  inbound_deps: 5
   exports:
   - name: cls
     type: function
@@ -5323,6 +5443,25 @@ modules:
   methods: 1
   cc_max: 4
   inbound_deps: 3
+- path: src/proxym/domain/bus.py
+  lines: 145
+  classes: 4
+  methods: 6
+  cc_max: 4
+  inbound_deps: 0
+  exports:
+  - name: Command
+    type: class
+    cc_avg: 0.0
+  - name: Query
+    type: class
+    cc_avg: 0.0
+  - name: CommandBus
+    type: class
+    cc_avg: 2.3
+  - name: QueryBus
+    type: class
+    cc_avg: 2.0
 - path: src/proxym/mcp/_tools_tickets.py
   lines: 198
   classes: 3
@@ -5427,37 +5566,6 @@ modules:
   - name: _InfraMixin
     type: class
     cc_avg: 3.2
-- path: src/proxym/api/observability_api.py
-  lines: 81
-  classes: 1
-  methods: 7
-  cc_max: 3
-  inbound_deps: 0
-  exports:
-  - name: RepairRequest
-    type: class
-    cc_avg: 0.0
-  - name: obs_logs
-    type: function
-    cc: 1
-  - name: obs_errors
-    type: function
-    cc: 1
-  - name: obs_health_events
-    type: function
-    cc: 1
-  - name: obs_health_summary
-    type: function
-    cc: 1
-  - name: obs_repair
-    type: function
-    cc: 3
-  - name: obs_repair_from_logs
-    type: function
-    cc: 2
-  - name: obs_repair_history
-    type: function
-    cc: 1
 - path: src/proxym/cli/utils/cmd_sessions_list.py
   lines: 46
   classes: 0
@@ -5514,7 +5622,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 30
+  inbound_deps: 32
   exports:
   - name: Settings
     type: class
@@ -5818,6 +5926,25 @@ modules:
   methods: 1
   cc_max: 2
   inbound_deps: 2
+- path: src/proxym/domain/setup.py
+  lines: 94
+  classes: 0
+  methods: 4
+  cc_max: 2
+  inbound_deps: 4
+  exports:
+  - name: get_event_store
+    type: function
+    cc: 2
+  - name: get_command_bus
+    type: function
+    cc: 2
+  - name: get_query_bus
+    type: function
+    cc: 2
+  - name: reset_buses
+    type: function
+    cc: 1
 - path: src/proxym/mcp/_tools_accounts.py
   lines: 71
   classes: 1
@@ -6101,76 +6228,6 @@ modules:
   - name: detect_chromium_profiles
     type: function
     cc: 1
-- path: utils/main.py
-  lines: 25
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 6
-  exports:
-  - name: create_validation_main
-    type: function
-    cc: 1
-- path: validate_dispatch_table_refactoring.py
-  lines: 39
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 1
-- path: validate_human_task_refactoring.py
-  lines: 39
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 1
-- path: validate_refactoring.py
-  lines: 37
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 1
-- path: validate_tasks_panel_refactoring.py
-  lines: 39
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 1
-- path: validate_tool_health_refactoring.py
-  lines: 39
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 1
-- path: validate_tools_panel_refactoring.py
-  lines: 38
-  classes: 0
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: main
-    type: function
-    cc: 1
 - path: frontend/proxym-dashboard.jsx
   lines: 6
   classes: 0
@@ -6286,11 +6343,11 @@ modules:
     type: function
     cc: 0
 - path: services/vscode/entrypoint.sh
-  lines: 333
+  lines: 365
   classes: 0
   methods: 1
   cc_max: 0
-  inbound_deps: 16
+  inbound_deps: 15
   exports:
   - name: print
     type: function
@@ -6326,7 +6383,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/dashboard/__init__.py
-  lines: 35
+  lines: 37
   classes: 0
   methods: 0
   cc_max: 0
@@ -6355,6 +6412,81 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: src/proxym/domain/__init__.py
+  lines: 26
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: src/proxym/domain/commands/__init__.py
+  lines: 23
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: src/proxym/domain/commands/project_commands.py
+  lines: 69
+  classes: 4
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: AddProjectCommand
+    type: class
+    cc_avg: 0.0
+  - name: UpdateProjectCommand
+    type: class
+    cc_avg: 0.0
+  - name: RemoveProjectCommand
+    type: class
+    cc_avg: 0.0
+  - name: ScanDirectoryCommand
+    type: class
+    cc_avg: 0.0
+- path: src/proxym/domain/commands/task_commands.py
+  lines: 39
+  classes: 3
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: CreateTaskCommand
+    type: class
+    cc_avg: 0.0
+  - name: AssignTaskCommand
+    type: class
+    cc_avg: 0.0
+  - name: CompleteTaskCommand
+    type: class
+    cc_avg: 0.0
+- path: src/proxym/domain/handlers/__init__.py
+  lines: 11
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: src/proxym/domain/queries/__init__.py
+  lines: 13
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: src/proxym/domain/queries/project_queries.py
+  lines: 29
+  classes: 3
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: ListProjectsQuery
+    type: class
+    cc_avg: 0.0
+  - name: GetProjectQuery
+    type: class
+    cc_avg: 0.0
+  - name: GetProjectTicketsQuery
+    type: class
+    cc_avg: 0.0
 - path: src/proxym/mcp/__init__.py
   lines: 24
   classes: 0
@@ -6362,7 +6494,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/mcp/self_server.py
-  lines: 46
+  lines: 50
   classes: 0
   methods: 0
   cc_max: 0
@@ -6398,12 +6530,6 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
-- path: utils/__init__.py
-  lines: 1
-  classes: 0
-  methods: 0
-  cc_max: 0
-  inbound_deps: 0
 hotspots:
 - name: TicketsPanel
   fan_out: 56
@@ -6420,6 +6546,9 @@ hotspots:
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
+- name: ProjectFormUnified
+  fan_out: 31
+  note: Orchestrates 31 calls
 - name: create_ticket
   fan_out: 29
   note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
@@ -6433,15 +6562,12 @@ hotspots:
 - name: QuickTaskCreator
   fan_out: 27
   note: Orchestrates 27 calls
-- name: TicketDispatchTable
-  fan_out: 27
-  note: 27-way dispatch
 refactoring:
   priorities:
-  - action: Split _enrich_project (CC=28 → target CC<10)
+  - action: Split enrich_project (CC=28 → target CC<10)
     impact: high
     effort: low
-    module: _projects_api.py
+    module: project_handler.py
   - action: Split _apply_runtime_health (CC=28 → target CC<10)
     impact: high
     effort: low
@@ -6486,18 +6612,18 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split ProjectCard (CC=28 → target CC<10)
+  - action: Split TicketCard (CC=42 → target CC<10)
     impact: high
     effort: low
-    module: projects.jsx
-  - action: Split QuickCreateProject (CC=61 → target CC<10)
+    module: tickets.jsx
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
     impact: high
     effort: low
-    module: projects.jsx
-  - action: Split ProjectEditForm (CC=52 → target CC<10)
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
     impact: high
     effort: low
-    module: projects.jsx
+    module: tickets.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -6516,6 +6642,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.5
-  critical: 174
-  lines: 53907
+  critical: 177
+  lines: 55288
   note: Automated analysis

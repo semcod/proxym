@@ -14,6 +14,7 @@ from unittest.mock import patch
 from fastapi.testclient import TestClient
 from playwright.async_api import async_playwright
 
+from proxym.dashboard._events_sse import _check_token
 from proxym.main import app
 
 
@@ -489,6 +490,15 @@ class TestDashboardRealEndpoints:
         data = response.json()
         assert "data" in data
         assert len(data["data"]) >= 1, "Should have at least one model"
+
+    def test_dashboard_events_stream_rejects_invalid_token(self, client):
+        """Dashboard SSE should reject an invalid token with 401."""
+        response = client.get("/dashboard/events/stream?token=definitely-wrong")
+        assert response.status_code == 401
+
+    def test_dashboard_events_stream_accepts_master_key(self):
+        """The SSE token check must accept the configured master key."""
+        assert _check_token(_get_master_key()) is True
 
     def test_dashboard_jsx_loadable(self, client):
         """/proxym-dashboard.jsx should load with Dashboard component."""

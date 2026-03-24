@@ -92,6 +92,22 @@ class ProjectScanned(DomainEvent):
 
 
 # ---------------------------------------------------------------------------
+# Setup checklist events
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class SetupStepToggled(DomainEvent):
+    """Emitted when a setup checklist step changes state."""
+    pass
+
+
+@dataclass(frozen=True)
+class SetupChecklistReset(DomainEvent):
+    """Emitted when the setup checklist is cleared."""
+    pass
+
+
+# ---------------------------------------------------------------------------
 # Task/Ticket events
 # ---------------------------------------------------------------------------
 
@@ -116,6 +132,40 @@ class TaskCompleted(DomainEvent):
 @dataclass(frozen=True)
 class TaskFailed(DomainEvent):
     """Emitted when a task execution fails."""
+    pass
+
+
+@dataclass(frozen=True)
+class TaskUpdated(DomainEvent):
+    """Emitted when a task/ticket is updated."""
+    pass
+
+
+@dataclass(frozen=True)
+class TaskDeleted(DomainEvent):
+    """Emitted when a task/ticket is deleted."""
+    pass
+
+
+# ---------------------------------------------------------------------------
+# Job events
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class JobDispatched(DomainEvent):
+    """Emitted when a job is dispatched to a tool."""
+    pass
+
+
+@dataclass(frozen=True)
+class JobCompleted(DomainEvent):
+    """Emitted when a job finishes successfully."""
+    pass
+
+
+@dataclass(frozen=True)
+class JobFailed(DomainEvent):
+    """Emitted when a job fails."""
     pass
 
 

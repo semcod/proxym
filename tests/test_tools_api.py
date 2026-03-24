@@ -8,7 +8,7 @@ from fastapi.testclient import TestClient
 from fastapi import FastAPI
 
 from proxym.dashboard._tickets_api import _tickets
-from proxym.dashboard.tickets import Ticket
+from proxym.dashboard.tickets import Ticket, TicketStatus, ToolAssignment
 from proxym.tools import ToolRegistry, ToolCategory
 from proxym.tools.adapters import ToolResult
 from proxym.tools.executor import ToolExecutor, JobStatus, ToolJob
@@ -29,6 +29,29 @@ def client():
     from proxym.dashboard.tools import router
     app.include_router(router, prefix="/dashboard")
     return TestClient(app)
+
+
+@pytest.fixture
+def dashboard_client():
+    app = FastAPI()
+    from proxym.dashboard._tickets_api import router as tickets_router
+    from proxym.dashboard.tools import router as tools_router
+
+    app.include_router(tickets_router, prefix="/dashboard")
+    app.include_router(tools_router, prefix="/dashboard")
+    return TestClient(app)
+
+
+def _make_job(job_id: str, status: str = "queued", project_dir: str = "/projects/proj-123"):
+    return SimpleNamespace(
+        id=job_id,
+        tool_name="aider",
+        mode="code",
+        model="claude-sonnet-4-6",
+        project_dir=project_dir,
+        prompt="Dispatch prompt for ticket",
+        status=JobStatus(status),
+    )
 
 
 # ── List tools ────────────────────────────────────────────
@@ -213,6 +236,126 @@ class TestDispatch:
         assert r.status_code == 200
         mock_default_project_dir.assert_called_once_with("proj-123")
         executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "", "", environment=None)
+
+
+class TestTicketAutoDispatch:
+    @patch("proxym.dashboard._tickets_api.get_tool_environment_snapshot", return_value=None)
+    @patch("proxym.dashboard._tickets_api._default_project_dir", return_value="/projects/proj-123")
+    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
+    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
+    def test_update_ticket_to_in_progress_auto_dispatches(
+        self,
+        mock_executor_get,
+        mock_registry_get,
+        mock_default_project_dir,
+        _mock_get_environment,
+        dashboard_client,
+    ):
+        mgr = _tickets()
+        ticket = mgr.create_ticket(Ticket(title="Auto dispatch ticket", project_id="proj-123"))
+        mgr.update_ticket(
+            ticket.id,
+            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="claude-sonnet-4-6").model_dump()},
+        )
+
+        tool = SimpleNamespace(name="aider")
+        registry = MagicMock()
+        registry.get_tool.return_value = tool
+        mock_registry_get.return_value = registry
+
+        executor = MagicMock()
+        executor.start = AsyncMock()
+        executor.enqueue.return_value = _make_job("job-auto-1")
+        executor.get_jobs_for_ticket.return_value = []
+        mock_executor_get.return_value = executor
+
+        r = dashboard_client.put(f"/dashboard/tickets/{ticket.id}", json={"status": "in_progress"})
+
+        assert r.status_code == 200
+        executor.start.assert_awaited_once()
+        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "claude-sonnet-4-6", environment={})
+        updated = _tickets().get_ticket(ticket.id)
+        assert updated.last_execution is not None
+        assert updated.last_execution.job_id == "job-auto-1"
+        assert updated.last_execution.tool == "aider"
+
+    @patch("proxym.dashboard._tickets_api.get_tool_environment_snapshot", return_value=None)
+    @patch("proxym.dashboard._tickets_api._default_project_dir", return_value="/projects/proj-123")
+    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
+    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
+    def test_assign_tool_to_in_progress_ticket_auto_dispatches(
+        self,
+        mock_executor_get,
+        mock_registry_get,
+        mock_default_project_dir,
+        _mock_get_environment,
+        dashboard_client,
+    ):
+        mgr = _tickets()
+        ticket = mgr.create_ticket(Ticket(title="Already in progress", status=TicketStatus.IN_PROGRESS, project_id="proj-123"))
+
+        tool = SimpleNamespace(name="aider")
+        registry = MagicMock()
+        registry.get_tool.return_value = tool
+        mock_registry_get.return_value = registry
+
+        executor = MagicMock()
+        executor.start = AsyncMock()
+        executor.enqueue.return_value = _make_job("job-auto-2")
+        executor.get_jobs_for_ticket.return_value = []
+        mock_executor_get.return_value = executor
+
+        r = dashboard_client.post(
+            f"/dashboard/tickets/{ticket.id}/assign",
+            json={"tool": "aider", "agent_mode": "code", "model": "claude-sonnet-4-6"},
+        )
+
+        assert r.status_code == 200
+        executor.start.assert_awaited_once()
+        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "claude-sonnet-4-6", environment={})
+        updated = _tickets().get_ticket(ticket.id)
+        assert updated.last_execution is not None
+        assert updated.last_execution.job_id == "job-auto-2"
+        assert updated.assigned_tool.tool == "aider"
+
+    @patch("proxym.dashboard._tickets_api.get_tool_environment_snapshot", return_value=None)
+    @patch("proxym.dashboard._tickets_api._default_project_dir", return_value="/projects/proj-123")
+    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
+    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
+    def test_auto_dispatch_skips_when_active_job_exists(
+        self,
+        mock_executor_get,
+        mock_registry_get,
+        mock_default_project_dir,
+        _mock_get_environment,
+        dashboard_client,
+    ):
+        mgr = _tickets()
+        ticket = mgr.create_ticket(Ticket(title="Busy ticket", status=TicketStatus.TODO, project_id="proj-123"))
+        mgr.update_ticket(
+            ticket.id,
+            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="claude-sonnet-4-6").model_dump()},
+        )
+
+        tool = SimpleNamespace(name="aider")
+        registry = MagicMock()
+        registry.get_tool.return_value = tool
+        mock_registry_get.return_value = registry
+
+        active_job = _make_job("job-active-1", status="running")
+        executor = MagicMock()
+        executor.start = AsyncMock()
+        executor.enqueue.return_value = _make_job("job-auto-3")
+        executor.get_jobs_for_ticket.return_value = [active_job]
+        mock_executor_get.return_value = executor
+
+        r = dashboard_client.put(f"/dashboard/tickets/{ticket.id}", json={"status": "in_progress"})
+
+        assert r.status_code == 200
+        executor.start.assert_not_called()
+        executor.enqueue.assert_not_called()
+        updated = _tickets().get_ticket(ticket.id)
+        assert updated.last_execution is None
 
 
 
