@@ -101,7 +101,7 @@ class TestToolRegistry:
         custom = ToolDefinition(name="my-tool", category=ToolCategory.CUSTOM, binary="mytool")
         r.register(custom)
         assert r.get_tool("my-tool") is not None
-        assert len(r.list_tools()) == 10  # 9 builtins + 1
+        assert len(r.list_tools()) == 15  # 14 builtins + 1
 
     def test_unregister(self):
         r = ToolRegistry.get()

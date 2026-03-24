@@ -75,7 +75,7 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-CLI="proxym --proxy $PROXYM_URL"
+CLI="/home/tom/github/wronai/proxy/.venv/bin/proxym --proxy $PROXYM_URL"
 LOG_FILE="$PROJECT_DIR/.proxym/run.log"
 
 # ── Trap for graceful shutdown ────────────────────────────────────────────────

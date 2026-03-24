@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 223
-- **Lines**: 58595
-- **Functions**: 2147
+- **Lines**: 58850
+- **Functions**: 2151
 - **Classes**: 213
 - **Avg CC**: 4.6
-- **Critical (CC≥10)**: 208
+- **Critical (CC≥10)**: 209
 
 ## Architecture
 
@@ -269,16 +269,16 @@
 - `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 332L, 19 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 1219L, 44 functions)
+### src/proxym/tools/ (3 files, 1293L, 44 functions)
 
 - `executor.py` — 426L, 18 methods, CC↑25
 - `startup.py` — 221L, 7 methods, CC↑18
-- `__init__.py` — 572L, 19 methods, CC↑10
+- `__init__.py` — 646L, 19 methods, CC↑10
 
-### src/proxym/tools/adapters/ (14 files, 934L, 23 functions)
+### src/proxym/tools/adapters/ (14 files, 1097L, 27 functions)
 
-- `_llm_fallback.py` — 241L, 3 methods, CC↑13
-- `_base.py` — 177L, 3 methods, CC↑7
+- `_llm_fallback.py` — 389L, 5 methods, CC↑18
+- `_base.py` — 177L, 5 methods, CC↑8
 - `_shell.py` — 96L, 2 methods, CC↑7
 - `_vscode.py` — 113L, 3 methods, CC↑7
 - `_aider.py` — 37L, 1 methods, CC↑5
@@ -453,11 +453,11 @@
 | 3 | Split useDashboardData (CC=28 → target CC<10) | high | low |
 | 4 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
 | 5 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 6 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 7 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 8 | Split ToolCard (CC=26 → target CC<10) | high | low |
-| 9 | Split JobRow (CC=35 → target CC<10) | high | low |
-| 10 | Split JobDetailsPanel (CC=77 → target CC<10) | high | low |
+| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
+| 7 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 8 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
+| 9 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
+| 10 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
 
 ## Context for LLM
 

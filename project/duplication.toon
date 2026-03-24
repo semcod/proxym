@@ -1,12 +1,12 @@
-# redup/duplication | 2 groups | 148f 23474L | 2026-03-24
+# redup/duplication | 2 groups | 148f 23646L | 2026-03-24
 
 SUMMARY:
   files_scanned: 148
-  total_lines:   23474
+  total_lines:   23646
   dup_groups:    2
   dup_fragments: 4
   saved_lines:   16
-  scan_ms:       3671
+  scan_ms:       7385
 
 DUPLICATES[2] (ranked by impact):
   [7b6715420dcc0c00]   STRU  cmd_sessions_list  L=10 N=2 saved=10 sim=1.00

@@ -1,4 +1,4 @@
-# proxy/flow | 2205 func | 12 pipelines | 15 hub-types | 2026-03-24
+# proxy/flow | 2209 func | 12 pipelines | 15 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:11, IO:1):
   Src [Core]: str → T
@@ -44,36 +44,6 @@ PIPELINES[12] (Core:11, IO:1):
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
               PURITY: 4/8 pure  BOTTLENECK: receive_delta(CC=9)
-
-  Src [Core]: ? → T
-              → get_setup_state() → dict[str, Any]      CC=1    pure ▶
-              → _qry_bus()                              CC=1    pure
-              → get_query_bus() → QueryBus              CC=2    mutation
-              → _get_registry()                         CC=4    mutation
-              → _seed_workspace_project(registry) → None CC=8    mutation
-              → get_settings() → Settings               CC=1    mutation
-              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
-
-  Src [Core]: str → T
-              → toggle_setup_step(step_id:str, req:ToggleSetupStepReq | None) → dict[str, Any] CC=3    pure ▶
-              → _cmd_bus()                              CC=1    pure
-              → get_command_bus() → CommandBus          CC=2    mutation
-              → _get_registry()                         CC=4    mutation
-              → _seed_workspace_project(registry) → None CC=8    mutation
-              → get_settings() → Settings               CC=1    mutation
-              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
-
-  Src [Core]: ? → T
-              → reset_setup() → dict[str, Any]          CC=2    pure ▶
-              → _cmd_bus()                              CC=1    pure
-              → get_command_bus() → CommandBus          CC=2    mutation
-              → _get_registry()                         CC=4    mutation
-              → _seed_workspace_project(registry) → None CC=8    mutation
-              → get_settings() → Settings               CC=1    mutation
-              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
 
   Src [Core]: str | None → T
               → list_projects(status:str | None, source_type:str | None) → list[dict[str, Any]] CC=1    pure ▶
@@ -125,6 +95,36 @@ PIPELINES[12] (Core:11, IO:1):
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
               PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
 
+  Src [Core]: str → T
+              → project_tickets(project_id:str) → list[dict[str, Any]] CC=1    pure ▶
+              → _qry_bus()                              CC=1    pure
+              → get_query_bus() → QueryBus              CC=2    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
+
+  Src [Core]: str → T
+              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
+              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], context_files:list[str], depends_on:list[str], estimated_hours:float, tool:str | None) CC=18   pure  !!
+              → _default_project_dir(project_id:str | None) → str CC=6    pure
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 4/7 pure  BOTTLENECK: create_ticket(CC=18)
+
+  Src [Core]: ? → T
+              → get_setup_state() → dict[str, Any]      CC=1    pure ▶
+              → _qry_bus()                              CC=1    pure
+              → get_query_bus() → QueryBus              CC=2    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
+
 
 TRANSFORMS (fan-out ≥10):
   TicketsPanel()                                          fan=56   !! mutation-heavy
@@ -138,8 +138,8 @@ TRANSFORMS (fan-out ≥10):
   DiagnosticsPanel()                                      fan=30   !! mutation-heavy
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
-  TicketDispatchTable()                                   fan=27   !! side-effects
   QuickTaskCreator()                                      fan=27   !! side-effects
+  TicketDispatchTable()                                   fan=27   !! side-effects
   ToolHealthPanelRefactored()                             fan=27   !! side-effects
   ToolHealthPanel()                                       fan=26   !! side-effects
 
@@ -258,105 +258,6 @@ CONTRACTS:
 
     update_project(project_id:str, req:UpdateProjectReq) → dict[str, Any]
       IN:  project_id:str, req:UpdateProjectReq
-      OUT: dict[str, Any]
-
-    _cmd_bus()
-      IN:  ()
-      OUT: None
-
-    get_command_bus() → CommandBus
-      IN:  ()
-      OUT: CommandBus
-      SIDE-EFFECT: global(_command_bus)
-
-    _get_registry()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: global(_registry)
-
-    _seed_workspace_project(registry) → None
-      IN:  registry
-      OUT: None
-      SIDE-EFFECT: pure
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
-      IN:  instance_var:T | None, instance_class:Type[T]
-      OUT: T
-
-  Pipeline: Src
-    get_setup_state() → dict[str, Any]
-      IN:  ()
-      OUT: dict[str, Any]
-
-    _qry_bus()
-      IN:  ()
-      OUT: None
-
-    get_query_bus() → QueryBus
-      IN:  ()
-      OUT: QueryBus
-      SIDE-EFFECT: global(_query_bus)
-
-    _get_registry()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: global(_registry)
-
-    _seed_workspace_project(registry) → None
-      IN:  registry
-      OUT: None
-      SIDE-EFFECT: pure
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
-      IN:  instance_var:T | None, instance_class:Type[T]
-      OUT: T
-
-  Pipeline: Src
-    toggle_setup_step(step_id:str, req:ToggleSetupStepReq | None) → dict[str, Any]
-      IN:  step_id:str, req:ToggleSetupStepReq | None
-      OUT: dict[str, Any]
-
-    _cmd_bus()
-      IN:  ()
-      OUT: None
-
-    get_command_bus() → CommandBus
-      IN:  ()
-      OUT: CommandBus
-      SIDE-EFFECT: global(_command_bus)
-
-    _get_registry()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: global(_registry)
-
-    _seed_workspace_project(registry) → None
-      IN:  registry
-      OUT: None
-      SIDE-EFFECT: pure
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
-      IN:  instance_var:T | None, instance_class:Type[T]
-      OUT: T
-
-  Pipeline: Src
-    reset_setup() → dict[str, Any]
-      IN:  ()
       OUT: dict[str, Any]
 
     _cmd_bus()
@@ -552,31 +453,130 @@ CONTRACTS:
       IN:  instance_var:T | None, instance_class:Type[T]
       OUT: T
 
+  Pipeline: Src
+    project_tickets(project_id:str) → list[dict[str, Any]]
+      IN:  project_id:str
+      OUT: list[dict[str, Any]]
 
-DATA_TYPES (by cross-function usage) [893 annotated, 68 inferred / 2205 functions]:
-  str                  consumed:481 produced:75   !! HUB-TYPE → split interface
+    _qry_bus()
+      IN:  ()
+      OUT: None
+
+    get_query_bus() → QueryBus
+      IN:  ()
+      OUT: QueryBus
+      SIDE-EFFECT: global(_query_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
+      IN:  project_id:str, req:dict[str, Any]
+      OUT: dict[str, Any]
+
+    create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], context_files:list[str], depends_on:list[str], estimated_hours:float, tool:str | None)
+      IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], context_files:list[str], depends_on:list[str], estimated_hours:float, tool:str | None
+      OUT: None
+      SMELL: CC=18 → split
+
+    _default_project_dir(project_id:str | None) → str
+      IN:  project_id:str | None
+      OUT: str
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    get_setup_state() → dict[str, Any]
+      IN:  ()
+      OUT: dict[str, Any]
+
+    _qry_bus()
+      IN:  ()
+      OUT: None
+
+    get_query_bus() → QueryBus
+      IN:  ()
+      OUT: QueryBus
+      SIDE-EFFECT: global(_query_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+
+DATA_TYPES (by cross-function usage) [897 annotated, 68 inferred / 2209 functions]:
+  str                  consumed:485 produced:76   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:40  produced:157  !! HUB-TYPE → split interface
   str | None           consumed:121 produced:14   !! HUB-TYPE → split interface
   bool                 consumed:21  produced:46   !! HUB-TYPE → split interface
   int                  consumed:55  produced:5    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:50 
   click.Context        consumed:54  produced:0    !! HUB-TYPE → split interface
-  list[str]            consumed:24  produced:27   !! HUB-TYPE → split interface
+  list[str]            consumed:24  produced:28   !! HUB-TYPE → split interface
   dict                 consumed:27  produced:16   !! HUB-TYPE → split interface
-  Path                 consumed:30  produced:1    !! HUB-TYPE → split interface
   float                consumed:28  produced:3    !! HUB-TYPE → split interface
+  Path                 consumed:30  produced:1    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   list[str] | None     consumed:20  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:10  produced:8    !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   dict[str, Any] | None consumed:4   produced:10 
-  Ticket               consumed:9   produced:3  
-  dict[str, str]       consumed:6   produced:6  
+  dict[str, str]       consumed:6   produced:7  
   Request              consumed:12  produced:0    !! HUB-TYPE → split interface
+  Ticket               consumed:9   produced:3  
 
   HUB TYPES (consumed ≥10):
-    str → 481 consumers → split into:
+    str → 485 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 40 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -592,9 +592,9 @@ DATA_TYPES (by cross-function usage) [893 annotated, 68 inferred / 2205 function
       - (analyze consumers to suggest sub-interfaces)
     dict → 27 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    Path → 30 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     float → 28 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    Path → 30 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -608,10 +608,10 @@ DATA_TYPES (by cross-function usage) [893 annotated, 68 inferred / 2205 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, main, install_voice_deps, main, web_cmd, config_set, config_get, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
-  Cache:     ct, get, post, put, del, r, stored_list, apiCall, r, _callLLM
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, shared_accounts, shared_vms, Environment._vm_target_label
-  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
+  IO:        main, web_cmd, config_set, config_get, main, install_voice_deps, main, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
+  Cache:     ct, get, post, put, del, stored_list, r, apiCall, r, _callLLM
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts
+  Pure:      cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd, fix_cmd
 
   PIPELINE PURITY:
     Src             ██░░ 62% pure
@@ -624,5 +624,5 @@ SIDE_EFFECTS:
     Src             █░░░ 42% pure
     Src             █░░░ 42% pure
     Src             █░░░ 42% pure
-    Src             █░░░ 42% pure
+    Src             ██░░ 57% pure
     Src             █░░░ 42% pure
