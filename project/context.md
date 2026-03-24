@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 223
-- **Lines**: 59136
-- **Functions**: 2151
-- **Classes**: 213
+- **Lines**: 59525
+- **Functions**: 2155
+- **Classes**: 214
 - **Avg CC**: 4.6
-- **Critical (CC≥10)**: 209
+- **Critical (CC≥10)**: 214
 
 ## Architecture
 
@@ -77,12 +77,12 @@
 - `_client.py` — 47L, 4 methods, CC↑9
 - _11 more files_
 
-### src/proxym/cli/_groups/ (13 files, 1354L, 74 functions)
+### src/proxym/cli/_groups/ (13 files, 1448L, 75 functions)
 
 - `projects_ctl.py` — 286L, 11 methods, CC↑10
+- `tickets_ctl.py` — 319L, 15 methods, CC↑10
+- `tools_ctl.py` — 165L, 6 methods, CC↑10
 - `do_ctl.py` — 182L, 8 methods, CC↑8
-- `tickets_ctl.py` — 251L, 14 methods, CC↑7
-- `tools_ctl.py` — 139L, 6 methods, CC↑6
 - `_shared.py` — 84L, 7 methods, CC↑2
 - _8 more files_
 
@@ -98,13 +98,13 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (15 files, 3509L, 192 functions)
+### src/proxym/dashboard/ (15 files, 3595L, 193 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
-- `_tickets_api.py` — 679L, 25 methods, CC↑18
+- `_tickets_api.py` — 764L, 26 methods, CC↑18
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
-- `users.py` — 928L, 58 methods, CC↑13
+- `users.py` — 929L, 58 methods, CC↑13
 - _10 more files_
 
 ### src/proxym/dashboard/components/ (21 files, 10127L, 693 functions)
@@ -171,10 +171,10 @@
 
 - `useDashboardData.js` — 446L, 70 methods, CC↑28
 
-### src/proxym/dashboard/tickets/ (4 files, 1043L, 64 functions)
+### src/proxym/dashboard/tickets/ (4 files, 1045L, 64 functions)
 
 - `_manager.py` — 464L, 34 methods, CC↑22
-- `_models.py` — 247L, 4 methods, CC↑12
+- `_models.py` — 249L, 4 methods, CC↑12
 - `TicketManagerRefactored.py` — 296L, 26 methods, CC↑10
 - `__init__.py` — 36L, 0 methods, CC↑0
 
@@ -182,13 +182,13 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1239L, 48 functions)
+### src/proxym/dashboard/tools/ (10 files, 1357L, 50 functions)
 
+- `_dispatch.py` — 214L, 4 methods, CC↑21
 - `_health.py` — 217L, 6 methods, CC↑21
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
 - `_autofix.py` — 243L, 5 methods, CC↑12
 - `_queue.py` — 205L, 8 methods, CC↑12
-- `_dispatch.py` — 96L, 2 methods, CC↑11
 - _5 more files_
 
 ### src/proxym/dashboard/tools/utils/ (3 files, 56L, 4 functions)
@@ -400,6 +400,7 @@
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
+- **dispatch_dry_run** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=5.5)
   - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
@@ -409,6 +410,7 @@
 - **useEffect** (function, CC=19) ⚠ split
 - **useCallback** (function, CC=19) ⚠ split
 - **Dashboard** (function, CC=19) ⚠ split
+- **export_tickets** (function, CC=16) ⚠ split
 - **create_ticket** (function, CC=18) ⚠ split
 - **ToolStartupOrchestrator** (class, CC̄=5.0)
   - `_probe_tool` CC=18 ⚠ split

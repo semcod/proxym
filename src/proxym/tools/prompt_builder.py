@@ -45,6 +45,11 @@ def build_prompt(
         if context_blocks:
             sections.append("\n## Context files\n" + "\n\n".join(context_blocks))
 
+    # Dependencies
+    if ticket.depends_on:
+        dep_list = "\n".join(f"- {ticket_id}" for ticket_id in ticket.depends_on)
+        sections.append(f"\n## Dependencies\n{dep_list}")
+
     # Tags
     if ticket.tags:
         sections.append(f"\nTags: {', '.join(ticket.tags)}")

@@ -711,7 +711,8 @@ class UserManager:
         self._git_sync_meta: dict[str, Any] = {}
         self._persist_path = persist_path
         self._store = SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
-        if persist_path and persist_path.exists():
+        # Handle both Path objects and string paths (e.g., ":memory:")
+        if persist_path and (persist_path.exists() if hasattr(persist_path, 'exists') else persist_path != ":memory:"):
             self._load()
         if not self.users and not self._git_sync_meta.get("last_sync_at"):
             # First-ever run with empty DB: seed from git config (cheap)

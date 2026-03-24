@@ -29,6 +29,11 @@ def clear_settings_cache():
     """Clear settings cache and dashboard singletons before each test."""
     import proxym.config
     proxym.config._settings = None
+    
+    # Override storage path for tests to use in-memory database
+    import proxym.storage
+    proxym.storage.DEFAULT_SQLITE_PATH = ":memory:"
+    
     # Reset dashboard singletons to prevent state leaking between test files
     import proxym.dashboard._tickets_api as tickets_mod
     import proxym.dashboard._shared as shared_mod

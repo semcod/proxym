@@ -156,7 +156,21 @@ class TicketManager:
         milestone = (
             self.get_milestone(sprint.milestone_id) if sprint and sprint.milestone_id else None
         )
+        project_name = ""
+        project_path = ""
+        if ticket.project_id:
+            try:
+                from proxym.dashboard._projects_api import _get_registry
+
+                project = _get_registry().get(ticket.project_id)
+                if project:
+                    project_name = project.name or ""
+                    project_path = project.local_path or project.source_path or ""
+            except Exception:
+                pass
         return {
+            "project_name": project_name,
+            "project_path": project_path,
             "sprint_name": sprint.name if sprint else "",
             "sprint_status": sprint.status.value if sprint else "",
             "milestone_id": sprint.milestone_id if sprint else "",

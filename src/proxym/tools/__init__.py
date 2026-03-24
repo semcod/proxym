@@ -232,7 +232,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.TEST_RUN, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="openai/claude-sonnet",
         modes=["code", "architect", "ask"],
         instances=[
             _host_instance("aider", "Run the aider CLI directly on the host."),

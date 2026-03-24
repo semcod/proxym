@@ -47,11 +47,43 @@ for _name, _handler, _help, _arg in [
 @click.option("--sprint", default=None, help="Filter by sprint ID")
 @click.option("--priority", default=None, help="Filter by priority (critical, high, medium, low)")
 @click.option("--tag", default=None, help="Filter by tag")
+@click.option("--project", default=None, help="Filter by project name or ID")
 @click.pass_context
-def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag):
+def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag, project):
     """List tickets."""
-    args = _make_args(ctx, status=status, tool=tool, sprint=sprint, priority=priority, tag=tag)
-    cmd_ticket_list(args)
+    from proxym.cli._client import make_client
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    params = {}
+    if status:
+        params["status"] = status
+    if tool:
+        params["tool"] = tool
+    if sprint:
+        params["sprint_id"] = sprint
+    if priority:
+        params["priority"] = priority
+    if tag:
+        params["tag"] = tag
+    if project:
+        # Try as project_id first, then as project_name
+        params["project_id"] = project
+    r = c.get("/dashboard/tickets", params=params)
+    data = r.json()
+    if print_json_if_yaml(args, data):
+        return
+    tickets = data.get("tickets", [])
+    click.echo(f"\n  Tickets ({len(tickets)})\n")
+    if not tickets:
+        click.echo("  No tickets found.\n")
+        return
+    for t in tickets:
+        status_icon = {"todo": "○", "in_progress": "◐", "done": "●", "blocked": "⊘"}.get(
+            t.get("status", ""), "?"
+        )
+        prio = t.get("priority", "?")[:1].upper()
+        task = t.get("task", t.get("title", "Untitled"))[:40]
+        click.echo(f"  {status_icon} {t['id']:<12s} [{prio}] {task}")
 
 
 @ticket.command(name="add")
@@ -112,6 +144,7 @@ def ticket_create(
     ctx: click.Context, title, description, type, priority, sprint, tags, files, hours
 ):
     """Create a new ticket (legacy — prefer 'ticket add')."""
+    click.echo(click.style("  ⚠ Warning: 'ticket create' is deprecated. Use 'ticket add' instead.", fg="yellow"))
     args = _make_args(
         ctx,
         title=title,
@@ -189,6 +222,41 @@ def ticket_dedup(ctx: click.Context, execute: bool):
     """Find and remove duplicate tickets (dry run by default)."""
     args = _make_args(ctx, dry_run=not execute)
     cmd_ticket_dedup(args)
+
+
+@ticket.command(name="export")
+@click.option("--format", "fmt", default="markdown", type=click.Choice(["markdown", "json"]), help="Export format")
+@click.option("--status", default=None, help="Filter by status")
+@click.option("--project", default=None, help="Filter by project name or ID")
+@click.option("--output", "-o", default=None, help="Output file (default: stdout)")
+@click.pass_context
+def ticket_export(ctx: click.Context, fmt: str, status: str | None, project: str | None, output: str | None):
+    """Export tickets to markdown or JSON."""
+    from proxym.cli._client import make_client
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+
+    params = {"format": fmt}
+    if status:
+        params["status"] = status
+    if project:
+        params["project_name"] = project
+
+    r = c.get("/dashboard/tickets/export", params=params)
+    data = r.json()
+
+    if fmt == "markdown":
+        content = data.get("content", "")
+    else:
+        import json
+        content = json.dumps(data, indent=2)
+
+    if output:
+        with open(output, 'w') as f:
+            f.write(content)
+        click.echo(f"  Exported to {output}")
+    else:
+        click.echo(content)
 
 
 # ── Sprint group ─────────────────────────────────────────────

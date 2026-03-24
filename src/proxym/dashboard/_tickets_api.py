@@ -244,14 +244,29 @@ async def list_tickets(
     priority: str | None = None,
     tool: str | None = None,
     tag: str | None = None,
+    project_id: str | None = None,
+    project_name: str | None = None,
 ):
     """List tickets with optional filters."""
     mgr = _tickets()
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
+
+    # Resolve project_name to project_id if provided
+    if project_name and not project_id:
+        from proxym.dashboard._projects_api import _projects
+        proj = _projects().get_by_name(project_name)
+        if proj:
+            project_id = proj.id
+
     tickets = mgr.list_tickets(
         sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag
     )
+
+    # Filter by project_id if specified
+    if project_id:
+        tickets = [t for t in tickets if t.project_id == project_id]
+
     return {"tickets": [mgr.ticket_overview(t) for t in tickets]}
 
 
@@ -263,16 +278,33 @@ async def export_tickets(
     priority: str | None = None,
     tool: str | None = None,
     tag: str | None = None,
+    project_id: str | None = None,
+    project_name: str | None = None,
     view: str = "list",
     detail: bool = True,
+    format: str = "json",  # json, markdown
 ):
     """Export ticket data for grouped dashboard views."""
     mgr = _tickets()
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
+
+    # Resolve project_name to project_id if provided
+    if project_name and not project_id:
+        from proxym.dashboard._projects_api import _projects
+        proj = _projects().get_by_name(project_name)
+        if proj:
+            project_id = proj.id
+
     tickets = mgr.list_tickets(
         sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag
     )
+
+    # Filter by project_id if specified
+    if project_id:
+        tickets = [t for t in tickets if t.project_id == project_id]
+
+    # Build export rows
     rows = []
     for ticket in tickets:
         row = mgr.ticket_detail(ticket) if detail else mgr.ticket_overview(ticket)
@@ -281,14 +313,21 @@ async def export_tickets(
                 _job_snapshot(job) for job in ToolExecutor.get().get_jobs_for_ticket(ticket.id)
             ]
         rows.append(row)
+
     if view == "board":
         for row in rows:
             row["board_column"] = row.get("status", "")
+
+    # Return markdown format if requested
+    if format == "markdown":
+        return _export_markdown(rows, mgr)
+
     return {
         "tickets": rows,
         "count": len(rows),
         "view": view,
         "detail": detail,
+        "format": format,
         "filters": {
             "sprint_id": sprint_id,
             "milestone_id": milestone_id,
@@ -296,7 +335,48 @@ async def export_tickets(
             "priority": priority,
             "tool": tool,
             "tag": tag,
+            "project_id": project_id,
+            "project_name": project_name,
         },
+    }
+
+
+def _export_markdown(rows: list[dict], mgr) -> dict[str, Any]:
+    """Generate markdown export of tickets."""
+    lines = ["# Ticket Export\n", f"Generated: {__import__('datetime').datetime.now().isoformat()}\n", f"Total: {len(rows)} tickets\n\n"]
+
+    # Group by status
+    by_status: dict[str, list[dict]] = {}
+    for row in rows:
+        status = row.get("status", "unknown")
+        by_status.setdefault(status, []).append(row)
+
+    for status in ["todo", "in_progress", "done", "blocked", "cancelled"]:
+        if status not in by_status:
+            continue
+        status_tickets = by_status[status]
+        lines.append(f"## {status.upper().replace('_', ' ')} ({len(status_tickets)})\n\n")
+
+        for t in status_tickets:
+            tid = t.get("id", "?")
+            task = t.get("task", t.get("title", "Untitled"))
+            ticket_type = t.get("type", "task")
+            priority = t.get("priority", "medium")
+            tool = t.get("tool", "unassigned")
+
+            lines.append(f"### {tid}: {task}\n")
+            lines.append(f"- **Type**: {ticket_type}")
+            lines.append(f"- **Priority**: {priority}")
+            lines.append(f"- **Tool**: {tool}")
+            if t.get("description"):
+                lines.append(f"- **Description**: {t['description'][:200]}...")
+            lines.append("")
+
+    markdown = "\n".join(lines)
+    return {
+        "format": "markdown",
+        "content": markdown,
+        "count": len(rows),
     }
 
 
