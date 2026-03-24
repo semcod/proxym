@@ -708,12 +708,13 @@ class UserManager:
 
     def __init__(self, persist_path: Path | None = None):
         self.users: dict[str, User] = {}
+        self._git_sync_meta: dict[str, Any] = {}
         self._persist_path = persist_path
         self._store = SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
         if persist_path and persist_path.exists():
             self._load()
-        if not self.users:
-            # Try to auto-discover current git user
+        if not self.users and not self._git_sync_meta.get("last_sync_at"):
+            # First-ever run with empty DB: seed from git config (cheap)
             self._discover_git_user()
 
     def _discover_git_user(self) -> User | None:
@@ -889,6 +890,19 @@ class UserManager:
         except Exception:
             return []
 
+    # ── Git sync metadata ─────────────────────────────────────
+
+    def get_git_sync_metadata(self) -> dict[str, Any]:
+        """Return the last git sync metadata."""
+        return dict(self._git_sync_meta)
+
+    def set_git_sync_metadata(self, last_sync_at: float, discovered_count: int) -> None:
+        """Record a completed git sync."""
+        self._git_sync_meta["last_sync_at"] = last_sync_at
+        self._git_sync_meta["discovered_count"] = discovered_count
+        self._git_sync_meta["total_users"] = len(self.users)
+        self._save()
+
     # ── Persistence ───────────────────────────────────────────
 
     def _save(self):
@@ -896,10 +910,10 @@ class UserManager:
             return
         if self._store is None:
             self._store = SQLiteNamespaceStore(self._persist_path)
-        self._store.save_namespace(
-            "users",
-            {uid: u.model_dump() for uid, u in self.users.items()},
-        )
+        self._store.save_namespaces({
+            "users": {uid: u.model_dump() for uid, u in self.users.items()},
+            "users_meta": {"git_sync": self._git_sync_meta} if self._git_sync_meta else {},
+        })
 
     def _load(self):
         if not self._persist_path or not self._persist_path.exists():
@@ -908,5 +922,7 @@ class UserManager:
             data = self._store.load_namespace("users") if self._store else {}
             for uid, udata in data.items():
                 self.users[uid] = User(**udata)
+            meta = self._store.load_namespace("users_meta") if self._store else {}
+            self._git_sync_meta = meta.get("git_sync", {})
         except Exception:
             pass

@@ -5,6 +5,7 @@ Exposes user CRUD, git sync, and default user assignment via REST.
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,15 @@ from proxym.dashboard.users import User, UserManager
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/users", tags=["users"])
+
+
+def _emit_event(event) -> None:
+    """Emit a domain event to the global EventStore (best-effort)."""
+    try:
+        from proxym.domain.setup import get_event_store
+        get_event_store().append(event)
+    except Exception:
+        pass
 
 
 # ── Request models ────────────────────────────────────────
@@ -56,6 +66,7 @@ async def list_users(active_only: bool = False) -> dict[str, Any]:
         "users": [u.summary() for u in users],
         "count": len(users),
         "default_user": mgr.get_default_user(),
+        "git_sync": mgr.get_git_sync_metadata(),
     }
 
 
@@ -78,6 +89,12 @@ async def create_user(req: CreateUserRequest) -> dict[str, Any]:
     )
     created = mgr.create_user(user)
     logger.info("user_created", user_id=created.id, email=created.email)
+    from proxym.domain.events import UserCreated
+    _emit_event(UserCreated(
+        aggregate_id="users",
+        data={"user_id": created.id, "email": created.email, "name": created.name},
+        actor="api",
+    ))
     return created.summary()
 
 
@@ -87,10 +104,22 @@ async def sync_git_users(repo_path: str | None = None) -> dict[str, Any]:
     mgr = _users()
     path = Path(repo_path) if repo_path else None
     discovered = mgr.sync_from_git_log(path)
+    mgr.set_git_sync_metadata(time.time(), len(discovered))
+    from proxym.domain.events import UsersSyncedFromGit
+    _emit_event(UsersSyncedFromGit(
+        aggregate_id="users",
+        data={
+            "discovered_count": len(discovered),
+            "discovered_emails": [u.email for u in discovered],
+            "total_users": len(mgr.list_users()),
+        },
+        actor="api",
+    ))
     return {
         "discovered": len(discovered),
         "users": [u.summary() for u in discovered],
         "total_users": len(mgr.list_users()),
+        "git_sync": mgr.get_git_sync_metadata(),
     }
 
 
@@ -114,6 +143,12 @@ async def set_default_user(user_id: str) -> dict[str, Any]:
 
     updated = mgr.update_user(user_id, {"is_default": True})
     logger.info("default_user_set", user_id=user_id)
+    from proxym.domain.events import UserUpdated
+    _emit_event(UserUpdated(
+        aggregate_id="users",
+        data={"user_id": user_id, "updates": ["is_default"]},
+        actor="api",
+    ))
     return updated.summary()
 
 
@@ -141,6 +176,12 @@ async def update_user(user_id: str, req: UpdateUserRequest) -> dict[str, Any]:
 
     updated = mgr.update_user(user_id, updates)
     logger.info("user_updated", user_id=user_id, updates=list(updates.keys()))
+    from proxym.domain.events import UserUpdated
+    _emit_event(UserUpdated(
+        aggregate_id="users",
+        data={"user_id": user_id, "updates": list(updates.keys())},
+        actor="api",
+    ))
     return updated.summary()
 
 
@@ -163,6 +204,12 @@ async def delete_user(user_id: str) -> dict[str, Any]:
 
     if mgr.delete_user(user_id):
         logger.info("user_deleted", user_id=user_id)
+        from proxym.domain.events import UserDeleted
+        _emit_event(UserDeleted(
+            aggregate_id="users",
+            data={"user_id": user_id, "email": user.email},
+            actor="api",
+        ))
         return {"ok": True, "deleted": user_id}
 
     raise HTTPException(500, "Failed to delete user")

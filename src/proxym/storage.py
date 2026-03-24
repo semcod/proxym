@@ -1,11 +1,13 @@
 from __future__ import annotations
 
+import contextlib
 import json
 import os
 import sqlite3
+import threading
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Generator
 
 import structlog
 
@@ -28,15 +30,30 @@ def is_sqlite_database(path: Path) -> bool:
 
 
 class SQLiteNamespaceStore:
+    _lock = threading.Lock()
+
     def __init__(self, path: str | Path | None = None) -> None:
         self.path = Path(path).expanduser() if path is not None else DEFAULT_SQLITE_PATH
+
+    @contextlib.contextmanager
+    def _open(self) -> Generator[sqlite3.Connection, None, None]:
+        """Open a connection, yield it, then commit and close properly."""
+        conn = self._connect()
+        try:
+            yield conn
+            conn.commit()
+        except BaseException:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def load_namespace(self, namespace: str) -> dict[str, dict[str, Any]]:
         if not self.path.exists() or not is_sqlite_database(self.path):
             return {}
 
         try:
-            with self._connect() as conn:
+            with self._lock, self._open() as conn:
                 rows = conn.execute(
                     "SELECT item_id, payload FROM namespace_records "
                     "WHERE namespace = ? ORDER BY item_id",
@@ -61,7 +78,7 @@ class SQLiteNamespaceStore:
 
     def save_namespace(self, namespace: str, items: dict[str, dict[str, Any]]) -> None:
         try:
-            with self._connect() as conn:
+            with self._lock, self._open() as conn:
                 conn.execute("DELETE FROM namespace_records WHERE namespace = ?", (namespace,))
                 now = time.time()
                 conn.executemany(
@@ -86,7 +103,7 @@ class SQLiteNamespaceStore:
 
     def save_namespaces(self, payloads: dict[str, dict[str, dict[str, Any]]]) -> None:
         try:
-            with self._connect() as conn:
+            with self._lock, self._open() as conn:
                 now = time.time()
                 for namespace, items in payloads.items():
                     conn.execute("DELETE FROM namespace_records WHERE namespace = ?", (namespace,))

@@ -21,20 +21,25 @@ const USERS_THEME_CONTROL_STYLE = {
 
 const useRef = React.useRef;
 
+const USER_EVENT_TYPES = new Set([
+  "UserCreated", "UserUpdated", "UserDeleted", "UsersSyncedFromGit",
+]);
+
 // ── Hook: useUsers ──────────────────────────────────────────
 
 function useUsers() {
   const [users, setUsers] = useState([]);
   const [defaultUser, setDefaultUserState] = useState(null);
+  const [gitSync, setGitSync] = useState(null);
   const [loading, setLoading] = useState(true);
   const [syncing, setSyncing] = useState(false);
-  const didAutoSync = useRef(false);
 
   const refreshUsers = useCallback(async () => {
     try {
       const data = await get("/dashboard/users");
       setUsers(data?.users || []);
       setDefaultUserState(data?.default_user || null);
+      setGitSync(data?.git_sync || null);
     } catch (e) {
       console.error("Failed to load users:", e);
     } finally {
@@ -77,24 +82,26 @@ function useUsers() {
     }
   }, [refreshUsers]);
 
+  // Load users from DB on mount (no git sync — users are already persisted)
   useEffect(() => {
-    const boot = async () => {
-      await refreshUsers();
-      if (!didAutoSync.current) {
-        didAutoSync.current = true;
-        try {
-          await syncGitUsers();
-        } catch (e) {
-          console.error("Auto git sync failed:", e);
-        }
-      }
-    };
-    boot();
-  }, [refreshUsers, syncGitUsers]);
+    refreshUsers();
+  }, [refreshUsers]);
+
+  // SSE: auto-refresh when user events arrive
+  useEffect(() => {
+    if (!globalThis.SSEService) return;
+    const unsubscribe = globalThis.SSEService.subscribe(
+      "UsersPanel",
+      USER_EVENT_TYPES,
+      () => { refreshUsers(); }
+    );
+    return unsubscribe;
+  }, [refreshUsers]);
 
   return {
     users,
     defaultUser,
+    gitSync,
     loading,
     syncing,
     refreshUsers,
@@ -283,6 +290,7 @@ function UsersPanel() {
   const {
     users,
     defaultUser,
+    gitSync,
     loading,
     syncing,
     refreshUsers,
@@ -433,10 +441,16 @@ function UsersPanel() {
       <div className="rounded-lg border border-blue-200 p-4 text-sm" style={USERS_THEME_SURFACE_STYLE}>
         <div className="font-medium text-blue-900 mb-1">About Git-based Users</div>
         <p className="text-blue-800">
-          Users are automatically discovered from git commit history (author name and email).
-          The default user is automatically assigned to tickets that require human intervention
-          (e.g., manual tool setup, configuration changes).
+          Users are persisted in the database. Click "Sync from Git" to discover new
+          contributors from commit history. The default user is automatically assigned
+          to tickets that require human intervention.
         </p>
+        {gitSync?.last_sync_at && (
+          <p className="text-blue-600 mt-1 text-xs">
+            Last git sync: {new Date(gitSync.last_sync_at * 1000).toLocaleString()}
+            {gitSync.discovered_count > 0 && ` (discovered ${gitSync.discovered_count} new)`}
+          </p>
+        )}
       </div>
     </div>
   );

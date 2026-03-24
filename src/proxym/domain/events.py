@@ -108,6 +108,34 @@ class SetupChecklistReset(DomainEvent):
 
 
 # ---------------------------------------------------------------------------
+# User events
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class UserCreated(DomainEvent):
+    """Emitted when a new user is added (manually or from git)."""
+    pass
+
+
+@dataclass(frozen=True)
+class UserUpdated(DomainEvent):
+    """Emitted when a user is modified."""
+    pass
+
+
+@dataclass(frozen=True)
+class UserDeleted(DomainEvent):
+    """Emitted when a user is removed."""
+    pass
+
+
+@dataclass(frozen=True)
+class UsersSyncedFromGit(DomainEvent):
+    """Emitted after a git-sync discovers new users."""
+    pass
+
+
+# ---------------------------------------------------------------------------
 # Task/Ticket events
 # ---------------------------------------------------------------------------
 

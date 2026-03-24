@@ -15,6 +15,12 @@ from proxym.domain.commands.task_commands import (
     AssignTaskCommand,
     CompleteTaskCommand,
 )
+from proxym.domain.commands.user_commands import (
+    CreateUserCommand,
+    UpdateUserCommand,
+    DeleteUserCommand,
+    SyncGitUsersCommand,
+)
 
 __all__ = [
     "AddProjectCommand",
@@ -26,4 +32,8 @@ __all__ = [
     "CreateTaskCommand",
     "AssignTaskCommand",
     "CompleteTaskCommand",
+    "CreateUserCommand",
+    "UpdateUserCommand",
+    "DeleteUserCommand",
+    "SyncGitUsersCommand",
 ]

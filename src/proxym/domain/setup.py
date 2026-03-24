@@ -25,12 +25,24 @@ from proxym.domain.commands.task_commands import (
     AssignTaskCommand,
     CompleteTaskCommand,
 )
+from proxym.domain.commands.user_commands import (
+    CreateUserCommand,
+    UpdateUserCommand,
+    DeleteUserCommand,
+    SyncGitUsersCommand,
+)
 from proxym.domain.queries.project_queries import (
     ListProjectsQuery,
     GetProjectQuery,
     GetProjectTicketsQuery,
 )
 from proxym.domain.queries.setup_queries import GetSetupChecklistQuery
+from proxym.domain.queries.user_queries import (
+    ListUsersQuery,
+    GetUserQuery,
+    GetDefaultUserQuery,
+    GetGitSyncStatusQuery,
+)
 from proxym.domain.handlers.project_handler import (
     ProjectCommandHandler,
     ProjectQueryHandler,
@@ -42,6 +54,10 @@ from proxym.domain.handlers.setup_handler import (
     reset_setup_projection,
 )
 from proxym.domain.handlers.task_handler import TaskCommandHandler
+from proxym.domain.handlers.user_handler import (
+    UserCommandHandler,
+    UserQueryHandler,
+)
 
 logger = structlog.get_logger()
 
@@ -91,6 +107,15 @@ def get_command_bus() -> CommandBus:
         _command_bus.register(ToggleSetupStepCommand, setup_handler)
         _command_bus.register(ResetSetupChecklistCommand, setup_handler)
 
+        # Register user command handler
+        from proxym.dashboard._users_api import _users
+        user_mgr = _users()
+        user_handler = UserCommandHandler(user_mgr, store)
+        _command_bus.register(CreateUserCommand, user_handler)
+        _command_bus.register(UpdateUserCommand, user_handler)
+        _command_bus.register(DeleteUserCommand, user_handler)
+        _command_bus.register(SyncGitUsersCommand, user_handler)
+
         logger.info("command_bus_initialized", commands=_command_bus.registered_commands)
 
     return _command_bus
@@ -112,6 +137,15 @@ def get_query_bus() -> QueryBus:
 
         setup_projection = get_setup_projection(get_event_store())
         _query_bus.register(GetSetupChecklistQuery, SetupQueryHandler(setup_projection))
+
+        # Register user query handler
+        from proxym.dashboard._users_api import _users
+        user_mgr = _users()
+        user_query_handler = UserQueryHandler(user_mgr)
+        _query_bus.register(ListUsersQuery, user_query_handler)
+        _query_bus.register(GetUserQuery, user_query_handler)
+        _query_bus.register(GetDefaultUserQuery, user_query_handler)
+        _query_bus.register(GetGitSyncStatusQuery, user_query_handler)
 
         logger.info("query_bus_initialized", queries=_query_bus.registered_queries)
 

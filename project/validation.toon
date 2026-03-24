@@ -1,10 +1,10 @@
-# vallm batch | 392f | 266✓ 126✗
+# vallm batch | 397f | 269✓ 128✗
 
 SUMMARY:
-  total: 392
-  passed: 266
-  failed: 126
-  success: 67.9%
+  total: 397
+  passed: 269
+  failed: 128
+  success: 67.8%
 
 FILES:
   [json]
@@ -631,6 +631,9 @@ FILES:
     ✓ src/proxym/domain/commands/setup_commands.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/domain/commands/user_commands.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/domain/commands/__init__.py
       verdict: pass
       score: 1.00
@@ -646,6 +649,9 @@ FILES:
     ✓ src/proxym/domain/handlers/__init__.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/domain/handlers/user_handler.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/domain/handlers/project_handler.py
       verdict: pass
       score: 0.97
@@ -656,6 +662,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/domain/queries/project_queries.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/domain/queries/user_queries.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/domain/queries/setup_queries.py
@@ -1201,10 +1210,9 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/human/HumanTaskTable.jsx
       verdict: review
-      score: 0.74
-      issues: 2
+      score: 0.78
+      issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@35
     ✗ src/proxym/dashboard/components/human/HumanTaskList.jsx
       verdict: review
       score: 0.78
@@ -1232,6 +1240,16 @@ FILES:
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/shared/TicketConstants.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/shared/ViewControls.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/shared/EditableTicketTable.jsx
       verdict: review
       score: 0.78
       issues: 1
@@ -1361,6 +1379,8 @@ FAILED:
   ✗ src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx: Validation review
   ✗ src/proxym/dashboard/components/human/HumanTaskStats.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/TicketConstants.jsx: Validation review
+  ✗ src/proxym/dashboard/components/shared/ViewControls.jsx: Validation review
+  ✗ src/proxym/dashboard/components/shared/EditableTicketTable.jsx: Validation review
   ✗ services/vscode/extensions.txt: Unsupported file type
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type

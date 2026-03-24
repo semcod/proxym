@@ -18,7 +18,10 @@ from proxym.tools.executor import ToolExecutor, JobStatus, ToolJob
 def reset_singletons():
     ToolRegistry._instance = None
     ToolExecutor._instance = None
+    _orig_load = ToolExecutor._load_jobs
+    ToolExecutor._load_jobs = lambda self: None  # Don't load stale jobs from production DB
     yield
+    ToolExecutor._load_jobs = _orig_load
     ToolRegistry._instance = None
     ToolExecutor._instance = None
 

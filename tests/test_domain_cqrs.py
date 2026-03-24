@@ -1,6 +1,8 @@
 """Tests for the CQRS + Event Sourcing domain layer and MCP vallm integration."""
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import pytest
 from starlette.testclient import TestClient
 
@@ -100,6 +102,37 @@ class TestCQRSBus:
         assert r.status_code == 200
         projects = r.json()
         assert isinstance(projects, list)
+
+    def test_list_projects_seeds_active_workspace(self, client, monkeypatch, tmp_path):
+        """GET /dashboard/projects should include the active workspace even when registry is empty."""
+        from proxym.dashboard import _projects_api as projects_api
+
+        workspace_root = tmp_path / "reduplikacja"
+        workspace_root.mkdir()
+        (workspace_root / ".git").mkdir()
+        (workspace_root / "pyproject.toml").write_text("[project]\nname='reduplikacja'\n")
+
+        module_path = workspace_root / "src/proxym/dashboard/_projects_api.py"
+        module_path.parent.mkdir(parents=True)
+        module_path.write_text("# fake module path for workspace seeding\n")
+
+        monkeypatch.setattr(projects_api, "__file__", str(module_path))
+        monkeypatch.setattr(
+            projects_api,
+            "DEFAULT_SQLITE_PATH",
+            tmp_path / "projects.sqlite",
+        )
+        monkeypatch.setattr(
+            projects_api,
+            "get_settings",
+            lambda: SimpleNamespace(projects_root=str(tmp_path / "missing-projects-root")),
+        )
+
+        r = client.get("/dashboard/projects")
+        assert r.status_code == 200
+        projects = r.json()
+        assert isinstance(projects, list)
+        assert any(p["name"] == workspace_root.name for p in projects)
 
     def test_get_project_through_bus(self, client):
         """GET /dashboard/projects/{id} delegates to QueryBus."""
