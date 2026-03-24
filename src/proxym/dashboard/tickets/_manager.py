@@ -343,24 +343,16 @@ class TicketManager:
     # ── Persistence ───────────────────────────────────────────
 
     def _save(self):
-        import structlog
-        _log = structlog.get_logger()
-        _log.info("ticket_manager_save_called", persist_path=str(self._persist_path), store=bool(self._store), tickets=len(self.tickets))
         if not self._persist_path:
-            _log.warning("ticket_manager_save_skip_no_path")
             return
         if self._store is None:
             from proxym.storage import SQLiteNamespaceStore
             self._store = SQLiteNamespaceStore(self._persist_path)
-        try:
-            self._store.save_namespaces({
-                "tickets": {tid: t.model_dump() for tid, t in self.tickets.items()},
-                "sprints": {sid: s.model_dump() for sid, s in self.sprints.items()},
-                "milestones": {mid: m.model_dump() for mid, m in self.milestones.items()},
-            })
-            _log.info("ticket_manager_save_ok", tickets=len(self.tickets))
-        except Exception as exc:
-            _log.error("ticket_manager_save_failed", error=str(exc))
+        self._store.save_namespaces({
+            "tickets": {tid: t.model_dump() for tid, t in self.tickets.items()},
+            "sprints": {sid: s.model_dump() for sid, s in self.sprints.items()},
+            "milestones": {mid: m.model_dump() for mid, m in self.milestones.items()},
+        })
 
     def _load(self):
         import json

@@ -1,4 +1,4 @@
-# proxy/flow | 1828 func | 12 pipelines | 15 hub-types | 2026-03-23
+# proxy/flow | 1828 func | 12 pipelines | 15 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:4, IO:2, NLP:1, Refactor:1, Unknown:4):
   Src [IO]: Path | None → bool
@@ -487,7 +487,7 @@ CONTRACTS:
 
 
 DATA_TYPES (by cross-function usage) [768 annotated, 54 inferred / 1828 functions]:
-  str                  consumed:444 produced:66   !! HUB-TYPE → split interface
+  str                  consumed:445 produced:66   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:35  produced:119  !! HUB-TYPE → split interface
   str | None           consumed:111 produced:14   !! HUB-TYPE → split interface
   bool                 consumed:18  produced:41   !! HUB-TYPE → split interface
@@ -503,13 +503,13 @@ DATA_TYPES (by cross-function usage) [768 annotated, 54 inferred / 1828 function
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   Path | None          consumed:7   produced:8  
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
-  Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
-  list                 consumed:10  produced:0    !! HUB-TYPE → split interface
+  Ticket               consumed:8   produced:3  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
+  list                 consumed:10  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
-    str → 444 consumers → split into:
+    str → 445 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 35 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -535,16 +535,16 @@ DATA_TYPES (by cross-function usage) [768 annotated, 54 inferred / 1828 function
       - (analyze consumers to suggest sub-interfaces)
     list[str] | None → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    list → 10 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     Request → 10 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    list → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
   IO:        main, install_voice_deps, main, validate_jsx_component, count_complexity, print_validation_header, print_component_validation, print_complexity_analysis, print_class_validation, print_summary_footer
-  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, _get_registry
-  Pure:      main, main, main, check_voice_deps, main, main, run_validation_main, cli, serve, status
+  Cache:     ct, get, post, put, stored_list, r, apiCall, r, _callLLM, res
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
+  Pure:      main, main, main, check_voice_deps, run_validation_main, main, cli, serve, status, models
 
   PIPELINE PURITY:
     Src             ███░ 75% pure

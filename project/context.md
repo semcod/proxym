@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 207
-- **Lines**: 51944
+- **Lines**: 52017
 - **Functions**: 1828
 - **Classes**: 140
 - **Avg CC**: 4.4
-- **Critical (CC≥10)**: 156
+- **Critical (CC≥10)**: 157
 
 ## Architecture
 
@@ -102,10 +102,10 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (13 files, 2843L, 170 functions)
+### src/proxym/dashboard/ (13 files, 2844L, 170 functions)
 
 - `panel.jsx` — 70L, 7 methods, CC↑19
-- `_tickets_api.py` — 456L, 20 methods, CC↑17
+- `_tickets_api.py` — 457L, 20 methods, CC↑17
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - `users.py` — 912L, 56 methods, CC↑13
@@ -163,14 +163,14 @@
 - `BulkAutoFix.jsx` — 62L, 1 methods, CC↑15
 - _12 more files_
 
-### src/proxym/dashboard/hooks/ (1 files, 298L, 41 functions)
+### src/proxym/dashboard/hooks/ (1 files, 300L, 41 functions)
 
-- `useDashboardData.js` — 298L, 41 methods, CC↑8
+- `useDashboardData.js` — 300L, 41 methods, CC↑8
 
-### src/proxym/dashboard/tickets/ (4 files, 960L, 63 functions)
+### src/proxym/dashboard/tickets/ (4 files, 961L, 63 functions)
 
 - `_manager.py` — 395L, 33 methods, CC↑22
-- `_models.py` — 233L, 4 methods, CC↑12
+- `_models.py` — 234L, 4 methods, CC↑12
 - `TicketManagerRefactored.py` — 296L, 26 methods, CC↑10
 - `__init__.py` — 36L, 0 methods, CC↑0
 
@@ -178,13 +178,13 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1183L, 46 functions)
+### src/proxym/dashboard/tools/ (10 files, 1190L, 46 functions)
 
 - `_health.py` — 199L, 5 methods, CC↑28
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
 - `_autofix.py` — 243L, 5 methods, CC↑12
 - `_queue.py` — 205L, 8 methods, CC↑12
-- `_dispatch.py` — 71L, 2 methods, CC↑7
+- `_dispatch.py` — 78L, 2 methods, CC↑10
 - _5 more files_
 
 ### src/proxym/dashboard/tools/utils/ (3 files, 56L, 4 functions)
@@ -382,11 +382,11 @@
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 4 | Split VMsPanel (CC=32 → target CC<10) | high | low |
 | 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 6 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
-| 7 | Split TaskCardMeta (CC=35 → target CC<10) | high | low |
-| 8 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
-| 9 | Split TaskBulkEditBar (CC=30 → target CC<10) | high | low |
-| 10 | Split QuickTaskCreator (CC=27 → target CC<10) | high | low |
+| 6 | Split TicketCard (CC=42 → target CC<10) | high | low |
+| 7 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
+| 8 | Split TicketDetailPanel (CC=94 → target CC<10) | high | low |
+| 9 | Split TicketsPanel (CC=87 → target CC<10) | high | low |
+| 10 | Split filtered (CC=31 → target CC<10) | high | low |
 
 ## Context for LLM
 

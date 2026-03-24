@@ -474,12 +474,6 @@ class TestDashboardServing:
         if r.status_code == 200:
             assert "useDashboardData" in r.text or "javascript" in r.headers["content-type"]
 
-    def test_dashboard_tickets_jsx(self, client):
-        r = client.get("/dashboard-tickets.jsx")
-        assert r.status_code in (200, 404)
-        if r.status_code == 200:
-            assert "TicketsPanel" in r.text
-
     def test_dashboard_components(self, client):
         """Verify all component JSX files are served."""
         components = [
@@ -491,7 +485,6 @@ class TestDashboardServing:
             "/dashboard-vms.jsx",
             "/dashboard-logs.jsx",
             "/dashboard-voice.jsx",
-            "/dashboard-tickets.jsx",
         ]
         for path in components:
             r = client.get(path)

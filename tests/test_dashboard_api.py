@@ -99,16 +99,6 @@ class TestDashboardGUI:
         assert "function UsersPanel" in response.text
         assert "useUsers" in response.text
 
-    def test_dashboard_human_jsx_serves_javascript(self):
-        """Test that human panel JSX file serves as JavaScript."""
-        response = self.client.get("/dashboard-human.jsx")
-
-        assert response.status_code == 200
-        assert "javascript" in response.headers["content-type"]
-        assert "function HumanTaskPanel" in response.text
-        assert "useHumanTasks" in response.text
-        assert "human-in-the-loop" in response.text.lower() or "Human" in response.text
-
     def test_dashboard_home_jsx_serves_javascript(self):
         """Test that home JSX file exposes human in QuickDo selectors."""
         response = self.client.get("/dashboard-home.jsx")

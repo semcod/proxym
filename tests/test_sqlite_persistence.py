@@ -101,8 +101,8 @@ class TestTicketManagerSQLitePersistence:
         db = tmp_path / "proxym.sqlite"
         mgr1 = TicketManager(persist_path=db)
         t = mgr1.create_ticket(Ticket(task="persist test", tags=["sqlite"]))
-        s = mgr1.create_sprint(Sprint(name="Sprint A"))
-        m = mgr1.create_milestone(Milestone(name="Milestone A"))
+        mgr1.create_sprint(Sprint(name="Sprint A"))
+        mgr1.create_milestone(Milestone(name="Milestone A"))
 
         # Re-instantiate — simulates server restart
         mgr2 = TicketManager(persist_path=db)
@@ -183,11 +183,11 @@ class TestTicketManagerSQLitePersistence:
 
 class TestAccountManagerSQLitePersistence:
     def test_account_persists(self, tmp_path):
-        from proxym.accounts import Account, AccountManager, Provider
+        from proxym.accounts import Account, AccountManager, ProviderType
 
         db = tmp_path / "proxym.sqlite"
         mgr1 = AccountManager(config_path=db)
-        acct = Account(name="Test", provider=Provider.ANTHROPIC, api_key="sk-test")
+        acct = Account(name="Test", provider=ProviderType.ANTHROPIC)
         mgr1.add_account(acct)
 
         mgr2 = AccountManager(config_path=db)
@@ -235,12 +235,12 @@ class TestProjectRegistrySQLitePersistence:
 
         db = tmp_path / "proxym.sqlite"
         reg1 = ProjectRegistry(persist_path=db)
-        proj = Project(name="test-project", path=str(tmp_path))
+        proj = Project(name="test-project", source_path=str(tmp_path))
         reg1.add(proj)
 
         reg2 = ProjectRegistry(persist_path=db)
-        assert len(reg2.list()) == 1
-        assert reg2.list()[0].name == "test-project"
+        assert len(reg2.list_projects()) == 1
+        assert reg2.list_projects()[0].name == "test-project"
 
 
 # ── UserManager SQLite persistence ───────────────────────────
@@ -302,7 +302,7 @@ class TestSharedSQLiteFile:
     def test_all_managers_share_one_sqlite(self, tmp_path):
         """All managers should coexist in a single SQLite file without conflicts."""
         from proxym.dashboard.tickets import Ticket, TicketManager, Sprint, Milestone
-        from proxym.accounts import Account, AccountManager, Provider
+        from proxym.accounts import Account, AccountManager, ProviderType
         from proxym.dashboard._environments_api import EnvironmentRegistry, Environment, EnvironmentKind
         from proxym.projects import Project, ProjectRegistry
         from proxym.dashboard.users import UserManager, User
@@ -316,7 +316,7 @@ class TestSharedSQLiteFile:
         tmgr.create_milestone(Milestone(name="shared milestone"))
 
         amgr = AccountManager(config_path=db)
-        amgr.add_account(Account(name="Shared", provider=Provider.OPENAI, api_key="sk-x"))
+        amgr.add_account(Account(name="Shared", provider=ProviderType.OPENAI))
 
         ereg = EnvironmentRegistry(persist_path=db)
         env = Environment(name="shared-env", kind=EnvironmentKind.LOCAL_PATH, path="/tmp")
@@ -324,7 +324,7 @@ class TestSharedSQLiteFile:
         ereg._save()
 
         preg = ProjectRegistry(persist_path=db)
-        preg.add(Project(name="shared-project", path=str(tmp_path)))
+        preg.add(Project(name="shared-project", source_path=str(tmp_path)))
 
         UserManager.reset()
         umgr = UserManager.get(db)
@@ -359,7 +359,7 @@ class TestSharedSQLiteFile:
         assert len(ereg2.environments) >= 1
 
         preg2 = ProjectRegistry(persist_path=db)
-        assert len(preg2.list()) >= 1
+        assert len(preg2.list_projects()) >= 1
 
         UserManager.reset()
         umgr2 = UserManager.get(db)
