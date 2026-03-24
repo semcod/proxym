@@ -427,6 +427,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
   const handleSelectProject = useCallback((projectId) => {
     setSelectedProject(projectId);
     const url = new URL(globalThis.location);
+    url.hash = "#projects"; // Ensure hash is set with #
     url.searchParams.set("project", projectId);
     url.searchParams.delete("show_tickets");
     window.history.replaceState({}, '', url);
@@ -435,6 +436,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
   // Update URL when toggling tickets
   const handleToggleTickets = useCallback((projectId) => {
     const url = new URL(globalThis.location);
+    url.hash = "#projects"; // Ensure hash is set with #
     if (projectId) {
       url.searchParams.set("project", projectId);
       url.searchParams.set("show_tickets", "true");
