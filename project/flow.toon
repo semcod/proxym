@@ -1,6 +1,28 @@
-# proxy/flow | 2089 func | 12 pipelines | 15 hub-types | 2026-03-24
+# proxy/flow | 2114 func | 12 pipelines | 15 hub-types | 2026-03-24
 
-PIPELINES[12] (Core:7, IO:2, NLP:1, Refactor:1, Unknown:1):
+PIPELINES[12] (Core:11, IO:1):
+  Src [Core]: str → T
+              → update_ticket(ticket_id:str, task:str | None, title:str | None, project_id:str | None, description:str | None, status:str | None, priority:str | None, type:str | None, sprint_id:str | None, milestone_id:str | None, tags:list[str] | None, files:list[str] | None, estimated_hours:float | None, actual_hours:float | None) CC=8    pure ▶
+              → _maybe_auto_dispatch_ticket(ticket_id:str) → bool CC=11   pure
+              → _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution] CC=7    pure
+              → _default_project_dir(project_id:str | None) → str CC=6    pure
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 5/8 pure  BOTTLENECK: _maybe_auto_dispatch_ticket(CC=11)
+
+  Src [Core]: str → T
+              → assign_ticket_tool(ticket_id:str, tool:str, agent_mode:str, model:str, instance:str) CC=4    pure ▶
+              → _maybe_auto_dispatch_ticket(ticket_id:str) → bool CC=11   pure
+              → _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution] CC=7    pure
+              → _default_project_dir(project_id:str | None) → str CC=6    pure
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 5/8 pure  BOTTLENECK: _maybe_auto_dispatch_ticket(CC=11)
+
   Src [IO]: Path | None → bool
               → sync_from_git_log(repo_path:Path | None) → list[User] CC=6    pure ▶
               → _sync_git_users_from_repo(cwd:Path, git_dir:Path) → list[User] CC=2    pure
@@ -12,111 +34,96 @@ PIPELINES[12] (Core:7, IO:2, NLP:1, Refactor:1, Unknown:1):
               → _is_git_sha(value:str) → bool           CC=3    pure ■
               PURITY: 6/8 pure  BOTTLENECK: _collect_git_authors_from_objects(CC=7)
 
-  Src [Core]: str → T
-              → update_ticket(ticket_id:str, task:str | None, title:str | None, project_id:str | None, description:str | None, status:str | None, priority:str | None, type:str | None, sprint_id:str | None, milestone_id:str | None, tags:list[str] | None, files:list[str] | None, estimated_hours:float | None, actual_hours:float | None) CC=8    pure ▶
-              → _maybe_auto_dispatch_ticket(ticket_id:str) → bool CC=11   pure
-              → _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution] CC=7    pure
-              → _default_project_dir(project_id:str | None) → str CC=6    pure
-              → _get_registry()                         CC=3    mutation
-              → get_settings() → Settings               CC=1    mutation
-              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 5/7 pure  BOTTLENECK: _maybe_auto_dispatch_ticket(CC=11)
-
-  Src [Core]: str → T
-              → assign_ticket_tool(ticket_id:str, tool:str, agent_mode:str, model:str, instance:str) CC=4    pure ▶
-              → _maybe_auto_dispatch_ticket(ticket_id:str) → bool CC=11   pure
-              → _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution] CC=7    pure
-              → _default_project_dir(project_id:str | None) → str CC=6    pure
-              → _get_registry()                         CC=3    mutation
-              → get_settings() → Settings               CC=1    mutation
-              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 5/7 pure  BOTTLENECK: _maybe_auto_dispatch_ticket(CC=11)
-
-  Src [NLP]: Path | None → bool
-              → __init__(persist_path:Path | None)      CC=5    mutation ▶
-              → _discover_git_user() → User | None      CC=4    pure
-              → _read_git_identity() → tuple[str, str]  CC=3    pure
-              → _read_git_identity_from_repo() → tuple[str, str] CC=3    pure
-              → _resolve_git_repo_root() → Path | None  CC=3    pure
-              → _resolve_git_root_candidate(candidate:Path) → Path | None CC=6    pure
-              → _git_binary_available() → bool          CC=1    pure ■
-              PURITY: 6/7 pure  BOTTLENECK: _resolve_git_root_candidate(CC=6)
-
-  Src [IO]: Request → Any
-              → chat_completions(request:Request, x_task_tier:str | None) CC=13   IO ▶
-              → _route_to_model(messages, model:str | None, x_task_tier:str | None) CC=4    pure
-              → _analyze_request(messages, x_task_tier:str | None) CC=1    pure
-              → analyze_request(messages:list[dict] | str) → AnalysisResult CC=7    pure
-              → log_call() → Callable                   CC=1    mutation
-              → _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any] CC=6    pure
-              → _truncate(value:Any, max_len:int) → Any CC=9    pure ■
-              PURITY: 5/7 pure  BOTTLENECK: chat_completions(CC=13)
-
-  Src [Unknown]: ? → ?
-              → execute() → StreamingResponse | JSONResponse CC=1    pure ▶
-              → _build_context() → None                 CC=2    mutation
-              → detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext CC=8    pure
-              → _from_directory(directory:str) → ProjectContext CC=2    pure
-              → _detect_stack(root:Path) → list[str]    CC=4    mutation
-              → sorted()                                CC=4    pure
-              → cmp()                                   CC=2    pure ■
-              PURITY: 5/7 pure  BOTTLENECK: detect_project(CC=8)
-
   Src [Core]: Request → T
               → receive_delta(request:Request)          CC=9    pure ▶
               → update_project(project_id:str, req:UpdateProjectReq) → dict[str, Any] CC=2    pure
               → _cmd_bus()                              CC=1    pure
               → get_command_bus() → CommandBus          CC=2    mutation
-              → _get_registry()                         CC=3    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 4/7 pure  BOTTLENECK: receive_delta(CC=9)
-
-  Src [Refactor]: ? → ?
-              → bulk_autofix() → dict[str, Any]         CC=5    mutation ▶
-              → _process_bulk_fix(tool_name:str, fix:dict[str, Any]) → dict[str, Any] CC=7    pure
-              → execute_autofix(req:AutoFixRequest) → dict[str, Any] CC=12   pure
-              → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=4    pure
-              → _get_default_user() → dict[str, Any] | None CC=2    pure
-              → get(cls, persist_path:Path | None) → UserManager CC=2    pure
-              → cls()                                   CC=3    pure ■
-              PURITY: 6/7 pure  BOTTLENECK: execute_autofix(CC=12)
+              PURITY: 4/8 pure  BOTTLENECK: receive_delta(CC=9)
 
   Src [Core]: str | None → T
               → list_projects(status:str | None, source_type:str | None) → list[dict[str, Any]] CC=1    pure ▶
               → _qry_bus()                              CC=1    pure
               → get_query_bus() → QueryBus              CC=2    mutation
-              → _get_registry()                         CC=3    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
 
   Src [Core]: str → T
               → get_project(project_id:str) → dict[str, Any] CC=2    pure ▶
               → _qry_bus()                              CC=1    pure
               → get_query_bus() → QueryBus              CC=2    mutation
-              → _get_registry()                         CC=3    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
 
   Src [Core]: AddProjectReq → T
               → add_project(req:AddProjectReq) → dict[str, Any] CC=2    pure ▶
               → _cmd_bus()                              CC=1    pure
               → get_command_bus() → CommandBus          CC=2    mutation
-              → _get_registry()                         CC=3    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
 
   Src [Core]: str → T
               → remove_project(project_id:str) → dict[str, str] CC=2    pure ▶
               → _cmd_bus()                              CC=1    pure
               → get_command_bus() → CommandBus          CC=2    mutation
-              → _get_registry()                         CC=3    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
               → get_settings() → Settings               CC=1    mutation
               → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
-              PURITY: 3/6 pure  BOTTLENECK: _get_registry(CC=3)
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
+
+  Src [Core]: ScanReq → T
+              → scan_directory(req:ScanReq) → dict[str, Any] CC=1    pure ▶
+              → _cmd_bus()                              CC=1    pure
+              → get_command_bus() → CommandBus          CC=2    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
+
+  Src [Core]: str → T
+              → project_tickets(project_id:str) → list[dict[str, Any]] CC=1    pure ▶
+              → _qry_bus()                              CC=1    pure
+              → get_query_bus() → QueryBus              CC=2    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
+
+  Src [Core]: str → T
+              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
+              → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) CC=18   pure  !!
+              → _default_project_dir(project_id:str | None) → str CC=6    pure
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 4/7 pure  BOTTLENECK: create_ticket(CC=18)
+
+  Src [Core]: ? → T
+              → get_setup_state() → dict[str, Any]      CC=1    pure ▶
+              → _qry_bus()                              CC=1    pure
+              → get_query_bus() → QueryBus              CC=2    mutation
+              → _get_registry()                         CC=4    mutation
+              → _seed_workspace_project(registry) → None CC=8    mutation
+              → get_settings() → Settings               CC=1    mutation
+              → get_singleton(instance_var:T | None, instance_class:Type[T]) → T CC=2    pure ■
+              PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
 
 
 TRANSFORMS (fan-out ≥10):
@@ -137,6 +144,78 @@ TRANSFORMS (fan-out ≥10):
   dispatch_job(req:DispatchRequest) → dict[str, Any]      fan=23   !! side-effects
 
 CONTRACTS:
+  Pipeline: Src
+    update_ticket(ticket_id:str, task:str | None, title:str | None, project_id:str | None, description:str | None, status:str | None, priority:str | None, type:str | None, sprint_id:str | None, milestone_id:str | None, tags:list[str] | None, files:list[str] | None, estimated_hours:float | None, actual_hours:float | None)
+      IN:  ticket_id:str, task:str | None, title:str | None, project_id:str | None, description:str | None, status:str | None, priority:str | None, type:str | None, sprint_id:str | None, milestone_id:str | None, tags:list[str] | None, files:list[str] | None, estimated_hours:float | None, actual_hours:float | None
+      OUT: None
+
+    _maybe_auto_dispatch_ticket(ticket_id:str) → bool
+      IN:  ticket_id:str
+      OUT: bool
+
+    _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution]
+      IN:  ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str
+      OUT: tuple[object, JobExecution]
+
+    _default_project_dir(project_id:str | None) → str
+      IN:  project_id:str | None
+      OUT: str
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    assign_ticket_tool(ticket_id:str, tool:str, agent_mode:str, model:str, instance:str)
+      IN:  ticket_id:str, tool:str, agent_mode:str, model:str, instance:str
+      OUT: None
+
+    _maybe_auto_dispatch_ticket(ticket_id:str) → bool
+      IN:  ticket_id:str
+      OUT: bool
+
+    _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution]
+      IN:  ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str
+      OUT: tuple[object, JobExecution]
+
+    _default_project_dir(project_id:str | None) → str
+      IN:  project_id:str | None
+      OUT: str
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
   Pipeline: Src
     sync_from_git_log(repo_path:Path | None) → list[User]
       IN:  repo_path:Path | None
@@ -173,163 +252,6 @@ CONTRACTS:
       OUT: bool
 
   Pipeline: Src
-    update_ticket(ticket_id:str, task:str | None, title:str | None, project_id:str | None, description:str | None, status:str | None, priority:str | None, type:str | None, sprint_id:str | None, milestone_id:str | None, tags:list[str] | None, files:list[str] | None, estimated_hours:float | None, actual_hours:float | None)
-      IN:  ticket_id:str, task:str | None, title:str | None, project_id:str | None, description:str | None, status:str | None, priority:str | None, type:str | None, sprint_id:str | None, milestone_id:str | None, tags:list[str] | None, files:list[str] | None, estimated_hours:float | None, actual_hours:float | None
-      OUT: None
-
-    _maybe_auto_dispatch_ticket(ticket_id:str) → bool
-      IN:  ticket_id:str
-      OUT: bool
-
-    _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution]
-      IN:  ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str
-      OUT: tuple[object, JobExecution]
-
-    _default_project_dir(project_id:str | None) → str
-      IN:  project_id:str | None
-      OUT: str
-
-    _get_registry()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: global(_registry)
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
-      IN:  instance_var:T | None, instance_class:Type[T]
-      OUT: T
-
-  Pipeline: Src
-    assign_ticket_tool(ticket_id:str, tool:str, agent_mode:str, model:str, instance:str)
-      IN:  ticket_id:str, tool:str, agent_mode:str, model:str, instance:str
-      OUT: None
-
-    _maybe_auto_dispatch_ticket(ticket_id:str) → bool
-      IN:  ticket_id:str
-      OUT: bool
-
-    _enqueue_ticket_job(ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str) → tuple[object, JobExecution]
-      IN:  ticket:Ticket, tool_def, mode:str, model:str, instance:str, project_dir:str
-      OUT: tuple[object, JobExecution]
-
-    _default_project_dir(project_id:str | None) → str
-      IN:  project_id:str | None
-      OUT: str
-
-    _get_registry()
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: global(_registry)
-
-    get_settings() → Settings
-      IN:  ()
-      OUT: Settings
-      SIDE-EFFECT: global(_settings)
-
-    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
-      IN:  instance_var:T | None, instance_class:Type[T]
-      OUT: T
-
-  Pipeline: Src
-    __init__(persist_path:Path | None)
-      IN:  persist_path:Path | None
-      OUT: None
-      SIDE-EFFECT: mutates self.users, self._persist_path, self._store
-
-    _discover_git_user() → User | None
-      IN:  ()
-      OUT: User | None
-
-    _read_git_identity() → tuple[str, str]
-      IN:  ()
-      OUT: tuple[str, str]
-
-    _read_git_identity_from_repo() → tuple[str, str]
-      IN:  ()
-      OUT: tuple[str, str]
-
-    _resolve_git_repo_root() → Path | None
-      IN:  ()
-      OUT: Path | None
-      INVARIANT: all entities exist in analysis
-
-    _resolve_git_root_candidate(candidate:Path) → Path | None
-      IN:  candidate:Path
-      OUT: Path | None
-      INVARIANT: all entities exist in analysis
-
-    _git_binary_available() → bool
-      IN:  ()
-      OUT: bool
-
-  Pipeline: Src
-    chat_completions(request:Request, x_task_tier:str | None)
-      IN:  request:Request, x_task_tier:str | None
-      OUT: None
-      SIDE-EFFECT: IO(execute, dumps); generator
-
-    _route_to_model(messages, model:str | None, x_task_tier:str | None)
-      IN:  messages, model:str | None, x_task_tier:str | None
-      OUT: None
-
-    _analyze_request(messages, x_task_tier:str | None)
-      IN:  messages, x_task_tier:str | None
-      OUT: None
-
-    analyze_request(messages:list[dict] | str) → AnalysisResult
-      IN:  messages:list[dict] | str
-      OUT: AnalysisResult
-
-    log_call() → Callable
-      IN:  ()
-      OUT: Callable
-      SIDE-EFFECT: pure
-
-    _safe_args(args:tuple, kwargs:dict, include:bool) → dict[str, Any]
-      IN:  args:tuple, kwargs:dict, include:bool
-      OUT: dict[str, Any]
-
-    _truncate(value:Any, max_len:int) → Any
-      IN:  value:Any, max_len:int
-      OUT: Any
-
-  Pipeline: Src
-    execute() → StreamingResponse | JSONResponse
-      IN:  ()
-      OUT: StreamingResponse | JSONResponse
-
-    _build_context() → None
-      IN:  ()
-      OUT: None
-      SIDE-EFFECT: mutates self.project_ctx
-
-    detect_project(messages:list[dict], headers:dict[str, str] | None) → ProjectContext
-      IN:  messages:list[dict], headers:dict[str, str] | None
-      OUT: ProjectContext
-
-    _from_directory(directory:str) → ProjectContext
-      IN:  directory:str
-      OUT: ProjectContext
-
-    _detect_stack(root:Path) → list[str]
-      IN:  root:Path
-      OUT: list[str]
-      SIDE-EFFECT: pure
-
-    sorted()
-      IN:  ()
-      OUT: None
-      INVARIANT: output is sorted
-
-    cmp()
-      IN:  ()
-      OUT: None
-
-  Pipeline: Src
     receive_delta(request:Request)
       IN:  request:Request
       OUT: None
@@ -352,6 +274,11 @@ CONTRACTS:
       OUT: None
       SIDE-EFFECT: global(_registry)
 
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
     get_settings() → Settings
       IN:  ()
       OUT: Settings
@@ -360,36 +287,6 @@ CONTRACTS:
     get_singleton(instance_var:T | None, instance_class:Type[T]) → T
       IN:  instance_var:T | None, instance_class:Type[T]
       OUT: T
-
-  Pipeline: Src
-    bulk_autofix() → dict[str, Any]
-      IN:  ()
-      OUT: dict[str, Any]
-      SIDE-EFFECT: pure
-
-    _process_bulk_fix(tool_name:str, fix:dict[str, Any]) → dict[str, Any]
-      IN:  tool_name:str, fix:dict[str, Any]
-      OUT: dict[str, Any]
-
-    execute_autofix(req:AutoFixRequest) → dict[str, Any]
-      IN:  req:AutoFixRequest
-      OUT: dict[str, Any]
-
-    _create_human_action_ticket(tool_name:str, action:str, command:str) → Any
-      IN:  tool_name:str, action:str, command:str
-      OUT: Any
-
-    _get_default_user() → dict[str, Any] | None
-      IN:  ()
-      OUT: dict[str, Any] | None
-
-    get(cls, persist_path:Path | None) → UserManager
-      IN:  cls, persist_path:Path | None
-      OUT: UserManager
-
-    cls()
-      IN:  ()
-      OUT: None
 
   Pipeline: Src
     list_projects(status:str | None, source_type:str | None) → list[dict[str, Any]]
@@ -409,6 +306,11 @@ CONTRACTS:
       IN:  ()
       OUT: None
       SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
 
     get_settings() → Settings
       IN:  ()
@@ -438,6 +340,11 @@ CONTRACTS:
       OUT: None
       SIDE-EFFECT: global(_registry)
 
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
     get_settings() → Settings
       IN:  ()
       OUT: Settings
@@ -465,6 +372,11 @@ CONTRACTS:
       IN:  ()
       OUT: None
       SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
 
     get_settings() → Settings
       IN:  ()
@@ -494,6 +406,143 @@ CONTRACTS:
       OUT: None
       SIDE-EFFECT: global(_registry)
 
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    scan_directory(req:ScanReq) → dict[str, Any]
+      IN:  req:ScanReq
+      OUT: dict[str, Any]
+
+    _cmd_bus()
+      IN:  ()
+      OUT: None
+
+    get_command_bus() → CommandBus
+      IN:  ()
+      OUT: CommandBus
+      SIDE-EFFECT: global(_command_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    project_tickets(project_id:str) → list[dict[str, Any]]
+      IN:  project_id:str
+      OUT: list[dict[str, Any]]
+
+    _qry_bus()
+      IN:  ()
+      OUT: None
+
+    get_query_bus() → QueryBus
+      IN:  ()
+      OUT: QueryBus
+      SIDE-EFFECT: global(_query_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any]
+      IN:  project_id:str, req:dict[str, Any]
+      OUT: dict[str, Any]
+
+    create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None)
+      IN:  task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None
+      OUT: None
+      SMELL: CC=18 → split
+
+    _default_project_dir(project_id:str | None) → str
+      IN:  project_id:str | None
+      OUT: str
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
+    get_settings() → Settings
+      IN:  ()
+      OUT: Settings
+      SIDE-EFFECT: global(_settings)
+
+    get_singleton(instance_var:T | None, instance_class:Type[T]) → T
+      IN:  instance_var:T | None, instance_class:Type[T]
+      OUT: T
+
+  Pipeline: Src
+    get_setup_state() → dict[str, Any]
+      IN:  ()
+      OUT: dict[str, Any]
+
+    _qry_bus()
+      IN:  ()
+      OUT: None
+
+    get_query_bus() → QueryBus
+      IN:  ()
+      OUT: QueryBus
+      SIDE-EFFECT: global(_query_bus)
+
+    _get_registry()
+      IN:  ()
+      OUT: None
+      SIDE-EFFECT: global(_registry)
+
+    _seed_workspace_project(registry) → None
+      IN:  registry
+      OUT: None
+      SIDE-EFFECT: pure
+
     get_settings() → Settings
       IN:  ()
       OUT: Settings
@@ -504,27 +553,27 @@ CONTRACTS:
       OUT: T
 
 
-DATA_TYPES (by cross-function usage) [859 annotated, 64 inferred / 2089 functions]:
+DATA_TYPES (by cross-function usage) [875 annotated, 64 inferred / 2114 functions]:
   str                  consumed:454 produced:75   !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:39  produced:145  !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:39  produced:153  !! HUB-TYPE → split interface
   str | None           consumed:120 produced:14   !! HUB-TYPE → split interface
   bool                 consumed:18  produced:46   !! HUB-TYPE → split interface
-  int                  consumed:53  produced:5    !! HUB-TYPE → split interface
+  int                  consumed:54  produced:5    !! HUB-TYPE → split interface
   click.Context        consumed:53  produced:0    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:46 
   list[str]            consumed:22  produced:22   !! HUB-TYPE → split interface
   dict                 consumed:27  produced:16   !! HUB-TYPE → split interface
+  float                consumed:28  produced:3    !! HUB-TYPE → split interface
   Path                 consumed:30  produced:1    !! HUB-TYPE → split interface
-  float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   Path | None          consumed:10  produced:8    !! HUB-TYPE → split interface
-  list[dict]           consumed:8   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:8   produced:9  
+  dict[str, Any] | None consumed:4   produced:10 
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:9   produced:3  
-  dict[str, Any] | None consumed:4   produced:8  
-  CloneBoxResult       consumed:0   produced:11   output-heavy
   Request              consumed:11  produced:0    !! HUB-TYPE → split interface
+  dict[str, str]       consumed:5   produced:6  
 
   HUB TYPES (consumed ≥10):
     str → 454 consumers → split into:
@@ -535,7 +584,7 @@ DATA_TYPES (by cross-function usage) [859 annotated, 64 inferred / 2089 function
       - (analyze consumers to suggest sub-interfaces)
     bool → 18 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    int → 53 consumers → split into:
+    int → 54 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     click.Context → 53 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -543,9 +592,9 @@ DATA_TYPES (by cross-function usage) [859 annotated, 64 inferred / 2089 function
       - (analyze consumers to suggest sub-interfaces)
     dict → 27 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    Path → 30 consumers → split into:
+    float → 28 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    float → 27 consumers → split into:
+    Path → 30 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -559,21 +608,21 @@ DATA_TYPES (by cross-function usage) [859 annotated, 64 inferred / 2089 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, install_voice_deps, main, main, is_sqlite_database, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect, web_cmd
-  Cache:     stored_list, ct, get, post, put, del, r, apiCall, r, _callLLM
-  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts
+  IO:        main, install_voice_deps, main, web_cmd, main, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces
+  Cache:     ct, get, post, put, del, stored_list, r, apiCall, r, _callLLM
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, shared_accounts, shared_vms, _tickets
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
+    Src             ██░░ 62% pure
+    Src             ██░░ 62% pure
     Src             ███░ 75% pure
-    Src             ██░░ 71% pure
-    Src             ██░░ 71% pure
-    Src             ███░ 85% pure
-    Src             ██░░ 71% pure
-    Src             ██░░ 71% pure
+    Src             ██░░ 50% pure
+    Src             █░░░ 42% pure
+    Src             █░░░ 42% pure
+    Src             █░░░ 42% pure
+    Src             █░░░ 42% pure
+    Src             █░░░ 42% pure
+    Src             █░░░ 42% pure
     Src             ██░░ 57% pure
-    Src             ███░ 85% pure
-    Src             ██░░ 50% pure
-    Src             ██░░ 50% pure
-    Src             ██░░ 50% pure
-    Src             ██░░ 50% pure
+    Src             █░░░ 42% pure

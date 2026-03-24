@@ -1,10 +1,10 @@
-# vallm batch | 397f | 269✓ 128✗
+# vallm batch | 399f | 270✓ 129✗
 
 SUMMARY:
-  total: 397
-  passed: 269
-  failed: 128
-  success: 67.8%
+  total: 399
+  passed: 270
+  failed: 129
+  success: 67.7%
 
 FILES:
   [json]
@@ -153,6 +153,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ tests/test_repair_agent.py
+      verdict: pass
+      score: 1.00
+    ✓ tests/test_users_persistence.py
       verdict: pass
       score: 1.00
     ✓ tests/test_prompt_builder.py
@@ -1012,7 +1015,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@113
+        [warning] complexity.lizard_cc: (anonymous): CC=29 exceeds limit 15@120
     ✗ src/proxym/dashboard/components/layout.jsx
       verdict: review
       score: 0.78
@@ -1239,6 +1242,12 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/shared/TableExport.jsx
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@13
     ✗ src/proxym/dashboard/components/shared/TicketConstants.jsx
       verdict: review
       score: 0.78
@@ -1378,6 +1387,7 @@ FAILED:
   ✗ src/proxym/dashboard/components/human/HumanViewControls.jsx: Validation review
   ✗ src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx: Validation review
   ✗ src/proxym/dashboard/components/human/HumanTaskStats.jsx: Validation review
+  ✗ src/proxym/dashboard/components/shared/TableExport.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/TicketConstants.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/ViewControls.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/EditableTicketTable.jsx: Validation review

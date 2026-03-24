@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 214
-- **Lines**: 56802
-- **Functions**: 2089
-- **Classes**: 191
+- **Files**: 215
+- **Lines**: 57639
+- **Functions**: 2114
+- **Classes**: 205
 - **Avg CC**: 4.6
-- **Critical (CC≥10)**: 201
+- **Critical (CC≥10)**: 204
 
 ## Architecture
 
@@ -43,11 +43,11 @@
 
 - `entrypoint.sh` — 365L, 1 methods, CC↑0
 
-### src/proxym/ (5 files, 789L, 26 functions)
+### src/proxym/ (5 files, 806L, 27 functions)
 
 - `main.py` — 224L, 2 methods, CC↑11
 - `ctl.py` — 273L, 15 methods, CC↑7
-- `storage.py` — 136L, 6 methods, CC↑6
+- `storage.py` — 153L, 7 methods, CC↑6
 - `config.py` — 153L, 3 methods, CC↑3
 - `__init__.py` — 3L, 0 methods, CC↑0
 
@@ -98,16 +98,16 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (15 files, 3340L, 190 functions)
+### src/proxym/dashboard/ (15 files, 3410L, 193 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
 - `_tickets_api.py` — 591L, 25 methods, CC↑18
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
-- `users.py` — 912L, 56 methods, CC↑13
+- `users.py` — 928L, 58 methods, CC↑13
 - _10 more files_
 
-### src/proxym/dashboard/components/ (21 files, 9974L, 688 functions)
+### src/proxym/dashboard/components/ (21 files, 9988L, 688 functions)
 
 - `projects.jsx` — 991L, 68 methods, CC↑129
 - `tasks.jsx` — 1697L, 110 methods, CC↑129
@@ -133,11 +133,12 @@
 - `HumanTaskList.jsx` — 24L, 1 methods, CC↑2
 - _2 more files_
 
-### src/proxym/dashboard/components/shared/ (3 files, 358L, 19 functions)
+### src/proxym/dashboard/components/shared/ (4 files, 495L, 28 functions)
 
 - `EditableTicketTable.jsx` — 210L, 9 methods, CC↑29
+- `TableExport.jsx` — 134L, 16 methods, CC↑16
 - `ViewControls.jsx` — 103L, 3 methods, CC↑12
-- `TicketConstants.jsx` — 45L, 7 methods, CC↑2
+- `TicketConstants.jsx` — 48L, 0 methods, CC↑0
 
 ### src/proxym/dashboard/components/tasks/ (6 files, 300L, 21 functions)
 
@@ -203,32 +204,35 @@
 - `delete_milestone.py` — 13L, 2 methods, CC↑1
 - `__init__.py` — 1L, 0 methods, CC↑0
 
-### src/proxym/domain/ (4 files, 612L, 21 functions)
+### src/proxym/domain/ (4 files, 674L, 21 functions)
 
-- `events.py` — 304L, 11 methods, CC↑7
+- `events.py` — 332L, 11 methods, CC↑7
 - `bus.py` — 154L, 6 methods, CC↑5
-- `setup.py` — 128L, 4 methods, CC↑2
+- `setup.py` — 162L, 4 methods, CC↑2
 - `__init__.py` — 26L, 0 methods, CC↑0
 
-### src/proxym/domain/commands/ (4 files, 159L, 0 functions)
+### src/proxym/domain/commands/ (5 files, 206L, 0 functions)
 
-- `__init__.py` — 29L, 0 methods, CC↑0
+- `__init__.py` — 39L, 0 methods, CC↑0
 - `project_commands.py` — 69L, 0 methods, CC↑0
 - `setup_commands.py` — 22L, 0 methods, CC↑0
 - `task_commands.py` — 39L, 0 methods, CC↑0
+- `user_commands.py` — 37L, 0 methods, CC↑0
 
-### src/proxym/domain/handlers/ (4 files, 660L, 31 functions)
+### src/proxym/domain/handlers/ (5 files, 841L, 43 functions)
 
 - `project_handler.py` — 359L, 12 methods, CC↑28
 - `setup_handler.py` — 172L, 14 methods, CC↑7
 - `task_handler.py` — 116L, 5 methods, CC↑5
-- `__init__.py` — 13L, 0 methods, CC↑0
+- `user_handler.py` — 175L, 12 methods, CC↑5
+- `__init__.py` — 19L, 0 methods, CC↑0
 
-### src/proxym/domain/queries/ (3 files, 58L, 0 functions)
+### src/proxym/domain/queries/ (4 files, 99L, 0 functions)
 
-- `__init__.py` — 15L, 0 methods, CC↑0
+- `__init__.py` — 25L, 0 methods, CC↑0
 - `project_queries.py` — 29L, 0 methods, CC↑0
 - `setup_queries.py` — 14L, 0 methods, CC↑0
+- `user_queries.py` — 31L, 0 methods, CC↑0
 
 ### src/proxym/mcp/ (11 files, 1357L, 46 functions)
 
@@ -378,6 +382,7 @@
 - **EditableTicketTable** (function, CC=29) ⚠ split
 - **enrich_project** (function, CC=28) ⚠ split
 - **DiagnosticsPanel** (function, CC=26) ⚠ split
+- **UsersPanel** (function, CC=24) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
 - **useDashboardData** (function, CC=24) ⚠ split
 - **TicketManager** (class, CC̄=4.6)
@@ -390,7 +395,6 @@
 - **footer** (function, CC=21) ⚠ split
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
-- **UsersPanel** (function, CC=21) ⚠ split
 - **ProjectRegistry** (class, CC̄=5.5)
   - `_enrich_local` CC=21 ⚠ split
 - **ToolExecutor** (class, CC̄=5.3)
@@ -404,6 +408,7 @@
 - **Dashboard** (function, CC=19) ⚠ split
 - **create_ticket** (function, CC=18) ⚠ split
 - **DiagnosticActions** (function, CC=17) ⚠ split
+- **TableExport** (function, CC=16) ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
@@ -438,16 +443,16 @@
 
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
-| 1 | Split enrich_project (CC=28 → target CC<10) | high | low |
+| 1 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 2 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 3 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 4 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 | 5 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 6 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
-| 7 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
-| 8 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
-| 9 | Split TaskBulkEditBar (CC=30 → target CC<10) | high | low |
-| 10 | Split QuickTaskCreator (CC=31 → target CC<10) | high | low |
+| 6 | Split enrich_project (CC=28 → target CC<10) | high | low |
+| 7 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
+| 8 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
+| 9 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
+| 10 | Split TaskBulkEditBar (CC=30 → target CC<10) | high | low |
 
 ## Context for LLM
 

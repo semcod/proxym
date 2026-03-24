@@ -1,6 +1,6 @@
-# proxy | 246f 39076L | python:167,javascript:71,shell:8
+# proxy | 250f 39646L | python:170,javascript:72,shell:8
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[246]:
+M[250]:
   docs/open-webui-tools/proxym_tools.py,90
   frontend/dashboard-sse-service.js,129
   frontend/proxym-dashboard.jsx,6
@@ -81,12 +81,12 @@ M[246]:
   src/proxym/dashboard/_costs.py,65
   src/proxym/dashboard/_environments_api.py,460
   src/proxym/dashboard/_events_sse.py,101
-  src/proxym/dashboard/_projects_api.py,270
+  src/proxym/dashboard/_projects_api.py,278
   src/proxym/dashboard/_setup_api.py,63
   src/proxym/dashboard/_shared.py,25
   src/proxym/dashboard/_system.py,156
   src/proxym/dashboard/_tickets_api.py,591
-  src/proxym/dashboard/_users_api.py,168
+  src/proxym/dashboard/_users_api.py,215
   src/proxym/dashboard/_vms.py,228
   src/proxym/dashboard/api.js,46
   src/proxym/dashboard/components/accounts.jsx,86
@@ -113,7 +113,8 @@ M[246]:
   src/proxym/dashboard/components/projects.jsx,991
   src/proxym/dashboard/components/setup.jsx,649
   src/proxym/dashboard/components/shared/EditableTicketTable.jsx,210
-  src/proxym/dashboard/components/shared/TicketConstants.jsx,45
+  src/proxym/dashboard/components/shared/TableExport.jsx,134
+  src/proxym/dashboard/components/shared/TicketConstants.jsx,48
   src/proxym/dashboard/components/shared/ViewControls.jsx,103
   src/proxym/dashboard/components/system.jsx,111
   src/proxym/dashboard/components/tasks.jsx,1697
@@ -148,7 +149,7 @@ M[246]:
   src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx,43
   src/proxym/dashboard/components/tools/ToolsRegistry.jsx,34
   src/proxym/dashboard/components/ui.jsx,65
-  src/proxym/dashboard/components/users.jsx,443
+  src/proxym/dashboard/components/users.jsx,457
   src/proxym/dashboard/components/vms.jsx,305
   src/proxym/dashboard/components/voice.jsx,245
   src/proxym/dashboard/components/voice_engine.jsx,150
@@ -173,7 +174,7 @@ M[246]:
   src/proxym/dashboard/tools/utils/__init__.py,1
   src/proxym/dashboard/tools/utils/_aider_install_fix.py,31
   src/proxym/dashboard/tools/utils/start_executor.py,24
-  src/proxym/dashboard/users.py,912
+  src/proxym/dashboard/users.py,928
   src/proxym/dashboard/utils/__init__.py,1
   src/proxym/dashboard/utils/_delete_item.py,10
   src/proxym/dashboard/utils/delete_milestone.py,13
@@ -181,19 +182,22 @@ M[246]:
   src/proxym/dashboard/utils/formatters.js,34
   src/proxym/domain/__init__.py,26
   src/proxym/domain/bus.py,154
-  src/proxym/domain/commands/__init__.py,29
+  src/proxym/domain/commands/__init__.py,39
   src/proxym/domain/commands/project_commands.py,69
   src/proxym/domain/commands/setup_commands.py,22
   src/proxym/domain/commands/task_commands.py,39
-  src/proxym/domain/events.py,304
-  src/proxym/domain/handlers/__init__.py,13
+  src/proxym/domain/commands/user_commands.py,37
+  src/proxym/domain/events.py,332
+  src/proxym/domain/handlers/__init__.py,19
   src/proxym/domain/handlers/project_handler.py,359
   src/proxym/domain/handlers/setup_handler.py,172
   src/proxym/domain/handlers/task_handler.py,116
-  src/proxym/domain/queries/__init__.py,15
+  src/proxym/domain/handlers/user_handler.py,175
+  src/proxym/domain/queries/__init__.py,25
   src/proxym/domain/queries/project_queries.py,29
   src/proxym/domain/queries/setup_queries.py,14
-  src/proxym/domain/setup.py,128
+  src/proxym/domain/queries/user_queries.py,31
+  src/proxym/domain/setup.py,162
   src/proxym/main.py,224
   src/proxym/mcp/__init__.py,24
   src/proxym/mcp/_helpers.py,20
@@ -215,7 +219,7 @@ M[246]:
   src/proxym/providers/__init__.py,331
   src/proxym/router/__init__.py,352
   src/proxym/router/strategy.py,332
-  src/proxym/storage.py,136
+  src/proxym/storage.py,153
   src/proxym/tools/__init__.py,572
   src/proxym/tools/adapters/__init__.py,65
   src/proxym/tools/adapters/_aider.py,23
@@ -934,11 +938,6 @@ D:
     handleProjectChange()
     colCount()
     isSelected()
-  src/proxym/domain/handlers/project_handler.py:
-    e: ProjectCommandHandler,ProjectQueryHandler,enrich_project
-    ProjectCommandHandler: __init__(2),handle(1),_handle_add(1),_handle_update(1),_handle_remove(1),_handle_scan(1)  # Handles project commands — the single write path for all pro...
-    ProjectQueryHandler: __init__(1),handle(1),_handle_list(1),_handle_get(1),_handle_tickets(1)  # Handles project queries — the single read path for all proje...
-    enrich_project(project)
   src/proxym/dashboard/tools/_health.py:
     e: _health_diag_base,_apply_provider_health,_apply_runtime_health,_finalize_health_status,tools_healthcheck
     _health_diag_base(tool;tool_providers)
@@ -946,6 +945,11 @@ D:
     _apply_runtime_health(diag;tool)
     _finalize_health_status(diag)
     tools_healthcheck()
+  src/proxym/domain/handlers/project_handler.py:
+    e: ProjectCommandHandler,ProjectQueryHandler,enrich_project
+    ProjectCommandHandler: __init__(2),handle(1),_handle_add(1),_handle_update(1),_handle_remove(1),_handle_scan(1)  # Handles project commands — the single write path for all pro...
+    ProjectQueryHandler: __init__(1),handle(1),_handle_list(1),_handle_get(1),_handle_tickets(1)  # Handles project queries — the single read path for all proje...
+    enrich_project(project)
   src/proxym/dashboard/components/diagnostics.jsx:
     e: DiagnosticsPanel,runTests,r,find,copyErrorsToClipboard,failedTests,lines,issues
     DiagnosticsPanel()
@@ -1066,6 +1070,31 @@ D:
     onKey()
     sc()
     label()
+  src/proxym/dashboard/components/users.jsx:
+    e: useRef,USER_EVENT_TYPES,useUsers,refreshUsers,data,syncGitUsers,data,createUser,data,setDefaultUser,unsubscribe,UserCard,roleClass,CreateUserForm,handleSubmit,field,UsersPanel,handleSetDefault,handleCreate,handleSyncGit,result,activeUsers,defaultUserId
+    useRef()
+    USER_EVENT_TYPES()
+    useUsers()
+    refreshUsers()
+    data()
+    syncGitUsers()
+    data()
+    createUser()
+    data()
+    setDefaultUser()
+    unsubscribe()
+    UserCard()
+    roleClass()
+    CreateUserForm()
+    handleSubmit()
+    field()
+    UsersPanel()
+    handleSetDefault()
+    handleCreate()
+    handleSyncGit()
+    result()
+    activeUsers()
+    defaultUserId()
   src/proxym/dashboard/tickets/_manager.py:
     e: TicketManager
     TicketManager: __init__(1),create_ticket(1),get_ticket(1),list_tickets(6),_apply_filters(7),_sort_tickets(1),update_ticket(2),delete_ticket(1),add_comment(2),assign_tool(2),ticket_context(1),ticket_overview(1),ticket_detail(1),sprint_overview(1),milestone_overview(1),create_milestone(1),get_milestone(1),list_milestones(1),update_milestone(2),delete_milestone(1),milestone_sprints(1),milestone_tickets(1),milestone_stats(1),create_sprint(1),get_sprint(1),list_sprints(2),update_sprint(2),delete_sprint(1),sprint_tickets(1),sprint_stats(1),board(2),_save(0),_load(0)  # In-memory ticket & sprint store with optional JSON persisten...
@@ -1159,31 +1188,6 @@ D:
     ctxs()
     ctxs_text()
     width()
-  src/proxym/dashboard/components/users.jsx:
-    e: useRef,useUsers,didAutoSync,refreshUsers,data,syncGitUsers,data,createUser,data,setDefaultUser,boot,UserCard,roleClass,CreateUserForm,handleSubmit,field,UsersPanel,handleSetDefault,handleCreate,handleSyncGit,result,activeUsers,defaultUserId
-    useRef()
-    useUsers()
-    didAutoSync()
-    refreshUsers()
-    data()
-    syncGitUsers()
-    data()
-    createUser()
-    data()
-    setDefaultUser()
-    boot()
-    UserCard()
-    roleClass()
-    CreateUserForm()
-    handleSubmit()
-    field()
-    UsersPanel()
-    handleSetDefault()
-    handleCreate()
-    handleSyncGit()
-    result()
-    activeUsers()
-    defaultUserId()
   src/proxym/dashboard/components/tickets/BulkOperations.jsx:
     i: ../../api.js,react
     e: BulkOperations,toggleTicketSelection,newSet,selectAllTickets,clearSelection,executeBulkAction,ids
@@ -1266,6 +1270,27 @@ D:
     priorityClass()
     displayPriority()
     renderCurrentTool()
+  src/proxym/dashboard/components/shared/TableExport.jsx:
+    e: TableExport,convertToCSV,headers,csvHeaders,csvRows,value,downloadCSV,csv,blob,link,url,downloadJSON,json,blob,link,url,copyToClipboard,button,originalText
+    TableExport()
+    convertToCSV()
+    headers()
+    csvHeaders()
+    csvRows()
+    value()
+    downloadCSV()
+    csv()
+    blob()
+    link()
+    url()
+    downloadJSON()
+    json()
+    blob()
+    link()
+    url()
+    copyToClipboard()
+    button()
+    originalText()
   src/proxym/accounts/__init__.py:
     e: ProviderType,ToolType,AccountCredentials,UsageMetrics,AccountLimits,ToolBinding,Account,AccountManager
     ProviderType(str,Enum):
@@ -1370,7 +1395,7 @@ Try...
     e: UserRole,User,UserManager
     UserRole(str):  # User roles in the system...
     User(BaseModel): summary(0)  # A user in the system, identified by git configuration...
-    UserManager: get(1),reset(0),_candidate_git_repo_paths(0),_is_existing_directory(1),_resolve_git_root_candidate(1),_read_git_identity_from_cli(0),_read_git_identity(0),_read_git_identity_from_repo(0),_upsert_git_identity(2),_read_git_ref_from_file(2),_resolve_git_ref_content(2),_parse_packed_git_ref_line(2),_read_packed_git_ref(2),_append_git_sha(3),_parse_packed_ref_name(1),_iter_git_ref_names(1),_find_git_commit_author(1),_commit_author_from_object(2),_remember_git_author(3),_enqueue_git_object_children(3),_sync_from_git_log_with_cli(1),_git_binary_available(0),_repo_root_from_candidate(1),_resolve_git_dir(1),_read_git_config_identity(1),_is_git_sha(1),_read_git_ref(2),_iter_git_starting_shas(1),_read_loose_git_object(2),_read_pack_index(1),_apply_pack_delta(2),_read_pack_object(2),_read_git_object(2),_parse_git_identity_line(1),_parse_git_commit_parents(1),_parse_git_tag_target(1),_collect_git_authors_from_objects(1),__init__(1),_discover_git_user(0),create_user(1),get_user(1),find_by_email(1),find_by_username(1),list_users(1),get_default_user(0),update_user(2),delete_user(1),_resolve_git_repo_root(0),_parse_git_log_authors(1),_upsert_git_user(2),_upsert_git_authors(1),_sync_git_users_from_repo(2),sync_from_git_log(1),_save(0),_load(0)  # In-memory user store with SQLite persistence and git integra...
+    UserManager: get(1),reset(0),_candidate_git_repo_paths(0),_is_existing_directory(1),_resolve_git_root_candidate(1),_read_git_identity_from_cli(0),_read_git_identity(0),_read_git_identity_from_repo(0),_upsert_git_identity(2),_read_git_ref_from_file(2),_resolve_git_ref_content(2),_parse_packed_git_ref_line(2),_read_packed_git_ref(2),_append_git_sha(3),_parse_packed_ref_name(1),_iter_git_ref_names(1),_find_git_commit_author(1),_commit_author_from_object(2),_remember_git_author(3),_enqueue_git_object_children(3),_sync_from_git_log_with_cli(1),_git_binary_available(0),_repo_root_from_candidate(1),_resolve_git_dir(1),_read_git_config_identity(1),_is_git_sha(1),_read_git_ref(2),_iter_git_starting_shas(1),_read_loose_git_object(2),_read_pack_index(1),_apply_pack_delta(2),_read_pack_object(2),_read_git_object(2),_parse_git_identity_line(1),_parse_git_commit_parents(1),_parse_git_tag_target(1),_collect_git_authors_from_objects(1),__init__(1),_discover_git_user(0),create_user(1),get_user(1),find_by_email(1),find_by_username(1),list_users(1),get_default_user(0),update_user(2),delete_user(1),_resolve_git_repo_root(0),_parse_git_log_authors(1),_upsert_git_user(2),_upsert_git_authors(1),_sync_git_users_from_repo(2),sync_from_git_log(1),get_git_sync_metadata(0),set_git_sync_metadata(2),_save(0),_load(0)  # In-memory user store with SQLite persistence and git integra...
   src/proxym/cli/smart_defaults.py:
     e: detect_ticket_type,default_priority,resolve_tool,resolve_project
     detect_ticket_type(task)
@@ -1448,15 +1473,6 @@ Try...
     Milestone(BaseModel): summary(2)
     Ticket(BaseModel): __init__(0),summary(0)
     Sprint(BaseModel): summary(1)
-  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
-    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
-    HealthCheck(ABC): check(2)  # Base class for specific health checks...
-    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
-    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
-    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
-    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
-    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
-    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
   src/proxym/dashboard/tools/_queue.py:
     e: queue_status,list_jobs,get_job,cancel_job,retry_job,repair_job,_suggest_quick_fixes,_finalize_repair_diagnosis
     queue_status()
@@ -1467,6 +1483,15 @@ Try...
     repair_job(job_id)
     _suggest_quick_fixes(job)
     _finalize_repair_diagnosis(job_id;job;quick_fixes;diagnosis)
+  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
+    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
+    HealthCheck(ABC): check(2)  # Base class for specific health checks...
+    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
+    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
+    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
+    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
+    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
+    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
   src/proxym/dashboard/tools/_autofix.py:
     e: AutoFixRequest,execute_autofix,bulk_autofix,_process_bulk_fix,_create_human_action_ticket,_get_default_user
     AutoFixRequest(BaseModel):
@@ -1597,14 +1622,6 @@ Try...
     messages()
     msg()
     toolReply()
-  src/proxym/dashboard/components/accounts.jsx:
-    e: AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate
-    AccountRow()
-    a()
-    NewAccountForm()
-    handleSubmit()
-    AccountsPanel()
-    handleCreate()
   src/proxym/dashboard/components/layout.jsx:
     e: ALL_TAB_IDS,DashboardHeader,isDark,headerClass,titleClass,subtitleClass,themeLabel,toggleClass,refreshClass,TabNav,isDark,navClass,activeTabClass,inactiveTabClass
     ALL_TAB_IDS()
@@ -1621,6 +1638,14 @@ Try...
     navClass()
     activeTabClass()
     inactiveTabClass()
+  src/proxym/dashboard/components/accounts.jsx:
+    e: AccountRow,a,NewAccountForm,handleSubmit,AccountsPanel,handleCreate
+    AccountRow()
+    a()
+    NewAccountForm()
+    handleSubmit()
+    AccountsPanel()
+    handleCreate()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
     e: DiagAgentSetup,DiagAgentTest,skipped
     DiagAgentSetup()
@@ -1845,10 +1870,31 @@ Tracks spend ...
     path()
     renderProjectInfo()
     projectInfo()
+  src/proxym/dashboard/_projects_api.py:
+    e: AddProjectReq,UpdateProjectReq,ScanReq,_get_registry,_cmd_bus,_qry_bus,_enrich_project,_get_project,_logical_project_key,_seed_workspace_project,list_projects,get_project,add_project,update_project,remove_project,scan_directory,project_tickets,create_project_ticket
+    AddProjectReq(BaseModel):  # Dodaj projekt — jedno z: path, git_url, ssh...
+    UpdateProjectReq(BaseModel):
+    ScanReq(BaseModel):
+    _get_registry()
+    _cmd_bus()
+    _qry_bus()
+    _enrich_project(project)
+    _get_project(project_id)
+    _logical_project_key(project)
+    _seed_workspace_project(registry)
+    list_projects(status;source_type)
+    get_project(project_id)
+    add_project(req)
+    update_project(project_id;req)
+    remove_project(project_id)
+    scan_directory(req)
+    project_tickets(project_id)
+    create_project_ticket(project_id;req)
   src/proxym/dashboard/_users_api.py:
-    e: CreateUserRequest,UpdateUserRequest,_users,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user,update_user,delete_user
+    e: CreateUserRequest,UpdateUserRequest,_emit_event,_users,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user,update_user,delete_user
     CreateUserRequest(BaseModel):
     UpdateUserRequest(BaseModel):
+    _emit_event(event)
     _users()
     list_users(active_only)
     create_user(req)
@@ -1905,9 +1951,21 @@ Tracks spend ...
     queue_shortcut(ctx)
     web_cmd(ctx;tab)
     log_shortcut(ctx;lines)
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
+    _safe_backend(orchestrator;config)
   src/proxym/virt/_state.py:
     e: _StateMixin
     _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
+  src/proxym/cli/context.py:
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,_cmd_list,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    _cmd_list(args;endpoint;item_name;columns;widths;empty_msg)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -1921,16 +1979,8 @@ Tracks spend ...
     cmd_vm_delete(args)
     cmd_vm_console(args)
     cmd_vm_bulk_delete(args)
-  src/proxym/cli/context.py:
-    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,_cmd_list,cmd_sessions_list,cmd_mcp_servers
-    cmd_context_delta(args)
-    cmd_context_detect(args)
-    cmd_context_stats(args)
-    _cmd_list(args;endpoint;item_name;columns;widths;empty_msg)
-    cmd_sessions_list(args)
-    cmd_mcp_servers(args)
   src/proxym/domain/events.py:
-    e: DomainEvent,ProjectCreated,ProjectUpdated,ProjectRemoved,ProjectScanned,SetupStepToggled,SetupChecklistReset,TaskCreated,TaskAssigned,TaskCompleted,TaskFailed,TaskUpdated,TaskDeleted,JobDispatched,JobCompleted,JobFailed,MCPToolInvoked,MCPServerRegistered,ValidationRequested,ValidationCompleted,EventStore
+    e: DomainEvent,ProjectCreated,ProjectUpdated,ProjectRemoved,ProjectScanned,SetupStepToggled,SetupChecklistReset,UserCreated,UserUpdated,UserDeleted,UsersSyncedFromGit,TaskCreated,TaskAssigned,TaskCompleted,TaskFailed,TaskUpdated,TaskDeleted,JobDispatched,JobCompleted,JobFailed,MCPToolInvoked,MCPServerRegistered,ValidationRequested,ValidationCompleted,EventStore
     DomainEvent: __post_init__(0),to_dict(0),from_dict(1)  # Base class for all domain events.
 
 Attributes:
@@ -1941,6 +1991,10 @@ Attributes:
     ProjectScanned(DomainEvent):  # Emitted when a directory is scanned for projects...
     SetupStepToggled(DomainEvent):  # Emitted when a setup checklist step changes state...
     SetupChecklistReset(DomainEvent):  # Emitted when the setup checklist is cleared...
+    UserCreated(DomainEvent):  # Emitted when a new user is added (manually or from git)...
+    UserUpdated(DomainEvent):  # Emitted when a user is modified...
+    UserDeleted(DomainEvent):  # Emitted when a user is removed...
+    UsersSyncedFromGit(DomainEvent):  # Emitted after a git-sync discovers new users...
     TaskCreated(DomainEvent):  # Emitted when a task/ticket is created...
     TaskAssigned(DomainEvent):  # Emitted when a task is assigned to a tool or human...
     TaskCompleted(DomainEvent):  # Emitted when a task execution finishes...
@@ -1991,10 +2045,6 @@ Parameters
     _calculate_cost(model;prompt_tokens;completion_tokens)
     _inject_context(messages)
     _resolve_model_alias(requested_model)
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-    _safe_backend(orchestrator;config)
   src/proxym/domain/handlers/setup_handler.py:
     e: SetupChecklistSnapshot,SetupChecklistProjection,SetupCommandHandler,SetupQueryHandler,get_setup_projection,reset_setup_projection
     SetupChecklistSnapshot:  # Current checklist state derived from the event log...
@@ -2021,12 +2071,12 @@ Parameters
   src/proxym/tools/adapters/_vscode.py:
     e: VSCodeAdapter
     VSCodeAdapter(BaseAdapter): build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server (starts container, sen...
-  src/proxym/tools/adapters/_shell.py:
-    e: ShellAdapter
-    ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
   src/proxym/tools/adapters/_base.py:
     e: BaseAdapter
     BaseAdapter(ABC): __init__(1),build_args(5),run(7)  # Base class for tool adapters...
+  src/proxym/tools/adapters/_shell.py:
+    e: ShellAdapter
+    ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
   src/proxym/dashboard/utils/formatters.js:
     e: formatDate,date,now,diffMs,diffMins,diffHours,diffDays,formatDuration,mins,hours,days,formatSize
     formatDate()
@@ -2057,28 +2107,8 @@ Parameters
     handleReset()
   src/proxym/storage.py:
     e: SQLiteNamespaceStore,is_sqlite_database
-    SQLiteNamespaceStore: __init__(1),load_namespace(1),save_namespace(2),save_namespaces(1),_connect(0)
+    SQLiteNamespaceStore: __init__(1),_open(0),load_namespace(1),save_namespace(2),save_namespaces(1),_connect(0)
     is_sqlite_database(path)
-  src/proxym/dashboard/_projects_api.py:
-    e: AddProjectReq,UpdateProjectReq,ScanReq,_get_registry,_cmd_bus,_qry_bus,_enrich_project,_get_project,_logical_project_key,_seed_workspace_project,list_projects,get_project,add_project,update_project,remove_project,scan_directory,project_tickets,create_project_ticket
-    AddProjectReq(BaseModel):  # Dodaj projekt — jedno z: path, git_url, ssh...
-    UpdateProjectReq(BaseModel):
-    ScanReq(BaseModel):
-    _get_registry()
-    _cmd_bus()
-    _qry_bus()
-    _enrich_project(project)
-    _get_project(project_id)
-    _logical_project_key(project)
-    _seed_workspace_project(registry)
-    list_projects(status;source_type)
-    get_project(project_id)
-    add_project(req)
-    update_project(project_id;req)
-    remove_project(project_id)
-    scan_directory(req)
-    project_tickets(project_id)
-    create_project_ticket(project_id;req)
   src/proxym/middleware/__init__.py:
     e: AuthMiddleware,CostTrackingMiddleware
     AuthMiddleware(BaseHTTPMiddleware): __init__(2),_accepted_tokens(0),dispatch(2)  # Simple bearer token auth (matches LiteLLM master_key pattern...
@@ -2086,6 +2116,13 @@ Parameters
   src/proxym/virt/_snapshot.py:
     e: _SnapshotMixin
     _SnapshotMixin: snapshot_vm(2),_snapshot_clonebox(2),restore_snapshot(2),delete_vm(1)  # VM snapshots: create, restore, delete VM...
+  src/proxym/cli/browser.py:
+    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
+    cmd_browser_list(args)
+    cmd_browser_assign(args)
+    _vm_browser_action(args;endpoint;ok_msg;fail_msg)
+    cmd_browser_sync(args)
+    cmd_browser_snapshot(args)
   src/proxym/cli/system.py:
     e: cmd_serve,_fetch_all_status,_format_status_data,_print_status_human,cmd_status,cmd_models
     cmd_serve(args)
@@ -2094,13 +2131,6 @@ Parameters
     _print_status_human(output)
     cmd_status(args)
     cmd_models(args)
-  src/proxym/cli/browser.py:
-    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
-    cmd_browser_list(args)
-    cmd_browser_assign(args)
-    _vm_browser_action(args;endpoint;ok_msg;fail_msg)
-    cmd_browser_sync(args)
-    cmd_browser_snapshot(args)
   src/proxym/cli/tts.py:
     e: TTSEngine
     TTSEngine: __init__(2),_validate(0),speak(1),_speak_espeak(1),_speak_piper(1)  # Text-to-speech engine with pluggable backends.
@@ -2142,11 +2172,6 @@ Parameters
     dashboard_diagnostics_jsx()
     dashboard_jsx()
     get_frontend_config(request)
-  src/proxym/dashboard/tools/_helpers.py:
-    e: _get_ticket,_default_project_dir,_job_snapshot
-    _get_ticket(ticket_id)
-    _default_project_dir(project_id)
-    _job_snapshot(job)
   src/proxym/cli/_groups/tools_ctl.py:
     e: tools,tools_list,tools_dispatch,tools_queue,tools_jobs,tools_set_model
     tools()
@@ -2155,6 +2180,11 @@ Parameters
     tools_queue(ctx)
     tools_jobs(ctx;status;limit)
     tools_set_model(ctx;tool_name;model)
+  src/proxym/dashboard/tools/_helpers.py:
+    e: _get_ticket,_default_project_dir,_job_snapshot
+    _get_ticket(ticket_id)
+    _default_project_dir(project_id)
+    _job_snapshot(job)
   scripts/proxym-voice-chat.py:
     e: check_voice_deps,install_voice_deps,main
     check_voice_deps()
@@ -2224,6 +2254,10 @@ Parameters...
   src/proxym/domain/handlers/task_handler.py:
     e: TaskCommandHandler
     TaskCommandHandler: __init__(2),handle(1),_handle_create(1),_handle_assign(1),_handle_complete(1)  # Handles task commands — the single write-side handler for ta...
+  src/proxym/domain/handlers/user_handler.py:
+    e: UserCommandHandler,UserQueryHandler
+    UserCommandHandler: __init__(2),handle(1),_handle_create(1),_handle_update(1),_handle_delete(1),_handle_sync_git(1)  # Handle user commands, delegate to UserManager, emit events...
+    UserQueryHandler: __init__(1),handle(1),_handle_list(1),_handle_get(1),_handle_default(1),_handle_sync_status(1)  # Handle user read queries...
   src/proxym/virt/profiles/__init__.py:
     e: get_builtin_profile,list_builtin_profiles,merge_profiles,load_profile_yaml
     get_builtin_profile(tool)
@@ -2520,15 +2554,6 @@ Populated by ``dete...
     i: ../Card,../TaskTicketCard,react
     e: HumanTaskList
     HumanTaskList()
-  src/proxym/dashboard/components/shared/TicketConstants.jsx:
-    e: TICKET_STATUSES,TICKET_PRIORITIES,TICKET_TYPES,STATUS_COLORS,PRIORITY_COLORS,TYPE_ICONS,JOB_STATUS_COLORS
-    TICKET_STATUSES()
-    TICKET_PRIORITIES()
-    TICKET_TYPES()
-    STATUS_COLORS()
-    PRIORITY_COLORS()
-    TYPE_ICONS()
-    JOB_STATUS_COLORS()
   src/proxym/mcp/_helpers.py:
     e: _get_dashboard,_get_tickets,_get_orchestrator
     _get_dashboard()
@@ -2560,6 +2585,9 @@ Populated by ``dete...
     obs_health(ctx)
     obs_logs(ctx;limit;level)
     obs_repair(ctx;error;mode;from_logs)
+  src/proxym/cli/_groups/vscode_ctl.py:
+    e: vscode
+    vscode()
   src/proxym/cli/_groups/vms_ctl.py:
     e: vm,vm_create,vm_stop,vm_snapshot,vm_switch,vm_ssh,vm_bulk_delete
     vm()
@@ -2569,9 +2597,6 @@ Populated by ``dete...
     vm_switch(ctx;vm_id;project)
     vm_ssh(ctx;vm_id;user)
     vm_bulk_delete(ctx;vm_ids)
-  src/proxym/cli/_groups/vscode_ctl.py:
-    e: vscode
-    vscode()
   src/proxym/cli/_groups/browser_ctl.py:
     e: browser,browser_assign
     browser()
@@ -2619,8 +2644,8 @@ Populated by ``dete...
     e: HumanTaskStats
     HumanTaskStats()
   project/examples/advanced_usage.py:
-  project/examples/quickstart.py:
   src/proxym/__init__.py:
+  project/examples/quickstart.py:
   src/proxym/dashboard/__init__.py:
   src/proxym/virt/_enums.py:
     e: VMBackend,VMState
@@ -2640,33 +2665,46 @@ Populated by ``dete...
     ToggleSetupStepCommand(Command):  # Toggle or explicitly set a setup checklist step...
     ResetSetupChecklistCommand(Command):  # Clear the setup checklist state...
   src/proxym/domain/commands/__init__.py:
+  src/proxym/domain/commands/user_commands.py:
+    e: CreateUserCommand,UpdateUserCommand,DeleteUserCommand,SyncGitUsersCommand
+    CreateUserCommand(Command):  # Create a new user (manual or git-discovered)...
+    UpdateUserCommand(Command):  # Update an existing user...
+    DeleteUserCommand(Command):  # Delete a user...
+    SyncGitUsersCommand(Command):  # Sync users from git commit history into the database...
   src/proxym/domain/commands/task_commands.py:
     e: CreateTaskCommand,AssignTaskCommand,CompleteTaskCommand
     CreateTaskCommand(Command):  # Create a new task/ticket, optionally linked to a project...
     AssignTaskCommand(Command):  # Assign a task to a tool or human...
     CompleteTaskCommand(Command):  # Mark a task as completed (by tool or human)...
-  src/proxym/domain/handlers/__init__.py:
   src/proxym/domain/commands/project_commands.py:
     e: AddProjectCommand,UpdateProjectCommand,RemoveProjectCommand,ScanDirectoryCommand
     AddProjectCommand(Command):  # Add a project from any source (local path, git URL, SSH, FTP...
     UpdateProjectCommand(Command):  # Update an existing project's attributes...
     RemoveProjectCommand(Command):  # Remove a project from the registry...
     ScanDirectoryCommand(Command):  # Scan a directory for projects and register discovered ones...
+  src/proxym/domain/handlers/__init__.py:
   src/proxym/domain/queries/__init__.py:
-  src/proxym/domain/queries/setup_queries.py:
-    e: GetSetupChecklistQuery
-    GetSetupChecklistQuery(Query):  # Return the current setup checklist snapshot...
   src/proxym/domain/queries/project_queries.py:
     e: ListProjectsQuery,GetProjectQuery,GetProjectTicketsQuery
     ListProjectsQuery(Query):  # List projects with optional filters...
     GetProjectQuery(Query):  # Get a single project by ID or name...
     GetProjectTicketsQuery(Query):  # Get tickets associated with a project...
+  src/proxym/domain/queries/setup_queries.py:
+    e: GetSetupChecklistQuery
+    GetSetupChecklistQuery(Query):  # Return the current setup checklist snapshot...
+  src/proxym/domain/queries/user_queries.py:
+    e: ListUsersQuery,GetUserQuery,GetDefaultUserQuery,GetGitSyncStatusQuery
+    ListUsersQuery(Query):  # List all users, optionally filtered...
+    GetUserQuery(Query):  # Get a single user by ID...
+    GetDefaultUserQuery(Query):  # Get the default/delegated user...
+    GetGitSyncStatusQuery(Query):  # Get the last git sync metadata...
   src/proxym/cli/_groups/__init__.py:
   src/proxym/dashboard/tickets/__init__.py:
   src/proxym/dashboard/tools/__init__.py:
   src/proxym/dashboard/utils/__init__.py:
   src/proxym/dashboard/tools/utils/__init__.py:
   frontend/proxym-dashboard.jsx:
+  src/proxym/dashboard/components/shared/TicketConstants.jsx:
   project.sh:
   scripts/jetson-entrypoint.sh:
   scripts/evaluate_llm_work.sh:
