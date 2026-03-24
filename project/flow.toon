@@ -1,4 +1,4 @@
-# proxy/flow | 1864 func | 12 pipelines | 14 hub-types | 2026-03-24
+# proxy/flow | 1876 func | 12 pipelines | 14 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:4, IO:2, NLP:1, Refactor:1, Unknown:4):
   Src [IO]: Path | None → bool
@@ -49,7 +49,7 @@ PIPELINES[12] (Core:4, IO:2, NLP:1, Refactor:1, Unknown:4):
               → _create_human_action_ticket(tool_name:str, action:str, command:str) → Any CC=4    pure
               → _get_default_user() → dict[str, Any] | None CC=2    pure
               → get(cls, persist_path:Path | None) → UserManager CC=2    pure
-              → cls()                                   CC=1    pure ■
+              → cls()                                   CC=3    pure ■
               PURITY: 6/7 pure  BOTTLENECK: execute_autofix(CC=12)
 
   Src [Core]: str → T
@@ -119,7 +119,7 @@ TRANSFORMS (fan-out ≥10):
   TicketsPanel()                                          fan=56   !! mutation-heavy
   TasksPanel()                                            fan=44   !! mutation-heavy
   EnvironmentsPanel()                                     fan=42   !! mutation-heavy
-  useDashboardData()                                      fan=37   !! mutation-heavy
+  useDashboardData()                                      fan=39   !! mutation-heavy
   VoiceChat()                                             fan=31   !! mutation-heavy
   create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], estimated_hours:float, tool:str | None) fan=29   !! side-effects
   run_all_tests(request:Request)                          fan=28   !! side-effects
@@ -488,22 +488,22 @@ CONTRACTS:
       SIDE-EFFECT: IO(open, f.readlines)
 
 
-DATA_TYPES (by cross-function usage) [782 annotated, 56 inferred / 1864 functions]:
-  str                  consumed:450 produced:70   !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:36  produced:120  !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [783 annotated, 53 inferred / 1876 functions]:
+  str                  consumed:450 produced:72   !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:36  produced:121  !! HUB-TYPE → split interface
   str | None           consumed:113 produced:14   !! HUB-TYPE → split interface
   bool                 consumed:18  produced:41   !! HUB-TYPE → split interface
   int                  consumed:51  produced:4    !! HUB-TYPE → split interface
   click.Context        consumed:52  produced:0    !! HUB-TYPE → split interface
   dict                 consumed:29  produced:18   !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:36 
   list[str]            consumed:19  produced:21   !! HUB-TYPE → split interface
+  AnalysisResult       consumed:5   produced:31 
   Path                 consumed:29  produced:1    !! HUB-TYPE → split interface
   float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   Path | None          consumed:9   produced:8  
   list[dict]           consumed:8   produced:9  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:8   produced:3  
   CloneBoxResult       consumed:0   produced:11   output-heavy
@@ -542,9 +542,9 @@ DATA_TYPES (by cross-function usage) [782 annotated, 56 inferred / 1864 function
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, validate_jsx_component, count_complexity, print_validation_header, print_component_validation, print_complexity_analysis, print_class_validation, print_summary_footer
-  Cache:     ct, get, post, put, r, stored_list, apiCall, r, _callLLM, res
+  Cache:     ct, get, post, put, del, storedTheme, r, stored_list, apiCall, r
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
-  Pure:      main, main, main, main, main, main, check_voice_deps, run_validation_main, cli, serve
+  Pure:      main, main, main, main, check_voice_deps, main, run_validation_main, main, cli, serve
 
   PIPELINE PURITY:
     Src             ███░ 75% pure

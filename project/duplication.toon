@@ -1,19 +1,19 @@
-# redup/duplication | 2 groups | 137f 20412L | 2026-03-24
+# redup/duplication | 2 groups | 137f 20479L | 2026-03-24
 
 SUMMARY:
   files_scanned: 137
-  total_lines:   20412
+  total_lines:   20479
   dup_groups:    2
   dup_fragments: 6
   saved_lines:   58
-  scan_ms:       1938
+  scan_ms:       2485
 
 DUPLICATES[2] (ranked by impact):
   [82b21036da0e13cb] ! STRU  main  L=16 N=4 saved=48 sim=1.00
-      validate_tasks_panel_refactoring.py:21-36  (main)
-      validate_tool_health_refactoring.py:21-36  (main)
-      validate_dispatch_table_refactoring.py:21-36  (main)
       validate_human_task_refactoring.py:21-36  (main)
+      validate_tool_health_refactoring.py:21-36  (main)
+      validate_tasks_panel_refactoring.py:21-36  (main)
+      validate_dispatch_table_refactoring.py:21-36  (main)
   [7b6715420dcc0c00]   STRU  cmd_sessions_list  L=10 N=2 saved=10 sim=1.00
       src/proxym/cli/context.py:80-89  (cmd_sessions_list)
       src/proxym/cli/context.py:92-101  (cmd_mcp_servers)

@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T11:12:10Z'
+  analyzed_at: '2026-03-24T11:41:03Z'
   tool: code2llm
   stats:
     files: 207
-    lines: 52745
-    functions: 1864
+    lines: 52784
+    functions: 1876
     classes: 141
 health:
   cc_avg: 4.4
-  critical_count: 165
+  critical_count: 164
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -92,6 +92,11 @@ health:
     value: 42
     limit: 10
     severity: critical
+  - type: high_fan_out
+    target: useDashboardData
+    value: 39
+    limit: 10
+    severity: critical
   - type: cc_exceeded
     target: TaskCardMeta
     value: 37
@@ -107,11 +112,6 @@ health:
     value: 37
     limit: 15
     severity: critical
-  - type: high_fan_out
-    target: useDashboardData
-    value: 37
-    limit: 10
-    severity: critical
   - type: cc_exceeded
     target: VMsPanel
     value: 36
@@ -119,7 +119,7 @@ health:
     severity: critical
 modules:
 - path: src/proxym/dashboard/components/tasks.jsx
-  lines: 1538
+  lines: 1569
   classes: 0
   methods: 96
   cc_max: 104
@@ -1238,7 +1238,7 @@ modules:
   classes: 0
   methods: 33
   cc_max: 36
-  inbound_deps: 23
+  inbound_deps: 24
   exports:
   - name: useVMSort
     type: function
@@ -1541,6 +1541,60 @@ modules:
     type: function
     cc: 4
   - name: issues
+    type: function
+    cc: 3
+- path: src/proxym/dashboard/components/projects.jsx
+  lines: 295
+  classes: 0
+  methods: 15
+  cc_max: 26
+  inbound_deps: 0
+  exports:
+  - name: useProjects
+    type: function
+    cc: 3
+  - name: refresh
+    type: function
+    cc: 3
+  - name: data
+    type: function
+    cc: 1
+  - name: AssignmentBadge
+    type: function
+    cc: 1
+  - name: ProjectCard
+    type: function
+    cc: 26
+    flag: split
+    fan_out: 15
+  - name: ticketCount
+    type: function
+    cc: 5
+  - name: envCount
+    type: function
+    cc: 5
+  - name: toolCount
+    type: function
+    cc: 5
+  - name: userCount
+    type: function
+    cc: 5
+  - name: handleToggleTickets
+    type: function
+    cc: 5
+  - name: handleDelete
+    type: function
+    cc: 3
+  - name: AddProjectForm
+    type: function
+    cc: 8
+  - name: handleAdd
+    type: function
+    cc: 4
+  - name: ProjectsPanel
+    type: function
+    cc: 7
+  - name: stats
     type: function
     cc: 3
 - path: src/proxym/dashboard/components/voice.jsx
@@ -1854,83 +1908,6 @@ modules:
   - name: width
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/projects.jsx
-  lines: 467
-  classes: 0
-  methods: 22
-  cc_max: 21
-  inbound_deps: 4
-  exports:
-  - name: useProjects
-    type: function
-    cc: 3
-  - name: refresh
-    type: function
-    cc: 3
-  - name: data
-    type: function
-    cc: 1
-  - name: ProjectHeader
-    type: function
-    cc: 7
-  - name: icon
-    type: function
-    cc: 1
-  - name: ProjectMeta
-    type: function
-    cc: 6
-  - name: ProjectQuickTask
-    type: function
-    cc: 8
-    fan_out: 11
-  - name: handleCreate
-    type: function
-    cc: 4
-  - name: ProjectTicketRow
-    type: function
-    cc: 4
-  - name: cls
-    type: function
-    cc: 1
-  - name: ProjectTicketList
-    type: function
-    cc: 6
-  - name: load
-    type: function
-    cc: 3
-  - name: ProjectCard
-    type: function
-    cc: 8
-  - name: handleCardClick
-    type: function
-    cc: 1
-  - name: AddProjectForm
-    type: function
-    cc: 21
-    flag: split
-    fan_out: 20
-  - name: handleAdd
-    type: function
-    cc: 14
-  - name: ProjectsPanel
-    type: function
-    cc: 12
-    fan_out: 13
-  - name: filtered
-    type: function
-    cc: 2
-  - name: stats
-    type: function
-    cc: 2
-  - name: handleScan
-    type: function
-    cc: 6
-  - name: dir
-    type: function
-    cc: 4
-  - name: result
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/users.jsx
   lines: 427
   classes: 0
@@ -2310,81 +2287,11 @@ modules:
   - name: requiresHuman
     type: function
     cc: 3
-- path: src/proxym/dashboard/panel.jsx
-  lines: 68
-  classes: 0
-  methods: 7
-  cc_max: 17
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 17
-    flag: split
-  - name: useEffect
-    type: function
-    cc: 17
-    flag: split
-  - name: useCallback
-    type: function
-    cc: 17
-    flag: split
-  - name: Dashboard
-    type: function
-    cc: 17
-    flag: split
-  - name: data
-    type: function
-    cc: 1
-  - name: root
-    type: function
-    cc: 1
-- path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
-  lines: 75
-  classes: 0
-  methods: 11
-  cc_max: 16
-  inbound_deps: 0
-  exports:
-  - name: TicketStatusBadges
-    type: function
-    cc: 16
-    flag: split
-  - name: getStatusBadgeClass
-    type: function
-    cc: 4
-  - name: getPriorityBadgeClass
-    type: function
-    cc: 3
-  - name: getToolCategoryClass
-    type: function
-    cc: 4
-  - name: renderStatusBadge
-    type: function
-    cc: 3
-  - name: statusClass
-    type: function
-    cc: 1
-  - name: displayStatus
-    type: function
-    cc: 1
-  - name: renderPriorityBadge
-    type: function
-    cc: 2
-  - name: priorityClass
-    type: function
-    cc: 1
-  - name: displayPriority
-    type: function
-    cc: 1
-  - name: renderCurrentTool
-    type: function
-    cc: 5
 - path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 348
+  lines: 393
   classes: 0
-  methods: 53
-  cc_max: 16
+  methods: 62
+  cc_max: 17
   inbound_deps: 0
   exports:
   - name: useHealth
@@ -2420,6 +2327,30 @@ modules:
   - name: l
     type: function
     cc: 2
+  - name: DASHBOARD_THEME_STORAGE_KEY
+    type: function
+    cc: 7
+  - name: normalizeDashboardTheme
+    type: function
+    cc: 7
+  - name: getInitialDashboardTheme
+    type: function
+    cc: 7
+  - name: storedTheme
+    type: function
+    cc: 2
+  - name: prefersDark
+    type: function
+    cc: 1
+  - name: applyDashboardTheme
+    type: function
+    cc: 6
+  - name: normalizedTheme
+    type: function
+    cc: 3
+  - name: root
+    type: function
+    cc: 3
   - name: getUrlParams
     type: function
     cc: 7
@@ -2449,9 +2380,9 @@ modules:
     cc: 2
   - name: useDashboardData
     type: function
-    cc: 16
+    cc: 17
     flag: split
-    fan_out: 37
+    fan_out: 39
   - name: getInitialRoute
     type: function
     cc: 1
@@ -2463,16 +2394,16 @@ modules:
     cc: 1
   - name: initialRoute
     type: function
-    cc: 12
-    fan_out: 11
+    cc: 1
   - name: urlParams
     type: function
-    cc: 12
-    fan_out: 11
+    cc: 1
   - name: canonicalizedUrlRef
     type: function
-    cc: 12
-    fan_out: 11
+    cc: 1
+  - name: toggleTheme
+    type: function
+    cc: 2
   - name: currentUrl
     type: function
     cc: 1
@@ -2552,6 +2483,76 @@ modules:
   - name: i
     type: function
     cc: 1
+- path: src/proxym/dashboard/panel.jsx
+  lines: 79
+  classes: 0
+  methods: 7
+  cc_max: 17
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 17
+    flag: split
+  - name: useEffect
+    type: function
+    cc: 17
+    flag: split
+  - name: useCallback
+    type: function
+    cc: 17
+    flag: split
+  - name: Dashboard
+    type: function
+    cc: 17
+    flag: split
+  - name: data
+    type: function
+    cc: 1
+  - name: root
+    type: function
+    cc: 1
+- path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
+  lines: 75
+  classes: 0
+  methods: 11
+  cc_max: 16
+  inbound_deps: 0
+  exports:
+  - name: TicketStatusBadges
+    type: function
+    cc: 16
+    flag: split
+  - name: getStatusBadgeClass
+    type: function
+    cc: 4
+  - name: getPriorityBadgeClass
+    type: function
+    cc: 3
+  - name: getToolCategoryClass
+    type: function
+    cc: 4
+  - name: renderStatusBadge
+    type: function
+    cc: 3
+  - name: statusClass
+    type: function
+    cc: 1
+  - name: displayStatus
+    type: function
+    cc: 1
+  - name: renderPriorityBadge
+    type: function
+    cc: 2
+  - name: priorityClass
+    type: function
+    cc: 1
+  - name: displayPriority
+    type: function
+    cc: 1
+  - name: renderCurrentTool
+    type: function
+    cc: 5
 - path: src/proxym/accounts/__init__.py
   lines: 398
   classes: 8
@@ -2645,6 +2646,47 @@ modules:
     type: function
     cc: 14
     fan_out: 11
+- path: src/proxym/dashboard/_projects_api.py
+  lines: 255
+  classes: 3
+  methods: 10
+  cc_max: 14
+  inbound_deps: 2
+  exports:
+  - name: AddProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: ScanReq
+    type: class
+    cc_avg: 0.0
+  - name: list_projects
+    type: function
+    cc: 4
+  - name: get_project
+    type: function
+    cc: 2
+  - name: add_project
+    type: function
+    cc: 11
+    fan_out: 15
+  - name: update_project
+    type: function
+    cc: 4
+  - name: remove_project
+    type: function
+    cc: 2
+  - name: scan_directory
+    type: function
+    cc: 2
+  - name: project_tickets
+    type: function
+    cc: 4
+  - name: create_project_ticket
+    type: function
+    cc: 4
 - path: src/proxym/dashboard/components/models.jsx
   lines: 194
   classes: 0
@@ -2780,7 +2822,7 @@ modules:
   classes: 6
   methods: 33
   cc_max: 13
-  inbound_deps: 4
+  inbound_deps: 5
   exports:
   - name: EnvironmentKind
     type: class
@@ -3177,7 +3219,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_models.py
-  lines: 234
+  lines: 243
   classes: 11
   methods: 4
   cc_max: 12
@@ -3215,7 +3257,10 @@ modules:
       cc: 12
   - name: Ticket
     type: class
-    cc_avg: 5.5
+    cc_avg: 7.5
+    methods:
+    - name: __init__
+      cc: 12
   - name: Sprint
     type: class
     cc_avg: 7.0
@@ -3572,47 +3617,6 @@ modules:
   - name: cmd_obs_logs
     type: function
     cc: 3
-- path: src/proxym/dashboard/_projects_api.py
-  lines: 197
-  classes: 3
-  methods: 9
-  cc_max: 10
-  inbound_deps: 2
-  exports:
-  - name: AddProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: ScanReq
-    type: class
-    cc_avg: 0.0
-  - name: list_projects
-    type: function
-    cc: 4
-  - name: get_project
-    type: function
-    cc: 2
-  - name: add_project
-    type: function
-    cc: 10
-    fan_out: 15
-  - name: update_project
-    type: function
-    cc: 4
-  - name: remove_project
-    type: function
-    cc: 2
-  - name: scan_directory
-    type: function
-    cc: 2
-  - name: project_tickets
-    type: function
-    cc: 3
-  - name: create_project_ticket
-    type: function
-    cc: 4
 - path: src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx
   lines: 28
   classes: 0
@@ -3626,6 +3630,49 @@ modules:
   - name: DiagProxy
     type: function
     cc: 7
+- path: src/proxym/dashboard/components/layout.jsx
+  lines: 88
+  classes: 0
+  methods: 12
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: ALL_TAB_IDS
+    type: function
+    cc: 10
+  - name: DashboardHeader
+    type: function
+    cc: 10
+  - name: isDark
+    type: function
+    cc: 1
+  - name: headerClass
+    type: function
+    cc: 1
+  - name: titleClass
+    type: function
+    cc: 1
+  - name: subtitleClass
+    type: function
+    cc: 1
+  - name: toggleClass
+    type: function
+    cc: 1
+  - name: refreshClass
+    type: function
+    cc: 1
+  - name: TabNav
+    type: function
+    cc: 5
+  - name: navClass
+    type: function
+    cc: 1
+  - name: activeTabClass
+    type: function
+    cc: 1
+  - name: inactiveTabClass
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/system.jsx
   lines: 111
   classes: 0
@@ -5019,7 +5066,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 4
-  inbound_deps: 0
+  inbound_deps: 4
   exports:
   - name: cls
     type: function
@@ -5073,9 +5120,9 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/dashboard/components/ui.jsx
-  lines: 57
+  lines: 65
   classes: 0
-  methods: 7
+  methods: 6
   cc_max: 4
   inbound_deps: 0
   exports:
@@ -5087,13 +5134,10 @@ modules:
     cc: 4
   - name: pct
     type: function
-    cc: 1
-  - name: color
-    type: function
-    cc: 1
+    cc: 3
   - name: Card
     type: function
-    cc: 3
+    cc: 2
   - name: StateBadge
     type: function
     cc: 3
@@ -5373,9 +5417,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/api.js
-  lines: 38
+  lines: 46
   classes: 0
-  methods: 11
+  methods: 12
   cc_max: 3
   inbound_deps: 0
   exports:
@@ -5397,22 +5441,9 @@ modules:
   - name: put
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/layout.jsx
-  lines: 61
-  classes: 0
-  methods: 3
-  cc_max: 3
-  inbound_deps: 0
-  exports:
-  - name: ALL_TAB_IDS
+  - name: del
     type: function
-    cc: 3
-  - name: DashboardHeader
-    type: function
-    cc: 3
-  - name: TabNav
-    type: function
-    cc: 2
+    cc: 1
 - path: src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx
   lines: 43
   classes: 0
@@ -6230,8 +6261,8 @@ hotspots:
   fan_out: 42
   note: Orchestrates 42 calls
 - name: useDashboardData
-  fan_out: 37
-  note: Orchestrates 37 calls
+  fan_out: 39
+  note: Orchestrates 39 calls
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
@@ -6265,38 +6296,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=36 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
     module: human.jsx
-  - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
+  - action: Split VMsPanel (CC=36 → target CC<10)
     impact: high
     effort: low
-    module: tasks.jsx
-  - action: Split TaskCardMeta (CC=37 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TaskJobBadge (CC=25 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TaskBulkEditBar (CC=30 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split QuickTaskCreator (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TasksPanel (CC=104 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
+    module: vms.jsx
   - action: Split TicketCard (CC=42 → target CC<10)
     impact: high
     effort: low
@@ -6313,6 +6320,30 @@ refactoring:
     impact: high
     effort: low
     module: tickets.jsx
+  - action: Split filtered (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split ProjectCard (CC=26 → target CC<10)
+    impact: high
+    effort: low
+    module: projects.jsx
+  - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split TaskCardMeta (CC=37 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split TaskJobBadge (CC=25 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split TaskBulkEditBar (CC=30 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -6331,6 +6362,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.4
-  critical: 165
-  lines: 52745
+  critical: 164
+  lines: 52784
   note: Automated analysis
