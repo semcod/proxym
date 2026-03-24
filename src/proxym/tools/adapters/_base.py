@@ -1,7 +1,14 @@
-"""BaseAdapter ABC — shared interface for all tool adapters."""
+"""BaseAdapter ABC — shared interface for all tool adapters.
+
+All CLI tools connect to LLMs through the LiteLLM proxy. The base adapter
+injects ``OPENAI_API_BASE``, ``OPENAI_API_KEY``, ``ANTHROPIC_BASE_URL``, and
+``ANTHROPIC_API_KEY`` into the subprocess environment so every tool routes
+requests through the proxy automatically.
+"""
 from __future__ import annotations
 
 import asyncio
+import os
 import shutil
 from abc import ABC, abstractmethod
 
@@ -11,6 +18,65 @@ from proxym.tools import ToolDefinition
 from proxym.tools.adapters._result import ToolResult
 
 logger = structlog.get_logger()
+
+
+def _resolve_model_for_tool(model: str, tool_name: str) -> str:
+    """Resolve proxy model aliases (smart, balanced, …) to concrete litellm model names.
+
+    Returns the resolved model string suitable for the tool CLI ``--model`` flag.
+    For tools connecting through the LiteLLM proxy the returned name uses the
+    ``openai/<model>`` prefix so litellm routes correctly.
+    """
+    try:
+        from proxym.config import get_settings
+        settings = get_settings()
+        resolved = settings.resolve_model_alias(model)
+        if resolved != model:
+            # Alias was resolved — prefix with openai/ for proxy routing
+            return f"openai/{resolved}"
+    except Exception:
+        pass
+
+    # Common unresolvable aliases → sensible defaults
+    _ALIAS_DEFAULTS = {
+        "smart": "openai/claude-sonnet",
+        "balanced": "openai/claude-sonnet",
+        "cheap": "openai/claude-haiku",
+        "premium": "openai/claude-opus",
+    }
+    if model in _ALIAS_DEFAULTS:
+        return _ALIAS_DEFAULTS[model]
+
+    return model
+
+
+def _build_proxy_env() -> dict[str, str]:
+    """Build subprocess environment with LiteLLM proxy connection vars.
+
+    Reads the proxy URL and API key from proxym settings and injects them
+    as environment variables that CLI tools recognise.
+    """
+    env = dict(os.environ)
+    try:
+        from proxym.config import get_settings
+        settings = get_settings()
+        proxy_url = f"http://localhost:{settings.port}"
+        api_key = settings.master_key or os.environ.get("PROXYM_API_KEY", "sk-proxym-master")
+
+        # OpenAI-compatible (aider, goose, codex, open-interpreter, plandex, llm-cli)
+        env.setdefault("OPENAI_API_KEY", api_key)
+        env["OPENAI_API_BASE"] = f"{proxy_url}/v1"
+        env["OPENAI_BASE_URL"] = f"{proxy_url}/v1"
+
+        # Aider-specific
+        env["AIDER_OPENAI_API_BASE"] = f"{proxy_url}/v1"
+
+        # Anthropic (claude-code)
+        env.setdefault("ANTHROPIC_API_KEY", api_key)
+        env["ANTHROPIC_BASE_URL"] = proxy_url
+    except Exception:
+        pass
+    return env
 
 
 class BaseAdapter(ABC):
@@ -53,13 +119,21 @@ class BaseAdapter(ABC):
                 self.tool.name, prompt, ticket_id, project_dir, mode, model, timeout,
             )
 
-        args = self.build_args(prompt, project_dir, mode, model, files)
-        logger.info("tool_adapter_run", tool=self.tool.name, args=args[:3], cwd=project_dir)
+        # Resolve model aliases before passing to CLI
+        resolved_model = _resolve_model_for_tool(model, self.tool.name) if model else model
+        args = self.build_args(prompt, project_dir, mode, resolved_model, files)
+
+        # Inject LiteLLM proxy env vars into subprocess
+        env = _build_proxy_env()
+
+        logger.info("tool_adapter_run", tool=self.tool.name, args=args[:5],
+                     cwd=project_dir, model=resolved_model)
         t0 = time.monotonic()
         try:
             proc = await asyncio.create_subprocess_exec(
                 *args,
                 cwd=project_dir,
+                env=env,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
@@ -74,7 +148,10 @@ class BaseAdapter(ABC):
                 stdout=stdout_b.decode(errors="replace"),
                 stderr=stderr_b.decode(errors="replace"),
                 duration_s=duration,
-                execution_metadata={"adapter": self.tool.name, "binary": binary, "args": args[:5]},
+                execution_metadata={
+                    "adapter": self.tool.name, "binary": binary,
+                    "args": args[:5], "model": resolved_model,
+                },
             )
             logger.info("tool_adapter_done", tool=self.tool.name,
                         exit_code=result.exit_code, duration=f"{duration:.1f}s")

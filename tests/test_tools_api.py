@@ -65,7 +65,7 @@ class TestListTools:
         assert r.status_code == 200
         data = r.json()
         assert "tools" in data
-        assert data["count"] == 9  # builtins
+        assert data["count"] == 14  # builtins
         names = {t["name"] for t in data["tools"]}
         assert "aider" in names
         assert "claude-code" in names
@@ -82,7 +82,7 @@ class TestListTools:
         r = client.get("/dashboard/tools/summary")
         assert r.status_code == 200
         data = r.json()
-        assert data["total"] == 9
+        assert data["total"] == 14
         assert "available" in data
         assert "tools" in data
 

@@ -13,6 +13,11 @@ from proxym.tools.adapters._result import ToolResult
 from proxym.tools.adapters._base import BaseAdapter
 from proxym.tools.adapters._aider import AiderAdapter
 from proxym.tools.adapters._claude_code import ClaudeCodeAdapter
+from proxym.tools.adapters._codex import CodexAdapter
+from proxym.tools.adapters._goose import GooseAdapter
+from proxym.tools.adapters._interpreter import InterpreterAdapter
+from proxym.tools.adapters._llm_cli import LLMCliAdapter
+from proxym.tools.adapters._plandex import PlandexAdapter
 from proxym.tools.adapters._vscode import VSCodeAdapter
 from proxym.tools.adapters._shell import ShellAdapter
 from proxym.tools.adapters._human import HumanAdapter
@@ -23,6 +28,11 @@ from proxym.tools.adapters._llm_fallback import _llm_fallback_execute
 _ADAPTER_MAP: dict[str, type[BaseAdapter]] = {
     "aider": AiderAdapter,
     "claude-code": ClaudeCodeAdapter,
+    "codex": CodexAdapter,
+    "goose": GooseAdapter,
+    "open-interpreter": InterpreterAdapter,
+    "plandex": PlandexAdapter,
+    "llm-cli": LLMCliAdapter,
     "vscode": VSCodeAdapter,
     "roo-code": ShellAdapter,
     "cline": ShellAdapter,
@@ -55,6 +65,11 @@ __all__ = [
     "BaseAdapter",
     "AiderAdapter",
     "ClaudeCodeAdapter",
+    "CodexAdapter",
+    "GooseAdapter",
+    "InterpreterAdapter",
+    "LLMCliAdapter",
+    "PlandexAdapter",
     "VSCodeAdapter",
     "ShellAdapter",
     "HumanAdapter",

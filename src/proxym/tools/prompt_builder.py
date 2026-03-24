@@ -119,6 +119,24 @@ def _tool_instructions(tool: ToolDefinition, mode: str) -> str:
     elif tool.name in ("windsurf", "cursor"):
         parts.append(f"\n## Tool: {tool.name}\nUse the IDE's agent capabilities to implement.")
 
+    elif tool.name == "codex":
+        parts.append("\n## Tool: Codex CLI\nImplement the changes directly using full-auto mode.")
+
+    elif tool.name == "goose":
+        parts.append("\n## Tool: Goose\nAnalyze the project, write files, and run commands as needed.")
+
+    elif tool.name == "open-interpreter":
+        parts.append("\n## Tool: Open Interpreter\nExecute code and shell commands to implement changes.")
+
+    elif tool.name == "plandex":
+        if mode == "architect":
+            parts.append("\n## Mode: architect\nPlan the multi-file implementation before building.")
+        else:
+            parts.append("\n## Tool: Plandex\nPlan and implement changes across multiple files.")
+
+    elif tool.name == "llm-cli":
+        parts.append("\n## Tool: llm CLI\nProvide implementation guidance and code snippets.")
+
     return "\n".join(parts)
 
 

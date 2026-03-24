@@ -78,12 +78,12 @@ class TestToolRegistry:
     def test_builtin_count(self):
         r = ToolRegistry.get()
         tools = r.list_tools()
-        assert len(tools) == 9
+        assert len(tools) == 14
 
     def test_builtin_names(self):
         r = ToolRegistry.get()
         names = {t.name for t in r.list_tools()}
-        expected = {"aider", "claude-code", "windsurf", "cursor", "vscode", "roo-code", "cline", "browser", "human"}
+        expected = {"aider", "claude-code", "windsurf", "cursor", "vscode", "roo-code", "cline", "browser", "human", "codex", "goose", "open-interpreter", "plandex", "llm-cli"}
         assert names == expected
 
     def test_get_tool(self):
@@ -127,7 +127,7 @@ class TestToolRegistry:
         assert "total" in s
         assert "available" in s
         assert "tools" in s
-        assert s["total"] == 9
+        assert s["total"] == 14
         assert isinstance(s["tools"], list)
 
     def test_builtin_tools_expose_instances(self):
