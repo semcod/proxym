@@ -1,17 +1,17 @@
-# code2llm/evolution | 1916 func | 208f | 2026-03-24
+# code2llm/evolution | 1924 func | 208f | 2026-03-24
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/users.py
       WHY: 912L, 3 classes, max CC=13
       EFFORT: ~4h  IMPACT: 11856
 
-  [2] !! SPLIT-FUNC      TicketsPanel  CC=87  fan=56
+  [2] !! SPLIT-FUNC      TasksPanel  CC=120  fan=45
+      WHY: CC=120 exceeds 15
+      EFFORT: ~1h  IMPACT: 5400
+
+  [3] !! SPLIT-FUNC      TicketsPanel  CC=87  fan=56
       WHY: CC=87 exceeds 15
       EFFORT: ~1h  IMPACT: 4872
-
-  [3] !! SPLIT-FUNC      TasksPanel  CC=104  fan=44
-      WHY: CC=104 exceeds 15
-      EFFORT: ~1h  IMPACT: 4576
 
   [4] !! SPLIT-FUNC      QuickCreateProject  CC=75  fan=37
       WHY: CC=75 exceeds 15
@@ -29,17 +29,17 @@ NEXT[10] (ranked by impact):
       WHY: CC=76 exceeds 15
       EFFORT: ~1h  IMPACT: 1976
 
-  [8] !! SPLIT-FUNC      HumanTaskPanel  CC=65  fan=19
+  [8] !! SPLIT-FUNC      ProjectEditForm  CC=70  fan=24
+      WHY: CC=70 exceeds 15
+      EFFORT: ~1h  IMPACT: 1680
+
+  [9] !! SPLIT-FUNC      HumanTaskPanel  CC=65  fan=19
       WHY: CC=65 exceeds 15
       EFFORT: ~1h  IMPACT: 1235
 
-  [9] !! SPLIT-FUNC      ToolsPanel  CC=57  fan=20
+  [10] !! SPLIT-FUNC      ToolsPanel  CC=57  fan=20
       WHY: CC=57 exceeds 15
       EFFORT: ~1h  IMPACT: 1140
-
-  [10] !! SPLIT-FUNC      QuickTaskCreator  CC=31  fan=27
-      WHY: CC=31 exceeds 15
-      EFFORT: ~1h  IMPACT: 837
 
 
 RISKS[3]:
@@ -48,11 +48,11 @@ RISKS[3]:
   ⚠ Splitting tests/test_project_e2e.py may break 0 import paths
 
 METRICS-TARGET:
-  CC̄:          4.4 → ≤3.1
-  max-CC:      104 → ≤20
+  CC̄:          4.5 → ≤3.1
+  max-CC:      120 → ≤20
   god-modules: 8 → 0
-  high-CC(≥15): 73 → ≤36
+  high-CC(≥15): 74 → ≤37
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=4.4 → now CC̄=4.4
+  prev CC̄=4.4 → now CC̄=4.5

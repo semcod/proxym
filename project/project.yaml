@@ -3,23 +3,23 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T13:53:57Z'
+  analyzed_at: '2026-03-24T14:58:12Z'
   tool: code2llm
   stats:
     files: 208
-    lines: 53510
-    functions: 1916
+    lines: 53820
+    functions: 1924
     classes: 141
 health:
-  cc_avg: 4.4
-  critical_count: 173
+  cc_avg: 4.5
+  critical_count: 175
   critical_limit: 10
   duplicates: 1
   cycles: 0
   alerts:
   - type: cc_exceeded
     target: TasksPanel
-    value: 104
+    value: 120
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -53,6 +53,11 @@ health:
     limit: 15
     severity: critical
   - type: cc_exceeded
+    target: ProjectEditForm
+    value: 70
+    limit: 15
+    severity: critical
+  - type: cc_exceeded
     target: HumanTaskPanel
     value: 65
     limit: 15
@@ -79,7 +84,7 @@ health:
     severity: critical
   - type: high_fan_out
     target: TasksPanel
-    value: 44
+    value: 45
     limit: 10
     severity: critical
   - type: cc_exceeded
@@ -112,17 +117,12 @@ health:
     value: 37
     limit: 15
     severity: critical
-  - type: cc_exceeded
-    target: HumanJobsList
-    value: 37
-    limit: 15
-    severity: critical
 modules:
 - path: src/proxym/dashboard/components/tasks.jsx
-  lines: 1580
+  lines: 1603
   classes: 0
   methods: 96
-  cc_max: 104
+  cc_max: 120
   inbound_deps: 0
   exports:
   - name: assignedToolName
@@ -361,9 +361,9 @@ modules:
     cc: 2
   - name: TasksPanel
     type: function
-    cc: 104
+    cc: 120
     flag: split
-    fan_out: 44
+    fan_out: 45
   - name: filtered
     type: function
     cc: 18
@@ -1037,9 +1037,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/projects.jsx
-  lines: 791
+  lines: 1078
   classes: 0
-  methods: 49
+  methods: 57
   cc_max: 75
   inbound_deps: 0
   exports:
@@ -1094,7 +1094,7 @@ modules:
     type: function
     cc: 26
     flag: split
-    fan_out: 15
+    fan_out: 16
   - name: projectKey
     type: function
     cc: 3
@@ -1161,14 +1161,25 @@ modules:
   - name: handleCreate
     type: function
     cc: 7
+  - name: ProjectEditForm
+    type: function
+    cc: 70
+    flag: split
+    fan_out: 24
+  - name: handleSave
+    type: function
+    cc: 5
   - name: ProjectsPanel
     type: function
-    cc: 16
+    cc: 28
     flag: split
-    fan_out: 17
+    fan_out: 26
   - name: isProjectTicketsView
     type: function
     cc: 1
+  - name: loadProjectOptions
+    type: function
+    cc: 12
   - name: syncProjectUrl
     type: function
     cc: 4
@@ -1178,6 +1189,18 @@ modules:
   - name: handleSelectProject
     type: function
     cc: 1
+  - name: handleEditProject
+    type: function
+    cc: 1
+  - name: handleCancelEdit
+    type: function
+    cc: 1
+  - name: handleProjectSaved
+    type: function
+    cc: 1
+  - name: editingProject
+    type: function
+    cc: 6
   - name: stats
     type: function
     cc: 6
@@ -6368,8 +6391,8 @@ hotspots:
   fan_out: 56
   note: Orchestrates 56 calls
 - name: TasksPanel
-  fan_out: 44
-  note: Orchestrates 44 calls
+  fan_out: 45
+  note: Orchestrates 45 calls
 - name: EnvironmentsPanel
   fan_out: 42
   note: Orchestrates 42 calls
@@ -6413,14 +6436,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split HumanTaskPanel (CC=65 → target CC<10)
-    impact: high
-    effort: low
-    module: human.jsx
   - action: Split VMsPanel (CC=36 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split HumanTaskPanel (CC=65 → target CC<10)
+    impact: high
+    effort: low
+    module: human.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -6441,7 +6464,7 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TasksPanel (CC=104 → target CC<10)
+  - action: Split TasksPanel (CC=120 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
@@ -6474,7 +6497,7 @@ evolution:
   lines: 51944
   note: Automated analysis
 - date: '2026-03-24'
-  cc_avg: 4.4
-  critical: 173
-  lines: 53510
+  cc_avg: 4.5
+  critical: 175
+  lines: 53820
   note: Automated analysis

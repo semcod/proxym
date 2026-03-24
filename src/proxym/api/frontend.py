@@ -1,6 +1,7 @@
 """Frontend-serving endpoints: dashboard UI, JSX, JS, config — extracted from main.py."""
 
 import os
+import re
 
 import structlog
 from fastapi import APIRouter, Request
@@ -16,6 +17,7 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _SRC_ROOT = os.path.dirname(_HERE)  # src/proxym/
 _MIME_JS = "text/javascript"
 _MIME_JS_UTF8 = "text/javascript; charset=utf-8"
+_FILE_NOT_FOUND_BODY = "// file not found"
 
 
 def _serve_file(paths: list[str], media_type: str, charset_header: str | None = None) -> Response:
@@ -32,7 +34,7 @@ def _serve_file(paths: list[str], media_type: str, charset_header: str | None = 
             logger.error("serve_file_error", error=str(e), path=file_path)
             continue
     logger.error("serve_file_not_found", paths=paths)
-    return Response(content="// file not found", media_type=media_type, status_code=404)
+    return Response(content=_FILE_NOT_FOUND_BODY, media_type=media_type, status_code=404)
 
 
 def _serve_concat_files(paths: list[str], media_type: str, charset_header: str | None = None) -> Response:
@@ -50,11 +52,42 @@ def _serve_concat_files(paths: list[str], media_type: str, charset_header: str |
 
     if missing:
         logger.error("serve_concat_files_not_found", paths=missing)
-        return Response(content="// file not found", media_type=media_type, status_code=404)
+        return Response(content=_FILE_NOT_FOUND_BODY, media_type=media_type, status_code=404)
 
     content = "\n\n".join(parts) + "\n"
     headers = {"Content-Type": charset_header} if charset_header else {}
     return Response(content=content, media_type=media_type, headers=headers)
+
+
+def _strip_module_syntax(content: str) -> str:
+    """Remove ES module syntax so Babel-standalone can execute the file as a global script."""
+    lines: list[str] = []
+    for line in content.splitlines():
+        if re.match(r"^\s*import\s+", line):
+            continue
+        if re.match(r"^\s*export\s+default\b", line):
+            continue
+        if re.match(r"^\s*export\s*\{", line):
+            continue
+        lines.append(line)
+    return "\n".join(lines) + "\n"
+
+
+def _serve_global_script(paths: list[str], media_type: str, charset_header: str | None = None) -> Response:
+    """Serve a JSX/JS file after stripping module syntax for the global-script loader."""
+    for file_path in paths:
+        try:
+            with open(file_path, "r") as f:
+                content = _strip_module_syntax(f.read())
+            headers = {"Content-Type": charset_header} if charset_header else {}
+            return Response(content=content, media_type=media_type, headers=headers)
+        except FileNotFoundError:
+            continue
+        except Exception as e:
+            logger.error("serve_global_script_error", error=str(e), path=file_path)
+            continue
+    logger.error("serve_global_script_not_found", paths=paths)
+    return Response(content=_FILE_NOT_FOUND_BODY, media_type=media_type, status_code=404)
 
 
 @router.get("/")
@@ -107,6 +140,8 @@ _COMPONENT_MAP: dict[str, str] = {
     "diag-extensions":    "components/diagnostics/DiagExtensions.jsx",
     "diag-agent":         "components/diagnostics/DiagAgent.jsx",
     "tools":              "components/tools.jsx",
+    "tickets":            "components/tickets.jsx",
+    "human":              "components/human.jsx",
     "environments":       "components/environments.jsx",
     "home":               "components/home.jsx",
     "tasks":              "components/tasks.jsx",
@@ -131,7 +166,35 @@ def _register_component_routes(rtr: APIRouter, base_dir: str) -> None:
         rtr.add_api_route(route, _make_handler(), methods=["GET"])
 
 
+def _register_component_tree_routes(rtr: APIRouter, base_dir: str) -> None:
+    """Register nested refactored dashboard components as global scripts."""
+    components_dir = os.path.join(base_dir, "components")
+    for tree_root in ("tasks", "tickets", "tools", "human"):
+        tree_dir = os.path.join(components_dir, tree_root)
+        if not os.path.isdir(tree_dir):
+            continue
+
+        for root, _, files in os.walk(tree_dir):
+            for fname in sorted(files):
+                if not fname.endswith(".jsx"):
+                    continue
+
+                full_path = os.path.join(root, fname)
+                rel_path = os.path.relpath(full_path, components_dir)
+                slug = rel_path[:-4].replace(os.sep, "-")
+                route = f"/dashboard-{slug}.jsx"
+
+                def _make_handler(_fp: str = full_path):
+                    def _handler():
+                        return _serve_global_script([_fp], _MIME_JS, _MIME_JS_UTF8)
+
+                    return _handler
+
+                rtr.add_api_route(route, _make_handler(), methods=["GET"])
+
+
 _register_component_routes(router, _DASHBOARD_DIR)
+_register_component_tree_routes(router, _DASHBOARD_DIR)
 
 
 # ── Special endpoints with unique logic ──────────────────────

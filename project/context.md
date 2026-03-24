@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 208
-- **Lines**: 53510
-- **Functions**: 1916
+- **Lines**: 53820
+- **Functions**: 1924
 - **Classes**: 141
-- **Avg CC**: 4.4
-- **Critical (CC≥10)**: 173
+- **Avg CC**: 4.5
+- **Critical (CC≥10)**: 175
 
 ## Architecture
 
@@ -111,12 +111,12 @@
 - `_system.py` — 156L, 4 methods, CC↑13
 - _8 more files_
 
-### src/proxym/dashboard/components/ (21 files, 9515L, 645 functions)
+### src/proxym/dashboard/components/ (21 files, 9825L, 653 functions)
 
-- `tasks.jsx` — 1580L, 96 methods, CC↑104
+- `tasks.jsx` — 1603L, 96 methods, CC↑120
 - `tickets.jsx` — 1449L, 87 methods, CC↑94
 - `tools.jsx` — 1563L, 110 methods, CC↑87
-- `projects.jsx` — 791L, 49 methods, CC↑75
+- `projects.jsx` — 1078L, 57 methods, CC↑75
 - `human.jsx` — 366L, 18 methods, CC↑65
 - _16 more files_
 
@@ -290,7 +290,7 @@
 - **TaskBulkEditBar** (function, CC=30) ⚠ split
 - **TaskTicketCard** (function, CC=18) ⚠ split
 - **QuickTaskCreator** (function, CC=31) ⚠ split
-- **TasksPanel** (function, CC=104) ⚠ split
+- **TasksPanel** (function, CC=120) ⚠ split
 - **filtered** (function, CC=18) ⚠ split
 - **result** (function, CC=15) ⚠ split
 - **TicketCard** (function, CC=42) ⚠ split
@@ -313,7 +313,8 @@
 - **ProjectCard** (function, CC=26) ⚠ split
 - **QuickCreateProject** (function, CC=75) ⚠ split
 - **modelOptions** (function, CC=24) ⚠ split
-- **ProjectsPanel** (function, CC=16) ⚠ split
+- **ProjectEditForm** (function, CC=70) ⚠ split
+- **ProjectsPanel** (function, CC=28) ⚠ split
 - **useHumanTasks** (function, CC=18) ⚠ split
 - **HumanTaskPanel** (function, CC=65) ⚠ split
 - **EnvironmentsPanel** (function, CC=59) ⚠ split
@@ -375,7 +376,7 @@
 ## Hotspots (High Fan-Out)
 
 - **TicketsPanel** — fan-out=56: Orchestrates 56 calls
-- **TasksPanel** — fan-out=44: Orchestrates 44 calls
+- **TasksPanel** — fan-out=45: Orchestrates 45 calls
 - **EnvironmentsPanel** — fan-out=42: Orchestrates 42 calls
 - **useDashboardData** — fan-out=39: Orchestrates 39 calls
 - **QuickCreateProject** — fan-out=37: Orchestrates 37 calls
@@ -390,8 +391,8 @@
 | 2 | Split _apply_runtime_health (CC=28 → target CC<10) | high | low |
 | 3 | Split DiagnosticsPanel (CC=26 → target CC<10) | high | low |
 | 4 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 5 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
+| 5 | Split VMsPanel (CC=36 → target CC<10) | high | low |
+| 6 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 | 7 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
 | 8 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
 | 9 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
