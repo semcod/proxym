@@ -1,0 +1,4 @@
+Stwórz scenariusz użycia cli shell w folderze examples/ od utworzenia projektu, skonfigurowania całego środowiska, utworzenia kilku ticketow, i stworz przykladowy nowy projekt w nowym folderze, ktory bedzie dostepny dna dysku hosta  w taki sposob, aby mozna bylo go sprawdzić nawet jak aplikacja przestanie działać
+chciałbym aby cały proces był zapisany w examples co kolejno i jak było uruchmania e z jakimi parametrami, jesli brakuje jakiej s funkcjonalnosci, lub zauwazysz, ze cos nie działa to naprawiaj
+
+stworz w examples/  przyklad projektu listy todo w typescript, system proxym powiniene na podstawie zdefiniowanego projektu i srodowiska oraz ticketow, automatycznie wygenerowac projekt i go automatycznie prztestowac, wszystko powinno działac automatycznie a jelsi cos wymaga ingeerencji czlowieka to powinien być stworzony automatcyznie ticket dla human

@@ -198,6 +198,22 @@ class JobFailed(DomainEvent):
 
 
 # ---------------------------------------------------------------------------
+# Tool readiness events
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class ToolReadinessProbed(DomainEvent):
+    """Emitted when a tool's readiness is checked (startup or periodic)."""
+    pass
+
+
+@dataclass(frozen=True)
+class ToolStartupComplete(DomainEvent):
+    """Emitted when the startup tool probe finishes for all tools."""
+    pass
+
+
+# ---------------------------------------------------------------------------
 # MCP events
 # ---------------------------------------------------------------------------
 

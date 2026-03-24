@@ -1,12 +1,12 @@
-# redup/duplication | 4 groups | 141f 22602L | 2026-03-24
+# redup/duplication | 4 groups | 141f 22867L | 2026-03-24
 
 SUMMARY:
   files_scanned: 141
-  total_lines:   22602
+  total_lines:   22867
   dup_groups:    4
   dup_fragments: 8
   saved_lines:   45
-  scan_ms:       4062
+  scan_ms:       4360
 
 DUPLICATES[4] (ranked by impact):
   [39317a99a82627a3]   STRU  tool_validate_syntax  L=22 N=2 saved=22 sim=1.00
@@ -17,7 +17,7 @@ DUPLICATES[4] (ranked by impact):
       src/proxym/cli/utils/cmd_sessions_list.py:37-46  (cmd_mcp_servers)
   [a936cb55493ab483]   EXAC  _emit_event  L=7 N=2 saved=7 sim=1.00
       src/proxym/dashboard/_users_api.py:22-28  (_emit_event)
-      src/proxym/dashboard/_tickets_api.py:55-61  (_emit_event)
+      src/proxym/dashboard/_tickets_api.py:56-63  (_emit_event)
   [12f2644d089ce371]   STRU  shared_accounts  L=6 N=2 saved=6 sim=1.00
       src/proxym/dashboard/_shared.py:12-17  (shared_accounts)
       src/proxym/domain/setup.py:71-77  (get_event_store)

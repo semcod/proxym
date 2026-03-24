@@ -1,10 +1,10 @@
-# vallm batch | 399f | 270✓ 129✗
+# vallm batch | 400f | 271✓ 129✗
 
 SUMMARY:
-  total: 399
-  passed: 270
+  total: 400
+  passed: 271
   failed: 129
-  success: 67.7%
+  success: 67.8%
 
 FILES:
   [json]
@@ -43,6 +43,9 @@ FILES:
       verdict: pass
       score: 1.00
   [python]
+    ✓ test_tickets.py
+      verdict: pass
+      score: 1.00
     ✓ test_refactoring.py
       verdict: pass
       score: 1.00
@@ -343,10 +346,11 @@ FILES:
       score: 1.00
     ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
-      score: 0.97
-      issues: 2
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@288
-        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@288
+      score: 0.93
+      issues: 3
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@306
+        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@306
+        [warning] complexity.lizard_length: create_ticket: 103 lines exceeds limit 100@306
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -754,13 +758,13 @@ FILES:
       verdict: pass
       score: 0.90
       issues: 7
-        [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 22 (max: 15)@70
-        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@101
-        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@357
-        [warning] complexity.maintainability: Low maintainability index: 11.5 (threshold: 20)
-        [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@70
-        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@101
-        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@357
+        [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 22 (max: 15)@72
+        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@103
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@433
+        [warning] complexity.maintainability: Low maintainability index: 8.7 (threshold: 20)
+        [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@72
+        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@103
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@433
     ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
@@ -979,15 +983,16 @@ FILES:
     ✗ src/proxym/dashboard/components/projects.jsx
       verdict: review
       score: 0.56
-      issues: 8
+      issues: 9
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@469
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@494
-        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@511
-        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@528
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@601
-        [warning] complexity.lizard_length: (anonymous): 161 lines exceeds limit 100@601
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@789
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@258
+        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@548
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@573
+        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@590
+        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@607
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@680
+        [warning] complexity.lizard_length: (anonymous): 161 lines exceeds limit 100@680
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@868
     ✗ src/proxym/dashboard/components/home.jsx
       verdict: review
       score: 0.71

@@ -1,4 +1,4 @@
-# proxy/flow | 2114 func | 12 pipelines | 15 hub-types | 2026-03-24
+# proxy/flow | 2122 func | 12 pipelines | 14 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:11, IO:1):
   Src [Core]: str → T
@@ -553,27 +553,27 @@ CONTRACTS:
       OUT: T
 
 
-DATA_TYPES (by cross-function usage) [875 annotated, 64 inferred / 2114 functions]:
+DATA_TYPES (by cross-function usage) [878 annotated, 64 inferred / 2122 functions]:
   str                  consumed:454 produced:75   !! HUB-TYPE → split interface
-  dict[str, Any]       consumed:39  produced:153  !! HUB-TYPE → split interface
+  dict[str, Any]       consumed:39  produced:154  !! HUB-TYPE → split interface
   str | None           consumed:120 produced:14   !! HUB-TYPE → split interface
-  bool                 consumed:18  produced:46   !! HUB-TYPE → split interface
+  bool                 consumed:21  produced:46   !! HUB-TYPE → split interface
   int                  consumed:54  produced:5    !! HUB-TYPE → split interface
-  click.Context        consumed:53  produced:0    !! HUB-TYPE → split interface
+  click.Context        consumed:54  produced:0    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:46 
   list[str]            consumed:22  produced:22   !! HUB-TYPE → split interface
   dict                 consumed:27  produced:16   !! HUB-TYPE → split interface
-  float                consumed:28  produced:3    !! HUB-TYPE → split interface
   Path                 consumed:30  produced:1    !! HUB-TYPE → split interface
+  float                consumed:28  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   Path | None          consumed:10  produced:8    !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   dict[str, Any] | None consumed:4   produced:10 
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:9   produced:3  
-  Request              consumed:11  produced:0    !! HUB-TYPE → split interface
   dict[str, str]       consumed:5   produced:6  
+  CloneBoxResult       consumed:0   produced:11   output-heavy
 
   HUB TYPES (consumed ≥10):
     str → 454 consumers → split into:
@@ -582,19 +582,19 @@ DATA_TYPES (by cross-function usage) [875 annotated, 64 inferred / 2114 function
       - (analyze consumers to suggest sub-interfaces)
     str | None → 120 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    bool → 18 consumers → split into:
+    bool → 21 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     int → 54 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    click.Context → 53 consumers → split into:
+    click.Context → 54 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[str] → 22 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict → 27 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    float → 28 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     Path → 30 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    float → 28 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -604,12 +604,10 @@ DATA_TYPES (by cross-function usage) [875 annotated, 64 inferred / 2114 function
       - (analyze consumers to suggest sub-interfaces)
     list[str] | None → 13 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    Request → 11 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, install_voice_deps, main, web_cmd, main, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces
-  Cache:     ct, get, post, put, del, stored_list, r, apiCall, r, _callLLM
+  IO:        main, install_voice_deps, main, main, web_cmd, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces
+  Cache:     ct, get, post, put, del, r, apiCall, r, _callLLM, res
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, shared_accounts, shared_vms, _tickets
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
