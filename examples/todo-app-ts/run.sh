@@ -189,6 +189,29 @@ print(json.dumps(d))
   fi
 }
 
+# Validate API response contains required fields
+# Usage: _validate_api_response RESPONSE_JSON FIELD1 FIELD2 ...
+# Returns 0 if all fields present and non-empty, 1 otherwise
+_validate_api_response() {
+  local resp="$1"
+  shift
+  local missing=()
+
+  for field in "$@"; do
+    local val
+    val=$(echo "$resp" | _jq ".${field}" 2>/dev/null || echo "")
+    if [[ -z "$val" || "$val" == "null" ]]; then
+      missing+=("$field")
+    fi
+  done
+
+  if [[ ${#missing[@]} -gt 0 ]]; then
+    _warn "API response missing required field(s): ${missing[*]}"
+    return 1
+  fi
+  return 0
+}
+
 _jq() {
   # Portable jq: use python if jq not installed
   # Always returns raw strings (no surrounding quotes)
@@ -394,9 +417,14 @@ print(json.dumps({
   env_resp=$(_api POST "$API_ENVIRONMENTS" "$env_body") || true
 
   if [[ -n "$env_resp" ]]; then
-    ENV_ID=$(echo "$env_resp" | _jq .id)
-    _ok "Environment created: ${ENV_ID}"
-    _log "Environment: ${ENV_ID}"
+    if _validate_api_response "$env_resp" "id" "name"; then
+      ENV_ID=$(echo "$env_resp" | _jq .id)
+      _ok "Environment created: ${ENV_ID}"
+      _log "Environment: ${ENV_ID}"
+    else
+      _warn "Environment creation response invalid"
+      _log "Environment response invalid: ${env_resp}"
+    fi
   else
     _warn "Could not create environment (may already exist)"
   fi
@@ -433,11 +461,13 @@ print(json.dumps({
   proj_resp=$(_api POST "$API_PROJECTS" "$proj_body") || true
 
   if [[ -n "$proj_resp" ]]; then
-    PROJECT_ID=$(echo "$proj_resp" | _jq .id)
-    if [[ -n "$PROJECT_ID" && "$PROJECT_ID" != "null" && "$PROJECT_ID" != "" ]]; then
+    if _validate_api_response "$proj_resp" "id" "name"; then
+      PROJECT_ID=$(echo "$proj_resp" | _jq .id)
       _ok "Project registered: ${PROJECT_ID} (todo-app-ts)"
       _log "Project: ${PROJECT_ID}"
     else
+      _warn "Project creation returned invalid response"
+      _log "Project response invalid: ${proj_resp}"
       PROJECT_ID=""
     fi
   fi
@@ -520,11 +550,18 @@ print(json.dumps({
   tid=$(echo "$resp" | _jq .id)
 
   if [[ -n "$tid" && "$tid" != "null" && "$tid" != "" ]]; then
-    _ok "  ${tid}  ${title}  → ${tool}"
-    TICKET_IDS+=("$tid")
-    TICKET_NAMES+=("$title")
-    TICKET_TOOLS+=("$tool")
-    _log "Ticket: ${tid} = ${title} (${tool})"
+    if _validate_api_response "$resp" "id" "task" "status"; then
+      _ok "  ${tid}  ${title}  → ${tool}"
+      TICKET_IDS+=("$tid")
+      TICKET_NAMES+=("$title")
+      TICKET_TOOLS+=("$tool")
+      _log "Ticket: ${tid} = ${title} (${tool})"
+    else
+      _warn "  Ticket created but response missing fields: ${tid}"
+      TICKET_IDS+=("$tid")
+      TICKET_NAMES+=("$title")
+      TICKET_TOOLS+=("$tool")
+    fi
   else
     _fail "  Failed to create: ${title}"
     _log "FAIL ticket: ${title}"

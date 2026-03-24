@@ -6,13 +6,19 @@ suitable for the tool's CLI or API input.
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from proxym.dashboard.tickets import Ticket, TicketType, TicketPriority
 from proxym.tools import ToolDefinition
 
 
-def build_prompt(ticket: Ticket, tool: ToolDefinition, mode: str = "") -> str:
+def build_prompt(
+    ticket: Ticket,
+    tool: ToolDefinition,
+    mode: str = "",
+    project_dir: str | None = None,
+) -> str:
     """Build a prompt string for *tool* from *ticket*.
 
     The prompt structure adapts to the ticket type (bug, feature, refactor, etc.)
@@ -33,6 +39,12 @@ def build_prompt(ticket: Ticket, tool: ToolDefinition, mode: str = "") -> str:
         file_list = "\n".join(f"- {f}" for f in ticket.files)
         sections.append(f"\n## Affected files\n{file_list}")
 
+    # Context files — include the actual file contents when available.
+    if ticket.context_files:
+        context_blocks = _context_file_blocks(ticket.context_files, project_dir=project_dir)
+        if context_blocks:
+            sections.append("\n## Context files\n" + "\n\n".join(context_blocks))
+
     # Tags
     if ticket.tags:
         sections.append(f"\nTags: {', '.join(ticket.tags)}")
@@ -49,6 +61,61 @@ def build_prompt(ticket: Ticket, tool: ToolDefinition, mode: str = "") -> str:
         sections.append(f"\n## Constraints\n{constraints}")
 
     return "\n".join(sections)
+
+
+def _resolve_context_file(path: str, project_dir: str | None = None) -> Path | None:
+    """Resolve a context file path relative to the project or current working directory."""
+    raw = Path(path).expanduser()
+    candidates = [raw]
+    if project_dir:
+        base = Path(project_dir).expanduser()
+        candidates.extend([base / path, base / raw])
+    candidates.append(Path.cwd() / raw)
+
+    seen: set[str] = set()
+    for candidate in candidates:
+        key = str(candidate)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            if candidate.is_file():
+                return candidate
+        except Exception:
+            continue
+    return None
+
+
+def _context_file_blocks(context_files: list[str], project_dir: str | None = None) -> list[str]:
+    """Read context files and format them as prompt sections."""
+    blocks: list[str] = []
+    seen_paths: set[str] = set()
+
+    for raw_path in context_files:
+        if not raw_path:
+            continue
+        normalized = raw_path.strip()
+        if not normalized or normalized in seen_paths:
+            continue
+        seen_paths.add(normalized)
+
+        resolved = _resolve_context_file(normalized, project_dir=project_dir)
+        if not resolved:
+            blocks.append(f"### {normalized}\n[missing context file]")
+            continue
+
+        try:
+            content = resolved.read_text(encoding="utf-8")
+        except Exception as exc:
+            blocks.append(f"### {normalized}\n[failed to read: {exc}]")
+            continue
+
+        if len(content) > 12000:
+            content = content[:12000] + "\n\n... [truncated] ..."
+
+        blocks.append(f"### {normalized}\n```text\n{content.rstrip()}\n```")
+
+    return blocks
 
 
 def _type_instructions(ticket_type: TicketType) -> str:
@@ -152,14 +219,21 @@ def _constraints(ticket: Ticket) -> str:
     return "\n".join(lines)
 
 
-def build_prompt_dict(ticket: Ticket, tool: ToolDefinition, mode: str = "") -> dict[str, Any]:
+def build_prompt_dict(
+    ticket: Ticket,
+    tool: ToolDefinition,
+    mode: str = "",
+    project_dir: str | None = None,
+) -> dict[str, Any]:
     """Return structured prompt data (useful for API payloads)."""
     return {
         "ticket_id": ticket.id,
         "tool": tool.name,
         "mode": mode or (tool.modes[0] if tool.modes else "code"),
         "model": tool.default_model,
-        "prompt": build_prompt(ticket, tool, mode),
+        "project_dir": project_dir,
+        "prompt": build_prompt(ticket, tool, mode, project_dir=project_dir),
         "files": ticket.files,
+        "context_files": ticket.context_files,
         "tags": ticket.tags,
     }

@@ -181,8 +181,11 @@ class UpdateTicketReq(BaseModel):
     priority: str | None = None
     type: str | None = None
     sprint_id: str | None = None
+    milestone_id: str | None = None
     tags: list[str] | None = None
     files: list[str] | None = None
+    context_files: list[str] | None = None
+    depends_on: list[str] | None = None
     estimated_hours: float | None = None
     actual_hours: float | None = None
 
@@ -331,6 +334,7 @@ async def create_ticket(
         priority=TicketPriority(priority),
         type=TicketType(type),
         sprint_id=sprint_id,
+        milestone_id=milestone_id,
         tags=tags,
         files=files,
         context_files=context_files,
@@ -489,6 +493,7 @@ async def update_ticket(
             "priority": priority,
             "type": type,
             "sprint_id": sprint_id,
+            "milestone_id": milestone_id,
             "tags": tags,
             "files": files,
             "context_files": context_files,
