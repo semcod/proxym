@@ -1,4 +1,9 @@
-"""Generic shell adapter for IDE tools."""
+"""Generic shell adapter for IDE tools.
+
+Used for IDE tools (windsurf, cursor, cline, roo-code) and browser
+where a direct CLI invocation is possible but tool-specific args vary.
+When the binary is not found, delegates to LLM fallback for real execution.
+"""
 from __future__ import annotations
 
 import asyncio
@@ -7,19 +12,14 @@ from pathlib import Path
 
 import structlog
 
-from proxym.tools.adapters._base import BaseAdapter
+from proxym.tools.adapters._base import BaseAdapter, _build_proxy_env, _resolve_model_for_tool
 from proxym.tools.adapters._result import ToolResult
 
 logger = structlog.get_logger()
 
 
 class ShellAdapter(BaseAdapter):
-    """Generic shell adapter — runs tool binary with prompt via stdin/args.
-
-    Used for IDE tools (windsurf, cursor, cline, roo-code) and browser
-    where a direct CLI invocation is possible but tool-specific args vary.
-    When the binary is not found, delegates to LLM fallback for real execution.
-    """
+    """Generic shell adapter — runs tool binary with prompt via stdin/args."""
 
     def build_args(
         self, prompt: str, project_dir: str, mode: str = "", model: str = "",
@@ -60,13 +60,16 @@ class ShellAdapter(BaseAdapter):
                 self.tool.name, prompt, ticket_id, project_dir, mode, model, timeout,
             )
 
-        # Binary exists — run it directly
+        # Resolve model aliases and inject LiteLLM proxy env
+        resolved_model = _resolve_model_for_tool(model, self.tool.name) if model else model
         t0 = time.monotonic()
-        args = self.build_args(prompt, project_dir, mode, model, files)
+        args = self.build_args(prompt, project_dir, mode, resolved_model, files)
+        env = _build_proxy_env()
         try:
             proc = await asyncio.create_subprocess_exec(
                 *args,
                 cwd=project_dir if Path(project_dir).is_dir() else None,
+                env=env,
                 stdout=asyncio.subprocess.PIPE,
                 stderr=asyncio.subprocess.PIPE,
             )
@@ -80,7 +83,10 @@ class ShellAdapter(BaseAdapter):
                 stdout=stdout_b.decode(errors="replace"),
                 stderr=stderr_b.decode(errors="replace"),
                 duration_s=duration,
-                execution_metadata={"adapter": "shell", "binary": binary, "args": args[:5]},
+                execution_metadata={
+                    "adapter": "shell", "binary": binary,
+                    "args": args[:5], "model": resolved_model,
+                },
             )
         except FileNotFoundError:
             duration = time.monotonic() - t0

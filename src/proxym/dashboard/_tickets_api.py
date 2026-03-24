@@ -163,8 +163,11 @@ class CreateTicketReq(BaseModel):
     priority: str = "medium"
     type: str = "task"
     sprint_id: str = ""
+    milestone_id: str = ""
     tags: list[str] = []
     files: list[str] = []
+    context_files: list[str] = []
+    depends_on: list[str] = []
     estimated_hours: float = 0
     tool: str | None = None  # od razu przypisz narzędzie
 

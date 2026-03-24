@@ -275,4 +275,21 @@ async def create_project_ticket(project_id: str, req: dict[str, Any]) -> dict[st
         raise HTTPException(422, {"detail": e.errors()})
 
     # Call create_ticket with validated/normalized types.
-    return await create_ticket(**ticket_req.model_dump())
+    # Note: create_ticket expects individual Body parameters, not a dict
+    return await create_ticket(
+        task=ticket_req.task,
+        title=ticket_req.title,
+        project_id=ticket_req.project_id,
+        description=ticket_req.description,
+        status=ticket_req.status,
+        priority=ticket_req.priority,
+        type=ticket_req.type,
+        sprint_id=ticket_req.sprint_id,
+        milestone_id=ticket_req.milestone_id,
+        tags=ticket_req.tags,
+        files=ticket_req.files,
+        context_files=ticket_req.context_files or [],  # Ensure these are lists
+        depends_on=ticket_req.depends_on or [],        # Ensure these are lists
+        estimated_hours=ticket_req.estimated_hours,
+        tool=ticket_req.tool,
+    )

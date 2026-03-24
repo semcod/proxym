@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T20:07:29Z'
+  analyzed_at: '2026-03-24T20:14:48Z'
   tool: code2llm
   stats:
     files: 223
-    lines: 58595
-    functions: 2147
+    lines: 58850
+    functions: 2151
     classes: 213
 health:
   cc_avg: 4.6
-  critical_count: 208
+  critical_count: 209
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -2911,6 +2911,12 @@ modules:
   - name: delete_milestone
     type: function
     cc: 1
+- path: src/proxym/tools/adapters/_llm_fallback.py
+  lines: 389
+  classes: 0
+  methods: 5
+  cc_max: 18
+  inbound_deps: 2
 - path: src/proxym/tools/startup.py
   lines: 221
   classes: 1
@@ -3428,12 +3434,6 @@ modules:
     - name: _collect_git_authors_from_objects
       cc: 7
       fan_out: 13
-- path: src/proxym/tools/adapters/_llm_fallback.py
-  lines: 241
-  classes: 0
-  methods: 3
-  cc_max: 13
-  inbound_deps: 2
 - path: src/proxym/cli/tickets.py
   lines: 351
   classes: 0
@@ -4281,7 +4281,7 @@ modules:
     type: class
     cc_avg: 2.4
 - path: src/proxym/tools/__init__.py
-  lines: 572
+  lines: 646
   classes: 5
   methods: 19
   cc_max: 10
@@ -4769,6 +4769,20 @@ modules:
   - name: get_model
     type: function
     cc: 1
+- path: src/proxym/tools/adapters/_base.py
+  lines: 177
+  classes: 1
+  methods: 5
+  cc_max: 8
+  inbound_deps: 0
+  exports:
+  - name: BaseAdapter
+    type: class
+    cc_avg: 3.3
+    methods:
+    - name: run
+      cc: 8
+      fan_out: 14
 - path: scripts/fix_corrupted_db.py
   lines: 68
   classes: 0
@@ -5226,20 +5240,6 @@ modules:
   - name: HealthWatchdog
     type: class
     cc_avg: 3.5
-- path: src/proxym/tools/adapters/_base.py
-  lines: 177
-  classes: 1
-  methods: 3
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: BaseAdapter
-    type: class
-    cc_avg: 3.0
-    methods:
-    - name: run
-      cc: 7
-      fan_out: 12
 - path: src/proxym/tools/adapters/_shell.py
   lines: 96
   classes: 1
@@ -6064,7 +6064,7 @@ modules:
   classes: 1
   methods: 3
   cc_max: 3
-  inbound_deps: 33
+  inbound_deps: 34
   exports:
   - name: Settings
     type: class
@@ -6267,7 +6267,7 @@ modules:
     type: function
     cc: 3
 - path: src/proxym/tools/adapters/__init__.py
-  lines: 65
+  lines: 80
   classes: 0
   methods: 2
   cc_max: 3
@@ -7233,38 +7233,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split HumanTaskPanel (CC=65 → target CC<10)
-    impact: high
-    effort: low
-    module: human.jsx
   - action: Split VMsPanel (CC=36 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
-  - action: Split ToolCard (CC=26 → target CC<10)
+  - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
-    module: tools.jsx
-  - action: Split JobRow (CC=35 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split JobDetailsPanel (CC=77 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split TicketDispatchTable (CC=87 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolHealthPanel (CC=76 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split ToolsPanel (CC=57 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
+    module: human.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -7273,6 +7249,30 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
+  - action: Split TaskJobBadge (CC=25 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split TaskBulkEditBar (CC=30 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split QuickTaskCreator (CC=31 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split TasksPanel (CC=129 → target CC<10)
+    impact: high
+    effort: low
+    module: tasks.jsx
+  - action: Split ToolCard (CC=26 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
+  - action: Split JobRow (CC=35 → target CC<10)
+    impact: high
+    effort: low
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7291,6 +7291,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.6
-  critical: 208
-  lines: 58595
+  critical: 209
+  lines: 58850
   note: Automated analysis

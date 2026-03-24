@@ -1,4 +1,4 @@
-# code2llm/evolution | 2205 func | 225f | 2026-03-24
+# code2llm/evolution | 2209 func | 225f | 2026-03-24
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/_tickets_api.py
@@ -51,7 +51,7 @@ METRICS-TARGET:
   CC̄:          4.5 → ≤3.1
   max-CC:      129 → ≤20
   god-modules: 9 → 0
-  high-CC(≥15): 104 → ≤52
+  high-CC(≥15): 106 → ≤53
   hub-types:   0 → ≤0
 
 HISTORY:

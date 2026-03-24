@@ -64,13 +64,13 @@
 </p>
 
 <div class="grid">
-  <div class="card"><div class="value">2,147</div><div class="label">Functions</div></div>
+  <div class="card"><div class="value">2,151</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">213</div><div class="label">Classes</div></div>
   <div class="card"><div class="value">223</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">58,595</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">58,850</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">4.6</div><div class="label">Avg CC</div></div>
-  <div class="card"><div class="value">208</div><div class="label">Critical (CC≥10)</div></div>
+  <div class="card"><div class="value">209</div><div class="label">Critical (CC≥10)</div></div>
   <div class="card"><div class="value">1</div><div class="label">Duplicates</div></div>
   <div class="card"><div class="value">0</div><div class="label">Cycles</div></div>
 </div>
@@ -166,20 +166,20 @@
                 <td style="text-align:right">36</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>__init__.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/tools</td>
+                <td style="text-align:right">646</td>
+                <td style="text-align:right">19</td>
+                <td style="text-align:right">5</td>
+                <td style="text-align:right">10</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#f7df1e;margin-right:6px"></span>environments.jsx</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard/components</td>
                 <td style="text-align:right">611</td>
                 <td style="text-align:right">30</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">59</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>__init__.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/tools</td>
-                <td style="text-align:right">572</td>
-                <td style="text-align:right">19</td>
-                <td style="text-align:right">5</td>
-                <td style="text-align:right">10</td>
             </tr>
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#89e051;margin-right:6px"></span>validate_system.sh</td>
@@ -238,6 +238,14 @@
                 <td style="text-align:right">15</td>
             </tr>
             <tr>
+                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_llm_fallback.py</td>
+                <td style="color:var(--muted);font-size:.75rem">src/proxym/tools/adapters</td>
+                <td style="text-align:right">389</td>
+                <td style="text-align:right">5</td>
+                <td style="text-align:right">0</td>
+                <td style="text-align:right">18</td>
+            </tr>
+            <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#89e051;margin-right:6px"></span>entrypoint.sh</td>
                 <td style="color:var(--muted);font-size:.75rem">services/vscode</td>
                 <td style="text-align:right">369</td>
@@ -252,14 +260,6 @@
                 <td style="text-align:right">18</td>
                 <td style="text-align:right">0</td>
                 <td style="text-align:right">65</td>
-            </tr>
-            <tr>
-                <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>project_handler.py</td>
-                <td style="color:var(--muted);font-size:.75rem">src/proxym/domain/handlers</td>
-                <td style="text-align:right">362</td>
-                <td style="text-align:right">12</td>
-                <td style="text-align:right">2</td>
-                <td style="text-align:right">28</td>
             </tr></tbody>
     </table>
     </div></div>
@@ -478,61 +478,61 @@
             </tr>
             <tr>
                 <td>6</td>
-                <td>Split HumanTaskPanel (CC=65 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>7</td>
                 <td>Split VMsPanel (CC=36 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
+                <td>7</td>
+                <td>Split HumanTaskPanel (CC=65 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
                 <td>8</td>
-                <td>Split ToolCard (CC=26 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>9</td>
-                <td>Split JobRow (CC=35 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>10</td>
-                <td>Split JobDetailsPanel (CC=77 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>11</td>
-                <td>Split TicketDispatchTable (CC=87 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>12</td>
-                <td>Split ToolHealthPanel (CC=76 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>13</td>
-                <td>Split ToolsPanel (CC=57 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>14</td>
                 <td>Split _resolveJobEnvironment (CC=25 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>15</td>
+                <td>9</td>
                 <td>Split TaskCardMeta (CC=37 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>10</td>
+                <td>Split TaskJobBadge (CC=25 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>Split TaskBulkEditBar (CC=30 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>Split QuickTaskCreator (CC=31 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>Split TasksPanel (CC=129 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>Split ToolCard (CC=26 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Split JobRow (CC=35 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr></tbody>
@@ -541,7 +541,7 @@
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-24 20:07</footer>
+<footer>Generated by code2llm on 2026-03-24 20:14</footer>
 
 <script>
 const evoCtx = document.getElementById('evoChart').getContext('2d');
@@ -551,7 +551,7 @@ new Chart(evoCtx, {
     labels: ['2026-03-21', '2026-03-22', '2026-03-23', '2026-03-24'],
     datasets: [
       { label: 'CC avg', data: [3.3, 3.6, 4.4, 4.6], borderColor: '#3b82f6', tension: .3, yAxisID: 'y' },
-      { label: 'Critical', data: [12, 31, 156, 208], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
+      { label: 'Critical', data: [12, 31, 156, 209], borderColor: '#ef4444', tension: .3, yAxisID: 'y1' }
     ]
   },
   options: {
@@ -590,8 +590,8 @@ const modLinesCtx = document.getElementById('modLinesChart').getContext('2d');
 new Chart(modLinesCtx, {
   type: 'bar',
   data: {
-    labels: ['tasks.jsx', 'tools.jsx', 'tickets.jsx', 'projects.jsx', 'users.py', 'coverage_html_cb_dd2e7eb5.js', '_tickets_api.py', 'setup.jsx', 'environments.jsx', '__init__.py', 'validate_system.sh', '_manager.py', '_environments_api.py', 'users.jsx', 'useDashboardData.js'],
-    datasets: [{ label: 'Lines', data: [1697, 1586, 1473, 1070, 928, 735, 676, 649, 611, 572, 531, 464, 460, 457, 446],
+    labels: ['tasks.jsx', 'tools.jsx', 'tickets.jsx', 'projects.jsx', 'users.py', 'coverage_html_cb_dd2e7eb5.js', '_tickets_api.py', 'setup.jsx', '__init__.py', 'environments.jsx', 'validate_system.sh', '_manager.py', '_environments_api.py', 'users.jsx', 'useDashboardData.js'],
+    datasets: [{ label: 'Lines', data: [1697, 1586, 1473, 1070, 928, 735, 676, 649, 646, 611, 531, 464, 460, 457, 446],
       backgroundColor: '#3b82f6'
     }]
   },

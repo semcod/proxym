@@ -190,7 +190,9 @@ FILES:
       score: 1.00
     ✓ tests/test_tool_adapters.py
       verdict: pass
-      score: 1.00
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 14.7 (threshold: 20)
     ✓ tests/test_lifecycle.py
       verdict: pass
       score: 1.00
@@ -357,9 +359,9 @@ FILES:
       verdict: pass
       score: 0.93
       issues: 3
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@299
-        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@299
-        [warning] complexity.lizard_length: create_ticket: 107 lines exceeds limit 100@299
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@302
+        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@302
+        [warning] complexity.lizard_length: create_ticket: 107 lines exceeds limit 100@302
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -748,9 +750,12 @@ FILES:
       score: 1.00
     ✓ src/proxym/tools/adapters/_llm_fallback.py
       verdict: pass
-      score: 0.97
-      issues: 1
-        [warning] complexity.lizard_length: _llm_fallback_execute: 122 lines exceeds limit 100@94
+      score: 0.93
+      issues: 4
+        [warning] complexity.cyclomatic: _build_project_context has cyclomatic complexity 18 (max: 15)@153
+        [warning] complexity.cyclomatic: _llm_fallback_execute has cyclomatic complexity 16 (max: 15)@229
+        [warning] complexity.lizard_cc: _build_project_context: CC=18 exceeds limit 15@153
+        [warning] complexity.lizard_length: _llm_fallback_execute: 131 lines exceeds limit 100@229
     ✓ src/proxym/tools/adapters/_llm_cli.py
       verdict: pass
       score: 1.00
