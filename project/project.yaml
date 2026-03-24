@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T12:28:18Z'
+  analyzed_at: '2026-03-24T13:53:57Z'
   tool: code2llm
   stats:
     files: 208
-    lines: 53504
-    functions: 1915
+    lines: 53510
+    functions: 1916
     classes: 141
 health:
   cc_avg: 4.4
@@ -1037,9 +1037,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/projects.jsx
-  lines: 789
+  lines: 791
   classes: 0
-  methods: 48
+  methods: 49
   cc_max: 75
   inbound_deps: 0
   exports:
@@ -1181,6 +1181,9 @@ modules:
   - name: stats
     type: function
     cc: 6
+  - name: projectCountSuffix
+    type: function
+    cc: 2
 - path: src/proxym/dashboard/components/human.jsx
   lines: 366
   classes: 0
@@ -6473,5 +6476,5 @@ evolution:
 - date: '2026-03-24'
   cc_avg: 4.4
   critical: 173
-  lines: 53504
+  lines: 53510
   note: Automated analysis

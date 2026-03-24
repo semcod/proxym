@@ -6,14 +6,14 @@ SUMMARY:
   dup_groups:    3
   dup_fragments: 8
   saved_lines:   73
-  scan_ms:       3018
+  scan_ms:       1972
 
 DUPLICATES[3] (ranked by impact):
   [82b21036da0e13cb] ! STRU  main  L=16 N=4 saved=48 sim=1.00
-      validate_tool_health_refactoring.py:21-36  (main)
       validate_tasks_panel_refactoring.py:21-36  (main)
-      validate_human_task_refactoring.py:21-36  (main)
       validate_dispatch_table_refactoring.py:21-36  (main)
+      validate_human_task_refactoring.py:21-36  (main)
+      validate_tool_health_refactoring.py:21-36  (main)
   [ca9a591540f3f5c6]   STRU  main  L=15 N=2 saved=15 sim=1.00
       validate_refactoring.py:20-34  (main)
       validate_tools_panel_refactoring.py:21-35  (main)

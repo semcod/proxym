@@ -1,4 +1,4 @@
-# proxy/flow | 1915 func | 12 pipelines | 14 hub-types | 2026-03-24
+# proxy/flow | 1916 func | 12 pipelines | 14 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:7, IO:2, NLP:1, Refactor:1, Unknown:1):
   Src [IO]: Path | None → bool
@@ -491,7 +491,7 @@ CONTRACTS:
       OUT: T
 
 
-DATA_TYPES (by cross-function usage) [786 annotated, 58 inferred / 1915 functions]:
+DATA_TYPES (by cross-function usage) [786 annotated, 59 inferred / 1916 functions]:
   str                  consumed:455 produced:73   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:36  produced:121  !! HUB-TYPE → split interface
   str | None           consumed:113 produced:14   !! HUB-TYPE → split interface
@@ -499,17 +499,17 @@ DATA_TYPES (by cross-function usage) [786 annotated, 58 inferred / 1915 function
   int                  consumed:51  produced:4    !! HUB-TYPE → split interface
   click.Context        consumed:52  produced:0    !! HUB-TYPE → split interface
   dict                 consumed:30  produced:18   !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:36 
+  AnalysisResult       consumed:5   produced:37 
   list[str]            consumed:19  produced:21   !! HUB-TYPE → split interface
-  float                consumed:27  produced:3    !! HUB-TYPE → split interface
   Path                 consumed:29  produced:1    !! HUB-TYPE → split interface
+  float                consumed:27  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
   Path | None          consumed:9   produced:8  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[str] | None     consumed:13  produced:0    !! HUB-TYPE → split interface
-  CloneBoxResult       consumed:0   produced:11   output-heavy
   Ticket               consumed:8   produced:3  
+  CloneBoxResult       consumed:0   produced:11   output-heavy
   dict[str, str]       consumed:5   produced:5  
   Request              consumed:10  produced:0    !! HUB-TYPE → split interface
 
@@ -530,9 +530,9 @@ DATA_TYPES (by cross-function usage) [786 annotated, 58 inferred / 1915 function
       - replace with typed alternatives (dataclass/TypedDict)
     list[str] → 19 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    float → 27 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     Path → 29 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    float → 27 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -545,8 +545,8 @@ DATA_TYPES (by cross-function usage) [786 annotated, 58 inferred / 1915 function
 
 SIDE_EFFECTS:
   IO:        install_voice_deps, main, main, validate_jsx_component, count_complexity, print_validation_header, print_component_validation, print_complexity_analysis, print_class_validation, print_summary_footer
-  Cache:     ct, get, post, put, del, storedTheme, r, apiCall, r, _callLLM
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, _get_registry, _enrich_project, add_project, project_tickets, list_providers, cost_detailed, _tickets, export_tickets
+  Cache:     ct, get, post, put, del, storedTheme, r, stored_list, apiCall, r
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts, shared_vms, Environment._vm_target_label
   Pure:      main, main, main, main, main, check_voice_deps, create_validation_main, main, run_validation_main, cli
 
   PIPELINE PURITY:

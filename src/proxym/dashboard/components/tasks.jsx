@@ -1396,6 +1396,29 @@ function TasksPanel() {
       {/* Table view */}
       {view === "table" && (
         <Card title={`Tasks Table (${filtered.length})`}>
+          <div className="flex justify-between items-center mb-2">
+            <span className="text-xs text-gray-500">Tasks ({filtered.length})</span>
+            <TableExport 
+              data={filtered.map(t => ({
+                id: t.id,
+                type: t.type || '',
+                title: t.task || t.title || '',
+                description: t.description || '',
+                status: t.status || '',
+                priority: t.priority || '',
+                assigned_tool: t.assigned_tool?.tool || '',
+                project_id: t.project_id || '',
+                created_at: t.created_at || '',
+                updated_at: t.updated_at || '',
+                estimated_hours: t.estimated_hours || '',
+                actual_hours: t.actual_hours || '',
+                assigned_user: t.assigned_user?.name || '',
+                tags: Array.isArray(t.tags) ? t.tags.join(', ') : '',
+              }))}
+              filename="tasks"
+              title="Tasks"
+            />
+          </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
               <thead>
