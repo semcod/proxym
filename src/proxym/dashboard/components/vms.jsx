@@ -103,7 +103,7 @@ function useVMSelection(vms) {
 }
 
 // ── VMCard ──────────────────────────────────────────────────
-function VMCard({ vm, selected, onSelect, onAction }) {
+function VMCard({ vm, selected, onSelect, onAction, tools, onToolAssign }) {
   const actions = VM_ACTIONS[vm.state] || [];
   return (
     <div className="flex items-start justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
@@ -118,7 +118,17 @@ function VMCard({ vm, selected, onSelect, onAction }) {
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-medium text-sm">{vm.name}</span>
             <StateBadge state={vm.state} />
-            {vm.tool && <span className="px-1.5 py-0.5 bg-purple-50 text-purple-700 rounded text-xs">{vm.tool}</span>}
+            <select
+              value={vm.tool || ""}
+              onChange={(e) => onToolAssign(vm.id, e.target.value)}
+              className="text-xs px-1.5 py-0.5 rounded border border-purple-200 bg-purple-50 text-purple-700 cursor-pointer"
+              title="Assign tool to this VM"
+            >
+              <option value="">— no tool —</option>
+              {(tools || []).map(t => (
+                <option key={t.name} value={t.name}>{t.name}</option>
+              ))}
+            </select>
           </div>
           <div className="text-xs text-gray-500 mt-1.5 space-y-0.5">
             <div className="flex items-center gap-3">
@@ -162,6 +172,15 @@ function VMCard({ vm, selected, onSelect, onAction }) {
 function VMsPanel({ vms, onRefresh }) {
   const { sorted, sortBy, setSortBy, sortDesc, setSortDesc } = useVMSort(vms);
   const sel = useVMSelection(vms);
+  const [tools, setTools] = useState([]);
+
+  useEffect(() => {
+    const fetchTools = async () => {
+      const data = await get("/dashboard/tools/");
+      setTools(data?.tools || []);
+    };
+    fetchTools();
+  }, [vms]);
 
   const _formatApiError = (res) => {
     const detail = res?.body?.detail ?? res?.body;
@@ -184,6 +203,15 @@ function VMsPanel({ vms, onRefresh }) {
       const msg = _formatApiError(res);
       const label = isDelete ? "delete" : `action '${action}'`;
       alert(`VM ${label} failed (HTTP ${res.status}): ${msg}`);
+    }
+    onRefresh();
+  };
+
+  const handleToolAssign = async (vmId, toolName) => {
+    const res = await post(`/dashboard/vms/${vmId}/assign-tool`, { tool: toolName });
+    if (res?.ok === false) {
+      const msg = _formatApiError(res);
+      alert(`Tool assign failed: ${msg}`);
     }
     onRefresh();
   };
@@ -265,6 +293,8 @@ function VMsPanel({ vms, onRefresh }) {
               selected={sel.selected.has(vm.id)}
               onSelect={sel.handleSelect}
               onAction={handleAction}
+              tools={tools}
+              onToolAssign={handleToolAssign}
             />
           ))}
           {(!vms || vms.length === 0) && <p className="text-gray-400 text-sm">No VMs configured. Use CLI or API to create.</p>}

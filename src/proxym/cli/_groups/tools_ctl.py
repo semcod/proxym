@@ -96,6 +96,30 @@ def tools_jobs(ctx: click.Context, status: str | None, limit: int):
         click.echo(f"  {j['id']}  {j.get('ticket_id', ''):<12s}  {j.get('tool', ''):<14s}  {st}")
 
 
+@tools.command(name="set-model")
+@click.argument("tool_name")
+@click.argument("model")
+@click.pass_context
+def tools_set_model(ctx: click.Context, tool_name: str, model: str):
+    """Set the default LLM model for a tool.
+
+    \b
+    Examples:
+      proxym tools set-model aider balanced
+      proxym tools set-model claude-code premium
+      proxym tools set-model roo-code openrouter/anthropic/claude-sonnet-4.6
+    """
+    from proxym.cli._client import make_client, print_json
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+    r = c.put(f"/dashboard/tools/{tool_name}", json={"default_model": model})
+    if r.status_code == 404:
+        click.echo(f"  Tool '{tool_name}' not found.")
+        return
+    data = r.json()
+    click.echo(f"  ✓ {tool_name} → default_model = {data.get('default_model', model)}")
+
+
 # ── Simple API passthrough commands ──────────────────────────
 
 for _name, _method, _path_tpl, _help in [

@@ -776,6 +776,13 @@ All errors follow this format:
 
 ## Environment Variables
 
+### Data Persistence
+
+- `PROXYM_DATA_DIR` - Override the default SQLite storage path
+  - Default: `~/.local/share/proxym/proxym.sqlite`
+  - Docker: set to `/app/data` to persist to the `proxym-data` volume
+  - All managers (tickets, accounts, projects, environments, users) share a single SQLite file via `SQLiteNamespaceStore`
+
 ### Tool Availability
 
 - `PROXYM_TOOLS_AVAILABLE` - Force tools as available (comma-separated list or `*`)
@@ -827,6 +834,15 @@ Events:
 ---
 
 ## Changelog
+
+### 2025-07-18
+
+- Added `PROXYM_DATA_DIR` environment variable for configurable SQLite persistence path
+- All managers now persist to SQLite via `SQLiteNamespaceStore` — tickets, sprints, milestones, accounts, environments, projects, users
+- Docker containers write to `/app/data/proxym.sqlite` via mounted volume
+- LLM fallback execution: when tool binaries are unavailable, adapters delegate to OpenRouter (`anthropic/claude-sonnet-4.6`); execution metadata (model, provider, tokens, duration) stored in job results
+- Tool instance support: host and docker-backed runtime instances with availability checks
+- Instance-aware environment assignments (`instance_name` in `/dashboard/environments/assign`)
 
 ### 2025-03-23
 

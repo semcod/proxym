@@ -95,7 +95,7 @@ async def server(test_client):
     thread.start()
     
     # Wait for server to be ready
-    time.sleep(2)
+    await asyncio.sleep(2)
     
     yield server_url
 
@@ -258,6 +258,24 @@ class TestDashboardIntegration:
         await page.wait_for_timeout(1000)
         account_result = await page.locator("#account-result").inner_text()
         assert "Created account" in account_result or "Error" in account_result
+
+    async def test_legacy_tickets_url_canonicalizes_to_tasks(self, page, server):
+        """Legacy tickets navigation should rewrite to the unified Tasks URL."""
+        legacy_url = (
+            f"{server}/dashboard-ui?tool=roo-code&action=navigate_to_tickets"
+            f"&ticket=TKT-013310&context=tickets#tickets"
+        )
+
+        await page.goto(legacy_url)
+        await page.wait_for_load_state("networkidle")
+        await page.wait_for_function("window.location.hash === '#tasks'")
+
+        current_url = page.url
+        assert "action=navigate_to_tasks" in current_url
+        assert "context=tasks" in current_url
+        assert "#tasks" in current_url
+        assert "navigate_to_tickets" not in current_url
+        assert "context=tickets" not in current_url
 
     async def test_error_handling(self, page, server):
         """Test dashboard error handling."""
@@ -500,10 +518,10 @@ class TestDashboardRealEndpoints:
         assert "APP_CONFIG" in content
 
     def test_dashboard_layout_no_duplicate_tabs(self, client):
-        """/dashboard-layout.jsx should have unique tab IDs and keep all visible top-level tabs.
-
-        This prevents duplicate IDs while ensuring the dashboard nav exposes the
-        current top-level tabs directly.
+        """/dashboard-layout.jsx should have unique tab IDs and unified tasks view.
+        
+        This prevents recurrence of duplicate tabs (human, tickets) that were
+        consolidated into the unified Tasks tab with agent filtering.
         """
         response = client.get("/dashboard-layout.jsx")
         assert response.status_code == 200
@@ -521,9 +539,10 @@ class TestDashboardRealEndpoints:
         # Check no duplicates
         assert len(tab_ids) == len(set(tab_ids)), f"Duplicate tab IDs found: {tab_ids}"
         
-        # Check explicit top-level tabs
-        assert "human" in tab_ids, "human tab should exist as a top-level tab"
-        assert "tickets" in tab_ids, "tickets tab should exist as a top-level tab"
+        # Check unified tasks view: human and tickets should NOT be separate tabs
+        # (they are accessed via filter in TasksPanel or old URLs redirect via alias)
+        assert "human" not in tab_ids, "human tab should not exist (use Tasks with filter)"
+        assert "tickets" not in tab_ids, "tickets tab should not exist (unified with Tasks)"
         
         # system tab is allowed (separate panel, not a duplicate)
         assert "system" in tab_ids, "system tab should exist"
@@ -556,6 +575,6 @@ class TestDashboardRealEndpoints:
         # Layout tabs should be subset of valid tabs
         assert tab_ids.issubset(valid_ids), f"Layout has invalid tabs: {tab_ids - valid_ids}"
         
-        # Valid tabs should include the full set of visible top-level tabs
-        assert "human" in valid_ids, "human tab should be valid in dashboard routing"
-        assert "tickets" in valid_ids, "tickets tab should be valid in dashboard routing"
+        # Check aliases exist for removed tabs (human, tickets -> tasks)
+        assert 'human: "tasks"' in hook_content or 'tickets: "tasks"' in hook_content, \
+            "Aliases for human/tickets should exist to redirect old URLs"

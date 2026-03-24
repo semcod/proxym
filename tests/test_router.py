@@ -132,6 +132,97 @@ class TestCostLedger:
         assert ledger.monthly_remaining == 58.0
 
 
+class TestCostLedgerRedis:
+    """Verify CostLedger Redis persistence."""
+
+    @pytest.fixture
+    def redis_url(self):
+        """Skip if Redis is not running locally."""
+        import socket
+        try:
+            with socket.create_connection(("localhost", 6379), timeout=2):
+                pass
+        except OSError:
+            pytest.skip("Redis not running on localhost:6379")
+        return "redis://localhost:6379/15"
+
+    @pytest.fixture
+    def unique_prefix(self):
+        """Unique key prefix to avoid xdist worker collisions."""
+        import uuid
+        return f"proxym:cost:test:{uuid.uuid4().hex[:8]}"
+
+    @pytest.fixture
+    def patched_ledger(self, redis_url, unique_prefix):
+        """Create a CostLedger with unique key prefix and cleanup."""
+        import redis as _redis
+        client = _redis.Redis.from_url(redis_url, decode_responses=True)
+
+        def _make(daily=10.0, monthly=100.0):
+            ledger = CostLedger(daily_limit=daily, monthly_limit=monthly, redis_url=redis_url)
+            ledger._KEY_PREFIX = unique_prefix
+            # Re-rotate to pick up prefix change
+            ledger._day_key = ""
+            ledger._month_key = ""
+            ledger._rotate_keys()
+            return ledger
+
+        yield _make
+
+        # Cleanup: delete keys with our unique prefix
+        for key in client.keys(f"{unique_prefix}:*"):
+            client.delete(key)
+
+    def test_record_persists_to_redis(self, patched_ledger):
+        ledger = patched_ledger(daily=10.0, monthly=100.0)
+        ledger.record(1.5)
+
+        ledger2 = patched_ledger(daily=10.0, monthly=100.0)
+        assert ledger2.daily_remaining == pytest.approx(8.5, abs=0.01)
+        assert ledger2.monthly_remaining == pytest.approx(98.5, abs=0.01)
+
+    def test_multiple_records_accumulate(self, patched_ledger):
+        ledger = patched_ledger(daily=10.0, monthly=100.0)
+        ledger.record(1.0)
+        ledger.record(2.0)
+        ledger.record(0.5)
+
+        ledger2 = patched_ledger(daily=10.0, monthly=100.0)
+        assert ledger2.daily_remaining == pytest.approx(6.5, abs=0.01)
+
+    def test_can_spend_respects_persisted_spend(self, patched_ledger):
+        ledger = patched_ledger(daily=2.0, monthly=100.0)
+        ledger.record(1.8)
+
+        ledger2 = patched_ledger(daily=2.0, monthly=100.0)
+        assert ledger2.can_spend(0.3) is False  # 1.8 + 0.3 > 2.0
+        assert ledger2.can_spend(0.1) is True   # 1.8 + 0.1 < 2.0
+
+    def test_redis_keys_have_ttl(self, patched_ledger, unique_prefix, redis_url):
+        ledger = patched_ledger(daily=10.0, monthly=100.0)
+        ledger.record(1.0)
+
+        import time
+        import redis as _redis
+        client = _redis.Redis.from_url(redis_url, decode_responses=True)
+        day_key = f"{unique_prefix}:day:{time.strftime('%Y-%m-%d')}"
+        month_key = f"{unique_prefix}:month:{time.strftime('%Y-%m')}"
+        assert client.ttl(day_key) > 0
+        assert client.ttl(month_key) > 0
+
+    def test_no_redis_falls_back_to_memory(self):
+        ledger = CostLedger(daily_limit=5.0, monthly_limit=60.0, redis_url=None)
+        assert ledger._redis is None
+        ledger.record(1.0)
+        assert ledger.daily_remaining == 4.0
+
+    def test_bad_redis_url_falls_back(self):
+        ledger = CostLedger(daily_limit=5.0, monthly_limit=60.0, redis_url="redis://invalid:9999/0")
+        assert ledger._redis is None
+        ledger.record(1.0)
+        assert ledger.daily_remaining == 4.0
+
+
 class TestRouter:
     """Verify the router picks the right model for each scenario."""
 

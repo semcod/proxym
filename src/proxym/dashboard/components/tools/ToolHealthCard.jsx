@@ -76,7 +76,7 @@ function ToolHealthCard({
       {/* Human Tool Notice */}
       {isHuman && (
         <div className="mt-2 rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600">
-          Use the Human tab to create human tasks for tokens, installs, approvals, onboarding clicks, or provider account setup.
+          Use the Tasks tab to create human tasks for tokens, installs, approvals, onboarding clicks, or provider account setup.
         </div>
       )}
     </div>

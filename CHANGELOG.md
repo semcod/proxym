@@ -8,6 +8,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- **SQLite persistence for all managers** — tickets, sprints, milestones, accounts, environments, projects, and users all persist to a single SQLite file via `SQLiteNamespaceStore`
+- **`PROXYM_DATA_DIR` environment variable** — override the default SQLite path (`~/.local/share/proxym/proxym.sqlite`) for Docker containers and custom deployments
+- **Docker volume persistence** — `PROXYM_DATA_DIR=/app/data` in `docker-compose.yml` ensures data survives container recreation via the `proxym-data` volume
+- **LLM fallback execution** — when tool binaries (aider, claude-code, etc.) are not available, adapters delegate to `_llm_fallback_execute()` via OpenRouter (`anthropic/claude-sonnet-4.6`); execution metadata (model, tokens, duration) stored in `ToolResult.execution_metadata`
+- **Tool instance support** — `ToolInstance` metadata for host and docker-backed runtime instances; availability checks consider either host binary or docker-backed instance
+- **Instance-aware environment assignments** — `/dashboard/environments/assign` accepts `instance_name`, snapshots expose `tool_instance_name` on payloads
+- **CostLedger Redis persistence** — daily/monthly spend counters survive restarts via Redis keys (`proxym:cost:day:YYYY-MM-DD`, `proxym:cost:month:YYYY-MM`) with automatic TTL expiry; graceful fallback to in-memory when Redis is unavailable
+- **Dashboard tabs** — 14 tabs: Home, Overview, Projects, Tasks, Voice, Accounts, Models, VMs, Tools, Environments, Users, Setup, Diagnostics, System
+- **Pure-Python git fallback** — `sync-from-git` reads loose and packed objects from `.git` when `git` binary is unavailable (useful in `proxy-dev` container)
+- **Comprehensive SQLite persistence tests** — `test_sqlite_persistence.py` with 21 tests covering all managers, env var override, and cross-manager shared SQLite file integrity
 - **Voice Chat Interface** (`proxym chat [--voice] [--tts]`)
   - DSL parser for natural language commands in Polish and English (zero-token, no LLM)
   - LLM fallback with MCP tool calling for complex queries
@@ -20,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Tests: `test_dsl.py` (35 tests), `test_self_mcp.py` (8 tests), `test_chat.py` (8 tests)
 
 ### Fixed
+- **Docker SQLite persistence** — containers now write to the mounted volume (`/app/data/proxym.sqlite`) instead of ephemeral container filesystem
+- **Dashboard tab sync** — `setTab` now calls `updateUrlParams` to sync `action` and `context` query params to the URL, preventing stale state after tab switch
+- **Dashboard URL canonicalization** — `tasks` remains the canonical task route and URL state is normalized on page load to keep tab, action, and context in sync
 - **API completions**: Fixed `MagicMock` serialization in `_response_to_dict` — check `isinstance(dict)` before accepting `model_dump()` result; guard `_usage_tokens` against non-int values
 - **API completions**: Model alias resolution now searches MODELS by `litellm_model` string, not just registry key — fixes `cheap`/`premium` routing to correct models
 - **API completions**: Generic upstream exceptions return 502 consistently; `httpx` retry-path inner failures return 503
@@ -32,6 +45,35 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **CLI accounts**: Guard `status_code >= 400` check with `isinstance(int)` to handle `MagicMock` responses
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
+
+## [0.1.75] - 2026-03-24
+
+### Docs
+- Update CHANGELOG.md
+- Update README.md
+- Update TODO/proxym-audit-report.md
+- Update docs/API.md
+- Update docs/CLI_USAGE.md
+- Update docs/README.md
+- Update project/context.md
+
+### Test
+- Update tests/gui/test_gui_voice_diag.py
+- Update tests/test_dashboard_integration.py
+- Update tests/test_router.py
+
+### Other
+- Update project/analysis.toon
+- Update project/calls.mmd
+- Update project/calls.png
+- Update project/compact_flow.mmd
+- Update project/compact_flow.png
+- Update project/dashboard.html
+- Update project/duplication.toon
+- Update project/examples/cli_test.sh
+- Update project/flow.mmd
+- Update project/flow.png
+- ... and 14 more files
 
 ## [0.1.74] - 2026-03-24
 

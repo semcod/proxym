@@ -162,3 +162,67 @@ async def bulk_delete_vms(req: list[str]):
         except Exception:
             failed.append(vm_id)
     return {"deleted": deleted, "failed": failed, "total_requested": len(req)}
+
+
+class AssignToolReq(BaseModel):
+    tool: str = ""
+
+
+@router.post("/{vm_id}/assign-tool")
+async def assign_tool_to_vm(vm_id: str, req: AssignToolReq):
+    """Assign a tool to a VM. Also creates/updates a vm_local environment for this VM."""
+    vms = _vms()
+    vm = vms.vms.get(vm_id)
+    if not vm:
+        raise HTTPException(404, f"VM '{vm_id}' not found")
+
+    vm.tool = req.tool
+    vms._save_config(vm)
+
+    # Auto-create or update a vm_local environment linked to this VM
+    from proxym.dashboard._environments_api import (
+        Environment, EnvironmentKind, get_environment_registry,
+    )
+    registry = get_environment_registry()
+
+    # Find existing environment for this VM
+    existing_env = None
+    for env in registry.environments.values():
+        if env.kind == EnvironmentKind.VM_LOCAL and env.vm_name == vm.name:
+            existing_env = env
+            break
+
+    if req.tool:
+        if existing_env:
+            existing_env.notes = f"Auto-linked VM {vm.name}"
+            existing_env.updated_at = __import__("time").time()
+            registry._save()
+            registry.assign_tool_to_environment(req.tool, existing_env.id)
+        else:
+            new_env = Environment(
+                name=f"VM: {vm.name}",
+                kind=EnvironmentKind.VM_LOCAL,
+                vm_name=vm.name,
+                path=vm.code_mount_host or "",
+                notes=f"Auto-created from VM panel for {vm.name}",
+                active=True,
+            )
+            registry.create(new_env)
+            registry.assign_tool_to_environment(req.tool, new_env.id)
+    else:
+        # Unassign: remove tool assignment if environment exists
+        if existing_env:
+            for tool_name, env_id in list(registry.tool_assignments.items()):
+                if env_id == existing_env.id:
+                    registry.assign_tool_to_environment(tool_name, None)
+
+    status = vms.get_status(vm_id)
+    return {
+        "ok": True,
+        "vm_id": vm_id,
+        "tool": req.tool,
+        "vm": {
+            "id": status.id, "name": status.name, "state": status.state.value,
+            "tool": status.tool,
+        } if status else None,
+    }

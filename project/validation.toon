@@ -1,10 +1,10 @@
-# vallm batch | 376f | 244✓ 132✗
+# vallm batch | 376f | 245✓ 131✗
 
 SUMMARY:
   total: 376
-  passed: 244
-  failed: 132
-  success: 64.9%
+  passed: 245
+  failed: 131
+  success: 65.2%
 
 FILES:
   [json]
@@ -156,7 +156,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 17.6 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 18.5 (threshold: 20)
     ✓ tests/test_dsl.py
       verdict: pass
       score: 1.00
@@ -214,11 +214,9 @@ FILES:
     ✓ tests/test_vm_console_endpoint.py
       verdict: pass
       score: 1.00
-    ✗ tests/test_dashboard_integration.py
-      verdict: fail
-      score: 0.00
-      issues: 1
-        [error] syntax.parse: SyntaxError: unterminated string literal (detected at line 533)@533
+    ✓ tests/test_dashboard_integration.py
+      verdict: pass
+      score: 1.00
     ✓ tests/test_cli.py
       verdict: pass
       score: 1.00
@@ -714,11 +712,11 @@ FILES:
       issues: 7
         [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 22 (max: 15)@70
         [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@101
-        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@365
-        [warning] complexity.maintainability: Low maintainability index: 11.0 (threshold: 20)
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@357
+        [warning] complexity.maintainability: Low maintainability index: 11.5 (threshold: 20)
         [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@70
         [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@101
-        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@365
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@357
     ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
@@ -876,7 +874,7 @@ FILES:
       score: 0.74
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: _formatApiError: CC=25 exceeds limit 15@166
+        [warning] complexity.lizard_cc: _formatApiError: CC=25 exceeds limit 15@176
     ✗ src/proxym/dashboard/components/ui.jsx
       verdict: review
       score: 0.78
@@ -1230,7 +1228,6 @@ FAILED:
   ✗ docs/VOICE_SERVER.md: Unsupported file type
   ✗ docs/README.md: Unsupported file type
   ✗ TODO/proxym-audit-report.md: Unsupported file type
-  ✗ tests/test_dashboard_integration.py: Validation fail
   ✗ project/CONTRIBUTING.md: Unsupported file type
   ✗ project/mkdocs.yml: Unsupported file type
   ✗ project/validation.toon: Unsupported file type

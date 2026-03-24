@@ -185,6 +185,7 @@ function TableExport({ data, filename, title }) {
 function useTasksData() {
   const [tickets, setTickets] = useState([]);
   const [sprints, setSprints] = useState([]);
+  const [milestones, setMilestones] = useState([]);
   const [projects, setProjects] = useState([]);
   const [queue, setQueue] = useState(null);
   const [jobs, setJobs] = useState([]);
@@ -194,15 +195,17 @@ function useTasksData() {
   const refresh = useCallback(async () => {
     setLoading(true);
     try {
-      const [tData, sData, pData, qData, toolData] = await Promise.all([
+      const [tData, sData, mData, pData, qData, toolData] = await Promise.all([
         get("/dashboard/tickets"),
         get("/dashboard/sprints"),
+        get("/dashboard/milestones"),
         get("/dashboard/projects"),
         get("/dashboard/tools/queue"),
         get("/dashboard/tools/"),
       ]);
       setTickets(tData?.tickets || []);
       setSprints(sData?.sprints || []);
+      setMilestones(mData?.milestones || []);
       setProjects(Array.isArray(pData) ? pData : []);
       setQueue(qData);
       setJobs(qData?.recent_jobs || []);
@@ -218,7 +221,7 @@ function useTasksData() {
     return () => clearInterval(timer);
   }, [refresh]);
 
-  return { tickets, sprints, projects, queue, jobs, tools, loading, refresh };
+  return { tickets, sprints, milestones, projects, queue, jobs, tools, loading, refresh };
 }
 
 // ── TaskCardHeader — title + priority + status badges ────────
@@ -263,6 +266,16 @@ function TaskCardMeta({ ticket, ticketJob, tools }) {
         {ticket.assigned_tool && (
           <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-600 rounded">
             🔧 {ticket.assigned_tool.tool}
+          </span>
+        )}
+        {ticket.milestone_name && (
+          <span className="px-1.5 py-0.5 bg-purple-50 text-purple-700 rounded">
+            milestone: {ticket.milestone_name}
+          </span>
+        )}
+        {ticket.sprint_name && (
+          <span className="px-1.5 py-0.5 bg-sky-50 text-sky-700 rounded">
+            sprint: {ticket.sprint_name}
           </span>
         )}
         {environment && (
@@ -647,18 +660,25 @@ function TaskTicketCard({ ticket, jobs, tools, onRefresh, isSelected = false, on
   // Prefer real-time job from queue, fallback to server-enriched last_job
   const liveJob = jobs.find(j => j.ticket_id === ticket.id);
   const job = liveJob || ticket.last_job;
-  const isActive = job && (job.status === "running" || job.status === "queued");
+  const isActive = job?.status === "running" || job?.status === "queued";
   const isDone = job?.status === "done";
   const isFailed = job?.status === "failed";
+  let cardClassName = "bg-white rounded-lg border p-3 text-sm transition-shadow hover:shadow-sm";
+
+  if (isSelected) {
+    cardClassName += " border-blue-400 bg-blue-50 ring-1 ring-blue-100";
+  } else if (isActive) {
+    cardClassName += " border-amber-300 ring-1 ring-amber-100";
+  } else if (isDone) {
+    cardClassName += " border-emerald-200";
+  } else if (isFailed) {
+    cardClassName += " border-red-200";
+  } else {
+    cardClassName += " border-gray-200";
+  }
 
   return (
-    <div className={`bg-white rounded-lg border p-3 text-sm transition-shadow hover:shadow-sm ${
-      isSelected ? "border-blue-400 bg-blue-50 ring-1 ring-blue-100" :
-      isActive ? "border-amber-300 ring-1 ring-amber-100" :
-      isDone ? "border-emerald-200" :
-      isFailed ? "border-red-200" :
-      "border-gray-200"
-    }`}>
+    <div className={cardClassName}>
       <div className="flex items-start gap-3">
         <TaskSelectionCheckbox
           checked={isSelected}
@@ -668,7 +688,7 @@ function TaskTicketCard({ ticket, jobs, tools, onRefresh, isSelected = false, on
         <div className="min-w-0 flex-1">
           <TaskCardHeader ticket={ticket} />
           <TaskCardMeta ticket={ticket} ticketJob={job} tools={tools} />
-          {isActive && <TaskInlineLogs jobId={job.id} onDone={onRefresh} />}
+          {isActive && <TaskInlineLogs jobId={job?.id} onDone={onRefresh} />}
           {isFailed && <TaskJobError error={job.error} />}
           {isDone && job.result?.stdout && <TaskJobResult result={job.result} />}
           <TaskStatusActions ticket={ticket} onRefresh={onRefresh} />
@@ -742,6 +762,94 @@ function _humanRequestLabel(requestType) {
   return HUMAN_REQUEST_TYPES.find(type => type.id === requestType)?.label || "Manual task";
 }
 
+// ── CreateMilestoneForm ──────────────────────────────────────
+function CreateMilestoneForm({ onCreated, onCancel }) {
+  const [form, setForm] = useState({ name: "", goal: "", start_date: "", end_date: "" });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim()) return;
+    await post("/dashboard/milestones", form);
+    onCreated();
+  };
+
+  const field = (name, value) => setForm(prev => ({ ...prev, [name]: value }));
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-purple-200 p-4 space-y-3">
+      <h4 className="font-medium text-purple-900">New Milestone</h4>
+      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Milestone name *"
+        value={form.name} onChange={e => field("name", e.target.value)} required />
+      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Milestone goal"
+        value={form.goal} onChange={e => field("goal", e.target.value)} />
+      <div className="grid grid-cols-2 gap-2">
+        <input className="px-2 py-1 border rounded text-sm" type="date"
+          value={form.start_date} onChange={e => field("start_date", e.target.value)} />
+        <input className="px-2 py-1 border rounded text-sm" type="date"
+          value={form.end_date} onChange={e => field("end_date", e.target.value)} />
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" className="px-4 py-2 bg-purple-600 text-white text-sm rounded hover:bg-purple-700">
+          Create Milestone
+        </button>
+        <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+// ── CreateSprintForm ─────────────────────────────────────────
+function CreateSprintForm({ milestones = [], defaultMilestoneId = "", onCreated, onCancel }) {
+  const [form, setForm] = useState({ name: "", goal: "", milestone_id: defaultMilestoneId, start_date: "", end_date: "" });
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!form.name.trim()) return;
+    await post("/dashboard/sprints", form);
+    onCreated();
+  };
+
+  const field = (name, value) => setForm(prev => ({ ...prev, [name]: value }));
+
+  return (
+    <form onSubmit={handleSubmit} className="bg-white rounded-lg border border-green-200 p-4 space-y-3">
+      <h4 className="font-medium text-green-900">New Sprint</h4>
+      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Sprint name *"
+        value={form.name} onChange={e => field("name", e.target.value)} required />
+      <input className="w-full px-3 py-2 border rounded text-sm" placeholder="Sprint goal"
+        value={form.goal} onChange={e => field("goal", e.target.value)} />
+      <select
+        className="w-full px-3 py-2 border rounded text-sm"
+        value={form.milestone_id}
+        onChange={e => field("milestone_id", e.target.value)}
+      >
+        <option value="">No milestone</option>
+        {milestones.map(milestone => (
+          <option key={milestone.id} value={milestone.id} title={milestone.goal || milestone.id}>
+            {milestone.name}
+          </option>
+        ))}
+      </select>
+      <div className="grid grid-cols-2 gap-2">
+        <input className="px-2 py-1 border rounded text-sm" type="date"
+          value={form.start_date} onChange={e => field("start_date", e.target.value)} />
+        <input className="px-2 py-1 border rounded text-sm" type="date"
+          value={form.end_date} onChange={e => field("end_date", e.target.value)} />
+      </div>
+      <div className="flex gap-2">
+        <button type="submit" className="px-4 py-2 bg-green-600 text-white text-sm rounded hover:bg-green-700">
+          Create Sprint
+        </button>
+        <button type="button" onClick={onCancel} className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200">
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
 // ── QuickTaskCreator — unified simple task creation ──────────
 
 function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "auto" }) {
@@ -764,6 +872,12 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
   const availableSprints = projectId
     ? sprints.filter(s => s.project_id === projectId || !s.project_id)
     : sprints;
+  const priorityClassName = (() => {
+    if (priority === "critical") return "text-xs px-2 py-1.5 border rounded font-medium border-red-300 bg-red-50 text-red-700";
+    if (priority === "high") return "text-xs px-2 py-1.5 border rounded font-medium border-orange-300 bg-orange-50 text-orange-700";
+    if (priority === "low") return "text-xs px-2 py-1.5 border rounded font-medium border-gray-300 bg-gray-50 text-gray-700";
+    return "text-xs px-2 py-1.5 border rounded font-medium border-blue-200 bg-white text-gray-700";
+  })();
 
   const handleSubmit = async () => {
     if (!task.trim() || submitting) return;
@@ -788,7 +902,10 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
     try {
       const r = await post("/dashboard/tickets", payload);
       if (r?.id) {
-        const toolInfo = r.assigned_tool ? ` -> ${r.assigned_tool.tool}` : "";
+        let toolInfo = "";
+        if (r.assigned_tool?.tool) {
+          toolInfo = ` -> ${r.assigned_tool.tool}`;
+        }
         setFeedback({ ok: true, text: `${r.id} created${toolInfo}` });
         setTask("");
         setProjectId("");
@@ -872,7 +989,10 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
           >
             <option value="">No sprint</option>
             {availableSprints.map(s => (
-              <option key={s.id} value={s.id}>{s.name}</option>
+              <option key={s.id} value={s.id} title={s.milestone_name || s.goal || s.id}>
+                {s.name}
+                {s.milestone_name ? ` · ${s.milestone_name}` : ""}
+              </option>
             ))}
           </select>
 
@@ -880,12 +1000,7 @@ function QuickTaskCreator({ projects, sprints, tools, onCreated, defaultTool = "
           <select
             value={priority}
             onChange={e => setPriority(e.target.value)}
-            className={`text-xs px-2 py-1.5 border rounded font-medium ${
-              priority === "critical" ? "border-red-300 bg-red-50 text-red-700" :
-              priority === "high" ? "border-orange-300 bg-orange-50 text-orange-700" :
-              priority === "low" ? "border-gray-300 bg-gray-50 text-gray-700" :
-              "border-blue-200 bg-white text-gray-700"
-            }`}
+            className={priorityClassName}
           >
             <option value="low">Low</option>
             <option value="medium">Medium</option>
@@ -948,10 +1063,13 @@ function _isHumanTicket(ticket) {
 }
 
 function TasksPanel() {
-  const { tickets, sprints, projects, queue, jobs, tools, loading, refresh } = useTasksData();
+  const { tickets, sprints, milestones, projects, queue, jobs, tools, loading, refresh } = useTasksData();
   const [view, setView] = useState("board"); // board | list | table
   const [filterStatus, setFilterStatus] = useState("");
   const [filterAgent, setFilterAgent] = useState(""); // "" = all, "human" = human only, "auto" = automated only
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showCreateMilestone, setShowCreateMilestone] = useState(false);
+  const [showCreateSprint, setShowCreateSprint] = useState(false);
   const [selectedTickets, setSelectedTickets] = useState(new Set());
 
   const filtered = React.useMemo(() => {
@@ -959,8 +1077,20 @@ function TasksPanel() {
     if (filterAgent === "human") result = result.filter(_isHumanTicket);
     else if (filterAgent === "auto") result = result.filter(t => !_isHumanTicket(t));
     if (filterStatus) result = result.filter(t => t.status === filterStatus);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      result = result.filter(t => (
+        (t.task || "").toLowerCase().includes(q)
+        || (t.title || "").toLowerCase().includes(q)
+        || (t.description || "").toLowerCase().includes(q)
+        || (t.id || "").toLowerCase().includes(q)
+        || (t.sprint_name || "").toLowerCase().includes(q)
+        || (t.milestone_name || "").toLowerCase().includes(q)
+        || (t.tags || []).some(tag => String(tag).toLowerCase().includes(q))
+      ));
+    }
     return result;
-  }, [tickets, filterStatus, filterAgent]);
+  }, [tickets, filterStatus, filterAgent, searchQuery]);
 
   const boardColumns = React.useMemo(() => {
     const cols = {};
@@ -992,8 +1122,8 @@ function TasksPanel() {
         }
       });
 
-      if (!changed && next.size === prev.size) return prev;
-      return next;
+      if (changed || next.size !== prev.size) return next;
+      return prev;
     });
   }, [tickets]);
 
@@ -1064,6 +1194,55 @@ function TasksPanel() {
 
   return (
     <div className="space-y-4">
+      <Card title={`Planning (${milestones.length} milestones · ${sprints.length} sprints)`}>
+        <div className="grid gap-4 md:grid-cols-2">
+          <div className="space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-medium text-purple-900">Milestones</h4>
+                <p className="text-xs text-gray-500">Group related work and roadmap slices.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateMilestone((value) => !value)}
+                className="text-sm text-purple-600 hover:text-purple-700"
+              >
+                {showCreateMilestone ? "Hide" : "+ New Milestone"}
+              </button>
+            </div>
+            {showCreateMilestone && (
+              <CreateMilestoneForm
+                onCreated={() => { setShowCreateMilestone(false); refresh(); }}
+                onCancel={() => setShowCreateMilestone(false)}
+              />
+            )}
+          </div>
+
+          <div className="space-y-3">
+            <div className="flex items-start justify-between gap-2">
+              <div>
+                <h4 className="text-sm font-medium text-green-900">Sprints</h4>
+                <p className="text-xs text-gray-500">Create time-boxed work slices under a milestone.</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCreateSprint((value) => !value)}
+                className="text-sm text-green-600 hover:text-green-700"
+              >
+                {showCreateSprint ? "Hide" : "+ New Sprint"}
+              </button>
+            </div>
+            {showCreateSprint && (
+              <CreateSprintForm
+                milestones={milestones}
+                onCreated={() => { setShowCreateSprint(false); refresh(); }}
+                onCancel={() => setShowCreateSprint(false)}
+              />
+            )}
+          </div>
+        </div>
+      </Card>
+
       {/* Quick Create - unified task creation for tools and human */}
       <QuickTaskCreator projects={projects} sprints={sprints} tools={tools} onCreated={refresh} />
 
@@ -1096,6 +1275,13 @@ function TasksPanel() {
               Table
             </button>
           </div>
+          <input
+            type="text"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            placeholder="Search keywords, IDs, tags..."
+            className="text-xs px-3 py-1 border rounded w-56 text-gray-700"
+          />
           <select value={filterAgent} onChange={e => setFilterAgent(e.target.value)}
             className={`text-xs px-2 py-1 border rounded font-medium ${
               filterAgent === "human" ? "border-amber-300 bg-amber-50 text-amber-700" :
@@ -1208,23 +1394,75 @@ function TasksPanel() {
                         )}
                       </td>
                       <td className="py-2 px-3">
-                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${STATUS_COLORS[t.status] || "bg-gray-100"}`}>
-                          {t.status?.replace("_", " ")}
-                        </span>
+                        <select
+                          value={t.status}
+                          onChange={async (e) => {
+                            e.stopPropagation();
+                            await put(`/dashboard/tickets/${t.id}`, { status: e.target.value });
+                            refresh();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className={`text-[11px] px-1.5 py-0.5 rounded-full border-0 cursor-pointer ${STATUS_COLORS[t.status] || "bg-gray-100"}`}
+                        >
+                          {TICKET_STATUSES.map(s => <option key={s} value={s}>{s.replace("_", " ")}</option>)}
+                        </select>
                       </td>
                       <td className="py-2 px-3">
-                        <span className={`text-[11px] px-1.5 py-0.5 rounded-full ${PRIORITY_COLORS[t.priority] || "bg-gray-100"}`}>
-                          {t.priority}
-                        </span>
+                        <select
+                          value={t.priority}
+                          onChange={async (e) => {
+                            e.stopPropagation();
+                            await put(`/dashboard/tickets/${t.id}`, { priority: e.target.value });
+                            refresh();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className={`text-[11px] px-1.5 py-0.5 rounded-full border-0 cursor-pointer ${PRIORITY_COLORS[t.priority] || "bg-gray-100"}`}
+                        >
+                          {TICKET_PRIORITIES.map(p => <option key={p} value={p}>{p}</option>)}
+                        </select>
                       </td>
                       <td className="py-2 px-3 text-xs">
-                        {t.assigned_tool ? (
-                          <span className="px-1.5 py-0.5 bg-indigo-50 text-indigo-700 rounded">{t.assigned_tool.tool}</span>
-                        ) : (
-                          <span className="text-gray-400">—</span>
-                        )}
+                        <select
+                          value={t.assigned_tool?.tool || ""}
+                          onChange={async (e) => {
+                            e.stopPropagation();
+                            const toolName = e.target.value;
+                            if (toolName) {
+                              await post(`/dashboard/tickets/${t.id}/assign`, { tool: toolName });
+                            } else {
+                              await put(`/dashboard/tickets/${t.id}`, { assigned_tool: null });
+                            }
+                            refresh();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[11px] px-1.5 py-0.5 rounded border-0 cursor-pointer bg-indigo-50 text-indigo-700"
+                        >
+                          <option value="">— none —</option>
+                          {tools.map(tool => (
+                            <option key={tool.name} value={tool.name}>{tool.name}</option>
+                          ))}
+                          {!tools.some(tool => tool.name === "human") && (
+                            <option value="human">human</option>
+                          )}
+                        </select>
                       </td>
-                      <td className="py-2 px-3 text-xs text-gray-500">{t.project_id || "—"}</td>
+                      <td className="py-2 px-3 text-xs">
+                        <select
+                          value={t.project_id || ""}
+                          onChange={async (e) => {
+                            e.stopPropagation();
+                            await put(`/dashboard/tickets/${t.id}`, { project_id: e.target.value || "" });
+                            refresh();
+                          }}
+                          onClick={(e) => e.stopPropagation()}
+                          className="text-[11px] px-1.5 py-0.5 rounded border-0 cursor-pointer bg-gray-50 text-gray-600"
+                        >
+                          <option value="">— no project —</option>
+                          {projects.map(p => (
+                            <option key={p.id} value={p.id}>{p.name || p.id}</option>
+                          ))}
+                        </select>
+                      </td>
                     </tr>
                   ))
                 )}

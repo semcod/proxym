@@ -67,7 +67,7 @@
   <div class="card"><div class="value">1,828</div><div class="label">Functions</div></div>
   <div class="card"><div class="value">140</div><div class="label">Classes</div></div>
   <div class="card"><div class="value">207</div><div class="label">Files</div></div>
-  <div class="card"><div class="value">52,017</div><div class="label">Lines</div></div>
+  <div class="card"><div class="value">51,985</div><div class="label">Lines</div></div>
   <div class="card"><div class="value">3</div><div class="label">Languages</div></div>
   <div class="card"><div class="value">4.4</div><div class="label">Avg CC</div></div>
   <div class="card"><div class="value">157</div><div class="label">Critical (CC≥10)</div></div>
@@ -216,7 +216,7 @@
             <tr>
                 <td><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#3572A5;margin-right:6px"></span>_manager.py</td>
                 <td style="color:var(--muted);font-size:.75rem">src/proxym/dashboard/tickets</td>
-                <td style="text-align:right">395</td>
+                <td style="text-align:right">387</td>
                 <td style="text-align:right">33</td>
                 <td style="text-align:right">1</td>
                 <td style="text-align:right">22</td>
@@ -280,14 +280,14 @@
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
-                <td>TicketsPanel</td>
+                <td>TicketDispatchTable</td>
                 <td>cc_exceeded</td>
                 <td>87</td>
                 <td>15</td>
             </tr>
             <tr class="critical">
                 <td><span class="badge critical">critical</span></td>
-                <td>TicketDispatchTable</td>
+                <td>TicketsPanel</td>
                 <td>cc_exceeded</td>
                 <td>87</td>
                 <td>15</td>
@@ -469,73 +469,73 @@ Extra headers:
             </tr>
             <tr>
                 <td>4</td>
-                <td>Split VMsPanel (CC=32 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>5</td>
                 <td>Split HumanTaskPanel (CC=65 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
+                <td>5</td>
+                <td>Split VMsPanel (CC=32 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
                 <td>6</td>
-                <td>Split TicketCard (CC=42 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>7</td>
-                <td>Split TicketHistoryItem (CC=42 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>8</td>
-                <td>Split TicketDetailPanel (CC=94 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>9</td>
-                <td>Split TicketsPanel (CC=87 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>10</td>
-                <td>Split filtered (CC=31 → target CC<10)</td>
-                <td><span class="badge high">high</span></td>
-                <td>low</td>
-            </tr>
-            <tr>
-                <td>11</td>
                 <td>Split _resolveJobEnvironment (CC=25 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>12</td>
+                <td>7</td>
                 <td>Split TaskCardMeta (CC=35 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>13</td>
+                <td>8</td>
                 <td>Split TaskJobBadge (CC=25 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>14</td>
+                <td>9</td>
                 <td>Split TaskBulkEditBar (CC=30 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr>
             <tr>
-                <td>15</td>
+                <td>10</td>
                 <td>Split QuickTaskCreator (CC=27 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>11</td>
+                <td>Split TasksPanel (CC=82 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>12</td>
+                <td>Split JobRow (CC=35 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>13</td>
+                <td>Split JobDetailsPanel (CC=77 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>14</td>
+                <td>Split TicketDispatchTable (CC=87 → target CC<10)</td>
+                <td><span class="badge high">high</span></td>
+                <td>low</td>
+            </tr>
+            <tr>
+                <td>15</td>
+                <td>Split ToolHealthPanel (CC=76 → target CC<10)</td>
                 <td><span class="badge high">high</span></td>
                 <td>low</td>
             </tr></tbody>
@@ -544,7 +544,7 @@ Extra headers:
 </div>
 </div>
 
-<footer>Generated by code2llm on 2026-03-24 08:32</footer>
+<footer>Generated by code2llm on 2026-03-24 08:44</footer>
 
 <script>
 const evoCtx = document.getElementById('evoChart').getContext('2d');
@@ -594,7 +594,7 @@ new Chart(modLinesCtx, {
   type: 'bar',
   data: {
     labels: ['tools.jsx', 'tickets.jsx', 'tasks.jsx', 'users.py', 'coverage_html_cb_dd2e7eb5.js', 'environments.jsx', 'setup.jsx', 'validate_system.sh', '__init__.py', 'projects.jsx', '_environments_api.py', '_tickets_api.py', 'users.jsx', '__init__.py', '_manager.py'],
-    datasets: [{ label: 'Lines', data: [1529, 1449, 1300, 912, 735, 611, 533, 531, 501, 467, 460, 457, 427, 398, 395],
+    datasets: [{ label: 'Lines', data: [1529, 1449, 1300, 912, 735, 611, 533, 531, 501, 467, 460, 457, 427, 398, 387],
       backgroundColor: '#3b82f6'
     }]
   },
