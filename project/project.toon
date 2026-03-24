@@ -1,6 +1,6 @@
-# proxy | 313f 55096L | python:243/javascript:70
+# proxy | 316f 55837L | python:245/javascript:71
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[313]:
+M[316]:
   docs/open-webui-tools/proxym_tools.py,75
   frontend/dashboard-sse-service.js,104
   frontend/proxym-dashboard.jsx,1
@@ -73,12 +73,12 @@ M[313]:
   src/proxym/dashboard/_costs.py,51
   src/proxym/dashboard/_environments_api.py,391
   src/proxym/dashboard/_events_sse.py,79
-  src/proxym/dashboard/_projects_api.py,205
+  src/proxym/dashboard/_projects_api.py,210
   src/proxym/dashboard/_setup_api.py,43
   src/proxym/dashboard/_shared.py,19
   src/proxym/dashboard/_system.py,121
   src/proxym/dashboard/_tickets_api.py,493
-  src/proxym/dashboard/_users_api.py,123
+  src/proxym/dashboard/_users_api.py,168
   src/proxym/dashboard/_vms.py,181
   src/proxym/dashboard/api.js,37
   src/proxym/dashboard/components/accounts.jsx,76
@@ -105,6 +105,7 @@ M[313]:
   src/proxym/dashboard/components/projects.jsx,892
   src/proxym/dashboard/components/setup.jsx,607
   src/proxym/dashboard/components/shared/EditableTicketTable.jsx,184
+  src/proxym/dashboard/components/shared/TableExport.jsx,116
   src/proxym/dashboard/components/shared/TicketConstants.jsx,43
   src/proxym/dashboard/components/shared/ViewControls.jsx,84
   src/proxym/dashboard/components/system.jsx,96
@@ -140,7 +141,7 @@ M[313]:
   src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx,32
   src/proxym/dashboard/components/tools/ToolsRegistry.jsx,30
   src/proxym/dashboard/components/ui.jsx,58
-  src/proxym/dashboard/components/users.jsx,397
+  src/proxym/dashboard/components/users.jsx,407
   src/proxym/dashboard/components/vms.jsx,272
   src/proxym/dashboard/components/voice.jsx,206
   src/proxym/dashboard/components/voice_engine.jsx,130
@@ -165,7 +166,7 @@ M[313]:
   src/proxym/dashboard/tools/utils/__init__.py,1
   src/proxym/dashboard/tools/utils/_aider_install_fix.py,26
   src/proxym/dashboard/tools/utils/start_executor.py,17
-  src/proxym/dashboard/users.py,747
+  src/proxym/dashboard/users.py,759
   src/proxym/dashboard/utils/__init__.py,1
   src/proxym/dashboard/utils/_delete_item.py,7
   src/proxym/dashboard/utils/delete_milestone.py,8
@@ -173,21 +174,22 @@ M[313]:
   src/proxym/dashboard/utils/formatters.js,28
   src/proxym/domain/__init__.py,20
   src/proxym/domain/bus.py,104
-  src/proxym/domain/commands/__init__.py,27
+  src/proxym/domain/commands/__init__.py,37
   src/proxym/domain/commands/project_commands.py,52
   src/proxym/domain/commands/setup_commands.py,13
   src/proxym/domain/commands/task_commands.py,27
   src/proxym/domain/commands/user_commands.py,26
   src/proxym/domain/events.py,219
-  src/proxym/domain/handlers/__init__.py,11
+  src/proxym/domain/handlers/__init__.py,17
   src/proxym/domain/handlers/project_handler.py,287
   src/proxym/domain/handlers/setup_handler.py,132
   src/proxym/domain/handlers/task_handler.py,91
-  src/proxym/domain/queries/__init__.py,13
+  src/proxym/domain/handlers/user_handler.py,143
+  src/proxym/domain/queries/__init__.py,23
   src/proxym/domain/queries/project_queries.py,17
   src/proxym/domain/queries/setup_queries.py,8
   src/proxym/domain/queries/user_queries.py,20
-  src/proxym/domain/setup.py,97
+  src/proxym/domain/setup.py,127
   src/proxym/main.py,168
   src/proxym/mcp/__init__.py,19
   src/proxym/mcp/_helpers.py,14
@@ -209,7 +211,7 @@ M[313]:
   src/proxym/providers/__init__.py,271
   src/proxym/router/__init__.py,279
   src/proxym/router/strategy.py,266
-  src/proxym/storage.py,123
+  src/proxym/storage.py,138
   src/proxym/tools/__init__.py,519
   src/proxym/tools/adapters/__init__.py,54
   src/proxym/tools/adapters/_aider.py,19
@@ -288,7 +290,7 @@ M[313]:
   tests/test_dashboard_performance.py,342
   tests/test_delta_buffer.py,138
   tests/test_diag_roo.py,78
-  tests/test_domain_cqrs.py,152
+  tests/test_domain_cqrs.py,179
   tests/test_dsl.py,164
   tests/test_e2e.py,323
   tests/test_executor.py,199
@@ -308,9 +310,10 @@ M[313]:
   tests/test_tickets_api.py,463
   tests/test_tool_adapters.py,132
   tests/test_tool_health.py,315
-  tests/test_tools_api.py,302
+  tests/test_tools_api.py,305
   tests/test_tools_registry.py,143
   tests/test_users_git_fallback.py,79
+  tests/test_users_persistence.py,166
   tests/test_vm_config.py,90
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
@@ -863,10 +866,11 @@ D:
     list_tickets(sprint_id:Any=None;milestone_id:Any=None;status:Any=None;priority:Any=None;tool:Any=None;tag:Any=None)
     export_tickets(sprint_id:Any=None;milestone_id:Any=None;status:Any=None;priority:Any=None;tool:Any=None;tag:Any=None;...+1)
   src/proxym/dashboard/_users_api.py:
-    i: structlog,fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.dashboard.users.{User,UserManager},pydantic.{BaseModel,Field},typing.Any
+    i: time,structlog,fastapi.{APIRouter,HTTPException},pathlib.Path,proxym.dashboard.users.{User,UserManager},pydantic.{BaseModel,Field},typing.Any
     e: CreateUserRequest,UpdateUserRequest,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user
     CreateUserRequest: 
     UpdateUserRequest: 
+    _emit_event(event)->None
     _users()->UserManager
     list_users(active_only:bool=False)->dict[str, Any]
     create_user(req:CreateUserRequest)->dict[str, Any]
@@ -874,7 +878,6 @@ D:
     get_default_user()->dict[str, Any]
     set_default_user(user_id:str)->dict[str, Any]
     get_user(user_id:str)->dict[str, Any]
-    update_user(user_id:str;req:UpdateUserRequest)->dict[str, Any]
   src/proxym/dashboard/_vms.py:
     i: fastapi.{APIRouter,HTTPException},proxym.dashboard._shared._vms,proxym.virt.{VMConfig,VMOrchestrator},pydantic.BaseModel
     e: CreateVMReq,SwitchProjectReq,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm
@@ -890,7 +893,7 @@ D:
     snapshot_vm(vm_id:str;name:str='')
     switch_project(vm_id:str;req:SwitchProjectReq)
   src/proxym/dashboard/api.js:
-    e: _key,_debug,_headers,_api
+    e: _debug,_key,_api,_headers
     _api()
     _key()
     _debug()
@@ -900,7 +903,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: NewAccountForm,AccountRow,AccountsPanel
+    e: AccountRow,NewAccountForm,AccountsPanel
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -924,12 +927,12 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagBadge,_diagRow
+    e: _diagBadge,_diagWarnBadge,_diagRow
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/environments.jsx:
-    e: _environmentKindMeta,_toolInstanceNames,_toolCurrentInstanceName,EnvironmentsPanel,_environmentToolLabel,_environmentFormToPayload,_environmentFormFromItem,_toolInstanceLabel
+    e: EnvironmentsPanel,_toolInstanceNames,_environmentFormFromItem,_toolCurrentInstanceName,_environmentToolLabel,_environmentFormToPayload,_environmentKindMeta,_toolInstanceLabel
     _environmentKindMeta(kind)
     _environmentFormToPayload(form)
     _environmentFormFromItem(item)
@@ -939,7 +942,7 @@ D:
     _toolInstanceLabel(instance)
     EnvironmentsPanel()
   src/proxym/dashboard/components/home.jsx:
-    e: QuickDo,_fmtTime,useQuickDo,_jobIcon,_ticketToEvent,QuickDoCompact,HomeTab,BudgetMiniCard
+    e: HomeTab,QuickDoFeedback,_jobToEvent,QuickDo,useQuickDo,BudgetMiniCard,_jobIcon,_fmtTime
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -949,7 +952,7 @@ D:
     QueueMiniCard()
     _jobIcon(status)
   src/proxym/dashboard/components/human.jsx:
-    e: useHumanTasks,HumanTaskPanel,_isHumanTicket
+    e: HumanTaskPanel,_isHumanTicket,useHumanTasks
     _isHumanTicket(ticket)
     useHumanTasks()
     HumanTaskPanel()
@@ -983,27 +986,27 @@ D:
     e: HumanViewControls
     HumanViewControls(props)
   src/proxym/dashboard/components/layout.jsx:
-    e: TabNav,DashboardHeader
+    e: DashboardHeader,TabNav
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,useLogFilter,LogPanel
+    e: useLogFilter,LogRow,LogPanel
     useLogFilter(logs)
     LogRow()
     LogPanel()
   src/proxym/dashboard/components/models.jsx:
-    e: ModelsTable,TableExport
+    e: TableExport,ModelsTable
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: OverviewTab,SystemCard,ProvidersCard,BudgetCards,CostSummary
+    e: BudgetCards,ProvidersCard,CostSummary,SystemCard,OverviewTab
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: _metaFrom,_labelFrom,MultiSelectSection,_normalizeApiResult,useProjects,_projectKey,_toggleValue,ProjectCard
+    e: _projectKey,_metaFrom,ProjectCard,useProjects,_toggleValue,AssignmentBadge,MultiSelectSection,_labelFrom
     useProjects()
     _normalizeApiResult(result;errorMessage)
     _projectKey(project)
@@ -1013,7 +1016,7 @@ D:
     _toggleValue(list;value)
     MultiSelectSection()
   src/proxym/dashboard/components/setup.jsx:
-    e: SetupPanel,_setupInitialValues,_setupEnvSnippet,_setupCommandBlock,_setupCompletedMap
+    e: _setupCommandBlock,_setupCompletedMap,_setupInitialValues,_setupEnvSnippet,SetupPanel
     _setupCompletedMap(snapshot)
     _setupInitialValues()
     _setupCommandBlock(values)
@@ -1022,15 +1025,18 @@ D:
   src/proxym/dashboard/components/shared/EditableTicketTable.jsx:
     e: EditableTicketTable
     EditableTicketTable()
+  src/proxym/dashboard/components/shared/TableExport.jsx:
+    e: TableExport
+    TableExport()
   src/proxym/dashboard/components/shared/ViewControls.jsx:
     e: ViewControls
     ViewControls()
   src/proxym/dashboard/components/system.jsx:
-    e: SystemPanel,useSystemData
+    e: useSystemData,SystemPanel
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskStatusActions,_extractTags,TaskJobBadge,_resolveToolEnvironment,TaskSelectionCheckbox,TaskBulkEditBar,_resolveJobEnvironment,_isHumanTicket
+    e: CreateSprintForm,QuickTaskCreator,TaskCardMeta,TaskStatusActions,TaskSelectionCheckbox,_resolveJobEnvironment,TaskJobError,useTasksData
     _resolveToolEnvironment(toolName;tools)
     _resolveJobEnvironment(ticket;job;tools)
     TableExport()
@@ -1064,7 +1070,7 @@ D:
     e: TasksViewControls
     TasksViewControls(props)
   src/proxym/dashboard/components/tickets.jsx:
-    e: _ticketExportCSV,TicketCard,MilestoneCard,_resolveToolEnvironment,TicketExportMenu,CreateTicketForm,TicketHistoryItem,TicketDetailPanel
+    e: useTickets,TicketCard,TicketHistoryItem,TicketDetailPanel,_ticketExportCSV,formatTimestamp,CreateSprintForm,_resolveToolEnvironment
     _resolveToolEnvironment(toolName;tools)
     useTickets()
     TicketCard()
@@ -1083,7 +1089,7 @@ D:
     TicketFilters()
   src/proxym/dashboard/components/tickets/TicketList.jsx:
     i: react,./TicketCard
-    e: TicketList,TableExport
+    e: TableExport,TicketList
     TableExport()
     TicketList()
   src/proxym/dashboard/components/tickets/TicketStats.jsx:
@@ -1092,13 +1098,13 @@ D:
     TicketStats()
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx:
     i: react,.{/BulkOperations,/TicketFilters,/TicketList,/TicketStats},../../api.js
-    e: useTicketStats,useTicketsData,TicketsPanelRefactored,useTicketFilters
+    e: useTicketStats,useTicketFilters,useTicketsData,TicketsPanelRefactored
     useTicketFilters(tickets;selectedMilestone;selectedSprint;filterStatus;filterTool;filterPriority;...+1)
     useTicketStats(filtered)
     useTicketsData()
     TicketsPanelRefactored()
   src/proxym/dashboard/components/tools.jsx:
-    e: TableExport,ToolCard,QueueSummary,HealthTrends,JobRow,PredictiveAlerts,ToolHealthPanel,TicketDispatchTable
+    e: ToolHealthPanel,QueueSummary,ToolsPanel,JobRow,TableExport,TicketDispatchTable,HealthTrends,PredictiveAlerts
     TableExport()
     useTools()
     ToolCard()
@@ -1176,19 +1182,19 @@ D:
     e: ToolsRegistry
     ToolsRegistry()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,StateBadge,CostBar,StatusBadge
+    e: StateBadge,StatusBadge,Card,CostBar
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/users.jsx:
-    e: UserCard,useUsers,CreateUserForm,UsersPanel
+    e: UsersPanel,CreateUserForm,UserCard,useUsers
     useUsers()
     UserCard()
     CreateUserForm()
     UsersPanel()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByName,useVMSelection,_compareBySize,useVMSort,VMCard,_compareByState,VMsPanel,_compareByCreated
+    e: VMsPanel,_compareByState,_compareByName,_compareByLastStarted,VMCard,useVMSort,_compareBySize,useVMSelection
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -1198,7 +1204,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: VoiceBubbles,VoiceHeader,_speakTTS,VoiceCommands,VoiceHistoryBox,_bubbleStyle,_createRecognizer,VoiceChat
+    e: _roleLabelStyle,_speakTTS,_createRecognizer,VoiceBubbles,VoiceCommands,_bubbleStyle,VoiceHistoryBox,VoiceChat
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -1208,7 +1214,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: _callLLM,apiCall,setVoiceCredentials,_handleToolCalls,executeDSL,_buildMessages,processVoiceInput,_handleDSL
+    e: _buildMessages,_callLLM,executeDSL,_handleDSL,processVoiceInput,setVoiceCredentials,_handleToolCalls,matchDSL
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -1218,7 +1224,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useBudget,useResources,useDashboardData,useHealth,useProviders,useModels,useLogs
+    e: useProviders,useBudget,useLogs,useModels,useHealth,useResources,useDashboardData
     useHealth()
     useBudget()
     useModels()
@@ -1350,7 +1356,7 @@ D:
     delete_item(delete_func;item_id:str;not_found_msg:str)
     delete_ticket_from_dict(tickets_dict:dict;ticket_id:str;save_func=None)->bool
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDate,formatDuration
+    e: formatDate,formatSize,formatDuration
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -1413,6 +1419,11 @@ D:
     i: structlog,proxym.domain.commands.task_commands.{AssignTaskCommand,CompleteTaskCommand,CreateTaskCommand},proxym.domain.events.{EventStore,TaskAssigned,TaskCompleted,TaskCreated,TaskFailed},typing.Any
     e: TaskCommandHandler
     TaskCommandHandler: __init__(2),handle(1),_handle_create(1),_handle_assign(1),_handle_complete(1)  # Handles task commands — the single wr...
+  src/proxym/domain/handlers/user_handler.py:
+    i: structlog,pathlib.Path,proxym.domain.commands.user_commands.{CreateUserCommand,DeleteUserCommand,SyncGitUsersCommand,UpdateUserCommand},proxym.domain.events.{EventStore,UserCreated,UserDeleted},typing.Any
+    e: USERS_AGGREGATE_ID,UserCommandHandler,UserQueryHandler
+    UserCommandHandler: __init__(2),handle(1),_handle_create(1),_handle_update(1),_handle_delete(1)  # Handle user commands, delegate to Use...
+    UserQueryHandler: __init__(1),handle(1),_handle_list(1),_handle_get(1),_handle_default(1)  # Handle user read queries.
   src/proxym/domain/queries/project_queries.py:
     i: dataclasses.dataclass,proxym.domain.bus.Query
     e: ListProjectsQuery,GetProjectQuery,GetProjectTicketsQuery
@@ -1583,9 +1594,9 @@ D:
     _resolve_explicit(model_str:str)->ModelSpec | None
     _estimate_cost(model:ModelSpec;estimated_output_tokens:int)->float
   src/proxym/storage.py:
-    i: json,os,sqlite3,time,structlog,pathlib.Path,typing.Any
+    i: contextlib,json,os,sqlite3,threading,time,structlog,pathlib.Path,typing.{Any,Generator}
     e: SQLITE_HEADER,DEFAULT_SQLITE_PATH,is_sqlite_database,SQLiteNamespaceStore
-    SQLiteNamespaceStore: __init__(1),load_namespace(1),save_namespace(2),save_namespaces(1),_connect(0)
+    SQLiteNamespaceStore: __init__(1),_open(0),load_namespace(1),save_namespace(2),save_namespaces(1)
     is_sqlite_database(path:Path)->bool
   src/proxym/tools/__init__.py:
     i: copy,os,shutil,subprocess,structlog,dataclasses.{dataclass,field},enum.Enum,pathlib.Path,typing.Any
@@ -2052,10 +2063,10 @@ D:
     test_check_roo_cline_config_prefers_existing_settings_candidate(monkeypatch;tmp_path)
     test_check_roo_cline_config_skips_when_no_settings_and_no_docker(monkeypatch;tmp_path)
   tests/test_domain_cqrs.py:
-    i: pytest,proxym.main.app,starlette.testclient.TestClient
+    i: pytest,proxym.main.app,starlette.testclient.TestClient,types.SimpleNamespace
     e: client,authed_client,TestDomainEvents,TestCQRSBus,TestMCPVallmIntegration
     TestDomainEvents: test_domain_events_endpoint_returns_200(1),test_project_creation_emits_event(1),test_project_scan_emits_event(2),test_event_has_actor_field(1)  # Test domain event store and observabi...
-    TestCQRSBus: test_add_project_through_bus(1),test_list_projects_through_bus(2),test_get_project_through_bus(1),test_update_project_through_bus(1),test_remove_project_through_bus(1)  # Test that commands and queries go thr...
+    TestCQRSBus: test_add_project_through_bus(1),test_list_projects_through_bus(2),test_list_projects_seeds_active_workspace(3),test_get_project_through_bus(1),test_update_project_through_bus(1)  # Test that commands and queries go thr...
     TestMCPVallmIntegration: test_validate_syntax_endpoint(1),test_validate_syntax_bad_code(1),test_validate_security_endpoint(1),test_validate_code_pipeline(1),test_mcp_tools_schema_includes_vallm(1)  # Test vallm code validation exposed as...
     client()
     authed_client()
@@ -2256,6 +2267,15 @@ D:
     _reset_user_manager()
     _write_loose_git_object(git_dir:Path;obj_type:str;body:bytes)->str
     _write_commit(git_dir:Path)->str
+  tests/test_users_persistence.py:
+    i: time,pytest,pathlib.Path,proxym.dashboard.users.{User,UserManager}
+    e: TestDBFirstInit,TestGitSyncMetadata,TestUserPersistence,TestDomainEvents,TestUsersAPIContract
+    TestDBFirstInit: test_init_loads_from_db_skips_git(2),test_init_discovers_git_when_db_empty(2),test_init_skips_git_when_sync_metadata_exists(2)  # UserManager should load from DB and n...
+    TestGitSyncMetadata: test_metadata_roundtrip(1),test_metadata_updates_on_sync(2)  # Git sync metadata should be persisted...
+    TestUserPersistence: test_create_and_reload(1),test_update_persists(1),test_delete_persists(1)  # Users should survive manager restart...
+    TestDomainEvents: test_user_events_are_defined(0),test_user_commands_are_defined(0),test_user_queries_are_defined(0)  # User mutations should emit domain eve...
+    TestUsersAPIContract: test_list_users_includes_git_sync(1),test_sync_git_returns_metadata(1)  # The /dashboard/users API should retur...
+    _reset_user_manager()
   tests/test_vm_config.py:
     i: json,pytest,pathlib.Path,proxym.virt._config.VMConfig,proxym.virt._vm_config._ConfigMixin,unittest.mock.patch
     e: mixin,TestGenerateVmKey,TestRenderTemplate,TestGetGitConfig,TestSaveVmKeyMapping,TestResolveVmKeyAccount

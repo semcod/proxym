@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T16:48:48Z'
+  analyzed_at: '2026-03-24T17:21:47Z'
   tool: code2llm
   stats:
-    files: 214
-    lines: 56802
-    functions: 2089
-    classes: 191
+    files: 215
+    lines: 57639
+    functions: 2114
+    classes: 205
 health:
   cc_avg: 4.6
-  critical_count: 201
+  critical_count: 204
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -2048,6 +2048,81 @@ modules:
   - name: issues
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/users.jsx
+  lines: 457
+  classes: 0
+  methods: 21
+  cc_max: 24
+  inbound_deps: 0
+  exports:
+  - name: useRef
+    type: function
+    cc: 12
+    fan_out: 14
+  - name: USER_EVENT_TYPES
+    type: function
+    cc: 12
+    fan_out: 14
+  - name: useUsers
+    type: function
+    cc: 12
+    fan_out: 14
+  - name: refreshUsers
+    type: function
+    cc: 8
+  - name: data
+    type: function
+    cc: 2
+  - name: syncGitUsers
+    type: function
+    cc: 2
+  - name: createUser
+    type: function
+    cc: 2
+  - name: setDefaultUser
+    type: function
+    cc: 2
+  - name: unsubscribe
+    type: function
+    cc: 1
+  - name: UserCard
+    type: function
+    cc: 11
+  - name: roleClass
+    type: function
+    cc: 1
+  - name: CreateUserForm
+    type: function
+    cc: 5
+  - name: handleSubmit
+    type: function
+    cc: 4
+  - name: field
+    type: function
+    cc: 1
+  - name: UsersPanel
+    type: function
+    cc: 24
+    flag: split
+    fan_out: 13
+  - name: handleSetDefault
+    type: function
+    cc: 4
+  - name: handleCreate
+    type: function
+    cc: 4
+  - name: handleSyncGit
+    type: function
+    cc: 6
+  - name: result
+    type: function
+    cc: 3
+  - name: activeUsers
+    type: function
+    cc: 1
+  - name: defaultUserId
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/voice.jsx
   lines: 245
   classes: 0
@@ -2562,80 +2637,6 @@ modules:
   - name: width
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/users.jsx
-  lines: 443
-  classes: 0
-  methods: 21
-  cc_max: 21
-  inbound_deps: 0
-  exports:
-  - name: useRef
-    type: function
-    cc: 11
-    fan_out: 13
-  - name: useUsers
-    type: function
-    cc: 11
-    fan_out: 14
-  - name: didAutoSync
-    type: function
-    cc: 6
-  - name: refreshUsers
-    type: function
-    cc: 6
-  - name: data
-    type: function
-    cc: 2
-  - name: syncGitUsers
-    type: function
-    cc: 2
-  - name: createUser
-    type: function
-    cc: 2
-  - name: setDefaultUser
-    type: function
-    cc: 2
-  - name: boot
-    type: function
-    cc: 3
-  - name: UserCard
-    type: function
-    cc: 11
-  - name: roleClass
-    type: function
-    cc: 1
-  - name: CreateUserForm
-    type: function
-    cc: 5
-  - name: handleSubmit
-    type: function
-    cc: 4
-  - name: field
-    type: function
-    cc: 1
-  - name: UsersPanel
-    type: function
-    cc: 21
-    flag: split
-    fan_out: 13
-  - name: handleSetDefault
-    type: function
-    cc: 4
-  - name: handleCreate
-    type: function
-    cc: 4
-  - name: handleSyncGit
-    type: function
-    cc: 6
-  - name: result
-    type: function
-    cc: 3
-  - name: activeUsers
-    type: function
-    cc: 1
-  - name: defaultUserId
-    type: function
-    cc: 1
 - path: src/proxym/projects/__init__.py
   lines: 303
   classes: 4
@@ -2897,6 +2898,63 @@ modules:
   - name: requiresHuman
     type: function
     cc: 3
+- path: src/proxym/dashboard/components/shared/TableExport.jsx
+  lines: 134
+  classes: 0
+  methods: 16
+  cc_max: 16
+  inbound_deps: 0
+  exports:
+  - name: TableExport
+    type: function
+    cc: 16
+    flag: split
+    fan_out: 23
+  - name: convertToCSV
+    type: function
+    cc: 11
+  - name: headers
+    type: function
+    cc: 9
+  - name: csvHeaders
+    type: function
+    cc: 9
+  - name: csvRows
+    type: function
+    cc: 9
+  - name: value
+    type: function
+    cc: 3
+  - name: downloadCSV
+    type: function
+    cc: 1
+  - name: csv
+    type: function
+    cc: 1
+  - name: blob
+    type: function
+    cc: 1
+  - name: link
+    type: function
+    cc: 1
+  - name: url
+    type: function
+    cc: 1
+  - name: downloadJSON
+    type: function
+    cc: 1
+  - name: json
+    type: function
+    cc: 1
+  - name: copyToClipboard
+    type: function
+    cc: 2
+  - name: button
+    type: function
+    cc: 1
+  - name: originalText
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
   lines: 75
   classes: 0
@@ -3278,9 +3336,9 @@ modules:
     cc: 13
     fan_out: 14
 - path: src/proxym/dashboard/users.py
-  lines: 912
+  lines: 928
   classes: 3
-  methods: 56
+  methods: 58
   cc_max: 13
   inbound_deps: 0
   exports:
@@ -3292,7 +3350,7 @@ modules:
     cc_avg: 1.0
   - name: UserManager
     type: class
-    cc_avg: 4.7
+    cc_avg: 4.6
     methods:
     - name: _iter_git_ref_names
       cc: 8
@@ -4555,12 +4613,52 @@ modules:
   - name: cmd_accounts_bind_tool
     type: function
     cc: 6
-- path: src/proxym/dashboard/_users_api.py
-  lines: 168
-  classes: 2
-  methods: 9
+- path: src/proxym/dashboard/_projects_api.py
+  lines: 278
+  classes: 3
+  methods: 15
   cc_max: 8
-  inbound_deps: 0
+  inbound_deps: 3
+  exports:
+  - name: AddProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateProjectReq
+    type: class
+    cc_avg: 0.0
+  - name: ScanReq
+    type: class
+    cc_avg: 0.0
+  - name: list_projects
+    type: function
+    cc: 1
+  - name: get_project
+    type: function
+    cc: 2
+  - name: add_project
+    type: function
+    cc: 2
+  - name: update_project
+    type: function
+    cc: 2
+  - name: remove_project
+    type: function
+    cc: 2
+  - name: scan_directory
+    type: function
+    cc: 1
+  - name: project_tickets
+    type: function
+    cc: 1
+  - name: create_project_ticket
+    type: function
+    cc: 4
+- path: src/proxym/dashboard/_users_api.py
+  lines: 215
+  classes: 2
+  methods: 10
+  cc_max: 8
+  inbound_deps: 1
   exports:
   - name: CreateUserRequest
     type: class
@@ -4574,9 +4672,11 @@ modules:
   - name: create_user
     type: function
     cc: 3
+    fan_out: 11
   - name: sync_git_users
     type: function
-    cc: 3
+    cc: 4
+    fan_out: 12
   - name: get_default_user
     type: function
     cc: 2
@@ -4589,10 +4689,11 @@ modules:
   - name: update_user
     type: function
     cc: 3
-    fan_out: 11
+    fan_out: 13
   - name: delete_user
     type: function
     cc: 8
+    fan_out: 10
 - path: src/proxym/providers/__init__.py
   lines: 331
   classes: 3
@@ -4901,8 +5002,8 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/domain/events.py
-  lines: 304
-  classes: 21
+  lines: 332
+  classes: 25
   methods: 11
   cc_max: 7
   inbound_deps: 0
@@ -4926,6 +5027,18 @@ modules:
     type: class
     cc_avg: 0.0
   - name: SetupChecklistReset
+    type: class
+    cc_avg: 0.0
+  - name: UserCreated
+    type: class
+    cc_avg: 0.0
+  - name: UserUpdated
+    type: class
+    cc_avg: 0.0
+  - name: UserDeleted
+    type: class
+    cc_avg: 0.0
+  - name: UsersSyncedFromGit
     type: class
     cc_avg: 0.0
   - name: TaskCreated
@@ -5227,46 +5340,6 @@ modules:
   - name: TTSEngine
     type: class
     cc_avg: 3.0
-- path: src/proxym/dashboard/_projects_api.py
-  lines: 271
-  classes: 3
-  methods: 15
-  cc_max: 6
-  inbound_deps: 3
-  exports:
-  - name: AddProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateProjectReq
-    type: class
-    cc_avg: 0.0
-  - name: ScanReq
-    type: class
-    cc_avg: 0.0
-  - name: list_projects
-    type: function
-    cc: 1
-  - name: get_project
-    type: function
-    cc: 2
-  - name: add_project
-    type: function
-    cc: 2
-  - name: update_project
-    type: function
-    cc: 2
-  - name: remove_project
-    type: function
-    cc: 2
-  - name: scan_directory
-    type: function
-    cc: 1
-  - name: project_tickets
-    type: function
-    cc: 1
-  - name: create_project_ticket
-    type: function
-    cc: 4
 - path: src/proxym/dashboard/tools/_helpers.py
   lines: 52
   classes: 0
@@ -5319,15 +5392,15 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/storage.py
-  lines: 136
+  lines: 153
   classes: 1
-  methods: 6
+  methods: 7
   cc_max: 6
   inbound_deps: 3
   exports:
   - name: SQLiteNamespaceStore
     type: class
-    cc_avg: 3.6
+    cc_avg: 3.3
     methods:
     - name: save_namespaces
       cc: 4
@@ -5488,6 +5561,19 @@ modules:
   - name: TaskCommandHandler
     type: class
     cc_avg: 2.8
+- path: src/proxym/domain/handlers/user_handler.py
+  lines: 175
+  classes: 2
+  methods: 12
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: UserCommandHandler
+    type: class
+    cc_avg: 2.8
+  - name: UserQueryHandler
+    type: class
+    cc_avg: 2.0
 - path: src/proxym/mcp/router.py
   lines: 95
   classes: 1
@@ -6210,34 +6296,6 @@ modules:
   - name: HumanTaskList
     type: function
     cc: 2
-- path: src/proxym/dashboard/components/shared/TicketConstants.jsx
-  lines: 45
-  classes: 0
-  methods: 7
-  cc_max: 2
-  inbound_deps: 0
-  exports:
-  - name: TICKET_STATUSES
-    type: function
-    cc: 2
-  - name: TICKET_PRIORITIES
-    type: function
-    cc: 2
-  - name: TICKET_TYPES
-    type: function
-    cc: 2
-  - name: STATUS_COLORS
-    type: function
-    cc: 2
-  - name: PRIORITY_COLORS
-    type: function
-    cc: 2
-  - name: TYPE_ICONS
-    type: function
-    cc: 2
-  - name: JOB_STATUS_COLORS
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/tasks/TasksList.jsx
   lines: 24
   classes: 0
@@ -6275,11 +6333,11 @@ modules:
   cc_max: 2
   inbound_deps: 2
 - path: src/proxym/domain/setup.py
-  lines: 128
+  lines: 162
   classes: 0
   methods: 4
   cc_max: 2
-  inbound_deps: 8
+  inbound_deps: 9
   exports:
   - name: get_event_store
     type: function
@@ -6287,10 +6345,11 @@ modules:
   - name: get_command_bus
     type: function
     cc: 2
-    fan_out: 10
+    fan_out: 12
   - name: get_query_bus
     type: function
     cc: 2
+    fan_out: 10
   - name: reset_buses
     type: function
     cc: 1
@@ -6757,6 +6816,12 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: src/proxym/dashboard/components/shared/TicketConstants.jsx
+  lines: 48
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
 - path: src/proxym/dashboard/tickets/__init__.py
   lines: 36
   classes: 0
@@ -6788,7 +6853,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/domain/commands/__init__.py
-  lines: 29
+  lines: 39
   classes: 0
   methods: 0
   cc_max: 0
@@ -6841,14 +6906,33 @@ modules:
   - name: CompleteTaskCommand
     type: class
     cc_avg: 0.0
+- path: src/proxym/domain/commands/user_commands.py
+  lines: 37
+  classes: 4
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: CreateUserCommand
+    type: class
+    cc_avg: 0.0
+  - name: UpdateUserCommand
+    type: class
+    cc_avg: 0.0
+  - name: DeleteUserCommand
+    type: class
+    cc_avg: 0.0
+  - name: SyncGitUsersCommand
+    type: class
+    cc_avg: 0.0
 - path: src/proxym/domain/handlers/__init__.py
-  lines: 13
+  lines: 19
   classes: 0
   methods: 0
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/domain/queries/__init__.py
-  lines: 15
+  lines: 25
   classes: 0
   methods: 0
   cc_max: 0
@@ -6877,6 +6961,25 @@ modules:
   inbound_deps: 0
   exports:
   - name: GetSetupChecklistQuery
+    type: class
+    cc_avg: 0.0
+- path: src/proxym/domain/queries/user_queries.py
+  lines: 31
+  classes: 4
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: ListUsersQuery
+    type: class
+    cc_avg: 0.0
+  - name: GetUserQuery
+    type: class
+    cc_avg: 0.0
+  - name: GetDefaultUserQuery
+    type: class
+    cc_avg: 0.0
+  - name: GetGitSyncStatusQuery
     type: class
     cc_avg: 0.0
 - path: src/proxym/mcp/__init__.py
@@ -6956,10 +7059,10 @@ hotspots:
     \  X"
 refactoring:
   priorities:
-  - action: Split enrich_project (CC=28 → target CC<10)
+  - action: Split _apply_runtime_health (CC=28 → target CC<10)
     impact: high
     effort: low
-    module: project_handler.py
+    module: _health.py
   - action: Split DiagnosticsPanel (CC=26 → target CC<10)
     impact: high
     effort: low
@@ -6976,6 +7079,10 @@ refactoring:
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split enrich_project (CC=28 → target CC<10)
+    impact: high
+    effort: low
+    module: project_handler.py
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -7012,10 +7119,6 @@ refactoring:
     impact: high
     effort: low
     module: tools.jsx
-  - action: Split TicketDispatchTable (CC=87 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7034,6 +7137,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.6
-  critical: 201
-  lines: 56802
+  critical: 204
+  lines: 57639
   note: Automated analysis

@@ -345,8 +345,11 @@ class ProjectQueryHandler:
         from proxym.dashboard._tickets_api import _tickets
 
         project = self._registry.get(query.project_id)
+        if not project:
+            project = self._registry.find_by_name(query.project_id)
         match_values = {query.project_id}
         if project:
+            match_values.add(project.id)
             match_values.add(project.name)
             pk = project.name if not getattr(project, "source_path", "") else project.id
             match_values.add(pk)

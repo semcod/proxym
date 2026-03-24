@@ -190,7 +190,13 @@ function AssignmentBadge({ icon, label, count, color }) {
 // ── TicketTable — full table view with all columns ───────────
 
 function TicketTable({ tickets, project }) {
-  if (!tickets || tickets.length === 0) {
+  const [localTickets, setLocalTickets] = useState(tickets || []);
+  const [savingCell, setSavingCell] = useState(null); // "ticketId:field"
+
+  // Sync when parent re-fetches
+  useEffect(() => { setLocalTickets(tickets || []); }, [tickets]);
+
+  if (!localTickets || localTickets.length === 0) {
     return <p className="text-xs text-gray-500 italic">No tickets in this project.</p>;
   }
 
@@ -214,6 +220,32 @@ function TicketTable({ tickets, project }) {
     task: "📋", bug: "🐛", feature: "✨", refactor: "🔧", test: "🧪", docs: "📄",
   };
 
+  const TYPE_OPTIONS = ["task", "bug", "feature", "refactor", "test", "docs"];
+  const STATUS_OPTIONS = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled"];
+  const PRIORITY_OPTIONS = ["critical", "high", "medium", "low"];
+
+  const handleFieldChange = async (ticketId, field, value) => {
+    const cellKey = `${ticketId}:${field}`;
+    setSavingCell(cellKey);
+    try {
+      await put(`/dashboard/tickets/${ticketId}`, { [field]: value });
+      setLocalTickets((prev) =>
+        prev.map((t) => (t.id === ticketId ? { ...t, [field]: value } : t))
+      );
+    } catch (err) {
+      console.error(`Failed to update ticket ${ticketId} ${field}:`, err);
+    } finally {
+      setTimeout(() => setSavingCell(null), 400);
+    }
+  };
+
+  const handleHoursChange = async (ticketId, value) => {
+    const hours = parseFloat(value) || 0;
+    handleFieldChange(ticketId, "estimated_hours", hours);
+  };
+
+  const selectClass = "appearance-none bg-transparent border-0 text-xs font-medium px-2 py-0.5 rounded cursor-pointer focus:ring-1 focus:ring-blue-300 focus:outline-none w-full";
+
   return (
     <div className="overflow-x-auto border border-blue-200 rounded-lg bg-blue-50 p-3 mt-3">
       <table className="w-full text-xs">
@@ -230,32 +262,79 @@ function TicketTable({ tickets, project }) {
           </tr>
         </thead>
         <tbody>
-          {tickets.map((t, idx) => (
-            <tr key={t.id} className={idx % 2 === 0 ? "bg-white" : "bg-blue-50 bg-opacity-50"}>
-              <td className="px-3 py-2 font-mono text-gray-600">{t.id}</td>
-              <td className="px-3 py-2 truncate max-w-sm" title={t.title || t.task}>{t.title || t.task}</td>
-              <td className="px-3 py-2">{TYPE_ICONS[t.type] || "•"} {t.type}</td>
-              <td className="px-3 py-2">
-                <span className={`px-2 py-0.5 rounded text-xs font-medium ${STATUS_COLORS[t.status] || "bg-gray-100"}`}>
-                  {(t.status || "backlog").replace("_", " ")}
-                </span>
-              </td>
-              <td className="px-3 py-2">
-                <span className={`px-2 py-0.5 rounded text-xs font-medium ${PRIORITY_COLORS[t.priority] || "bg-gray-100"}`}>
-                  {t.priority || "—"}
-                </span>
-              </td>
-              <td className="px-3 py-2 text-indigo-600 font-medium">
-                {t.assigned_tool?.tool || "—"}
-              </td>
-              <td className="px-3 py-2 text-gray-600">
-                {t.assigned_user?.name || "—"}
-              </td>
-              <td className="px-3 py-2 text-center text-gray-600">
-                {t.estimated_hours > 0 ? t.estimated_hours : "—"}
-              </td>
-            </tr>
-          ))}
+          {localTickets.map((t, idx) => {
+            const isSaving = (field) => savingCell === `${t.id}:${field}`;
+            return (
+              <tr key={t.id} className={idx % 2 === 0 ? "bg-white" : "bg-blue-50 bg-opacity-50"}>
+                <td className="px-3 py-2 font-mono text-gray-600">{t.id}</td>
+                <td className="px-3 py-2 truncate max-w-sm" title={t.title || t.task}>{t.title || t.task}</td>
+                {/* Type — editable select */}
+                <td className="px-3 py-1">
+                  <select
+                    value={t.type || "task"}
+                    onChange={(e) => handleFieldChange(t.id, "type", e.target.value)}
+                    className={selectClass}
+                    style={{ opacity: isSaving("type") ? 0.5 : 1 }}
+                    title="Change type"
+                  >
+                    {TYPE_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{TYPE_ICONS[opt] || "•"} {opt}</option>
+                    ))}
+                  </select>
+                </td>
+                {/* Status — editable select */}
+                <td className="px-3 py-1">
+                  <select
+                    value={t.status || "backlog"}
+                    onChange={(e) => handleFieldChange(t.id, "status", e.target.value)}
+                    className={`${selectClass} ${STATUS_COLORS[t.status] || "bg-gray-100"}`}
+                    style={{ opacity: isSaving("status") ? 0.5 : 1 }}
+                    title="Change status"
+                  >
+                    {STATUS_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{opt.replace("_", " ")}</option>
+                    ))}
+                  </select>
+                </td>
+                {/* Priority — editable select */}
+                <td className="px-3 py-1">
+                  <select
+                    value={t.priority || "medium"}
+                    onChange={(e) => handleFieldChange(t.id, "priority", e.target.value)}
+                    className={`${selectClass} ${PRIORITY_COLORS[t.priority] || "bg-gray-100"}`}
+                    style={{ opacity: isSaving("priority") ? 0.5 : 1 }}
+                    title="Change priority"
+                  >
+                    {PRIORITY_OPTIONS.map((opt) => (
+                      <option key={opt} value={opt}>{opt}</option>
+                    ))}
+                  </select>
+                </td>
+                {/* Tool — read-only (requires assign endpoint) */}
+                <td className="px-3 py-2 text-indigo-600 font-medium">
+                  {t.assigned_tool?.tool || "—"}
+                </td>
+                {/* Assignee — read-only */}
+                <td className="px-3 py-2 text-gray-600">
+                  {t.assigned_user?.name || "—"}
+                </td>
+                {/* Hours — editable input */}
+                <td className="px-3 py-1 text-center">
+                  <input
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value={t.estimated_hours > 0 ? t.estimated_hours : ""}
+                    placeholder="—"
+                    onChange={(e) => handleHoursChange(t.id, e.target.value)}
+                    className="w-14 text-center text-xs bg-transparent border-0 border-b border-transparent hover:border-gray-300 focus:border-blue-400 focus:ring-0 focus:outline-none py-0.5"
+                    style={{ opacity: isSaving("estimated_hours") ? 0.5 : 1 }}
+                    title="Set estimated hours"
+                  />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>
