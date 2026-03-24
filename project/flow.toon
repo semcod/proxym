@@ -106,7 +106,7 @@ PIPELINES[12] (Core:11, IO:1):
               PURITY: 3/7 pure  BOTTLENECK: _seed_workspace_project(CC=8)
 
   Src [Core]: str → T
-              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=4    pure ▶
+              → create_project_ticket(project_id:str, req:dict[str, Any]) → dict[str, Any] CC=6    pure ▶
               → create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], context_files:list[str], depends_on:list[str], estimated_hours:float, tool:str | None) CC=18   pure  !!
               → _default_project_dir(project_id:str | None) → str CC=6    pure
               → _get_registry()                         CC=4    mutation
@@ -563,17 +563,17 @@ DATA_TYPES (by cross-function usage) [897 annotated, 68 inferred / 2209 function
   click.Context        consumed:54  produced:0    !! HUB-TYPE → split interface
   list[str]            consumed:24  produced:28   !! HUB-TYPE → split interface
   dict                 consumed:27  produced:16   !! HUB-TYPE → split interface
-  float                consumed:28  produced:3    !! HUB-TYPE → split interface
   Path                 consumed:30  produced:1    !! HUB-TYPE → split interface
+  float                consumed:28  produced:3    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   list[str] | None     consumed:20  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:10  produced:8    !! HUB-TYPE → split interface
-  list[dict]           consumed:8   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
+  list[dict]           consumed:8   produced:9  
   dict[str, Any] | None consumed:4   produced:10 
   dict[str, str]       consumed:6   produced:7  
-  Request              consumed:12  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:9   produced:3  
+  Request              consumed:12  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
     str → 485 consumers → split into:
@@ -592,9 +592,9 @@ DATA_TYPES (by cross-function usage) [897 annotated, 68 inferred / 2209 function
       - (analyze consumers to suggest sub-interfaces)
     dict → 27 consumers → split into:
       - replace with typed alternatives (dataclass/TypedDict)
-    float → 28 consumers → split into:
-      - (analyze consumers to suggest sub-interfaces)
     Path → 30 consumers → split into:
+      - (analyze consumers to suggest sub-interfaces)
+    float → 28 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     list[Ticket] → 10 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -608,10 +608,10 @@ DATA_TYPES (by cross-function usage) [897 annotated, 68 inferred / 2209 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, web_cmd, config_set, config_get, main, install_voice_deps, main, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
+  IO:        main, install_voice_deps, main, main, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace, SQLiteNamespaceStore.save_namespace, SQLiteNamespaceStore.save_namespaces, SQLiteNamespaceStore._connect
   Cache:     ct, get, post, put, del, stored_list, r, apiCall, r, _callLLM
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, _tickets, export_tickets, shared_accounts
-  Pure:      cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd, fix_cmd
+  Mutation:  SQLiteNamespaceStore.__init__, _make_args, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, shared_accounts, shared_vms, _tickets
+  Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
     Src             ██░░ 62% pure

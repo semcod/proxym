@@ -2,8 +2,8 @@
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/_tickets_api.py
-      WHY: 676L, 8 classes, max CC=18
-      EFFORT: ~4h  IMPACT: 12168
+      WHY: 679L, 8 classes, max CC=18
+      EFFORT: ~4h  IMPACT: 12222
 
   [2] !! SPLIT           src/proxym/dashboard/users.py
       WHY: 928L, 3 classes, max CC=13

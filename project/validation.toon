@@ -192,7 +192,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 14.7 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 14.1 (threshold: 20)
     ✓ tests/test_lifecycle.py
       verdict: pass
       score: 1.00
@@ -359,9 +359,9 @@ FILES:
       verdict: pass
       score: 0.93
       issues: 3
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@302
-        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@302
-        [warning] complexity.lizard_length: create_ticket: 107 lines exceeds limit 100@302
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@305
+        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@305
+        [warning] complexity.lizard_length: create_ticket: 108 lines exceeds limit 100@305
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00

@@ -5,7 +5,7 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 223
-- **Lines**: 58850
+- **Lines**: 59136
 - **Functions**: 2151
 - **Classes**: 213
 - **Avg CC**: 4.6
@@ -98,10 +98,10 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (15 files, 3489L, 192 functions)
+### src/proxym/dashboard/ (15 files, 3509L, 192 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
-- `_tickets_api.py` — 676L, 25 methods, CC↑18
+- `_tickets_api.py` — 679L, 25 methods, CC↑18
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - `users.py` — 928L, 58 methods, CC↑13
@@ -275,11 +275,11 @@
 - `startup.py` — 221L, 7 methods, CC↑18
 - `__init__.py` — 646L, 19 methods, CC↑10
 
-### src/proxym/tools/adapters/ (14 files, 1097L, 27 functions)
+### src/proxym/tools/adapters/ (14 files, 1103L, 27 functions)
 
 - `_llm_fallback.py` — 389L, 5 methods, CC↑18
 - `_base.py` — 177L, 5 methods, CC↑8
-- `_shell.py` — 96L, 2 methods, CC↑7
+- `_shell.py` — 102L, 2 methods, CC↑8
 - `_vscode.py` — 113L, 3 methods, CC↑7
 - `_aider.py` — 37L, 1 methods, CC↑5
 - _9 more files_
@@ -429,7 +429,7 @@
 - **TicketValidator** (class, CC̄=8.5)
 - **ToolInstance** (class, CC̄=5.0)
 - **ProjectsConfig** (class, CC̄=9.0)
-- **ShellAdapter** (class, CC̄=5.5)
+- **ShellAdapter** (class, CC̄=6.0)
 - **_StateMixin** (class, CC̄=5.0)
 - **_SnapshotMixin** (class, CC̄=5.0)
 - **AiderAdapter** (class, CC̄=5.0)
@@ -453,8 +453,8 @@
 | 3 | Split useDashboardData (CC=28 → target CC<10) | high | low |
 | 4 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
 | 5 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 7 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 6 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 7 | Split VMsPanel (CC=36 → target CC<10) | high | low |
 | 8 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
 | 9 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
 | 10 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |

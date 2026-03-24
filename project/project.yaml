@@ -3,11 +3,11 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T20:14:48Z'
+  analyzed_at: '2026-03-24T20:22:09Z'
   tool: code2llm
   stats:
     files: 223
-    lines: 58850
+    lines: 59136
     functions: 2151
     classes: 213
 health:
@@ -2816,7 +2816,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 676
+  lines: 679
   classes: 8
   methods: 25
   cc_max: 18
@@ -4664,7 +4664,7 @@ modules:
     type: function
     cc: 6
 - path: src/proxym/dashboard/_projects_api.py
-  lines: 278
+  lines: 295
   classes: 3
   methods: 15
   cc_max: 8
@@ -4702,7 +4702,7 @@ modules:
     cc: 1
   - name: create_project_ticket
     type: function
-    cc: 4
+    cc: 6
 - path: src/proxym/dashboard/_users_api.py
   lines: 209
   classes: 2
@@ -4774,7 +4774,7 @@ modules:
   classes: 1
   methods: 5
   cc_max: 8
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: BaseAdapter
     type: class
@@ -4783,6 +4783,20 @@ modules:
     - name: run
       cc: 8
       fan_out: 14
+- path: src/proxym/tools/adapters/_shell.py
+  lines: 102
+  classes: 1
+  methods: 2
+  cc_max: 8
+  inbound_deps: 0
+  exports:
+  - name: ShellAdapter
+    type: class
+    cc_avg: 6.0
+    methods:
+    - name: run
+      cc: 8
+      fan_out: 16
 - path: scripts/fix_corrupted_db.py
   lines: 68
   classes: 0
@@ -5240,20 +5254,6 @@ modules:
   - name: HealthWatchdog
     type: class
     cc_avg: 3.5
-- path: src/proxym/tools/adapters/_shell.py
-  lines: 96
-  classes: 1
-  methods: 2
-  cc_max: 7
-  inbound_deps: 0
-  exports:
-  - name: ShellAdapter
-    type: class
-    cc_avg: 5.5
-    methods:
-    - name: run
-      cc: 7
-      fan_out: 14
 - path: src/proxym/tools/adapters/_vscode.py
   lines: 113
   classes: 1
@@ -7233,14 +7233,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=36 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
     module: human.jsx
+  - action: Split VMsPanel (CC=36 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -7292,5 +7292,5 @@ evolution:
 - date: '2026-03-24'
   cc_avg: 4.6
   critical: 209
-  lines: 58850
+  lines: 59136
   note: Automated analysis

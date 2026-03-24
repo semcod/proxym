@@ -153,6 +153,7 @@ class Ticket(BaseModel):
     priority: TicketPriority = TicketPriority.MEDIUM
     type: TicketType = TicketType.TASK
     sprint_id: str = ""
+    milestone_id: str = ""
     assigned_tool: ToolAssignment | None = None
     last_execution: JobExecution | None = None
     tags: list[str] = Field(default_factory=list)
@@ -199,6 +200,7 @@ class Ticket(BaseModel):
             "priority": self.priority.value,
             "type": self.type.value,
             "sprint_id": self.sprint_id,
+            "milestone_id": self.milestone_id,
             "assigned_tool": self.assigned_tool.model_dump() if self.assigned_tool else None,
             "last_job": self.last_execution.model_dump() if self.last_execution else None,
             "tags": self.tags,
