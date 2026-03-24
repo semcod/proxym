@@ -171,19 +171,54 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect }) {
   );
 }
 
-// ── AddProjectForm — simple name-only ─────────────────────────
+// ── QuickCreateProject — form with multi-select for envs and tools ─
 
-function AddProjectForm({ onAdded, onCancel }) {
+function QuickCreateProject({ onAdded, onCancel }) {
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
+  const [defaultTool, setDefaultTool] = useState("");
+  const [selectedEnvs, setSelectedEnvs] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
+  const [expandedSection, setExpandedSection] = useState("basic");
+  const [environments, setEnvironments] = useState([]);
+  const [loadingEnvs, setLoadingEnvs] = useState(false);
 
-  const handleAdd = async () => {
+  const tools = ["aider", "claude-code", "vscode", "windsurf", "cursor", "roo-code", "cline", "browser"];
+
+  // Load environments on mount
+  useEffect(() => {
+    const loadEnvs = async () => {
+      setLoadingEnvs(true);
+      try {
+        const data = await get("/dashboard/environments");
+        if (data?.environments) {
+          setEnvironments(data.environments);
+        }
+      } catch (e) {
+        console.error("Failed to load environments:", e);
+      }
+      setLoadingEnvs(false);
+    };
+    loadEnvs();
+  }, []);
+
+  const handleAddEnv = (envId) => {
+    setSelectedEnvs(prev =>
+      prev.includes(envId) ? prev.filter(e => e !== envId) : [...prev, envId]
+    );
+  };
+
+  const handleCreate = async () => {
     if (!name.trim()) { setError("Project name is required"); return; }
     setSubmitting(true);
     setError("");
     try {
-      await post("/dashboard/projects", { name: name.trim() });
+      const payload = { name: name.trim() };
+      if (description.trim()) payload.description = description.trim();
+      if (defaultTool) payload.default_tool = defaultTool;
+      await post("/dashboard/projects", payload);
+      // Note: Environment assignment would happen via a separate endpoint if needed
       onAdded();
     } catch (e) {
       setError(e.message || "Failed to create project");
@@ -192,24 +227,117 @@ function AddProjectForm({ onAdded, onCancel }) {
   };
 
   return (
-    <div className="bg-white rounded-lg border border-blue-200 p-4 space-y-3">
-      <h4 className="font-medium text-blue-900">New Project</h4>
-      <div className="flex gap-2">
-        <input value={name} onChange={e => setName(e.target.value)}
-          placeholder="Project name (e.g. 24032026)"
-          className="flex-1 px-3 py-2 border rounded text-sm"
-          onKeyDown={e => e.key === "Enter" && handleAdd()}
-          autoFocus />
-        <button onClick={handleAdd} disabled={submitting || !name.trim()}
-          className="px-4 py-2 bg-blue-600 text-white text-sm rounded hover:bg-blue-700 disabled:opacity-50">
-          {submitting ? "..." : "Create"}
-        </button>
-        <button onClick={onCancel}
-          className="px-4 py-2 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200">
-          Cancel
-        </button>
+    <div className="rounded-xl shadow-sm border p-5 transition-colors bg-gradient-to-r from-blue-50 to-indigo-50 border-blue-200"
+      style={{backgroundColor: "var(--dashboard-surface, #f9fafb)", borderColor: "var(--dashboard-border, #e5e7eb)"}}>
+
+      <div className="flex items-center justify-between mb-4">
+        <h3 className="text-sm font-semibold text-gray-900">Quick Create Project</h3>
       </div>
-      {error && <p className="text-xs text-red-600">{error}</p>}
+
+      <div className="space-y-3">
+        {/* Basic info */}
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-gray-600">Project Name *</label>
+          <textarea
+            value={name}
+            onChange={e => setName(e.target.value)}
+            placeholder="Project name (e.g. 24032026)..."
+            rows="2"
+            className="w-full px-3 py-2 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none resize-none"
+            onKeyDown={e => e.key === "Enter" && e.ctrlKey && handleCreate()}
+          />
+          <p className="text-xs text-gray-500">Describe what this project is about</p>
+        </div>
+
+        {/* Description */}
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-gray-600">Description (optional)</label>
+          <input
+            value={description}
+            onChange={e => setDescription(e.target.value)}
+            placeholder="e.g., AI proxy with semantic caching..."
+            className="w-full px-3 py-1.5 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none"
+          />
+        </div>
+
+        {/* Tool selection */}
+        <div className="space-y-2">
+          <label className="text-xs font-medium text-gray-600">Default Tool</label>
+          <select
+            value={defaultTool}
+            onChange={e => setDefaultTool(e.target.value)}
+            className="w-full px-3 py-1.5 border border-blue-200 rounded-lg text-sm">
+            <option value="">No default tool</option>
+            {tools.map(t => (
+              <option key={t} value={t}>{t}</option>
+            ))}
+          </select>
+        </div>
+
+        {/* Multi-select Environments */}
+        <div className="space-y-2">
+          <button
+            onClick={() => setExpandedSection(expandedSection === "envs" ? "" : "envs")}
+            className="w-full text-left px-3 py-1.5 bg-blue-100 text-blue-900 rounded-lg text-xs font-medium hover:bg-blue-200 transition-colors flex items-center justify-between">
+            <span>🖥️ Environments ({selectedEnvs.length})</span>
+            <span>{expandedSection === "envs" ? "▼" : "▶"}</span>
+          </button>
+          {expandedSection === "envs" && (
+            <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 space-y-2 max-h-48 overflow-y-auto">
+              {loadingEnvs ? (
+                <p className="text-xs text-gray-500">Loading environments...</p>
+              ) : environments.length === 0 ? (
+                <p className="text-xs text-gray-500">No environments available</p>
+              ) : (
+                environments.map(env => (
+                  <label key={env.id} className="flex items-center gap-2 p-1.5 hover:bg-blue-100 rounded cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={selectedEnvs.includes(env.id)}
+                      onChange={() => handleAddEnv(env.id)}
+                      className="rounded"
+                    />
+                    <span className="text-xs text-gray-700 flex-1">
+                      {env.name} <span className="text-gray-500">({env.kind})</span>
+                    </span>
+                  </label>
+                ))
+              )}
+            </div>
+          )}
+          {selectedEnvs.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {selectedEnvs.map(envId => {
+                const env = environments.find(e => e.id === envId);
+                return (
+                  <span key={envId} className="text-xs px-2 py-1 bg-teal-100 text-teal-700 rounded-full border border-teal-200 flex items-center gap-1">
+                    {env?.name}
+                    <button onClick={() => handleAddEnv(envId)} className="text-teal-500 hover:text-teal-700 font-bold">✕</button>
+                  </span>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        {/* Action buttons */}
+        <div className="flex gap-2 pt-2">
+          <button
+            onClick={handleCreate}
+            disabled={submitting || !name.trim()}
+            className="flex-1 px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 transition-colors">
+            {submitting ? "Creating..." : "Create Project"}
+          </button>
+          <button
+            onClick={onCancel}
+            className="px-4 py-2 bg-gray-200 text-gray-700 text-sm font-medium rounded-lg hover:bg-gray-300 transition-colors">
+            Cancel
+          </button>
+        </div>
+
+        {/* Error message */}
+        {error && <p className="text-xs text-red-600 font-medium">{error}</p>}
+      </div>
     </div>
   );
 }
@@ -253,7 +381,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
         <div className="flex gap-2">
           <button onClick={() => setShowAdd(!showAdd)}
             className="px-3 py-1.5 bg-blue-600 text-white text-sm rounded hover:bg-blue-700">
-            + New Project
+            {showAdd ? "✕ Cancel" : "+ Quick Create"}
           </button>
           <button onClick={refresh}
             className="px-3 py-1.5 bg-gray-100 text-gray-700 text-sm rounded hover:bg-gray-200">
@@ -262,9 +390,9 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
         </div>
       </div>
 
-      {/* Add form */}
+      {/* Quick Create form */}
       {showAdd && (
-        <AddProjectForm
+        <QuickCreateProject
           onAdded={() => { setShowAdd(false); refresh(); }}
           onCancel={() => setShowAdd(false)}
         />
@@ -275,7 +403,7 @@ function ProjectsPanel({ selectedProject, setSelectedProject }) {
         {projects.length === 0 ? (
           <Card title="No projects">
             <p className="text-gray-500 text-sm">
-              No projects yet. Click "+ New Project" to create one, or tickets will auto-create date-based projects.
+              No projects yet. Click "+ Quick Create" to create one, or tickets will auto-create date-based projects.
             </p>
           </Card>
         ) : (

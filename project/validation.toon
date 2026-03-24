@@ -852,9 +852,9 @@ FILES:
       score: 0.68
       issues: 4
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@60
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@195
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@382
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@91
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@226
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@413
     ✗ src/proxym/dashboard/components/voice_engine.jsx
       verdict: review
       score: 0.71
