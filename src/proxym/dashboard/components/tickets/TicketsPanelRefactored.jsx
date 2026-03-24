@@ -109,19 +109,28 @@ function useTicketsData() {
 }
 
 // Main component - reduced complexity
-function TicketsPanelRefactored({ selectedTicket, setSelectedTicket }) {
+function TicketsPanelRefactored({
+  selectedTicket, setSelectedTicket,
+  filterStatus: filterStatusProp, setFilterStatus: setFilterStatusProp,
+  searchQuery: searchQueryProp, setSearchQuery: setSearchQueryProp,
+}) {
   // Data fetching
   const { tickets, sprints, milestones, loading, refresh } = useTicketsData();
   
-  // Filter state
+  // Filter state — use URL-backed props when available
   const [selectedMilestone, setSelectedMilestone] = useState(null);
   const [selectedSprint, setSelectedSprint] = useState(null);
-  const [filterStatus, setFilterStatus] = useState("");
+  const [localFilterStatus, setLocalFilterStatus] = useState("");
   const [filterTool, setFilterTool] = useState("");
   const [filterPriority, setFilterPriority] = useState("");
-  const [searchQuery, setSearchQuery] = useState("");
+  const [localSearchQuery, setLocalSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState("created");
   const [sortOrder, setSortOrder] = useState("desc");
+
+  const filterStatus = filterStatusProp !== undefined ? filterStatusProp : localFilterStatus;
+  const setFilterStatus = setFilterStatusProp || setLocalFilterStatus;
+  const searchQuery = searchQueryProp !== undefined ? searchQueryProp : localSearchQuery;
+  const setSearchQuery = setSearchQueryProp || setLocalSearchQuery;
   
   // Bulk operations state
   const [selectedTickets, setSelectedTickets] = useState(new Set());

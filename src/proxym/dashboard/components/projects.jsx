@@ -22,27 +22,22 @@ function useProjects() {
 
   // SSE: subscribe to domain events for real-time project updates
   useEffect(() => {
-    const apiUrl = window.APP_CONFIG?.api_url || "http://localhost:4000";
-    const apiKey = window.APP_CONFIG?.api_key || "sk-proxy-local-dev";
-    let es;
-    try {
-      es = new EventSource(`${apiUrl}/dashboard/events/stream?token=${encodeURIComponent(apiKey)}`);
-      es.onmessage = (evt) => {
-        try {
-          const event = JSON.parse(evt.data);
-          const projectEvents = ["ProjectCreated", "ProjectUpdated", "ProjectRemoved", "ProjectScanned"];
-          if (projectEvents.includes(event.event_type)) {
-            refresh();
-          }
-        } catch (_) { /* ignore parse errors */ }
-      };
-      es.onerror = () => {
-        // SSE connection lost — silent reconnect handled by browser
-      };
-    } catch (_) {
-      // SSE not available — fall back to manual refresh
+    // Use shared SSE service to avoid connection limits
+    if (!globalThis.SSEService) {
+      console.warn("SSEService not available");
+      return;
     }
-    return () => { if (es) es.close(); };
+    
+    const projectEvents = new Set(["ProjectCreated", "ProjectUpdated", "ProjectRemoved", "ProjectScanned"]);
+    const unsubscribe = globalThis.SSEService.subscribe(
+      "ProjectsPanel",
+      projectEvents,
+      () => {
+        refresh();
+      }
+    );
+    
+    return unsubscribe;
   }, [refresh]);
 
   return { projects, loading, refresh };

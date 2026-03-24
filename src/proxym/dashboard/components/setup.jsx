@@ -3,9 +3,12 @@
 // Includes: callout linking to the dedicated Tasks tab
 
 const useState = React.useState;
+const useEffect = React.useEffect;
+const useCallback = React.useCallback;
 const useMemo = React.useMemo;
 
 const EMPTY_COMPLETED = Object.create(null);
+const SETUP_EVENT_TYPES = new Set(["SetupStepToggled", "SetupChecklistReset"]);
 const SETUP_CONTROL_STYLE = {
   backgroundColor: "var(--dashboard-surface)",
   borderColor: "var(--dashboard-border)",
@@ -169,6 +172,29 @@ const DEFAULT_SETUP_VALUES = {
   ollamaUrl: "http://localhost:11434",
 };
 
+function _setupCompletedMap(snapshot) {
+  const completed = Object.create(null);
+
+  if (snapshot && typeof snapshot.completed_map === "object" && snapshot.completed_map !== null) {
+    for (const [stepId, isCompleted] of Object.entries(snapshot.completed_map)) {
+      if (isCompleted) {
+        completed[stepId] = true;
+      }
+    }
+    return completed;
+  }
+
+  if (Array.isArray(snapshot?.completed_steps)) {
+    snapshot.completed_steps.forEach((stepId) => {
+      if (stepId) {
+        completed[stepId] = true;
+      }
+    });
+  }
+
+  return completed;
+}
+
 function _setupInitialValues() {
   const config = globalThis.APP_CONFIG || {};
   return {
@@ -211,15 +237,86 @@ function SetupPanel() {
   });
   const [completed, setCompleted] = useState(EMPTY_COMPLETED);
   const [copiedId, setCopiedId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [syncing, setSyncing] = useState(false);
+  const [savingStepId, setSavingStepId] = useState("");
+  const [lastUpdated, setLastUpdated] = useState(null);
+  const [error, setError] = useState("");
+
+  const applySnapshot = useCallback((snapshot) => {
+    setCompleted(_setupCompletedMap(snapshot));
+    setLastUpdated(snapshot?.updated_at ? new Date(snapshot.updated_at * 1000) : null);
+  }, []);
+
+  const refreshSetupState = useCallback(async () => {
+    setSyncing(true);
+    try {
+      const data = await get("/dashboard/setup");
+      applySnapshot(data);
+      setError("");
+    } catch (e) {
+      setError(e.message || "Failed to load setup state");
+    } finally {
+      setLoading(false);
+      setSyncing(false);
+    }
+  }, [applySnapshot]);
+
+  useEffect(() => {
+    refreshSetupState();
+  }, [refreshSetupState]);
+
+  useEffect(() => {
+    // Use shared SSE service to avoid connection limits
+    if (!globalThis.SSEService) {
+      console.warn("SSEService not available");
+      return;
+    }
+    
+    const unsubscribe = globalThis.SSEService.subscribe(
+      "SetupPanel",
+      SETUP_EVENT_TYPES,
+      (event) => {
+        refreshSetupState();
+      }
+    );
+    
+    return unsubscribe;
+  }, [refreshSetupState]);
+
+  const handleToggleStep = async (stepId) => {
+    const nextCompleted = !completed[stepId];
+    setSavingStepId(stepId);
+    try {
+      const data = await post(`/dashboard/setup/steps/${stepId}/toggle`, { completed: nextCompleted });
+      applySnapshot(data);
+      setError("");
+    } catch (e) {
+      setError(e.message || "Failed to update setup state");
+      await refreshSetupState();
+    } finally {
+      setSavingStepId("");
+    }
+  };
+
+  const handleResetChecklist = async () => {
+    setSavingStepId("reset");
+    try {
+      const data = await post("/dashboard/setup/reset", {});
+      applySnapshot(data);
+      setError("");
+    } catch (e) {
+      setError(e.message || "Failed to reset setup state");
+      await refreshSetupState();
+    } finally {
+      setSavingStepId("");
+    }
+  };
 
   const checkedCount = Object.values(completed).filter(Boolean).length;
   const autoCount = SETUP_STEPS.filter(step => step.kind === "auto").length;
   const manualCount = SETUP_STEPS.filter(step => step.kind === "manual").length;
   const rootCount = SETUP_STEPS.filter(step => step.kind === "root").length;
-
-  const toggleStep = (id) => {
-    setCompleted(prev => ({ ...prev, [id]: !prev[id] }));
-  };
 
   const setField = (key, value) => {
     setValues(prev => ({ ...prev, [key]: value }));
@@ -248,10 +345,19 @@ function SetupPanel() {
 
   const envSnippet = useMemo(() => _setupEnvSnippet(values, secretValues).join("\n"), [values, secretValues]);
   const oneLineSummary = useMemo(() => _setupCommandBlock(values), [values]);
+  const lastUpdatedLabel = lastUpdated ? lastUpdated.toLocaleString() : "n/a";
 
   return (
     <div className="space-y-4">
-      <Card title="Checklist uruchomienia i konfiguracji" badge={<StatusBadge ok={checkedCount > 0} label={`${checkedCount}/${SETUP_STEPS.length} odhaczone`} />}>
+      <Card
+        title="Checklist uruchomienia i konfiguracji"
+        badge={(
+          <StatusBadge
+            ok={!error && !loading && !syncing}
+            label={loading ? "Ładowanie stanu CQRS..." : syncing ? "Synchronizowanie..." : `${checkedCount}/${SETUP_STEPS.length} odhaczone`}
+          />
+        )}
+      >
         <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm mb-4">
           <div className="rounded-lg border p-3" style={SETUP_SURFACE_STYLE}>
             <div className="text-xs text-blue-700">Auto</div>
@@ -285,12 +391,23 @@ function SetupPanel() {
             Kopiuj snippet `.env`
           </button>
           <button
-            onClick={() => setCompleted(EMPTY_COMPLETED)}
+            onClick={handleResetChecklist}
+            disabled={savingStepId === "reset"}
             className="px-3 py-1.5 rounded bg-gray-100 text-gray-700 text-sm hover:bg-gray-200"
           >
-            Wyczyść checkboxy
+            {savingStepId === "reset" ? "Czyszczenie..." : "Wyczyść checkboxy"}
           </button>
         </div>
+
+        <div className="mb-4 text-xs text-gray-500">
+          {loading
+            ? "Ładowanie stanu checklisty z backendu..."
+            : syncing
+              ? `Odświeżanie stanu checklisty... Ostatnia synchronizacja: ${lastUpdatedLabel}`
+              : `Stan pochodzi z CQRS / event store. Ostatnia synchronizacja: ${lastUpdatedLabel}`}
+        </div>
+
+        {error && <p className="mb-4 text-xs text-red-600 font-medium">{error}</p>}
 
         <div className="grid md:grid-cols-3 gap-3 text-xs text-gray-600">
           <div>
@@ -443,7 +560,8 @@ function SetupPanel() {
                 <input
                   type="checkbox"
                   checked={stepCompleted}
-                  onChange={() => toggleStep(step.id)}
+                  onChange={() => handleToggleStep(step.id)}
+                  disabled={loading || savingStepId === step.id}
                   className="mt-1 h-4 w-4 rounded border-gray-300"
                 />
                 <div className="min-w-0 flex-1 space-y-2">

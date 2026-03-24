@@ -113,6 +113,7 @@ class TestDashboardGUI:
         endpoints = [
             "/dashboard/",
             "/dashboard/environments",
+            "/dashboard/setup",
             "/dashboard/system",
             "/dashboard/accounts",
             "/dashboard/costs",
@@ -198,6 +199,35 @@ class TestDashboardGUI:
         assert tool_data["environment"]["id"] == environment["id"]
         assert tool_data["environment"]["tool_instance_name"] == "docker"
         assert tool_data["environment"]["tool_instance"]["name"] == "docker"
+
+    def test_dashboard_setup_api_uses_cqrs_projection(self):
+        """Test setup checklist state is served from the CQRS read model."""
+        reset = self.client.post("/dashboard/setup/reset", json={})
+        assert reset.status_code == 200
+        assert reset.json()["completed_steps"] == []
+
+        response = self.client.get("/dashboard/setup")
+        assert response.status_code == 200
+        data = response.json()
+        assert data["aggregate_id"] == "setup-checklist"
+        assert data["completed_steps"] == []
+        assert data["completed_count"] == 0
+        assert "revision" in data
+        assert "event_count" in data
+
+        toggle = self.client.post("/dashboard/setup/steps/requirements/toggle", json={"completed": True})
+        assert toggle.status_code == 200
+        toggled = toggle.json()
+        assert toggled["completed_map"]["requirements"] is True
+        assert "requirements" in toggled["completed_steps"]
+
+        refreshed = self.client.get("/dashboard/setup")
+        assert refreshed.status_code == 200
+        assert "requirements" in refreshed.json()["completed_steps"]
+
+        reset = self.client.post("/dashboard/setup/reset", json={})
+        assert reset.status_code == 200
+        assert reset.json()["completed_steps"] == []
 
     def test_dashboard_vms_structure(self):
         """Test VMs endpoint returns correct structure."""

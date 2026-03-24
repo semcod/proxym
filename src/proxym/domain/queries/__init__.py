@@ -5,9 +5,11 @@ from proxym.domain.queries.project_queries import (
     GetProjectQuery,
     GetProjectTicketsQuery,
 )
+from proxym.domain.queries.setup_queries import GetSetupChecklistQuery
 
 __all__ = [
     "ListProjectsQuery",
     "GetProjectQuery",
     "GetProjectTicketsQuery",
+    "GetSetupChecklistQuery",
 ]

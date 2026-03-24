@@ -3,28 +3,28 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T16:13:27Z'
+  analyzed_at: '2026-03-24T16:33:17Z'
   tool: code2llm
   stats:
-    files: 206
-    lines: 55288
-    functions: 1972
-    classes: 174
+    files: 210
+    lines: 56569
+    functions: 2061
+    classes: 191
 health:
-  cc_avg: 4.5
-  critical_count: 177
+  cc_avg: 4.6
+  critical_count: 203
   critical_limit: 10
   duplicates: 1
   cycles: 0
   alerts:
   - type: cc_exceeded
-    target: ProjectFormUnified
+    target: TasksPanel
     value: 129
     limit: 15
     severity: critical
   - type: cc_exceeded
-    target: TasksPanel
-    value: 120
+    target: ProjectFormUnified
+    value: 129
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -79,7 +79,12 @@ health:
     severity: critical
   - type: high_fan_out
     target: TasksPanel
-    value: 45
+    value: 46
+    limit: 10
+    severity: critical
+  - type: high_fan_out
+    target: useDashboardData
+    value: 44
     limit: 10
     severity: critical
   - type: cc_exceeded
@@ -97,10 +102,10 @@ health:
     value: 42
     limit: 10
     severity: critical
-  - type: high_fan_out
-    target: useDashboardData
+  - type: cc_exceeded
+    target: TasksPanelRefactored
     value: 39
-    limit: 10
+    limit: 15
     severity: critical
   - type: cc_exceeded
     target: TaskCardMeta
@@ -112,38 +117,30 @@ health:
     value: 37
     limit: 15
     severity: critical
-  - type: cc_exceeded
-    target: HumanJobsList
-    value: 37
-    limit: 15
-    severity: critical
 modules:
 - path: src/proxym/dashboard/components/projects.jsx
-  lines: 996
+  lines: 991
   classes: 0
-  methods: 69
+  methods: 68
   cc_max: 129
   inbound_deps: 0
   exports:
   - name: useProjects
     type: function
-    cc: 12
-    fan_out: 14
+    cc: 5
+    fan_out: 12
   - name: refresh
     type: function
     cc: 3
   - name: data
     type: function
     cc: 1
-  - name: apiUrl
+  - name: projectEvents
     type: function
-    cc: 4
-  - name: apiKey
+    cc: 1
+  - name: unsubscribe
     type: function
-    cc: 4
-  - name: event
-    type: function
-    cc: 2
+    cc: 1
   - name: body
     type: function
     cc: 3
@@ -330,10 +327,10 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/tasks.jsx
-  lines: 1603
+  lines: 1697
   classes: 0
-  methods: 96
-  cc_max: 120
+  methods: 111
+  cc_max: 129
   inbound_deps: 0
   exports:
   - name: assignedToolName
@@ -391,12 +388,22 @@ modules:
     cc: 1
   - name: useTasksData
     type: function
-    cc: 12
-    fan_out: 17
+    cc: 22
+    flag: split
+    fan_out: 22
   - name: refresh
     type: function
     cc: 12
     fan_out: 12
+  - name: apiUrl
+    type: function
+    cc: 4
+  - name: apiKey
+    type: function
+    cc: 4
+  - name: event
+    type: function
+    cc: 2
   - name: timer
     type: function
     cc: 1
@@ -474,6 +481,25 @@ modules:
   - name: handleStatusChange
     type: function
     cc: 2
+  - name: TicketDispatchButton
+    type: function
+    cc: 24
+    flag: split
+  - name: assignedTool
+    type: function
+    cc: 11
+  - name: toolName
+    type: function
+    cc: 2
+  - name: isActive
+    type: function
+    cc: 5
+  - name: handleDispatch
+    type: function
+    cc: 11
+  - name: label
+    type: function
+    cc: 1
   - name: TaskSelectionCheckbox
     type: function
     cc: 2
@@ -517,9 +543,6 @@ modules:
     cc: 18
     flag: split
   - name: liveJob
-    type: function
-    cc: 5
-  - name: isActive
     type: function
     cc: 5
   - name: isDone
@@ -572,9 +595,41 @@ modules:
     cc: 2
   - name: TasksPanel
     type: function
-    cc: 120
+    cc: 129
     flag: split
-    fan_out: 45
+    fan_out: 46
+  - name: view
+    type: function
+    cc: 18
+    flag: split
+  - name: setView
+    type: function
+    cc: 18
+    flag: split
+  - name: filterStatus
+    type: function
+    cc: 18
+    flag: split
+  - name: setFilterStatus
+    type: function
+    cc: 18
+    flag: split
+  - name: filterAgent
+    type: function
+    cc: 18
+    flag: split
+  - name: setFilterAgent
+    type: function
+    cc: 18
+    flag: split
+  - name: searchQuery
+    type: function
+    cc: 18
+    flag: split
+  - name: setSearchQuery
+    type: function
+    cc: 18
+    flag: split
   - name: filtered
     type: function
     cc: 18
@@ -622,20 +677,18 @@ modules:
   - name: toolPayload
     type: function
     cc: 2
-  - name: toolName
-    type: function
-    cc: 2
 - path: src/proxym/dashboard/components/tickets.jsx
-  lines: 1449
+  lines: 1473
   classes: 0
-  methods: 87
+  methods: 90
   cc_max: 94
   inbound_deps: 0
   exports:
   - name: useTickets
     type: function
-    cc: 9
-    fan_out: 15
+    cc: 18
+    flag: split
+    fan_out: 20
   - name: refreshTickets
     type: function
     cc: 3
@@ -654,6 +707,15 @@ modules:
   - name: refresh
     type: function
     cc: 1
+  - name: apiUrl
+    type: function
+    cc: 4
+  - name: apiKey
+    type: function
+    cc: 4
+  - name: event
+    type: function
+    cc: 2
   - name: TicketCard
     type: function
     cc: 42
@@ -896,9 +958,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1563
+  lines: 1586
   classes: 0
-  methods: 110
+  methods: 113
   cc_max: 87
   inbound_deps: 0
   exports:
@@ -954,8 +1016,8 @@ modules:
     cc: 1
   - name: useTools
     type: function
-    cc: 5
-    fan_out: 12
+    cc: 14
+    fan_out: 17
   - name: refreshTools
     type: function
     cc: 3
@@ -968,6 +1030,15 @@ modules:
   - name: refresh
     type: function
     cc: 1
+  - name: apiUrl
+    type: function
+    cc: 4
+  - name: apiKey
+    type: function
+    cc: 4
+  - name: event
+    type: function
+    cc: 2
   - name: ToolCard
     type: function
     cc: 26
@@ -1422,6 +1493,73 @@ modules:
   - name: handleCloseJobDetails
     type: function
     cc: 1
+- path: src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx
+  lines: 136
+  classes: 0
+  methods: 16
+  cc_max: 39
+  inbound_deps: 0
+  exports:
+  - name: TasksPanelRefactored
+    type: function
+    cc: 39
+    flag: split
+    fan_out: 16
+  - name: view
+    type: function
+    cc: 23
+    flag: split
+  - name: setView
+    type: function
+    cc: 23
+    flag: split
+  - name: filterStatus
+    type: function
+    cc: 23
+    flag: split
+  - name: setFilterStatus
+    type: function
+    cc: 23
+    flag: split
+  - name: filterAgent
+    type: function
+    cc: 23
+    flag: split
+  - name: setFilterAgent
+    type: function
+    cc: 23
+    flag: split
+  - name: searchQuery
+    type: function
+    cc: 23
+    flag: split
+  - name: setSearchQuery
+    type: function
+    cc: 23
+    flag: split
+  - name: filtered
+    type: function
+    cc: 23
+    flag: split
+  - name: result
+    type: function
+    cc: 16
+    flag: split
+  - name: q
+    type: function
+    cc: 1
+  - name: boardColumns
+    type: function
+    cc: 2
+  - name: handleStartStop
+    type: function
+    cc: 2
+  - name: handleViewChange
+    type: function
+    cc: 1
+  - name: handleFilterChange
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/human/HumanJobsList.jsx
   lines: 81
   classes: 0
@@ -1444,12 +1582,108 @@ modules:
     type: function
     cc: 37
     flag: split
+- path: src/proxym/dashboard/components/setup.jsx
+  lines: 649
+  classes: 0
+  methods: 33
+  cc_max: 36
+  inbound_deps: 0
+  exports:
+  - name: useState
+    type: function
+    cc: 1
+  - name: useEffect
+    type: function
+    cc: 1
+  - name: useCallback
+    type: function
+    cc: 1
+  - name: useMemo
+    type: function
+    cc: 1
+  - name: EMPTY_COMPLETED
+    type: function
+    cc: 1
+  - name: SETUP_EVENT_TYPES
+    type: function
+    cc: 1
+  - name: completed
+    type: function
+    cc: 6
+  - name: config
+    type: function
+    cc: 2
+  - name: SetupPanel
+    type: function
+    cc: 36
+    flag: split
+    fan_out: 36
+  - name: applySnapshot
+    type: function
+    cc: 3
+  - name: refreshSetupState
+    type: function
+    cc: 3
+  - name: data
+    type: function
+    cc: 1
+  - name: unsubscribe
+    type: function
+    cc: 1
+  - name: handleToggleStep
+    type: function
+    cc: 3
+  - name: handleResetChecklist
+    type: function
+    cc: 3
+  - name: checkedCount
+    type: function
+    cc: 1
+  - name: autoCount
+    type: function
+    cc: 1
+  - name: manualCount
+    type: function
+    cc: 1
+  - name: rootCount
+    type: function
+    cc: 1
+  - name: setField
+    type: function
+    cc: 1
+  - name: setSecretField
+    type: function
+    cc: 1
+  - name: copyText
+    type: function
+    cc: 2
+  - name: copyAllCommands
+    type: function
+    cc: 4
+  - name: text
+    type: function
+    cc: 1
+  - name: envSnippet
+    type: function
+    cc: 5
+  - name: oneLineSummary
+    type: function
+    cc: 5
+  - name: lastUpdatedLabel
+    type: function
+    cc: 5
+  - name: hasCommands
+    type: function
+    cc: 3
+  - name: hasSudoCommands
+    type: function
+    cc: 3
 - path: src/proxym/dashboard/components/vms.jsx
   lines: 305
   classes: 0
   methods: 33
   cc_max: 36
-  inbound_deps: 26
+  inbound_deps: 27
   exports:
   - name: useVMSort
     type: function
@@ -1850,6 +2084,209 @@ modules:
   - name: label
     type: function
     cc: 1
+- path: src/proxym/dashboard/hooks/useDashboardData.js
+  lines: 399
+  classes: 0
+  methods: 67
+  cc_max: 24
+  inbound_deps: 0
+  exports:
+  - name: useHealth
+    type: function
+    cc: 1
+  - name: refresh
+    type: function
+    cc: 2
+  - name: h
+    type: function
+    cc: 1
+  - name: useBudget
+    type: function
+    cc: 1
+  - name: useModels
+    type: function
+    cc: 3
+  - name: m
+    type: function
+    cc: 1
+  - name: useProviders
+    type: function
+    cc: 3
+  - name: p
+    type: function
+    cc: 1
+  - name: useResources
+    type: function
+    cc: 5
+  - name: useLogs
+    type: function
+    cc: 8
+  - name: l
+    type: function
+    cc: 2
+  - name: normalizeDashboardTheme
+    type: function
+    cc: 4
+  - name: getInitialDashboardTheme
+    type: function
+    cc: 4
+  - name: prefersDark
+    type: function
+    cc: 1
+  - name: applyDashboardTheme
+    type: function
+    cc: 4
+  - name: normalizedTheme
+    type: function
+    cc: 3
+  - name: root
+    type: function
+    cc: 3
+  - name: getUrlParams
+    type: function
+    cc: 10
+  - name: params
+    type: function
+    cc: 1
+  - name: DASHBOARD_VALID_TABS
+    type: function
+    cc: 4
+  - name: normalizeDashboardTab
+    type: function
+    cc: 4
+  - name: normalized
+    type: function
+    cc: 1
+  - name: normalizeDashboardAction
+    type: function
+    cc: 5
+  - name: normalizeDashboardContext
+    type: function
+    cc: 4
+  - name: updateUrlParams
+    type: function
+    cc: 2
+  - name: url
+    type: function
+    cc: 2
+  - name: useDashboardData
+    type: function
+    cc: 24
+    flag: split
+    fan_out: 44
+  - name: getInitialRoute
+    type: function
+    cc: 1
+  - name: hash
+    type: function
+    cc: 1
+  - name: tab
+    type: function
+    cc: 1
+  - name: initialRoute
+    type: function
+    cc: 1
+  - name: urlParams
+    type: function
+    cc: 1
+  - name: canonicalizedUrlRef
+    type: function
+    cc: 1
+  - name: stateRef
+    type: function
+    cc: 1
+  - name: toggleTheme
+    type: function
+    cc: 2
+  - name: currentUrl
+    type: function
+    cc: 1
+  - name: currentHash
+    type: function
+    cc: 1
+  - name: currentAction
+    type: function
+    cc: 1
+  - name: currentContext
+    type: function
+    cc: 1
+  - name: legacyTaskRoute
+    type: function
+    cc: 1
+  - name: canonicalTab
+    type: function
+    cc: 1
+  - name: canonicalAction
+    type: function
+    cc: 1
+  - name: canonicalContext
+    type: function
+    cc: 1
+  - name: setTab
+    type: function
+    cc: 1
+    fan_out: 10
+  - name: normalizedTab
+    type: function
+    cc: 1
+  - name: setSelectedProjectWithUrl
+    type: function
+    cc: 1
+  - name: setSelectedTicketWithUrl
+    type: function
+    cc: 1
+  - name: setSelectedToolWithUrl
+    type: function
+    cc: 1
+  - name: setViewModeWithUrl
+    type: function
+    cc: 1
+  - name: setContextWithUrl
+    type: function
+    cc: 1
+  - name: setFilterStatusWithUrl
+    type: function
+    cc: 1
+  - name: setFilterAgentWithUrl
+    type: function
+    cc: 1
+  - name: setSearchQueryWithUrl
+    type: function
+    cc: 1
+  - name: handleHashChange
+    type: function
+    cc: 2
+  - name: newTab
+    type: function
+    cc: 1
+  - name: handlePopState
+    type: function
+    cc: 5
+    fan_out: 13
+  - name: healthHook
+    type: function
+    cc: 2
+  - name: budgetHook
+    type: function
+    cc: 2
+  - name: modelsHook
+    type: function
+    cc: 2
+  - name: providersHook
+    type: function
+    cc: 2
+  - name: resourcesHook
+    type: function
+    cc: 2
+  - name: logsHook
+    type: function
+    cc: 2
+  - name: isUp
+    type: function
+    cc: 2
+  - name: i
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/tickets/_manager.py
   lines: 387
   classes: 1
@@ -2194,9 +2631,9 @@ modules:
     - name: _load
       cc: 10
 - path: src/proxym/tools/executor.py
-  lines: 389
+  lines: 412
   classes: 3
-  methods: 17
+  methods: 18
   cc_max: 21
   inbound_deps: 0
   exports:
@@ -2216,6 +2653,9 @@ modules:
     - name: _persist_job
       cc: 9
       fan_out: 11
+    - name: _execute_job
+      cc: 8
+      fan_out: 10
     - name: _sync_ticket_execution
       cc: 21
       flag: split
@@ -2281,7 +2721,7 @@ modules:
     flag: split
     fan_out: 15
 - path: src/proxym/dashboard/panel.jsx
-  lines: 96
+  lines: 107
   classes: 0
   methods: 7
   cc_max: 19
@@ -2310,11 +2750,11 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 457
+  lines: 591
   classes: 8
-  methods: 20
-  cc_max: 17
-  inbound_deps: 8
+  methods: 25
+  cc_max: 18
+  inbound_deps: 9
   exports:
   - name: CreateTicketReq
     type: class
@@ -2349,9 +2789,9 @@ modules:
     fan_out: 13
   - name: create_ticket
     type: function
-    cc: 17
+    cc: 18
     flag: split
-    fan_out: 29
+    fan_out: 31
   - name: ticket_board
     type: function
     cc: 1
@@ -2360,13 +2800,15 @@ modules:
     cc: 3
   - name: update_ticket
     type: function
-    cc: 4
+    cc: 8
+    fan_out: 13
   - name: delete_ticket
     type: function
     cc: 1
   - name: assign_ticket_tool
     type: function
-    cc: 2
+    cc: 4
+    fan_out: 12
   - name: add_ticket_comment
     type: function
     cc: 2
@@ -2400,72 +2842,6 @@ modules:
   - name: delete_milestone
     type: function
     cc: 1
-- path: src/proxym/dashboard/components/setup.jsx
-  lines: 531
-  classes: 0
-  methods: 22
-  cc_max: 17
-  inbound_deps: 0
-  exports:
-  - name: useState
-    type: function
-    cc: 1
-  - name: useMemo
-    type: function
-    cc: 1
-  - name: EMPTY_COMPLETED
-    type: function
-    cc: 1
-  - name: config
-    type: function
-    cc: 2
-  - name: SetupPanel
-    type: function
-    cc: 17
-    flag: split
-    fan_out: 20
-  - name: checkedCount
-    type: function
-    cc: 1
-  - name: autoCount
-    type: function
-    cc: 1
-  - name: manualCount
-    type: function
-    cc: 1
-  - name: rootCount
-    type: function
-    cc: 1
-  - name: toggleStep
-    type: function
-    cc: 1
-  - name: setField
-    type: function
-    cc: 1
-  - name: setSecretField
-    type: function
-    cc: 1
-  - name: copyText
-    type: function
-    cc: 2
-  - name: copyAllCommands
-    type: function
-    cc: 4
-  - name: text
-    type: function
-    cc: 1
-  - name: envSnippet
-    type: function
-    cc: 1
-  - name: oneLineSummary
-    type: function
-    cc: 1
-  - name: hasCommands
-    type: function
-    cc: 3
-  - name: hasSudoCommands
-    type: function
-    cc: 3
 - path: src/proxym/dashboard/components/tools/DiagnosticActions.jsx
   lines: 86
   classes: 0
@@ -2483,196 +2859,6 @@ modules:
   - name: requiresHuman
     type: function
     cc: 3
-- path: src/proxym/dashboard/hooks/useDashboardData.js
-  lines: 378
-  classes: 0
-  methods: 60
-  cc_max: 17
-  inbound_deps: 0
-  exports:
-  - name: useHealth
-    type: function
-    cc: 1
-  - name: refresh
-    type: function
-    cc: 2
-  - name: h
-    type: function
-    cc: 1
-  - name: useBudget
-    type: function
-    cc: 1
-  - name: useModels
-    type: function
-    cc: 3
-  - name: m
-    type: function
-    cc: 1
-  - name: useProviders
-    type: function
-    cc: 3
-  - name: p
-    type: function
-    cc: 1
-  - name: useResources
-    type: function
-    cc: 5
-  - name: useLogs
-    type: function
-    cc: 8
-  - name: l
-    type: function
-    cc: 2
-  - name: normalizeDashboardTheme
-    type: function
-    cc: 4
-  - name: getInitialDashboardTheme
-    type: function
-    cc: 4
-  - name: prefersDark
-    type: function
-    cc: 1
-  - name: applyDashboardTheme
-    type: function
-    cc: 4
-  - name: normalizedTheme
-    type: function
-    cc: 3
-  - name: root
-    type: function
-    cc: 3
-  - name: getUrlParams
-    type: function
-    cc: 7
-  - name: params
-    type: function
-    cc: 1
-  - name: DASHBOARD_VALID_TABS
-    type: function
-    cc: 4
-  - name: normalizeDashboardTab
-    type: function
-    cc: 4
-  - name: normalized
-    type: function
-    cc: 1
-  - name: normalizeDashboardAction
-    type: function
-    cc: 5
-  - name: normalizeDashboardContext
-    type: function
-    cc: 4
-  - name: updateUrlParams
-    type: function
-    cc: 7
-  - name: url
-    type: function
-    cc: 2
-  - name: useDashboardData
-    type: function
-    cc: 17
-    flag: split
-    fan_out: 39
-  - name: getInitialRoute
-    type: function
-    cc: 1
-  - name: hash
-    type: function
-    cc: 1
-  - name: tab
-    type: function
-    cc: 1
-  - name: initialRoute
-    type: function
-    cc: 1
-  - name: urlParams
-    type: function
-    cc: 1
-  - name: canonicalizedUrlRef
-    type: function
-    cc: 1
-  - name: toggleTheme
-    type: function
-    cc: 2
-  - name: currentUrl
-    type: function
-    cc: 1
-  - name: currentHash
-    type: function
-    cc: 1
-  - name: currentAction
-    type: function
-    cc: 1
-  - name: currentContext
-    type: function
-    cc: 1
-  - name: legacyTaskRoute
-    type: function
-    cc: 1
-  - name: canonicalTab
-    type: function
-    cc: 1
-  - name: canonicalAction
-    type: function
-    cc: 1
-  - name: canonicalContext
-    type: function
-    cc: 1
-  - name: setTab
-    type: function
-    cc: 1
-    fan_out: 10
-  - name: normalizedTab
-    type: function
-    cc: 1
-  - name: setSelectedProjectWithUrl
-    type: function
-    cc: 1
-  - name: setSelectedTicketWithUrl
-    type: function
-    cc: 1
-  - name: setSelectedToolWithUrl
-    type: function
-    cc: 1
-  - name: setViewModeWithUrl
-    type: function
-    cc: 1
-  - name: setContextWithUrl
-    type: function
-    cc: 1
-  - name: handleHashChange
-    type: function
-    cc: 2
-  - name: newTab
-    type: function
-    cc: 1
-  - name: handlePopState
-    type: function
-    cc: 1
-  - name: healthHook
-    type: function
-    cc: 2
-  - name: budgetHook
-    type: function
-    cc: 2
-  - name: modelsHook
-    type: function
-    cc: 2
-  - name: providersHook
-    type: function
-    cc: 2
-  - name: resourcesHook
-    type: function
-    cc: 2
-  - name: logsHook
-    type: function
-    cc: 2
-  - name: isUp
-    type: function
-    cc: 2
-  - name: i
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/tools/TicketStatusBadges.jsx
   lines: 75
   classes: 0
@@ -3624,6 +3810,16 @@ modules:
   - name: TasksTable
     type: function
     cc: 11
+- path: src/proxym/dashboard/components/tasks/TasksViewControls.jsx
+  lines: 92
+  classes: 0
+  methods: 1
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: TasksViewControls
+    type: function
+    cc: 11
 - path: src/proxym/dashboard/components/voice_engine.jsx
   lines: 150
   classes: 0
@@ -3709,6 +3905,26 @@ modules:
   - name: toolReply
     type: function
     cc: 1
+- path: src/proxym/dashboard/tools/_dispatch.py
+  lines: 96
+  classes: 2
+  methods: 2
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: DispatchRequest
+    type: class
+    cc_avg: 0.0
+  - name: PreviewPromptRequest
+    type: class
+    cc_avg: 0.0
+  - name: preview_prompt
+    type: function
+    cc: 2
+  - name: dispatch_job
+    type: function
+    cc: 11
+    fan_out: 23
 - path: src/proxym/main.py
   lines: 224
   classes: 0
@@ -3723,6 +3939,29 @@ modules:
   - name: cli
     type: function
     cc: 3
+- path: frontend/dashboard-sse-service.js
+  lines: 118
+  classes: 1
+  methods: 11
+  cc_max: 10
+  inbound_deps: 0
+  exports:
+  - name: SSEService
+    type: class
+    cc_avg: 3.8
+    methods:
+    - name: connect
+      cc: 10
+      fan_out: 12
+    - name: apiUrl
+      cc: 4
+      fan_out: 11
+    - name: apiKey
+      cc: 4
+      fan_out: 11
+    - name: sseUrl
+      cc: 4
+      fan_out: 11
 - path: scripts/seed_sprint8.py
   lines: 229
   classes: 0
@@ -3852,32 +4091,6 @@ modules:
   - name: activeProviders
     type: function
     cc: 9
-- path: src/proxym/dashboard/components/tasks/TasksPanelRefactored.jsx
-  lines: 102
-  classes: 0
-  methods: 6
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: TasksPanelRefactored
-    type: function
-    cc: 10
-    fan_out: 11
-  - name: filtered
-    type: function
-    cc: 2
-  - name: boardColumns
-    type: function
-    cc: 2
-  - name: handleStartStop
-    type: function
-    cc: 2
-  - name: handleViewChange
-    type: function
-    cc: 1
-  - name: handleFilterChange
-    type: function
-    cc: 1
 - path: src/proxym/dashboard/components/tools/DispatchTableHeader.jsx
   lines: 34
   classes: 0
@@ -3945,26 +4158,6 @@ modules:
   - name: TicketManagerRefactored
     type: class
     cc_avg: 2.4
-- path: src/proxym/dashboard/tools/_dispatch.py
-  lines: 78
-  classes: 2
-  methods: 2
-  cc_max: 10
-  inbound_deps: 0
-  exports:
-  - name: DispatchRequest
-    type: class
-    cc_avg: 0.0
-  - name: PreviewPromptRequest
-    type: class
-    cc_avg: 0.0
-  - name: preview_prompt
-    type: function
-    cc: 2
-  - name: dispatch_job
-    type: function
-    cc: 10
-    fan_out: 19
 - path: src/proxym/tools/__init__.py
   lines: 572
   classes: 5
@@ -4179,7 +4372,7 @@ modules:
   classes: 0
   methods: 8
   cc_max: 9
-  inbound_deps: 13
+  inbound_deps: 14
   exports:
   - name: get_log_buffer
     type: function
@@ -4660,8 +4853,8 @@ modules:
     type: function
     cc: 4
 - path: src/proxym/domain/events.py
-  lines: 254
-  classes: 14
+  lines: 304
+  classes: 21
   methods: 11
   cc_max: 7
   inbound_deps: 0
@@ -4681,6 +4874,12 @@ modules:
   - name: ProjectScanned
     type: class
     cc_avg: 0.0
+  - name: SetupStepToggled
+    type: class
+    cc_avg: 0.0
+  - name: SetupChecklistReset
+    type: class
+    cc_avg: 0.0
   - name: TaskCreated
     type: class
     cc_avg: 0.0
@@ -4691,6 +4890,21 @@ modules:
     type: class
     cc_avg: 0.0
   - name: TaskFailed
+    type: class
+    cc_avg: 0.0
+  - name: TaskUpdated
+    type: class
+    cc_avg: 0.0
+  - name: TaskDeleted
+    type: class
+    cc_avg: 0.0
+  - name: JobDispatched
+    type: class
+    cc_avg: 0.0
+  - name: JobCompleted
+    type: class
+    cc_avg: 0.0
+  - name: JobFailed
     type: class
     cc_avg: 0.0
   - name: MCPToolInvoked
@@ -4712,6 +4926,31 @@ modules:
     - name: _load
       cc: 6
       fan_out: 11
+- path: src/proxym/domain/handlers/setup_handler.py
+  lines: 172
+  classes: 4
+  methods: 14
+  cc_max: 7
+  inbound_deps: 1
+  exports:
+  - name: SetupChecklistSnapshot
+    type: class
+    cc_avg: 0.0
+  - name: SetupChecklistProjection
+    type: class
+    cc_avg: 3.0
+  - name: SetupCommandHandler
+    type: class
+    cc_avg: 2.5
+  - name: SetupQueryHandler
+    type: class
+    cc_avg: 1.5
+  - name: get_setup_projection
+    type: function
+    cc: 3
+  - name: reset_setup_projection
+    type: function
+    cc: 1
 - path: src/proxym/mcp/_tools_vallm.py
   lines: 341
   classes: 3
@@ -5087,6 +5326,17 @@ modules:
   - name: select_tools
     type: function
     cc: 5
+- path: src/proxym/dashboard/_events_sse.py
+  lines: 101
+  classes: 0
+  methods: 2
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: events_stream
+    type: function
+    cc: 2
+    fan_out: 17
 - path: src/proxym/dashboard/components/human/HumanTaskBoard.jsx
   lines: 34
   classes: 0
@@ -5117,16 +5367,6 @@ modules:
   - name: TasksBoard
     type: function
     cc: 5
-- path: src/proxym/dashboard/components/tasks/TasksViewControls.jsx
-  lines: 67
-  classes: 0
-  methods: 1
-  cc_max: 5
-  inbound_deps: 0
-  exports:
-  - name: TasksViewControls
-    type: function
-    cc: 5
 - path: src/proxym/dashboard/components/tools/DispatchActions.jsx
   lines: 46
   classes: 0
@@ -5137,6 +5377,39 @@ modules:
   - name: DispatchActions
     type: function
     cc: 5
+- path: src/proxym/domain/bus.py
+  lines: 154
+  classes: 4
+  methods: 6
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: Command
+    type: class
+    cc_avg: 0.0
+  - name: Query
+    type: class
+    cc_avg: 0.0
+  - name: CommandBus
+    type: class
+    cc_avg: 2.7
+    methods:
+    - name: dispatch
+      cc: 5
+      fan_out: 10
+  - name: QueryBus
+    type: class
+    cc_avg: 2.3
+- path: src/proxym/domain/handlers/task_handler.py
+  lines: 116
+  classes: 1
+  methods: 5
+  cc_max: 5
+  inbound_deps: 0
+  exports:
+  - name: TaskCommandHandler
+    type: class
+    cc_avg: 2.8
 - path: src/proxym/mcp/router.py
   lines: 95
   classes: 1
@@ -5268,17 +5541,6 @@ modules:
   - name: list_tools
     type: function
     cc: 4
-- path: src/proxym/dashboard/_events_sse.py
-  lines: 101
-  classes: 0
-  methods: 2
-  cc_max: 4
-  inbound_deps: 0
-  exports:
-  - name: events_stream
-    type: function
-    cc: 2
-    fan_out: 17
 - path: src/proxym/dashboard/_projects_api.py
   lines: 237
   classes: 3
@@ -5443,25 +5705,6 @@ modules:
   methods: 1
   cc_max: 4
   inbound_deps: 3
-- path: src/proxym/domain/bus.py
-  lines: 145
-  classes: 4
-  methods: 6
-  cc_max: 4
-  inbound_deps: 0
-  exports:
-  - name: Command
-    type: class
-    cc_avg: 0.0
-  - name: Query
-    type: class
-    cc_avg: 0.0
-  - name: CommandBus
-    type: class
-    cc_avg: 2.3
-  - name: QueryBus
-    type: class
-    cc_avg: 2.0
 - path: src/proxym/mcp/_tools_tickets.py
   lines: 198
   classes: 3
@@ -5666,6 +5909,25 @@ modules:
     type: function
     cc: 2
   - name: bind_tool
+    type: function
+    cc: 2
+- path: src/proxym/dashboard/_setup_api.py
+  lines: 63
+  classes: 1
+  methods: 5
+  cc_max: 3
+  inbound_deps: 0
+  exports:
+  - name: ToggleSetupStepReq
+    type: class
+    cc_avg: 0.0
+  - name: get_setup_state
+    type: function
+    cc: 1
+  - name: toggle_setup_step
+    type: function
+    cc: 3
+  - name: reset_setup
     type: function
     cc: 2
 - path: src/proxym/dashboard/api.js
@@ -5927,11 +6189,11 @@ modules:
   cc_max: 2
   inbound_deps: 2
 - path: src/proxym/domain/setup.py
-  lines: 94
+  lines: 128
   classes: 0
   methods: 4
   cc_max: 2
-  inbound_deps: 4
+  inbound_deps: 8
   exports:
   - name: get_event_store
     type: function
@@ -5939,6 +6201,7 @@ modules:
   - name: get_command_bus
     type: function
     cc: 2
+    fan_out: 10
   - name: get_query_bus
     type: function
     cc: 2
@@ -6383,7 +6646,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/dashboard/__init__.py
-  lines: 37
+  lines: 39
   classes: 0
   methods: 0
   cc_max: 0
@@ -6419,7 +6682,7 @@ modules:
   cc_max: 0
   inbound_deps: 0
 - path: src/proxym/domain/commands/__init__.py
-  lines: 23
+  lines: 29
   classes: 0
   methods: 0
   cc_max: 0
@@ -6443,6 +6706,19 @@ modules:
   - name: ScanDirectoryCommand
     type: class
     cc_avg: 0.0
+- path: src/proxym/domain/commands/setup_commands.py
+  lines: 22
+  classes: 2
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: ToggleSetupStepCommand
+    type: class
+    cc_avg: 0.0
+  - name: ResetSetupChecklistCommand
+    type: class
+    cc_avg: 0.0
 - path: src/proxym/domain/commands/task_commands.py
   lines: 39
   classes: 3
@@ -6460,7 +6736,7 @@ modules:
     type: class
     cc_avg: 0.0
 - path: src/proxym/domain/handlers/__init__.py
-  lines: 11
+  lines: 13
   classes: 0
   methods: 0
   cc_max: 0
@@ -6485,6 +6761,16 @@ modules:
     type: class
     cc_avg: 0.0
   - name: GetProjectTicketsQuery
+    type: class
+    cc_avg: 0.0
+- path: src/proxym/domain/queries/setup_queries.py
+  lines: 14
+  classes: 1
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: GetSetupChecklistQuery
     type: class
     cc_avg: 0.0
 - path: src/proxym/mcp/__init__.py
@@ -6535,23 +6821,26 @@ hotspots:
   fan_out: 56
   note: Orchestrates 56 calls
 - name: TasksPanel
-  fan_out: 45
-  note: Orchestrates 45 calls
+  fan_out: 46
+  note: Orchestrates 46 calls
+- name: useDashboardData
+  fan_out: 44
+  note: Orchestrates 44 calls
 - name: EnvironmentsPanel
   fan_out: 42
   note: Orchestrates 42 calls
-- name: useDashboardData
-  fan_out: 39
-  note: Orchestrates 39 calls
+- name: SetupPanel
+  fan_out: 36
+  note: Orchestrates 36 calls
+- name: create_ticket
+  fan_out: 31
+  note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
 - name: ProjectFormUnified
   fan_out: 31
   note: Orchestrates 31 calls
-- name: create_ticket
-  fan_out: 29
-  note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - name: run_all_tests
   fan_out: 28
   note: Run all diagnostic tests and return comprehensive status.
@@ -6559,9 +6848,6 @@ hotspots:
   fan_out: 27
   note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
     \  X"
-- name: QuickTaskCreator
-  fan_out: 27
-  note: Orchestrates 27 calls
 refactoring:
   priorities:
   - action: Split enrich_project (CC=28 → target CC<10)
@@ -6608,7 +6894,7 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TasksPanel (CC=120 → target CC<10)
+  - action: Split TasksPanel (CC=129 → target CC<10)
     impact: high
     effort: low
     module: tasks.jsx
@@ -6641,7 +6927,7 @@ evolution:
   lines: 51944
   note: Automated analysis
 - date: '2026-03-24'
-  cc_avg: 4.5
-  critical: 177
-  lines: 55288
+  cc_avg: 4.6
+  critical: 203
+  lines: 56569
   note: Automated analysis

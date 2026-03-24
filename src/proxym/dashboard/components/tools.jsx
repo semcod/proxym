@@ -188,26 +188,25 @@ function useTools() {
 
   // SSE: subscribe to domain events for real-time tool/job updates
   useEffect(() => {
-    const apiUrl = window.APP_CONFIG?.api_url || "http://localhost:4000";
-    const apiKey = window.APP_CONFIG?.api_key || "sk-proxy-local-dev";
-    let es;
-    try {
-      es = new EventSource(`${apiUrl}/dashboard/events/stream?token=${encodeURIComponent(apiKey)}`);
-      es.onmessage = (evt) => {
-        try {
-          const event = JSON.parse(evt.data);
-          const toolEvents = [
-            "JobDispatched", "JobCompleted", "JobFailed",
-            "TaskAssigned", "TaskCompleted", "TaskFailed",
-          ];
-          if (toolEvents.includes(event.event_type)) {
-            refresh();
-          }
-        } catch (_) { /* ignore parse errors */ }
-      };
-      es.onerror = () => {};
-    } catch (_) { /* SSE not available */ }
-    return () => { if (es) es.close(); };
+    // Use shared SSE service to avoid connection limits
+    if (!globalThis.SSEService) {
+      console.warn("SSEService not available");
+      return;
+    }
+    
+    const toolEvents = new Set([
+      "JobDispatched", "JobCompleted", "JobFailed",
+      "TaskAssigned", "TaskCompleted", "TaskFailed",
+    ]);
+    const unsubscribe = globalThis.SSEService.subscribe(
+      "ToolsPanel",
+      toolEvents,
+      () => {
+        refresh();
+      }
+    );
+    
+    return unsubscribe;
   }, [refresh]);
 
   return { tools, queue, jobs, loading, refresh };

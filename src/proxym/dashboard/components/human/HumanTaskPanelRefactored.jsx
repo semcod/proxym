@@ -11,13 +11,21 @@ import HumanViewControls from './HumanViewControls';
 import QuickTaskCreator from '../QuickTaskCreator';
 import QueueBar from '../QueueBar';
 
-function HumanTaskPanelRefactored() {
+function HumanTaskPanelRefactored({
+  viewMode: viewModeProp, setViewMode: setViewModeProp,
+  filterStatus: filterStatusProp, setFilterStatus: setFilterStatusProp,
+} = {}) {
   // Custom hook for data
   const { tasks, projects, sprints, queue, jobs, tools, loading, refresh } = useHumanTasks();
   
-  // State management
-  const [view, setView] = useState("board");
-  const [filterStatus, setFilterStatus] = useState("");
+  // Use URL-backed props when available, fall back to local state
+  const [localView, setLocalView] = useState("table");
+  const [localFilterStatus, setLocalFilterStatus] = useState("");
+
+  const view = viewModeProp || localView;
+  const setView = setViewModeProp || setLocalView;
+  const filterStatus = filterStatusProp !== undefined ? filterStatusProp : localFilterStatus;
+  const setFilterStatus = setFilterStatusProp || setLocalFilterStatus;
 
   // Computed values
   const filtered = useMemo(() => {
@@ -53,13 +61,8 @@ function HumanTaskPanelRefactored() {
     refresh();
   };
 
-  const handleViewChange = (newView) => {
-    setView(newView);
-  };
-
-  const handleFilterChange = (newStatus) => {
-    setFilterStatus(newStatus);
-  };
+  const handleViewChange = (newView) => setView(newView);
+  const handleFilterChange = (newStatus) => setFilterStatus(newStatus);
 
   return (
     <div className="space-y-4">

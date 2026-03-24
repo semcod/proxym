@@ -4,9 +4,13 @@ import React from 'react';
 function TasksViewControls({ 
   view, 
   filterStatus, 
+  filterAgent,
+  searchQuery,
   filteredCount, 
   onViewChange, 
   onFilterChange, 
+  onFilterAgentChange,
+  onSearchChange,
   onRefresh 
 }) {
   const TICKET_STATUSES = ["backlog", "todo", "in_progress", "in_review", "done", "cancelled"];
@@ -40,6 +44,27 @@ function TasksViewControls({
             Table
           </button>
         </div>
+        {onSearchChange && (
+          <input
+            type="text"
+            value={searchQuery || ""}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search keywords, IDs, tags..."
+            className="text-xs px-3 py-1 border rounded w-56 text-gray-700"
+          />
+        )}
+        {onFilterAgentChange && (
+          <select value={filterAgent || ""} onChange={e => onFilterAgentChange(e.target.value)}
+            className={`text-xs px-2 py-1 border rounded font-medium ${
+              filterAgent === "human" ? "border-amber-300 bg-amber-50 text-amber-700" :
+              filterAgent === "auto" ? "border-indigo-300 bg-indigo-50 text-indigo-700" :
+              "text-gray-600"
+            }`}>
+            <option value="">All tasks</option>
+            <option value="auto">🤖 Automated</option>
+            <option value="human">👤 Human</option>
+          </select>
+        )}
         <select 
           value={filterStatus} 
           onChange={e => onFilterChange(e.target.value)}
