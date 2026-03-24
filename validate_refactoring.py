@@ -7,6 +7,7 @@ import os
 # Add parent directory to path to import utils
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+from utils.main import create_validation_main
 from utils.validation_common import (
     validate_jsx_component,
     count_complexity,
@@ -14,12 +15,11 @@ from utils.validation_common import (
     print_complexity_analysis,
     print_summary_footer,
     run_validation,
-    run_validation_main,
 )
 
 def main():
     """Validate main refactoring."""
-    return run_validation_main(
+    return create_validation_main(
         title="Main Refactoring",
         components={
             'TicketsPanelRefactored.jsx': ['TicketsPanelRefactored'],

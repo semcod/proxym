@@ -79,23 +79,11 @@ def _cmd_list(args, endpoint: str, item_name: str, columns: list, widths: list, 
 
 def cmd_sessions_list(args):
     """List active agent sessions."""
-    _cmd_list(
-        args,
-        "/v1/sessions",
-        "sessions",
-        ["id", "project_id", "age_seconds", "idle_seconds", "history_length"],
-        [20, 25, 12, 12, 14],
-        "No active sessions."
-    )
+    from proxym.cli.utils.cmd_sessions_list import cmd_sessions_list as _cmd_sessions_list
+    _cmd_sessions_list(args)
 
 
 def cmd_mcp_servers(args):
     """List registered MCP servers."""
-    _cmd_list(
-        args,
-        "/v1/mcp/servers",
-        "servers",
-        ["name", "url", "transport", "enabled", "priority"],
-        [20, 40, 10, 8, 8],
-        "No MCP servers registered."
-    )
+    from proxym.cli.utils.cmd_sessions_list import cmd_mcp_servers as _cmd_mcp_servers
+    _cmd_mcp_servers(args)

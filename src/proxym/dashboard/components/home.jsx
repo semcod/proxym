@@ -1,6 +1,18 @@
 // components/home.jsx — HomeTab: Quick Action bar, health/budget/queue cards, recent activity.
 // Depends on: React (useState, useEffect, useCallback), Card, StatusBadge, CostBar, get, post
 
+const QUICK_DO_SURFACE_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+
+const QUICK_DO_CONTROL_STYLE = {
+  backgroundColor: "var(--dashboard-surface)",
+  borderColor: "var(--dashboard-border)",
+  color: "var(--dashboard-text)",
+};
+
 // ── useQuickDo — shared submit logic ─────────────────────────
 
 function useQuickDo({ projectId, onCreated }) {
@@ -52,10 +64,17 @@ function QuickDoCompact({ projectId, onCreated }) {
   const q = useQuickDo({ projectId, onCreated });
   return (
     <div className="flex gap-2 items-center">
-      <input value={q.task} onChange={e => q.setTask(e.target.value)} onKeyDown={q.onKey}
-        placeholder="Quick task..." className="flex-1 px-3 py-1.5 border rounded text-sm" />
+      <input
+        value={q.task}
+        onChange={e => q.setTask(e.target.value)}
+        onKeyDown={q.onKey}
+        placeholder="Quick task..."
+        className="flex-1 px-3 py-1.5 border rounded text-sm"
+        style={QUICK_DO_CONTROL_STYLE}
+      />
       <select value={q.tool} onChange={e => q.setTool(e.target.value)}
-        className="px-2 py-1.5 border rounded text-sm text-gray-600">
+        className="px-2 py-1.5 border rounded text-sm text-gray-600"
+        style={QUICK_DO_CONTROL_STYLE}>
         <option value="auto">Auto</option>
         <option value="aider">Aider</option>
         <option value="claude-code">Claude Code</option>
@@ -77,14 +96,24 @@ function QuickDo({ projectId, onCreated, compact }) {
 
   const q = useQuickDo({ projectId, onCreated });
   return (
-    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5">
+    <div className="bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200 rounded-xl p-5" style={QUICK_DO_SURFACE_STYLE}>
       <h3 className="text-sm font-semibold text-blue-900 mb-3">Quick Action</h3>
       <div className="flex gap-3 items-center">
-        <input value={q.task} onChange={e => q.setTask(e.target.value)} onKeyDown={q.onKey}
+        <input
+          value={q.task}
+          onChange={e => q.setTask(e.target.value)}
+          onKeyDown={q.onKey}
           placeholder="What to do?  e.g. fix crash in /health endpoint"
-          className="flex-1 px-4 py-2.5 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none" autoFocus />
-        <select value={q.tool} onChange={e => q.setTool(e.target.value)}
-          className="px-3 py-2.5 border border-blue-200 rounded-lg text-sm text-gray-600">
+          className="flex-1 px-4 py-2.5 border border-blue-200 rounded-lg text-sm focus:ring-2 focus:ring-blue-300 focus:outline-none"
+          style={QUICK_DO_CONTROL_STYLE}
+          autoFocus
+        />
+        <select
+          value={q.tool}
+          onChange={e => q.setTool(e.target.value)}
+          className="px-3 py-2.5 border border-blue-200 rounded-lg text-sm text-gray-600"
+          style={QUICK_DO_CONTROL_STYLE}
+        >
           <option value="auto">Tool: Auto</option>
           <option value="aider">Aider</option>
           <option value="claude-code">Claude Code</option>

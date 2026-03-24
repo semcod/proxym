@@ -20,3 +20,27 @@ def cmd_list_items(args, endpoint: str, item_name: str, columns: list[str], widt
 
     print_table(items, columns, widths)
     print()
+
+
+def cmd_sessions_list(args):
+    """List active agent sessions."""
+    cmd_list_items(
+        args,
+        "/v1/sessions",
+        "sessions",
+        ["id", "project_id", "age_seconds", "idle_seconds", "history_length"],
+        [20, 25, 12, 12, 14],
+        "No active sessions."
+    )
+
+
+def cmd_mcp_servers(args):
+    """List registered MCP servers."""
+    cmd_list_items(
+        args,
+        "/v1/mcp/servers",
+        "servers",
+        ["name", "url", "transport", "enabled", "priority"],
+        [20, 40, 10, 8, 8],
+        "No MCP servers registered."
+    )
