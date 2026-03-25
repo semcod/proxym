@@ -10,20 +10,6 @@ import subprocess
 import json
 import time
 from typing import Optional
-from unittest.mock import patch
-
-
-@pytest.fixture(autouse=True, scope="module")
-def setup_api_keys():
-    """Set mock API keys for NLP tests."""
-    env_vars = {
-        "OPENROUTER_API_KEY": "sk-or-test",
-        "OPENAI_API_KEY": "sk-openai-test",
-        "ANTHROPIC_API_KEY": "sk-ant-test",
-        "AI_PROXY_MASTER_KEY": "sk-test-nlp",
-    }
-    with patch.dict(os.environ, env_vars, clear=False):
-        yield
 
 
 class TestNLPCommandsE2E:
@@ -32,13 +18,26 @@ class TestNLPCommandsE2E:
     @staticmethod
     def run_nlp_command(prompt: str, timeout: int = 30) -> tuple[bool, str, float]:
         """Run NLP command and return (success, output, duration_ms)."""
+        import os
         start = time.time()
+        # Set up environment with mock API keys
+        env = os.environ.copy()
+        env.update({
+            "OPENROUTER_API_KEY": "sk-or-test",
+            "OPENAI_API_KEY": "sk-openai-test",
+            "ANTHROPIC_API_KEY": "sk-ant-test",
+            "AI_PROXY_MASTER_KEY": "sk-test-nlp",
+            "GOOGLE_AI_KEY": "AI-test",
+            "DEEPSEEK_API_KEY": "sk-ds-test",
+            "GROQ_API_KEY": "gsk-test",
+        })
         try:
             result = subprocess.run(
                 ["proxym", "chat", prompt, "--cli-mode"],
                 capture_output=True,
                 text=True,
-                timeout=timeout
+                timeout=timeout,
+                env=env
             )
             duration = (time.time() - start) * 1000
             success = result.returncode == 0 and "proxym" in result.stdout

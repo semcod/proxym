@@ -148,10 +148,12 @@ class TestCQRSBus:
         projects = r.json()
         assert isinstance(projects, list)
 
-    def test_list_projects_seeds_active_workspace(self, client, monkeypatch, tmp_path):
+    def test_list_projects_seeds_active_workspace(self, monkeypatch, tmp_path):
         """GET /dashboard/projects should include the active workspace even when registry is empty."""
         from proxym.dashboard import _projects_api as projects_api
         from proxym.projects import ProjectRegistry
+        from proxym.main import app
+        from starlette.testclient import TestClient
 
         # Reset ProjectRegistry singleton completely
         ProjectRegistry._instance = None
@@ -181,11 +183,13 @@ class TestCQRSBus:
         projects_api._registry = None
         ProjectRegistry._instance = None
 
-        r = client.get("/dashboard/projects")
-        assert r.status_code == 200
-        projects = r.json()
-        assert isinstance(projects, list)
-        assert any(p["name"] == workspace_root.name for p in projects)
+        # Use fresh TestClient to ensure proper isolation
+        with TestClient(app) as client:
+            r = client.get("/dashboard/projects")
+            assert r.status_code == 200
+            projects = r.json()
+            assert isinstance(projects, list)
+            assert any(p["name"] == workspace_root.name for p in projects)
 
     def test_get_project_through_bus(self, client):
         """GET /dashboard/projects/{id} delegates to QueryBus."""

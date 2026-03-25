@@ -1,12 +1,12 @@
 format: evolution-toon-yaml
 timestamp: '2026-03-25'
 stats:
-  total_funcs: 2348
-  total_files: 252
+  total_funcs: 2378
+  total_files: 254
   avg_cc: 4.6
   max_cc: 129
-  high_cc_count: 125
-  critical_count: 243
+  high_cc_count: 126
+  critical_count: 245
 refactoring:
   action_count: 23
   actions:
@@ -100,11 +100,11 @@ metrics_target:
     current: 129
     target: 20
   god_modules:
-    current: 9
+    current: 10
     target: 0
   high_cc:
-    current: 125
-    target: 62
+    current: 126
+    target: 63
   hub_types:
     current: 0
     target: 0
