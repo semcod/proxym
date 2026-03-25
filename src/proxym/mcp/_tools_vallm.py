@@ -196,34 +196,55 @@ async def tool_validate_code(req: ValidateCodeReq) -> dict[str, Any]:
 def _get_validator_map(req: ValidateCodeReq) -> dict:
     """Build a map of validator name → instance."""
     validators = {}
+    
+    # Clean environment to prevent VallmSettings validation errors
+    # vallm loads all env vars and proxym's vars cause "extra_forbidden" errors
+    import os
+    proxym_prefixes = ('proxym_', 'ai_proxy_', 'redis_', 'azure_', 'github_',
+                       'jira_', 'ollama_', 'watch_dir', 'max_context_', 'delta_',
+                       'monthly_budget_', 'daily_budget_', 'max_request_cost_',
+                       'dashboard_api_', 'default_proxy_', 'default_api_',
+                       'vscode_', 'open_webui_', 'dev_port', 'debug', 'hot_reload')
+    
+    # Store original env vars to restore later
+    original_env = {}
+    for key in list(os.environ.keys()):
+        if key.lower().startswith(proxym_prefixes) or key.startswith('PROXYM_'):
+            original_env[key] = os.environ.pop(key)
+    
     try:
-        from vallm.validators.syntax import SyntaxValidator
-        validators["syntax"] = SyntaxValidator()
-    except ImportError:
-        pass
-    try:
-        from vallm.validators.imports import ImportValidator
-        validators["imports"] = ImportValidator()
-    except ImportError:
-        pass
-    try:
-        from vallm.validators.security import SecurityValidator
-        validators["security"] = SecurityValidator()
-    except ImportError:
-        pass
-    try:
-        from vallm.validators.complexity import ComplexityValidator
-        validators["complexity"] = ComplexityValidator()
-    except ImportError:
-        pass
-    try:
-        from vallm.validators.regression import RegressionValidator
-        kwargs = {}
-        if req.test_dir:
-            kwargs["test_dir"] = req.test_dir
-        validators["regression"] = RegressionValidator(**kwargs)
-    except ImportError:
-        pass
+        try:
+            from vallm.validators.syntax import SyntaxValidator
+            validators["syntax"] = SyntaxValidator()
+        except ImportError:
+            pass
+        try:
+            from vallm.validators.imports import ImportValidator
+            validators["imports"] = ImportValidator()
+        except ImportError:
+            pass
+        try:
+            from vallm.validators.security import SecurityValidator
+            validators["security"] = SecurityValidator()
+        except ImportError:
+            pass
+        try:
+            from vallm.validators.complexity import ComplexityValidator
+            validators["complexity"] = ComplexityValidator()
+        except ImportError:
+            pass
+        try:
+            from vallm.validators.regression import RegressionValidator
+            kwargs = {}
+            if req.test_dir:
+                kwargs["test_dir"] = req.test_dir
+            validators["regression"] = RegressionValidator(**kwargs)
+        except ImportError:
+            pass
+    finally:
+        # Restore original environment
+        os.environ.update(original_env)
+    
     return validators
 
 
