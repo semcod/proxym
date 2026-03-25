@@ -212,7 +212,7 @@ class TestChatCompletions:
 
         assert r.status_code == 200
         model_id = r.headers.get("X-Model-Id")
-        assert model_id == "anthropic/haiku-4.5"
+        assert model_id == "google/gemini-2.5-flash"
 
     @patch("proxym.main.litellm.acompletion", new_callable=AsyncMock)
     def test_model_alias_premium(self, mock_completion, client):

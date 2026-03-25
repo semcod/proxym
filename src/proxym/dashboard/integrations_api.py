@@ -8,6 +8,13 @@ from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
 from proxym.dashboard.webhooks import WebhookManager
+from proxym.domain.events import (
+    WebhookDeleted,
+    WebhookRegistered,
+    WebhookTested,
+    WebhookUpdated,
+)
+from proxym.domain.setup import get_event_store
 
 router = APIRouter(prefix="/integrations", tags=["integrations"])
 
@@ -44,10 +51,17 @@ async def register_webhook(request: WebhookRegistration) -> WebhookInfo:
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=f"Unsupported system: {request.system}"
         )
-    
+
     manager = WebhookManager.get()
     manager.register_webhook(request.system, request.url)
-    
+
+    # Emit event for SSE notifications
+    store = get_event_store()
+    store.append(WebhookRegistered(
+        aggregate_id=request.system,
+        data={"system": request.system, "url": request.url}
+    ))
+
     return WebhookInfo(system=request.system, url=request.url)
 
 
@@ -60,8 +74,17 @@ async def delete_webhook(system: str) -> Dict[str, Any]:
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"No webhook registered for {system}"
         )
-    
+
+    url = manager._webhooks[system]
     del manager._webhooks[system]
+
+    # Emit event for SSE notifications
+    store = get_event_store()
+    store.append(WebhookDeleted(
+        aggregate_id=system,
+        data={"system": system, "url": url}
+    ))
+
     return {"message": f"Webhook for {system} deleted"}
 
 
@@ -90,6 +113,14 @@ async def test_webhook(system: str, url: str) -> Dict[str, Any]:
     try:
         manager = WebhookManager.get()
         await manager._send_webhook(url, test_payload, system)
+
+        # Emit event for SSE notifications
+        store = get_event_store()
+        store.append(WebhookTested(
+            aggregate_id=system,
+            data={"system": system, "url": url, "success": True}
+        ))
+
         return {"message": f"Test webhook sent to {system}", "status": "success"}
     except Exception as exc:
         raise HTTPException(

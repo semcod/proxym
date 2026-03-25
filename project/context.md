@@ -2,505 +2,662 @@
 
 ## Overview
 
-- **Project**: proxy
-- **Language**: python
-- **Files**: 249
-- **Lines**: 62653
-- **Functions**: 2218
-- **Classes**: 224
-- **Avg CC**: 4.6
-- **Critical (CC≥10)**: 230
+- **Project**: /home/tom/github/wronai/proxy
+- **Primary Language**: python
+- **Languages**: python: 205, javascript: 85, shell: 13, typescript: 5
+- **Analysis Mode**: static
+- **Total Functions**: 2394
+- **Total Classes**: 244
+- **Modules**: 308
+- **Entry Points**: 1906
+
+## Architecture by Module
+
+### src.proxym.dashboard.components.tasks
+- **Functions**: 131
+- **File**: `tasks.jsx`
+
+### src.proxym.dashboard.components.tickets
+- **Functions**: 110
+- **File**: `tickets.jsx`
+
+### src.proxym.dashboard.components.projects
+- **Functions**: 83
+- **File**: `projects.jsx`
+
+### src.proxym.dashboard.hooks.useDashboardData
+- **Functions**: 79
+- **File**: `useDashboardData.js`
+
+### htmlcov.coverage_html_cb_dd2e7eb5
+- **Functions**: 77
+- **File**: `coverage_html_cb_dd2e7eb5.js`
+
+### src.proxym.dashboard.components.home
+- **Functions**: 41
+- **File**: `home.jsx`
+
+### src.proxym.dashboard.components.integrations
+- **Functions**: 41
+- **File**: `integrations.jsx`
+
+### src.proxym.external.providers
+- **Functions**: 40
+- **Classes**: 6
+- **File**: `providers.py`
+
+### src.proxym.dashboard.components.tickets.TicketsPanelRefactored
+- **Functions**: 39
+- **File**: `TicketsPanelRefactored.jsx`
+
+### src.proxym.dashboard.users._git_support
+- **Functions**: 35
+- **Classes**: 1
+- **File**: `_git_support.py`
+
+### src.proxym.dashboard.components.vms
+- **Functions**: 35
+- **File**: `vms.jsx`
+
+### src.proxym.dashboard.components.setup
+- **Functions**: 35
+- **File**: `setup.jsx`
+
+### src.proxym.dashboard.tickets._manager
+- **Functions**: 34
+- **Classes**: 1
+- **File**: `_manager.py`
+
+### src.proxym.dashboard._environments_api
+- **Functions**: 33
+- **Classes**: 6
+- **File**: `_environments_api.py`
+
+### src.proxym.dashboard.components.voice_engine
+- **Functions**: 31
+- **File**: `voice_engine.jsx`
+
+### src.proxym.dashboard.components.environments
+- **Functions**: 31
+- **File**: `environments.jsx`
+
+### src.proxym.dashboard.components.voice
+- **Functions**: 30
+- **File**: `voice.jsx`
+
+### src.proxym.dashboard.tickets.TicketManagerRefactored
+- **Functions**: 26
+- **Classes**: 4
+- **File**: `TicketManagerRefactored.py`
+
+### src.proxym.ctl
+- **Functions**: 25
+- **File**: `ctl.py`
+
+### examples.todo-app-ts.verify
+- **Functions**: 25
+- **File**: `verify.sh`
+
+## Key Entry Points
+
+Main execution flows into the system:
+
+### src.proxym.api.diagnostics.run_all_tests
+> Run all diagnostic tests and return comprehensive status.
+- **Calls**: router.get, enumerate, sum, src.proxym.api._diag_vscode.check_vscode_status, src.proxym.api._diag_proxy.check_llm_proxy, src.proxym.api._diag_roo.check_roo_cline_config, src.proxym.api._diag_vscode.check_extensions, src.proxym.api._diag_providers.check_providers_config
 
-## Architecture
+### src.proxym.cli._groups.multi_ctl.compare_cmd
+> A/B test: send same task to multiple tools and compare results.
 
-### docs/open-webui-tools/ (1 files, 90L, 9 functions)
+
+Examples:
+  proxym compare "add cache to API" --on my-project --tools aider,claude-
+- **Calls**: click.command, click.argument, click.option, click.option, click.option, click.option, click.option, src.proxym.cli._client.make_client
 
-- `proxym_tools.py` — 90L, 9 methods, CC↑1
+### src.proxym.dashboard.components.tickets.TicketsPanel
+- **Calls**: src.proxym.dashboard.components.tickets.useTickets, src.proxym.dashboard.components.tickets.useState, src.proxym.dashboard.components.tickets.Set, src.proxym.dashboard.components.tickets.useCallback, src.proxym.dashboard.components.tickets.setSelectedTicketDetails, src.proxym.dashboard.components.tickets.setSelectedTicketError, src.proxym.dashboard.components.tickets.setSelectedTicketLoading, src.proxym.dashboard.components.tickets.get
 
-### frontend/ (2 files, 135L, 13 functions)
+### src.proxym.cli._groups.multi_ctl.batch_cmd
+> Execute multiple tasks from a YAML file.
 
-- `dashboard-sse-service.js` — 129L, 13 methods, CC↑9
-- `proxym-dashboard.jsx` — 6L, 0 methods, CC↑0
+
+YAML format:
+  - task: "Create calculator.py"
+    project: calculator
+    tool: aider
+    type: feature
+  
+- **Calls**: click.command, click.argument, click.option, click.option, click.option, click.option, src.proxym.cli._client.make_client, click.echo
 
-### htmlcov/ (1 files, 735L, 65 functions)
+### src.proxym.cli._groups.tools_ctl.tools_dispatch
+> Dispatch a tool to work on a ticket.
 
-- `coverage_html_cb_dd2e7eb5.js` — 735L, 65 methods, CC↑21
+
+Tool and project-dir are auto-resolved from ticket/project if omitted.
+Examples:
+  proxym tools dispatch TKT-X
+- **Calls**: tools.command, click.argument, click.option, click.option, click.option, click.option, click.option, click.option
 
-### root/ (1 files, 21L, 0 functions)
+### src.proxym.dashboard.hooks.useDashboardData.useDashboardData
+- **Calls**: src.proxym.dashboard.hooks.useDashboardData.replace, src.proxym.dashboard.hooks.useDashboardData.normalizeDashboardTab, src.proxym.dashboard.hooks.useDashboardData.getInitialRoute, src.proxym.dashboard.hooks.useDashboardData.getUrlParams, src.proxym.dashboard.hooks.useDashboardData.useState, src.proxym.dashboard.hooks.useDashboardData.normalizeDashboardAction, src.proxym.dashboard.hooks.useDashboardData.normalizeDashboardContext, src.proxym.dashboard.hooks.useDashboardData.useRef
 
-- `project.sh` — 21L, 0 methods, CC↑0
+### src.proxym.dashboard.components.tasks.TasksPanel
+- **Calls**: src.proxym.dashboard.components.tasks.useTasksData, src.proxym.dashboard.components.tasks.useState, src.proxym.dashboard.components.tasks.Set, src.proxym.dashboard.components.tasks.useMemo, src.proxym.dashboard.components.tasks.filter, src.proxym.dashboard.components.tasks._isHumanTicket, src.proxym.dashboard.components.tasks.trim, src.proxym.dashboard.components.tasks.toLowerCase
 
-### scripts/ (9 files, 1396L, 26 functions)
+### src.proxym.cli._groups.do_ctl.do_cmd
+> One command to rule them all.
 
-- `seed_sprint8.py` — 229L, 1 methods, CC↑10
-- `fix_corrupted_db.py` — 68L, 1 methods, CC↑7
-- `proxym-voice-chat.py` — 73L, 3 methods, CC↑5
-- `check_dashboard.sh` — 126L, 8 methods, CC↑0
-- `evaluate_llm_work.sh` — 169L, 2 methods, CC↑0
-- _4 more files_
+
+Examples:
+  proxym do "fix crash in /health endpoint"
+  proxym do "refactor panel.jsx" --on proxym --with claude-code
+- **Calls**: click.command, click.argument, click.option, click.option, click.option, click.option, click.option, click.option
 
-### services/vscode/ (1 files, 369L, 1 functions)
+### src.proxym.dashboard.components.environments.EnvironmentsPanel
+- **Calls**: src.proxym.dashboard.components.environments.useState, src.proxym.dashboard.components.environments.useMemo, src.proxym.dashboard.components.environments.fromEntries, src.proxym.dashboard.components.environments.map, src.proxym.dashboard.components.environments.useCallback, src.proxym.dashboard.components.environments.setLoading, src.proxym.dashboard.components.environments.setError, src.proxym.dashboard.components.environments.all
 
-- `entrypoint.sh` — 369L, 1 methods, CC↑0
+### src.proxym.ctl.autofix_cmd
+> Create a fix ticket from a failed job's error output and dispatch it.
 
-### src/proxym/ (6 files, 1236L, 39 functions)
+
+Reads the error from the last execution, creates a new ticket with
+the origin
+- **Calls**: cli.command, click.argument, click.option, click.option, src.proxym.ctl._make_args, src.proxym.cli._client.make_client, last_exec.get, last_exec.get
+
+### src.proxym.api.completions.chat_completions
+> OpenAI-compatible chat completions with intelligent routing.
 
-- `ctl.py` — 548L, 25 methods, CC↑16
-- `main.py` — 261L, 2 methods, CC↑15
-- `storage.py` — 153L, 7 methods, CC↑6
-- `project_config.py` — 84L, 2 methods, CC↑5
-- `config.py` — 187L, 3 methods, CC↑4
-- _1 more files_
-
-### src/proxym/accounts/ (1 files, 398L, 20 functions)
-
-- `__init__.py` — 398L, 20 methods, CC↑15
-
-### src/proxym/api/ (18 files, 2686L, 114 functions)
-
-- `_diag_agent.py` — 230L, 5 methods, CC↑14
-- `_diag_vscode.py` — 143L, 2 methods, CC↑14
-- `_diag_roo.py` — 121L, 4 methods, CC↑13
-- `completions.py` — 261L, 12 methods, CC↑13
-- `_diag_providers.py` — 57L, 1 methods, CC↑12
-- _13 more files_
-
-### src/proxym/cache/ (1 files, 333L, 10 functions)
-
-- `__init__.py` — 333L, 10 methods, CC↑9
-
-### src/proxym/cli/ (16 files, 2319L, 109 functions)
-
-- `tickets.py` — 450L, 16 methods, CC↑23
-- `smart_defaults.py` — 146L, 6 methods, CC↑13
-- `diagnostics.py` — 148L, 7 methods, CC↑11
-- `observability.py` — 147L, 6 methods, CC↑10
-- `_client.py` — 47L, 4 methods, CC↑9
-- _11 more files_
-
-### src/proxym/cli/_groups/ (14 files, 2077L, 84 functions)
-
-- `do_ctl.py` — 330L, 11 methods, CC↑26
-- `multi_ctl.py` — 308L, 4 methods, CC↑25
-- `tools_ctl.py` — 324L, 8 methods, CC↑22
-- `tickets_ctl.py` — 333L, 15 methods, CC↑15
-- `projects_ctl.py` — 286L, 11 methods, CC↑10
-- _9 more files_
-
-### src/proxym/cli/utils/ (1 files, 46L, 3 functions)
-
-- `cmd_sessions_list.py` — 46L, 3 methods, CC↑3
-
-### src/proxym/context/ (5 files, 607L, 23 functions)
-
-- `detector.py` — 202L, 8 methods, CC↑9
-- `session.py` — 247L, 12 methods, CC↑7
-- `tool_selector.py` — 101L, 2 methods, CC↑5
-- `_context.py` — 33L, 1 methods, CC↑3
-- `__init__.py` — 24L, 0 methods, CC↑0
-
-### src/proxym/dashboard/ (18 files, 3316L, 165 functions)
-
-- `panel.jsx` — 119L, 7 methods, CC↑20
-- `orchestrator.py` — 371L, 16 methods, CC↑16
-- `_environments_api.py` — 460L, 33 methods, CC↑13
-- `_system.py` — 156L, 4 methods, CC↑13
-- `_vms.py` — 228L, 12 methods, CC↑12
-- _13 more files_
-
-### src/proxym/dashboard/components/ (22 files, 9057L, 615 functions)
-
-- `projects.jsx` — 1138L, 74 methods, CC↑129
-- `tasks.jsx` — 1697L, 110 methods, CC↑129
-- `tickets.jsx` — 1500L, 94 methods, CC↑94
-- `human.jsx` — 366L, 18 methods, CC↑65
-- `environments.jsx` — 611L, 30 methods, CC↑59
-- _17 more files_
-
-### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
-
-- `DiagConfig.jsx` — 59L, 4 methods, CC↑29
-- `DiagExtensions.jsx` — 51L, 3 methods, CC↑20
-- `DiagAgent.jsx` — 51L, 3 methods, CC↑11
-- `DiagInfrastructure.jsx` — 28L, 2 methods, CC↑10
-- `helpers.jsx` — 22L, 4 methods, CC↑4
-
-### src/proxym/dashboard/components/human/ (7 files, 268L, 19 functions)
-
-- `HumanTaskPanelRefactored.jsx` — 143L, 13 methods, CC↑15
-- `HumanTaskBoard.jsx` — 34L, 1 methods, CC↑5
-- `HumanTaskTable.jsx` — 17L, 1 methods, CC↑3
-- `HumanTaskList.jsx` — 24L, 1 methods, CC↑2
-- `HumanJobsList.jsx` — 9L, 1 methods, CC↑1
-- _2 more files_
-
-### src/proxym/dashboard/components/shared/ (6 files, 661L, 42 functions)
-
-- `EditableTicketTable.jsx` — 210L, 9 methods, CC↑29
-- `TableExport.jsx` — 134L, 16 methods, CC↑16
-- `ViewControls.jsx` — 103L, 3 methods, CC↑12
-- `ProjectExport.jsx` — 121L, 13 methods, CC↑9
-- `RecentJobsList.jsx` — 45L, 1 methods, CC↑2
-- _1 more files_
-
-### src/proxym/dashboard/components/shared/jobs/ (3 files, 68L, 5 functions)
-
-- `jobFormatters.js` — 37L, 2 methods, CC↑31
-- `JobRow.jsx` — 19L, 1 methods, CC↑4
-- `JobStatusBadge.jsx` — 12L, 2 methods, CC↑2
-
-### src/proxym/dashboard/components/tasks/ (6 files, 228L, 21 functions)
-
-- `TasksPanelRefactored.jsx` — 136L, 16 methods, CC↑39
-- `TasksBoard.jsx` — 34L, 1 methods, CC↑5
-- `TasksTable.jsx` — 17L, 1 methods, CC↑3
-- `TasksList.jsx` — 24L, 1 methods, CC↑2
-- `TasksRecentJobs.jsx` — 9L, 1 methods, CC↑1
-- _1 more files_
-
-### src/proxym/dashboard/components/tickets/ (5 files, 1014L, 47 functions)
-
-- `TicketsPanelRefactored.jsx` — 451L, 23 methods, CC↑31
-- `BulkOperations.jsx` — 157L, 7 methods, CC↑20
-- `TicketList.jsx` — 209L, 14 methods, CC↑12
-- `TicketFilters.jsx` — 151L, 2 methods, CC↑7
-- `TicketStats.jsx` — 46L, 1 methods, CC↑2
-
-### src/proxym/dashboard/components/tools/ (23 files, 1823L, 118 functions)
-
-- `JobDetailsPanel.jsx` — 225L, 15 methods, CC↑77
-- `ToolsJobQueue.jsx` — 164L, 8 methods, CC↑48
-- `ToolHealthPanelRefactored.jsx` — 197L, 16 methods, CC↑40
-- `JobRow.jsx` — 98L, 4 methods, CC↑35
-- `ToolCard.jsx` — 150L, 6 methods, CC↑26
-- _18 more files_
-
-### src/proxym/dashboard/hooks/ (1 files, 446L, 70 functions)
-
-- `useDashboardData.js` — 446L, 70 methods, CC↑28
-
-### src/proxym/dashboard/tickets/ (4 files, 1089L, 64 functions)
-
-- `_manager.py` — 508L, 34 methods, CC↑28
-- `_models.py` — 249L, 4 methods, CC↑12
-- `TicketManagerRefactored.py` — 296L, 26 methods, CC↑10
-- `__init__.py` — 36L, 0 methods, CC↑0
-
-### src/proxym/dashboard/tickets/utils/ (1 files, 25L, 1 functions)
-
-- `delete_ticket.py` — 25L, 1 methods, CC↑2
-
-### src/proxym/dashboard/tools/ (10 files, 1366L, 50 functions)
-
-- `_dispatch.py` — 223L, 4 methods, CC↑21
-- `_health.py` — 217L, 6 methods, CC↑21
-- `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
-- `_autofix.py` — 243L, 5 methods, CC↑12
-- `_queue.py` — 205L, 8 methods, CC↑12
-- _5 more files_
-
-### src/proxym/dashboard/tools/utils/ (3 files, 56L, 4 functions)
-
-- `_aider_install_fix.py` — 31L, 1 methods, CC↑4
-- `start_executor.py` — 24L, 3 methods, CC↑3
-- `__init__.py` — 1L, 0 methods, CC↑0
-
-### src/proxym/dashboard/users/ (8 files, 1223L, 69 functions)
-
-- `_git_support.py` — 637L, 35 methods, CC↑13
-- `_api.py` — 194L, 9 methods, CC↑8
-- `_manager.py` — 139L, 13 methods, CC↑7
-- `_git_sync.py` — 125L, 9 methods, CC↑6
-- `_permissions.py` — 29L, 2 methods, CC↑6
-- _3 more files_
-
-### src/proxym/dashboard/utils/ (6 files, 88L, 18 functions)
-
-- `formatters.js` — 34L, 12 methods, CC↑7
-- `delete_ticket.py` — 18L, 2 methods, CC↑3
-- `_delete_item.py` — 10L, 1 methods, CC↑2
-- `_emit_event.py` — 12L, 1 methods, CC↑2
-- `delete_milestone.py` — 13L, 2 methods, CC↑1
-- _1 more files_
-
-### src/proxym/domain/ (4 files, 745L, 25 functions)
-
-- `events.py` — 403L, 15 methods, CC↑15
-- `bus.py` — 154L, 6 methods, CC↑5
-- `setup.py` — 162L, 4 methods, CC↑2
-- `__init__.py` — 26L, 0 methods, CC↑0
-
-### src/proxym/domain/commands/ (5 files, 206L, 0 functions)
-
-- `__init__.py` — 39L, 0 methods, CC↑0
-- `project_commands.py` — 69L, 0 methods, CC↑0
-- `setup_commands.py` — 22L, 0 methods, CC↑0
-- `task_commands.py` — 39L, 0 methods, CC↑0
-- `user_commands.py` — 37L, 0 methods, CC↑0
-
-### src/proxym/domain/handlers/ (5 files, 844L, 43 functions)
-
-- `project_handler.py` — 362L, 12 methods, CC↑28
-- `setup_handler.py` — 172L, 14 methods, CC↑7
-- `task_handler.py` — 116L, 5 methods, CC↑5
-- `user_handler.py` — 175L, 12 methods, CC↑5
-- `__init__.py` — 19L, 0 methods, CC↑0
-
-### src/proxym/domain/queries/ (4 files, 99L, 0 functions)
-
-- `__init__.py` — 25L, 0 methods, CC↑0
-- `project_queries.py` — 29L, 0 methods, CC↑0
-- `setup_queries.py` — 14L, 0 methods, CC↑0
-- `user_queries.py` — 31L, 0 methods, CC↑0
-
-### src/proxym/mcp/ (11 files, 1334L, 47 functions)
-
-- `_tools_vallm.py` — 318L, 10 methods, CC↑7
-- `client.py` — 151L, 4 methods, CC↑6
-- `router.py` — 95L, 4 methods, CC↑5
-- `_tools_tickets.py` — 198L, 5 methods, CC↑4
-- `_tools_vm.py` — 194L, 7 methods, CC↑4
-- _6 more files_
-
-### src/proxym/middleware/ (1 files, 70L, 4 functions)
-
-- `__init__.py` — 70L, 4 methods, CC↑6
-
-### src/proxym/observability/ (4 files, 953L, 37 functions)
-
-- `repair_agent.py` — 341L, 9 methods, CC↑14
-- `__init__.py` — 308L, 8 methods, CC↑9
-- `watchdog.py` — 211L, 13 methods, CC↑7
-- `health_events.py` — 93L, 7 methods, CC↑6
-
-### src/proxym/projects/ (2 files, 360L, 19 functions)
-
-- `__init__.py` — 251L, 14 methods, CC↑10
-- `_enrichment.py` — 109L, 5 methods, CC↑7
-
-### src/proxym/providers/ (1 files, 561L, 9 functions)
-
-- `__init__.py` — 561L, 9 methods, CC↑25
-
-### src/proxym/router/ (2 files, 682L, 32 functions)
-
-- `__init__.py` — 352L, 13 methods, CC↑9
-- `strategy.py` — 330L, 19 methods, CC↑9
-
-### src/proxym/tools/ (8 files, 1402L, 48 functions)
-
-- `executor.py` — 487L, 22 methods, CC↑18
-- `startup.py` — 221L, 7 methods, CC↑18
-- `_registry.py` — 166L, 12 methods, CC↑10
-- `_instance.py` — 82L, 2 methods, CC↑9
-- `_definition.py` — 63L, 2 methods, CC↑5
-- _3 more files_
-
-### src/proxym/tools/adapters/ (14 files, 1134L, 27 functions)
-
-- `_llm_fallback.py` — 391L, 5 methods, CC↑18
-- `_base.py` — 195L, 5 methods, CC↑12
-- `_shell.py` — 102L, 2 methods, CC↑8
-- `_vscode.py` — 113L, 3 methods, CC↑7
-- `_aider.py` — 48L, 1 methods, CC↑5
-- _9 more files_
-
-### src/proxym/utils/ (3 files, 24L, 2 functions)
-
-- `messages.py` — 11L, 1 methods, CC↑4
-- `get_settings.py` — 12L, 1 methods, CC↑2
-- `__init__.py` — 1L, 0 methods, CC↑0
-
-### src/proxym/virt/ (13 files, 1590L, 70 functions)
-
-- `_config.py` — 94L, 1 methods, CC↑9
-- `_vm_config.py` — 220L, 7 methods, CC↑9
-- `browser_profiles.py` — 314L, 12 methods, CC↑9
-- `_lifecycle.py` — 236L, 12 methods, CC↑7
-- `_state.py` — 94L, 5 methods, CC↑7
-- _8 more files_
-
-### src/proxym/virt/profiles/ (1 files, 69L, 4 functions)
-
-- `__init__.py` — 69L, 4 methods, CC↑5
-
-### src/proxym/virt/utils/ (1 files, 27L, 3 functions)
-
-- `detect_chrome_profiles.py` — 27L, 3 methods, CC↑1
-
-### src/proxym/watch/ (2 files, 150L, 5 functions)
-
-- `__init__.py` — 146L, 5 methods, CC↑5
-- `client.py` — 4L, 0 methods, CC↑0
-
-### ~/github/src/components/ (2 files, 39L, 3 functions)
-
-- `Panel.js` — 21L, 3 methods, CC↑1
-- `Panel.tsx` — 18L, 0 methods, CC↑0
-
-## Key Exports
-
-- **MultiSelectSection** (function, CC=15) ⚠ split
-- **TicketTable** (function, CC=35) ⚠ split
-- **ProjectCard** (function, CC=28) ⚠ split
-- **ProjectFormUnified** (function, CC=129) ⚠ split
-- **environmentOptionsSource** (function, CC=17) ⚠ split
-- **toolOptionsSource** (function, CC=17) ⚠ split
-- **modelOptionsSource** (function, CC=17) ⚠ split
-- **userOptionsSource** (function, CC=17) ⚠ split
-- **toolOptions** (function, CC=17) ⚠ split
-- **modelOptions** (function, CC=23) ⚠ split
-- **ProjectsPanel** (function, CC=26) ⚠ split
-- **TableExport** (function, CC=16) ⚠ split
-- **useTasksData** (function, CC=16) ⚠ split
-- **TaskCardMeta** (function, CC=37) ⚠ split
-- **TaskJobBadge** (function, CC=25) ⚠ split
-- **TicketDispatchButton** (function, CC=24) ⚠ split
-- **TaskBulkEditBar** (function, CC=30) ⚠ split
-- **TaskTicketCard** (function, CC=18) ⚠ split
-- **QuickTaskCreator** (function, CC=31) ⚠ split
-- **TasksPanel** (function, CC=129) ⚠ split
-- **view** (function, CC=18) ⚠ split
-- **setView** (function, CC=18) ⚠ split
-- **filterStatus** (function, CC=18) ⚠ split
-- **setFilterStatus** (function, CC=18) ⚠ split
-- **filterAgent** (function, CC=18) ⚠ split
-- **setFilterAgent** (function, CC=18) ⚠ split
-- **searchQuery** (function, CC=18) ⚠ split
-- **setSearchQuery** (function, CC=18) ⚠ split
-- **filtered** (function, CC=18) ⚠ split
-- **result** (function, CC=15) ⚠ split
-- **TicketCard** (function, CC=42) ⚠ split
-- **SprintCard** (function, CC=19) ⚠ split
-- **TicketExportMenu** (function, CC=15) ⚠ split
-- **TicketHistoryItem** (function, CC=42) ⚠ split
-- **result** (function, CC=15) ⚠ split
-- **TicketDetailPanel** (function, CC=94) ⚠ split
-- **TicketsPanel** (function, CC=91) ⚠ split
-- **filtered** (function, CC=35) ⚠ split
-- **JobDetailsPanel** (function, CC=77) ⚠ split
-- **useHumanTasks** (function, CC=18) ⚠ split
-- **HumanTaskPanel** (function, CC=65) ⚠ split
-- **EnvironmentsPanel** (function, CC=59) ⚠ split
-- **ToolsJobQueue** (function, CC=48) ⚠ split
-- **DiagnosticsPanel** (function, CC=40) ⚠ split
-- **ToolHealthPanelRefactored** (function, CC=40) ⚠ split
-- **TasksPanelRefactored** (function, CC=39) ⚠ split
-- **view** (function, CC=23) ⚠ split
-- **setView** (function, CC=23) ⚠ split
-- **filterStatus** (function, CC=23) ⚠ split
-- **setFilterStatus** (function, CC=23) ⚠ split
-- **filterAgent** (function, CC=23) ⚠ split
-- **setFilterAgent** (function, CC=23) ⚠ split
-- **searchQuery** (function, CC=23) ⚠ split
-- **setSearchQuery** (function, CC=23) ⚠ split
-- **filtered** (function, CC=23) ⚠ split
-- **result** (function, CC=16) ⚠ split
-- **SetupPanel** (function, CC=36) ⚠ split
-- **VMsPanel** (function, CC=36) ⚠ split
-- **JobRow** (function, CC=35) ⚠ split
-- **LogPanel** (function, CC=34) ⚠ split
-- **jobToExportRow** (function, CC=31) ⚠ split
-- **useTicketFilters** (function, CC=31) ⚠ split
-- **DiagRooConfig** (function, CC=29) ⚠ split
-- **EditableTicketTable** (function, CC=29) ⚠ split
-- **useDashboardData** (function, CC=28) ⚠ split
-- **TicketManager** (class, CC̄=5.3)
-  - `_apply_filters` CC=28 ⚠ split
-  - `update_ticket` CC=22 ⚠ split
-  - `ticket_context` CC=15 ⚠ split
-  - `_load` CC=18 ⚠ split
-- **enrich_project** (function, CC=28) ⚠ split
-- **do_cmd** (function, CC=26) ⚠ split
-- **useWebhookIntegrations** (function, CC=26) ⚠ split
-- **REGISTRY_MODEL_IDS** (function, CC=26) ⚠ split
-- **ToolCard** (function, CC=26) ⚠ split
-- **compare_cmd** (function, CC=24) ⚠ split
-- **batch_cmd** (function, CC=25) ⚠ split
-- **filter_models** (function, CC=25) ⚠ split
-- **UsersPanel** (function, CC=24) ⚠ split
-- **VoiceChat** (function, CC=24) ⚠ split
-- **cmd_ticket_analyze** (function, CC=23) ⚠ split
-- **tools_dispatch** (function, CC=22) ⚠ split
-- **tools_status** (function, CC=19) ⚠ split
-- **table** (function, CC=21) ⚠ split
-- **table_body_rows** (function, CC=21) ⚠ split
-- **no_rows** (function, CC=21) ⚠ split
-- **footer** (function, CC=21) ⚠ split
-- **ratio_columns** (function, CC=21) ⚠ split
-- **filter_handler** (function, CC=21) ⚠ split
-- **dispatch_dry_run** (function, CC=21) ⚠ split
-- **DiagExtensions** (function, CC=20) ⚠ split
-- **BulkOperations** (function, CC=20) ⚠ split
-- **useState** (function, CC=20) ⚠ split
-- **useEffect** (function, CC=20) ⚠ split
-- **useCallback** (function, CC=20) ⚠ split
-- **Dashboard** (function, CC=20) ⚠ split
-- **ToolExecutor** (class, CC̄=5.0)
-  - `_build_execution` CC=18 ⚠ split
-- **ToolStartupOrchestrator** (class, CC̄=5.0)
-  - `_probe_tool` CC=18 ⚠ split
-- **DiagnosticActions** (function, CC=17) ⚠ split
-- **autofix_cmd** (function, CC=16) ⚠ split
-- **TableExport** (function, CC=16) ⚠ split
-- **TicketStatusBadges** (function, CC=16) ⚠ split
-- **TicketOrchestrator** (class, CC̄=5.3)
-  - `_normalise_review_payload` CC=16 ⚠ split
-- **AccountCredentials** (class, CC̄=5.0)
-- **AccountManager** (class, CC̄=4.4)
-  - `_load` CC=15 ⚠ split
-- **ticket_list** (function, CC=15) ⚠ split
-- **HumanTaskPanelRefactored** (function, CC=15) ⚠ split
-- **BulkAutoFix** (function, CC=15) ⚠ split
-- **HealthTrends** (function, CC=15) ⚠ split
-- **EventStore** (class, CC̄=3.7)
-  - `all_events` CC=15 ⚠ split
-- **lifespan** (function, CC=15) ⚠ split
-- **RepairAgent** (class, CC̄=5.4)
-- **GitUserIdentityMixin** (class, CC̄=5.1)
-- **Milestone** (class, CC̄=12.0)
-- **Ticket** (class, CC̄=7.5)
-- **Sprint** (class, CC̄=7.0)
-- **InstanceHealthCheck** (class, CC̄=6.7)
-- **HealthStatusCalculator** (class, CC̄=12.0)
-- **TicketValidator** (class, CC̄=8.5)
-- **ToolInstance** (class, CC̄=5.0)
-- **ProjectsConfig** (class, CC̄=9.0)
-- **ShellAdapter** (class, CC̄=6.0)
-- **_StateMixin** (class, CC̄=5.0)
-- **_SnapshotMixin** (class, CC̄=5.0)
-- **AiderAdapter** (class, CC̄=5.0)
-
-## Hotspots (High Fan-Out)
-
-- **TicketsPanel** — fan-out=56: Orchestrates 56 calls
-- **useDashboardData** — fan-out=50: Orchestrates 50 calls
-- **TasksPanel** — fan-out=46: Orchestrates 46 calls
-- **EnvironmentsPanel** — fan-out=42: Orchestrates 42 calls
-- **SetupPanel** — fan-out=36: Orchestrates 36 calls
-- **VoiceChat** — fan-out=31: Orchestrates 31 calls
-- **ProjectFormUnified** — fan-out=31: Orchestrates 31 calls
-
-## Refactoring Priorities
-
-| # | Action | Impact | Effort |
-|---|--------|--------|--------|
-| 1 | Split filter_models (CC=25 → target CC<10) | high | low |
-| 2 | Split enrich_project (CC=28 → target CC<10) | high | low |
-| 3 | Split batch_cmd (CC=25 → target CC<10) | high | low |
-| 4 | Split do_cmd (CC=26 → target CC<10) | high | low |
-| 5 | Split TicketManager._apply_filters (CC=28 → target CC<10) | high | low |
-| 6 | Split useDashboardData (CC=28 → target CC<10) | high | low |
-| 7 | Split jobToExportRow (CC=31 → target CC<10) | high | low |
-| 8 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
-| 9 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 10 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+Extra headers:
+  X-Task-Tier: trivial|operational|standard|complex|deep
+  X-Inject-Conte
+- **Calls**: router.post, src.proxym.observability.log_call, Header, src.proxym.api.completions._route_to_model, src.proxym.api.completions._analyze_request, isinstance, src.proxym.api.completions._inject_provider_key, src.proxym.config.get_settings
+
+### src.proxym.dashboard.components.setup.SetupPanel
+- **Calls**: src.proxym.dashboard.components.setup.useState, src.proxym.dashboard.components.setup._setupInitialValues, src.proxym.dashboard.components.setup.useCallback, src.proxym.dashboard.components.setup.setCompleted, src.proxym.dashboard.components.setup._setupCompletedMap, src.proxym.dashboard.components.setup.setLastUpdated, src.proxym.dashboard.components.setup.Date, src.proxym.dashboard.components.setup.setSyncing
+
+### src.proxym.cli._groups.tools_ctl.tools_status
+> Combined tool dashboard: availability, model, job stats.
+
+
+Shows a single table with each tool's status, default model,
+job count, success rate, and 
+- **Calls**: tools.command, src.proxym.ctl._make_args, src.proxym.cli._client.make_client, click.echo, click.echo, click.echo, c.get, None.get
+
+### src.proxym.cli._groups.tickets_ctl.ticket_list
+> List tickets.
+- **Calls**: ticket.command, click.option, click.option, click.option, click.option, click.option, click.option, src.proxym.ctl._make_args
+
+### src.proxym.cache.DeltaBuffer.compute_delta
+> Compare current files against last-sent snapshots, return delta.
+- **Calls**: self.scan, self._classify_changes, max, self._build_diff_text, self._estimate_tokens, logger.info, DeltaPayload, self._make_full_payload
+
+### src.proxym.dashboard.components.voice.VoiceChat
+- **Calls**: src.proxym.dashboard.components.voice.setVoiceCredentials, src.proxym.dashboard.components.voice.useState, src.proxym.dashboard.components.voice.useRef, src.proxym.dashboard.components.voice.setHistory, src.proxym.dashboard.components.voice.slice, src.proxym.dashboard.components.voice.setState, src.proxym.dashboard.components.voice._speakTTS, src.proxym.dashboard.components.voice.trim
+
+### src.proxym.dashboard.components.projects.ProjectFormUnified
+- **Calls**: src.proxym.dashboard.components.projects.useState, src.proxym.dashboard.components.projects.changes, src.proxym.dashboard.components.projects.useEffect, src.proxym.dashboard.components.projects.setMode, src.proxym.dashboard.components.projects.map, src.proxym.dashboard.components.projects.filter, src.proxym.dashboard.components.projects.setName, src.proxym.dashboard.components.projects.setDescription
+
+### src.proxym.main.lifespan
+- **Calls**: src.proxym.config.get_settings, bool, settings.available_providers, logger.info, _env_keys.items, ToolExecutor.get, tool_executor.start, ToolStartupOrchestrator
+
+### src.proxym.accounts.AccountManager._load
+- **Calls**: src.proxym.storage.is_sqlite_database, json.loads, logger.info, self.config_path.exists, data.values, logger.info, json.loads, logger.info
+
+### src.proxym.dashboard.components.diagnostics.DiagnosticsPanel
+- **Calls**: src.proxym.dashboard.components.diagnostics.useState, src.proxym.dashboard.components.diagnostics.useCallback, src.proxym.dashboard.components.diagnostics.setLoading, src.proxym.dashboard.components.diagnostics.setError, src.proxym.dashboard.components.diagnostics.fetch, src.proxym.dashboard.components.diagnostics._api, src.proxym.dashboard.components.diagnostics._headers, src.proxym.dashboard.components.diagnostics.Error
+
+### scripts.seed_sprint8.main
+- **Calls**: argparse.ArgumentParser, parser.add_argument, parser.add_argument, parser.add_argument, parser.parse_args, args.base.rstrip, httpx.post, services.vscode.entrypoint.print
+
+### src.proxym.dashboard._tickets_api.update_ticket
+> Update a ticket's fields.
+- **Calls**: router.put, Body, Body, Body, Body, Body, Body, Body
+
+### src.proxym.cli._groups.keys_ctl.init_cmd
+> Initialize development environment with valid local API key.
+- **Calls**: keys.command, click.option, click.echo, click.echo, env_file.read_text, content.split, click.echo, click.echo
+
+### src.proxym.dashboard.components.tickets.TicketsPanelRefactored.TicketsPanelRefactored
+- **Calls**: src.proxym.dashboard.components.tickets.TicketsPanelRefactored.useTicketsData, src.proxym.dashboard.components.tickets.TicketsPanelRefactored.useState, src.proxym.dashboard.components.tickets.TicketsPanelRefactored.Set, src.proxym.dashboard.components.tickets.TicketsPanelRefactored.useTicketReviewDetail, src.proxym.dashboard.components.tickets.TicketsPanelRefactored.useTicketFilters, src.proxym.dashboard.components.tickets.TicketsPanelRefactored.useTicketStats, src.proxym.dashboard.components.tickets.TicketsPanelRefactored.useCallback, src.proxym.dashboard.components.tickets.TicketsPanelRefactored.refresh
+
+### src.proxym.cli.tickets.cmd_ticket_show
+> Show ticket details.
+- **Calls**: services.vscode.entrypoint.print, services.vscode.entrypoint.print, data.get, data.get, data.get, data.get, data.get, data.get
+
+### src.proxym.domain.handlers.project_handler.ProjectCommandHandler._handle_add
+> Add a project — unified logic for all source types.
+- **Calls**: self._event_store.append, str, Project, src.proxym.domain.handlers.project_handler.enrich_project, ProjectCreated, None.resolve, reg.add, src.proxym.config.get_settings
+
+### src.proxym.dashboard.tools._dispatch.dispatch_job
+> Dispatch a tool to work on a ticket. Enqueues a job.
+- **Calls**: router.post, None.get_tool, src.proxym.dashboard.tools._helpers._get_ticket, ToolExecutor.get, executor.get_jobs_for_ticket, src.proxym.dashboard._environments_api.get_tool_environment_snapshot, executor.start, src.proxym.tools.adapters._base._resolve_model_for_tool
+
+### src.proxym.dashboard.components.tasks.QuickTaskCreator
+- **Calls**: src.proxym.dashboard.components.tasks.useState, src.proxym.dashboard.components.tasks.useEffect, src.proxym.dashboard.components.tasks.setAutoTags, src.proxym.dashboard.components.tasks._extractTags, src.proxym.dashboard.components.tasks.filter, src.proxym.dashboard.components.tasks.trim, src.proxym.dashboard.components.tasks.setSubmitting, src.proxym.dashboard.components.tasks.setFeedback
+
+### src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.ToolHealthPanelRefactored
+- **Calls**: src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.useState, src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.snapshot, src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.useCallback, src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.get, src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.setHealth, src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.setAvailableProviders, src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.setLoading, src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.warn
+
+### src.proxym.ctl.retry_cmd
+> Re-dispatch a ticket (same task, optionally different tool/model).
+
+
+Examples:
+  proxym retry TKT-XXX
+  proxym retry TKT-XXX --tool claude-code
+  pro
+- **Calls**: cli.command, click.argument, click.option, click.option, click.option, src.proxym.ctl._make_args, src.proxym.cli._client.make_client, c.get
+
+## Process Flows
+
+Key execution flows identified:
+
+### Flow 1: run_all_tests
+```
+run_all_tests [src.proxym.api.diagnostics]
+  └─ →> check_vscode_status
+      └─ →> get_settings
+          └─ →> get_singleton
+      └─ →> _probe_first_ok
+  └─ →> check_llm_proxy
+      └─ →> get_settings
+          └─ →> get_singleton
+```
+
+### Flow 2: compare_cmd
+```
+compare_cmd [src.proxym.cli._groups.multi_ctl]
+```
+
+### Flow 3: TicketsPanel
+```
+TicketsPanel [src.proxym.dashboard.components.tickets]
+  └─> useTickets
+```
+
+### Flow 4: batch_cmd
+```
+batch_cmd [src.proxym.cli._groups.multi_ctl]
+```
+
+### Flow 5: tools_dispatch
+```
+tools_dispatch [src.proxym.cli._groups.tools_ctl]
+```
+
+### Flow 6: useDashboardData
+```
+useDashboardData [src.proxym.dashboard.hooks.useDashboardData]
+  └─> normalizeDashboardTab
+```
+
+### Flow 7: TasksPanel
+```
+TasksPanel [src.proxym.dashboard.components.tasks]
+  └─> useTasksData
+```
+
+### Flow 8: do_cmd
+```
+do_cmd [src.proxym.cli._groups.do_ctl]
+```
+
+### Flow 9: EnvironmentsPanel
+```
+EnvironmentsPanel [src.proxym.dashboard.components.environments]
+  └─> useState
+  └─> useMemo
+```
+
+### Flow 10: autofix_cmd
+```
+autofix_cmd [src.proxym.ctl]
+  └─> _make_args
+```
+
+## Key Classes
+
+### src.proxym.dashboard.users._git_support.GitUserIdentityMixin
+> Git identity and repository discovery helpers for UserManager.
+- **Methods**: 35
+- **Key Methods**: src.proxym.dashboard.users._git_support.GitUserIdentityMixin._candidate_git_repo_paths, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._is_existing_directory, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._resolve_git_root_candidate, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._read_git_identity_from_cli, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._read_git_identity, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._read_git_identity_from_repo, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._upsert_git_identity, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._read_git_ref_from_file, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._resolve_git_ref_content, src.proxym.dashboard.users._git_support.GitUserIdentityMixin._parse_packed_git_ref_line
+
+### src.proxym.dashboard.tickets._manager.TicketManager
+> In-memory ticket & sprint store with optional JSON persistence.
+- **Methods**: 34
+- **Key Methods**: src.proxym.dashboard.tickets._manager.TicketManager.__init__, src.proxym.dashboard.tickets._manager.TicketManager.create_ticket, src.proxym.dashboard.tickets._manager.TicketManager.get_ticket, src.proxym.dashboard.tickets._manager.TicketManager.list_tickets, src.proxym.dashboard.tickets._manager.TicketManager._apply_filters, src.proxym.dashboard.tickets._manager.TicketManager._sort_tickets, src.proxym.dashboard.tickets._manager.TicketManager.update_ticket, src.proxym.dashboard.tickets._manager.TicketManager.delete_ticket, src.proxym.dashboard.tickets._manager.TicketManager.add_comment, src.proxym.dashboard.tickets._manager.TicketManager.assign_tool
+
+### src.proxym.tools.executor.ToolExecutor
+> Async executor for tool jobs with a bounded queue.
+- **Methods**: 21
+- **Key Methods**: src.proxym.tools.executor.ToolExecutor.__init__, src.proxym.tools.executor.ToolExecutor._init_store, src.proxym.tools.executor.ToolExecutor._load_jobs, src.proxym.tools.executor.ToolExecutor._persist_job, src.proxym.tools.executor.ToolExecutor.get, src.proxym.tools.executor.ToolExecutor.start, src.proxym.tools.executor.ToolExecutor.stop, src.proxym.tools.executor.ToolExecutor.enqueue, src.proxym.tools.executor.ToolExecutor.get_job, src.proxym.tools.executor.ToolExecutor.get_jobs_for_ticket
+
+### src.proxym.dashboard._environments_api.EnvironmentRegistry
+- **Methods**: 18
+- **Key Methods**: src.proxym.dashboard._environments_api.EnvironmentRegistry.__init__, src.proxym.dashboard._environments_api.EnvironmentRegistry._load, src.proxym.dashboard._environments_api.EnvironmentRegistry._save, src.proxym.dashboard._environments_api.EnvironmentRegistry._tools_by_environment, src.proxym.dashboard._environments_api.EnvironmentRegistry._resolve_tool_instance_name, src.proxym.dashboard._environments_api.EnvironmentRegistry.list_environments, src.proxym.dashboard._environments_api.EnvironmentRegistry.list_payloads, src.proxym.dashboard._environments_api.EnvironmentRegistry.get, src.proxym.dashboard._environments_api.EnvironmentRegistry.create, src.proxym.dashboard._environments_api.EnvironmentRegistry.update
+
+### src.proxym.virt.clonebox_adapter.CloneBoxAdapter
+> Adapter wrapping the clonebox CLI for VM operations.
+
+All operations use `--user` flag for rootless/
+- **Methods**: 17
+- **Key Methods**: src.proxym.virt.clonebox_adapter.CloneBoxAdapter.__init__, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.is_available, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.version, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.create_vm, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.start_vm, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.stop_vm, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.snapshot, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.restore_snapshot, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.health, src.proxym.virt.clonebox_adapter.CloneBoxAdapter.delete_vm
+
+### examples.todo-app-ts.templates.store.TodoStore
+- **Methods**: 16
+- **Key Methods**: examples.todo-app-ts.templates.store.TodoStore.load, examples.todo-app-ts.templates.store.TodoStore.fs, examples.todo-app-ts.templates.store.TodoStore.data, examples.todo-app-ts.templates.store.TodoStore.save, examples.todo-app-ts.templates.store.TodoStore.fs, examples.todo-app-ts.templates.store.TodoStore.path, examples.todo-app-ts.templates.store.TodoStore.create, examples.todo-app-ts.templates.store.TodoStore.list, examples.todo-app-ts.templates.store.TodoStore.get, examples.todo-app-ts.templates.store.TodoStore.update
+
+### frontend.dashboard-sse-service.SSEService
+- **Methods**: 16
+- **Key Methods**: frontend.dashboard-sse-service.SSEService.subscribe, frontend.dashboard-sse-service.SSEService.setTimeout, frontend.dashboard-sse-service.SSEService.setTimeout, frontend.dashboard-sse-service.SSEService.connect, frontend.dashboard-sse-service.SSEService.configReady, frontend.dashboard-sse-service.SSEService._doConnect, frontend.dashboard-sse-service.SSEService.apiUrl, frontend.dashboard-sse-service.SSEService.apiKey, frontend.dashboard-sse-service.SSEService.sseUrl, frontend.dashboard-sse-service.SSEService.event
+
+### src.proxym.accounts.AccountManager
+> Central account registry.
+
+Persists to a JSON file, with live metrics in memory (optionally Redis).
+- **Methods**: 15
+- **Key Methods**: src.proxym.accounts.AccountManager.__init__, src.proxym.accounts.AccountManager._load, src.proxym.accounts.AccountManager._save, src.proxym.accounts.AccountManager.add_account, src.proxym.accounts.AccountManager.remove_account, src.proxym.accounts.AccountManager.get_account, src.proxym.accounts.AccountManager.list_accounts, src.proxym.accounts.AccountManager.find_cheapest_active, src.proxym.accounts.AccountManager.record_usage, src.proxym.accounts.AccountManager.bind_tool
+
+### src.proxym.projects.ProjectRegistry
+> Rejestr projektów z persystencją JSON.
+- **Methods**: 14
+- **Key Methods**: src.proxym.projects.ProjectRegistry.__init__, src.proxym.projects.ProjectRegistry.add, src.proxym.projects.ProjectRegistry.get, src.proxym.projects.ProjectRegistry.find_by_name, src.proxym.projects.ProjectRegistry.find_by_path, src.proxym.projects.ProjectRegistry.list_projects, src.proxym.projects.ProjectRegistry.update, src.proxym.projects.ProjectRegistry.remove, src.proxym.projects.ProjectRegistry.scan_directory, src.proxym.projects.ProjectRegistry.add_git_repo
+
+### src.proxym.dashboard.orchestrator.TicketOrchestrator
+> Orchestrates ticket status transitions based on job events.
+- **Methods**: 13
+- **Key Methods**: src.proxym.dashboard.orchestrator.TicketOrchestrator.__init__, src.proxym.dashboard.orchestrator.TicketOrchestrator._event_loop, src.proxym.dashboard.orchestrator.TicketOrchestrator._handle_job_event, src.proxym.dashboard.orchestrator.TicketOrchestrator._handle_completed_job, src.proxym.dashboard.orchestrator.TicketOrchestrator._handle_failed_job, src.proxym.dashboard.orchestrator.TicketOrchestrator._review_job, src.proxym.dashboard.orchestrator.TicketOrchestrator._review_model, src.proxym.dashboard.orchestrator.TicketOrchestrator._temporary_error, src.proxym.dashboard.orchestrator.TicketOrchestrator._build_review_prompt, src.proxym.dashboard.orchestrator.TicketOrchestrator._normalise_review_payload
+- **Inherits**: LifecycleMixin
+
+### src.proxym.observability.watchdog.HealthWatchdog
+> Daemon sprawdzający zdrowie systemu w pętli.
+
+Checks:
+  - proxy /health
+  - provider connectivity (n
+- **Methods**: 13
+- **Key Methods**: src.proxym.observability.watchdog.HealthWatchdog.__init__, src.proxym.observability.watchdog.HealthWatchdog.start, src.proxym.observability.watchdog.HealthWatchdog.stop, src.proxym.observability.watchdog.HealthWatchdog._loop, src.proxym.observability.watchdog.HealthWatchdog._run_checks, src.proxym.observability.watchdog.HealthWatchdog._check_proxy_health, src.proxym.observability.watchdog.HealthWatchdog._check_providers, src.proxym.observability.watchdog.HealthWatchdog._check_vscode, src.proxym.observability.watchdog.HealthWatchdog._check_budget, src.proxym.observability.watchdog.HealthWatchdog._check_error_rate
+
+### src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored
+> Refactored ticket & sprint store with separated concerns.
+- **Methods**: 13
+- **Key Methods**: src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.__init__, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.get_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_tickets, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.update_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.delete_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_sprint, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_sprints, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_milestone, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_milestones
+
+### src.proxym.dashboard.users._manager.UserManager
+> In-memory user store with SQLite persistence and git integration.
+- **Methods**: 13
+- **Key Methods**: src.proxym.dashboard.users._manager.UserManager.get, src.proxym.dashboard.users._manager.UserManager.reset, src.proxym.dashboard.users._manager.UserManager.__init__, src.proxym.dashboard.users._manager.UserManager.create_user, src.proxym.dashboard.users._manager.UserManager.get_user, src.proxym.dashboard.users._manager.UserManager.find_by_email, src.proxym.dashboard.users._manager.UserManager.find_by_username, src.proxym.dashboard.users._manager.UserManager.list_users, src.proxym.dashboard.users._manager.UserManager.get_default_user, src.proxym.dashboard.users._manager.UserManager.update_user
+- **Inherits**: GitSyncMixin, GitUserIdentityMixin
+
+### src.proxym.tools._registry.ToolRegistry
+> Singleton registry of available development tools.
+- **Methods**: 12
+- **Key Methods**: src.proxym.tools._registry.ToolRegistry.__init__, src.proxym.tools._registry.ToolRegistry._apply_env_overrides, src.proxym.tools._registry.ToolRegistry.get, src.proxym.tools._registry.ToolRegistry.register, src.proxym.tools._registry.ToolRegistry.unregister, src.proxym.tools._registry.ToolRegistry.get_tool, src.proxym.tools._registry.ToolRegistry.list_tools, src.proxym.tools._registry.ToolRegistry.update_tool, src.proxym.tools._registry.ToolRegistry._load_overrides, src.proxym.tools._registry.ToolRegistry._save_overrides
+
+### src.proxym.api._pipeline.CompletionPipeline
+> Structured pipeline for processing a chat completion request.
+
+Stages:
+  1. build_context  — inject 
+- **Methods**: 12
+- **Key Methods**: src.proxym.api._pipeline.CompletionPipeline.__init__, src.proxym.api._pipeline.CompletionPipeline.execute, src.proxym.api._pipeline.CompletionPipeline._build_context, src.proxym.api._pipeline.CompletionPipeline._route, src.proxym.api._pipeline.CompletionPipeline._inject_tools, src.proxym.api._pipeline.CompletionPipeline._touch_session, src.proxym.api._pipeline.CompletionPipeline._run, src.proxym.api._pipeline.CompletionPipeline._build_kwargs, src.proxym.api._pipeline.CompletionPipeline._execute_with_fallbacks, src.proxym.api._pipeline.CompletionPipeline._make_stream_response
+
+### src.proxym.domain.events.EventStore
+> Append-only event store with optional SQLite persistence.
+
+The store keeps events in memory and opti
+- **Methods**: 11
+- **Key Methods**: src.proxym.domain.events.EventStore.__init__, src.proxym.domain.events.EventStore.append, src.proxym.domain.events.EventStore.subscribe, src.proxym.domain.events.EventStore.events_for, src.proxym.domain.events.EventStore.all_events, src.proxym.domain.events.EventStore.get_events, src.proxym.domain.events.EventStore.mark_processed, src.proxym.domain.events.EventStore._processed_marker, src.proxym.domain.events.EventStore.count, src.proxym.domain.events.EventStore._persist_event
+
+### src.proxym.virt._lifecycle._LifecycleMixin
+> VM creation, start, stop, pause, resume.
+- **Methods**: 11
+- **Key Methods**: src.proxym.virt._lifecycle._LifecycleMixin.create_vm, src.proxym.virt._lifecycle._LifecycleMixin._prepare_clonebox_args, src.proxym.virt._lifecycle._LifecycleMixin._write_cloud_init_file, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_virsh, src.proxym.virt._lifecycle._LifecycleMixin.start_vm, src.proxym.virt._lifecycle._LifecycleMixin._start_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.stop_vm, src.proxym.virt._lifecycle._LifecycleMixin._stop_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.pause_vm
+
+### src.proxym.external.providers.BaseExternalProvider
+> Base class for external provider integrations.
+- **Methods**: 11
+- **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
+- **Inherits**: ABC
+
+### src.proxym.router.strategy.CostLedger
+> In-memory cost ledger with Redis persistence.
+
+Tracks spend per day and month.  Call ``record()`` af
+- **Methods**: 11
+- **Key Methods**: src.proxym.router.strategy.CostLedger.__init__, src.proxym.router.strategy.CostLedger._connect_redis, src.proxym.router.strategy.CostLedger._redis_day_key, src.proxym.router.strategy.CostLedger._redis_month_key, src.proxym.router.strategy.CostLedger._load_from_redis, src.proxym.router.strategy.CostLedger._save_to_redis, src.proxym.router.strategy.CostLedger._rotate_keys, src.proxym.router.strategy.CostLedger.can_spend, src.proxym.router.strategy.CostLedger.record, src.proxym.router.strategy.CostLedger.daily_remaining
+
+### src.proxym.context.session.SessionStore
+> In-memory session store with TTL-based expiry.
+
+Parameters
+----------
+max_idle_seconds : float
+    S
+- **Methods**: 10
+- **Key Methods**: src.proxym.context.session.SessionStore.__init__, src.proxym.context.session.SessionStore.get_or_create, src.proxym.context.session.SessionStore.get, src.proxym.context.session.SessionStore.delete, src.proxym.context.session.SessionStore.list_sessions, src.proxym.context.session.SessionStore.clear, src.proxym.context.session.SessionStore._evict_expired, src.proxym.context.session.SessionStore._session_path, src.proxym.context.session.SessionStore._persist_session, src.proxym.context.session.SessionStore._load_sessions
+
+## Data Transformation Functions
+
+Key functions that process and transform data:
+
+### src.proxym.project_config._parse
+> Parse a YAML file into *ProjectConfig*.
+- **Output to**: ProjectConfig, isinstance, ProjectConfig, ProjectConfig, yaml.safe_load
+
+### src.proxym.dashboard.webhooks.WebhookManager._transform_for_github
+> Transform payload for GitHub.
+- **Output to**: status_map.get, payload.get, payload.get, isinstance, comment.get
+
+### src.proxym.dashboard.webhooks.WebhookManager._transform_for_gitlab
+> Transform payload for GitLab.
+- **Output to**: payload.get, isinstance, comment.get, self._extract_issue_number, status_map.get
+
+### src.proxym.dashboard.webhooks.WebhookManager._transform_for_jira
+> Transform payload for Jira.
+- **Output to**: payload.get, isinstance, comment.get, status_map.get, comment.get
+
+### src.proxym.cli.system._format_status_data
+> Transform raw API responses into a structured status dict.
+- **Output to**: health.get, round, round, round, round
+
+### src.proxym.cli.observability._format_entry
+> Format a structured observability entry for CLI display.
+- **Output to**: entry.get, isinstance, None.upper, src.proxym.cli.observability._short_value, src.proxym.cli.observability._short_value
+
+### src.proxym.cli.chat._format_result
+> Format API response for human-readable chat output.
+- **Output to**: _FORMATTERS.get, json.dumps, fmt
+
+### src.proxym.cli.chat._process_input
+> Route text through DSL or LLM and return formatted response.
+- **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
+
+### src.proxym.cli.tts.TTSEngine._validate
+> Check that the chosen backend is available.
+- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
+
+### src.proxym.cli.dsl.DSLParser.parse
+> Try to match *text* against DSL patterns.
+
+Returns ``None`` if no pattern matches — caller should fo
+- **Output to**: text.strip, regex.fullmatch, regex.match, self._build_command, m.groupdict
+
+### src.proxym.domain.events.EventStore.mark_processed
+> Mark events as processed by a specific processor.
+- **Output to**: self._processed_marker, object.__setattr__
+
+### src.proxym.domain.events.EventStore._processed_marker
+- **Output to**: None.replace, None.lower, None.strip
+
+### src.proxym.mcp.client.MCPClient._parse_response
+> Parse a successful JSON-RPC response into MCPToolResult.
+- **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
+
+### src.proxym.mcp._tools_vallm._validate_single
+> Run a single vallm validator and return the result dict.
+- **Output to**: src.proxym.mcp._tools_vallm._try_import_vallm, importlib.import_module, getattr, validator_cls, src.proxym.mcp._tools_vallm._make_proposal
+
+### src.proxym.mcp._tools_vallm.tool_validate_syntax
+> Validate code syntax using vallm SyntaxValidator.
+- **Output to**: router.post, src.proxym.mcp._tools_vallm._validate_single
+
+### src.proxym.mcp._tools_vallm.tool_validate_imports
+> Validate code imports using vallm ImportValidator.
+- **Output to**: router.post, src.proxym.mcp._tools_vallm._validate_single
+
+### src.proxym.mcp._tools_vallm.tool_validate_security
+> Validate code security using vallm SecurityValidator.
+- **Output to**: router.post, src.proxym.mcp._tools_vallm._validate_single
+
+### src.proxym.mcp._tools_vallm.tool_validate_code
+> Full code validation pipeline using multiple vallm validators.
+
+Runs the requested validators in seq
+- **Output to**: router.post, src.proxym.mcp._tools_vallm._try_import_vallm, src.proxym.mcp._tools_vallm._make_proposal, src.proxym.mcp._tools_vallm._get_validator_map, src.proxym.mcp._tools_vallm._emit_validation_event
+
+### src.proxym.external.providers.BaseExternalProvider.validate_credentials
+> Validate that the API key works.
+
+### src.proxym.external.providers.GitHubProvider.validate_credentials
+- **Output to**: RuntimeError, self._client.get
+
+### src.proxym.external.providers.GitLabProvider.validate_credentials
+- **Output to**: RuntimeError, self._client.get
+
+### src.proxym.external.providers.JiraProvider.validate_credentials
+- **Output to**: RuntimeError, self._client.get
+
+### src.proxym.api.completions._format_response
+> Format completion response with metadata.
+- **Output to**: src.proxym.api.completions._usage_tokens, ledger.record, src.proxym.api.completions._response_to_dict, JSONResponse, src.proxym.api.completions._resolve_model
+
+### src.proxym.dashboard.tickets.TicketManagerRefactored.TicketValidator.validate_ticket_data
+> Validate ticket data and return list of errors.
+- **Output to**: errors.append, errors.append, errors.append, errors.append
+
+### src.proxym.dashboard.tickets.TicketManagerRefactored.TicketValidator.validate_ticket_update
+> Validate ticket update data.
+- **Output to**: errors.append, errors.append
+
+## Behavioral Patterns
+
+### recursion_delete_vm
+- **Type**: recursion
+- **Confidence**: 0.90
+- **Functions**: src.proxym.dashboard._vms.delete_vm
+
+### recursion_merge_profiles
+- **Type**: recursion
+- **Confidence**: 0.90
+- **Functions**: src.proxym.virt.profiles.merge_profiles
+
+### state_machine__StateMixin
+- **Type**: state_machine
+- **Confidence**: 0.70
+- **Functions**: src.proxym.virt._state._StateMixin.get_status, src.proxym.virt._state._StateMixin._refresh_state_clonebox, src.proxym.virt._state._StateMixin._refresh_state_virsh, src.proxym.virt._state._StateMixin._get_vm_ip, src.proxym.virt._state._StateMixin.list_vms
+
+### state_machine_BaseExternalProvider
+- **Type**: state_machine
+- **Confidence**: 0.70
+- **Functions**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name
+
+### state_machine_SSEService
+- **Type**: state_machine
+- **Confidence**: 0.70
+- **Functions**: frontend.dashboard-sse-service.SSEService.subscribe, frontend.dashboard-sse-service.SSEService.setTimeout, frontend.dashboard-sse-service.SSEService.setTimeout, frontend.dashboard-sse-service.SSEService.connect, frontend.dashboard-sse-service.SSEService.configReady
+
+## Public API Surface
+
+Functions exposed as public API (no underscore prefix):
+
+- `src.proxym.api.diagnostics.run_all_tests` - 111 calls
+- `src.proxym.cli.tickets.cmd_ticket_analyze` - 65 calls
+- `src.proxym.cli._groups.multi_ctl.compare_cmd` - 57 calls
+- `src.proxym.dashboard.components.tickets.TicketsPanel` - 56 calls
+- `src.proxym.cli._groups.multi_ctl.batch_cmd` - 52 calls
+- `src.proxym.cli._groups.tools_ctl.tools_dispatch` - 51 calls
+- `src.proxym.dashboard.hooks.useDashboardData.useDashboardData` - 50 calls
+- `src.proxym.dashboard.components.tasks.TasksPanel` - 46 calls
+- `src.proxym.cli._groups.do_ctl.do_cmd` - 43 calls
+- `src.proxym.dashboard.components.environments.EnvironmentsPanel` - 42 calls
+- `src.proxym.observability.log_call` - 41 calls
+- `src.proxym.ctl.autofix_cmd` - 40 calls
+- `src.proxym.api.completions.chat_completions` - 38 calls
+- `src.proxym.dashboard._tickets_api.create_ticket` - 37 calls
+- `src.proxym.dashboard.components.setup.SetupPanel` - 36 calls
+- `src.proxym.cli.tickets.cmd_ticket_dedup` - 35 calls
+- `src.proxym.cli._groups.tools_ctl.tools_status` - 35 calls
+- `src.proxym.cli._groups.tickets_ctl.ticket_list` - 34 calls
+- `src.proxym.cache.DeltaBuffer.compute_delta` - 31 calls
+- `src.proxym.dashboard.components.voice.VoiceChat` - 31 calls
+- `src.proxym.dashboard.components.projects.ProjectFormUnified` - 31 calls
+- `src.proxym.main.lifespan` - 31 calls
+- `src.proxym.api._diag_agent.check_agent_setup` - 30 calls
+- `src.proxym.dashboard.components.diagnostics.DiagnosticsPanel` - 30 calls
+- `scripts.seed_sprint8.main` - 29 calls
+- `src.proxym.dashboard._tickets_api.update_ticket` - 29 calls
+- `src.proxym.domain.handlers.project_handler.enrich_project` - 28 calls
+- `src.proxym.cli._groups.keys_ctl.init_cmd` - 28 calls
+- `src.proxym.dashboard.components.tickets.TicketsPanelRefactored.TicketsPanelRefactored` - 28 calls
+- `src.proxym.cli.tickets.cmd_ticket_show` - 27 calls
+- `src.proxym.dashboard.tools._dispatch.dispatch_job` - 27 calls
+- `src.proxym.dashboard.components.tasks.QuickTaskCreator` - 27 calls
+- `src.proxym.dashboard.components.integrations.useWebhookIntegrations` - 27 calls
+- `src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.ToolHealthPanelRefactored` - 27 calls
+- `src.proxym.ctl.retry_cmd` - 26 calls
+- `src.proxym.cli._groups.tickets_ctl.ticket_add` - 26 calls
+- `src.proxym.tools.adapters._base.BaseAdapter.run` - 26 calls
+- `src.proxym.dashboard.components.projects.ProjectsPanel` - 26 calls
+- `src.proxym.cli._groups.projects_ctl.project_show` - 25 calls
+- `scripts.proxym-voice-chat.main` - 24 calls
+
+## System Interactions
+
+How components interact:
+
+```mermaid
+graph TD
+    run_all_tests --> get
+    run_all_tests --> enumerate
+    run_all_tests --> sum
+    run_all_tests --> check_vscode_status
+    run_all_tests --> check_llm_proxy
+    compare_cmd --> command
+    compare_cmd --> argument
+    compare_cmd --> option
+    TicketsPanel --> useTickets
+    TicketsPanel --> useState
+    TicketsPanel --> Set
+    TicketsPanel --> useCallback
+    TicketsPanel --> setSelectedTicketDet
+    batch_cmd --> command
+    batch_cmd --> argument
+    batch_cmd --> option
+    tools_dispatch --> command
+    tools_dispatch --> argument
+    tools_dispatch --> option
+    useDashboardData --> replace
+    useDashboardData --> normalizeDashboardTa
+    useDashboardData --> getInitialRoute
+    useDashboardData --> getUrlParams
+    useDashboardData --> useState
+    TasksPanel --> useTasksData
+    TasksPanel --> useState
+    TasksPanel --> Set
+    TasksPanel --> useMemo
+    TasksPanel --> filter
+    do_cmd --> command
+```
+
+## Reverse Engineering Guidelines
+
+1. **Entry Points**: Start analysis from the entry points listed above
+2. **Core Logic**: Focus on classes with many methods
+3. **Data Flow**: Follow data transformation functions
+4. **Process Flows**: Use the flow diagrams for execution paths
+5. **API Surface**: Public API functions reveal the interface
 
 ## Context for LLM
 
-When suggesting changes:
-1. Start from hotspots and high-CC functions
-2. Follow refactoring priorities above
-3. Maintain public API surface — keep backward compatibility
-4. Prefer minimal, incremental changes
-
+Maintain the identified architectural patterns and public API surface when suggesting changes.

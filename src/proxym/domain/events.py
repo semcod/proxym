@@ -271,6 +271,34 @@ class ValidationCompleted(DomainEvent):
 
 
 # ---------------------------------------------------------------------------
+# Webhook integration events
+# ---------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class WebhookRegistered(DomainEvent):
+    """Emitted when a webhook is registered."""
+    pass
+
+
+@dataclass(frozen=True)
+class WebhookUpdated(DomainEvent):
+    """Emitted when a webhook configuration is updated."""
+    pass
+
+
+@dataclass(frozen=True)
+class WebhookDeleted(DomainEvent):
+    """Emitted when a webhook is deleted."""
+    pass
+
+
+@dataclass(frozen=True)
+class WebhookTested(DomainEvent):
+    """Emitted when a webhook test is triggered."""
+    pass
+
+
+# ---------------------------------------------------------------------------
 # Event Store
 # ---------------------------------------------------------------------------
 
@@ -346,7 +374,9 @@ class EventStore:
             elif isinstance(since, str) and since == "last_webhook_run":
                 result = [e for e in result if not hasattr(e, self._processed_marker("webhook"))]
             else:
-                result = [e for e in result if e.timestamp >= since]
+                # Ensure since is a float for comparison
+                since_float = float(since) if isinstance(since, (int, float, str)) else 0.0
+                result = [e for e in result if e.timestamp >= since_float]
         return result[-limit:]
     
     def get_events(self, since: str | float | None = None, limit: int = 100) -> list[DomainEvent]:

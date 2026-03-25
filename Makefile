@@ -1,4 +1,4 @@
-.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e test-smoke test-tickets test-all health-check lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down check-dashboard
+.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e test-smoke test-tickets test-all health-check lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down check-dashboard init key-local key-ensure key-show key-generate
 
 # Default target
 help:
@@ -16,6 +16,12 @@ help:
 	@echo "  stop-port     - Stop server on specific port (PORT=4001)"
 	@echo "  restart       - Restart the server"
 	@echo "  status        - Check running processes"
+	@echo ""
+	@echo "Key management:"
+	@echo "  key-generate  - Generate a new local API key"
+	@echo "  key-ensure    - Ensure a valid local API key exists"
+	@echo "  key-show      - Show the current API key"
+	@echo "  init          - Initialize development environment"
 	@echo ""
 	@echo "Test commands:"
 	@echo "  test          - Run all tests"
@@ -300,3 +306,20 @@ stack-up:
 
 stack-down:
 	docker compose --profile vscode --profile webui down
+
+# ── Key Management ────────────────────────────────────────────
+key-generate:
+	@echo "Generating new local API key..."
+	@.venv/bin/proxym keys generate
+
+key-ensure:
+	@echo "Ensuring valid local API key..."
+	@.venv/bin/proxym keys ensure
+
+key-show:
+	@echo "Showing current API key..."
+	@.venv/bin/proxym keys show
+
+init:
+	@echo "Initializing development environment..."
+	@.venv/bin/proxym keys init

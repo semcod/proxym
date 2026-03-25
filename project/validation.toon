@@ -1,10 +1,10 @@
-# vallm batch | 471f | 314✓ 157✗
+# vallm batch | 478f | 317✓ 161✗
 
 SUMMARY:
-  total: 471
-  passed: 314
-  failed: 157
-  success: 66.7%
+  total: 478
+  passed: 317
+  failed: 161
+  success: 66.3%
 
 FILES:
   [json]
@@ -220,6 +220,17 @@ FILES:
     ✓ tests/test_analyzer.py
       verdict: pass
       score: 1.00
+    ✓ scripts/ensure_local_key.py
+      verdict: pass
+      score: 1.00
+    ✓ scripts/generate_local_key.py
+      verdict: pass
+      score: 1.00
+    ✗ scripts/init_dev.py
+      verdict: fail
+      score: 0.89
+      issues: 1
+        [error] python.import.resolvable: Module 'scripts.ensure_local_key' not found@14
     ✓ scripts/fix_corrupted_db.py
       verdict: pass
       score: 1.00
@@ -965,6 +976,14 @@ FILES:
       score: 0.79
       issues: 1
         [error] python.import.resolvable: Module 'greeter' not found@2
+    ✓ examples/multi-project/src/greeter/src/greeter/greeter.py
+      verdict: pass
+      score: 1.00
+    ✗ examples/multi-project/src/greeter/src/greeter/test_greeter.py
+      verdict: fail
+      score: 0.79
+      issues: 1
+        [error] python.import.resolvable: Module 'greeter' not found@2
     ✓ docs/open-webui-tools/proxym_tools.py
       verdict: pass
       score: 1.00
@@ -1183,10 +1202,11 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/integrations.jsx
       verdict: review
-      score: 0.74
-      issues: 2
+      score: 0.71
+      issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@73
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@74
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@155
     ✗ src/proxym/dashboard/components/setup.jsx
       verdict: review
       score: 0.78
@@ -1548,8 +1568,10 @@ FAILED:
   ✗ docs/VOICE_SERVER.md: Unsupported file type
   ✗ docs/PROJECT_EXPORT_FEATURE.md: Unsupported file type
   ✗ docs/README.md: Unsupported file type
+  ✗ docs/API_KEY_MANAGEMENT.md: Unsupported file type
   ✗ examples/TESTING_REPORT.md: Unsupported file type
   ✗ TODO/proxym-audit-report.md: Unsupported file type
+  ✗ scripts/init_dev.py: Validation fail
   ✗ project/CONTRIBUTING.md: Unsupported file type
   ✗ project/mkdocs.yml: Unsupported file type
   ✗ project/validation.toon: Unsupported file type
@@ -1668,3 +1690,5 @@ FAILED:
   ✗ examples/multi-project/src/calculator/src/README.md: Unsupported file type
   ✗ examples/multi-project/src/greeter/src/README.md: Unsupported file type
   ✗ examples/multi-project/src/greeter/src/test_greeter.py: Validation fail
+  ✗ examples/multi-project/src/greeter/src/greeter/README.md: Unsupported file type
+  ✗ examples/multi-project/src/greeter/src/greeter/test_greeter.py: Validation fail

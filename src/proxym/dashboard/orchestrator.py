@@ -8,8 +8,8 @@ Adds LLM-generated comments as audit trail for each transition.
 
 from __future__ import annotations
 
-import json
 import asyncio
+import json
 import time
 from typing import Any
 
@@ -18,6 +18,7 @@ from litellm import acompletion
 
 from proxym.config import get_settings
 from proxym.dashboard.tickets import Ticket, TicketStatus, TicketComment
+from proxym.dashboard._lifecycle import LifecycleMixin
 from proxym.domain.events import JobCompleted, JobFailed
 from proxym.domain.setup import get_event_store
 from proxym.observability import log_call
@@ -25,47 +26,29 @@ from proxym.observability import log_call
 logger = structlog.get_logger()
 
 
-class TicketOrchestrator:
+class TicketOrchestrator(LifecycleMixin):
     """Orchestrates ticket status transitions based on job events."""
     
-    _instance: TicketOrchestrator | None = None
+    _logger_name = "ticket_orchestrator"
     
     def __init__(self) -> None:
+        super().__init__()
         self._event_store = get_event_store()
-        self._running = False
-        self._task: asyncio.Task | None = None
-        
-    @classmethod
-    def get(cls) -> TicketOrchestrator:
-        """Get singleton instance."""
-        if cls._instance is None:
-            cls._instance = cls()
-        return cls._instance
-    
-    def start(self) -> None:
-        """Start listening for events."""
-        if self._running:
-            return
-        self._running = True
-        self._task = asyncio.create_task(self._event_loop())
-        logger.info("ticket_orchestrator_started")
-    
-    def stop(self) -> None:
-        """Stop listening for events."""
-        self._running = False
-        if self._task:
-            self._task.cancel()
-        logger.info("ticket_orchestrator_stopped")
-    
     async def _event_loop(self) -> None:
         """Main event processing loop."""
+        logger.info("ticket_orchestrator_loop_started")
         while self._running:
             try:
                 # Get events since last check
                 events = self._event_store.get_events(since="last_orchestrator_run")
+                if events:
+                    logger.info("ticket_orchestrator_events_found", count=len(events), types=[e.event_type for e in events])
                 for event in events:
                     if isinstance(event, (JobCompleted, JobFailed)):
+                        logger.info("ticket_orchestrator_processing_job_event", event_type=event.event_type, ticket_id=event.data.get("ticket_id"))
                         await self._handle_job_event(event)
+                    else:
+                        logger.debug("ticket_orchestrator_skipping_event", event_type=event.event_type)
                 # Mark events as processed
                 self._event_store.mark_processed("orchestrator", events)
                 await asyncio.sleep(2.0)  # Poll every 2 seconds
