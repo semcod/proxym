@@ -66,8 +66,10 @@ addopts = [
     "-n", "auto",  # Enable parallel execution with pytest-xdist
     "--dist=worksteal",  # Work-stealing load balancing
     "--max-worker-restart=2",  # Allow worker restarts
+    "-m", "not (slow or e2e or playwright)",  # Exclude slow tests by default
 ]
 markers = [
+    "unit: fast unit tests (default)",
     "e2e: end-to-end tests requiring running services",
     "gpu: tests requiring GPU",
     "slow: slow tests",

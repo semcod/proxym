@@ -1,10 +1,10 @@
-# vallm batch | 478f | 317✓ 161✗
+# vallm batch | 482f | 322✓ 160✗
 
 SUMMARY:
-  total: 478
-  passed: 317
-  failed: 161
-  success: 66.3%
+  total: 482
+  passed: 322
+  failed: 160
+  success: 66.8%
 
 FILES:
   [json]
@@ -220,17 +220,6 @@ FILES:
     ✓ tests/test_analyzer.py
       verdict: pass
       score: 1.00
-    ✓ scripts/ensure_local_key.py
-      verdict: pass
-      score: 1.00
-    ✓ scripts/generate_local_key.py
-      verdict: pass
-      score: 1.00
-    ✗ scripts/init_dev.py
-      verdict: fail
-      score: 0.89
-      issues: 1
-        [error] python.import.resolvable: Module 'scripts.ensure_local_key' not found@14
     ✓ scripts/fix_corrupted_db.py
       verdict: pass
       score: 1.00
@@ -338,8 +327,8 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: autofix_cmd has cyclomatic complexity 16 (max: 15)@341
-        [warning] complexity.lizard_cc: autofix_cmd: CC=16 exceeds limit 15@341
+        [warning] complexity.cyclomatic: autofix_cmd has cyclomatic complexity 16 (max: 15)@343
+        [warning] complexity.lizard_cc: autofix_cmd: CC=16 exceeds limit 15@343
     ✓ src/proxym/__init__.py
       verdict: pass
       score: 1.00
@@ -383,12 +372,15 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: _normalise_review_payload has cyclomatic complexity 16 (max: 15)@247
-        [warning] complexity.lizard_cc: _normalise_review_payload: CC=16 exceeds limit 15@247
+        [warning] complexity.cyclomatic: _normalise_review_payload has cyclomatic complexity 16 (max: 15)@230
+        [warning] complexity.lizard_cc: _normalise_review_payload: CC=16 exceeds limit 15@230
     ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/_shared.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/_lifecycle.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/_environments_api.py
@@ -550,7 +542,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/domain/events.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: all_events has cyclomatic complexity 16 (max: 15)@358
+        [warning] complexity.lizard_cc: all_events: CC=16 exceeds limit 15@358
     ✓ src/proxym/domain/__init__.py
       verdict: pass
       score: 1.00
@@ -624,6 +619,12 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/context/tool_selector.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/external/config.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/external/providers.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/router/__init__.py
@@ -776,6 +777,9 @@ FILES:
         [warning] complexity.cyclomatic: batch_cmd has cyclomatic complexity 25 (max: 15)@198
         [warning] complexity.lizard_cc: compare_cmd: CC=24 exceeds limit 15@78
         [warning] complexity.lizard_cc: batch_cmd: CC=24 exceeds limit 15@198
+    ✓ src/proxym/cli/_groups/external_ctl.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/cli/_groups/observability_ctl.py
       verdict: pass
       score: 1.00
@@ -786,6 +790,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/cli/_groups/vscode_ctl.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/cli/_groups/keys_ctl.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/cli/_groups/do_ctl.py
@@ -960,6 +967,9 @@ FILES:
     ✓ src/proxym/dashboard/tickets/utils/delete_ticket.py
       verdict: pass
       score: 1.00
+    ✓ examples/orchestrator-test/test_orchestrator.py
+      verdict: pass
+      score: 1.00
     ✗ examples/multi-project/src/calculator/src/test_calculator.py
       verdict: fail
       score: 0.79
@@ -1023,6 +1033,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ services/vscode/entrypoint.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/orchestrator-test/run.sh
       verdict: pass
       score: 1.00
     ✓ examples/multi-project/run.sh
@@ -1205,8 +1218,8 @@ FILES:
       score: 0.71
       issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@74
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@155
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@155
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@236
     ✗ src/proxym/dashboard/components/setup.jsx
       verdict: review
       score: 0.78
@@ -1571,7 +1584,6 @@ FAILED:
   ✗ docs/API_KEY_MANAGEMENT.md: Unsupported file type
   ✗ examples/TESTING_REPORT.md: Unsupported file type
   ✗ TODO/proxym-audit-report.md: Unsupported file type
-  ✗ scripts/init_dev.py: Validation fail
   ✗ project/CONTRIBUTING.md: Unsupported file type
   ✗ project/mkdocs.yml: Unsupported file type
   ✗ project/validation.toon: Unsupported file type

@@ -24,17 +24,11 @@ def mock_litellm_in_tests():
         yield
 
 
-@pytest.fixture(autouse=True)
+@pytest.fixture
 def clear_settings_cache():
-    """Clear settings cache and dashboard singletons before each test."""
+    """Clear settings cache and dashboard singletons - use explicitly where needed."""
     import proxym.config
-    proxym.config._settings = None
-    
-    # Override storage path for tests to use in-memory database
     import proxym.storage
-    proxym.storage.DEFAULT_SQLITE_PATH = ":memory:"
-    
-    # Reset dashboard singletons to prevent state leaking between test files
     import proxym.dashboard._tickets_api as tickets_mod
     import proxym.dashboard._shared as shared_mod
     import proxym.dashboard._projects_api as projects_mod
@@ -44,24 +38,31 @@ def clear_settings_cache():
     from proxym.accounts import AccountManager
     from proxym.projects import ProjectRegistry
     from proxym.virt import VMOrchestrator
+    
+    proxym.config._settings = None
+    proxym.storage.DEFAULT_SQLITE_PATH = ":memory:"
+    
     _empty_acct = AccountManager()
     tickets_mod._ticket_mgr = TicketManager()
     shared_mod._acct_mgr = _empty_acct
     shared_mod._vm_orch = VMOrchestrator()
     projects_mod._registry = ProjectRegistry()
+    
     if getattr(orchestrator_mod.TicketOrchestrator, "_instance", None):
         try:
             orchestrator_mod.TicketOrchestrator._instance.stop()
         except Exception:
             pass
     orchestrator_mod.TicketOrchestrator._instance = None
+    
     if getattr(webhooks_mod.WebhookManager, "_instance", None):
         try:
             webhooks_mod.WebhookManager._instance.stop()
         except Exception:
             pass
     webhooks_mod.WebhookManager._instance = None
-    # Reset CQRS domain buses so they re-bind to the fresh registry
+    
+    # Reset CQRS domain buses
     try:
         from proxym.domain.setup import reset_buses
         reset_buses()
@@ -73,19 +74,17 @@ def clear_settings_cache():
     except Exception:
         pass
     
-    # Reset ToolExecutor singleton and stop any running worker
+    # Reset ToolExecutor
     from proxym.tools.executor import ToolExecutor, _JOBS_NAMESPACE
     executor = ToolExecutor._instance
     if executor:
         executor._running = False
         executor._jobs = {}
-        # Clear persistent job storage
         if executor._store:
             try:
                 executor._store.save_namespace(_JOBS_NAMESPACE, {})
             except Exception:
                 pass
-        # Don't try to cancel tasks across event loops - just reset the instance
         executor._worker_task = None
         try:
             executor._queue = asyncio.Queue(maxsize=100)
@@ -94,6 +93,8 @@ def clear_settings_cache():
     ToolExecutor._instance = None
     
     yield
+    
+    # Cleanup
     if getattr(orchestrator_mod.TicketOrchestrator, "_instance", None):
         try:
             orchestrator_mod.TicketOrchestrator._instance.stop()
@@ -111,6 +112,21 @@ def clear_settings_cache():
     orchestrator_mod.TicketOrchestrator._instance = None
     webhooks_mod.WebhookManager._instance = None
     ToolExecutor._instance = None
+
+
+@pytest.fixture(autouse=True)
+def fast_test_isolation():
+    """Lightweight test isolation - resets only critical state."""
+    import proxym.config
+    import proxym.storage
+    
+    proxym.config._settings = None
+    proxym.storage.DEFAULT_SQLITE_PATH = ":memory:"
+    
+    yield
+    
+    # Cleanup after test
+    proxym.config._settings = None
 
 
 @pytest.fixture

@@ -82,12 +82,21 @@ def models(ctx: click.Context, fmt: str):
 
 
 @cli.command(name="chat")
+@click.argument("prompt", required=False)
 @click.option("--voice", is_flag=True, help="Use microphone input (Whisper STT)")
 @click.option("--tts", is_flag=True, help="Enable text-to-speech responses")
+@click.option("--cli-mode", "cli_mode", is_flag=True, help="Generate CLI commands from NLP prompt")
+@click.option("--execute", "execute", is_flag=True, help="Execute generated CLI commands (use with --cli-mode)")
 @click.pass_context
-def chat(ctx: click.Context, voice: bool, tts: bool):
-    """Interactive chat — DSL first, LLM fallback."""
-    args = _make_args(ctx, voice=voice, tts=tts)
+def chat(ctx: click.Context, prompt: str | None, voice: bool, tts: bool, cli_mode: bool, execute: bool):
+    """Interactive chat or generate CLI commands from NLP prompt.
+    
+    Usage:
+        proxym chat                              # Interactive mode
+        proxym chat "show my VMs"               # One-shot question
+        proxym chat "create a ticket" --cli-mode  # Generate CLI command
+    """
+    args = _make_args(ctx, voice=voice, tts=tts, cli_mode=cli_mode, execute=execute, prompt=prompt)
     chat_cli.cmd_chat(args)
 
 
@@ -545,6 +554,8 @@ def config_get(key: str | None):
 
 cli.add_command(config_group)
 
+# ── External integrations ──────────────────────────────────────
+from proxym.cli._groups.external_ctl import external_group
 
-# CLI entry point
+cli.add_command(external_group)
 main = cli

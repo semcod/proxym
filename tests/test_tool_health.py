@@ -183,6 +183,7 @@ class TestProxyRunning:
         else:
             assert isinstance(data, list)
 
+    @pytest.mark.slow
     def test_diagnostics_status(self):
         code, data = _http_get(f"{PROXY_BASE}/tests/status", auth=True)
         assert code == 200

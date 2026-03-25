@@ -210,6 +210,7 @@ app = FastAPI(
 from proxym.dashboard import router as dashboard_router
 from proxym.mcp.self_server import router as self_mcp_router
 from proxym.api.observability_api import router as obs_router
+from proxym.api.external_api import router as external_router
 app.include_router(dashboard_router)
 app.include_router(self_mcp_router)
 app.include_router(obs_router)
@@ -221,6 +222,7 @@ app.include_router(console_router)
 app.include_router(tests_router)
 app.include_router(vscode_router)
 app.include_router(voice_actions_router)
+app.include_router(external_router)
 
 # Add middleware
 settings = get_settings()

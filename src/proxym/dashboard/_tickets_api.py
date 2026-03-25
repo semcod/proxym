@@ -378,7 +378,8 @@ async def assign_ticket_tool(
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
     assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model, instance=instance)
     existing = _tickets().get_ticket(ticket_id)
-    was_in_progress = existing and existing.status == TicketStatus.IN_PROGRESS
+    if not existing:
+        raise HTTPException(404, TICKET_NOT_FOUND)
     if _tickets().assign_tool(ticket_id, assignment):
         _emit_event(
             TaskAssigned(
@@ -387,7 +388,8 @@ async def assign_ticket_tool(
                 data={"tool": tool, "agent_mode": agent_mode, "model": model},
             )
         )
-        if was_in_progress:
+        # Auto-dispatch job for non-human tools
+        if tool != "human":
             await _maybe_auto_dispatch_ticket_impl(
                 ticket_id,
                 ticket_store=_tickets(),

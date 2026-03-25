@@ -279,7 +279,7 @@ class TestTicketAutoDispatch:
         mock_registry_get.return_value = registry
 
         executor = MagicMock()
-        executor.start = AsyncMock()
+        executor.start = MagicMock()
         executor.enqueue.return_value = _make_job("job-auto-1")
         executor.get_jobs_for_ticket.return_value = []
         mock_executor_get.return_value = executor
@@ -287,7 +287,7 @@ class TestTicketAutoDispatch:
         r = dashboard_client.put(f"/dashboard/tickets/{ticket.id}", json={"status": "in_progress"})
 
         assert r.status_code == 200
-        executor.start.assert_awaited_once()
+        executor.start.assert_called_once()
         executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "google/gemini-3-flash-preview", environment={})
         updated = _tickets().get_ticket(ticket.id)
         assert updated.last_execution is not None
@@ -315,7 +315,7 @@ class TestTicketAutoDispatch:
         mock_registry_get.return_value = registry
 
         executor = MagicMock()
-        executor.start = AsyncMock()
+        executor.start = MagicMock()
         executor.enqueue.return_value = _make_job("job-auto-2")
         executor.get_jobs_for_ticket.return_value = []
         mock_executor_get.return_value = executor
@@ -326,7 +326,7 @@ class TestTicketAutoDispatch:
         )
 
         assert r.status_code == 200
-        executor.start.assert_awaited_once()
+        executor.start.assert_called_once()
         executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "google/gemini-3-flash-preview", environment={})
         updated = _tickets().get_ticket(ticket.id)
         assert updated.last_execution is not None
