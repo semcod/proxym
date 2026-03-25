@@ -6,11 +6,11 @@ HEALTH[20]:
   🟡 CC    autofix_cmd CC=16 (limit:15)
   🟡 CC    _normalise_review_payload CC=16 (limit:15)
   🟡 CC    _probe_tool CC=18 (limit:15)
-  🟡 CC    _build_execution CC=18 (limit:15)
   🟡 CC    cmd_ticket_analyze CC=23 (limit:15)
   🟡 CC    _ask_proxym_llm CC=21 (limit:15)
   🟡 CC    _generate_cli_command CC=50 (limit:15)
   🟡 CC    cmd_chat CC=27 (limit:15)
+  🟡 CC    _build_execution CC=18 (limit:15)
   🟡 CC    filter_models CC=25 (limit:15)
   🟡 CC    _load CC=15 (limit:15)
   🟡 CC    all_events CC=16 (limit:15)
@@ -28,11 +28,11 @@ REFACTOR[2]:
   2. split 19 high-CC methods  (CC>15)
 
 PIPELINES[1535]:
-  [1] Src [main]: main → print
+  [1] Src [divide]: divide
       PURITY: 100% pure
-  [2] Src [divide]: divide
+  [2] Src [calculate]: calculate
       PURITY: 100% pure
-  [3] Src [calculate]: calculate
+  [3] Src [main]: main → print
       PURITY: 100% pure
   [4] Src [main]: main → print
       PURITY: 100% pure
@@ -123,8 +123,8 @@ LAYERS:
   │ _base                      195L  1C    5m  CC=12     ←3
   │ _tickets_support           194L  0C    8m  CC=14     ←0
   │ _tools_vm                  194L  4C    7m  CC=4      ←0
-  │ _api                       194L  0C    9m  CC=8      ←1
   │ models.jsx                 194L  0C   18m  CC=14     ←0
+  │ _api                       194L  0C    9m  CC=8      ←1
   │ config                     187L  1C    3m  CC=4      ←36
   │ voice_schemas.jsx          187L  0C   10m  CC=3      ←0
   │ system                     185L  0C    6m  CC=6      ←0
@@ -182,9 +182,9 @@ LAYERS:
   │ _accounts                   97L  2C    5m  CC=3      ←0
   │ _tickets_models             96L  8C    0m  CC=0.0    ←0
   │ router                      95L  1C    4m  CC=5      ←0
+  │ _config                     94L  3C    1m  CC=9      ←0
   │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ _state                      94L  1C    5m  CC=7      ←0
-  │ _config                     94L  3C    1m  CC=9      ←0
   │ layout.jsx                  94L  0C   13m  CC=12     ←0
   │ health_events               93L  3C    7m  CC=6      ←3
   │ tools.jsx                   93L  0C    9m  CC=7      ←0
@@ -214,8 +214,8 @@ LAYERS:
   │ _lifecycle                  65L  1C    6m  CC=2      ←0
   │ browser                     65L  0C    5m  CC=6      ←0
   │ ui.jsx                      65L  0C    6m  CC=4      ←0
-  │ _definition                 63L  1C    2m  CC=5      ←0
   │ _setup_api                  63L  1C    5m  CC=3      ←0
+  │ _definition                 63L  1C    2m  CC=5      ←0
   │ _diag_proxy                 63L  0C    1m  CC=10     ←2
   │ !! BulkAutoFix.jsx             62L  0C    1m  CC=15     ←0
   │ _models                     60L  2C    1m  CC=1      ←0
@@ -254,8 +254,8 @@ LAYERS:
   │ __init__                    36L  0C    0m  CC=0.0    ←0
   │ formatters.js               34L  0C   12m  CC=7      ←0
   │ DispatchTableHeader.jsx     34L  0C    1m  CC=10     ←0
-  │ HumanTaskBoard.jsx          34L  0C    1m  CC=5      ←0
   │ TasksBoard.jsx              34L  0C    1m  CC=5      ←0
+  │ HumanTaskBoard.jsx          34L  0C    1m  CC=5      ←0
   │ _context                    33L  1C    1m  CC=3      ←1
   │ PredictiveAlerts.jsx        33L  0C    5m  CC=14     ←0
   │ HumanTaskStats.jsx          33L  0C    1m  CC=1      ←0
@@ -364,8 +364,8 @@ COUPLING:
   docs.open-webui-tools                                             1                                            ──
   CYCLES: none
   HUB: services.vscode/ (fan-in=345)
-  SMELL: src.proxym/ fan-out=313 → split needed
   SMELL: scripts/ fan-out=32 → split needed
+  SMELL: src.proxym/ fan-out=313 → split needed
 
 EXTERNAL:
   validation: run `vallm batch .` → validation.toon
