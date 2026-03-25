@@ -1,16 +1,19 @@
 """Interactive chat CLI — manage proxym through natural language.
 
 Usage:
-    proxym chat              # keyboard input
+    proxym chat              # keyboard input (interactive)
     proxym chat --voice      # microphone input (Whisper STT)
     proxym chat --tts        # + text-to-speech responses
-    proxym chat --voice --tts  # full voice loop
+    proxym chat "show my VMs"  # One-shot question
+    proxym chat "create ticket for bug" --cli-mode  # Generate CLI command
+    proxym chat "start aider on project X" --cli-mode --execute  # Generate and execute
 """
 
 from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 from typing import Any
 
@@ -124,6 +127,143 @@ def _ask_proxym_llm(text: str, proxy_url: str, api_key: str) -> str:
         return f"\033[31m✗ LLM error: {exc}\033[0m"
 
 
+def _generate_cli_command(user_request: str, proxy_url: str, api_key: str) -> dict[str, Any]:
+    """Generate CLI command from natural language request using LLM."""
+    from proxym.cli._cli_schema import get_cli_schema_text
+
+    cli_schema_text = get_cli_schema_text()
+
+    prompt = f"""Based on the following CLI schema, generate a proxym CLI command for this request:
+
+User Request: {user_request}
+
+{cli_schema_text}
+
+Return ONLY a JSON object with these fields:
+- "command": The complete proxym command (e.g., "proxym vm list")
+- "explanation": Brief explanation of what the command does
+- "confidence": "high" | "medium" | "low" - how well the request matches available commands
+- "alternatives": Array of alternative commands if confidence is medium/low
+- "dangerous": Boolean - true if command modifies/deletes data
+
+Example response:
+{{"command": "proxym vm list", "explanation": "Lists all VMs", "confidence": "high", "alternatives": [], "dangerous": false}}
+
+Response:"""
+
+    try:
+        r = httpx.post(
+            f"{proxy_url}/v1/chat/completions",
+            headers={"Authorization": f"Bearer {api_key}"},
+            json={
+                "model": "smart",
+                "messages": [
+                    {
+                        "role": "system",
+                        "content": "You are a CLI command generator. Return ONLY valid JSON."
+                    },
+                    {"role": "user", "content": prompt}
+                ],
+                "temperature": 0.3,
+            },
+            timeout=30.0,
+        )
+
+        data = r.json()
+        content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
+
+        # Extract JSON from response
+        json_match = re.search(r'\{[^}]*\}', content, re.DOTALL)
+        if json_match:
+            try:
+                return json.loads(json_match.group())
+            except json.JSONDecodeError:
+                pass
+
+        # Fallback: return raw content
+        return {
+            "command": None,
+            "explanation": content,
+            "confidence": "low",
+            "alternatives": [],
+            "dangerous": False
+        }
+
+    except Exception as exc:
+        return {
+            "command": None,
+            "explanation": f"Error generating command: {exc}",
+            "confidence": "low",
+            "alternatives": [],
+            "dangerous": False
+        }
+
+
+def _execute_cli_command(command: str) -> tuple[bool, str]:
+    """Execute a CLI command and return (success, output)."""
+    try:
+        # Remove 'proxym ' prefix if present
+        if command.startswith("proxym "):
+            command = command[7:]
+
+        result = subprocess.run(
+            ["proxym"] + command.split(),
+            capture_output=True,
+            text=True,
+            timeout=60
+        )
+
+        if result.returncode == 0:
+            return True, result.stdout
+        else:
+            return False, result.stderr
+
+    except subprocess.TimeoutExpired:
+        return False, "Command timed out"
+    except Exception as exc:
+        return False, f"Execution error: {exc}"
+
+
+def _print_cli_generation_result(result: dict[str, Any]) -> None:
+    """Print CLI generation result in a formatted way."""
+    command = result.get("command")
+    confidence = result.get("confidence", "low")
+    dangerous = result.get("dangerous", False)
+
+    # Confidence indicator
+    if confidence == "high":
+        icon = "\033[32m✓\033[0m"
+    elif confidence == "medium":
+        icon = "\033[33m?\033[0m"
+    else:
+        icon = "\033[31m!\033[0m"
+
+    print(f"\n{icon} \033[1mGenerated Command:\033[0m")
+
+    if command:
+        # Highlight the command
+        print(f"  \033[36m{command}\033[0m")
+    else:
+        print("  \033[33m(No command could be generated)\033[0m")
+
+    # Explanation
+    if result.get("explanation"):
+        print(f"\n  {result['explanation']}")
+
+    # Danger warning
+    if dangerous and command:
+        print(f"\n  \033[31m⚠ Warning: This command may modify or delete data!\033[0m")
+
+    # Alternatives
+    alternatives = result.get("alternatives", [])
+    if alternatives:
+        print(f"\n  \033[33mAlternative commands:\033[0m")
+        for alt in alternatives[:3]:
+            print(f"    • {alt}")
+
+    print()
+
+
 def _get_input(voice) -> str | None:
     """Get user input from voice or keyboard. Returns None on empty."""
     if voice:
@@ -165,18 +305,58 @@ def _init_tts(args):
 
 
 def cmd_chat(args) -> None:
-    """Interactive chat with proxym — DSL first, LLM fallback."""
+    """Interactive chat with proxym — DSL first, LLM fallback, CLI generation."""
     settings = get_settings()
     proxy_url = getattr(args, "proxy", settings.default_proxy_url)
     api_key = getattr(args, "key", settings.default_api_key)
 
+    cli_mode = getattr(args, "cli_mode", False)
+    execute = getattr(args, "execute", False)
+    prompt = getattr(args, "prompt", None)
+
+    # One-shot mode: prompt provided as argument
+    if prompt:
+        if cli_mode:
+            # CLI generation mode
+            print(f"\033[36mGenerating CLI command for:\033[0m {prompt}")
+            result = _generate_cli_command(prompt, proxy_url, api_key)
+            _print_cli_generation_result(result)
+
+            # Execute if requested and confidence is high enough
+            if execute and result.get("command"):
+                if result.get("confidence") in ["high", "medium"]:
+                    if result.get("dangerous"):
+                        confirm = input("\033[33mExecute this command? [y/N]: \033[0m").strip().lower()
+                        if confirm != 'y':
+                            print("Cancelled.")
+                            return
+
+                    print(f"\033[36mExecuting:\033[0m {result['command']}")
+                    success, output = _execute_cli_command(result['command'])
+                    if success:
+                        print(f"\033[32m✓ Output:\033[0m\n{output}")
+                    else:
+                        print(f"\033[31m✗ Error:\033[0m\n{output}")
+                else:
+                    print("\033[33mCommand not executed due to low confidence. Review and run manually.\033[0m")
+        else:
+            # Regular chat mode
+            dsl = DSLParser()
+            response = _process_input(prompt, dsl, proxy_url, api_key)
+            print(f"\033[32mproxym:\033[0m {response}")
+        return
+
+    # Interactive mode
     dsl = DSLParser()
     voice = _init_voice(args)
     tts = _init_tts(args)
 
     mode = "voice" if voice else "text"
     print(f"\033[1mproxym chat\033[0m — {mode} mode (Ctrl+C to exit)")
-    print("Type 'help' for available DSL commands.\n")
+    print("Type 'help' for available DSL commands.")
+    if cli_mode:
+        print("Type 'cli: <request>' to generate CLI commands.")
+    print()
 
     while True:
         try:
@@ -188,6 +368,14 @@ def cmd_chat(args) -> None:
                 break
             if text.lower() == "help":
                 _print_help(dsl)
+                continue
+
+            # CLI generation shortcut in interactive mode
+            if cli_mode and text.lower().startswith("cli:"):
+                request = text[4:].strip()
+                print(f"\033[36mGenerating CLI command...\033[0m")
+                result = _generate_cli_command(request, proxy_url, api_key)
+                _print_cli_generation_result(result)
                 continue
 
             response = _process_input(text, dsl, proxy_url, api_key)
@@ -212,4 +400,5 @@ def _print_help(dsl: DSLParser) -> None:
         for p in entry["patterns"][:3]:
             print(f"     {p}")
         print()
-    print("Anything else is forwarded to LLM with proxym tools.\n")
+    print("Anything else is forwarded to LLM with proxym tools.")
+    print("Use 'cli: <request>' to generate CLI commands.\n")

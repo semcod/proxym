@@ -5,6 +5,7 @@ Provides one-way sync capabilities without webhooks.
 from __future__ import annotations
 
 import asyncio
+import os
 
 import click
 
@@ -422,7 +423,7 @@ def external_issue_sync(
         # Get project details
         proj_id = ticket.get("project_id")
         if not proj_id:
-            click.echo(f"  ✗ Ticket has no project")
+            click.echo("  ✗ Ticket has no project")
             ctx.exit(1)
             return
 

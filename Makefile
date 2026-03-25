@@ -113,20 +113,15 @@ status:
 	@echo "Checking ports 4000-4002..."
 	@netstat -tlnp 2>/dev/null | grep ":400[0-2]" || echo "No servers on ports 4000-4002"
 
-# Run tests
+# Run tests (excludes slow/e2e/playwright by default for speed)
 test:
-	@echo "Running all tests..."
-	.venv/bin/python -m pytest tests/ -v
+	@echo "Running tests (fast - excludes slow/e2e/playwright)..."
+	.venv/bin/python -m pytest tests/ -v --tb=short
 
-# Run unit tests only (fast)
+# Run unit tests only (fastest - no pytest-xdist overhead for small runs)
 test-unit:
-	@echo "Running unit tests..."
-	.venv/bin/python -m pytest tests/ \
-	  --ignore=tests/test_e2e.py \
-	  --ignore=tests/test_dashboard_live.py \
-	  --ignore=tests/test_dashboard_performance.py \
-	  --ignore=tests/gui/ \
-	  -q --tb=short -x
+	@echo "Running unit tests (fastest)..."
+	.venv/bin/python -m pytest tests/ -m "not (slow or e2e or playwright)" -q --tb=line -x
 
 # Run integration tests
 test-int:
@@ -179,16 +174,10 @@ test-tickets:
 	@echo "Running ticket tests..."
 	.venv/bin/python -m pytest tests/test_tickets.py tests/test_project_e2e.py -v
 
-# Run all tests (alias with coverage)
+# Run all tests including slow/e2e (slow)
 test-all:
-	@echo "Running all tests with coverage..."
-	.venv/bin/python -m pytest tests/ \
-	  --ignore=tests/test_e2e.py \
-	  --ignore=tests/test_dashboard_live.py \
-	  --ignore=tests/test_dashboard_performance.py \
-	  --cov=src/proxym \
-	  --cov-report=term-missing \
-	  -v --timeout=60
+	@echo "Running ALL tests (including slow/e2e)..."
+	.venv/bin/python -m pytest tests/ -v --timeout=60 --cov=src/proxym --cov-report=term-missing
 
 # Generate coverage report
 coverage:

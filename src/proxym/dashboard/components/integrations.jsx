@@ -479,6 +479,9 @@ function IntegrationsPanel() {
         </div>
       )}
 
+      {/* One-Way Sync (API-based) Section */}
+      <ExternalProviderPanel />
+
       <Card title="Registered webhooks">
         {loading ? (
           <div className="flex items-center gap-3 text-sm text-gray-500">
@@ -567,5 +570,390 @@ function IntegrationsPanel() {
         )}
       </Card>
     </div>
+  );
+}
+
+// ── External Provider (One-Way Sync) Panel ──────────────────
+
+const EXTERNAL_PROVIDERS = [
+  {
+    id: "github",
+    label: "GitHub",
+    description: "Push tickets as GitHub issues. Manage repos via API.",
+    icon: "GH",
+    color: "bg-gray-900",
+    keyLabel: "Personal Access Token",
+    keyHelp: "https://github.com/settings/tokens",
+  },
+  {
+    id: "gitlab",
+    label: "GitLab",
+    description: "Push tickets as GitLab issues. Shell integration via glab.",
+    icon: "GL",
+    color: "bg-orange-500",
+    keyLabel: "Personal/Project Access Token",
+    keyHelp: "https://gitlab.com/-/profile/personal_access_tokens",
+  },
+  {
+    id: "jira",
+    label: "Jira",
+    description: "Push tickets as Jira issues. Manage projects via API.",
+    icon: "JI",
+    color: "bg-blue-600",
+    keyLabel: "API Token",
+    keyHelp: "https://id.atlassian.com/manage-profile/security/api-tokens",
+    needsEmail: true,
+  },
+];
+
+function useExternalProviders() {
+  const [providers, setProviders] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [configForm, setConfigForm] = useState({
+    provider: "github",
+    apiKey: "",
+    baseUrl: "",
+    email: "",
+    name: "default",
+  });
+  const [showForm, setShowForm] = useState(false);
+  const [message, setMessage] = useState({ kind: "", text: "" });
+
+  const refresh = useCallback(async () => {
+    setLoading(true);
+    try {
+      const data = await get("/external/providers");
+      setProviders(Array.isArray(data) ? data : []);
+    } catch (err) {
+      setMessage({ kind: "error", text: "Failed to load providers" });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    refresh();
+  }, [refresh]);
+
+  const configureProvider = useCallback(async () => {
+    const { provider, apiKey, baseUrl, email, name } = configForm;
+    if (!apiKey) {
+      setMessage({ kind: "error", text: "API key is required" });
+      return;
+    }
+
+    setLoading(true);
+    try {
+      const payload = { api_key: apiKey, name };
+      if (baseUrl) payload.base_url = baseUrl;
+      if (email) payload.email = email;
+
+      const response = await post(`/external/providers/${provider}`, payload);
+      if (response && response.ok === false) {
+        throw new Error(response.body?.detail || "Failed to configure");
+      }
+
+      // Show test result from the response
+      const testSuccess = response?.test_success;
+      const testMessage = response?.test_message || "Configuration saved";
+
+      if (testSuccess) {
+        setMessage({ kind: "success", text: `✓ ${provider} configured and verified: ${testMessage}` });
+      } else {
+        setMessage({
+          kind: "error",
+          text: `${provider} saved but test failed: ${testMessage}`,
+        });
+      }
+
+      setConfigForm((c) => ({ ...c, apiKey: "" }));
+      setShowForm(false);
+      await refresh();
+    } catch (err) {
+      setMessage({ kind: "error", text: err?.message || "Configuration failed" });
+    } finally {
+      setLoading(false);
+    }
+  }, [configForm, refresh]);
+
+  const removeProvider = useCallback(async (provider, name) => {
+    if (!confirm(`Remove ${provider}:${name} configuration?`)) return;
+
+    setLoading(true);
+    try {
+      await del(`/external/providers/${provider}?name=${encodeURIComponent(name)}`);
+      setMessage({ kind: "success", text: `${provider}:${name} removed` });
+      await refresh();
+    } catch (err) {
+      setMessage({ kind: "error", text: "Failed to remove provider" });
+    } finally {
+      setLoading(false);
+    }
+  }, [refresh]);
+
+  const testProvider = useCallback(async (provider, name) => {
+    setLoading(true);
+    try {
+      const response = await post(`/external/providers/${provider}/test?name=${encodeURIComponent(name)}`, {});
+      if (response && response.ok === false) {
+        throw new Error(response.body?.detail || "Test failed");
+      }
+      setMessage({
+        kind: response?.success ? "success" : "error",
+        text: response?.message || "Test complete",
+      });
+    } catch (err) {
+      setMessage({ kind: "error", text: err?.message || "Test failed" });
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  return {
+    providers,
+    loading,
+    configForm,
+    setConfigForm,
+    showForm,
+    setShowForm,
+    message,
+    setMessage,
+    refresh,
+    configureProvider,
+    removeProvider,
+    testProvider,
+  };
+}
+
+function ExternalProviderPanel() {
+  const {
+    providers,
+    loading,
+    configForm,
+    setConfigForm,
+    showForm,
+    setShowForm,
+    message,
+    setMessage,
+    configureProvider,
+    removeProvider,
+    testProvider,
+  } = useExternalProviders();
+
+  const activeProviders = providers.filter((p) => p.has_key);
+  const selectedProvider = EXTERNAL_PROVIDERS.find((p) => p.id === configForm.provider);
+
+  const messageClass =
+    message.kind === "success"
+      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      : message.kind === "error"
+        ? "border-red-200 bg-red-50 text-red-700"
+        : "border-blue-200 bg-blue-50 text-blue-700";
+
+  return (
+    <Card
+      title="One-way sync (API-based)"
+      badge={
+        <StatusBadge
+          ok={activeProviders.length > 0}
+          label={`${activeProviders.length} configured`}
+        />
+      }
+    >
+      <div className="space-y-4">
+        <p className="text-sm text-gray-500">
+          Configure API access to push tickets as issues directly to GitHub, GitLab, or Jira.
+          No webhooks required—works from CLI and dashboard.
+        </p>
+
+        {message.text && (
+          <div className={`rounded-lg border px-4 py-3 text-sm ${messageClass}`}>
+            {message.text}
+          </div>
+        )}
+
+        {/* Provider Cards */}
+        <div className="grid gap-3 sm:grid-cols-3">
+          {EXTERNAL_PROVIDERS.map((provider) => {
+            const config = providers.find(
+              (p) => p.provider === provider.id && p.has_key
+            );
+            const isConfigured = !!config;
+
+            return (
+              <div
+                key={provider.id}
+                className={`rounded-lg border p-4 ${
+                  isConfigured
+                    ? "border-emerald-200 bg-emerald-50"
+                    : "border-gray-200 bg-white"
+                }`}
+              >
+                <div className="flex items-start justify-between">
+                  <div className="flex items-center gap-2">
+                    <span
+                      className={`flex h-8 w-8 items-center justify-center rounded-md text-xs font-bold text-white ${provider.color}`}
+                    >
+                      {provider.icon}
+                    </span>
+                    <div>
+                      <h4 className="font-semibold text-gray-900">{provider.label}</h4>
+                      {isConfigured ? (
+                        <span className="text-xs text-emerald-600">● Connected</span>
+                      ) : (
+                        <span className="text-xs text-gray-400">○ Not configured</span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <p className="mt-2 text-xs text-gray-500">{provider.description}</p>
+
+                <div className="mt-3 flex gap-2">
+                  {isConfigured ? (
+                    <>
+                      <button
+                        onClick={() => testProvider(provider.id, config.name)}
+                        disabled={loading}
+                        className="rounded border border-gray-300 bg-white px-2 py-1 text-xs font-medium text-gray-700 hover:bg-gray-50"
+                      >
+                        Test
+                      </button>
+                      <button
+                        onClick={() => removeProvider(provider.id, config.name)}
+                        disabled={loading}
+                        className="rounded border border-red-200 bg-red-50 px-2 py-1 text-xs font-medium text-red-700 hover:bg-red-100"
+                      >
+                        Remove
+                      </button>
+                    </>
+                  ) : (
+                    <button
+                      onClick={() => {
+                        setConfigForm((c) => ({ ...c, provider: provider.id }));
+                        setShowForm(true);
+                        setMessage({ kind: "", text: "" });
+                      }}
+                      className="rounded bg-blue-600 px-3 py-1 text-xs font-medium text-white hover:bg-blue-500"
+                    >
+                      Configure
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+        </div>
+
+        {/* Configuration Form */}
+        {showForm && (
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+            <h4 className="mb-3 font-semibold text-gray-900">
+              Configure {selectedProvider?.label}
+            </h4>
+            <div className="grid gap-3">
+              <div className="grid gap-3 md:grid-cols-2">
+                <label className="space-y-1 text-sm">
+                  <span className="block text-xs font-medium uppercase tracking-wide text-gray-500">
+                    {selectedProvider?.keyLabel || "API Key"}
+                  </span>
+                  <input
+                    type="password"
+                    value={configForm.apiKey}
+                    onChange={(e) =>
+                      setConfigForm((c) => ({ ...c, apiKey: e.target.value }))
+                    }
+                    placeholder="••••••••••••••••"
+                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
+                  />
+                  {selectedProvider?.keyHelp && (
+                    <a
+                      href={selectedProvider.keyHelp}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs text-blue-600 hover:underline"
+                    >
+                      Get your token →
+                    </a>
+                  )}
+                </label>
+
+                <label className="space-y-1 text-sm">
+                  <span className="block text-xs font-medium uppercase tracking-wide text-gray-500">
+                    Config Name
+                  </span>
+                  <input
+                    value={configForm.name}
+                    onChange={(e) =>
+                      setConfigForm((c) => ({ ...c, name: e.target.value }))
+                    }
+                    placeholder="default"
+                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
+                  />
+                  <span className="text-xs text-gray-400">For multiple accounts</span>
+                </label>
+              </div>
+
+              {selectedProvider?.id === "gitlab" && (
+                <label className="space-y-1 text-sm">
+                  <span className="block text-xs font-medium uppercase tracking-wide text-gray-500">
+                    Base URL (optional)
+                  </span>
+                  <input
+                    value={configForm.baseUrl}
+                    onChange={(e) =>
+                      setConfigForm((c) => ({ ...c, baseUrl: e.target.value }))
+                    }
+                    placeholder="https://gitlab.com/api/v4 (default)"
+                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
+                  />
+                  <span className="text-xs text-gray-400">For self-hosted GitLab only</span>
+                </label>
+              )}
+
+              {selectedProvider?.needsEmail && (
+                <label className="space-y-1 text-sm">
+                  <span className="block text-xs font-medium uppercase tracking-wide text-gray-500">
+                    Email
+                  </span>
+                  <input
+                    type="email"
+                    value={configForm.email}
+                    onChange={(e) =>
+                      setConfigForm((c) => ({ ...c, email: e.target.value }))
+                    }
+                    placeholder="user@example.com"
+                    className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
+                  />
+                </label>
+              )}
+
+              <div className="flex gap-2 pt-2">
+                <button
+                  onClick={configureProvider}
+                  disabled={loading || !configForm.apiKey}
+                  className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-500 disabled:bg-blue-300"
+                >
+                  {loading ? "Saving…" : "Save Configuration"}
+                </button>
+                <button
+                  onClick={() => setShowForm(false)}
+                  className="rounded-lg border border-gray-200 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+                >
+                  Cancel
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* CLI Hint */}
+        <div className="rounded-lg border border-gray-200 bg-gray-50 p-3 text-xs text-gray-500">
+          <strong>CLI commands:</strong>
+          <code className="mx-1 rounded bg-gray-200 px-1 py-0.5">proxym external configure github --api-key &lt;token&gt;</code>
+          <code className="mx-1 rounded bg-gray-200 px-1 py-0.5">proxym external project list github</code>
+          <code className="mx-1 rounded bg-gray-200 px-1 py-0.5">proxym external issue sync TKT-123 github</code>
+        </div>
+      </div>
+    </Card>
   );
 }
