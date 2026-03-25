@@ -99,9 +99,14 @@ async def list_tickets(
     mgr = _tickets()
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
+    # Support comma-separated project_id for multi-project filtering
+    resolved_pid: str | set[str] | None = None
+    if project_id:
+        parts = [p.strip() for p in project_id.split(",") if p.strip()]
+        resolved_pid = set(parts) if len(parts) > 1 else (parts[0] if parts else None)
     tickets = mgr.list_tickets(
         sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag,
-        project_id=project_id,
+        project_id=resolved_pid,
     )
     return {"tickets": [mgr.ticket_overview(t) for t in tickets]}
 
@@ -114,6 +119,8 @@ async def export_tickets(
     priority: str | None = None,
     tool: str | None = None,
     tag: str | None = None,
+    project_id: str | None = None,
+    project_name: str | None = None,
     view: str = "list",
     detail: bool = True,
 ):
@@ -121,8 +128,20 @@ async def export_tickets(
     mgr = _tickets()
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
+    # Resolve project_name to project_id(s) — may match multiple projects with same name
+    resolved_project_id: str | set[str] | None = project_id
+    if not resolved_project_id and project_name:
+        try:
+            from proxym.dashboard._projects_api import _get_registry
+            registry = _get_registry()
+            matching_ids = {p.id for p in registry.list() if p.name == project_name or p.id == project_name}
+            if matching_ids:
+                resolved_project_id = matching_ids if len(matching_ids) > 1 else next(iter(matching_ids))
+        except Exception:
+            pass
     tickets = mgr.list_tickets(
-        sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag
+        sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag,
+        project_id=resolved_project_id,
     )
     rows = _build_ticket_export_rows_impl(
         mgr,
@@ -143,6 +162,8 @@ async def export_tickets(
             "priority": priority,
             "tool": tool,
             "tag": tag,
+            "project_id": resolved_project_id,
+            "project_name": project_name,
         },
     }
 

@@ -68,19 +68,16 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag, project
     if tag:
         params["tag"] = tag
     if project:
-        # Resolve project name → ID (pick most recently created when duplicates exist)
-        resolved_pid = project
+        # Resolve project name → all matching IDs
+        matching_ids = []
         with make_client(args.proxy, args.key) as pc:
             pr = pc.get("/dashboard/projects")
             projects_data = pr.json() if isinstance(pr.json(), list) else pr.json().get("projects", [])
-            best_match = None
             for p in projects_data:
                 if p.get("name") == project or p.get("id") == project:
-                    if best_match is None or p.get("created_at", 0) > best_match.get("created_at", 0):
-                        best_match = p
-            if best_match:
-                resolved_pid = best_match["id"]
-        params["project_id"] = resolved_pid
+                    matching_ids.append(p["id"])
+        # Pass comma-separated IDs for multi-match
+        params["project_id"] = ",".join(matching_ids) if matching_ids else project
     with make_client(args.proxy, args.key) as c:
         r = c.get("/dashboard/tickets", params=params)
         data = r.json()

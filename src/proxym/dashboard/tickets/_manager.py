@@ -56,7 +56,7 @@ class TicketManager:
         priority: TicketPriority | None = None,
         tool: str | None = None,
         tag: str | None = None,
-        project_id: str | None = None,
+        project_id: str | set[str] | None = None,
     ) -> list[Ticket]:
         """List tickets with optional filters."""
         result = self._apply_filters(
@@ -80,12 +80,15 @@ class TicketManager:
         priority: TicketPriority | None = None,
         tool: str | None = None,
         tag: str | None = None,
-        project_id: str | None = None,
+        project_id: str | set[str] | None = None,
     ) -> list[Ticket]:
         """Apply filter criteria to ticket list."""
         result = tickets
         if project_id:
-            result = [t for t in result if t.project_id == project_id]
+            if isinstance(project_id, set):
+                result = [t for t in result if t.project_id in project_id]
+            else:
+                result = [t for t in result if t.project_id == project_id]
         if sprint_id:
             result = [t for t in result if t.sprint_id == sprint_id]
         if milestone_id:
