@@ -236,6 +236,7 @@ _BUNDLED_DSL: dict[str, Any] = {
             ],
             "action": "POST /dashboard/tickets/{ticket_id}/close",
             "params_from_pattern": ["ticket_id"],
+            "exclude": ["sprint"],  # Prevent matching "close sprint X" which should match sprint_close
         },
         "ticket_update": {
             "patterns": [

@@ -450,10 +450,6 @@ Key functions that process and transform data:
 > Transform raw API responses into a structured status dict.
 - **Output to**: health.get, round, round, round, round
 
-### src.proxym.cli.observability._format_entry
-> Format a structured observability entry for CLI display.
-- **Output to**: entry.get, isinstance, None.upper, src.proxym.cli.observability._short_value, src.proxym.cli.observability._short_value
-
 ### src.proxym.cli._cli_schema.format_schema_for_llm
 > Format CLI schema as string for LLM prompt.
 - **Output to**: schema.get, schema.get, lines.extend, None.join, src.proxym.cli._cli_schema._format_command
@@ -461,6 +457,10 @@ Key functions that process and transform data:
 ### src.proxym.cli._cli_schema._format_command
 > Helper to format command data.
 - **Output to**: cmd_data.get, cmd_data.get, None.split, lines.append, lines.append
+
+### src.proxym.cli.observability._format_entry
+> Format a structured observability entry for CLI display.
+- **Output to**: entry.get, isinstance, None.upper, src.proxym.cli.observability._short_value, src.proxym.cli.observability._short_value
 
 ### src.proxym.cli.config_validate.ConfigValidator.validate
 > Run all validation checks.
@@ -485,15 +485,15 @@ If interactive=True, prompts user to fix issues.
 > Route text through DSL or LLM and return formatted response.
 - **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
 
-### src.proxym.cli.tts.TTSEngine._validate
-> Check that the chosen backend is available.
-- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
-
 ### src.proxym.cli.dsl.DSLParser.parse
 > Try to match *text* against DSL patterns.
 
 Returns ``None`` if no pattern matches — caller should fo
 - **Output to**: text.strip, regex.fullmatch, regex.match, spec.get, None.items
+
+### src.proxym.cli.tts.TTSEngine._validate
+> Check that the chosen backend is available.
+- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
 
 ### src.proxym.domain.events.EventStore.mark_processed
 > Mark events as processed by a specific processor.
