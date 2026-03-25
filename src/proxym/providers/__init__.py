@@ -446,10 +446,10 @@ def cheapest_model(tier: TaskTier, available_providers: set[str] | None = None,
 
 _MODEL_COMPAT_ALIASES: dict[str, str] = {
     # ── Tier aliases (canonical, used everywhere) ──
-    "balanced": "google/gemini-3-flash-preview",
-    "smart": "google/gemini-3-flash-preview",
-    "cheap": "google/gemini-2.5-flash",
-    "free": "google/gemini-2.5-flash",
+    "balanced": "openrouter/step-3.5-flash:free",
+    "smart": "openrouter/step-3.5-flash:free",
+    "cheap": "openrouter/step-3.5-flash:free",
+    "free": "openrouter/step-3.5-flash:free",
     "local": "ollama/qwen2.5-coder-7b",
     "premium": "anthropic/opus-4.6",
     # ── Legacy Anthropic redirects (avoid expensive models) ──

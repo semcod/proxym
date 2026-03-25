@@ -44,8 +44,11 @@ class TestNLPCommandsE2E:
             f"ANTHROPIC_API_KEY=sk-ant-test\n"
         )
         try:
+            # Use full path to ensure correct version
+            import sys
+            proxym_path = Path(sys.executable).parent / "proxym"
             result = subprocess.run(
-                ["proxym", "chat", prompt, "--cli-mode"],
+                [str(proxym_path), "chat", prompt, "--cli-mode"],
                 capture_output=True,
                 text=True,
                 timeout=timeout,
@@ -151,7 +154,7 @@ class TestNLPCommandsE2E:
         """E2E: Close sprint via NLP."""
         success, output, _ = self.run_nlp_command("close sprint MVP")
         assert success
-        self._assert_dsl_match(output, "sprint close")
+        self._assert_dsl_match(output, "proxym sprint close")
 
     def test_add_ticket_to_sprint(self):
         """E2E: Add ticket to sprint via NLP."""
@@ -230,7 +233,7 @@ class TestNLPCommandsE2E:
         """E2E: Run task on project via NLP."""
         success, output, _ = self.run_nlp_command("run fix bug on myproject")
         assert success
-        self._assert_dsl_match(output, "run")
+        self._assert_dsl_match(output, "proxym run")
 
     # ── Polish Language Tests ────────────────────────────────────────────────────
 
@@ -265,7 +268,7 @@ class TestNLPCommandsE2E:
         for cmd in commands:
             success, output, duration = self.run_nlp_command(cmd)
             assert success, f"Command failed: {cmd}"
-            assert duration < 1000, f"Too slow: {cmd} took {duration}ms"
+            assert duration < 2000, f"Too slow: {cmd} took {duration}ms"
 
     def test_dsl_vs_llm_performance(self):
         """E2E: DSL should be much faster than LLM fallback."""

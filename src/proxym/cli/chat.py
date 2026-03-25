@@ -849,9 +849,18 @@ def cmd_chat(args) -> None:
     execute = getattr(args, "execute", False)
     prompt = getattr(args, "prompt", None)
 
+    # Handle empty prompt in CLI mode
+    if cli_mode and (prompt is None or not prompt.strip()):
+        print("\033[31mError: Empty prompt. Please provide a command.\033[0m")
+        return
+
     # One-shot mode: prompt provided as argument
     if prompt:
         if cli_mode:
+            # Handle empty prompt gracefully
+            if not prompt.strip():
+                print("\033[31mError: Empty prompt. Please provide a command.\033[0m")
+                return
             # CLI generation mode - non-interactive (no prompts during one-shot)
             print(f"\033[36mGenerating CLI command for:\033[0m {prompt}")
             result = _generate_cli_command(prompt, proxy_url, api_key, interactive=False)
