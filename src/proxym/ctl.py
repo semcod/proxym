@@ -288,6 +288,16 @@ def board_shortcut(ctx, sprint):
     ctx.invoke(ticket_board, sprint=sprint)
 
 
+@cli.command("analyze")
+@click.argument("ticket_id")
+@click.pass_context
+def analyze_shortcut(ctx, ticket_id):
+    """Shortcut: analyze ticket completion.  = proxym ticket analyze"""
+    from proxym.cli.tickets import cmd_ticket_analyze
+    args = _make_args(ctx, ticket_id=ticket_id)
+    cmd_ticket_analyze(args)
+
+
 @cli.group("config")
 def config_group():
     """Manage persistent proxym configuration."""

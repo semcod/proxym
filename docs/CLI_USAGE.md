@@ -158,6 +158,10 @@ proxym ticket comment <ticket-id> --content "Fix wdrożony, testy przechodzą"
 # Kanban board
 proxym ticket board
 
+# Analiza ticketu — sprawdź czy został poprawnie zrealizowany
+proxym ticket analyze <ticket-id>   # pokaż status, wynik joba, pliki, błędy
+proxym analyze <ticket-id>          # skrót — to samo co ticket analyze
+
 # Deduplikacja — znajdź i usuń duplikaty ticketów
 proxym ticket dedup                 # dry run — tylko pokaż co by zostało usunięte
 proxym ticket dedup --execute       # faktycznie usuń duplikaty
@@ -463,11 +467,37 @@ proxym ticket board
 
 Skrypt automatycznie:
 - Tworzy scaffold TypeScript na dysku (package.json, tsconfig, src/, tests/)
-- Rejestruje projekt i środowisko w proxym
-- Tworzy sprint z 7 ticketami (store, format, commands, CLI, testy)
-- Dispatchuje tickety do AI (aider/claude-code)
-- Weryfikuje build i testy po każdym kroku
-- Tworzy tickety `human` gdy coś wymaga ręcznej interwencji
+- Rejestruje projekt w proxym (`proxym project add`)
+- Tworzy sprint z 7 ticketami (`proxym ticket add`)
+- Dispatchuje tickety do AI (`proxym tools dispatch`)
+- Analizuje wyniki (`proxym analyze`)
+- Weryfikuje build i testy
+
+### Scenariusz F: Prosty przykład z 3 ticketami (sekwencyjne)
+
+Najprostszy przykład — 3 tickety, jeden po drugim, z analizą po każdym.
+Szczegóły w `examples/simple-3-tickets/`.
+
+```bash
+# 1. Uruchom
+bash examples/simple-3-tickets/run.sh
+
+# 2. Dry-run
+bash examples/simple-3-tickets/run.sh --dry-run
+
+# 3. Z innym narzędziem
+bash examples/simple-3-tickets/run.sh --tool claude-code
+
+# 4. Sprawdź wyniki
+proxym board
+proxym analyze TKT-XXXXXX
+```
+
+Skrypt tworzy 3 tickety i dla każdego:
+1. `proxym ticket add` — tworzy ticket
+2. `proxym tools dispatch` — wysyła do AI
+3. Czeka na zakończenie joba
+4. `proxym analyze` — sprawdza czy ticket został poprawnie zrealizowany
 
 ---
 
@@ -556,6 +586,7 @@ Lub użyj gotowego skryptu: `scripts/evaluate_llm_work.sh`
 | Skanuj projekty | `proxym project scan ~/github/wronai` |
 | Lista projektów | `proxym projects` |
 | Nowy ticket | `proxym ticket add "opis" -p projekt` |
+| Analiza ticketu | `proxym analyze <ticket-id>` |
 | Deduplikacja | `proxym ticket dedup --execute` |
 | Zlecenie AI | `proxym do "opis" --on projekt` |
 | Fix buga | `proxym fix "opis" --on projekt` |

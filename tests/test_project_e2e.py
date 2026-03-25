@@ -537,7 +537,7 @@ class TestDiagnostics:
         assert r.status_code == 200
         data = r.json()
         assert "providers" in data
-        assert "aliases" in data
+        assert "models" in data
 
     def test_diagnostics_proxy(self, client):
         r = client.get("/tests/proxy", headers=AUTH)

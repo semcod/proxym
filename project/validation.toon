@@ -1,10 +1,10 @@
-# vallm batch | 429f | 289✓ 140✗
+# vallm batch | 433f | 293✓ 140✗
 
 SUMMARY:
-  total: 429
-  passed: 289
+  total: 433
+  passed: 293
   failed: 140
-  success: 67.4%
+  success: 67.7%
 
 FILES:
   [json]
@@ -192,7 +192,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 14.1 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 14.7 (threshold: 20)
     ✓ tests/test_lifecycle.py
       verdict: pass
       score: 1.00
@@ -337,6 +337,12 @@ FILES:
     ✓ src/proxym/dashboard/_setup_api.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/dashboard/_tickets_support.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/_tickets_models.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/dashboard/_events_sse.py
       verdict: pass
       score: 1.00
@@ -355,13 +361,12 @@ FILES:
     ✓ src/proxym/dashboard/_costs.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/dashboard/_users_models.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
-      score: 0.93
-      issues: 3
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@305
-        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@305
-        [warning] complexity.lizard_length: create_ticket: 108 lines exceeds limit 100@305
+      score: 1.00
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -466,7 +471,11 @@ FILES:
       score: 1.00
     ✓ src/proxym/cli/tickets.py
       verdict: pass
-      score: 1.00
+      score: 0.96
+      issues: 3
+        [warning] complexity.cyclomatic: cmd_ticket_analyze has cyclomatic complexity 23 (max: 15)@331
+        [warning] complexity.maintainability: Low maintainability index: 12.3 (threshold: 20)
+        [warning] complexity.lizard_cc: cmd_ticket_analyze: CC=23 exceeds limit 15@331
     ✓ src/proxym/cli/chat.py
       verdict: pass
       score: 1.00
@@ -493,7 +502,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/providers/__init__.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: filter_models has cyclomatic complexity 25 (max: 15)@499
+        [warning] complexity.lizard_cc: filter_models: CC=25 exceeds limit 15@499
     ✓ src/proxym/accounts/__init__.py
       verdict: pass
       score: 1.00
@@ -630,10 +642,7 @@ FILES:
       score: 1.00
     ✓ src/proxym/api/_diag_providers.py
       verdict: pass
-      score: 0.97
-      issues: 2
-        [warning] complexity.cyclomatic: check_providers_config has cyclomatic complexity 19 (max: 15)@9
-        [warning] complexity.lizard_cc: check_providers_config: CC=19 exceeds limit 15@9
+      score: 1.00
     ✓ src/proxym/api/frontend.py
       verdict: pass
       score: 1.00
@@ -754,9 +763,8 @@ FILES:
     ✓ src/proxym/tools/adapters/_llm_fallback.py
       verdict: pass
       score: 0.93
-      issues: 4
+      issues: 3
         [warning] complexity.cyclomatic: _build_project_context has cyclomatic complexity 18 (max: 15)@153
-        [warning] complexity.cyclomatic: _llm_fallback_execute has cyclomatic complexity 16 (max: 15)@229
         [warning] complexity.lizard_cc: _build_project_context: CC=18 exceeds limit 15@153
         [warning] complexity.lizard_length: _llm_fallback_execute: 131 lines exceeds limit 100@229
     ✓ src/proxym/tools/adapters/_llm_cli.py
@@ -924,6 +932,9 @@ FILES:
       score: 0.97
       issues: 1
         [warning] complexity.lizard_length: _verify_smoke_test: 168 lines exceeds limit 100@581
+    ✓ examples/simple-3-tickets/run.sh
+      verdict: pass
+      score: 1.00
   [javascript]
     ✓ frontend/dashboard-sse-service.js
       verdict: pass
@@ -1007,12 +1018,12 @@ FILES:
       issues: 8
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
-        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@334
-        [warning] complexity.lizard_cc: (anonymous): CC=73 exceeds limit 15@497
-        [warning] complexity.lizard_length: (anonymous): 128 lines exceeds limit 100@497
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@1030
-        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@961
-        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@961
+        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@358
+        [warning] complexity.lizard_cc: (anonymous): CC=73 exceeds limit 15@521
+        [warning] complexity.lizard_length: (anonymous): 128 lines exceeds limit 100@521
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@1054
+        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@985
+        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@985
     ✗ src/proxym/dashboard/components/tickets.jsx
       verdict: review
       score: 0.56
@@ -1495,8 +1506,8 @@ FAILED:
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type
   ✗ examples/todo-app-ts/spec.md: Unsupported file type
-  ✗ examples/todo-app-ts/prompts.md: Unsupported file type
   ✗ examples/todo-app-ts/README.md: Unsupported file type
+  ✗ examples/simple-3-tickets/README.md: Unsupported file type
   ✗ examples/todo-app-ts/templates/store.test.ts: Validation review
   ✗ examples/todo-app-ts/templates/commands.test.ts: Validation review
   ✗ examples/todo-app-ts/templates/vitest.config.ts: Validation review

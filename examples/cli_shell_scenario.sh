@@ -3,25 +3,34 @@ set -e
 
 echo "=== Proxym CLI Shell Scenario ==="
 
-echo "1. Creating project directory on host..."
+echo "1. Checking server status..."
+proxym status
+
+echo "2. Creating project directory on host..."
 mkdir -p examples/todo_list_project
 
-echo "2. Registering project in Proxym..."
+echo "3. Registering project in Proxym..."
 proxym project add examples/todo_list_project --name "todo-app" --tool "claude-code"
 
-echo "3. Creating initial setup ticket..."
+echo "4. Creating initial setup ticket..."
 proxym project task "todo-app" "Initialize a basic Node.js TypeScript testing environment with package.json, jest, and tsconfig.json." -t "claude-code" --priority "high"
 
-echo "4. Creating implementation ticket..."
+echo "5. Creating implementation ticket..."
 proxym project task "todo-app" "Implement a simple TodoList class in TypeScript with add, remove, and list methods. Add Jest tests for it." -t "claude-code" --priority "medium"
 
-echo "5. Starting background executor..."
+echo "6. Checking board..."
+proxym board
+
+echo "7. Starting background executor..."
 proxym tools start
 
-echo "6. Checking job queue status..."
+echo "8. Checking job queue status..."
 sleep 2
-proxym tools queue
+proxym q
 proxym tools jobs
+
+echo "9. Analyzing tickets (after jobs finish)..."
+echo "   Use: proxym analyze <TKT-ID> to check each ticket's result"
 
 echo "=== Scenario Submitted Successfully ==="
 echo "The tools are now executing the tasks in the background."

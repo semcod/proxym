@@ -44,23 +44,29 @@ async def routing_test():
     """
     settings = get_settings()
 
+    from proxym.providers import MODELS
     providers = settings.available_providers()
     routing: dict[str, Any] = {}
-    for alias, model in settings.model_aliases.items():
-        provider = _provider_from_model(model)
-        has_key = provider in providers if provider not in ("unknown", "ollama") else provider == "ollama"
+    for model_id, spec in MODELS.items():
+        has_key = spec.provider in providers if spec.provider not in ("unknown", "ollama") else spec.provider == "ollama"
         status = "ok" if has_key else "no_key"
         entry: dict[str, Any] = {
-            "alias": alias,
-            "model": model,
-            "provider": provider,
+            "model_id": model_id,
+            "model": spec.litellm_model,
+            "provider": spec.provider,
+            "display_name": spec.display_name,
+            "params_b": spec.params_b,
+            "is_local": spec.is_local,
+            "is_free": spec.is_free,
+            "input_cost": spec.input_cost,
+            "output_cost": spec.output_cost,
             "status": status,
         }
 
-        if alias == "local" and model.startswith("ollama/"):
+        if spec.is_local and spec.litellm_model.startswith("ollama/"):
             entry["ollama_base_url"] = settings.ollama_base_url
-            entry["ollama_model"] = model.split("/", 1)[1]
-        routing[alias] = entry
+            entry["ollama_model"] = spec.litellm_model.split("/", 1)[1]
+        routing[model_id] = entry
 
     ok_count = sum(1 for entry in routing.values() if entry.get("status") == "ok")
 
@@ -118,8 +124,9 @@ async def ollama_status():
     except Exception as e:
         result["error"] = str(e)
 
-    # Check if the configured local alias model is available
-    local_model = settings.model_aliases.get("local", "")
+    # Check if the configured local model is available
+    local_spec = settings.resolve_model_alias(settings.local_model)
+    local_model = local_spec if isinstance(local_spec, str) else ""
     if local_model.startswith("ollama/"):
         model_name = local_model.split("/", 1)[1]
         result["configured_model"] = model_name

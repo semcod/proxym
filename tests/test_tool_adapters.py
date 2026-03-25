@@ -69,7 +69,7 @@ class TestAiderAdapter:
         a = self._make()
         args = a.build_args("fix the bug", "/tmp/proj")
         assert args[0] == "aider"
-        assert "--yes-always" in args
+        assert "--yes" in args
         assert "--no-auto-commits" in args
         assert "--message" in args
         assert "fix the bug" in args
@@ -313,31 +313,25 @@ class TestGetNewAdapters:
 # ── Model resolution ─────────────────────────────────────
 
 class TestModelResolution:
-    def test_smart_resolves_to_concrete_model(self):
-        resolved = _resolve_model_for_tool("smart", "aider")
-        # settings resolves smart → versioned model like claude-sonnet-4-6
-        assert resolved.startswith("openai/")
-        assert "claude" in resolved
-        assert resolved != "smart"
+    def test_registry_id_resolves_to_litellm_model(self):
+        resolved = _resolve_model_for_tool("google/gemini-3-flash-preview", "aider")
+        assert resolved == "gemini/gemini-3-flash-preview"
 
-    def test_balanced_resolves_to_concrete_model(self):
-        resolved = _resolve_model_for_tool("balanced", "aider")
-        assert resolved.startswith("openai/")
-        assert resolved != "balanced"
+    def test_haiku_resolves_to_litellm_model(self):
+        resolved = _resolve_model_for_tool("anthropic/haiku-4.5", "aider")
+        assert "claude-haiku" in resolved
 
-    def test_cheap_resolves_to_haiku_variant(self):
-        resolved = _resolve_model_for_tool("cheap", "aider")
-        assert resolved.startswith("openai/")
-        assert "haiku" in resolved
+    def test_opus_resolves_to_litellm_model(self):
+        resolved = _resolve_model_for_tool("anthropic/opus-4.6", "aider")
+        assert "claude-opus" in resolved
 
-    def test_premium_resolves_to_opus_variant(self):
-        resolved = _resolve_model_for_tool("premium", "aider")
-        assert resolved.startswith("openai/")
-        assert "opus" in resolved
+    def test_deepseek_resolves(self):
+        resolved = _resolve_model_for_tool("deepseek/v3", "aider")
+        assert "deepseek" in resolved
 
     def test_explicit_model_passes_through(self):
-        resolved = _resolve_model_for_tool("openrouter/anthropic/claude-sonnet-4.6", "aider")
-        assert resolved == "openrouter/anthropic/claude-sonnet-4.6"
+        resolved = _resolve_model_for_tool("openrouter/google/gemini-3-flash-preview", "aider")
+        assert resolved == "openrouter/google/gemini-3-flash-preview"
 
 
 # ── Proxy env injection ──────────────────────────────────

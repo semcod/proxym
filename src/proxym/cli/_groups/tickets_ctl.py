@@ -13,6 +13,7 @@ from proxym.cli.tickets import (
     cmd_sprint_list,
     cmd_sprint_show,
     cmd_sprint_update,
+    cmd_ticket_analyze,
     cmd_ticket_assign,
     cmd_ticket_comment,
     cmd_ticket_create,
@@ -34,6 +35,7 @@ def ticket():
 
 for _name, _handler, _help, _arg in [
     ("show", cmd_ticket_show, "Show ticket details.", "ticket_id"),
+    ("analyze", cmd_ticket_analyze, "Analyze if a ticket was completed correctly (shows job result, files, errors).", "ticket_id"),
     ("delete", cmd_ticket_delete, "Delete a ticket.", "ticket_id"),
 ]:
     ticket.add_command(passthrough_arg(_name, _handler, _help, arg_name=_arg))

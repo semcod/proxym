@@ -303,23 +303,21 @@ def _find_candidates(analysis: AnalysisResult, available_providers: set[str]) ->
 def _resolve_explicit(model_str: str) -> ModelSpec | None:
     """Resolve a user-provided model string to a ModelSpec.
 
-    First resolves model aliases (e.g., "balanced" -> "claude-sonnet-4-6"),
-    then looks up the model by ID or partial match.
+    Uses the model registry for full resolution (ID, litellm_model, partial).
+    Falls back to backward-compatible alias resolution.
     """
-    # Resolve model aliases first
-    settings = get_settings()
-    resolved = settings.resolve_model_alias(model_str)
-
-    # Try direct ID match with resolved name
-    spec = get_model(resolved)
+    from proxym.providers import resolve_model
+    # Direct registry resolution (handles ID, litellm_model, partial match)
+    spec = resolve_model(model_str)
     if spec:
         return spec
-
-    # Try partial match (e.g., "opus-4.6" → "anthropic/opus-4.6")
-    from proxym.providers import MODELS
-    for mid, m in MODELS.items():
-        if resolved.lower() in mid.lower() or resolved.lower() in m.display_name.lower():
-            return m
+    # Backward-compatible alias → registry ID → ModelSpec
+    settings = get_settings()
+    alias_target = settings.model_aliases.get(model_str)
+    if alias_target:
+        spec = resolve_model(alias_target)
+        if spec:
+            return spec
     return None
 
 

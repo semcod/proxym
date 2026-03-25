@@ -56,7 +56,7 @@ class Settings(BaseSettings):
 
     # --- Default Models (direct registry IDs, no aliases) ---
     default_model: str = Field(
-        "anthropic/sonnet-4.6",
+        "google/gemini-3-flash-preview",
         alias="PROXYM_DEFAULT_MODEL",
     )
     fallback_model: str = Field(
@@ -136,19 +136,29 @@ class Settings(BaseSettings):
     def resolve_model_alias(self, model_str: str) -> str:
         """Resolve a model string to a litellm model name.
 
-        Uses the model registry to find the model by ID, litellm name,
-        or partial match. Returns the litellm_model string for routing.
+        Tries in order:
+        1. Direct registry lookup (by ID / litellm_model / partial match)
+        2. Backward-compatible alias mapping (cheap/balanced/smart/…)
+        3. Return original string as-is
 
         Args:
-            model_str: Model registry ID (e.g. "anthropic/sonnet-4.6") or litellm name
+            model_str: Model registry ID (e.g. "anthropic/sonnet-4.6"),
+                       litellm name, or legacy alias
 
         Returns:
-            The litellm_model string, or the original string if not found in registry
+            The litellm_model string, or the original string if not found
         """
         from proxym.providers import resolve_model as _resolve
+        # 1. Direct registry lookup
         spec = _resolve(model_str)
         if spec:
             return spec.litellm_model
+        # 2. Backward-compatible alias → registry ID → litellm_model
+        alias_target = self.model_aliases.get(model_str)
+        if alias_target:
+            spec = _resolve(alias_target)
+            if spec:
+                return spec.litellm_model
         return model_str
 
     @property
@@ -162,7 +172,7 @@ class Settings(BaseSettings):
             "cheap": self.fallback_model,
             "balanced": self.default_model,
             "smart": self.default_model,
-            "premium": self.default_model,
+            "premium": "anthropic/opus-4.6",
             "free": self.fallback_model,
             "local": self.local_model,
         }

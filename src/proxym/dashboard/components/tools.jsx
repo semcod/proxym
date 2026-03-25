@@ -214,7 +214,31 @@ function useTools() {
 
 // ── ToolCard ────────────────────────────────────────────────
 
-const MODEL_ALIASES = ["smart", "balanced", "cheap", "premium", "free", "local"];
+// Direct model IDs from the registry — no aliases
+const REGISTRY_MODELS = [
+  { id: "anthropic/sonnet-4.6", label: "Sonnet 4.6 ($3/$15)" },
+  { id: "anthropic/haiku-4.5", label: "Haiku 4.5 ($1/$5)" },
+  { id: "anthropic/opus-4.6", label: "Opus 4.6 ($5/$25)" },
+  { id: "openai/gpt-4.1", label: "GPT-4.1 ($2/$8)" },
+  { id: "openai/gpt-5.4", label: "GPT-5.4 ($2.5/$15)" },
+  { id: "google/gemini-2.5-pro", label: "Gemini 2.5 Pro (free)" },
+  { id: "google/gemini-2.5-flash", label: "Gemini 2.5 Flash (free)" },
+  { id: "deepseek/v3", label: "DeepSeek V3 ($0.27/$1.1)" },
+  { id: "deepseek/r1", label: "DeepSeek R1 ($0.55/$2.2)" },
+  { id: "mistral/codestral-2501", label: "Codestral ($0.3/$0.9)" },
+  { id: "cerebras/llama-3.3-70b", label: "Llama 70B Cerebras ($0.6)" },
+  { id: "groq/llama-3.3-70b", label: "Llama 70B Groq ($0.6)" },
+  { id: "openrouter/kimi-k2.5", label: "Kimi K2.5 ($1/$4)" },
+  { id: "openrouter/swe-1.5", label: "SWE-1.5 ($0.8)" },
+  { id: "openrouter/step-3.5-flash:free", label: "Step 3.5 Flash (free)" },
+  { id: "openrouter/nemotron-3-nano-30b-a3b:free", label: "Nemotron 3 Nano 30B (free)" },
+  { id: "openrouter/gpt-oss-120b", label: "GPT-OSS 120B ($0.04/$0.19)" },
+  { id: "openrouter/qwen3-235b-a22b-2507", label: "Qwen3 235B ($0.07/$0.10)" },
+  { id: "google/gemini-3-flash-preview", label: "Gemini 3 Flash Preview ($0.5/$3)" },
+  { id: "ollama/qwen2.5-coder-7b", label: "Qwen 7B (local, free)" },
+  { id: "ollama/qwen2.5-coder-3b", label: "Qwen 3B (local, free)" },
+];
+const REGISTRY_MODEL_IDS = REGISTRY_MODELS.map(m => m.id);
 
 function ToolCard({ tool, isSelected, onSelect, onRefresh }) {
   const catClass = CATEGORY_COLORS[tool.category] || CATEGORY_COLORS.custom;
@@ -277,11 +301,11 @@ function ToolCard({ tool, isSelected, onSelect, onRefresh }) {
             title="Default LLM model alias for this tool"
           >
             <option value="">— none —</option>
-            {MODEL_ALIASES.map(a => (
-              <option key={a} value={a}>{a}</option>
+            {REGISTRY_MODELS.map(m => (
+              <option key={m.id} value={m.id}>{m.label}</option>
             ))}
           </select>
-          {tool.default_model && !MODEL_ALIASES.includes(tool.default_model) && (
+          {tool.default_model && !REGISTRY_MODEL_IDS.includes(tool.default_model) && (
             <span className="text-[10px] text-orange-500 truncate max-w-[120px]" title={tool.default_model}>
               {tool.default_model}
             </span>

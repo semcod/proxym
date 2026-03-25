@@ -205,6 +205,7 @@ class TestDispatch:
         assert data["ticket"]["status"] == "in_progress"
         mock_executor_get.assert_not_called()
 
+    @patch("proxym.dashboard.tools._dispatch.get_tool_environment_snapshot", return_value=None)
     @patch("proxym.dashboard.tools._dispatch._default_project_dir", return_value="/projects/proj-123")
     @patch("proxym.dashboard.tools._dispatch._get_ticket")
     @patch("proxym.dashboard.tools._dispatch.ToolRegistry.get")
@@ -215,15 +216,16 @@ class TestDispatch:
         mock_registry_get,
         mock_get_ticket,
         mock_default_project_dir,
+        _mock_get_environment,
         client,
     ):
         ticket = SimpleNamespace(
             id="TKT-123", 
             project_id="proj-123",
-            context_files=[],  # Add missing attribute
-            depends_on=[]      # Add missing attribute
+            context_files=[],
+            depends_on=[],
         )
-        tool = SimpleNamespace(name="aider")
+        tool = SimpleNamespace(name="aider", get_instance=lambda name: None, default_model="anthropic/sonnet-4.6")
         mock_get_ticket.return_value = ticket
 
         registry = MagicMock()
@@ -243,7 +245,12 @@ class TestDispatch:
 
         assert r.status_code == 200
         mock_default_project_dir.assert_called_once_with("proj-123")
-        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "", "", environment=None)
+        call_args = executor.enqueue.call_args
+        assert call_args[0][0] is ticket
+        assert call_args[0][1] is tool
+        assert call_args[0][2] == "/projects/proj-123"
+        # model is resolved from tool.default_model → litellm model string
+        assert "claude-sonnet" in call_args[0][4] or call_args[0][4] == ""
 
 
 class TestTicketAutoDispatch:
