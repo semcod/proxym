@@ -5,6 +5,7 @@ Tests the complete flow: DSL parsing -> CLI generation -> Command execution.
 """
 
 import os
+import sys
 import pytest
 import subprocess
 import json
@@ -46,11 +47,8 @@ class TestNLPCommandsE2E:
             f"AI_PROXY_PORT=9999\n"
         )
         try:
-            # Use full path to ensure correct version
-            import sys
-            proxym_path = Path(sys.executable).parent / "proxym"
             result = subprocess.run(
-                [str(proxym_path), "chat", prompt, "--cli-mode"],
+                [sys.executable, "-m", "proxym", "chat", prompt, "--cli-mode"],
                 capture_output=True,
                 text=True,
                 timeout=timeout,

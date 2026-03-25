@@ -8,6 +8,132 @@ const useState = React.useState;
 const useEffect = React.useEffect;
 const useCallback = React.useCallback;
 
+// ── Tab Definitions ───────────────────────────────────────────
+// Mapping of tab keys to render functions that produce the tab content.
+// Each function receives the full `data` object from useDashboardData.
+const TAB_DEFINITIONS = {
+  home: (data) => (
+    <HomeTab
+      health={data.health}
+      connected={data.connected}
+      budget={data.budget}
+      costs={data.costs}
+    />
+  ),
+  overview: (data) => (
+    <OverviewTab
+      budget={data.budget}
+      connected={data.connected}
+      health={data.health}
+      models={data.models}
+      providers={data.providers}
+      accounts={data.accounts}
+      context={data.resourcesContext}
+      costs={data.costs}
+      refresh={data.refresh}
+    />
+  ),
+  projects: (data) => (
+    <ProjectsPanel
+      selectedProject={data.selectedProject}
+      setSelectedProject={data.setSelectedProject}
+      lastAction={data.lastAction}
+      viewMode={data.viewMode}
+      setLastAction={data.setLastAction}
+      setViewMode={data.setViewMode}
+      setContext={data.setContext}
+    />
+  ),
+  diagnostics: (data) => <DiagnosticsPanel />,
+  voice: (data) => <VoiceChat proxymBase={_api()} apiKey={_key()} />,
+  accounts: (data) => (
+    <AccountsPanel
+      accounts={data.accounts}
+      onRefresh={data.refresh}
+    />
+  ),
+  models: (data) => (
+    <Card title={`Available Models (${data.models?.length || 0})`}>
+      <ModelsTable models={data.models} />
+    </Card>
+  ),
+  vms: (data) => (
+    <VMsPanel
+      vms={data.vms}
+      onRefresh={data.refresh}
+    />
+  ),
+  tasks: (data) => (
+    <TasksPanelRefactored
+      viewMode={data.viewMode}
+      setViewMode={data.setViewMode}
+      filterStatus={data.filterStatus}
+      setFilterStatus={data.setFilterStatus}
+      filterAgent={data.filterAgent}
+      setFilterAgent={data.setFilterAgent}
+      searchQuery={data.searchQuery}
+      setSearchQuery={data.setSearchQuery}
+    />
+  ),
+  tickets: (data) => (
+    <TicketsPanelRefactored
+      selectedTicket={data.selectedTicket}
+      setSelectedTicket={data.setSelectedTicket}
+      filterStatus={data.filterStatus}
+      setFilterStatus={data.setFilterStatus}
+      searchQuery={data.searchQuery}
+      setSearchQuery={data.setSearchQuery}
+    />
+  ),
+  human: (data) => (
+    <HumanTaskPanelRefactored
+      viewMode={data.viewMode}
+      setViewMode={data.setViewMode}
+      filterStatus={data.filterStatus}
+      setFilterStatus={data.setFilterStatus}
+    />
+  ),
+  tools: (data) => (
+    <ToolsPanelRefactored
+      selectedTool={data.selectedTool}
+      setSelectedTool={data.setSelectedTool}
+    />
+  ),
+  environments: (data) => <EnvironmentsPanel />,
+  users: (data) => <UsersPanel />,
+  setup: (data) => <SetupPanel />,
+  integrations: (data) => <IntegrationsPanel />,
+  system: (data) => <SystemPanel />,
+};
+
+// ── Tab Renderer Component ───────────────────────────────────
+// Handles rendering of a tab with error boundaries and fallbacks.
+function TabRenderer({ tab, data }) {
+  const renderFn = TAB_DEFINITIONS[tab];
+  
+  if (!renderFn) {
+    console.error(`Tab component not found for tab: ${tab}`);
+    return (
+      <div className="p-6 text-center">
+        <div className="text-red-600 font-medium">Tab not available</div>
+        <div className="text-gray-500 text-sm mt-1">The tab "{tab}" could not be loaded.</div>
+      </div>
+    );
+  }
+
+  try {
+    return renderFn(data);
+  } catch (error) {
+    console.error(`Error rendering tab ${tab}:`, error);
+    return (
+      <div className="p-6 text-center">
+        <div className="text-red-600 font-medium">Error rendering tab</div>
+        <div className="text-gray-500 text-sm mt-1">{error.message}</div>
+      </div>
+    );
+  }
+}
+
 // ── Main Dashboard ───────────────────────────────────────────
 
 function Dashboard() {
@@ -29,74 +155,7 @@ function Dashboard() {
       />
       <TabNav tab={data.tab} onTabChange={data.setTab} theme={data.theme} />
       <main className="max-w-7xl mx-auto px-6 py-6">
-        {/* Main tabs */}
-        {data.tab === "home" && <HomeTab health={data.health} connected={data.connected} budget={data.budget} costs={data.costs} />}
-        {data.tab === "overview" && (
-          <OverviewTab
-            budget={data.budget}
-            connected={data.connected}
-            health={data.health}
-            models={data.models}
-            providers={data.providers}
-            accounts={data.accounts}
-            context={data.resourcesContext}
-            costs={data.costs}
-            refresh={data.refresh}
-          />
-        )}
-        {data.tab === "projects" && (
-          <ProjectsPanel
-            selectedProject={data.selectedProject}
-            setSelectedProject={data.setSelectedProject}
-            lastAction={data.lastAction}
-            viewMode={data.viewMode}
-            setLastAction={data.setLastAction}
-            setViewMode={data.setViewMode}
-            setContext={data.setContext}
-          />
-        )}
-        {data.tab === "diagnostics" && <DiagnosticsPanel />}
-        {data.tab === "voice" && <VoiceChat proxymBase={_api()} apiKey={_key()} />}
-        {/* More dropdown tabs (legacy, still accessible) */}
-        {data.tab === "accounts" && <AccountsPanel accounts={data.accounts} onRefresh={data.refresh} />}
-        {data.tab === "models" && <Card title={`Available Models (${data.models?.length || 0})`}><ModelsTable models={data.models} /></Card>}
-        {data.tab === "vms" && <VMsPanel vms={data.vms} onRefresh={data.refresh} />}
-        {data.tab === "tasks" && (
-          <TasksPanelRefactored
-            viewMode={data.viewMode}
-            setViewMode={data.setViewMode}
-            filterStatus={data.filterStatus}
-            setFilterStatus={data.setFilterStatus}
-            filterAgent={data.filterAgent}
-            setFilterAgent={data.setFilterAgent}
-            searchQuery={data.searchQuery}
-            setSearchQuery={data.setSearchQuery}
-          />
-        )}
-        {data.tab === "tickets" && (
-          <TicketsPanelRefactored
-            selectedTicket={data.selectedTicket}
-            setSelectedTicket={data.setSelectedTicket}
-            filterStatus={data.filterStatus}
-            setFilterStatus={data.setFilterStatus}
-            searchQuery={data.searchQuery}
-            setSearchQuery={data.setSearchQuery}
-          />
-        )}
-        {data.tab === "human" && (
-          <HumanTaskPanelRefactored
-            viewMode={data.viewMode}
-            setViewMode={data.setViewMode}
-            filterStatus={data.filterStatus}
-            setFilterStatus={data.setFilterStatus}
-          />
-        )}
-        {data.tab === "tools" && <ToolsPanelRefactored selectedTool={data.selectedTool} setSelectedTool={data.setSelectedTool} />}
-        {data.tab === "environments" && <EnvironmentsPanel />}
-        {data.tab === "users" && <UsersPanel />}
-        {data.tab === "setup" && <SetupPanel />}
-        {data.tab === "integrations" && <IntegrationsPanel />}
-        {data.tab === "system" && <SystemPanel />}
+        <TabRenderer tab={data.tab} data={data} />
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />
     </div>

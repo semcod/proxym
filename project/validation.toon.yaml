@@ -64,7 +64,7 @@ FILES:
       verdict: fail
       score: 0.00
       issues: 1
-        [error] syntax.tree_sitter: tree-sitter found 42 parse error(s) in yaml
+        [error] syntax.tree_sitter: tree-sitter found 41 parse error(s) in yaml
     ✗ project/evolution.toon.yaml
       verdict: fail
       score: 0.00
@@ -566,14 +566,14 @@ FILES:
       score: 0.83
       issues: 9
         [warning] complexity.cyclomatic: _ask_proxym_llm has cyclomatic complexity 21 (max: 15)@199
-        [warning] complexity.cyclomatic: _generate_cli_command has cyclomatic complexity 50 (max: 15)@307
-        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 31 (max: 15)@837
-        [warning] complexity.maintainability: Low maintainability index: 10.7 (threshold: 20)
+        [warning] complexity.cyclomatic: _generate_cli_command has cyclomatic complexity 61 (max: 15)@307
+        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 31 (max: 15)@924
+        [warning] complexity.maintainability: Low maintainability index: 8.2 (threshold: 20)
         [warning] complexity.lizard_cc: _ask_proxym_llm: CC=21 exceeds limit 15@199
-        [warning] complexity.lizard_cc: _generate_cli_command: CC=50 exceeds limit 15@307
-        [warning] complexity.lizard_length: _generate_cli_command: 358 lines exceeds limit 100@307
-        [warning] complexity.lizard_cc: cmd_chat: CC=31 exceeds limit 15@837
-        [warning] complexity.lizard_length: cmd_chat: 104 lines exceeds limit 100@837
+        [warning] complexity.lizard_cc: _generate_cli_command: CC=61 exceeds limit 15@307
+        [warning] complexity.lizard_length: _generate_cli_command: 440 lines exceeds limit 100@307
+        [warning] complexity.lizard_cc: cmd_chat: CC=31 exceeds limit 15@924
+        [warning] complexity.lizard_length: cmd_chat: 104 lines exceeds limit 100@924
     ✓ src/proxym/cli/_client.py
       verdict: pass
       score: 1.00
@@ -1186,11 +1186,9 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/panel.jsx
       verdict: review
-      score: 0.71
-      issues: 3
+      score: 0.78
+      issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: Dashboard: CC=20 exceeds limit 15@13
-        [warning] complexity.lizard_length: Dashboard: 102 lines exceeds limit 100@13
     ✗ src/proxym/dashboard/components/voice.jsx
       verdict: review
       score: 0.71

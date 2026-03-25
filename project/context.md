@@ -6,10 +6,10 @@
 - **Primary Language**: python
 - **Languages**: python: 211, javascript: 85, shell: 16, typescript: 5
 - **Analysis Mode**: static
-- **Total Functions**: 2494
+- **Total Functions**: 2496
 - **Total Classes**: 256
 - **Modules**: 317
-- **Entry Points**: 1960
+- **Entry Points**: 1961
 
 ## Architecture by Module
 
@@ -54,14 +54,14 @@
 - **Functions**: 35
 - **File**: `vms.jsx`
 
-### src.proxym.dashboard.components.setup
-- **Functions**: 35
-- **File**: `setup.jsx`
-
 ### src.proxym.dashboard.users._git_support
 - **Functions**: 35
 - **Classes**: 1
 - **File**: `_git_support.py`
+
+### src.proxym.dashboard.components.setup
+- **Functions**: 35
+- **File**: `setup.jsx`
 
 ### src.proxym.dashboard.tickets._manager
 - **Functions**: 34
@@ -485,12 +485,6 @@ If interactive=True, prompts user to fix issues.
 > Check that the chosen backend is available.
 - **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
 
-### src.proxym.cli.dsl.DSLParser.parse
-> Try to match *text* against DSL patterns.
-
-Returns ``None`` if no pattern matches — caller should fo
-- **Output to**: text.strip, regex.fullmatch, regex.match, spec.get, None.items
-
 ### src.proxym.cli.chat._format_result
 > Format API response for human-readable chat output.
 - **Output to**: _FORMATTERS.get, json.dumps, fmt
@@ -499,16 +493,22 @@ Returns ``None`` if no pattern matches — caller should fo
 > Route text through DSL or LLM and return formatted response.
 - **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
 
+### src.proxym.cli.dsl.DSLParser.parse
+> Try to match *text* against DSL patterns.
+
+Returns ``None`` if no pattern matches — caller should fo
+- **Output to**: text.strip, regex.fullmatch, regex.match, spec.get, None.items
+
+### src.proxym.mcp.client.MCPClient._parse_response
+> Parse a successful JSON-RPC response into MCPToolResult.
+- **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
+
 ### src.proxym.domain.events.EventStore.mark_processed
 > Mark events as processed by a specific processor.
 - **Output to**: self._processed_marker, object.__setattr__
 
 ### src.proxym.domain.events.EventStore._processed_marker
 - **Output to**: None.replace, None.lower, None.strip
-
-### src.proxym.mcp.client.MCPClient._parse_response
-> Parse a successful JSON-RPC response into MCPToolResult.
-- **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
 
 ### src.proxym.mcp._tools_vallm._validate_single
 > Run a single vallm validator and return the result dict.
