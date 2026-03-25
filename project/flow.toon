@@ -1,4 +1,4 @@
-# proxy/flow | 2215 func | 12 pipelines | 15 hub-types | 2026-03-24
+# proxy/flow | 2219 func | 12 pipelines | 15 hub-types | 2026-03-24
 
 PIPELINES[12] (Core:11, IO:1):
   Src [Core]: str → T
@@ -553,10 +553,10 @@ CONTRACTS:
       OUT: T
 
 
-DATA_TYPES (by cross-function usage) [901 annotated, 68 inferred / 2215 functions]:
-  str                  consumed:488 produced:76   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [901 annotated, 68 inferred / 2219 functions]:
+  str                  consumed:487 produced:76   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:40  produced:159  !! HUB-TYPE → split interface
-  str | None           consumed:128 produced:14   !! HUB-TYPE → split interface
+  str | None           consumed:129 produced:14   !! HUB-TYPE → split interface
   bool                 consumed:22  produced:46   !! HUB-TYPE → split interface
   int                  consumed:55  produced:5    !! HUB-TYPE → split interface
   AnalysisResult       consumed:5   produced:50 
@@ -567,20 +567,20 @@ DATA_TYPES (by cross-function usage) [901 annotated, 68 inferred / 2215 function
   Path                 consumed:30  produced:1    !! HUB-TYPE → split interface
   list[Ticket]         consumed:10  produced:14   !! HUB-TYPE → split interface
   list[str] | None     consumed:20  produced:0    !! HUB-TYPE → split interface
-  list[dict]           consumed:9   produced:9  
   Path | None          consumed:10  produced:8    !! HUB-TYPE → split interface
+  list[dict]           consumed:9   produced:9  
   VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
-  dict[str, Any] | None consumed:4   produced:10 
   dict[str, str]       consumed:6   produced:8  
+  dict[str, Any] | None consumed:4   produced:10 
   Request              consumed:12  produced:0    !! HUB-TYPE → split interface
   Ticket               consumed:9   produced:3  
 
   HUB TYPES (consumed ≥10):
-    str → 488 consumers → split into:
+    str → 487 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     dict[str, Any] → 40 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
-    str | None → 128 consumers → split into:
+    str | None → 129 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
     bool → 22 consumers → split into:
       - (analyze consumers to suggest sub-interfaces)
@@ -608,9 +608,9 @@ DATA_TYPES (by cross-function usage) [901 annotated, 68 inferred / 2215 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, install_voice_deps, main, main, web_cmd, config_set, config_get, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
-  Cache:     ct, get, post, put, del, r, stored_list, apiCall, r, _callLLM
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, shared_accounts, shared_vms, Environment._vm_target_label
+  IO:        main, main, install_voice_deps, main, web_cmd, config_set, config_get, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
+  Cache:     ct, get, post, put, del, r, apiCall, r, _callLLM, res
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, _tickets, export_tickets, _export_markdown
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:

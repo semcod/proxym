@@ -357,14 +357,11 @@ FILES:
       score: 1.00
     ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
-      score: 0.90
-      issues: 6
-        [warning] complexity.cyclomatic: export_tickets has cyclomatic complexity 16 (max: 15)@274
-        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@385
-        [warning] complexity.maintainability: Low maintainability index: 19.3 (threshold: 20)
-        [warning] complexity.lizard_cc: export_tickets: CC=16 exceeds limit 15@274
-        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@385
-        [warning] complexity.lizard_length: create_ticket: 108 lines exceeds limit 100@385
+      score: 0.93
+      issues: 3
+        [warning] complexity.cyclomatic: create_ticket has cyclomatic complexity 18 (max: 15)@305
+        [warning] complexity.lizard_cc: create_ticket: CC=18 exceeds limit 15@305
+        [warning] complexity.lizard_length: create_ticket: 108 lines exceeds limit 100@305
     ✓ src/proxym/dashboard/_shared.py
       verdict: pass
       score: 1.00
@@ -735,7 +732,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/cli/_groups/do_ctl.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: do_cmd has cyclomatic complexity 17 (max: 15)@175
+        [warning] complexity.lizard_cc: do_cmd: CC=17 exceeds limit 15@175
     ✓ src/proxym/cli/_groups/browser_ctl.py
       verdict: pass
       score: 1.00
@@ -923,7 +923,7 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 1
-        [warning] complexity.lizard_length: _verify_smoke_test: 168 lines exceeds limit 100@580
+        [warning] complexity.lizard_length: _verify_smoke_test: 168 lines exceeds limit 100@581
   [javascript]
     ✓ frontend/dashboard-sse-service.js
       verdict: pass
@@ -1020,11 +1020,11 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@160
         [warning] complexity.lizard_length: (anonymous): 117 lines exceeds limit 100@160
-        [warning] complexity.lizard_cc: (anonymous): CC=71 exceeds limit 15@468
-        [warning] complexity.lizard_length: (anonymous): 265 lines exceeds limit 100@468
-        [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@817
-        [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@817
-        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@1105
+        [warning] complexity.lizard_cc: (anonymous): CC=76 exceeds limit 15@468
+        [warning] complexity.lizard_length: (anonymous): 288 lines exceeds limit 100@468
+        [warning] complexity.lizard_cc: (anonymous): CC=89 exceeds limit 15@842
+        [warning] complexity.lizard_length: (anonymous): 140 lines exceeds limit 100@842
+        [warning] complexity.lizard_cc: (anonymous): CC=68 exceeds limit 15@1130
     ✗ src/proxym/dashboard/components/overview.jsx
       verdict: review
       score: 0.74

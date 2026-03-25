@@ -18,7 +18,8 @@ import structlog
 from proxym.dashboard.tickets import Ticket, TicketStatus
 from proxym.tools import ToolDefinition, ToolRegistry
 from proxym.observability import log_call
-from proxym.tools.adapters import ToolResult, get_adapter
+from proxym.tools.adapters import get_adapter
+from proxym.tools.adapters._base import _resolve_model_for_tool
 from proxym.tools.prompt_builder import build_prompt
 
 logger = structlog.get_logger()
@@ -191,7 +192,7 @@ class ToolExecutor:
             ticket_id=ticket.id,
             tool_name=tool.name,
             mode=mode or (tool.modes[0] if tool.modes else "code"),
-            model=model or tool.default_model,
+            model=_resolve_model_for_tool(model or tool.default_model, tool.name),
             project_dir=project_dir,
             prompt=prompt,
             environment=dict(environment or {}),
@@ -279,12 +280,23 @@ class ToolExecutor:
             return
 
         try:
+            # Get files from ticket
+            files = []
+            if job.ticket_id:
+                from proxym.dashboard._tickets_api import _tickets
+                mgr = _tickets()
+                ticket = mgr.get_ticket(job.ticket_id)
+                if ticket:
+                    # Use context_files as the files to edit
+                    files = ticket.context_files or []
+            
             result = await adapter.run(
                 prompt=job.prompt,
                 project_dir=job.project_dir,
                 ticket_id=job.ticket_id,
                 mode=job.mode,
                 model=job.model,
+                files=files,
             )
             job.result = result
             job.status = JobStatus.DONE if result.success else JobStatus.FAILED

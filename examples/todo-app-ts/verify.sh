@@ -379,7 +379,8 @@ _verify_tests() {
 
   # Count test cases
   local test_count
-  test_count=$(printf '%s\n' "$output" | grep -cE '^[[:space:]]*(✓|✗)[[:space:]]' 2>/dev/null || echo 0)
+  test_count=$(printf '%s\n' "$output" | grep -cE '^[[:space:]]*(✓|✗)[[:space:]]' 2>/dev/null || true)
+  test_count=${test_count:-0}
   if [[ "$test_count" -gt 0 ]]; then
     _info "Detected ~${test_count} explicit test result lines"
   else

@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 223
-- **Lines**: 59525
-- **Functions**: 2155
+- **Lines**: 59577
+- **Functions**: 2160
 - **Classes**: 214
 - **Avg CC**: 4.6
-- **Critical (CC≥10)**: 214
+- **Critical (CC≥10)**: 215
 
 ## Architecture
 
@@ -107,11 +107,11 @@
 - `users.py` — 929L, 58 methods, CC↑13
 - _10 more files_
 
-### src/proxym/dashboard/components/ (21 files, 10127L, 693 functions)
+### src/proxym/dashboard/components/ (21 files, 10154L, 698 functions)
 
 - `projects.jsx` — 1070L, 72 methods, CC↑129
 - `tasks.jsx` — 1697L, 110 methods, CC↑129
-- `tickets.jsx` — 1473L, 89 methods, CC↑94
+- `tickets.jsx` — 1500L, 94 methods, CC↑94
 - `tools.jsx` — 1586L, 112 methods, CC↑87
 - `human.jsx` — 366L, 18 methods, CC↑65
 - _16 more files_
@@ -171,9 +171,9 @@
 
 - `useDashboardData.js` — 446L, 70 methods, CC↑28
 
-### src/proxym/dashboard/tickets/ (4 files, 1045L, 64 functions)
+### src/proxym/dashboard/tickets/ (4 files, 1059L, 64 functions)
 
-- `_manager.py` — 464L, 34 methods, CC↑22
+- `_manager.py` — 478L, 34 methods, CC↑22
 - `_models.py` — 249L, 4 methods, CC↑12
 - `TicketManagerRefactored.py` — 296L, 26 methods, CC↑10
 - `__init__.py` — 36L, 0 methods, CC↑0
@@ -275,13 +275,13 @@
 - `startup.py` — 221L, 7 methods, CC↑18
 - `__init__.py` — 646L, 19 methods, CC↑10
 
-### src/proxym/tools/adapters/ (14 files, 1103L, 27 functions)
+### src/proxym/tools/adapters/ (14 files, 1114L, 27 functions)
 
 - `_llm_fallback.py` — 389L, 5 methods, CC↑18
 - `_base.py` — 177L, 5 methods, CC↑8
 - `_shell.py` — 102L, 2 methods, CC↑8
 - `_vscode.py` — 113L, 3 methods, CC↑7
-- `_aider.py` — 37L, 1 methods, CC↑5
+- `_aider.py` — 48L, 1 methods, CC↑5
 - _9 more files_
 
 ### src/proxym/utils/ (3 files, 24L, 2 functions)
@@ -347,10 +347,12 @@
 - **result** (function, CC=15) ⚠ split
 - **TicketCard** (function, CC=42) ⚠ split
 - **SprintCard** (function, CC=19) ⚠ split
+- **TicketExportMenu** (function, CC=15) ⚠ split
 - **TicketHistoryItem** (function, CC=42) ⚠ split
+- **result** (function, CC=15) ⚠ split
 - **TicketDetailPanel** (function, CC=94) ⚠ split
-- **TicketsPanel** (function, CC=87) ⚠ split
-- **filtered** (function, CC=31) ⚠ split
+- **TicketsPanel** (function, CC=91) ⚠ split
+- **filtered** (function, CC=35) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **ToolCard** (function, CC=26) ⚠ split
 - **JobRow** (function, CC=35) ⚠ split
@@ -390,9 +392,10 @@
   - `_sync_ticket_execution` CC=25 ⚠ split
 - **UsersPanel** (function, CC=24) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
-- **TicketManager** (class, CC̄=4.8)
+- **TicketManager** (class, CC̄=5.0)
   - `_apply_filters` CC=22 ⚠ split
   - `update_ticket` CC=18 ⚠ split
+  - `ticket_context` CC=15 ⚠ split
   - `_load` CC=18 ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
@@ -455,8 +458,8 @@
 | 3 | Split useDashboardData (CC=28 → target CC<10) | high | low |
 | 4 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
 | 5 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 6 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 7 | Split VMsPanel (CC=36 → target CC<10) | high | low |
+| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
+| 7 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 | 8 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
 | 9 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
 | 10 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |
