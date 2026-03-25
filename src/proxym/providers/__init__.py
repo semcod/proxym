@@ -445,12 +445,25 @@ def cheapest_model(tier: TaskTier, available_providers: set[str] | None = None,
 
 
 _MODEL_COMPAT_ALIASES: dict[str, str] = {
+    # ── Tier aliases (canonical, used everywhere) ──
     "balanced": "google/gemini-3-flash-preview",
     "smart": "google/gemini-3-flash-preview",
     "cheap": "google/gemini-2.5-flash",
+    "free": "google/gemini-2.5-flash",
+    "local": "ollama/qwen2.5-coder-7b",
+    "premium": "anthropic/opus-4.6",
+    # ── Legacy Anthropic redirects (avoid expensive models) ──
+    "sonnet": "google/gemini-3-flash-preview",
+    "sonnet-4": "google/gemini-3-flash-preview",
     "sonnet-4.6": "google/gemini-3-flash-preview",
+    "claude-sonnet": "google/gemini-3-flash-preview",
+    "openai/claude-sonnet": "google/gemini-3-flash-preview",
     "anthropic/sonnet-4.6": "google/gemini-3-flash-preview",
     "anthropic/claude-sonnet-4-6-20250514": "google/gemini-3-flash-preview",
+    "anthropic/claude-sonnet-4-20250514": "google/gemini-3-flash-preview",
+    # ── Legacy Anthropic haiku redirects ──
+    "haiku": "google/gemini-2.5-flash",
+    "haiku-4.5": "anthropic/haiku-4.5",
 }
 
 
@@ -483,7 +496,18 @@ def resolve_model(model_str: str) -> ModelSpec | None:
     spec = find_model_by_litellm(model_str)
     if spec:
         return spec
-    # Partial id match (e.g. "sonnet-4.6" matches "google/gemini-3-flash-preview")
+    # Settings-level aliases (dynamic, from config)
+    try:
+        from proxym.config import get_settings
+        settings_aliases = get_settings().model_aliases
+        alias_target = settings_aliases.get(model_str)
+        if alias_target and alias_target != model_str:
+            spec = MODELS.get(alias_target)
+            if spec:
+                return spec
+    except Exception:
+        pass
+    # Partial id match
     model_lower = model_str.lower()
     for m in MODELS.values():
         if model_lower in m.id.lower() or model_lower in m.litellm_model.lower():

@@ -8,7 +8,7 @@ Example ``.proxym.yaml``::
 
     name: my-project
     default_tool: aider
-    model: sonnet-4
+    model: balanced
     timeout: 300
     context_files:
       - spec.md

@@ -309,6 +309,24 @@ class TestComments:
         assert ticket.comments[0].author == "aider"
         assert ticket.comments[0].content == "Fixed the OAuth redirect issue"
 
+    def test_update_ticket_converts_comment_dicts(self, mgr, sample_ticket):
+        mgr.create_ticket(sample_ticket)
+
+        mgr.update_ticket(
+            sample_ticket.id,
+            {
+                "comments": [
+                    TicketComment(author="orchestrator", content="LLM review ready").model_dump()
+                ]
+            },
+        )
+
+        ticket = mgr.get_ticket(sample_ticket.id)
+        assert len(ticket.comments) == 1
+        assert isinstance(ticket.comments[0], TicketComment)
+        assert ticket.comments[0].author == "orchestrator"
+        assert ticket.comments[0].content == "LLM review ready"
+
     def test_add_multiple_comments(self, mgr, sample_ticket):
         mgr.create_ticket(sample_ticket)
         mgr.add_comment(sample_ticket.id, TicketComment(author="vscode", content="Started analysis"))

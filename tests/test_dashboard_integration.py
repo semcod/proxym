@@ -104,6 +104,22 @@ async def server(test_client):
 class TestDashboardIntegration:
     """Integration tests for dashboard with real API."""
 
+    def test_webhook_integration_api(self, test_client):
+        """Webhook integration endpoints should be available for external trackers."""
+        list_resp = test_client.get("/dashboard/integrations/webhooks")
+        assert list_resp.status_code == 200
+        assert isinstance(list_resp.json(), list)
+
+        create_resp = test_client.post(
+            "/dashboard/integrations/webhooks",
+            json={"system": "github", "url": "https://example.com/github-webhook"},
+        )
+        assert create_resp.status_code == 200
+        assert create_resp.json()["system"] == "github"
+
+        after_resp = test_client.get("/dashboard/integrations/webhooks")
+        assert any(item["system"] == "github" for item in after_resp.json())
+
     async def test_real_api_integration(self, page, server):
         """Test dashboard with real API endpoints."""
         # Create a simple HTML that calls real API

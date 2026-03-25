@@ -335,7 +335,11 @@ async def update_ticket(
         TaskUpdated(
             aggregate_id=ticket_id,
             actor="api",
-            data={k: str(v) for k, v in updates.items()},
+            data={
+                **{k: str(v) for k, v in updates.items()},
+                "previous_status": previous_status.value if previous_status else "",
+                "current_status": ticket.status.value,
+            },
         )
     )
 

@@ -293,3 +293,51 @@ async def create_project_ticket(project_id: str, req: dict[str, Any]) -> dict[st
         estimated_hours=ticket_req.estimated_hours,
         tool=ticket_req.tool,
     )
+
+
+@router.get("/projects/{project_id}/export")
+async def export_project(project_id: str, include_logs: bool = True) -> dict[str, Any]:
+    """Export complete project data including tickets and optionally logs."""
+    # Get project details
+    from proxym.domain.queries import GetProjectQuery
+    project = await _qry_bus().dispatch(GetProjectQuery(project_id=project_id))
+    if not project:
+        raise HTTPException(404, f"Project {project_id} not found")
+    
+    # Get project tickets
+    from proxym.domain.queries import GetProjectTicketsQuery
+    tickets = await _qry_bus().dispatch(GetProjectTicketsQuery(project_id=project_id))
+    
+    # Gather ticket details and logs if requested
+    enriched_tickets = []
+    if tickets:
+        from proxym.dashboard._tickets_api import get_ticket
+        
+        for ticket in tickets:
+            ticket_data = dict(ticket)
+            
+            # Add job logs if requested
+            if include_logs:
+                try:
+                    # Import from tools._queue where jobs are defined
+                    from proxym.dashboard.tools._queue import list_jobs
+                    jobs = await list_jobs(ticket_id=ticket['id'], limit=50)
+                    ticket_data['jobs'] = jobs
+                except Exception as e:
+                    # Log error but don't fail the export
+                    print(f"Failed to fetch jobs for ticket {ticket['id']}: {e}")
+                    ticket_data['jobs'] = []
+            
+            enriched_tickets.append(ticket_data)
+    
+    # Build export payload
+    from datetime import datetime
+    export_data = {
+        'project': project,
+        'tickets': enriched_tickets,
+        'exported_at': datetime.utcnow().isoformat() + 'Z',
+        'include_logs': include_logs,
+        'ticket_count': len(enriched_tickets)
+    }
+    
+    return export_data

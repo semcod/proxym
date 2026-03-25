@@ -146,6 +146,7 @@ _COMPONENT_MAP: dict[str, str] = {
     "environments":       "components/environments.jsx",
     "home":               "components/home.jsx",
     "tasks":              "components/tasks.jsx",
+    "integrations":       "components/integrations.jsx",
     "system":             "components/system.jsx",
     "setup":              "components/setup.jsx",
 }

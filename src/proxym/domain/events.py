@@ -63,6 +63,19 @@ class DomainEvent:
         return cls(**{k: v for k, v in d.items() if k in cls.__dataclass_fields__})
 
 
+def _event_class_registry() -> dict[str, type[DomainEvent]]:
+    """Build a registry of all concrete domain event subclasses."""
+
+    def _walk(base: type[DomainEvent]) -> list[type[DomainEvent]]:
+        items: list[type[DomainEvent]] = []
+        for sub in base.__subclasses__():
+            items.append(sub)
+            items.extend(_walk(sub))
+        return items
+
+    return {cls.__name__: cls for cls in _walk(DomainEvent)}
+
+
 # ---------------------------------------------------------------------------
 # Project events
 # ---------------------------------------------------------------------------
@@ -175,6 +188,12 @@ class TaskDeleted(DomainEvent):
     pass
 
 
+@dataclass(frozen=True)
+class TaskCommentAdded(DomainEvent):
+    """Emitted when a comment is added to a task/ticket."""
+    pass
+
+
 # ---------------------------------------------------------------------------
 # Job events
 # ---------------------------------------------------------------------------
@@ -194,6 +213,12 @@ class JobCompleted(DomainEvent):
 @dataclass(frozen=True)
 class JobFailed(DomainEvent):
     """Emitted when a job fails."""
+    pass
+
+
+@dataclass(frozen=True)
+class TicketStatusChanged(DomainEvent):
+    """Emitted when a ticket status changes."""
     pass
 
 
@@ -305,7 +330,7 @@ class EventStore:
     def all_events(
         self,
         event_type: str | None = None,
-        since: float | None = None,
+        since: str | float | None = None,
         limit: int = 100,
     ) -> list[DomainEvent]:
         """Query events with optional filters."""
@@ -313,8 +338,36 @@ class EventStore:
         if event_type:
             result = [e for e in result if e.event_type == event_type]
         if since:
-            result = [e for e in result if e.timestamp >= since]
+            if isinstance(since, str) and since == "last_orchestrator_run":
+                # Special case: get events since last orchestrator run.
+                # Use a processor-specific marker so webhooks and orchestrator
+                # can poll independently without stealing each other's events.
+                result = [e for e in result if not hasattr(e, self._processed_marker("orchestrator"))]
+            elif isinstance(since, str) and since == "last_webhook_run":
+                result = [e for e in result if not hasattr(e, self._processed_marker("webhook"))]
+            else:
+                result = [e for e in result if e.timestamp >= since]
         return result[-limit:]
+    
+    def get_events(self, since: str | float | None = None, limit: int = 100) -> list[DomainEvent]:
+        """Get events for processing (supports orchestrator mode)."""
+        return self.all_events(since=since, limit=limit)
+    
+    def mark_processed(self, processor: str, events: list[DomainEvent]) -> None:
+        """Mark events as processed by a specific processor."""
+        marker = self._processed_marker(processor)
+        for event in events:
+            # Add processing marker (in-memory only for now).
+            # Domain events are frozen dataclasses, so use object.__setattr__.
+            try:
+                object.__setattr__(event, marker, True)
+            except Exception:
+                pass
+
+    @staticmethod
+    def _processed_marker(processor: str) -> str:
+        processor_name = (processor or "default").strip().lower().replace("-", "_")
+        return f"_{processor_name}_processed"
 
     def count(self) -> int:
         """Total number of stored events."""
@@ -338,9 +391,11 @@ class EventStore:
             return
         try:
             raw = self._store.load_namespace(self._NAMESPACE)
+            registry = _event_class_registry()
             for event_id, payload in sorted(raw.items()):
                 d = payload if isinstance(payload, dict) else json.loads(payload)
-                evt = DomainEvent.from_dict(d)
+                event_cls = registry.get(d.get("event_type", ""), DomainEvent)
+                evt = event_cls.from_dict(d)
                 self._events.append(evt)
             if self._events:
                 logger.info("event_store_loaded", count=len(self._events))

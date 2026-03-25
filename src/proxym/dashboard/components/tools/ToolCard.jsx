@@ -36,7 +36,6 @@ const REGISTRY_MODELS = [
   { id: "openrouter/nemotron-3-nano-30b-a3b:free", label: "Nemotron 3 Nano 30B (free)" },
   { id: "openrouter/gpt-oss-120b", label: "GPT-OSS 120B ($0.04/$0.19)" },
   { id: "openrouter/qwen3-235b-a22b-2507", label: "Qwen3 235B ($0.07/$0.10)" },
-  { id: "google/gemini-3-flash-preview", label: "Gemini 3 Flash Preview ($0.5/$3)" },
   { id: "ollama/qwen2.5-coder-7b", label: "Qwen 7B (local, free)" },
   { id: "ollama/qwen2.5-coder-3b", label: "Qwen 3B (local, free)" },
 ];

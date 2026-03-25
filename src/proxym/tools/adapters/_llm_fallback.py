@@ -209,11 +209,14 @@ def _build_project_context(project_dir: str) -> str:
 # ── Model resolution ─────────────────────────────────────────────────────────
 
 def _resolve_litellm_model(resolved_model: str, settings) -> tuple[str, str]:
-    """Resolve to a concrete litellm model + provider. Returns (model, provider)."""
-    _OR_FALLBACK = "openrouter/openai/gpt-4o-mini"
+    """Resolve to a concrete litellm model + provider. Returns (model, provider).
+
+    Uses ``providers.resolve_model()`` — the single canonical resolver.
+    """
+    _OR_FALLBACK = "openrouter/google/gemini-2.5-flash"
     try:
-        from proxym.api.completions import _find_model_spec
-        spec = _find_model_spec(resolved_model)
+        from proxym.providers import resolve_model as _resolve
+        spec = _resolve(resolved_model)
         configured = settings.available_providers()
         if spec and spec.provider in configured:
             return spec.litellm_model, spec.provider

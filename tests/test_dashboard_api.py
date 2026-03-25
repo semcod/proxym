@@ -77,6 +77,15 @@ class TestDashboardGUI:
         assert "function SetupPanel" in response.text
         assert "SETUP_STEPS" in response.text
 
+    def test_dashboard_integrations_jsx_serves_javascript(self):
+        """Test that integrations panel JSX file serves as JavaScript."""
+        response = self.client.get("/dashboard-integrations.jsx")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "function IntegrationsPanel" in response.text
+        assert "Webhook integrations" in response.text
+
     def test_dashboard_tasks_jsx_serves_javascript(self):
         """Test that tasks panel JSX file serves the quick task creator UI."""
         response = self.client.get("/dashboard-tasks.jsx")
@@ -89,6 +98,15 @@ class TestDashboardGUI:
         assert "TaskBulkEditBar" in response.text
         assert "Select all visible" in response.text
         assert "Apply bulk edit" in response.text
+
+    def test_dashboard_ticket_review_jsx_serves_javascript(self):
+        """Test that the refactored tickets panel exposes the LLM review sidebar."""
+        response = self.client.get("/dashboard-tickets-TicketsPanelRefactored.jsx")
+
+        assert response.status_code == 200
+        assert "javascript" in response.headers["content-type"]
+        assert "function useTicketReviewDetail" in response.text
+        assert "LLM review trail" in response.text
 
     def test_dashboard_users_jsx_serves_javascript(self):
         """Test that users panel JSX file serves as JavaScript."""
@@ -107,6 +125,13 @@ class TestDashboardGUI:
         assert "javascript" in response.headers["content-type"]
         assert "QuickDo" in response.text
         assert 'value="human"' in response.text
+
+    def test_dashboard_ui_includes_integrations_script(self):
+        """Test that the dashboard HTML loads the integrations panel script."""
+        response = self.client.get("/dashboard-ui")
+
+        assert response.status_code == 200
+        assert "/dashboard-integrations.jsx" in response.text
 
     def test_dashboard_api_no_auth_required(self):
         """Test that dashboard API endpoints don't require authentication."""

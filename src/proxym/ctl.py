@@ -186,6 +186,7 @@ from proxym.cli._groups.context_ctl import context         # noqa: E402
 from proxym.cli._groups.observability_ctl import obs       # noqa: E402
 from proxym.cli._groups.tools_ctl import tools             # noqa: E402
 from proxym.cli._groups.do_ctl import do_cmd               # noqa: E402
+from proxym.cli._groups.multi_ctl import compare_cmd, batch_cmd  # noqa: E402
 
 cli.add_command(accounts)
 cli.add_command(vm)
@@ -200,9 +201,56 @@ cli.add_command(context)
 cli.add_command(obs)
 cli.add_command(tools)
 cli.add_command(do_cmd)
+cli.add_command(compare_cmd)
+cli.add_command(batch_cmd)
 
 
 # ── Convenience aliases ──────────────────────────────────────
+
+@cli.command("run")
+@click.argument("task")
+@click.option("--on", "project_name", default=None, help="Project name or id")
+@click.option("--with", "tool_name", default=None, help="Tool to use (aider, claude-code, ...)")
+@click.option("--model", "model_name", default=None, help="Model alias or full name")
+@click.option("--timeout", type=int, default=None, help="Wait timeout in seconds")
+@click.option("--no-wait", is_flag=True, help="Dispatch but don't follow output")
+@click.option("--stream", is_flag=True, help="Show incremental output from the running job")
+@click.option("--type", "task_type", default=None, help="Task type")
+@click.option("-p", "--priority", default=None, help="Priority")
+@click.pass_context
+def run_cmd(ctx, task, project_name, tool_name, model_name, timeout, no_wait, stream, task_type, priority):
+    """All-in-one: create ticket → dispatch → wait → analyze.
+
+    \b
+    Examples:
+      proxym run "add validation to forms.py" --on my-project
+      proxym run "add tests" --on my-project --with claude-code --model balanced
+      proxym run "refactor views.py" --on my-project --stream
+    """
+    ctx.invoke(do_cmd, task=task, project_name=project_name, tool_name=tool_name,
+               model_name=model_name, timeout=timeout, no_wait=no_wait,
+               stream=stream, task_type=task_type, priority=priority, analyze=True)
+
+
+@cli.command("dispatch")
+@click.argument("ticket_id")
+@click.option("--tool", default=None, help="Tool name (auto-resolved from ticket if omitted)")
+@click.option("--model", default="", help="Model alias or full name")
+@click.option("--mode", default="", help="Agent mode")
+@click.option("--dry-run", is_flag=True, help="Validate without dispatching")
+@click.pass_context
+def dispatch_shortcut(ctx, ticket_id, tool, model, mode, dry_run):
+    """Shortcut: dispatch a ticket.  = proxym tools dispatch TKT-XXX
+
+    \b
+    Auto-resolves tool and project dir from ticket/project metadata.
+    Examples:
+      proxym dispatch TKT-XXX
+      proxym dispatch TKT-XXX --tool claude-code
+    """
+    from proxym.cli._groups.tools_ctl import tools_dispatch
+    ctx.invoke(tools_dispatch, ticket=ticket_id, tool=tool, model=model, mode=mode, dry_run=dry_run)
+
 
 @cli.command("fix")
 @click.argument("description")
@@ -221,6 +269,159 @@ def refactor_cmd(ctx, description, project_name):
     """Shortcut: refactor code.  = proxym do "..." --type refactor --with claude-code"""
     ctx.invoke(do_cmd, task=description, project_name=project_name,
                task_type="refactor", tool_name="claude-code")
+
+
+@cli.command("retry")
+@click.argument("ticket_id")
+@click.option("--tool", default=None, help="Override tool for retry")
+@click.option("--model", default=None, help="Override model for retry")
+@click.option("--wait", is_flag=True, help="Wait for job completion")
+@click.pass_context
+def retry_cmd(ctx, ticket_id, tool, model, wait):
+    """Re-dispatch a ticket (same task, optionally different tool/model).
+
+    \b
+    Examples:
+      proxym retry TKT-XXX
+      proxym retry TKT-XXX --tool claude-code
+      proxym retry TKT-XXX --wait
+    """
+    from proxym.cli._client import make_client
+    from proxym.cli._groups.do_ctl import _follow_job
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+
+    # Fetch ticket to get tool
+    try:
+        r = c.get(f"/dashboard/tickets/{ticket_id}")
+        if r.status_code == 404:
+            click.echo(f"  Ticket {ticket_id} not found.")
+            ctx.exit(1)
+            return
+        tkt = r.json()
+    except Exception as exc:
+        click.echo(f"  Error fetching ticket: {exc}")
+        ctx.exit(1)
+        return
+
+    # Resolve tool from ticket or explicit override
+    resolved_tool = tool
+    if not resolved_tool:
+        assigned = tkt.get("assigned_tool") or {}
+        resolved_tool = assigned.get("tool", "")
+    if not resolved_tool:
+        click.echo(f"  No tool assigned to {ticket_id}. Use --tool to specify.")
+        ctx.exit(1)
+        return
+
+    payload = {"ticket_id": ticket_id, "tool": resolved_tool}
+    if model:
+        payload["model"] = model
+
+    try:
+        r = c.post("/dashboard/tools/dispatch", json=payload)
+        data = r.json()
+        job = data.get("job")
+        if job:
+            click.echo(f"  ✅ Retry dispatched: {job['id']} → {resolved_tool}")
+            if wait:
+                _follow_job(c, job["id"])
+        else:
+            click.echo(f"  {data.get('message', 'Dispatched')}")
+    except Exception as exc:
+        click.echo(f"  Dispatch error: {exc}")
+        ctx.exit(1)
+
+
+@cli.command("autofix")
+@click.argument("ticket_id")
+@click.option("--tool", default=None, help="Tool for fix attempt (default: same as original)")
+@click.option("--wait", is_flag=True, help="Wait for job completion")
+@click.pass_context
+def autofix_cmd(ctx, ticket_id, tool, wait):
+    """Create a fix ticket from a failed job's error output and dispatch it.
+
+    \b
+    Reads the error from the last execution, creates a new ticket with
+    the original task + error context, and dispatches it.
+    Examples:
+      proxym autofix TKT-XXX
+      proxym autofix TKT-XXX --tool claude-code --wait
+    """
+    from proxym.cli._client import make_client
+    from proxym.cli._groups.do_ctl import _follow_job
+    args = _make_args(ctx)
+    c = make_client(args.proxy, args.key)
+
+    # Fetch original ticket
+    try:
+        r = c.get(f"/dashboard/tickets/{ticket_id}")
+        if r.status_code == 404:
+            click.echo(f"  Ticket {ticket_id} not found.")
+            ctx.exit(1)
+            return
+        tkt = r.json()
+    except Exception as exc:
+        click.echo(f"  Error: {exc}")
+        ctx.exit(1)
+        return
+
+    original_task = tkt.get("title") or tkt.get("task", "")
+    last_exec = tkt.get("last_job") or tkt.get("last_execution") or {}
+    error = last_exec.get("error", "")
+    stderr = last_exec.get("stderr_tail", "")
+
+    if not error and not stderr:
+        click.echo(f"  No error found on {ticket_id}. Use 'proxym retry' instead.")
+        return
+
+    # Build enriched task description
+    error_ctx = error or stderr
+    fix_task = f"Fix: {original_task}\n\nPrevious attempt failed with:\n```\n{error_ctx[:1000]}\n```\n\nPlease fix the issue and complete the original task."
+
+    # Resolve tool
+    resolved_tool = tool
+    if not resolved_tool:
+        assigned = tkt.get("assigned_tool") or {}
+        resolved_tool = assigned.get("tool", "")
+    if not resolved_tool:
+        click.echo("  No tool assigned. Use --tool to specify.")
+        ctx.exit(1)
+        return
+
+    # Create new ticket
+    payload = {
+        "task": fix_task,
+        "type": "bug",
+        "priority": "high",
+        "tool": resolved_tool,
+        "project_id": tkt.get("project_id", ""),
+    }
+    try:
+        r = c.post("/dashboard/tickets", json=payload)
+        r.raise_for_status()
+        new_tkt = r.json()
+        new_id = new_tkt.get("id", "?")
+        click.echo(f"  ✅ Fix ticket {new_id} created (from {ticket_id})")
+    except Exception as exc:
+        click.echo(f"  Failed to create fix ticket: {exc}")
+        ctx.exit(1)
+        return
+
+    # Dispatch
+    try:
+        r = c.post("/dashboard/tools/dispatch", json={"ticket_id": new_id, "tool": resolved_tool})
+        data = r.json()
+        job = data.get("job")
+        if job:
+            click.echo(f"  Dispatched: {job['id']} → {resolved_tool}")
+            if wait:
+                _follow_job(c, job["id"])
+        else:
+            click.echo(f"  {data.get('message', 'Dispatched')}")
+    except Exception as exc:
+        click.echo(f"  Dispatch error: {exc}")
+        ctx.exit(1)
 
 
 @cli.command("q")

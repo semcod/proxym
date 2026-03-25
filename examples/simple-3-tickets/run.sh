@@ -20,6 +20,7 @@ set -euo pipefail
 
 # ── Configuration ────────────────────────────────────────────────────────────
 
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROXYM_URL="${PROXYM_URL:-${DEFAULT_PROXY_URL:-http://localhost:4000}}"
 PROJECT_DIR="${PROJECT_DIR:-$HOME/projects/simple-demo}"
 PROJECT_NAME="simple-demo"
@@ -59,6 +60,125 @@ _extract_tid() {
   grep -oE 'TKT-[A-F0-9]+' | head -1
 }
 
+# ── Load .env from repo root ────────────────────────────────────────────────
+
+_load_env() {
+  local env_file
+  env_file="$(cd "$SCRIPT_DIR" && git rev-parse --show-toplevel 2>/dev/null)/.env"
+  [[ -z "$env_file" ]] && env_file="${SCRIPT_DIR}/../../.env"
+  if [[ -f "$env_file" ]]; then
+    set -a
+    # shellcheck disable=SC1090
+    source <(grep -E '^[A-Z_]+=.+' "$env_file" | grep -v '^#')
+    set +a
+    _ok "Loaded .env from ${env_file}"
+  else
+    _warn "No .env found (looked for ${env_file})"
+  fi
+}
+
+# ── API Key helpers ──────────────────────────────────────────────────────────
+
+_required_api_key_for_tool() {
+  local tool="$1"
+  case "$tool" in
+    aider|claude-code|cline)  echo "ANTHROPIC_API_KEY" ;;
+    cursor|windsurf|vscode)   echo "OPENAI_API_KEY" ;;
+    *)                        echo "ANTHROPIC_API_KEY" ;;
+  esac
+}
+
+_ensure_api_key() {
+  local tool="$1"
+  local key_name
+  key_name=$(_required_api_key_for_tool "$tool")
+  local key_val="${!key_name:-}"
+
+  if [[ -n "$key_val" ]]; then
+    _ok "${key_name} is set (${#key_val} chars)"
+    return 0
+  fi
+
+  _warn "${key_name} is not set — required by tool '${tool}'"
+
+  # Option A: Interactive terminal — prompt directly
+  if [[ -t 0 ]]; then
+    echo ""
+    echo -e "  ${BOLD}The tool '${tool}' needs ${key_name} to generate code.${RESET}"
+    echo -e "  You can paste it now, or press Enter to create a human ticket instead."
+    echo ""
+    read -rp "  ${key_name}= " user_key
+    if [[ -n "$user_key" ]]; then
+      export "${key_name}=${user_key}"
+      _ok "${key_name} set from interactive input"
+      return 0
+    fi
+  fi
+
+  # Option B: Create a human ticket and wait for the response
+  _info "Creating a human ticket to collect ${key_name}..."
+
+  local ticket_out
+  ticket_out=$($CLI ticket add \
+    "Provide ${key_name} for tool '${tool}'" \
+    -t human \
+    --priority high --type task 2>&1)
+  local human_tid
+  human_tid=$(echo "$ticket_out" | _extract_tid)
+
+  if [[ -z "$human_tid" ]]; then
+    _fail "Could not create human ticket. Please set ${key_name} manually."
+    echo "    export ${key_name}=sk-..."
+    echo "    Or add it to .env and re-run."
+    exit 1
+  fi
+
+  $CLI ticket comment "$human_tid" \
+    --author system \
+    --content "Please reply with the API key value for ${key_name}. Add a comment to this ticket with just the key (e.g. sk-ant-...). The script will pick it up automatically and continue." \
+    2>/dev/null || true
+
+  _ok "Human ticket created: ${human_tid}"
+  echo ""
+  echo -e "  ${BOLD}Waiting for human input...${RESET}"
+  echo -e "  Add the API key as a comment to ticket ${human_tid}:"
+  echo -e "    ${DIM}proxym ticket comment ${human_tid} --author human --content 'sk-ant-...'${RESET}"
+  echo -e "    ${DIM}Or use the Dashboard → Tickets → ${human_tid} → Add Comment${RESET}"
+  echo ""
+
+  local poll_elapsed=0
+  local poll_max=600  # 10 minutes
+  while [[ $poll_elapsed -lt $poll_max ]]; do
+    local comments
+    comments=$($CLI ticket show "$human_tid" 2>&1 | grep -A1 '\\[human\\]' | tail -1 || true)
+    if [[ -z "$comments" ]]; then
+      comments=$($CLI ticket show "$human_tid" --yaml 2>&1 \
+        | grep -oP '(?<=content: ).*' \
+        | grep -vE '^(Please reply|Auto-assigned)' \
+        | head -1 || true)
+    fi
+
+    local found_key
+    found_key=$(echo "$comments" | grep -oE 'sk-[A-Za-z0-9_-]{20,}' | head -1 || true)
+    if [[ -n "$found_key" ]]; then
+      export "${key_name}=${found_key}"
+      _ok "${key_name} received from human ticket ${human_tid}"
+      $CLI ticket update "$human_tid" --status done 2>/dev/null || true
+      return 0
+    fi
+
+    sleep 5
+    poll_elapsed=$((poll_elapsed + 5))
+    printf "\r  ${DIM}⏳ Waiting for API key... (%ds/${poll_max}s) — add comment to ${human_tid}${RESET}" "$poll_elapsed"
+  done
+
+  echo ""
+  _fail "Timeout waiting for ${key_name} via ticket ${human_tid}"
+  echo "    Set it manually and re-run:"
+  echo "    export ${key_name}=sk-..."
+  exit 1
+}
+
 # Wait for all running/queued jobs to finish
 _wait_for_jobs() {
   local max_wait="$1"
@@ -89,16 +209,27 @@ echo -e "${RESET}"
 
 _hdr "Step 1 · Prerequisites"
 
-if ! $CLI status >/dev/null 2>&1; then
-  _fail "Proxym server not reachable at ${PROXYM_URL}"
-  echo "    Start it with: proxym serve"
-  exit 1
-fi
-_ok "Proxym server running at ${PROXYM_URL}"
+if $DRY_RUN; then
+  _info "[dry-run] Would check server at ${PROXYM_URL}"
+  _info "[dry-run] Would load .env and check API keys"
+else
+  # Load .env first — provides API keys and DEFAULT_PROXY_URL
+  _load_env
 
-$CLI tools show "$TOOL" >/dev/null 2>&1 \
-  && _ok "Tool '${TOOL}' available" \
-  || _warn "Tool '${TOOL}' not found — will use LLM fallback"
+  if ! $CLI status >/dev/null 2>&1; then
+    _fail "Proxym server not reachable at ${PROXYM_URL}"
+    echo "    Start it with: proxym serve"
+    exit 1
+  fi
+  _ok "Proxym server running at ${PROXYM_URL}"
+
+  $CLI tools show "$TOOL" >/dev/null 2>&1 \
+    && _ok "Tool '${TOOL}' available" \
+    || _warn "Tool '${TOOL}' not found — will use LLM fallback"
+
+  # Ensure the required API key is available before we start creating tickets
+  _ensure_api_key "$TOOL"
+fi
 
 # ── Step 2: Create project directory & register ──────────────────────────────
 

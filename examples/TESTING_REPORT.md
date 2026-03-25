@@ -76,7 +76,12 @@
 
 ### `examples/cli_shell_scenario.sh`
 
-Updated with `proxym board`, `proxym q`, and `proxym analyze` references.
+| Mode | Result | Notes |
+|------|--------|-------|
+| Full run | **PASS** | All 8 steps execute: status, project add, ticket add ×2, board, queue, jobs |
+| Project dir | **PASS** | Uses `examples/todo_list_project/` as project dir |
+
+**BUG-6 FIXED:** Script defaulted to port 5001 (no `--proxy`). Rewritten to use `PROXYM_URL` env var, `ticket add` (was `project task`), and consistent `--proxy` flag.
 
 ## 3. Bugs Found and Fixed
 
@@ -164,9 +169,9 @@ Excluded from run:
 
 ## 6. Summary
 
-- **5 bugs found and fixed** during testing
+- **6 bugs found and fixed** during testing
 - **891 unit tests pass**, 0 regressions
-- **All 3 examples work** in dry-run and full modes
+- **All 4 examples work** (`simple-3-tickets`, `multi-project`, `todo-app-ts`, `cli_shell_scenario`)
 - **New `analyze` command** works for all ticket states (pass/fail/pending/not-found)
 - **`--project` filter** works in `ticket list` and `ticket export` (incl. duplicate names)
 - **`tools dispatch`** shows concise output instead of raw JSON

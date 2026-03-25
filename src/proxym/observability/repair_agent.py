@@ -70,7 +70,7 @@ class RepairAgent:
         Returns dict z kluczami: diagnosis, suggestion, applied, test_result
         """
         settings = get_settings()
-        model = getattr(settings, "repair_model", "") or "anthropic/claude-sonnet-4-20250514"
+        model = getattr(settings, "repair_model", "") or "google/gemini-2.5-flash"
         api_key = getattr(settings, "repair_api_key", "") or getattr(settings, "openrouter_api_key", "")
         budget = getattr(settings, "repair_budget_daily", 2.0)
 

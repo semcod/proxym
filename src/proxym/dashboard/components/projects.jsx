@@ -1,6 +1,9 @@
 // components/projects.jsx — ProjectsPanel: lightweight name-based projects with assignment overview.
 // Depends on: React (useState, useCallback, useEffect, useMemo), Card, get, post, put, del from api.js
 
+// Import ProjectExport component
+// Note: This will be loaded via script tag in the dashboard HTML
+
 // ── Hook: useProjects (with SSE auto-refresh) ───────────────
 function useProjects() {
   const [projects, setProjects] = useState([]);
@@ -192,6 +195,21 @@ function AssignmentBadge({ icon, label, count, color }) {
 function TicketTable({ tickets, project }) {
   const [localTickets, setLocalTickets] = useState(tickets || []);
   const [savingCell, setSavingCell] = useState(null); // "ticketId:field"
+  const [availableTools, setAvailableTools] = useState([]);
+
+  // Load available tools on component mount
+  useEffect(() => {
+    const loadTools = async () => {
+      try {
+        const data = await get("/dashboard/tools");
+        setAvailableTools(data.tools || []);
+      } catch (e) {
+        console.error("Failed to load tools:", e);
+        setAvailableTools([]);
+      }
+    };
+    loadTools();
+  }, []);
 
   // Sync when parent re-fetches
   useEffect(() => { setLocalTickets(tickets || []); }, [tickets]);
@@ -242,6 +260,39 @@ function TicketTable({ tickets, project }) {
   const handleHoursChange = async (ticketId, value) => {
     const hours = parseFloat(value) || 0;
     handleFieldChange(ticketId, "estimated_hours", hours);
+  };
+
+  const handleToolChange = async (ticketId, toolName) => {
+    const cellKey = `${ticketId}:tool`;
+    setSavingCell(cellKey);
+    try {
+      // If tool is empty, unassign it
+      if (!toolName || toolName === "") {
+        await put(`/dashboard/tickets/${ticketId}`, { tool: null });
+        setLocalTickets((prev) =>
+          prev.map((t) => (t.id === ticketId ? { ...t, assigned_tool: null } : t))
+        );
+      } else {
+        // Assign the tool using the assign endpoint
+        await post(`/dashboard/tickets/${ticketId}/assign`, { 
+          tool: toolName,
+          agent_mode: "",
+          model: "",
+          instance: ""
+        });
+        // Update local state
+        setLocalTickets((prev) =>
+          prev.map((t) => (t.id === ticketId ? { 
+            ...t, 
+            assigned_tool: { tool: toolName, agent_mode: "", model: "", instance: "", started_at: Date.now() / 1000, completed_at: 0 }
+          } : t))
+        );
+      }
+    } catch (err) {
+      console.error(`Failed to update tool for ticket ${ticketId}:`, err);
+    } finally {
+      setTimeout(() => setSavingCell(null), 400);
+    }
   };
 
   const selectClass = "appearance-none bg-transparent border-0 text-xs font-medium px-2 py-0.5 rounded cursor-pointer focus:ring-1 focus:ring-blue-300 focus:outline-none w-full";
@@ -310,9 +361,22 @@ function TicketTable({ tickets, project }) {
                     ))}
                   </select>
                 </td>
-                {/* Tool — read-only (requires assign endpoint) */}
-                <td className="px-3 py-2 text-indigo-600 font-medium">
-                  {t.assigned_tool?.tool || "—"}
+                {/* Tool — editable select */}
+                <td className="px-3 py-1">
+                  <select
+                    value={t.assigned_tool?.tool || ""}
+                    onChange={(e) => handleToolChange(t.id, e.target.value)}
+                    className={selectClass}
+                    style={{ opacity: isSaving("tool") ? 0.5 : 1 }}
+                    title="Change tool"
+                  >
+                    <option value="">—</option>
+                    {availableTools.map((tool) => (
+                      <option key={tool.name} value={tool.name}>
+                        {tool.name}
+                      </option>
+                    ))}
+                  </select>
                 </td>
                 {/* Assignee — read-only */}
                 <td className="px-3 py-2 text-gray-600">
@@ -503,6 +567,10 @@ function ProjectCard({ project, onRefresh, isSelected, onSelect, showingTickets,
           className="text-xs px-2.5 py-1 bg-gray-100 text-gray-600 rounded hover:bg-gray-200">
           {showingTickets ? "Hide tickets" : `Show tickets (${ticketCount})`}
         </button>
+        <ProjectExport 
+          project={project} 
+          filename={`${project.name}-export`} 
+        />
       </div>
 
       {showingTickets && (

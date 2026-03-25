@@ -87,7 +87,7 @@ class Settings(BaseSettings):
     repair_enabled: bool = Field(False, alias="PROXYM_REPAIR_ENABLED")
     repair_mode: str = Field("suggest", alias="PROXYM_REPAIR_MODE")
     repair_api_key: str = Field("", alias="PROXYM_REPAIR_API_KEY")
-    repair_model: str = Field("anthropic/claude-sonnet-4-20250514", alias="PROXYM_REPAIR_MODEL")
+    repair_model: str = Field("google/gemini-2.5-flash", alias="PROXYM_REPAIR_MODEL")
     repair_budget_daily: float = Field(2.0, alias="PROXYM_REPAIR_BUDGET_DAILY")
 
     # --- Tools ---

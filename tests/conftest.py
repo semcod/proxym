@@ -38,6 +38,8 @@ def clear_settings_cache():
     import proxym.dashboard._tickets_api as tickets_mod
     import proxym.dashboard._shared as shared_mod
     import proxym.dashboard._projects_api as projects_mod
+    import proxym.dashboard.orchestrator as orchestrator_mod
+    import proxym.dashboard.webhooks as webhooks_mod
     from proxym.dashboard.tickets import TicketManager
     from proxym.accounts import AccountManager
     from proxym.projects import ProjectRegistry
@@ -47,6 +49,18 @@ def clear_settings_cache():
     shared_mod._acct_mgr = _empty_acct
     shared_mod._vm_orch = VMOrchestrator()
     projects_mod._registry = ProjectRegistry()
+    if getattr(orchestrator_mod.TicketOrchestrator, "_instance", None):
+        try:
+            orchestrator_mod.TicketOrchestrator._instance.stop()
+        except Exception:
+            pass
+    orchestrator_mod.TicketOrchestrator._instance = None
+    if getattr(webhooks_mod.WebhookManager, "_instance", None):
+        try:
+            webhooks_mod.WebhookManager._instance.stop()
+        except Exception:
+            pass
+    webhooks_mod.WebhookManager._instance = None
     # Reset CQRS domain buses so they re-bind to the fresh registry
     try:
         from proxym.domain.setup import reset_buses
@@ -80,10 +94,22 @@ def clear_settings_cache():
     ToolExecutor._instance = None
     
     yield
+    if getattr(orchestrator_mod.TicketOrchestrator, "_instance", None):
+        try:
+            orchestrator_mod.TicketOrchestrator._instance.stop()
+        except Exception:
+            pass
+    if getattr(webhooks_mod.WebhookManager, "_instance", None):
+        try:
+            webhooks_mod.WebhookManager._instance.stop()
+        except Exception:
+            pass
     tickets_mod._ticket_mgr = None
     shared_mod._acct_mgr = None
     shared_mod._vm_orch = None
     projects_mod._registry = None
+    orchestrator_mod.TicketOrchestrator._instance = None
+    webhooks_mod.WebhookManager._instance = None
     ToolExecutor._instance = None
 
 

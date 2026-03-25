@@ -125,6 +125,11 @@ class TicketManager:
                 value = ToolAssignment(**value)
             if key == "last_execution" and isinstance(value, dict):
                 value = JobExecution(**value)
+            if key == "comments" and isinstance(value, list):
+                value = [
+                    TicketComment(**item) if isinstance(item, dict) else item
+                    for item in value
+                ]
             if hasattr(ticket, key):
                 setattr(ticket, key, value)
         ticket.updated_at = time.time()
@@ -145,6 +150,23 @@ class TicketManager:
         ticket.comments.append(comment)
         ticket.updated_at = time.time()
         self._save()
+        try:
+            from proxym.dashboard.utils._emit_event import emit_event
+            from proxym.domain.events import TaskCommentAdded
+
+            emit_event(
+                TaskCommentAdded(
+                    aggregate_id=ticket_id,
+                    actor=comment.author or "dashboard",
+                    data={
+                        "comment_id": comment.id,
+                        "author": comment.author,
+                        "content": comment.content,
+                    },
+                )
+            )
+        except Exception:
+            pass
         return True
 
     def assign_tool(self, ticket_id: str, assignment: ToolAssignment) -> bool:

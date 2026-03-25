@@ -57,13 +57,12 @@ def _analyze_request(messages, x_task_tier: str | None = None):
 
 
 def _find_model_spec(name: str):
-    """Find a ModelSpec by id, litellm_model, or partial match."""
-    if name in MODELS:
-        return MODELS[name]
-    for spec in MODELS.values():
-        if spec.litellm_model == name or spec.litellm_model.endswith("/" + name):
-            return spec
-    return None
+    """Find a ModelSpec by id, litellm_model, or partial match.
+
+    Delegates to ``providers.resolve_model()`` — the single canonical resolver.
+    """
+    from proxym.providers import resolve_model as _resolve
+    return _resolve(name)
 
 
 def _route_to_model(messages, model: str | None = None, x_task_tier: str | None = None):
