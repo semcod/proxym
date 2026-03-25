@@ -21,33 +21,26 @@ logger = structlog.get_logger()
 
 
 def _resolve_model_for_tool(model: str, tool_name: str) -> str:
-    """Resolve proxy model aliases (smart, balanced, …) to concrete litellm model names.
+    """Resolve a model ID to a litellm-routable model string for tool CLI.
 
-    Returns the resolved model string suitable for the tool CLI ``--model`` flag.
-    For tools connecting through the LiteLLM proxy the returned name uses the
-    ``openai/<model>`` prefix so litellm routes correctly.
+    Looks up the model in the registry by ID or litellm_model name.
+    Returns the litellm_model string prefixed with ``openai/`` when needed
+    so the LiteLLM proxy routes correctly.
     """
     try:
-        from proxym.config import get_settings
-        settings = get_settings()
-        resolved = settings.resolve_model_alias(model)
-        if resolved != model:
-            # Alias was resolved — prefix with openai/ for proxy routing
-            return f"openai/{resolved}"
+        from proxym.providers import resolve_model
+        spec = resolve_model(model)
+        if spec:
+            return spec.litellm_model
     except Exception:
         pass
 
-    # Common unresolvable aliases → sensible defaults
-    _ALIAS_DEFAULTS = {
-        "smart": "openai/claude-sonnet",
-        "balanced": "openai/claude-sonnet",
-        "cheap": "openai/claude-haiku",
-        "premium": "openai/claude-opus",
-    }
-    if model in _ALIAS_DEFAULTS:
-        return _ALIAS_DEFAULTS[model]
+    # If model is already a full litellm path (provider/model), pass through
+    if "/" in model:
+        return model
 
-    return model
+    # Last resort: prefix with openai/ for proxy routing
+    return f"openai/{model}"
 
 
 def _build_proxy_env() -> dict[str, str]:

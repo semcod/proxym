@@ -3,12 +3,12 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T20:50:07Z'
+  analyzed_at: '2026-03-25T08:18:54Z'
   tool: code2llm
   stats:
     files: 223
-    lines: 59577
-    functions: 2160
+    lines: 59561
+    functions: 2161
     classes: 214
 health:
   cc_avg: 4.6
@@ -2276,7 +2276,7 @@ modules:
     flag: split
     fan_out: 19
 - path: src/proxym/tools/executor.py
-  lines: 426
+  lines: 438
   classes: 3
   methods: 18
   cc_max: 25
@@ -2290,7 +2290,7 @@ modules:
     cc_avg: 4.0
   - name: ToolExecutor
     type: class
-    cc_avg: 5.5
+    cc_avg: 5.7
     methods:
     - name: _load_jobs
       cc: 12
@@ -2299,8 +2299,8 @@ modules:
       cc: 9
       fan_out: 11
     - name: _execute_job
-      cc: 8
-      fan_out: 10
+      cc: 11
+      fan_out: 12
     - name: _sync_ticket_execution
       cc: 25
       flag: split
@@ -2698,7 +2698,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/tools/_dispatch.py
-  lines: 214
+  lines: 217
   classes: 3
   methods: 4
   cc_max: 21
@@ -2723,8 +2723,8 @@ modules:
     fan_out: 18
   - name: dispatch_job
     type: function
-    cc: 11
-    fan_out: 23
+    cc: 12
+    fan_out: 24
 - path: src/proxym/dashboard/tools/_health.py
   lines: 217
   classes: 0
@@ -2861,9 +2861,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/_tickets_api.py
-  lines: 764
+  lines: 684
   classes: 8
-  methods: 26
+  methods: 25
   cc_max: 18
   inbound_deps: 9
   exports:
@@ -2893,12 +2893,11 @@ modules:
     cc_avg: 0.0
   - name: list_tickets
     type: function
-    cc: 10
+    cc: 4
   - name: export_tickets
     type: function
-    cc: 16
-    flag: split
-    fan_out: 16
+    cc: 9
+    fan_out: 13
   - name: create_ticket
     type: function
     cc: 18
@@ -2980,6 +2979,18 @@ modules:
     - name: _probe_tool
       cc: 18
       flag: split
+- path: src/proxym/cli/_groups/do_ctl.py
+  lines: 228
+  classes: 0
+  methods: 10
+  cc_max: 17
+  inbound_deps: 0
+  exports:
+  - name: do_cmd
+    type: function
+    cc: 17
+    flag: split
+    fan_out: 15
 - path: src/proxym/dashboard/components/tools/DiagnosticActions.jsx
   lines: 86
   classes: 0
@@ -4734,17 +4745,6 @@ modules:
   - name: generate_app_data_sync
     type: function
     cc: 8
-- path: src/proxym/cli/_groups/do_ctl.py
-  lines: 182
-  classes: 0
-  methods: 8
-  cc_max: 8
-  inbound_deps: 0
-  exports:
-  - name: do_cmd
-    type: function
-    cc: 8
-    fan_out: 12
 - path: src/proxym/cli/accounts.py
   lines: 124
   classes: 0
@@ -4883,7 +4883,7 @@ modules:
   classes: 1
   methods: 5
   cc_max: 8
-  inbound_deps: 1
+  inbound_deps: 3
   exports:
   - name: BaseAdapter
     type: class
@@ -7265,14 +7265,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split VMsPanel (CC=36 → target CC<10)
-    impact: high
-    effort: low
-    module: vms.jsx
   - action: Split HumanTaskPanel (CC=65 → target CC<10)
     impact: high
     effort: low
     module: human.jsx
+  - action: Split VMsPanel (CC=36 → target CC<10)
+    impact: high
+    effort: low
+    module: vms.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -7325,4 +7325,9 @@ evolution:
   cc_avg: 4.6
   critical: 215
   lines: 59577
+  note: Automated analysis
+- date: '2026-03-25'
+  cc_avg: 4.6
+  critical: 215
+  lines: 59561
   note: Automated analysis

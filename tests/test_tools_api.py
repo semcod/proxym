@@ -206,7 +206,6 @@ class TestDispatch:
         mock_executor_get.assert_not_called()
 
     @patch("proxym.dashboard.tools._dispatch._default_project_dir", return_value="/projects/proj-123")
-    @patch("proxym.dashboard.tools._dispatch.get_tool_environment_snapshot", return_value=None)
     @patch("proxym.dashboard.tools._dispatch._get_ticket")
     @patch("proxym.dashboard.tools._dispatch.ToolRegistry.get")
     @patch("proxym.tools.executor.ToolExecutor.get")
@@ -215,7 +214,6 @@ class TestDispatch:
         mock_executor_get,
         mock_registry_get,
         mock_get_ticket,
-        mock_get_environment,
         mock_default_project_dir,
         client,
     ):
@@ -226,7 +224,6 @@ class TestDispatch:
             depends_on=[]      # Add missing attribute
         )
         tool = SimpleNamespace(name="aider")
-        tool.get_instance = MagicMock(return_value=None)  # Add missing method
         mock_get_ticket.return_value = ticket
 
         registry = MagicMock()

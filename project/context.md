@@ -5,8 +5,8 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 223
-- **Lines**: 59577
-- **Functions**: 2160
+- **Lines**: 59561
+- **Functions**: 2161
 - **Classes**: 214
 - **Avg CC**: 4.6
 - **Critical (CC≥10)**: 215
@@ -77,12 +77,12 @@
 - `_client.py` — 47L, 4 methods, CC↑9
 - _11 more files_
 
-### src/proxym/cli/_groups/ (13 files, 1448L, 75 functions)
+### src/proxym/cli/_groups/ (13 files, 1494L, 77 functions)
 
+- `do_ctl.py` — 228L, 10 methods, CC↑17
 - `projects_ctl.py` — 286L, 11 methods, CC↑10
 - `tickets_ctl.py` — 319L, 15 methods, CC↑10
 - `tools_ctl.py` — 165L, 6 methods, CC↑10
-- `do_ctl.py` — 182L, 8 methods, CC↑8
 - `_shared.py` — 84L, 7 methods, CC↑2
 - _8 more files_
 
@@ -98,10 +98,10 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (15 files, 3595L, 193 functions)
+### src/proxym/dashboard/ (15 files, 3515L, 192 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
-- `_tickets_api.py` — 764L, 26 methods, CC↑18
+- `_tickets_api.py` — 684L, 25 methods, CC↑18
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - `users.py` — 929L, 58 methods, CC↑13
@@ -182,9 +182,9 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1357L, 50 functions)
+### src/proxym/dashboard/tools/ (10 files, 1360L, 50 functions)
 
-- `_dispatch.py` — 214L, 4 methods, CC↑21
+- `_dispatch.py` — 217L, 4 methods, CC↑21
 - `_health.py` — 217L, 6 methods, CC↑21
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
 - `_autofix.py` — 243L, 5 methods, CC↑12
@@ -269,9 +269,9 @@
 - `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 332L, 19 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 1293L, 44 functions)
+### src/proxym/tools/ (3 files, 1305L, 44 functions)
 
-- `executor.py` — 426L, 18 methods, CC↑25
+- `executor.py` — 438L, 18 methods, CC↑25
 - `startup.py` — 221L, 7 methods, CC↑18
 - `__init__.py` — 646L, 19 methods, CC↑10
 
@@ -388,7 +388,7 @@
 - **EditableTicketTable** (function, CC=29) ⚠ split
 - **useDashboardData** (function, CC=28) ⚠ split
 - **enrich_project** (function, CC=28) ⚠ split
-- **ToolExecutor** (class, CC̄=5.5)
+- **ToolExecutor** (class, CC̄=5.7)
   - `_sync_ticket_execution` CC=25 ⚠ split
 - **UsersPanel** (function, CC=24) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
@@ -413,10 +413,10 @@
 - **useEffect** (function, CC=19) ⚠ split
 - **useCallback** (function, CC=19) ⚠ split
 - **Dashboard** (function, CC=19) ⚠ split
-- **export_tickets** (function, CC=16) ⚠ split
 - **create_ticket** (function, CC=18) ⚠ split
 - **ToolStartupOrchestrator** (class, CC̄=5.0)
   - `_probe_tool` CC=18 ⚠ split
+- **do_cmd** (function, CC=17) ⚠ split
 - **DiagnosticActions** (function, CC=17) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
@@ -458,8 +458,8 @@
 | 3 | Split useDashboardData (CC=28 → target CC<10) | high | low |
 | 4 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
 | 5 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 6 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 7 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 6 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
+| 7 | Split VMsPanel (CC=36 → target CC<10) | high | low |
 | 8 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
 | 9 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
 | 10 | Split TaskJobBadge (CC=25 → target CC<10) | high | low |

@@ -54,17 +54,18 @@ class Settings(BaseSettings):
     projects_root: str = Field("~/github", alias="PROJECTS_ROOT")
     profiles_dir: str = Field("~/.config/proxym/profiles", alias="PROFILES_DIR")
 
-    # --- Model Aliases ---
-    model_aliases: dict[str, str] = Field(
-        default_factory=lambda: {
-            "cheap": "claude-haiku-4-5-20251001",
-            "balanced": "claude-sonnet-4-6",
-            "smart": "claude-sonnet-4-6",
-            "premium": "claude-opus-4-6",
-            "free": "gemini/gemini-2.5-pro",
-            "local": "ollama/qwen2.5-coder:7b",
-        },
-        alias="MODEL_ALIASES"
+    # --- Default Models (direct registry IDs, no aliases) ---
+    default_model: str = Field(
+        "anthropic/sonnet-4.6",
+        alias="PROXYM_DEFAULT_MODEL",
+    )
+    fallback_model: str = Field(
+        "anthropic/haiku-4.5",
+        alias="PROXYM_FALLBACK_MODEL",
+    )
+    local_model: str = Field(
+        "ollama/qwen2.5-coder-7b",
+        alias="PROXYM_LOCAL_MODEL",
     )
 
     # --- Dashboard & Client Configuration ---
@@ -132,16 +133,39 @@ class Settings(BaseSettings):
         providers["ollama"] = "ollama"
         return providers
 
-    def resolve_model_alias(self, alias_or_model: str) -> str:
-        """Resolve a model alias to the actual model name.
+    def resolve_model_alias(self, model_str: str) -> str:
+        """Resolve a model string to a litellm model name.
+
+        Uses the model registry to find the model by ID, litellm name,
+        or partial match. Returns the litellm_model string for routing.
 
         Args:
-            alias_or_model: Model alias (e.g., "balanced", "cheap") or actual model name
+            model_str: Model registry ID (e.g. "anthropic/sonnet-4.6") or litellm name
 
         Returns:
-            Resolved model name, or the original string if no alias found
+            The litellm_model string, or the original string if not found in registry
         """
-        return self.model_aliases.get(alias_or_model, alias_or_model)
+        from proxym.providers import resolve_model as _resolve
+        spec = _resolve(model_str)
+        if spec:
+            return spec.litellm_model
+        return model_str
+
+    @property
+    def model_aliases(self) -> dict[str, str]:
+        """Backward-compatible alias dict derived from default models.
+
+        Maps old alias names to registry model IDs for code that still
+        references aliases during migration.
+        """
+        return {
+            "cheap": self.fallback_model,
+            "balanced": self.default_model,
+            "smart": self.default_model,
+            "premium": self.default_model,
+            "free": self.fallback_model,
+            "local": self.local_model,
+        }
 
 
 _settings: Settings | None = None
