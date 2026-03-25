@@ -1,10 +1,10 @@
-# vallm batch | 511f | 338✓ 173✗
+# vallm batch | 511f | 337✓ 174✗
 
 SUMMARY:
   total: 511
-  passed: 338
-  failed: 173
-  success: 66.1%
+  passed: 337
+  failed: 174
+  success: 65.9%
 
 FILES:
   [json]
@@ -64,15 +64,17 @@ FILES:
       verdict: fail
       score: 0.00
       issues: 1
-        [error] syntax.tree_sitter: tree-sitter found 41 parse error(s) in yaml
+        [error] syntax.tree_sitter: tree-sitter found 42 parse error(s) in yaml
     ✗ project/evolution.toon.yaml
       verdict: fail
       score: 0.00
       issues: 1
         [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in yaml
-    ✓ project/analysis.toon.yaml
-      verdict: pass
-      score: 1.00
+    ✗ project/analysis.toon.yaml
+      verdict: fail
+      score: 0.00
+      issues: 1
+        [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in yaml
     ✓ src/proxym/cli/dsl.yaml
       verdict: pass
       score: 1.00
@@ -365,7 +367,10 @@ FILES:
         [warning] complexity.lizard_length: test_account_creation_form: 101 lines exceeds limit 100@68
     ✓ src/proxym/config.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: get_best_available_model has cyclomatic complexity 25 (max: 15)@192
+        [warning] complexity.lizard_cc: get_best_available_model: CC=25 exceeds limit 15@192
     ✓ src/proxym/project_config.py
       verdict: pass
       score: 1.00
@@ -558,16 +563,17 @@ FILES:
         [warning] complexity.lizard_cc: cmd_ticket_analyze: CC=23 exceeds limit 15@331
     ✓ src/proxym/cli/chat.py
       verdict: pass
-      score: 0.87
-      issues: 8
+      score: 0.83
+      issues: 9
         [warning] complexity.cyclomatic: _ask_proxym_llm has cyclomatic complexity 21 (max: 15)@199
         [warning] complexity.cyclomatic: _generate_cli_command has cyclomatic complexity 50 (max: 15)@307
-        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 27 (max: 15)@837
-        [warning] complexity.maintainability: Low maintainability index: 11.3 (threshold: 20)
+        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 31 (max: 15)@837
+        [warning] complexity.maintainability: Low maintainability index: 10.7 (threshold: 20)
         [warning] complexity.lizard_cc: _ask_proxym_llm: CC=21 exceeds limit 15@199
         [warning] complexity.lizard_cc: _generate_cli_command: CC=50 exceeds limit 15@307
         [warning] complexity.lizard_length: _generate_cli_command: 358 lines exceeds limit 100@307
-        [warning] complexity.lizard_cc: cmd_chat: CC=27 exceeds limit 15@837
+        [warning] complexity.lizard_cc: cmd_chat: CC=31 exceeds limit 15@837
+        [warning] complexity.lizard_length: cmd_chat: 104 lines exceeds limit 100@837
     ✓ src/proxym/cli/_client.py
       verdict: pass
       score: 1.00
@@ -818,13 +824,12 @@ FILES:
       score: 1.00
     ✓ src/proxym/cli/_groups/diagnostics_ctl.py
       verdict: pass
-      score: 0.90
-      issues: 5
-        [warning] complexity.cyclomatic: _run_doctor_checks has cyclomatic complexity 46 (max: 15)@102
-        [warning] complexity.cyclomatic: _print_doctor_report has cyclomatic complexity 17 (max: 15)@331
-        [warning] complexity.lizard_cc: _run_doctor_checks: CC=46 exceeds limit 15@102
-        [warning] complexity.lizard_length: _run_doctor_checks: 197 lines exceeds limit 100@102
-        [warning] complexity.lizard_cc: _print_doctor_report: CC=17 exceeds limit 15@331
+      score: 0.93
+      issues: 4
+        [warning] complexity.cyclomatic: _check_llm_backend has cyclomatic complexity 16 (max: 15)@366
+        [warning] complexity.cyclomatic: _print_doctor_report has cyclomatic complexity 17 (max: 15)@499
+        [warning] complexity.lizard_cc: _check_llm_backend: CC=16 exceeds limit 15@366
+        [warning] complexity.lizard_cc: _print_doctor_report: CC=17 exceeds limit 15@499
     ✓ src/proxym/cli/_groups/__init__.py
       verdict: pass
       score: 1.00
@@ -1723,6 +1728,7 @@ FAILED:
   ✗ project/README.md: Unsupported file type
   ✗ project/analysis.toon: Unsupported file type
   ✗ project/duplication.toon: Unsupported file type
+  ✗ project/analysis.toon.yaml: Validation fail
   ✗ toon/validation.txt: Unsupported file type
   ✗ src/proxym/dashboard/panel.jsx: Validation review
   ✗ src/proxym/dashboard/components/voice.jsx: Validation review

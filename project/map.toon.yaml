@@ -1,5 +1,5 @@
-# proxy | 298f 48690L | python:205,javascript:85,shell:8 | 2026-03-25
-# stats: 2393 func | 0 cls | 298 mod | CC̄=4.6 | critical:127 | cycles:0
+# proxy | 298f 48986L | python:205,javascript:85,shell:8 | 2026-03-25
+# stats: 2407 func | 0 cls | 298 mod | CC̄=4.6 | critical:128 | cycles:0
 # alerts[5]: CC ProjectFormUnified=129; CC TasksPanel=129; CC TicketDetailPanel=94; CC TicketsPanel=91; CC JobDetailsPanel=77
 # hotspots[5]: TicketsPanel fan=56; useDashboardData fan=50; TasksPanel fan=46; EnvironmentsPanel fan=42; SetupPanel fan=36
 # evolution: CC̄ 4.6→4.6 (flat 0.0)
@@ -50,7 +50,7 @@ M[298]:
   src/proxym/cli/_groups/accounts_ctl.py,82
   src/proxym/cli/_groups/browser_ctl.py,36
   src/proxym/cli/_groups/context_ctl.py,46
-  src/proxym/cli/_groups/diagnostics_ctl.py,395
+  src/proxym/cli/_groups/diagnostics_ctl.py,565
   src/proxym/cli/_groups/do_ctl.py,330
   src/proxym/cli/_groups/external_ctl.py,594
   src/proxym/cli/_groups/keys_ctl.py,211
@@ -63,11 +63,11 @@ M[298]:
   src/proxym/cli/_groups/vscode_ctl.py,24
   src/proxym/cli/accounts.py,124
   src/proxym/cli/browser.py,65
-  src/proxym/cli/chat.py,974
+  src/proxym/cli/chat.py,983
   src/proxym/cli/config_validate.py,271
   src/proxym/cli/context.py,89
   src/proxym/cli/diagnostics.py,148
-  src/proxym/cli/dsl.py,568
+  src/proxym/cli/dsl.py,569
   src/proxym/cli/observability.py,147
   src/proxym/cli/smart_defaults.py,146
   src/proxym/cli/system.py,185
@@ -77,7 +77,7 @@ M[298]:
   src/proxym/cli/vms.py,168
   src/proxym/cli/voice.py,81
   src/proxym/cli/vscode.py,81
-  src/proxym/config.py,187
+  src/proxym/config.py,303
   src/proxym/context/__init__.py,24
   src/proxym/context/_context.py,33
   src/proxym/context/detector.py,202
@@ -780,16 +780,6 @@ D:
     handleSelectJob()
     data()
     handleCloseJobDetails()
-  src/proxym/cli/_groups/diagnostics_ctl.py:
-    e: CheckResult,tests,diagnose,diagnose_one,_load_env_vars,_run_doctor_checks,_print_doctor_report,doctor_cmd
-    CheckResult(NamedTuple):
-    tests()
-    diagnose()
-    diagnose_one(ctx;test_name)
-    _load_env_vars()
-    _run_doctor_checks()
-    _print_doctor_report(checks)
-    doctor_cmd()
   src/proxym/dashboard/components/diagnostics.jsx:
     e: DiagnosticsPanel,runTests,r,loadToolReadiness,r,find,copyErrorsToClipboard,failedTests,lines,issues
     DiagnosticsPanel()
@@ -1122,6 +1112,10 @@ D:
     handleCardClick()
     handleModelChange()
     newModel()
+  src/proxym/config.py:
+    e: Settings,get_settings
+    Settings(BaseSettings): available_providers(0),validate_api_key(2),get_best_available_model(1),resolve_model_alias(1)  # All settings with sensible defaults. Override via env vars o...
+    get_settings()
   src/proxym/providers/__init__.py:
     e: TaskTier,Capability,ModelSpec,_r,models_for_tier,cheapest_model,get_model,find_model_by_litellm,resolve_model,filter_models,all_model_ids
     TaskTier(str,Enum):  # Complexity tier that determines which model class is needed...
@@ -1226,6 +1220,14 @@ D:
     tools_jobs(ctx;status;limit)
     tools_status(ctx)
     tools_set_model(ctx;tool_name;model)
+  src/proxym/dashboard/tools/_health.py:
+    e: _health_diag_base,_apply_provider_health,_apply_runtime_health,_finalize_health_status,tools_readiness,tools_healthcheck
+    _health_diag_base(tool;tool_providers)
+    _apply_provider_health(diag;configured_providers)
+    _apply_runtime_health(diag;tool)
+    _finalize_health_status(diag)
+    tools_readiness(request)
+    tools_healthcheck()
   src/proxym/dashboard/tools/_dispatch.py:
     e: DispatchRequest,DryRunRequest,PreviewPromptRequest,preview_prompt,dispatch_dry_run,_read_context_files,dispatch_job
     DispatchRequest(BaseModel):
@@ -1235,14 +1237,6 @@ D:
     dispatch_dry_run(req)
     _read_context_files(context_files;project_dir)
     dispatch_job(req)
-  src/proxym/dashboard/tools/_health.py:
-    e: _health_diag_base,_apply_provider_health,_apply_runtime_health,_finalize_health_status,tools_readiness,tools_healthcheck
-    _health_diag_base(tool;tool_providers)
-    _apply_provider_health(diag;configured_providers)
-    _apply_runtime_health(diag;tool)
-    _finalize_health_status(diag)
-    tools_readiness(request)
-    tools_healthcheck()
   htmlcov/coverage_html_cb_dd2e7eb5.js:
     e: debounce,timeoutId,checkVisible,rect,viewBottom,viewTop,on_click,elt,getCellValue,cell,child,rowComparator,valueA,valueB,sortColumn,currentSortOrder,current_direction,stored_list,saved_filter_value,saved_hide100_value,table,table_body_rows,no_rows,footer,ratio_columns,filter_handler,totals,text,casefold,hide100,show,celltext,cell,places,stored_list,by_region,sorted_by_region,frag,btn,category,btn,helpCheck,classes,match,c,probe,begin,next_indicator,c,probe,probe_line,chunk_indicator,end,prev_indicator,begin,end,line,line,c,probe_line,the_indicator,probe,indicator,begin,element,temp_scroll_marker,marker_scale,line_height,scroll_marker,line_top,line_number,header,header_bottom,updateHeader,ctxs,ctxs_text,width
     debounce()
@@ -1361,6 +1355,29 @@ D:
     _build_project_context(project_dir)
     _resolve_litellm_model(resolved_model;settings)
     _llm_fallback_execute(tool_name;prompt;ticket_id;project_dir;mode;model_override;timeout)
+  src/proxym/cli/_groups/diagnostics_ctl.py:
+    e: CheckResult,tests,diagnose,diagnose_one,_load_env_vars,_check_env_file,_check_master_key,_check_llm_providers,_check_proxy_server,_check_data_directory,_check_git_repository,_check_docker,_check_nodejs,_check_python_deps,_check_ollama,_check_llm_providers,_check_llm_backend,_check_database,_run_doctor_checks,_print_doctor_report,doctor_cmd
+    CheckResult(NamedTuple):
+    tests()
+    diagnose()
+    diagnose_one(ctx;test_name)
+    _load_env_vars()
+    _check_env_file(env_vars)
+    _check_master_key(env_vars)
+    _check_llm_providers(env_vars)
+    _check_proxy_server(env_vars)
+    _check_data_directory()
+    _check_git_repository()
+    _check_docker()
+    _check_nodejs()
+    _check_python_deps()
+    _check_ollama(env_vars)
+    _check_llm_providers(env_vars)
+    _check_llm_backend(env_vars;checks)
+    _check_database()
+    _run_doctor_checks()
+    _print_doctor_report(checks)
+    doctor_cmd()
   src/proxym/dashboard/components/tools/DiagnosticActions.jsx:
     i: react
     e: DiagnosticActions,isAutoFixable,requiresHuman
@@ -2246,6 +2263,10 @@ Tracks spend ...
     enrich_python_frameworks(path;frameworks)
     enrich_git_info(path)
     enrich_local_project(project)
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
+    _safe_backend(orchestrator;config)
   src/proxym/virt/_state.py:
     e: _StateMixin
     _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
@@ -2276,10 +2297,6 @@ Tracks spend ...
 
 Checks:
   - pr...
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-    _safe_backend(orchestrator;config)
   src/proxym/context/session.py:
     e: AgentSession,SessionStore
     AgentSession: touch(0),add_exchange(5)  # Stateful session for an agent working on a project...
@@ -2538,10 +2555,6 @@ Parameters...
     i: ../TaskTicketCard,react
     e: HumanTaskBoard
     HumanTaskBoard()
-  src/proxym/config.py:
-    e: Settings,get_settings
-    Settings(BaseSettings): available_providers(0),resolve_model_alias(1)  # All settings with sensible defaults. Override via env vars o...
-    get_settings()
   src/proxym/dashboard/_costs.py:
     e: cost_summary,cost_detailed,list_tools
     cost_summary()
@@ -2573,6 +2586,19 @@ Servers can be registere...
     tool_ticket_assign(req)
     tool_ticket_board(sprint_id)
     tool_sprint_create(req)
+  src/proxym/mcp/_tools_vm.py:
+    e: VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,tool_vm_list,tool_vm_create,_vm_action,tool_vm_start,tool_vm_stop,tool_vm_snapshot,tool_vm_switch_project
+    VMCreateRequest(BaseModel):
+    VMActionRequest(BaseModel):
+    VMSnapshotRequest(BaseModel):
+    VMSwitchRequest(BaseModel):
+    tool_vm_list()
+    tool_vm_create(req)
+    _vm_action(req;action)
+    tool_vm_start(req)
+    tool_vm_stop(req)
+    tool_vm_snapshot(req)
+    tool_vm_switch_project(req)
   src/proxym/api/_diag_common.py:
     e: _probe_first_ok
     _probe_first_ok(urls)
@@ -2587,19 +2613,6 @@ Servers can be registere...
     obs_repair_from_logs()
     obs_repair_history(limit)
     obs_domain_events(limit;event_type;aggregate_id)
-  src/proxym/mcp/_tools_vm.py:
-    e: VMCreateRequest,VMActionRequest,VMSnapshotRequest,VMSwitchRequest,tool_vm_list,tool_vm_create,_vm_action,tool_vm_start,tool_vm_stop,tool_vm_snapshot,tool_vm_switch_project
-    VMCreateRequest(BaseModel):
-    VMActionRequest(BaseModel):
-    VMSnapshotRequest(BaseModel):
-    VMSwitchRequest(BaseModel):
-    tool_vm_list()
-    tool_vm_create(req)
-    _vm_action(req;action)
-    tool_vm_start(req)
-    tool_vm_stop(req)
-    tool_vm_snapshot(req)
-    tool_vm_switch_project(req)
   src/proxym/api/external_api.py:
     e: ProviderConfigRequest,ProviderConfigResponse,TestResult,ExternalProjectResponse,ExternalIssueResponse,CreateProjectRequest,CreateIssueRequest,SyncTicketRequest,list_providers,configure_provider,remove_provider,test_provider,list_external_projects,create_external_project,list_external_issues,create_external_issue
     ProviderConfigRequest(BaseModel):  # Request to configure a provider...
@@ -2677,6 +2690,14 @@ Servers can be registere...
     register_webhook(request)
     delete_webhook(system)
     test_webhook(system;url)
+  src/proxym/dashboard/_setup_api.py:
+    e: ToggleSetupStepReq,_cmd_bus,_qry_bus,get_setup_state,toggle_setup_step,reset_setup
+    ToggleSetupStepReq(BaseModel):
+    _cmd_bus()
+    _qry_bus()
+    get_setup_state()
+    toggle_setup_step(step_id;req)
+    reset_setup()
   src/proxym/dashboard/_accounts.py:
     e: CreateAccountReq,BindToolReq,list_accounts,create_account,get_account,delete_account,bind_tool
     CreateAccountReq(BaseModel):
@@ -2686,14 +2707,6 @@ Servers can be registere...
     get_account(account_id)
     delete_account(account_id)
     bind_tool(account_id;req)
-  src/proxym/dashboard/_setup_api.py:
-    e: ToggleSetupStepReq,_cmd_bus,_qry_bus,get_setup_state,toggle_setup_step,reset_setup
-    ToggleSetupStepReq(BaseModel):
-    _cmd_bus()
-    _qry_bus()
-    get_setup_state()
-    toggle_setup_step(step_id;req)
-    reset_setup()
   src/proxym/virt/_check.py:
     e: _check_clonebox
     _check_clonebox()
@@ -2838,12 +2851,12 @@ Populated by ``dete...
   src/proxym/tools/adapters/_claude_code.py:
     e: ClaudeCodeAdapter
     ClaudeCodeAdapter(BaseAdapter): build_args(5)  # Adapter for claude CLI (Anthropic Claude Code)...
-  src/proxym/tools/adapters/_result.py:
-    e: ToolResult
-    ToolResult: summary(0)  # Result of a tool execution...
   src/proxym/tools/adapters/_llm_cli.py:
     e: LLMCliAdapter
     LLMCliAdapter(BaseAdapter): build_args(5)  # Adapter for llm CLI (Simon Willison)...
+  src/proxym/tools/adapters/_result.py:
+    e: ToolResult
+    ToolResult: summary(0)  # Result of a tool execution...
   src/proxym/tools/adapters/_codex.py:
     e: CodexAdapter
     CodexAdapter(BaseAdapter): build_args(5)  # Adapter for OpenAI Codex CLI...
@@ -2979,14 +2992,14 @@ Populated by ``dete...
     i: ../shared/RecentJobsList,react
     e: TasksRecentJobs
     TasksRecentJobs()
-  src/proxym/dashboard/components/human/HumanJobsList.jsx:
-    i: ../shared/RecentJobsList,react
-    e: HumanJobsList
-    HumanJobsList()
   src/proxym/dashboard/components/human/HumanViewControls.jsx:
     i: react
     e: HumanViewControls
     HumanViewControls()
+  src/proxym/dashboard/components/human/HumanJobsList.jsx:
+    i: ../shared/RecentJobsList,react
+    e: HumanJobsList
+    HumanJobsList()
   src/proxym/dashboard/components/human/HumanTaskStats.jsx:
     i: react
     e: HumanTaskStats
@@ -3026,24 +3039,24 @@ Populated by ``dete...
     e: ToggleSetupStepCommand,ResetSetupChecklistCommand
     ToggleSetupStepCommand(Command):  # Toggle or explicitly set a setup checklist step...
     ResetSetupChecklistCommand(Command):  # Clear the setup checklist state...
-  src/proxym/domain/commands/user_commands.py:
-    e: CreateUserCommand,UpdateUserCommand,DeleteUserCommand,SyncGitUsersCommand
-    CreateUserCommand(Command):  # Create a new user (manual or git-discovered)...
-    UpdateUserCommand(Command):  # Update an existing user...
-    DeleteUserCommand(Command):  # Delete a user...
-    SyncGitUsersCommand(Command):  # Sync users from git commit history into the database...
-  src/proxym/domain/commands/__init__.py:
-  src/proxym/domain/commands/task_commands.py:
-    e: CreateTaskCommand,AssignTaskCommand,CompleteTaskCommand
-    CreateTaskCommand(Command):  # Create a new task/ticket, optionally linked to a project...
-    AssignTaskCommand(Command):  # Assign a task to a tool or human...
-    CompleteTaskCommand(Command):  # Mark a task as completed (by tool or human)...
   src/proxym/domain/commands/project_commands.py:
     e: AddProjectCommand,UpdateProjectCommand,RemoveProjectCommand,ScanDirectoryCommand
     AddProjectCommand(Command):  # Add a project from any source (local path, git URL, SSH, FTP...
     UpdateProjectCommand(Command):  # Update an existing project's attributes...
     RemoveProjectCommand(Command):  # Remove a project from the registry...
     ScanDirectoryCommand(Command):  # Scan a directory for projects and register discovered ones...
+  src/proxym/domain/commands/__init__.py:
+  src/proxym/domain/commands/user_commands.py:
+    e: CreateUserCommand,UpdateUserCommand,DeleteUserCommand,SyncGitUsersCommand
+    CreateUserCommand(Command):  # Create a new user (manual or git-discovered)...
+    UpdateUserCommand(Command):  # Update an existing user...
+    DeleteUserCommand(Command):  # Delete a user...
+    SyncGitUsersCommand(Command):  # Sync users from git commit history into the database...
+  src/proxym/domain/commands/task_commands.py:
+    e: CreateTaskCommand,AssignTaskCommand,CompleteTaskCommand
+    CreateTaskCommand(Command):  # Create a new task/ticket, optionally linked to a project...
+    AssignTaskCommand(Command):  # Assign a task to a tool or human...
+    CompleteTaskCommand(Command):  # Mark a task as completed (by tool or human)...
   src/proxym/domain/handlers/__init__.py:
   src/proxym/domain/queries/__init__.py:
   src/proxym/domain/queries/project_queries.py:
@@ -3051,15 +3064,15 @@ Populated by ``dete...
     ListProjectsQuery(Query):  # List projects with optional filters...
     GetProjectQuery(Query):  # Get a single project by ID or name...
     GetProjectTicketsQuery(Query):  # Get tickets associated with a project...
-  src/proxym/domain/queries/setup_queries.py:
-    e: GetSetupChecklistQuery
-    GetSetupChecklistQuery(Query):  # Return the current setup checklist snapshot...
   src/proxym/domain/queries/user_queries.py:
     e: ListUsersQuery,GetUserQuery,GetDefaultUserQuery,GetGitSyncStatusQuery
     ListUsersQuery(Query):  # List all users, optionally filtered...
     GetUserQuery(Query):  # Get a single user by ID...
     GetDefaultUserQuery(Query):  # Get the default/delegated user...
     GetGitSyncStatusQuery(Query):  # Get the last git sync metadata...
+  src/proxym/domain/queries/setup_queries.py:
+    e: GetSetupChecklistQuery
+    GetSetupChecklistQuery(Query):  # Return the current setup checklist snapshot...
   src/proxym/cli/_groups/__init__.py:
   src/proxym/dashboard/tickets/__init__.py:
   src/proxym/dashboard/tools/__init__.py:
@@ -3079,17 +3092,6 @@ Populated by ``dete...
     check()
     skip()
   scripts/setup.sh:
-  scripts/check_dashboard.sh:
-    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
-    usage()
-    log_pass()
-    log_fail()
-    log_info()
-    require_cmd()
-    check_contains()
-    check_status()
-    main()
-  scripts/proxym-voice-server.sh:
   scripts/validate_system.sh:
     e: api,parse_response,phase_health,phase_tools,phase_executor,dispatch_and_monitor,phase_lifecycle,phase_queue_logs,phase_tickets,phase_healthcheck,summary
     api()
@@ -3103,6 +3105,17 @@ Populated by ``dete...
     phase_tickets()
     phase_healthcheck()
     summary()
+  scripts/proxym-voice-server.sh:
+  scripts/check_dashboard.sh:
+    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
+    usage()
+    log_pass()
+    log_fail()
+    log_info()
+    require_cmd()
+    check_contains()
+    check_status()
+    main()
   services/vscode/entrypoint.sh:
     e: print,print,print,print,print
     print()
