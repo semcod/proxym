@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-24T20:44:59Z'
+  analyzed_at: '2026-03-24T20:50:07Z'
   tool: code2llm
   stats:
     files: 223
-    lines: 59525
-    functions: 2155
+    lines: 59577
+    functions: 2160
     classes: 214
 health:
   cc_avg: 4.6
-  critical_count: 214
+  critical_count: 215
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -34,7 +34,7 @@ health:
     severity: critical
   - type: cc_exceeded
     target: TicketsPanel
-    value: 87
+    value: 91
     limit: 15
     severity: critical
   - type: cc_exceeded
@@ -689,9 +689,9 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/components/tickets.jsx
-  lines: 1473
+  lines: 1500
   classes: 0
-  methods: 89
+  methods: 94
   cc_max: 94
   inbound_deps: 0
   exports:
@@ -780,6 +780,12 @@ modules:
   - name: stringValue
     type: function
     cc: 5
+  - name: escapeCell
+    type: function
+    cc: 1
+  - name: bodyRows
+    type: function
+    cc: 1
   - name: blob
     type: function
     cc: 1
@@ -791,8 +797,9 @@ modules:
     cc: 1
   - name: TicketExportMenu
     type: function
-    cc: 13
-    fan_out: 15
+    cc: 15
+    flag: split
+    fan_out: 16
   - name: queryString
     type: function
     cc: 6
@@ -811,6 +818,12 @@ modules:
   - name: csv
     type: function
     cc: 2
+  - name: downloadMarkdown
+    type: function
+    cc: 3
+  - name: markdown
+    type: function
+    cc: 2
   - name: copyJSON
     type: function
     cc: 1
@@ -826,7 +839,8 @@ modules:
     flag: split
   - name: result
     type: function
-    cc: 11
+    cc: 15
+    flag: split
   - name: stdout
     type: function
     cc: 6
@@ -905,7 +919,7 @@ modules:
     cc: 2
   - name: TicketsPanel
     type: function
-    cc: 87
+    cc: 91
     flag: split
     fan_out: 56
   - name: loadSelectedTicket
@@ -944,7 +958,7 @@ modules:
     cc: 2
   - name: filtered
     type: function
-    cc: 31
+    cc: 35
     flag: split
   - name: q
     type: function
@@ -2441,7 +2455,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/tickets/_manager.py
-  lines: 464
+  lines: 478
   classes: 1
   methods: 34
   cc_max: 22
@@ -2449,7 +2463,7 @@ modules:
   exports:
   - name: TicketManager
     type: class
-    cc_avg: 4.8
+    cc_avg: 5.0
     methods:
     - name: _apply_filters
       cc: 22
@@ -2458,6 +2472,9 @@ modules:
       cc: 18
       flag: split
       fan_out: 12
+    - name: ticket_context
+      cc: 15
+      flag: split
     - name: find_duplicates
       cc: 11
       fan_out: 15
@@ -4760,7 +4777,7 @@ modules:
   classes: 3
   methods: 15
   cc_max: 8
-  inbound_deps: 3
+  inbound_deps: 4
   exports:
   - name: AddProjectReq
     type: class
@@ -5675,7 +5692,7 @@ modules:
     type: class
     cc_avg: 3.0
 - path: src/proxym/tools/adapters/_aider.py
-  lines: 37
+  lines: 48
   classes: 1
   methods: 1
   cc_max: 5
@@ -7248,14 +7265,14 @@ refactoring:
     impact: high
     effort: low
     module: logs.jsx
-  - action: Split HumanTaskPanel (CC=65 → target CC<10)
-    impact: high
-    effort: low
-    module: human.jsx
   - action: Split VMsPanel (CC=36 → target CC<10)
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split HumanTaskPanel (CC=65 → target CC<10)
+    impact: high
+    effort: low
+    module: human.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -7280,14 +7297,14 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TicketCard (CC=42 → target CC<10)
+  - action: Split ToolCard (CC=26 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
-  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    module: tools.jsx
+  - action: Split JobRow (CC=35 → target CC<10)
     impact: high
     effort: low
-    module: tickets.jsx
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7306,6 +7323,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-24'
   cc_avg: 4.6
-  critical: 214
-  lines: 59525
+  critical: 215
+  lines: 59577
   note: Automated analysis

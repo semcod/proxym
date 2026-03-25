@@ -73,7 +73,7 @@ async def dispatch_dry_run(req: DryRunRequest) -> dict[str, Any]:
     else:
         # Check tool health
         if not tool.is_available:
-            warnings.append(f"Tool '{req.tool}' is not available on this host")
+            errors.append(f"Tool '{req.tool}' is not available on this host")
 
     # 3. Validate project
     project_dir = req.project_dir
@@ -94,7 +94,7 @@ async def dispatch_dry_run(req: DryRunRequest) -> dict[str, Any]:
                 blocking_deps.append(f"{dep_id} ({dep.status.value})")
 
     if blocking_deps:
-        warnings.append(f"Ticket has unmet dependencies: {', '.join(blocking_deps)}")
+        errors.append(f"Ticket has unmet dependencies: {', '.join(blocking_deps)}")
 
     # 5. Build prompt preview
     prompt_preview = {}
@@ -193,7 +193,10 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
     # Make dispatch self-contained: if the worker isn't running yet, start it
     # before enqueueing so the job doesn't stay queued forever.
     await executor.start()
-    job = executor.enqueue(ticket, tool, project_dir, req.mode, req.model, environment=environment)
+    # Resolve model alias before enqueueing
+    from proxym.tools.adapters._base import _resolve_model_for_tool
+    resolved_model = _resolve_model_for_tool(req.model or tool.default_model, tool.name)
+    job = executor.enqueue(ticket, tool, project_dir, req.mode, resolved_model, environment=environment)
 
     try:
         from proxym.domain.setup import get_event_store

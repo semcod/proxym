@@ -42,11 +42,45 @@ def _resolve_all(client, task, project_name, tool_name, task_type, priority):
 def _print_plan(task, project, tool, task_type, priority):
     """Display resolved plan."""
     proj_display = project["name"] if project else "(none)"
+    proj_dir = (project.get("local_path") or project.get("source_path") or "") if project else ""
     click.echo(f"\n  Task:     {task}")
     click.echo(f"  Project:  {proj_display}")
+    if proj_dir:
+        click.echo(f"  Path:     {proj_dir}")
     click.echo(f"  Tool:     {tool}")
     click.echo(f"  Type:     {task_type}")
     click.echo(f"  Priority: {priority}")
+
+
+def _print_preflight(result: dict) -> None:
+    """Pretty-print preflight validation results."""
+    click.echo("\n  Pre-flight check")
+    if result.get("errors"):
+        click.echo("  Errors:")
+        for err in result["errors"]:
+            click.echo(f"    - {err}")
+    if result.get("warnings"):
+        click.echo("  Warnings:")
+        for warn in result["warnings"]:
+            click.echo(f"    - {warn}")
+    ticket = result.get("ticket") or {}
+    if ticket:
+        click.echo(f"  Ticket: {ticket.get('id', '?')} · {ticket.get('title', ticket.get('task', ''))}")
+    if result.get("project_dir"):
+        click.echo(f"  Project dir: {result['project_dir']}")
+
+
+def _preflight_dispatch(client, ticket_id: str, tool: str, project_dir: str = "") -> dict:
+    """Ask the dashboard to validate the dispatch plan before enqueueing."""
+    payload = {
+        "ticket_id": ticket_id,
+        "tool": tool,
+        "project_dir": project_dir,
+    }
+    r = client.post("/dashboard/tools/dispatch/dry-run", json=payload)
+    data = r.json()
+    _print_preflight(data)
+    return data
 
 
 def _create_ticket(client, task, project, tool, task_type, priority):
@@ -156,14 +190,26 @@ def do_cmd(ctx, task, project_name, tool_name, priority, task_type, no_run, no_w
     project, task_type, tool, priority = _resolve_all(
         client, task, project_name, tool_name, task_type, priority,
     )
+    if project_name and not project:
+        click.echo(f"  Project '{project_name}' not found.")
+        return
     _print_plan(task, project, tool, task_type, priority)
+
+    if project and not (project.get("local_path") or project.get("source_path")):
+        click.echo("  [warn] Project has no local path; dispatch will fall back to ticket/project defaults.")
 
     if dry_run:
         click.echo("\n  [dry-run] Would create ticket and dispatch.")
+        click.echo("  [dry-run] No changes will be made.")
         return
 
     ticket_id, ok = _create_ticket(client, task, project, tool, task_type, priority)
     if not ok:
+        return
+
+    preflight = _preflight_dispatch(client, ticket_id, tool, project_dir=(project.get("local_path") or project.get("source_path") or "") if project else "")
+    if not preflight.get("can_dispatch", False):
+        click.echo("  Dispatch blocked by pre-flight checks.")
         return
 
     if no_run:

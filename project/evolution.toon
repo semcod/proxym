@@ -1,4 +1,4 @@
-# code2llm/evolution | 2215 func | 225f | 2026-03-24
+# code2llm/evolution | 2219 func | 225f | 2026-03-24
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/_tickets_api.py
@@ -13,9 +13,9 @@ NEXT[10] (ranked by impact):
       WHY: CC=129 exceeds 15
       EFFORT: ~1h  IMPACT: 5934
 
-  [4] !! SPLIT-FUNC      TicketsPanel  CC=87  fan=56
-      WHY: CC=87 exceeds 15
-      EFFORT: ~1h  IMPACT: 4872
+  [4] !! SPLIT-FUNC      TicketsPanel  CC=91  fan=56
+      WHY: CC=91 exceeds 15
+      EFFORT: ~1h  IMPACT: 5096
 
   [5] !! SPLIT-FUNC      ProjectFormUnified  CC=129  fan=31
       WHY: CC=129 exceeds 15
@@ -51,7 +51,7 @@ METRICS-TARGET:
   CC̄:          4.5 → ≤3.1
   max-CC:      129 → ≤20
   god-modules: 9 → 0
-  high-CC(≥15): 108 → ≤54
+  high-CC(≥15): 111 → ≤55
   hub-types:   0 → ≤0
 
 HISTORY:
