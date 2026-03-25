@@ -538,6 +538,93 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "dangerous": False
             }
 
+    # ── STEP 1.5: Handle DSL queries (list tickets, show status, etc.) ────────────
+    
+    if dsl_cmd and dsl_cmd.action_type == "query":
+        # Handle common query patterns
+        if dsl_cmd.raw_pattern == "tickets":
+            return {
+                "command": "proxym ticket list",
+                "explanation": "Lists all tickets",
+                "confidence": "high",
+                "alternatives": ["proxym board", "proxym status"],
+                "dangerous": False
+            }
+        elif dsl_cmd.raw_pattern == "status":
+            return {
+                "command": "proxym status",
+                "explanation": "Shows system status",
+                "confidence": "high",
+                "alternatives": ["proxym board", "proxym ticket list"],
+                "dangerous": False
+            }
+        elif dsl_cmd.raw_pattern == "projects":
+            return {
+                "command": "proxym project list",
+                "explanation": "Lists all projects",
+                "confidence": "high",
+                "alternatives": ["proxym board", "proxym status"],
+                "dangerous": False
+            }
+        elif dsl_cmd.raw_pattern == "vms":
+            return {
+                "command": "proxym vm list",
+                "explanation": "Lists all VMs",
+                "confidence": "high",
+                "alternatives": ["proxym status"],
+                "dangerous": False
+            }
+        elif dsl_cmd.raw_pattern == "tools":
+            return {
+                "command": "proxym tools list",
+                "explanation": "Lists available tools",
+                "confidence": "high",
+                "alternatives": ["proxym status"],
+                "dangerous": False
+            }
+        elif dsl_cmd.raw_pattern == "sprints":
+            return {
+                "command": "proxym sprint list",
+                "explanation": "Lists all sprints",
+                "confidence": "high",
+                "alternatives": ["proxym board", "proxym ticket list"],
+                "dangerous": False
+            }
+        elif dsl_cmd.raw_pattern == "ticket_board":
+            return {
+                "command": "proxym board",
+                "explanation": "Shows ticket board/kanban view",
+                "confidence": "high",
+                "alternatives": ["proxym ticket list", "proxym sprint list"],
+                "dangerous": False
+            }
+        else:
+            # Generic query - try to infer CLI command
+            if "ticket" in dsl_cmd.raw_pattern:
+                return {
+                    "command": "proxym ticket list",
+                    "explanation": f"Lists tickets ({dsl_cmd.raw_pattern})",
+                    "confidence": "high",
+                    "alternatives": ["proxym board", "proxym status"],
+                    "dangerous": False
+                }
+            elif "project" in dsl_cmd.raw_pattern:
+                return {
+                    "command": "proxym project list",
+                    "explanation": f"Lists projects ({dsl_cmd.raw_pattern})",
+                    "confidence": "high",
+                    "alternatives": ["proxym board", "proxym status"],
+                    "dangerous": False
+                }
+            else:
+                return {
+                    "command": None,
+                    "explanation": f"Query matched: {dsl_cmd.raw_pattern} (use dashboard to view)",
+                    "confidence": "medium",
+                    "alternatives": ["proxym board", "proxym status", "proxym ticket list"],
+                    "dangerous": False
+                }
+
     # ── STEP 2: Fall back to LLM if no DSL pattern matched ─────────────────────
 
     # Check if API key is valid

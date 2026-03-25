@@ -6,10 +6,10 @@
 - **Primary Language**: python
 - **Languages**: python: 211, javascript: 85, shell: 16, typescript: 5
 - **Analysis Mode**: static
-- **Total Functions**: 2480
+- **Total Functions**: 2494
 - **Total Classes**: 256
 - **Modules**: 317
-- **Entry Points**: 1958
+- **Entry Points**: 1960
 
 ## Architecture by Module
 
@@ -50,11 +50,6 @@
 - **Functions**: 39
 - **File**: `TicketsPanelRefactored.jsx`
 
-### src.proxym.dashboard.users._git_support
-- **Functions**: 35
-- **Classes**: 1
-- **File**: `_git_support.py`
-
 ### src.proxym.dashboard.components.vms
 - **Functions**: 35
 - **File**: `vms.jsx`
@@ -62,6 +57,11 @@
 ### src.proxym.dashboard.components.setup
 - **Functions**: 35
 - **File**: `setup.jsx`
+
+### src.proxym.dashboard.users._git_support
+- **Functions**: 35
+- **Classes**: 1
+- **File**: `_git_support.py`
 
 ### src.proxym.dashboard.tickets._manager
 - **Functions**: 34
@@ -396,6 +396,11 @@ Stages:
 - **Methods**: 12
 - **Key Methods**: src.proxym.api._pipeline.CompletionPipeline.__init__, src.proxym.api._pipeline.CompletionPipeline.execute, src.proxym.api._pipeline.CompletionPipeline._build_context, src.proxym.api._pipeline.CompletionPipeline._route, src.proxym.api._pipeline.CompletionPipeline._inject_tools, src.proxym.api._pipeline.CompletionPipeline._touch_session, src.proxym.api._pipeline.CompletionPipeline._run, src.proxym.api._pipeline.CompletionPipeline._build_kwargs, src.proxym.api._pipeline.CompletionPipeline._execute_with_fallbacks, src.proxym.api._pipeline.CompletionPipeline._make_stream_response
 
+### src.proxym.virt._lifecycle._LifecycleMixin
+> VM creation, start, stop, pause, resume.
+- **Methods**: 11
+- **Key Methods**: src.proxym.virt._lifecycle._LifecycleMixin.create_vm, src.proxym.virt._lifecycle._LifecycleMixin._prepare_clonebox_args, src.proxym.virt._lifecycle._LifecycleMixin._write_cloud_init_file, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_virsh, src.proxym.virt._lifecycle._LifecycleMixin.start_vm, src.proxym.virt._lifecycle._LifecycleMixin._start_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.stop_vm, src.proxym.virt._lifecycle._LifecycleMixin._stop_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.pause_vm
+
 ### src.proxym.cli.config_validate.ConfigValidator
 > Validates Proxym configuration from .env file.
 - **Methods**: 11
@@ -408,23 +413,18 @@ The store keeps events in memory and opti
 - **Methods**: 11
 - **Key Methods**: src.proxym.domain.events.EventStore.__init__, src.proxym.domain.events.EventStore.append, src.proxym.domain.events.EventStore.subscribe, src.proxym.domain.events.EventStore.events_for, src.proxym.domain.events.EventStore.all_events, src.proxym.domain.events.EventStore.get_events, src.proxym.domain.events.EventStore.mark_processed, src.proxym.domain.events.EventStore._processed_marker, src.proxym.domain.events.EventStore.count, src.proxym.domain.events.EventStore._persist_event
 
-### src.proxym.virt._lifecycle._LifecycleMixin
-> VM creation, start, stop, pause, resume.
-- **Methods**: 11
-- **Key Methods**: src.proxym.virt._lifecycle._LifecycleMixin.create_vm, src.proxym.virt._lifecycle._LifecycleMixin._prepare_clonebox_args, src.proxym.virt._lifecycle._LifecycleMixin._write_cloud_init_file, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_virsh, src.proxym.virt._lifecycle._LifecycleMixin.start_vm, src.proxym.virt._lifecycle._LifecycleMixin._start_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.stop_vm, src.proxym.virt._lifecycle._LifecycleMixin._stop_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.pause_vm
-
-### src.proxym.external.providers.BaseExternalProvider
-> Base class for external provider integrations.
-- **Methods**: 11
-- **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
-- **Inherits**: ABC
-
 ### src.proxym.router.strategy.CostLedger
 > In-memory cost ledger with Redis persistence.
 
 Tracks spend per day and month.  Call ``record()`` af
 - **Methods**: 11
 - **Key Methods**: src.proxym.router.strategy.CostLedger.__init__, src.proxym.router.strategy.CostLedger._connect_redis, src.proxym.router.strategy.CostLedger._redis_day_key, src.proxym.router.strategy.CostLedger._redis_month_key, src.proxym.router.strategy.CostLedger._load_from_redis, src.proxym.router.strategy.CostLedger._save_to_redis, src.proxym.router.strategy.CostLedger._rotate_keys, src.proxym.router.strategy.CostLedger.can_spend, src.proxym.router.strategy.CostLedger.record, src.proxym.router.strategy.CostLedger.daily_remaining
+
+### src.proxym.external.providers.BaseExternalProvider
+> Base class for external provider integrations.
+- **Methods**: 11
+- **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
+- **Inherits**: ABC
 
 ## Data Transformation Functions
 
@@ -446,9 +446,17 @@ Key functions that process and transform data:
 > Transform payload for Jira.
 - **Output to**: payload.get, isinstance, comment.get, status_map.get, comment.get
 
+### src.proxym.config.Settings.validate_api_key
+> Validate if API key format is correct for provider.
+- **Output to**: api_key.startswith, api_key.strip, api_key.startswith, api_key.startswith, api_key.startswith
+
 ### src.proxym.cli.system._format_status_data
 > Transform raw API responses into a structured status dict.
 - **Output to**: health.get, round, round, round, round
+
+### src.proxym.cli.observability._format_entry
+> Format a structured observability entry for CLI display.
+- **Output to**: entry.get, isinstance, None.upper, src.proxym.cli.observability._short_value, src.proxym.cli.observability._short_value
 
 ### src.proxym.cli._cli_schema.format_schema_for_llm
 > Format CLI schema as string for LLM prompt.
@@ -457,10 +465,6 @@ Key functions that process and transform data:
 ### src.proxym.cli._cli_schema._format_command
 > Helper to format command data.
 - **Output to**: cmd_data.get, cmd_data.get, None.split, lines.append, lines.append
-
-### src.proxym.cli.observability._format_entry
-> Format a structured observability entry for CLI display.
-- **Output to**: entry.get, isinstance, None.upper, src.proxym.cli.observability._short_value, src.proxym.cli.observability._short_value
 
 ### src.proxym.cli.config_validate.ConfigValidator.validate
 > Run all validation checks.
@@ -477,13 +481,9 @@ If interactive=True, prompts user to fix issues.
 
 - **Output to**: ConfigValidator, validator.validate, validator.print_report, sys.stdin.isatty, src.proxym.cli.config_validate.prompt_user_for_fix
 
-### src.proxym.cli.chat._format_result
-> Format API response for human-readable chat output.
-- **Output to**: _FORMATTERS.get, json.dumps, fmt
-
-### src.proxym.cli.chat._process_input
-> Route text through DSL or LLM and return formatted response.
-- **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
+### src.proxym.cli.tts.TTSEngine._validate
+> Check that the chosen backend is available.
+- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
 
 ### src.proxym.cli.dsl.DSLParser.parse
 > Try to match *text* against DSL patterns.
@@ -491,9 +491,13 @@ If interactive=True, prompts user to fix issues.
 Returns ``None`` if no pattern matches — caller should fo
 - **Output to**: text.strip, regex.fullmatch, regex.match, spec.get, None.items
 
-### src.proxym.cli.tts.TTSEngine._validate
-> Check that the chosen backend is available.
-- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
+### src.proxym.cli.chat._format_result
+> Format API response for human-readable chat output.
+- **Output to**: _FORMATTERS.get, json.dumps, fmt
+
+### src.proxym.cli.chat._process_input
+> Route text through DSL or LLM and return formatted response.
+- **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
 
 ### src.proxym.domain.events.EventStore.mark_processed
 > Mark events as processed by a specific processor.
@@ -530,9 +534,6 @@ Runs the requested validators in seq
 
 ### src.proxym.external.providers.BaseExternalProvider.validate_credentials
 > Validate that the API key works.
-
-### src.proxym.external.providers.GitHubProvider.validate_credentials
-- **Output to**: RuntimeError, self._client.get
 
 ## Behavioral Patterns
 
@@ -581,7 +582,7 @@ Runs the requested validators in seq
 Functions exposed as public API (no underscore prefix):
 
 - `src.proxym.api.diagnostics.run_all_tests` - 111 calls
-- `src.proxym.cli.chat.cmd_chat` - 69 calls
+- `src.proxym.cli.chat.cmd_chat` - 73 calls
 - `src.proxym.cli.tickets.cmd_ticket_analyze` - 65 calls
 - `src.proxym.cli._groups.multi_ctl.compare_cmd` - 57 calls
 - `src.proxym.dashboard.components.tickets.TicketsPanel` - 56 calls

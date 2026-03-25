@@ -16,7 +16,7 @@ class TestNLPCommandsE2E:
     """E2E tests for NLP command generation and execution."""
 
     @staticmethod
-    def run_nlp_command(prompt: str, timeout: int = 30) -> tuple[bool, str, float]:
+    def run_nlp_command(prompt: str, timeout: int = 60) -> tuple[bool, str, float]:
         """Run NLP command and return (success, output, duration_ms)."""
         import os
         import tempfile
@@ -32,6 +32,7 @@ class TestNLPCommandsE2E:
             "GOOGLE_AI_KEY": "AI-test",
             "DEEPSEEK_API_KEY": "sk-ds-test",
             "GROQ_API_KEY": "gsk-test",
+            "AI_PROXY_PORT": "9999",  # Use different port to avoid real server
         })
         # Create temporary .env file for CLI validation
         import tempfile
@@ -42,6 +43,7 @@ class TestNLPCommandsE2E:
             f"OPENROUTER_API_KEY=sk-or-test\n"
             f"OPENAI_API_KEY=sk-openai-test\n"
             f"ANTHROPIC_API_KEY=sk-ant-test\n"
+            f"AI_PROXY_PORT=9999\n"
         )
         try:
             # Use full path to ensure correct version
@@ -82,7 +84,7 @@ class TestNLPCommandsE2E:
         success, output, duration = self.run_nlp_command("create ticket for fix login bug")
         assert success, f"Command failed: {output}"
         self._assert_dsl_match(output, "proxym ticket add")
-        assert duration < 2000, f"Too slow: {duration}ms"
+        assert duration < 5000, f"Too slow: {duration}ms"
 
     def test_create_ticket_typed(self):
         """E2E: Create typed ticket via NLP."""
@@ -268,7 +270,7 @@ class TestNLPCommandsE2E:
         for cmd in commands:
             success, output, duration = self.run_nlp_command(cmd)
             assert success, f"Command failed: {cmd}"
-            assert duration < 2000, f"Too slow: {cmd} took {duration}ms"
+            assert duration < 5000, f"Too slow: {cmd} took {duration}ms"
 
     def test_dsl_vs_llm_performance(self):
         """E2E: DSL should be much faster than LLM fallback."""

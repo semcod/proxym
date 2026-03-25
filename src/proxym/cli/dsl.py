@@ -543,7 +543,7 @@ class DSLParser:
         headers = {"Authorization": f"Bearer {settings.master_key}"}
 
         try:
-            with httpx.Client(timeout=10, headers=headers) as client:
+            with httpx.Client(timeout=2, headers=headers) as client:
                 if method.upper() == "GET":
                     r = client.get(url)
                 else:
