@@ -1,4 +1,4 @@
-# code2llm/evolution | 2334 func | 252f | 2026-03-25
+# code2llm/evolution | 2335 func | 252f | 2026-03-25
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/users/_git_support.py
@@ -6,8 +6,8 @@ NEXT[10] (ranked by impact):
       EFFORT: ~4h  IMPACT: 8281
 
   [2] !! SPLIT           src/proxym/cli/_groups/external_ctl.py
-      WHY: 590L, 0 classes, max CC=12
-      EFFORT: ~4h  IMPACT: 7080
+      WHY: 594L, 0 classes, max CC=12
+      EFFORT: ~4h  IMPACT: 7128
 
   [3] !! SPLIT-FUNC      TasksPanel  CC=129  fan=46
       WHY: CC=129 exceeds 15
@@ -50,9 +50,9 @@ RISKS[3]:
 METRICS-TARGET:
   CC̄:          4.6 → ≤3.2
   max-CC:      129 → ≤20
-  god-modules: 7 → 0
+  god-modules: 8 → 0
   high-CC(≥15): 123 → ≤61
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=4.4 → now CC̄=4.6
+  prev CC̄=4.6 → now CC̄=4.6

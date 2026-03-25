@@ -1,8 +1,8 @@
-# proxy | 297f 46916L | python:204,javascript:85,shell:8 | 2026-03-25
-# stats: 2360 func | 0 cls | 297 mod | CC̄=4.6 | critical:123 | cycles:0
+# proxy | 297f 47105L | python:204,javascript:85,shell:8 | 2026-03-25
+# stats: 2361 func | 0 cls | 297 mod | CC̄=4.6 | critical:123 | cycles:0
 # alerts[5]: CC ProjectFormUnified=129; CC TasksPanel=129; CC TicketDetailPanel=94; CC TicketsPanel=91; CC JobDetailsPanel=77
 # hotspots[5]: TicketsPanel fan=56; useDashboardData fan=50; TasksPanel fan=46; EnvironmentsPanel fan=42; SetupPanel fan=36
-# evolution: CC̄ 4.4→4.6 (regressed +0.2)
+# evolution: CC̄ 4.6→4.6 (flat 0.0)
 # Keys: M=modules, D=details, i=imports, e=exports, c=classes, f=functions, m=methods
 M[297]:
   docs/open-webui-tools/proxym_tools.py,90
@@ -43,7 +43,7 @@ M[297]:
   src/proxym/api/vscode_api.py,198
   src/proxym/cache/__init__.py,333
   src/proxym/cli/__init__.py,1
-  src/proxym/cli/_cli_schema.py,252
+  src/proxym/cli/_cli_schema.py,306
   src/proxym/cli/_client.py,47
   src/proxym/cli/_groups/__init__.py,1
   src/proxym/cli/_groups/_shared.py,84
@@ -52,7 +52,7 @@ M[297]:
   src/proxym/cli/_groups/context_ctl.py,46
   src/proxym/cli/_groups/diagnostics_ctl.py,66
   src/proxym/cli/_groups/do_ctl.py,330
-  src/proxym/cli/_groups/external_ctl.py,590
+  src/proxym/cli/_groups/external_ctl.py,594
   src/proxym/cli/_groups/keys_ctl.py,211
   src/proxym/cli/_groups/multi_ctl.py,308
   src/proxym/cli/_groups/observability_ctl.py,50
@@ -63,7 +63,7 @@ M[297]:
   src/proxym/cli/_groups/vscode_ctl.py,24
   src/proxym/cli/accounts.py,124
   src/proxym/cli/browser.py,65
-  src/proxym/cli/chat.py,404
+  src/proxym/cli/chat.py,502
   src/proxym/cli/context.py,89
   src/proxym/cli/diagnostics.py,148
   src/proxym/cli/dsl.py,287
@@ -93,9 +93,9 @@ M[297]:
   src/proxym/dashboard/_setup_api.py,63
   src/proxym/dashboard/_shared.py,25
   src/proxym/dashboard/_system.py,156
-  src/proxym/dashboard/_tickets_api.py,528
+  src/proxym/dashboard/_tickets_api.py,533
   src/proxym/dashboard/_tickets_models.py,96
-  src/proxym/dashboard/_tickets_support.py,184
+  src/proxym/dashboard/_tickets_support.py,192
   src/proxym/dashboard/_vms.py,228
   src/proxym/dashboard/api.js,46
   src/proxym/dashboard/components/accounts.jsx,86
@@ -115,7 +115,7 @@ M[297]:
   src/proxym/dashboard/components/human/HumanTaskStats.jsx,33
   src/proxym/dashboard/components/human/HumanTaskTable.jsx,17
   src/proxym/dashboard/components/human/HumanViewControls.jsx,8
-  src/proxym/dashboard/components/integrations.jsx,959
+  src/proxym/dashboard/components/integrations.jsx,983
   src/proxym/dashboard/components/layout.jsx,94
   src/proxym/dashboard/components/logs.jsx,158
   src/proxym/dashboard/components/models.jsx,194
@@ -231,7 +231,7 @@ M[297]:
   src/proxym/domain/queries/user_queries.py,31
   src/proxym/domain/setup.py,162
   src/proxym/external/__init__.py,30
-  src/proxym/external/config.py,133
+  src/proxym/external/config.py,129
   src/proxym/external/providers.py,649
   src/proxym/main.py,263
   src/proxym/mcp/__init__.py,24
@@ -901,7 +901,7 @@ D:
     text()
     ta()
   src/proxym/dashboard/components/integrations.jsx:
-    e: useState,useEffect,useCallback,useMemo,_buildWebhookBaseUrl,origin,_getProxymWebhookUrl,base,_copyToClipboard,textarea,success,_systemMeta,_extractErrorMessage,_formatWebhookTime,useWebhookIntegrations,refresh,data,timer,webhookEvents,unsubscribe,registerWebhook,url,response,deleteWebhook,response,testWebhook,response,IntegrationsPanel,proxymWebhookUrl,guide,handleCopyUrl,success,handleUseSuggestedUrl,messageClass,meta,isBusy,isJustTested,testSuccess,isActive,statusBadge,testIndicator,useExternalProviders,refresh,data,configureProvider,response,testSuccess,testMessage,removeProvider,testProvider,response,ExternalProviderPanel,activeProviders,selectedProvider,config
+    e: useState,useEffect,useCallback,useMemo,_buildWebhookBaseUrl,origin,_getProxymWebhookUrl,base,_copyToClipboard,textarea,success,_systemMeta,_extractErrorMessage,_formatWebhookTime,useWebhookIntegrations,refresh,data,timer,webhookEvents,unsubscribe,registerWebhook,url,response,deleteWebhook,response,testWebhook,response,IntegrationsPanel,proxymWebhookUrl,guide,handleCopyUrl,success,handleUseSuggestedUrl,messageClass,meta,isBusy,isJustTested,testSuccess,isActive,statusBadge,testIndicator,useExternalProviders,refresh,data,configureProvider,response,errorDetail,testSuccess,testMessage,removeProvider,testProvider,response,ExternalProviderPanel,activeProviders,selectedProvider,config
     useState()
     useEffect()
     useCallback()
@@ -948,6 +948,7 @@ D:
     data()
     configureProvider()
     response()
+    errorDetail()
     testSuccess()
     testMessage()
     removeProvider()
@@ -1522,6 +1523,16 @@ Persists to a JSON file, with liv...
     e: lifespan,cli
     lifespan(app)
     cli()
+  src/proxym/dashboard/_tickets_support.py:
+    e: _prepare_environment_snapshot,_resolve_project_dir,build_job_execution,build_ticket_detail,build_ticket_export_rows,_ticket_has_active_job,enqueue_ticket_job,maybe_auto_dispatch_ticket
+    _prepare_environment_snapshot(tool_def;instance;get_tool_environment_snapshot)
+    _resolve_project_dir(ticket;environment_snapshot;project_dir;default_project_dir)
+    build_job_execution(job;environment_snapshot)
+    build_ticket_detail(ticket_store;ticket;tool_executor_get)
+    build_ticket_export_rows(ticket_store;tickets)
+    _ticket_has_active_job(ticket_id;tool_executor_get)
+    enqueue_ticket_job(ticket;tool_def)
+    maybe_auto_dispatch_ticket(ticket_id)
   src/proxym/cli/_cli_schema.py:
     e: CLICommand,extract_click_params,scan_command_group,generate_cli_schema,generate_usage_patterns,generate_example,save_schema_to_file,load_schema_from_file,format_schema_for_llm,_format_command,get_cli_schema,get_cli_schema_text
     CLICommand:  # Represents a CLI command...
@@ -1698,6 +1709,15 @@ Try...
     Milestone(BaseModel): summary(2)
     Ticket(BaseModel): __init__(0),summary(0)
     Sprint(BaseModel): summary(1)
+  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
+    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
+    HealthCheck(ABC): check(2)  # Base class for specific health checks...
+    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
+    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
+    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
+    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
+    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
+    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
   src/proxym/dashboard/tools/_queue.py:
     e: queue_status,list_jobs,get_job,cancel_job,retry_job,repair_job,_suggest_quick_fixes,_finalize_repair_diagnosis
     queue_status()
@@ -1708,15 +1728,6 @@ Try...
     repair_job(job_id)
     _suggest_quick_fixes(job)
     _finalize_repair_diagnosis(job_id;job;quick_fixes;diagnosis)
-  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
-    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
-    HealthCheck(ABC): check(2)  # Base class for specific health checks...
-    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
-    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
-    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
-    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
-    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
-    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
   src/proxym/dashboard/tools/_autofix.py:
     e: AutoFixRequest,execute_autofix,bulk_autofix,_process_bulk_fix,_create_human_action_ticket,_get_default_user
     AutoFixRequest(BaseModel):
@@ -1815,16 +1826,6 @@ Try...
     ViewControls()
     viewOptions()
     statusList()
-  src/proxym/dashboard/_tickets_support.py:
-    e: _prepare_environment_snapshot,_resolve_project_dir,build_job_execution,build_ticket_detail,build_ticket_export_rows,_ticket_has_active_job,enqueue_ticket_job,maybe_auto_dispatch_ticket
-    _prepare_environment_snapshot(tool_def;instance;get_tool_environment_snapshot)
-    _resolve_project_dir(ticket;environment_snapshot;project_dir;default_project_dir)
-    build_job_execution(job;environment_snapshot)
-    build_ticket_detail(ticket_store;ticket;tool_executor_get)
-    build_ticket_export_rows(ticket_store;tickets)
-    _ticket_has_active_job(ticket_id;tool_executor_get)
-    enqueue_ticket_job(ticket;tool_def)
-    maybe_auto_dispatch_ticket(ticket_id)
   src/proxym/dashboard/_tickets_api.py:
     e: _tickets,list_tickets,export_tickets,create_ticket,ticket_board,deduplicate_tickets,get_ticket,update_ticket,delete_ticket,assign_ticket_tool,add_ticket_comment,list_sprints,create_sprint,get_sprint,update_sprint,delete_sprint,list_milestones,create_milestone,get_milestone,update_milestone,delete_milestone
     _tickets()
@@ -1951,15 +1952,15 @@ Try...
     project_update(ctx;project_ref;name;description;default_tool;environment_ids;tool_names;llm_names;user_ids)
     project_remove(ctx;project_id)
     project_task(ctx;project_name;task_text;tool;priority;ticket_type)
-  frontend/dashboard-sse-service.js:
-    e: SSEService
-    SSEService: subscribe(-1),setTimeout(-1),setTimeout(-1),connect(-1),configReady(-1),_doConnect(-1),apiUrl(-1),apiKey(-1),sseUrl(-1),event(-1),setTimeout(-1),disconnect(-1),getConnectionState(-1),isConnected(-1),distributeEvent(-1),callback(-1)
   src/proxym/dashboard/tickets/TicketManagerRefactored.py:
     e: TicketFilter,TicketValidator,TicketPersistence,TicketManagerRefactored
     TicketFilter: __init__(1),apply_sprint_filter(2),apply_milestone_filter(2),apply_status_filter(2),apply_priority_filter(2),apply_tool_filter(2),apply_tag_filter(2),apply_all_filters(7)  # Extracted filtering logic from TicketManager...
     TicketValidator: validate_ticket_data(0),validate_ticket_update(1)  # Extracted validation logic for ticket operations...
     TicketPersistence: __init__(1),save(1),load(0)  # Extracted persistence logic...
     TicketManagerRefactored: __init__(1),create_ticket(1),get_ticket(1),list_tickets(6),update_ticket(2),delete_ticket(1),create_sprint(1),list_sprints(1),create_milestone(1),list_milestones(0),_sort_tickets(1),_save(0),_load(0)  # Refactored ticket & sprint store with separated concerns...
+  frontend/dashboard-sse-service.js:
+    e: SSEService
+    SSEService: subscribe(-1),setTimeout(-1),setTimeout(-1),connect(-1),configReady(-1),_doConnect(-1),apiUrl(-1),apiKey(-1),sseUrl(-1),event(-1),setTimeout(-1),disconnect(-1),getConnectionState(-1),isConnected(-1),distributeEvent(-1),callback(-1)
   src/proxym/dashboard/components/system.jsx:
     e: useSystemData,refresh,SystemPanel,activeProviders
     useSystemData()
@@ -2094,15 +2095,6 @@ Tracks spend ...
     test_copilot()
     test_agent_setup(request)
     test_agent()
-  src/proxym/api/context_api.py:
-    e: get_context_store,get_mcp_registry,receive_delta,detect_context,list_sessions,list_mcp_servers,context_stats
-    get_context_store()
-    get_mcp_registry()
-    receive_delta(request)
-    detect_context(request)
-    list_sessions()
-    list_mcp_servers()
-    context_stats()
   src/proxym/cli/_groups/keys_ctl.py:
     e: generate_key,update_env_file,keys,generate_cmd,ensure_cmd,show_cmd,init_cmd
     generate_key()
@@ -2112,6 +2104,15 @@ Tracks spend ...
     ensure_cmd(env_file)
     show_cmd(env_file;full)
     init_cmd(env_file)
+  src/proxym/api/context_api.py:
+    e: get_context_store,get_mcp_registry,receive_delta,detect_context,list_sessions,list_mcp_servers,context_stats
+    get_context_store()
+    get_mcp_registry()
+    receive_delta(request)
+    detect_context(request)
+    list_sessions()
+    list_mcp_servers()
+    context_stats()
   src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx:
     i: react
     e: ProjectInfoResolver,getProjectInfo,project,path,renderProjectInfo,projectInfo
@@ -2196,6 +2197,18 @@ Tracks spend ...
   src/proxym/virt/_state.py:
     e: _StateMixin
     _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
+    _safe_backend(orchestrator;config)
+  src/proxym/cli/context.py:
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,_cmd_list,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    _cmd_list(args;endpoint;item_name;columns;widths;empty_msg)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -2209,18 +2222,6 @@ Tracks spend ...
     cmd_vm_delete(args)
     cmd_vm_console(args)
     cmd_vm_bulk_delete(args)
-  src/proxym/cli/context.py:
-    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,_cmd_list,cmd_sessions_list,cmd_mcp_servers
-    cmd_context_delta(args)
-    cmd_context_detect(args)
-    cmd_context_stats(args)
-    _cmd_list(args;endpoint;item_name;columns;widths;empty_msg)
-    cmd_sessions_list(args)
-    cmd_mcp_servers(args)
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
-    _safe_backend(orchestrator;config)
   src/proxym/mcp/_tools_vallm.py:
     e: ValidateCodeReq,ValidateSyntaxReq,ValidateSecurityReq,_try_import_vallm,_make_proposal,_result_to_dict,_validate_single,tool_validate_syntax,tool_validate_imports,tool_validate_security,tool_validate_code,_get_validator_map,_emit_validation_event
     ValidateCodeReq(BaseModel):  # Request to validate code...
@@ -2644,14 +2645,6 @@ Servers can be registere...
     register_webhook(request)
     delete_webhook(system)
     test_webhook(system;url)
-  src/proxym/dashboard/_setup_api.py:
-    e: ToggleSetupStepReq,_cmd_bus,_qry_bus,get_setup_state,toggle_setup_step,reset_setup
-    ToggleSetupStepReq(BaseModel):
-    _cmd_bus()
-    _qry_bus()
-    get_setup_state()
-    toggle_setup_step(step_id;req)
-    reset_setup()
   src/proxym/dashboard/_accounts.py:
     e: CreateAccountReq,BindToolReq,list_accounts,create_account,get_account,delete_account,bind_tool
     CreateAccountReq(BaseModel):
@@ -2661,6 +2654,14 @@ Servers can be registere...
     get_account(account_id)
     delete_account(account_id)
     bind_tool(account_id;req)
+  src/proxym/dashboard/_setup_api.py:
+    e: ToggleSetupStepReq,_cmd_bus,_qry_bus,get_setup_state,toggle_setup_step,reset_setup
+    ToggleSetupStepReq(BaseModel):
+    _cmd_bus()
+    _qry_bus()
+    get_setup_state()
+    toggle_setup_step(step_id;req)
+    reset_setup()
   src/proxym/virt/_check.py:
     e: _check_clonebox
     _check_clonebox()
@@ -2814,12 +2815,12 @@ Populated by ``dete...
   src/proxym/tools/adapters/_codex.py:
     e: CodexAdapter
     CodexAdapter(BaseAdapter): build_args(5)  # Adapter for OpenAI Codex CLI...
-  src/proxym/tools/adapters/_goose.py:
-    e: GooseAdapter
-    GooseAdapter(BaseAdapter): build_args(5)  # Adapter for Goose CLI (block/goose)...
   src/proxym/tools/adapters/_interpreter.py:
     e: InterpreterAdapter
     InterpreterAdapter(BaseAdapter): build_args(5)  # Adapter for Open Interpreter CLI...
+  src/proxym/tools/adapters/_goose.py:
+    e: GooseAdapter
+    GooseAdapter(BaseAdapter): build_args(5)  # Adapter for Goose CLI (block/goose)...
   src/proxym/dashboard/utils/_delete_item.py:
     e: _delete_item
     _delete_item(delete_func;item_id;not_found_msg)
@@ -2884,9 +2885,6 @@ Populated by ``dete...
     obs_health(ctx)
     obs_logs(ctx;limit;level)
     obs_repair(ctx;error;mode;from_logs)
-  src/proxym/cli/_groups/vscode_ctl.py:
-    e: vscode
-    vscode()
   src/proxym/cli/_groups/vms_ctl.py:
     e: vm,vm_create,vm_stop,vm_snapshot,vm_switch,vm_ssh,vm_bulk_delete
     vm()
@@ -2896,6 +2894,9 @@ Populated by ``dete...
     vm_switch(ctx;vm_id;project)
     vm_ssh(ctx;vm_id;user)
     vm_bulk_delete(ctx;vm_ids)
+  src/proxym/cli/_groups/vscode_ctl.py:
+    e: vscode
+    vscode()
   src/proxym/cli/_groups/browser_ctl.py:
     e: browser,browser_assign
     browser()
@@ -3061,6 +3062,7 @@ Populated by ``dete...
     check_contains()
     check_status()
     main()
+  scripts/proxym-voice-server.sh:
   scripts/validate_system.sh:
     e: api,parse_response,phase_health,phase_tools,phase_executor,dispatch_and_monitor,phase_lifecycle,phase_queue_logs,phase_tickets,phase_healthcheck,summary
     api()
@@ -3074,7 +3076,6 @@ Populated by ``dete...
     phase_tickets()
     phase_healthcheck()
     summary()
-  scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print,print,print
     print()

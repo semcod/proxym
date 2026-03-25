@@ -1,10 +1,10 @@
-# vallm batch | 485f | 325✓ 160✗
+# vallm batch | 489f | 328✓ 161✗
 
 SUMMARY:
-  total: 485
-  passed: 325
-  failed: 160
-  success: 67.0%
+  total: 489
+  passed: 328
+  failed: 161
+  success: 67.1%
 
 FILES:
   [json]
@@ -509,10 +509,15 @@ FILES:
         [warning] complexity.lizard_cc: cmd_ticket_analyze: CC=23 exceeds limit 15@331
     ✓ src/proxym/cli/chat.py
       verdict: pass
-      score: 0.97
-      issues: 2
-        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 20 (max: 15)@307
-        [warning] complexity.lizard_cc: cmd_chat: CC=20 exceeds limit 15@307
+      score: 0.87
+      issues: 7
+        [warning] complexity.cyclomatic: _ask_proxym_llm has cyclomatic complexity 17 (max: 15)@197
+        [warning] complexity.cyclomatic: _generate_cli_command has cyclomatic complexity 17 (max: 15)@278
+        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 20 (max: 15)@551
+        [warning] complexity.lizard_cc: _ask_proxym_llm: CC=17 exceeds limit 15@197
+        [warning] complexity.lizard_cc: _generate_cli_command: CC=17 exceeds limit 15@278
+        [warning] complexity.lizard_length: _generate_cli_command: 125 lines exceeds limit 100@278
+        [warning] complexity.lizard_cc: cmd_chat: CC=20 exceeds limit 15@551
     ✓ src/proxym/cli/_client.py
       verdict: pass
       score: 1.00
@@ -1020,6 +1025,12 @@ FILES:
     ✓ project.sh
       verdict: pass
       score: 1.00
+    ✓ examples/dry-run-commands.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/dry-run-all-examples.sh
+      verdict: pass
+      score: 1.00
     ✓ examples/cli_shell_scenario.sh
       verdict: pass
       score: 1.00
@@ -1045,6 +1056,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ services/vscode/entrypoint.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/chat-nlp-test/run.sh
       verdict: pass
       score: 1.00
     ✓ examples/orchestrator-test/run.sh
@@ -1704,6 +1718,7 @@ FAILED:
   ✗ services/vscode/extensions.txt: Unsupported file type
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type
+  ✗ examples/chat-nlp-test/README.md: Unsupported file type
   ✗ examples/multi-project/README.md: Unsupported file type
   ✗ examples/todo-app-ts/spec.md: Unsupported file type
   ✗ examples/todo-app-ts/README.md: Unsupported file type
