@@ -840,15 +840,6 @@ def cmd_chat(args) -> None:
     proxy_url = getattr(args, "proxy", settings.default_proxy_url)
     api_key = getattr(args, "key", settings.default_api_key)
 
-    # Validate configuration before using LLM features
-    if not validate_before_llm(interactive=True):
-        print("\n\033[0;31mConfiguration errors must be fixed before using chat.\033[0m")
-        print("\nQuick fix options:")
-        print("  1. proxym keys init          # Initialize API keys")
-        print("  2. proxym doctor             # Full diagnostics")
-        print("  3. Edit .env manually        # Manual configuration")
-        return
-
     # Try to load API key from config if not provided via args/env
     if not api_key or api_key == "your-api-key-here":
         config = _load_config()
@@ -884,13 +875,28 @@ def cmd_chat(args) -> None:
                 else:
                     print("\033[33mCommand not executed due to low confidence. Review and run manually.\033[0m")
         else:
-            # Regular chat mode - interactive (can prompt for API key)
+            # Regular chat mode - try DSL first, then validate LLM if needed
             dsl = DSLParser()
-            response = _process_input(prompt, dsl, proxy_url, api_key)
-            print(f"\033[32mproxym:\033[0m {response}")
+            cmd = dsl.parse(prompt)
+            if cmd:
+                # DSL matched - no LLM needed
+                result = dsl.execute(cmd)
+                response = _format_result(result, cmd.raw_pattern)
+                print(f"\033[32mproxym:\033[0m {response}")
+            else:
+                # No DSL match - need LLM, validate first
+                if not validate_before_llm(interactive=True):
+                    print("\n\033[0;31mConfiguration errors must be fixed before using LLM features.\033[0m")
+                    print("\nQuick fix options:")
+                    print("  1. proxym keys init          # Initialize API keys")
+                    print("  2. proxym doctor             # Full diagnostics")
+                    print("  3. Edit .env manually        # Manual configuration")
+                    return
+                response = _ask_proxym_llm(prompt, proxy_url, api_key, interactive=True)
+                print(f"\033[32mproxym:\033[0m {response}")
         return
 
-    # Interactive mode
+    # Interactive mode - defer LLM validation until actually needed
     dsl = DSLParser()
     voice = _init_voice(args)
     tts = _init_tts(args)
@@ -901,6 +907,9 @@ def cmd_chat(args) -> None:
     if cli_mode:
         print("Type 'cli: <request>' to generate CLI commands.")
     print()
+
+    # Track if we've shown LLM validation error (don't spam)
+    llm_error_shown = False
 
     while True:
         try:
@@ -922,8 +931,25 @@ def cmd_chat(args) -> None:
                 _print_cli_generation_result(result)
                 continue
 
-            response = _process_input(text, dsl, proxy_url, api_key)
-            print(f"\033[32mproxym:\033[0m {response}")
+            # Try DSL first
+            cmd = dsl.parse(text)
+            if cmd:
+                # DSL matched - no LLM needed
+                result = dsl.execute(cmd)
+                response = _format_result(result, cmd.raw_pattern)
+                print(f"\033[32mproxym:\033[0m {response}")
+            else:
+                # No DSL match - need LLM
+                if not llm_error_shown and not validate_before_llm(interactive=True):
+                    print("\n\033[0;31mConfiguration errors must be fixed before using LLM features.\033[0m")
+                    print("\nQuick fix options:")
+                    print("  1. proxym keys init          # Initialize API keys")
+                    print("  2. proxym doctor             # Full diagnostics")
+                    print("  3. Edit .env manually        # Manual configuration")
+                    llm_error_shown = True
+                    continue
+                response = _process_input(text, dsl, proxy_url, api_key)
+                print(f"\033[32mproxym:\033[0m {response}")
 
             if tts:
                 tts.speak(_ANSI_RE.sub("", response))
