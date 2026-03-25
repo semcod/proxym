@@ -347,94 +347,121 @@ class ToolExecutor:
         if not job.ticket_id:
             return
         try:
-            from proxym.dashboard.tickets import JobExecution, TicketManager
             from proxym.dashboard._tickets_api import _tickets
             mgr = _tickets()
-            files = []
-            stdout_tail = ""
-            stderr_tail = ""
-            stdout_lines = 0
-            stderr_lines = 0
-            success: bool | None = None
-            exit_code: int | None = None
-            execution_metadata: dict[str, Any] = {}
-            environment_snapshot = job.environment or {}
-            environment_tool_instance = environment_snapshot.get("tool_instance") if isinstance(environment_snapshot, dict) else None
-            environment_tool_instance_name = environment_snapshot.get("tool_instance_name", "") if isinstance(environment_snapshot, dict) else ""
-            if not environment_tool_instance_name and isinstance(environment_tool_instance, dict):
-                environment_tool_instance_name = str(environment_tool_instance.get("name", ""))
-            environment_tool_instance_payload = environment_tool_instance if isinstance(environment_tool_instance, dict) else {}
-            if job.result:
-                files = getattr(job.result, "files_changed", []) or []
-                stdout = getattr(job.result, "stdout", "") or ""
-                stderr = getattr(job.result, "stderr", "") or ""
-                stdout_tail = stdout[-500:]
-                stderr_tail = stderr[-500:]
-                stdout_lines = len(stdout.splitlines())
-                stderr_lines = len(stderr.splitlines())
-                success = bool(getattr(job.result, "success", False))
-                exit_code = int(getattr(job.result, "exit_code", -1))
-                execution_metadata = dict(getattr(job.result, "execution_metadata", {}) or {})
-            if job.environment:
-                execution_metadata.setdefault("environment", job.environment)
-            # Only override success/exit_code when no result exists (e.g. queue full, cancelled)
-            if not job.result:
-                if job.status == JobStatus.DONE:
-                    success = True
-                    exit_code = 0
-                elif job.status == JobStatus.FAILED:
-                    success = False
-                    exit_code = exit_code if exit_code is not None else -1
-            execution = JobExecution(
-                job_id=job.id,
-                tool=job.tool_name,
-                mode=job.mode,
-                model=job.model,
-                project_dir=job.project_dir,
-                prompt_excerpt=job.prompt[:400].strip(),
-                prompt_length=len(job.prompt),
-                status=job.status.value,
-                success=success,
-                exit_code=exit_code,
-                environment_tool_instance_name=environment_tool_instance_name,
-                environment_tool_instance=environment_tool_instance_payload,
-                started_at=job.started_at,
-                finished_at=job.finished_at,
-                duration_s=round(job.finished_at - job.started_at, 2) if job.finished_at else None,
-                error=job.error,
-                files_changed=files,
-                stdout_tail=stdout_tail,
-                stderr_tail=stderr_tail,
-                stdout_lines=stdout_lines,
-                stderr_lines=stderr_lines,
-                execution_metadata=execution_metadata,
-            )
+            execution = self._build_execution(job)
             updates: dict[str, Any] = {"last_execution": execution}
             ticket = mgr.get_ticket(job.ticket_id)
             if ticket is not None:
-                if (
-                    job.status == JobStatus.DONE
-                    and ticket.status in {
-                        TicketStatus.BACKLOG,
-                        TicketStatus.TODO,
-                        TicketStatus.IN_PROGRESS,
-                    }
-                ):
-                    updates["status"] = TicketStatus.IN_REVIEW.value
-                elif job.status == JobStatus.FAILED and getattr(ticket, "tool", "") != "human":
-                    new_ticket_title = getattr(ticket, "title", "") or getattr(ticket, "task", "")[:50]
-                    human_payload = {
-                        "title": f"[Manual Intervention Required] {new_ticket_title}",
-                        "task": f"Automated job {job.id} for ticket {job.ticket_id} failed.\n\nError: {job.error}\n\nPlease fix the issue manually or adjust the code.",
-                        "project_id": getattr(ticket, "project_id", ""),
-                        "type": "bug",
-                        "priority": "high",
-                        "tool": "human",
-                    }
-                    try:
-                        mgr.create_ticket(human_payload)
-                    except Exception as hexc:
-                        logger.debug("create_human_ticket_failed", error=str(hexc))
+                if job.status == JobStatus.DONE:
+                    self._handle_job_success(ticket, updates)
+                elif job.status == JobStatus.FAILED:
+                    self._handle_job_failure(job, ticket, mgr)
             mgr.update_ticket(job.ticket_id, updates)
         except Exception as exc:
             logger.debug("sync_ticket_exec_failed", job_id=job.id, error=str(exc))
+
+    @staticmethod
+    def _build_execution(job: ToolJob) -> "JobExecution":
+        """Build a JobExecution record from a ToolJob."""
+        from proxym.dashboard.tickets import JobExecution
+
+        files: list[str] = []
+        stdout_tail = ""
+        stderr_tail = ""
+        stdout_lines = 0
+        stderr_lines = 0
+        success: bool | None = None
+        exit_code: int | None = None
+        execution_metadata: dict[str, Any] = {}
+
+        # Extract environment info
+        environment_snapshot = job.environment or {}
+        environment_tool_instance = environment_snapshot.get("tool_instance") if isinstance(environment_snapshot, dict) else None
+        environment_tool_instance_name = environment_snapshot.get("tool_instance_name", "") if isinstance(environment_snapshot, dict) else ""
+        if not environment_tool_instance_name and isinstance(environment_tool_instance, dict):
+            environment_tool_instance_name = str(environment_tool_instance.get("name", ""))
+        environment_tool_instance_payload = environment_tool_instance if isinstance(environment_tool_instance, dict) else {}
+
+        # Extract result data
+        if job.result:
+            files = getattr(job.result, "files_changed", []) or []
+            stdout = getattr(job.result, "stdout", "") or ""
+            stderr = getattr(job.result, "stderr", "") or ""
+            stdout_tail = stdout[-500:]
+            stderr_tail = stderr[-500:]
+            stdout_lines = len(stdout.splitlines())
+            stderr_lines = len(stderr.splitlines())
+            success = bool(getattr(job.result, "success", False))
+            exit_code = int(getattr(job.result, "exit_code", -1))
+            execution_metadata = dict(getattr(job.result, "execution_metadata", {}) or {})
+
+        if job.environment:
+            execution_metadata.setdefault("environment", job.environment)
+
+        # Only override success/exit_code when no result exists (e.g. queue full, cancelled)
+        if not job.result:
+            if job.status == JobStatus.DONE:
+                success = True
+                exit_code = 0
+            elif job.status == JobStatus.FAILED:
+                success = False
+                exit_code = exit_code if exit_code is not None else -1
+
+        return JobExecution(
+            job_id=job.id,
+            tool=job.tool_name,
+            mode=job.mode,
+            model=job.model,
+            project_dir=job.project_dir,
+            prompt_excerpt=job.prompt[:400].strip(),
+            prompt_length=len(job.prompt),
+            status=job.status.value,
+            success=success,
+            exit_code=exit_code,
+            environment_tool_instance_name=environment_tool_instance_name,
+            environment_tool_instance=environment_tool_instance_payload,
+            started_at=job.started_at,
+            finished_at=job.finished_at,
+            duration_s=round(job.finished_at - job.started_at, 2) if job.finished_at else None,
+            error=job.error,
+            files_changed=files,
+            stdout_tail=stdout_tail,
+            stderr_tail=stderr_tail,
+            stdout_lines=stdout_lines,
+            stderr_lines=stderr_lines,
+            execution_metadata=execution_metadata,
+        )
+
+    @staticmethod
+    def _handle_job_success(ticket: "Ticket", updates: dict[str, Any]) -> None:
+        """Transition ticket to IN_REVIEW on successful job completion."""
+        if ticket.status in {
+            TicketStatus.BACKLOG,
+            TicketStatus.TODO,
+            TicketStatus.IN_PROGRESS,
+        }:
+            updates["status"] = TicketStatus.IN_REVIEW.value
+
+    @staticmethod
+    def _handle_job_failure(job: ToolJob, ticket: "Ticket", mgr: Any) -> None:
+        """Create a human intervention ticket when a non-human job fails."""
+        if getattr(ticket, "tool", "") == "human":
+            return
+        new_ticket_title = getattr(ticket, "title", "") or getattr(ticket, "task", "")[:50]
+        human_payload = {
+            "title": f"[Manual Intervention Required] {new_ticket_title}",
+            "task": (
+                f"Automated job {job.id} for ticket {job.ticket_id} failed.\n\n"
+                f"Error: {job.error}\n\n"
+                f"Please fix the issue manually or adjust the code."
+            ),
+            "project_id": getattr(ticket, "project_id", ""),
+            "type": "bug",
+            "priority": "high",
+            "tool": "human",
+        }
+        try:
+            mgr.create_ticket(human_payload)
+        except Exception as hexc:
+            logger.debug("create_human_ticket_failed", error=str(hexc))

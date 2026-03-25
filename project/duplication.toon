@@ -1,125 +1,29 @@
-# redup/duplication | 18 groups | 157f 25113L | 2026-03-25
+# redup/duplication | 2 groups | 156f 24510L | 2026-03-25
 
 SUMMARY:
-  files_scanned: 157
-  total_lines:   25113
-  dup_groups:    18
-  dup_fragments: 36
-  saved_lines:   233
-  scan_ms:       6439
+  files_scanned: 156
+  total_lines:   24510
+  dup_groups:    2
+  dup_fragments: 4
+  saved_lines:   16
+  scan_ms:       5108
 
-DUPLICATES[18] (ranked by impact):
-  [3b9282be5d6a3a3d]   EXAC  _check_vm_available  L=26 N=2 saved=26 sim=1.00
-      src/proxym/tools/_instance.py:40-65  (_check_vm_available)
-      src/proxym/tools/__init__.py:74-99  (_check_vm_available)
-  [831ffe034699eef9]   EXAC  _kvm_instance  L=21 N=2 saved=21 sim=1.00
-      src/proxym/tools/_builtins.py:39-59  (_kvm_instance)
-      src/proxym/tools/__init__.py:204-224  (_kvm_instance)
-  [f86dbbdc7ad0a1c4]   EXAC  _docker_instance  L=19 N=2 saved=19 sim=1.00
-      src/proxym/tools/_builtins.py:19-37  (_docker_instance)
-      src/proxym/tools/__init__.py:184-202  (_docker_instance)
-  [8e54d5363e6766c3]   EXAC  _apply_env_overrides  L=19 N=2 saved=19 sim=1.00
-      src/proxym/tools/_registry.py:41-59  (_apply_env_overrides)
-      src/proxym/tools/__init__.py:521-539  (_apply_env_overrides)
-  [bcbc8a5f617fd717]   EXAC  _load_overrides  L=19 N=2 saved=19 sim=1.00
-      src/proxym/tools/_registry.py:115-133  (_load_overrides)
-      src/proxym/tools/__init__.py:595-613  (_load_overrides)
-  [35e2eabfc4bac5a1]   EXAC  summary  L=16 N=2 saved=16 sim=1.00
-      src/proxym/tools/_instance.py:67-82  (summary)
-      src/proxym/tools/__init__.py:101-116  (summary)
-  [c5bda36982f2fda9]   EXAC  update_tool  L=14 N=2 saved=14 sim=1.00
-      src/proxym/tools/_registry.py:98-111  (update_tool)
-      src/proxym/tools/__init__.py:578-591  (update_tool)
-  [32640f95f980f398]   EXAC  summary  L=13 N=2 saved=13 sim=1.00
-      src/proxym/tools/_definition.py:42-54  (summary)
-      src/proxym/tools/__init__.py:148-160  (summary)
-  [0ae4f00019071366]   EXAC  is_available  L=12 N=2 saved=12 sim=1.00
-      src/proxym/tools/_definition.py:29-40  (is_available)
-      src/proxym/tools/__init__.py:135-146  (is_available)
-  [2501b2c15323e13b]   EXAC  list_tools  L=11 N=2 saved=11 sim=1.00
-      src/proxym/tools/_registry.py:86-96  (list_tools)
-      src/proxym/tools/__init__.py:566-576  (list_tools)
-  [59320fa6d0ece421]   EXAC  is_available  L=10 N=2 saved=10 sim=1.00
-      src/proxym/tools/_instance.py:29-38  (is_available)
-      src/proxym/tools/__init__.py:63-72  (is_available)
+DUPLICATES[2] (ranked by impact):
   [7b6715420dcc0c00]   STRU  cmd_sessions_list  L=10 N=2 saved=10 sim=1.00
       src/proxym/cli/utils/cmd_sessions_list.py:25-34  (cmd_sessions_list)
       src/proxym/cli/utils/cmd_sessions_list.py:37-46  (cmd_mcp_servers)
-  [24990b852d87c112]   EXAC  get_instance  L=8 N=2 saved=8 sim=1.00
-      src/proxym/tools/_definition.py:56-63  (get_instance)
-      src/proxym/tools/__init__.py:162-169  (get_instance)
-  [61b60b09848f7126]   EXAC  get  L=8 N=2 saved=8 sim=1.00
-      src/proxym/tools/_registry.py:62-69  (get)
-      src/proxym/tools/__init__.py:542-549  (get)
-  [93aa4836542e7c4f]   EXAC  summary  L=8 N=2 saved=8 sim=1.00
-      src/proxym/tools/_registry.py:159-166  (summary)
-      src/proxym/tools/__init__.py:639-646  (summary)
-  [b30cd95fa2126cef]   EXAC  _host_instance  L=7 N=2 saved=7 sim=1.00
-      src/proxym/tools/_builtins.py:10-16  (_host_instance)
-      src/proxym/tools/__init__.py:175-181  (_host_instance)
-  [b26dbc3f6ecf57a3]   EXAC  unregister  L=6 N=2 saved=6 sim=1.00
-      src/proxym/tools/_registry.py:76-81  (unregister)
-      src/proxym/tools/__init__.py:556-561  (unregister)
   [12f2644d089ce371]   STRU  shared_accounts  L=6 N=2 saved=6 sim=1.00
       src/proxym/dashboard/_shared.py:12-17  (shared_accounts)
       src/proxym/domain/setup.py:71-77  (get_event_store)
 
-REFACTOR[18] (ranked by priority):
-  [1] ○ extract_class      → src/proxym/tools/utils/_check_vm_available.py
-      WHY: 2 occurrences of 26-line block across 2 files — saves 26 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_instance.py
-  [2] ○ extract_function   → src/proxym/tools/utils/_kvm_instance.py
-      WHY: 2 occurrences of 21-line block across 2 files — saves 21 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_builtins.py
-  [3] ○ extract_function   → src/proxym/tools/utils/_docker_instance.py
-      WHY: 2 occurrences of 19-line block across 2 files — saves 19 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_builtins.py
-  [4] ○ extract_class      → src/proxym/tools/utils/_apply_env_overrides.py
-      WHY: 2 occurrences of 19-line block across 2 files — saves 19 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_registry.py
-  [5] ○ extract_class      → src/proxym/tools/utils/_load_overrides.py
-      WHY: 2 occurrences of 19-line block across 2 files — saves 19 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_registry.py
-  [6] ○ extract_class      → src/proxym/tools/utils/summary.py
-      WHY: 2 occurrences of 16-line block across 2 files — saves 16 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_instance.py
-  [7] ○ extract_class      → src/proxym/tools/utils/update_tool.py
-      WHY: 2 occurrences of 14-line block across 2 files — saves 14 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_registry.py
-  [8] ○ extract_class      → src/proxym/tools/utils/summary.py
-      WHY: 2 occurrences of 13-line block across 2 files — saves 13 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_definition.py
-  [9] ○ extract_class      → src/proxym/tools/utils/is_available.py
-      WHY: 2 occurrences of 12-line block across 2 files — saves 12 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_definition.py
-  [10] ○ extract_class      → src/proxym/tools/utils/list_tools.py
-      WHY: 2 occurrences of 11-line block across 2 files — saves 11 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_registry.py
-  [11] ○ extract_class      → src/proxym/tools/utils/is_available.py
-      WHY: 2 occurrences of 10-line block across 2 files — saves 10 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_instance.py
-  [12] ○ extract_function   → src/proxym/cli/utils/utils/cmd_sessions_list.py
+REFACTOR[2] (ranked by priority):
+  [1] ○ extract_function   → src/proxym/cli/utils/utils/cmd_sessions_list.py
       WHY: 2 occurrences of 10-line block across 1 files — saves 10 lines
       FILES: src/proxym/cli/utils/cmd_sessions_list.py
-  [13] ○ extract_class      → src/proxym/tools/utils/get_instance.py
-      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_definition.py
-  [14] ○ extract_class      → src/proxym/tools/utils/get.py
-      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_registry.py
-  [15] ○ extract_class      → src/proxym/tools/utils/summary.py
-      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_registry.py
-  [16] ○ extract_function   → src/proxym/tools/utils/_host_instance.py
-      WHY: 2 occurrences of 7-line block across 2 files — saves 7 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_builtins.py
-  [17] ○ extract_class      → src/proxym/tools/utils/unregister.py
-      WHY: 2 occurrences of 6-line block across 2 files — saves 6 lines
-      FILES: src/proxym/tools/__init__.py, src/proxym/tools/_registry.py
-  [18] ○ extract_function   → src/proxym/utils/shared_accounts.py
+  [2] ○ extract_function   → src/proxym/utils/shared_accounts.py
       WHY: 2 occurrences of 6-line block across 2 files — saves 6 lines
       FILES: src/proxym/dashboard/_shared.py, src/proxym/domain/setup.py
 
 METRICS-TARGET:
-  dup_groups:  18 → 0
-  saved_lines: 233 lines recoverable
+  dup_groups:  2 → 0
+  saved_lines: 16 lines recoverable

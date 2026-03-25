@@ -401,9 +401,9 @@ FILES:
       verdict: pass
       score: 0.96
       issues: 3
-        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 27 (max: 15)@345
-        [warning] complexity.maintainability: Low maintainability index: 17.7 (threshold: 20)
-        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=27 exceeds limit 15@345
+        [warning] complexity.cyclomatic: _build_execution has cyclomatic complexity 18 (max: 15)@365
+        [warning] complexity.maintainability: Low maintainability index: 17.8 (threshold: 20)
+        [warning] complexity.lizard_cc: _build_execution: CC=18 exceeds limit 15@365
     ✓ src/proxym/tools/_instance.py
       verdict: pass
       score: 1.00
@@ -808,13 +808,13 @@ FILES:
       verdict: pass
       score: 0.90
       issues: 7
-        [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 22 (max: 15)@72
-        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@103
-        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@447
-        [warning] complexity.maintainability: Low maintainability index: 7.3 (threshold: 20)
-        [warning] complexity.lizard_cc: _apply_filters: CC=22 exceeds limit 15@72
-        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@103
-        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@447
+        [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 25 (max: 15)@74
+        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@108
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@452
+        [warning] complexity.maintainability: Low maintainability index: 6.8 (threshold: 20)
+        [warning] complexity.lizard_cc: _apply_filters: CC=25 exceeds limit 15@74
+        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@108
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@452
     ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
