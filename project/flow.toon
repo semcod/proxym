@@ -1,4 +1,4 @@
-# proxy/flow | 2258 func | 12 pipelines | 16 hub-types | 2026-03-25
+# proxy/flow | 2185 func | 12 pipelines | 16 hub-types | 2026-03-25
 
 PIPELINES[12] (Core:10, IO:2):
   Src [Core]: Request → T
@@ -136,10 +136,10 @@ TRANSFORMS (fan-out ≥10):
   run_all_tests(request:Request)                          fan=28   !! side-effects
   chat_completions(request:Request, x_task_tier:str | None) fan=27   !! side-effects
   QuickTaskCreator()                                      fan=27   !! side-effects
-  TicketDispatchTable()                                   fan=27   !! side-effects
   ToolHealthPanelRefactored()                             fan=27   !! side-effects
   dispatch_job(req:DispatchRequest) → dict[str, Any]      fan=26   !! side-effects
-  ToolHealthPanel()                                       fan=26   !! side-effects
+  ProjectsPanel() → AnalysisResult                        fan=26   !! side-effects
+  create_ticket(task:str, title:str, project_id:str | None, description:str, status:str, priority:str, type:str, sprint_id:str, milestone_id:str, tags:list[str], files:list[str], context_files:list[str], depends_on:list[str], estimated_hours:float, tool:str | None) fan=23   !! side-effects
 
 CONTRACTS:
   Pipeline: Src
@@ -543,14 +543,14 @@ CONTRACTS:
       OUT: Any
 
 
-DATA_TYPES (by cross-function usage) [916 annotated, 73 inferred / 2258 functions]:
-  str                  consumed:490 produced:79   !! HUB-TYPE → split interface
+DATA_TYPES (by cross-function usage) [916 annotated, 65 inferred / 2185 functions]:
+  str                  consumed:490 produced:76   !! HUB-TYPE → split interface
   dict[str, Any]       consumed:41  produced:159  !! HUB-TYPE → split interface
   str | None           consumed:128 produced:14   !! HUB-TYPE → split interface
   bool                 consumed:22  produced:46   !! HUB-TYPE → split interface
   int                  consumed:55  produced:5    !! HUB-TYPE → split interface
-  AnalysisResult       consumed:5   produced:55 
   click.Context        consumed:55  produced:0    !! HUB-TYPE → split interface
+  AnalysisResult       consumed:5   produced:50 
   list[str]            consumed:25  produced:29   !! HUB-TYPE → split interface
   dict                 consumed:28  produced:18   !! HUB-TYPE → split interface
   float                consumed:28  produced:3    !! HUB-TYPE → split interface
@@ -600,8 +600,8 @@ DATA_TYPES (by cross-function usage) [916 annotated, 73 inferred / 2258 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        main, install_voice_deps, main, web_cmd, config_set, config_get, main, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
-  Cache:     TodoStore.create, ct, get, post, put, del, stored_list, r, apiCall, r
+  IO:        main, install_voice_deps, main, main, web_cmd, config_set, config_get, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
+  Cache:     TodoStore.create, TodoStore.get, TodoStore.update, TodoStore.delete, TodoStore.idx, TodoStore.stats, stored_list, ct, get, post
   Mutation:  _make_args, SQLiteNamespaceStore.__init__, build_ticket_export_rows, get_settings, _get_registry, _seed_workspace_project, list_providers, cost_detailed, _tickets, shared_accounts
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 

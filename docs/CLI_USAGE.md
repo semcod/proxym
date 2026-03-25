@@ -499,6 +499,36 @@ Skrypt tworzy 3 tickety i dla każdego:
 3. Czeka na zakończenie joba
 4. `proxym analyze` — sprawdza czy ticket został poprawnie zrealizowany
 
+### Scenariusz G: Multi-projekt ze sprintami
+
+2 projekty jednocześnie, każdy z własnym sprintem i 2 ticketami.
+Kod generowany w `examples/multi-project/src/<projekt>/`.
+
+```bash
+# 1. Uruchom
+bash examples/multi-project/run.sh
+
+# 2. Dry-run
+bash examples/multi-project/run.sh --dry-run
+
+# 3. Sprawdź projekty osobno
+proxym ticket list --project calculator
+proxym ticket list --project greeter
+
+# 4. Sprawdź sprinty
+proxym sprint list
+proxym sprint show SPR-XXXXXX
+```
+
+Skrypt wykonuje pełny cykl:
+1. `proxym project add` — rejestruje 2 projekty (dirs w `examples/multi-project/src/`)
+2. `proxym sprint create` — tworzy sprint dla każdego projektu
+3. `proxym ticket add --sprint` — tworzy 2 tickety per projekt, przypisane do sprintów
+4. `proxym tools dispatch --project-dir` — wysyła do AI z ścieżką do folderu przykładu
+5. `proxym analyze` — weryfikuje każdy ticket
+6. `proxym ticket list --project` — sprawdza izolację projektów
+7. `proxym sprint show` — pokazuje postęp sprintów
+
 ---
 
 ## 9. Testowanie przez Playwright (GUI)

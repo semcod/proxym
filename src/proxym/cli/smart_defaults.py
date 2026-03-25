@@ -63,13 +63,50 @@ def resolve_tool(
     ticket_type: str,
     project: dict[str, Any] | None = None,
     explicit: str | None = None,
+    project_config: "ProjectConfig | None" = None,
 ) -> str:
-    """Pick the best tool: explicit > project default > type hint."""
+    """Pick the best tool: explicit > .proxym.yaml > project default > type hint."""
     if explicit:
         return explicit
+    if project_config and project_config.has_tool:
+        return project_config.default_tool
     if project and project.get("default_tool"):
         return project["default_tool"]
     return _TOOL_HINTS.get(ticket_type, "aider")
+
+
+def resolve_model(
+    project: dict[str, Any] | None = None,
+    explicit: str | None = None,
+    project_config: "ProjectConfig | None" = None,
+) -> str:
+    """Pick model: explicit > .proxym.yaml > empty (let tool decide)."""
+    if explicit:
+        return explicit
+    if project_config and project_config.has_model:
+        return project_config.model
+    return ""
+
+
+def build_context_snippet(project_config: "ProjectConfig | None", project_dir: str = "") -> str:
+    """Read context_files from .proxym.yaml and return a markdown snippet for the ticket."""
+    if not project_config or not project_config.context_files or not project_dir:
+        return ""
+    import os
+    parts: list[str] = []
+    for relpath in project_config.context_files:
+        full = os.path.join(project_dir, relpath)
+        if os.path.isfile(full):
+            try:
+                content = open(full, "r", encoding="utf-8", errors="ignore").read()
+                if len(content) > 4000:
+                    content = content[:4000] + "\n... (truncated)"
+                parts.append(f"### {relpath}\n```\n{content}\n```")
+            except Exception:
+                pass
+    if not parts:
+        return ""
+    return "\n\n---\nContext files:\n\n" + "\n\n".join(parts)
 
 
 # ── Project resolution ───────────────────────────────────────

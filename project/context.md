@@ -5,11 +5,11 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 238
-- **Lines**: 60573
-- **Functions**: 2201
+- **Lines**: 59389
+- **Functions**: 2119
 - **Classes**: 216
-- **Avg CC**: 4.7
-- **Critical (CC≥10)**: 221
+- **Avg CC**: 4.6
+- **Critical (CC≥10)**: 215
 
 ## Architecture
 
@@ -77,12 +77,12 @@
 - `_client.py` — 47L, 4 methods, CC↑9
 - _11 more files_
 
-### src/proxym/cli/_groups/ (13 files, 1505L, 77 functions)
+### src/proxym/cli/_groups/ (13 files, 1521L, 77 functions)
 
 - `do_ctl.py` — 228L, 10 methods, CC↑17
-- `tickets_ctl.py` — 330L, 15 methods, CC↑14
+- `tickets_ctl.py` — 333L, 15 methods, CC↑15
+- `tools_ctl.py` — 178L, 6 methods, CC↑15
 - `projects_ctl.py` — 286L, 11 methods, CC↑10
-- `tools_ctl.py` — 165L, 6 methods, CC↑10
 - `_shared.py` — 84L, 7 methods, CC↑2
 - _8 more files_
 
@@ -98,22 +98,22 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (15 files, 2474L, 129 functions)
+### src/proxym/dashboard/ (15 files, 2495L, 129 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - `_vms.py` — 228L, 12 methods, CC↑12
-- `_tickets_support.py` — 184L, 8 methods, CC↑11
+- `_tickets_api.py` — 522L, 21 methods, CC↑11
 - _10 more files_
 
-### src/proxym/dashboard/components/ (21 files, 9887L, 677 functions)
+### src/proxym/dashboard/components/ (21 files, 8661L, 595 functions)
 
 - `projects.jsx` — 1070L, 72 methods, CC↑129
 - `tasks.jsx` — 1697L, 110 methods, CC↑129
 - `tickets.jsx` — 1500L, 94 methods, CC↑94
-- `tools.jsx` — 1319L, 91 methods, CC↑87
 - `human.jsx` — 366L, 18 methods, CC↑65
+- `environments.jsx` — 611L, 30 methods, CC↑59
 - _16 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
@@ -158,7 +158,7 @@
 - `TicketFilters.jsx` — 151L, 2 methods, CC↑7
 - `TicketStats.jsx` — 46L, 1 methods, CC↑2
 
-### src/proxym/dashboard/components/tools/ (23 files, 1821L, 118 functions)
+### src/proxym/dashboard/components/tools/ (23 files, 1823L, 118 functions)
 
 - `JobDetailsPanel.jsx` — 225L, 15 methods, CC↑77
 - `ToolsJobQueue.jsx` — 164L, 8 methods, CC↑48
@@ -171,9 +171,9 @@
 
 - `useDashboardData.js` — 446L, 70 methods, CC↑28
 
-### src/proxym/dashboard/tickets/ (4 files, 1064L, 64 functions)
+### src/proxym/dashboard/tickets/ (4 files, 1067L, 64 functions)
 
-- `_manager.py` — 483L, 34 methods, CC↑25
+- `_manager.py` — 486L, 34 methods, CC↑28
 - `_models.py` — 249L, 4 methods, CC↑12
 - `TicketManagerRefactored.py` — 296L, 26 methods, CC↑10
 - `__init__.py` — 36L, 0 methods, CC↑0
@@ -369,13 +369,6 @@
 - **TicketDetailPanel** (function, CC=94) ⚠ split
 - **TicketsPanel** (function, CC=91) ⚠ split
 - **filtered** (function, CC=35) ⚠ split
-- **JobRow** (function, CC=35) ⚠ split
-- **JobDetailsPanel** (function, CC=77) ⚠ split
-- **TicketDispatchTable** (function, CC=87) ⚠ split
-- **renderCurrentTool** (function, CC=20) ⚠ split
-- **HealthTrends** (function, CC=15) ⚠ split
-- **ToolHealthPanel** (function, CC=76) ⚠ split
-- **ToolsPanel** (function, CC=57) ⚠ split
 - **JobDetailsPanel** (function, CC=77) ⚠ split
 - **useHumanTasks** (function, CC=18) ⚠ split
 - **HumanTaskPanel** (function, CC=65) ⚠ split
@@ -403,14 +396,14 @@
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **EditableTicketTable** (function, CC=29) ⚠ split
 - **useDashboardData** (function, CC=28) ⚠ split
-- **enrich_project** (function, CC=28) ⚠ split
-- **REGISTRY_MODEL_IDS** (function, CC=26) ⚠ split
-- **ToolCard** (function, CC=26) ⚠ split
 - **TicketManager** (class, CC̄=5.1)
-  - `_apply_filters` CC=25 ⚠ split
+  - `_apply_filters` CC=28 ⚠ split
   - `update_ticket` CC=18 ⚠ split
   - `ticket_context` CC=15 ⚠ split
   - `_load` CC=18 ⚠ split
+- **enrich_project** (function, CC=28) ⚠ split
+- **REGISTRY_MODEL_IDS** (function, CC=26) ⚠ split
+- **ToolCard** (function, CC=26) ⚠ split
 - **filter_models** (function, CC=25) ⚠ split
 - **UsersPanel** (function, CC=24) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
@@ -441,6 +434,8 @@
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
+- **ticket_list** (function, CC=15) ⚠ split
+- **tools_dispatch** (function, CC=15) ⚠ split
 - **HumanTaskPanelRefactored** (function, CC=15) ⚠ split
 - **BulkAutoFix** (function, CC=15) ⚠ split
 - **HealthTrends** (function, CC=15) ⚠ split
@@ -474,8 +469,8 @@
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
 | 1 | Split filter_models (CC=25 → target CC<10) | high | low |
-| 2 | Split enrich_project (CC=28 → target CC<10) | high | low |
-| 3 | Split TicketManager._apply_filters (CC=25 → target CC<10) | high | low |
+| 2 | Split TicketManager._apply_filters (CC=28 → target CC<10) | high | low |
+| 3 | Split enrich_project (CC=28 → target CC<10) | high | low |
 | 4 | Split useDashboardData (CC=28 → target CC<10) | high | low |
 | 5 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
 | 6 | Split LogPanel (CC=34 → target CC<10) | high | low |

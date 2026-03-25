@@ -1,9 +1,9 @@
-# vallm batch | 450f | 303✓ 147✗
+# vallm batch | 452f | 304✓ 148✗
 
 SUMMARY:
-  total: 450
-  passed: 303
-  failed: 147
+  total: 452
+  passed: 304
+  failed: 148
   success: 67.3%
 
 FILES:
@@ -712,10 +712,7 @@ FILES:
       score: 1.00
     ✓ src/proxym/cli/_groups/tickets_ctl.py
       verdict: pass
-      score: 0.97
-      issues: 2
-        [warning] complexity.cyclomatic: ticket_list has cyclomatic complexity 17 (max: 15)@55
-        [warning] complexity.lizard_cc: ticket_list: CC=17 exceeds limit 15@55
+      score: 1.00
     ✓ src/proxym/cli/_groups/projects_ctl.py
       verdict: pass
       score: 1.00
@@ -811,13 +808,13 @@ FILES:
       verdict: pass
       score: 0.90
       issues: 7
-        [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 25 (max: 15)@74
-        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@108
-        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@452
-        [warning] complexity.maintainability: Low maintainability index: 6.8 (threshold: 20)
-        [warning] complexity.lizard_cc: _apply_filters: CC=25 exceeds limit 15@74
-        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@108
-        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@452
+        [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 28 (max: 15)@74
+        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@111
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@455
+        [warning] complexity.maintainability: Low maintainability index: 6.2 (threshold: 20)
+        [warning] complexity.lizard_cc: _apply_filters: CC=28 exceeds limit 15@74
+        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@111
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@455
     ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
@@ -955,6 +952,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ services/vscode/entrypoint.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/multi-project/run.sh
       verdict: pass
       score: 1.00
     ✓ examples/todo-app-ts/run.sh
@@ -1571,6 +1571,7 @@ FAILED:
   ✗ services/vscode/extensions.txt: Unsupported file type
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type
+  ✗ examples/multi-project/README.md: Unsupported file type
   ✗ examples/todo-app-ts/spec.md: Unsupported file type
   ✗ examples/todo-app-ts/README.md: Unsupported file type
   ✗ examples/simple-3-tickets/README.md: Unsupported file type

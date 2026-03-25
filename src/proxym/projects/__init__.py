@@ -11,6 +11,7 @@ from typing import Any
 from pydantic import BaseModel, Field
 
 from proxym.observability import log_call
+from proxym.projects._enrichment import enrich_local_project
 from proxym.storage import SQLiteNamespaceStore, is_sqlite_database
 
 
@@ -213,63 +214,10 @@ class ProjectRegistry:
 
     # --- Enrichment ---
 
-    def _enrich_local(self, project: Project) -> Project:
+    @staticmethod
+    def _enrich_local(project: Project) -> Project:
         """Wzbogać metadata lokalnego projektu."""
-        path = Path(project.local_path or project.source_path)
-        if not path.exists():
-            return project
-
-        project.has_git = (path / ".git").exists()
-
-        stack = []
-        frameworks = []
-        markers = {
-            "pyproject.toml": ("python", None),
-            "setup.py": ("python", None),
-            "requirements.txt": ("python", None),
-            "package.json": ("javascript", None),
-            "tsconfig.json": ("typescript", None),
-            "Cargo.toml": ("rust", None),
-            "go.mod": ("go", None),
-            "pom.xml": ("java", "maven"),
-            "build.gradle": ("java", "gradle"),
-            "Gemfile": ("ruby", "rails"),
-            "mix.exs": ("elixir", "phoenix"),
-            "docker-compose.yml": (None, "docker"),
-            "Dockerfile": (None, "docker"),
-        }
-        for filename, (lang, fw) in markers.items():
-            if (path / filename).exists():
-                if lang and lang not in stack:
-                    stack.append(lang)
-                if fw and fw not in frameworks:
-                    frameworks.append(fw)
-
-        # Framework detection from content
-        if (path / "package.json").exists():
-            try:
-                pkg = json.loads((path / "package.json").read_text())
-                deps = {**pkg.get("dependencies", {}), **pkg.get("devDependencies", {})}
-                if "react" in deps: frameworks.append("react")
-                if "vue" in deps: frameworks.append("vue")
-                if "next" in deps: frameworks.append("nextjs")
-                if "fastify" in deps: frameworks.append("fastify")
-                if "express" in deps: frameworks.append("express")
-            except Exception:
-                pass
-
-        if (path / "pyproject.toml").exists():
-            try:
-                text = (path / "pyproject.toml").read_text()
-                if "fastapi" in text.lower(): frameworks.append("fastapi")
-                if "django" in text.lower(): frameworks.append("django")
-                if "flask" in text.lower(): frameworks.append("flask")
-            except Exception:
-                pass
-
-        project.stack = stack
-        project.frameworks = frameworks
-        return project
+        return enrich_local_project(project)
 
     # --- Persistence ---
 
