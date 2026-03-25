@@ -158,6 +158,9 @@ class TestCQRSBus:
         # Reset ProjectRegistry singleton completely
         ProjectRegistry._instance = None
         projects_api._registry = None
+        # Also reset the global variable in the module
+        import importlib
+        importlib.reload(projects_api)
 
         workspace_root = tmp_path / "reduplikacja"
         workspace_root.mkdir()

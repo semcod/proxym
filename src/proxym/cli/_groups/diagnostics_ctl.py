@@ -158,7 +158,7 @@ def _check_llm_providers(env_vars: dict[str, str]) -> CheckResult:
 
 def _check_proxy_server(env_vars: dict[str, str]) -> CheckResult:
     """Check proxy server connectivity."""
-    proxy_url = env_vars.get("AI_PROXY_URL", "http://localhost:4000")
+    proxy_url = env_vars.get("PROXYM_DIAGNOSTICS_PROXY_URL", env_vars.get("AI_PROXY_URL", "http://localhost:4000"))
     try:
         parsed = urlparse(proxy_url)
         host = parsed.hostname or "localhost"
@@ -286,11 +286,88 @@ def _check_ollama(env_vars: dict[str, str]) -> CheckResult | None:
             "Start Ollama or check OLLAMA_BASE_URL")
 
 
+def _check_llm_providers(env_vars: dict[str, str]) -> CheckResult:
+    """Check individual LLM provider connectivity and configuration."""
+    from proxym.config import get_settings
+    settings = get_settings()
+    
+    providers = {
+        "Anthropic": {
+            "key": env_vars.get("ANTHROPIC_API_KEY", ""),
+            "test_model": env_vars.get("PROXYM_TEST_MODEL_ANTHROPIC", settings.anthropic_cheap_model),
+            "url": "https://api.anthropic.com/v1/messages"
+        },
+        "OpenRouter": {
+            "key": env_vars.get("OPENROUTER_API_KEY", ""),
+            "test_model": env_vars.get("PROXYM_TEST_MODEL_OPENROUTER", settings.openrouter_cheap_model),
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+        },
+        "OpenAI": {
+            "key": env_vars.get("OPENAI_API_KEY", ""),
+            "test_model": env_vars.get("PROXYM_TEST_MODEL_OPENAI", settings.openai_cheap_model),
+            "url": "https://api.openai.com/v1/chat/completions"
+        },
+        "Google AI": {
+            "key": env_vars.get("GOOGLE_AI_KEY", ""),
+            "test_model": env_vars.get("PROXYM_TEST_MODEL_GOOGLE", settings.google_cheap_model),
+            "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-latest:generateContent"
+        },
+        "DeepSeek": {
+            "key": env_vars.get("DEEPSEEK_API_KEY", ""),
+            "test_model": env_vars.get("PROXYM_TEST_MODEL_DEEPSEEK", settings.deepseek_cheap_model),
+            "url": "https://api.deepseek.com/v1/chat/completions"
+        },
+        "Groq": {
+            "key": env_vars.get("GROQ_API_KEY", ""),
+            "test_model": env_vars.get("PROXYM_TEST_MODEL_GROQ", settings.groq_cheap_model),
+            "url": "https://api.groq.com/openai/v1/chat/completions"
+        },
+        "Mistral": {
+            "key": env_vars.get("MISTRAL_API_KEY", ""),
+            "test_model": env_vars.get("PROXYM_TEST_MODEL_MISTRAL", settings.mistral_cheap_model),
+            "url": "https://api.mistral.ai/v1/chat/completions"
+        },
+    }
+    
+    available = []
+    invalid_keys = []
+    missing_keys = []
+    
+    for name, config in providers.items():
+        api_key = config["key"]
+        if not api_key or not api_key.strip():
+            missing_keys.append(name)
+            continue
+            
+        # Validate API key format
+        provider_key = name.lower().replace(" ", "")
+        if not settings.validate_api_key(provider_key, api_key):
+            invalid_keys.append(f"{name} (invalid key format)")
+            continue
+            
+        available.append(f"{name} ✓")
+    
+    if available:
+        message = f"{len(available)} providers configured: {', '.join(available)}"
+        issues = []
+        if invalid_keys:
+            issues.append(f"Invalid keys: {', '.join(invalid_keys)}")
+        if missing_keys:
+            issues.append(f"Missing: {', '.join(missing_keys)}")
+        
+        fix = " | ".join(issues) if issues else "All providers configured"
+        return CheckResult("LLM Providers", "ok", message, fix)
+    else:
+        return CheckResult("LLM Providers", "error", 
+            "No valid LLM providers configured",
+            f"Fix invalid keys: {', '.join(invalid_keys)} | Add missing: {', '.join(missing_keys)}" if invalid_keys or missing_keys else "Add API keys to .env")
+
+
 def _check_llm_backend(env_vars: dict[str, str], checks: list[CheckResult]) -> CheckResult | None:
-    """Check LLM backend connectivity."""
+    """Check LLM backend connectivity with detailed provider diagnostics."""
     proxy_running = any(c.name == PROXY_SERVER and c.status == "ok" for c in checks)
     master_key = env_vars.get("AI_PROXY_MASTER_KEY", "")
-    proxy_url = env_vars.get("AI_PROXY_URL", "http://localhost:4000")
+    proxy_url = env_vars.get("PROXYM_DIAGNOSTICS_PROXY_URL", env_vars.get("AI_PROXY_URL", "http://localhost:4000"))
 
     if not proxy_running:
         return CheckResult(LLM_BACKEND, "info", "Skipped - proxy server not running",
@@ -299,27 +376,70 @@ def _check_llm_backend(env_vars: dict[str, str], checks: list[CheckResult]) -> C
         return CheckResult(LLM_BACKEND, "info", "Skipped - no master key",
             "Add AI_PROXY_MASTER_KEY to test LLM")
 
+    # Detailed provider diagnostics
+    from proxym.config import get_settings
+    settings = get_settings()
+    
+    providers = {
+        "Anthropic": env_vars.get("ANTHROPIC_API_KEY"),
+        "OpenRouter": env_vars.get("OPENROUTER_API_KEY"), 
+        "OpenAI": env_vars.get("OPENAI_API_KEY"),
+        "Google AI": env_vars.get("GOOGLE_AI_KEY"),
+        "DeepSeek": env_vars.get("DEEPSEEK_API_KEY"),
+        "Groq": env_vars.get("GROQ_API_KEY"),
+        "Mistral": env_vars.get("MISTRAL_API_KEY"),
+    }
+    
+    available_providers = []
+    failed_providers = []
+    
+    for name, api_key in providers.items():
+        if api_key and api_key.strip():
+            # Validate API key format
+            provider_key = name.lower().replace(" ", "")
+            if settings.validate_api_key(provider_key, api_key):
+                available_providers.append(name)
+            else:
+                failed_providers.append(f"{name} (invalid key format)")
+        else:
+            failed_providers.append(f"{name} (no API key)")
+    
+    # Test alias routing
     try:
+        # Test cheap alias
         r = httpx.post(
             f"{proxy_url}/v1/chat/completions",
             headers={"Authorization": f"Bearer {master_key}"},
             json={"model": "cheap", "messages": [{"role": "user", "content": "hi"}], "max_tokens": 5},
             timeout=10
         )
+        
         if r.status_code == 200:
-            return CheckResult(LLM_BACKEND, "ok", "LLM API responding")
-        if r.status_code == 401:
-            return CheckResult(LLM_BACKEND, "error", "Authentication failed - invalid master key",
-                "Check AI_PROXY_MASTER_KEY or regenerate: proxym keys generate")
-        if r.status_code == 429:
-            return CheckResult(LLM_BACKEND, "warning", "Rate limited by provider",
-                "Wait and retry, or check provider quotas")
-        error = r.json().get("error", {}).get("message", f"HTTP {r.status_code}")
-        return CheckResult(LLM_BACKEND, "error", f"LLM error: {error}",
-            "Check LLM provider API key configuration")
+            response_data = r.json()
+            actual_model = response_data.get("model", "unknown")
+            return CheckResult(LLM_BACKEND, "ok", 
+                f"LLM API working - {len(available_providers)} providers configured, using: {actual_model}",
+                f"Available: {', '.join(available_providers)}")
+        else:
+            error_detail = "Unknown error"
+            try:
+                error_data = r.json()
+                if "detail" in error_data:
+                    error_detail = error_data["detail"]
+                    # Extract provider name from error
+                    if "GeminiException" in error_detail:
+                        error_detail = "Google AI: Invalid API key"
+                    elif "AuthenticationError" in error_detail:
+                        error_detail = f"Provider authentication failed"
+            except:
+                error_detail = f"HTTP {r.status_code}"
+            
+            return CheckResult(LLM_BACKEND, "error", f"LLM routing error: {error_detail}",
+                f"Configured providers: {', '.join(available_providers)} | Missing: {', '.join(failed_providers)}")
+                
     except httpx.ConnectError:
-        return CheckResult(LLM_BACKEND, "error", "Cannot connect to LLM backend",
-            "Check proxy server and AI_PROXY_URL")
+        return CheckResult(LLM_BACKEND, "error", "Cannot connect to proxy server",
+            "Check if proxym serve is running")
     except Exception as e:
         return CheckResult(LLM_BACKEND, "warning", f"Test failed: {e}")
 
@@ -362,6 +482,10 @@ def _run_doctor_checks() -> list[CheckResult]:
     ollama_check = _check_ollama(env_vars)
     if ollama_check:
         checks.append(ollama_check)
+
+    # Check individual LLM providers
+    providers_check = _check_llm_providers(env_vars)
+    checks.append(providers_check)
 
     llm_check = _check_llm_backend(env_vars, checks)
     if llm_check:

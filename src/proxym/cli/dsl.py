@@ -458,7 +458,7 @@ class DSLParser:
                             return rf"(?P<{param_name}>\S+)"
                         elif param_name == "task" or param_name == "goal":
                             # Task/goal can contain spaces and other characters
-                            return rf"(?P<{param_name}>.+?)(?:\s+(?:in|w|with|z|using|using tool)\s+|$)"
+                            return rf"(?P<{param_name}>.+?)(?=\s+(?:on|in|with|w|z|using)\s+|$)"
                         else:
                             # Standard word characters
                             return rf"(?P<{param_name}>[\w._-]+)"

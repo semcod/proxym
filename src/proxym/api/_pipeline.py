@@ -34,10 +34,10 @@ logger = structlog.get_logger()
 # ── Constants ────────────────────────────────────────────────
 
 _TIER_ALIASES: dict[str, str] = {
-    "cheap": "google/gemini-2.5-flash",
-    "balanced": "google/gemini-3-flash-preview",
+    "cheap": "openrouter/step-3.5-flash:free",
+    "balanced": "openrouter/step-3.5-flash:free",
     "premium": "anthropic/opus-4.6",
-    "free": "google/gemini-2.5-flash",
+    "free": "openrouter/step-3.5-flash:free",
     "local": "ollama/qwen2.5-coder-3b",
 }
 
