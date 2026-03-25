@@ -3,18 +3,18 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-25T09:35:42Z'
+  analyzed_at: '2026-03-25T09:42:33Z'
   tool: code2llm
   stats:
-    files: 227
-    lines: 59921
-    functions: 2154
+    files: 229
+    lines: 60344
+    functions: 2178
     classes: 216
 health:
   cc_avg: 4.6
   critical_count: 219
   critical_limit: 10
-  duplicates: 3
+  duplicates: 1
   cycles: 0
   alerts:
   - type: cc_exceeded
@@ -3444,7 +3444,7 @@ modules:
     type: function
     cc: 13
     fan_out: 14
-- path: src/proxym/dashboard/_users_git_support.py
+- path: src/proxym/dashboard/users/_git_support.py
   lines: 637
   classes: 1
   methods: 35
@@ -4861,8 +4861,8 @@ modules:
   - name: create_project_ticket
     type: function
     cc: 6
-- path: src/proxym/dashboard/_users_api.py
-  lines: 193
+- path: src/proxym/dashboard/users/_api.py
+  lines: 194
   classes: 0
   methods: 9
   cc_max: 8
@@ -5121,6 +5121,16 @@ modules:
   - name: handleReset
     type: function
     cc: 1
+- path: src/proxym/dashboard/users/_manager.py
+  lines: 139
+  classes: 1
+  methods: 13
+  cc_max: 7
+  inbound_deps: 0
+  exports:
+  - name: UserManager
+    type: class
+    cc_avg: 3.5
 - path: src/proxym/dashboard/utils/formatters.js
   lines: 34
   classes: 0
@@ -5460,12 +5470,22 @@ modules:
   methods: 3
   cc_max: 6
   inbound_deps: 3
+- path: src/proxym/dashboard/users/_git_sync.py
+  lines: 125
+  classes: 1
+  methods: 9
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: GitSyncMixin
+    type: class
+    cc_avg: 3.2
 - path: src/proxym/dashboard/users/_permissions.py
   lines: 29
   classes: 0
   methods: 2
   cc_max: 6
-  inbound_deps: 0
+  inbound_deps: 1
   exports:
   - name: ensure_single_default
     type: function
@@ -5850,7 +5870,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 4
-  inbound_deps: 5
+  inbound_deps: 6
   exports:
   - name: cls
     type: function
@@ -6722,19 +6742,6 @@ modules:
   - name: vscode
     type: function
     cc: 1
-- path: src/proxym/dashboard/_users_models.py
-  lines: 60
-  classes: 2
-  methods: 1
-  cc_max: 1
-  inbound_deps: 0
-  exports:
-  - name: UserRole
-    type: class
-    cc_avg: 0.0
-  - name: User
-    type: class
-    cc_avg: 1.0
 - path: src/proxym/dashboard/components/human/HumanJobsList.jsx
   lines: 9
   classes: 0
@@ -6887,6 +6894,22 @@ modules:
     type: function
     cc: 1
   - name: detect_chromium_profiles
+    type: function
+    cc: 1
+- path: ~/github/src/components/Panel.js
+  lines: 21
+  classes: 0
+  methods: 3
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: PanelTitle
+    type: function
+    cc: 1
+  - name: PanelContent
+    type: function
+    cc: 1
+  - name: Panel
     type: function
     cc: 1
 - path: frontend/proxym-dashboard.jsx
@@ -7080,19 +7103,6 @@ modules:
   - name: UpdateMilestoneReq
     type: class
     cc_avg: 0.0
-- path: src/proxym/dashboard/_users_api_models.py
-  lines: 25
-  classes: 2
-  methods: 0
-  cc_max: 0
-  inbound_deps: 0
-  exports:
-  - name: CreateUserRequest
-    type: class
-    cc_avg: 0.0
-  - name: UpdateUserRequest
-    type: class
-    cc_avg: 0.0
 - path: src/proxym/dashboard/components/shared/TicketConstants.jsx
   lines: 48
   classes: 0
@@ -7117,6 +7127,25 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: src/proxym/dashboard/users/__init__.py
+  lines: 14
+  classes: 0
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+- path: src/proxym/dashboard/users/_api_models.py
+  lines: 25
+  classes: 2
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: CreateUserRequest
+    type: class
+    cc_avg: 0.0
+  - name: UpdateUserRequest
+    type: class
+    cc_avg: 0.0
 - path: src/proxym/dashboard/utils/__init__.py
   lines: 1
   classes: 0
@@ -7420,5 +7449,5 @@ evolution:
 - date: '2026-03-25'
   cc_avg: 4.6
   critical: 219
-  lines: 59921
+  lines: 60344
   note: Automated analysis

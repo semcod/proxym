@@ -1,7 +1,7 @@
-# code2llm/evolution | 2211 func | 234f | 2026-03-25
+# code2llm/evolution | 2235 func | 236f | 2026-03-25
 
 NEXT[10] (ranked by impact):
-  [1] !! SPLIT           src/proxym/dashboard/_users_git_support.py
+  [1] !! SPLIT           src/proxym/dashboard/users/_git_support.py
       WHY: 637L, 1 classes, max CC=13
       EFFORT: ~4h  IMPACT: 8281
 
@@ -45,12 +45,12 @@ NEXT[10] (ranked by impact):
 RISKS[3]:
   ⚠ Splitting tests/gui/test_gui_vscode.py may break 0 import paths
   ⚠ Splitting src/proxym/tools/__init__.py may break 19 import paths
-  ⚠ Splitting src/proxym/dashboard/_users_git_support.py may break 35 import paths
+  ⚠ Splitting src/proxym/dashboard/users/_git_support.py may break 35 import paths
 
 METRICS-TARGET:
   CC̄:          4.5 → ≤3.1
   max-CC:      129 → ≤20
-  god-modules: 10 → 0
+  god-modules: 9 → 0
   high-CC(≥15): 112 → ≤56
   hub-types:   0 → ≤0
 

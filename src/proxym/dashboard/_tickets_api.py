@@ -93,13 +93,15 @@ async def list_tickets(
     priority: str | None = None,
     tool: str | None = None,
     tag: str | None = None,
+    project_id: str | None = None,
 ):
     """List tickets with optional filters."""
     mgr = _tickets()
     st = TicketStatus(status) if status else None
     pr = TicketPriority(priority) if priority else None
     tickets = mgr.list_tickets(
-        sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag
+        sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag,
+        project_id=project_id,
     )
     return {"tickets": [mgr.ticket_overview(t) for t in tickets]}
 

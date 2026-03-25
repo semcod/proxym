@@ -1,10 +1,10 @@
-# vallm batch | 440f | 296✓ 144✗
+# vallm batch | 443f | 303✓ 140✗
 
 SUMMARY:
-  total: 440
-  passed: 296
-  failed: 144
-  success: 67.3%
+  total: 443
+  passed: 303
+  failed: 140
+  success: 68.4%
 
 FILES:
   [json]
@@ -379,6 +379,12 @@ FILES:
     ✓ src/proxym/middleware/__init__.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/tools/_definition.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/tools/_enums.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/tools/startup.py
       verdict: pass
       score: 0.97
@@ -388,6 +394,9 @@ FILES:
     ✓ src/proxym/tools/__init__.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/tools/_builtins.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/tools/executor.py
       verdict: pass
       score: 0.96
@@ -395,7 +404,13 @@ FILES:
         [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 27 (max: 15)@345
         [warning] complexity.maintainability: Low maintainability index: 17.7 (threshold: 20)
         [warning] complexity.lizard_cc: _sync_ticket_execution: CC=27 exceeds limit 15@345
+    ✓ src/proxym/tools/_instance.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/tools/prompt_builder.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/tools/_registry.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/virt/browser_profiles.py
@@ -860,7 +875,13 @@ FILES:
     ✓ src/proxym/dashboard/utils/delete_ticket.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/dashboard/users/_api.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/dashboard/users/_manager.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/users/__init__.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/users/_permissions.py
@@ -1446,10 +1467,6 @@ FAILED:
   ✗ project/analysis.toon: Unsupported file type
   ✗ project/duplication.toon: Unsupported file type
   ✗ toon/validation.txt: Unsupported file type
-  ✗ src/proxym/dashboard/_users_git_support.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_git_support.py'
-  ✗ src/proxym/dashboard/_users_api_models.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_api_models.py'
-  ✗ src/proxym/dashboard/_users_api.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_api.py'
-  ✗ src/proxym/dashboard/_users_models.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_models.py'
   ✗ src/proxym/dashboard/panel.jsx: Validation review
   ✗ src/proxym/dashboard/components/voice.jsx: Validation review
   ✗ src/proxym/dashboard/components/diagnostics.jsx: Validation review
