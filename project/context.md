@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 225
-- **Lines**: 60034
+- **Files**: 226
+- **Lines**: 60101
 - **Functions**: 2173
-- **Classes**: 214
+- **Classes**: 215
 - **Avg CC**: 4.6
-- **Critical (CC≥10)**: 218
+- **Critical (CC≥10)**: 219
 
 ## Architecture
 
@@ -98,14 +98,14 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (18 files, 3622L, 196 functions)
+### src/proxym/dashboard/ (20 files, 3657L, 196 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
-- `users.py` — 882L, 57 methods, CC↑13
+- `_users_git_support.py` — 637L, 35 methods, CC↑13
 - `_vms.py` — 228L, 12 methods, CC↑12
-- _13 more files_
+- _15 more files_
 
 ### src/proxym/dashboard/components/ (21 files, 10178L, 699 functions)
 
@@ -182,9 +182,9 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1360L, 50 functions)
+### src/proxym/dashboard/tools/ (10 files, 1365L, 50 functions)
 
-- `_dispatch.py` — 217L, 4 methods, CC↑21
+- `_dispatch.py` — 222L, 4 methods, CC↑21
 - `_health.py` — 217L, 6 methods, CC↑21
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
 - `_autofix.py` — 243L, 5 methods, CC↑12
@@ -269,16 +269,16 @@
 - `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 330L, 19 methods, CC↑9
 
-### src/proxym/tools/ (3 files, 1305L, 44 functions)
+### src/proxym/tools/ (3 files, 1307L, 44 functions)
 
-- `executor.py` — 438L, 18 methods, CC↑25
+- `executor.py` — 440L, 18 methods, CC↑27
 - `startup.py` — 221L, 7 methods, CC↑18
 - `__init__.py` — 646L, 19 methods, CC↑10
 
-### src/proxym/tools/adapters/ (14 files, 1106L, 27 functions)
+### src/proxym/tools/adapters/ (14 files, 1131L, 27 functions)
 
 - `_llm_fallback.py` — 388L, 5 methods, CC↑18
-- `_base.py` — 170L, 5 methods, CC↑8
+- `_base.py` — 195L, 5 methods, CC↑12
 - `_shell.py` — 102L, 2 methods, CC↑8
 - `_vscode.py` — 113L, 3 methods, CC↑7
 - `_aider.py` — 48L, 1 methods, CC↑5
@@ -389,9 +389,9 @@
 - **EditableTicketTable** (function, CC=29) ⚠ split
 - **useDashboardData** (function, CC=28) ⚠ split
 - **enrich_project** (function, CC=28) ⚠ split
+- **ToolExecutor** (class, CC̄=5.8)
+  - `_sync_ticket_execution` CC=27 ⚠ split
 - **filter_models** (function, CC=25) ⚠ split
-- **ToolExecutor** (class, CC̄=5.7)
-  - `_sync_ticket_execution` CC=25 ⚠ split
 - **UsersPanel** (function, CC=24) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
 - **cmd_ticket_analyze** (function, CC=23) ⚠ split
@@ -427,6 +427,7 @@
 - **HumanTaskPanelRefactored** (function, CC=15) ⚠ split
 - **BulkAutoFix** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
+- **GitUserIdentityMixin** (class, CC̄=5.1)
 - **Milestone** (class, CC̄=12.0)
 - **Ticket** (class, CC̄=7.5)
 - **Sprint** (class, CC̄=7.0)
@@ -454,7 +455,7 @@
 
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
-| 1 | Split ToolExecutor._sync_ticket_execution (CC=25 → target CC<10) | high | low |
+| 1 | Split ToolExecutor._sync_ticket_execution (CC=27 → target CC<10) | high | low |
 | 2 | Split filter_models (CC=25 → target CC<10) | high | low |
 | 3 | Split enrich_project (CC=28 → target CC<10) | high | low |
 | 4 | Split useDashboardData (CC=28 → target CC<10) | high | low |
@@ -462,8 +463,8 @@
 | 6 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 7 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 | 8 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 9 | Split TicketCard (CC=42 → target CC<10) | high | low |
-| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
+| 9 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
+| 10 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
 
 ## Context for LLM
 

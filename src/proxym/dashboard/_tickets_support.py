@@ -34,10 +34,11 @@ def _resolve_project_dir(
     project_dir: str,
     default_project_dir: Callable[[str | None], str],
 ) -> str:
+    # Priority: explicit > ticket's project > tool's environment > fallback
     return (
         project_dir
-        or (environment_snapshot.get("path") if environment_snapshot else "")
         or default_project_dir(ticket.project_id)
+        or (environment_snapshot.get("path") if environment_snapshot else "")
     )
 
 

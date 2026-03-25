@@ -179,17 +179,23 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
             "message": f"Human task assigned for ticket {ticket.id}",
         }
 
-    environment = get_tool_environment_snapshot(req.tool)
-    project_dir = req.project_dir or (environment.get("path") if environment else "") or _default_project_dir(ticket.project_id)
+    # Idempotency: skip if ticket already has a queued or running job
+    from proxym.tools.executor import ToolExecutor
+    executor = ToolExecutor.get()
+    existing_jobs = executor.get_jobs_for_ticket(req.ticket_id)
+    for ej in existing_jobs:
+        if ej.status.value in ("queued", "running"):
+            return {"job": ej.summary(), "message": f"Job {ej.id} already active for ticket {req.ticket_id}"}
 
-    # Auto-read context files and attach to ticket for prompt building
+    environment = get_tool_environment_snapshot(req.tool)
+    # Priority: explicit request > ticket's project > tool's environment > fallback
+    project_dir = req.project_dir or _default_project_dir(ticket.project_id) or (environment.get("path") if environment else "")
+
     # Get instance from request or environment, and update environment if request specifies one
     if req.instance and environment:
         environment = dict(environment)
         environment["tool_instance_name"] = req.instance
 
-    from proxym.tools.executor import ToolExecutor
-    executor = ToolExecutor.get()
     # Make dispatch self-contained: if the worker isn't running yet, start it
     # before enqueueing so the job doesn't stay queued forever.
     await executor.start()

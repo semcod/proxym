@@ -483,7 +483,7 @@ def resolve_model(model_str: str) -> ModelSpec | None:
     spec = find_model_by_litellm(model_str)
     if spec:
         return spec
-    # Partial id match (e.g. "sonnet-4.6" matches "anthropic/sonnet-4.6")
+    # Partial id match (e.g. "sonnet-4.6" matches "google/gemini-3-flash-preview")
     model_lower = model_str.lower()
     for m in MODELS.values():
         if model_lower in m.id.lower() or model_lower in m.litellm_model.lower():

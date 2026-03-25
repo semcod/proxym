@@ -25,7 +25,7 @@ set -euo pipefail
 # ── Configuration ────────────────────────────────────────────────────────────
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-PROXYM_URL="${PROXYM_URL:-http://localhost:4000}"
+PROXYM_URL="${PROXYM_URL:-${DEFAULT_PROXY_URL:-http://localhost:4000}}"
 PROJECT_DIR="${PROJECT_DIR:-$HOME/projects/todo-app-ts}"
 TOOL="${TOOL:-aider}"
 DRY_RUN=false
@@ -261,7 +261,7 @@ _dispatch_all() {
     sleep 5
     attempts=$((attempts + 1))
     local running
-    running=$($CLI q 2>&1 | grep -c "running\|queued\|pending" || echo 0)
+    running=$($CLI q 2>&1 | grep -cE "\s(running|queued)\s*$" || true)
     if [[ "$running" -eq 0 ]]; then
       break
     fi

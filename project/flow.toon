@@ -138,7 +138,7 @@ TRANSFORMS (fan-out ≥10):
   QuickTaskCreator()                                      fan=27   !! side-effects
   TicketDispatchTable()                                   fan=27   !! side-effects
   ToolHealthPanelRefactored()                             fan=27   !! side-effects
-  ToolHealthPanel()                                       fan=26   !! side-effects
+  dispatch_job(req:DispatchRequest) → dict[str, Any]      fan=26   !! side-effects
   ProjectsPanel() → AnalysisResult                        fan=26   !! side-effects
 
 CONTRACTS:
@@ -559,11 +559,11 @@ DATA_TYPES (by cross-function usage) [911 annotated, 69 inferred / 2209 function
   list[Ticket]         consumed:11  produced:14   !! HUB-TYPE → split interface
   list[str] | None     consumed:20  produced:0    !! HUB-TYPE → split interface
   Path | None          consumed:10  produced:8    !! HUB-TYPE → split interface
-  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   list[dict]           consumed:8   produced:9  
+  VMConfig             consumed:16  produced:1    !! HUB-TYPE → split interface
   dict[str, str]       consumed:6   produced:8  
-  Ticket               consumed:11  produced:3    !! HUB-TYPE → split interface
   dict[str, Any] | None consumed:4   produced:10 
+  Ticket               consumed:11  produced:3    !! HUB-TYPE → split interface
   Request              consumed:12  produced:0    !! HUB-TYPE → split interface
 
   HUB TYPES (consumed ≥10):
@@ -601,9 +601,9 @@ DATA_TYPES (by cross-function usage) [911 annotated, 69 inferred / 2209 function
       - (analyze consumers to suggest sub-interfaces)
 
 SIDE_EFFECTS:
-  IO:        install_voice_deps, main, main, main, web_cmd, config_set, config_get, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
-  Cache:     ct, get, post, put, del, r, stored_list, apiCall, r, _callLLM
-  Mutation:  _make_args, SQLiteNamespaceStore.__init__, UserManager._append_git_sha, UserManager._remember_git_author, UserManager._enqueue_git_object_children, UserManager._apply_pack_delta, UserManager._parse_git_commit_parents, UserManager._collect_git_authors_from_objects, UserManager.__init__, UserManager.list_users
+  IO:        main, install_voice_deps, main, main, web_cmd, config_set, config_get, is_sqlite_database, SQLiteNamespaceStore._open, SQLiteNamespaceStore.load_namespace
+  Cache:     stored_list, ct, get, post, put, del, r, apiCall, r, _callLLM
+  Mutation:  _make_args, SQLiteNamespaceStore.__init__, UserManager.__init__, UserManager.list_users, UserManager._parse_git_log_authors, UserManager._upsert_git_authors, UserManager._save, UserManager._load, GitUserIdentityMixin._append_git_sha, GitUserIdentityMixin._remember_git_author
   Pure:      check_voice_deps, cli, serve, status, models, chat, logs_cmd, providers_cmd, routing_test_cmd, projects_cmd
 
   PIPELINE PURITY:
