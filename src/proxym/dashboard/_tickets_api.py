@@ -237,6 +237,12 @@ async def create_ticket(
         # Auto-dispatch: enqueue job immediately so user doesn't need a second step
         try:
             if tool_def:
+                logger = structlog.get_logger()
+                logger.info("auto_dispatch_debug", 
+                           enqueue_impl=_enqueue_ticket_job_impl,
+                           is_none=_enqueue_ticket_job_impl is None,
+                           tool_def=tool_def,
+                           tool_executor_get=ToolExecutor.get)
                 _, execution = await _enqueue_ticket_job_impl(
                     created,
                     tool_def,

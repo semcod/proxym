@@ -64,6 +64,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Dashboard VM start endpoint no longer tries raw `virsh` subprocess fallback on failure
 - MCP self-server auth bypass (`/mcp/` paths skip bearer token check like `/dashboard/`)
 
+## [0.1.107] - 2026-03-25
+
+### Docs
+- Update examples/multi-project-nlp/NLP_TEST_REPORT.md
+- Update examples/multi-project-nlp/nlp_comprehensive_report.md
+
+### Test
+- Update tests/test_dashboard_integration.py
+- Update tests/test_domain_cqrs.py
+- Update tests/test_nlp_e2e.py
+- Update tests/test_project_e2e.py
+
+### Other
+- Update examples/multi-project-nlp/benchmark.py
+- Update examples/multi-project-nlp/quick_test.sh
+- Update examples/multi-project-nlp/test_nlp_commands.sh
+- Update examples/multi-project-nlp/test_nlp_comprehensive.sh
+- Update examples/orchestrator-test/test_cli.sh
+
 ## [0.1.106] - 2026-03-25
 
 ### Docs

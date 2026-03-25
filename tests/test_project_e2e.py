@@ -39,6 +39,7 @@ def _reset_state():
     import proxym.config as config_mod
     import proxym.api._state as state_mod
     import proxym.dashboard._tickets_api as tickets_mod
+    from proxym.tools.executor import ToolExecutor
     main_mod._router = None
     main_mod._delta_buffer = None
     main_mod._context_payload = ""
@@ -46,6 +47,7 @@ def _reset_state():
     state_mod._delta_buffer = None
     from proxym.dashboard.tickets import TicketManager
     tickets_mod._ticket_mgr = TicketManager()
+    ToolExecutor._instance = None  # Reset executor
     with patch.dict("os.environ", {
         "AI_PROXY_MASTER_KEY": "sk-test-project-e2e",
         "ANTHROPIC_API_KEY": "sk-ant-test",
@@ -59,6 +61,7 @@ def _reset_state():
         config_mod._settings = None
         yield
     tickets_mod._ticket_mgr = None
+    ToolExecutor._instance = None
 
 
 @pytest.fixture
@@ -422,8 +425,31 @@ class TestTaskExecution:
             r = client.get(f"/dashboard/tickets?tool={tool}")
             assert len(r.json()["tickets"]) == 1
 
-    def test_complete_sprint_workflow(self, client):
+    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
+    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
+    def test_complete_sprint_workflow(self, mock_registry_get, mock_executor_get, client):
         """Full sprint lifecycle: create → assign → comment → complete."""
+        # Setup mocks
+        from types import SimpleNamespace
+        
+        def get_tool(name):
+            return SimpleNamespace(name=name)
+        
+        registry = MagicMock()
+        registry.get_tool = get_tool
+        mock_registry_get.return_value = registry
+        
+        executor = MagicMock()
+        executor.start = MagicMock()
+        executor.enqueue.return_value = SimpleNamespace(
+            id="job-sprint-123",
+            status="queued",
+            tool="aider",
+            ticket_id="TKT-test"
+        )
+        executor.get_jobs_for_ticket.return_value = []
+        mock_executor_get.return_value = executor
+        
         sprint = client.post("/dashboard/sprints", json={"name": "Complete Sprint"}).json()
 
         t = client.post("/dashboard/tickets", json={

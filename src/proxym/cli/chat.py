@@ -276,8 +276,240 @@ def _ask_proxym_llm(text: str, proxy_url: str, api_key: str, interactive: bool =
 
 
 def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, interactive: bool = True) -> dict[str, Any]:
-    """Generate CLI command from natural language request using LLM."""
+    """Generate CLI command from natural language request using DSL first, then LLM."""
     from proxym.cli._cli_schema import get_cli_schema_text
+    from proxym.cli.dsl import DSLParser
+
+    # ── STEP 1: Try DSL pattern matching first (no LLM needed) ──────────────────
+    dsl = DSLParser()
+    dsl_cmd = dsl.parse(user_request)
+
+    if dsl_cmd and dsl_cmd.action_type == "command":
+        # Build the equivalent CLI command from DSL match
+        if "ticket" in dsl_cmd.raw_pattern and "create" in dsl_cmd.raw_pattern:
+            task = dsl_cmd.params.get("task", "")
+            project = dsl_cmd.params.get("project", "default")
+            ticket_type = dsl_cmd.params.get("type", "task")
+            priority = dsl_cmd.params.get("priority", "medium")
+
+            cmd_str = f'proxym ticket add "{task}" -p {project} -t aider --priority {priority} --type {ticket_type}'
+            return {
+                "command": cmd_str,
+                "explanation": f"Creates a {priority} priority {ticket_type} ticket: {task}",
+                "confidence": "high",
+                "alternatives": [
+                    f'proxym ticket add "{task}" -p {project}',
+                    "proxym ticket list"
+                ],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "project_register":
+            name = dsl_cmd.params.get("name", "")
+            path = dsl_cmd.params.get("path", "")
+            tool = dsl_cmd.params.get("tool", "aider")
+            cmd_str = f'proxym project add {path} --name {name}'
+            if tool and tool != "aider":
+                cmd_str += f' --default-tool {tool}'
+            return {
+                "command": cmd_str,
+                "explanation": f"Registers project '{name}' at {path}" + (f" with tool {tool}" if tool else ""),
+                "confidence": "high",
+                "alternatives": ["proxym project list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "project_remove":
+            name = dsl_cmd.params.get("project_name", "")
+            return {
+                "command": f'proxym project remove {name}',
+                "explanation": f"Removes project '{name}'",
+                "confidence": "high",
+                "alternatives": ["proxym project list"],
+                "dangerous": True
+            }
+
+        elif dsl_cmd.raw_pattern == "sprint_create":
+            name = dsl_cmd.params.get("name", "")
+            goal = dsl_cmd.params.get("goal", "")
+            cmd_str = f'proxym sprint create --name "{name}"'
+            if goal:
+                cmd_str += f' --goal "{goal}"'
+            return {
+                "command": cmd_str,
+                "explanation": f"Creates sprint '{name}'" + (f" with goal: {goal}" if goal else ""),
+                "confidence": "high",
+                "alternatives": ["proxym sprint list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "sprint_start":
+            name = dsl_cmd.params.get("sprint_name", "")
+            return {
+                "command": f'proxym sprint start "{name}"',
+                "explanation": f"Starts sprint '{name}'",
+                "confidence": "high",
+                "alternatives": ["proxym sprint list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "sprint_close":
+            name = dsl_cmd.params.get("sprint_name", "")
+            return {
+                "command": f'proxym sprint close "{name}"',
+                "explanation": f"Closes sprint '{name}'",
+                "confidence": "high",
+                "alternatives": ["proxym sprint list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "sprint_add_ticket":
+            ticket_id = dsl_cmd.params.get("ticket_id", "")
+            sprint_name = dsl_cmd.params.get("sprint_name", "")
+            return {
+                "command": f'proxym sprint add-ticket "{ticket_id}" --sprint "{sprint_name}"',
+                "explanation": f"Adds ticket {ticket_id} to sprint {sprint_name}",
+                "confidence": "high",
+                "alternatives": ["proxym sprint list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "ticket_assign":
+            ticket_id = dsl_cmd.params.get("ticket_id", "")
+            tool = dsl_cmd.params.get("tool", "aider")
+            model = dsl_cmd.params.get("model", "smart")
+            if ticket_id.lower() == "all":
+                return {
+                    "command": None,
+                    "explanation": "Dispatch 'all' requires project context. Use 'dispatch all tickets for <project>' instead.",
+                    "confidence": "low",
+                    "alternatives": ["proxym tools dispatch --all -p <project>"],
+                    "dangerous": False
+                }
+            cmd_str = f'proxym dispatch {ticket_id}'
+            if tool:
+                cmd_str += f' --tool {tool}'
+            if model and model != "smart":
+                cmd_str += f' --model {model}'
+            return {
+                "command": cmd_str,
+                "explanation": f"Dispatches ticket {ticket_id}" + (f" using {tool}" if tool else ""),
+                "confidence": "high",
+                "alternatives": ["proxym ticket list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "batch_tickets":
+            project = dsl_cmd.params.get("project", "")
+            return {
+                "command": f'proxym tools dispatch --all -p {project}',
+                "explanation": f"Dispatches all tickets for project '{project}'",
+                "confidence": "high",
+                "alternatives": ["proxym ticket list -p {project}"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "ticket_close":
+            ticket_id = dsl_cmd.params.get("ticket_id", "")
+            return {
+                "command": f'proxym ticket close {ticket_id}',
+                "explanation": f"Closes ticket {ticket_id}",
+                "confidence": "high",
+                "alternatives": ["proxym ticket list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "ticket_update":
+            ticket_id = dsl_cmd.params.get("ticket_id", "")
+            priority = dsl_cmd.params.get("priority", "")
+            return {
+                "command": f'proxym ticket update {ticket_id} --priority {priority}',
+                "explanation": f"Updates ticket {ticket_id} priority to {priority}",
+                "confidence": "high",
+                "alternatives": ["proxym ticket show {ticket_id}"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "run_workflow":
+            task = dsl_cmd.params.get("task", "")
+            project = dsl_cmd.params.get("project", "")
+            return {
+                "command": f'proxym run "{task}" --on {project}',
+                "explanation": f"Runs task '{task}' on project '{project}'",
+                "confidence": "high",
+                "alternatives": ["proxym ticket list -p {project}"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "vm_create":
+            tool = dsl_cmd.params.get("tool", "")
+            project = dsl_cmd.params.get("project", "")
+            return {
+                "command": f'proxym vm create --tool {tool} --project {project}',
+                "explanation": f"Creates VM with {tool} for project {project}",
+                "confidence": "high",
+                "alternatives": ["proxym vm list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern in ("vm_start", "vm_stop", "vm_restart", "vm_delete"):
+            vm_id = dsl_cmd.params.get("vm_id", "")
+            action = dsl_cmd.raw_pattern.replace("vm_", "")
+            return {
+                "command": f'proxym vm {action} {vm_id}',
+                "explanation": f"{action.capitalize()}s VM {vm_id}",
+                "confidence": "high",
+                "alternatives": ["proxym vm list"],
+                "dangerous": action in ("delete", "stop")
+            }
+
+        elif dsl_cmd.raw_pattern == "vm_snapshot":
+            vm_id = dsl_cmd.params.get("vm_id", "")
+            name = dsl_cmd.params.get("name", "")
+            cmd_str = f'proxym vm snapshot {vm_id}'
+            if name:
+                cmd_str += f' --name "{name}"'
+            return {
+                "command": cmd_str,
+                "explanation": f"Creates snapshot of VM {vm_id}" + (f" named '{name}'" if name else ""),
+                "confidence": "high",
+                "alternatives": ["proxym vm list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "vm_restore":
+            vm_id = dsl_cmd.params.get("vm_id", "")
+            name = dsl_cmd.params.get("name", "")
+            return {
+                "command": f'proxym vm restore {vm_id} --snapshot "{name}"',
+                "explanation": f"Restores VM {vm_id} from snapshot '{name}'",
+                "confidence": "high",
+                "alternatives": ["proxym vm list"],
+                "dangerous": True
+            }
+
+        elif dsl_cmd.raw_pattern == "switch_project":
+            vm_id = dsl_cmd.params.get("vm_id", "")
+            project = dsl_cmd.params.get("project", "")
+            return {
+                "command": f'proxym vm switch-project {vm_id} --project {project}',
+                "explanation": f"Switches VM {vm_id} to project {project}",
+                "confidence": "high",
+                "alternatives": ["proxym vm list"],
+                "dangerous": False
+            }
+
+        elif dsl_cmd.raw_pattern == "add_account":
+            provider = dsl_cmd.params.get("provider", "")
+            return {
+                "command": f'proxym accounts add --provider {provider}',
+                "explanation": f"Adds {provider} account (interactive prompt for key)",
+                "confidence": "high",
+                "alternatives": ["proxym accounts list"],
+                "dangerous": False
+            }
+
+    # ── STEP 2: Fall back to LLM if no DSL pattern matched ─────────────────────
 
     # Check if API key is valid
     is_key_valid = api_key and api_key != "your-api-key-here" and len(api_key) >= 10
@@ -362,7 +594,12 @@ Response:"""
                 "command": None,
                 "explanation": "Cannot generate command: Invalid API key for LLM.",
                 "confidence": "low",
-                "alternatives": [],
+                "alternatives": [
+                    "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                    "proxym ticket list",
+                    "proxym project list",
+                    "proxym board"
+                ],
                 "dangerous": False,
                 "error": "auth_error"
             }
@@ -372,7 +609,12 @@ Response:"""
                 "command": None,
                 "explanation": f"LLM service unavailable (status {r.status_code}). Try again later.",
                 "confidence": "low",
-                "alternatives": [],
+                "alternatives": [
+                    "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                    "proxym ticket list",
+                    "proxym project list",
+                    "proxym board"
+                ],
                 "dangerous": False,
                 "error": "service_error"
             }
@@ -388,7 +630,12 @@ Response:"""
                     "command": None,
                     "explanation": f"LLM error: {message[:100]}",
                     "confidence": "low",
-                    "alternatives": [],
+                    "alternatives": [
+                        "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                        "proxym ticket list",
+                        "proxym project list",
+                        "proxym board"
+                    ],
                     "dangerous": False,
                     "error": "llm_error"
                 }
@@ -427,7 +674,12 @@ Response:"""
             "command": None,
             "explanation": "Request timed out. LLM service may be slow or unavailable.",
             "confidence": "low",
-            "alternatives": [],
+            "alternatives": [
+                "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                "proxym ticket list",
+                "proxym project list",
+                "proxym board"
+            ],
             "dangerous": False,
             "error": "timeout"
         }
@@ -437,7 +689,12 @@ Response:"""
             "command": None,
             "explanation": f"Error generating command: {exc}",
             "confidence": "low",
-            "alternatives": [],
+            "alternatives": [
+                "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                "proxym ticket list",
+                "proxym project list",
+                "proxym board"
+            ],
             "dangerous": False,
             "error": "exception"
         }

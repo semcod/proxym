@@ -148,9 +148,15 @@ class TestCQRSBus:
         projects = r.json()
         assert isinstance(projects, list)
 
+    @pytest.mark.slow
     def test_list_projects_seeds_active_workspace(self, client, monkeypatch, tmp_path):
         """GET /dashboard/projects should include the active workspace even when registry is empty."""
         from proxym.dashboard import _projects_api as projects_api
+        from proxym.projects import ProjectRegistry
+
+        # Reset ProjectRegistry singleton completely
+        ProjectRegistry._instance = None
+        projects_api._registry = None
 
         workspace_root = tmp_path / "reduplikacja"
         workspace_root.mkdir()
@@ -172,6 +178,9 @@ class TestCQRSBus:
             "get_settings",
             lambda: SimpleNamespace(projects_root=str(tmp_path / "missing-projects-root")),
         )
+        # Reset registry singleton to force re-initialization with patched __file__
+        projects_api._registry = None
+        ProjectRegistry._instance = None
 
         r = client.get("/dashboard/projects")
         assert r.status_code == 200

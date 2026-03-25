@@ -122,4 +122,21 @@ async def budget_status():
     }
 
 
+@router.get("/api/v1/cli/schema")
+async def cli_schema():
+    """Return CLI schema for command discovery and auto-completion.
+    
+    Used by:
+    - proxym chat --cli-mode for NLP command generation
+    - Dashboard for command palette
+    - External tools for integration
+    """
+    from proxym.cli._cli_schema import generate_cli_schema
+    from proxym.ctl import cli
+    
+    schema = generate_cli_schema(cli)
+    schema["_source"] = "api"
+    return schema
+
+
 ## /v1/context/stats is served by context_api.py router
