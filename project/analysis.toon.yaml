@@ -1,11 +1,11 @@
 format: toon-v2-yaml
 timestamp: '2026-03-25'
 header:
-  files: 298
-  lines: 48028
-  functions: 2461
+  files: 300
+  lines: 48843
+  functions: 2491
   avg_cc: 4.6
-  critical_count: 125
+  critical_count: 126
   duplicates: 0
   cycles: 0
 health:
@@ -32,13 +32,13 @@ health:
     message: cmd_ticket_analyze CC=23 (limit:15)
   - severity: yellow
     code: CC
-    message: _ask_proxym_llm CC=17 (limit:15)
+    message: _ask_proxym_llm CC=21 (limit:15)
   - severity: yellow
     code: CC
     message: _generate_cli_command CC=50 (limit:15)
   - severity: yellow
     code: CC
-    message: cmd_chat CC=22 (limit:15)
+    message: cmd_chat CC=23 (limit:15)
   - severity: yellow
     code: CC
     message: filter_models CC=25 (limit:15)
@@ -48,9 +48,6 @@ health:
   - severity: yellow
     code: CC
     message: all_events CC=16 (limit:15)
-  - severity: yellow
-    code: CC
-    message: enrich_project CC=28 (limit:15)
   - severity: yellow
     code: CC
     message: ticket_list CC=15 (limit:15)
@@ -72,6 +69,9 @@ health:
   - severity: yellow
     code: CC
     message: _follow_job CC=18 (limit:15)
+  - severity: yellow
+    code: CC
+    message: do_cmd CC=26 (limit:15)
 refactor:
   steps:
   - action: split_module

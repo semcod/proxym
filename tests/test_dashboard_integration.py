@@ -19,10 +19,7 @@ from proxym.main import app
 
 
 def _get_master_key() -> str:
-    """Extract the actual master_key from the app's AuthMiddleware."""
-    for mw in app.user_middleware:
-        if hasattr(mw, 'kwargs') and 'master_key' in mw.kwargs:
-            return mw.kwargs['master_key']
+    """Extract the actual master_key from current settings."""
     from proxym.config import get_settings
     return get_settings().master_key
 

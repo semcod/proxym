@@ -2,11 +2,11 @@ format: map-toon-yaml
 project: proxy
 timestamp: '2026-03-25'
 stats:
-  files: 297
-  lines: 48004
-  functions: 2374
+  files: 299
+  lines: 48818
+  functions: 2404
   languages:
-    python: 204
+    python: 206
     javascript: 85
     shell: 8
 modules:
@@ -2182,6 +2182,57 @@ modules:
     - timeout
     - dry_run
     returns: null
+- path: src/proxym/cli/_groups/doctor_ctl.py
+  lines: 506
+  imports: []
+  exports:
+  - type: class
+    name: CheckResult
+  - type: class
+    name: SystemDoctor
+  - type: function
+    name: cmd_doctor
+  classes:
+  - name: CheckResult
+    bases:
+    - NamedTuple
+    methods: []
+  - name: SystemDoctor
+    bases: []
+    methods:
+    - name: __init__
+      arity: 0
+    - name: _load_env
+      arity: 0
+    - name: run_all_checks
+      arity: 0
+    - name: _check_env_file
+      arity: 0
+    - name: _check_required_config
+      arity: 0
+    - name: _check_llm_providers
+      arity: 0
+    - name: _check_proxy_server
+      arity: 0
+    - name: _check_llm_backend
+      arity: 0
+    - name: _check_docker
+      arity: 0
+    - name: _check_data_directory
+      arity: 0
+    - name: _check_git_repository
+      arity: 0
+    - name: _check_node_version
+      arity: 0
+    - name: _check_python_deps
+      arity: 0
+    - name: print_report
+      arity: 0
+  functions:
+  - name: cmd_doctor
+    args:
+    - args
+    returns: null
 - path: src/proxym/cli/_groups/external_ctl.py
   lines: 594
   imports: []
@@ -2925,7 +2976,7 @@ modules:
     - args
     returns: null
 - path: src/proxym/cli/chat.py
-  lines: 911
+  lines: 948
   imports: []
   exports:
   - type: function
@@ -3059,6 +3110,68 @@ modules:
   - name: _print_help
     args:
     - dsl
+    returns: null
+- path: src/proxym/cli/config_validate.py
+  lines: 271
+  imports: []
+  exports:
+  - type: class
+    name: ConfigIssue
+  - type: class
+    name: ConfigValidator
+  - type: function
+    name: prompt_user_for_fix
+  - type: function
+    name: _run_auto_fix
+  - type: function
+    name: validate_before_llm
+  - type: function
+    name: check_config_or_exit
+  classes:
+  - name: ConfigIssue
+    bases:
+    - NamedTuple
+    methods: []
+  - name: ConfigValidator
+    bases: []
+    methods:
+    - name: __init__
+      arity: 1
+    - name: load_env
+      arity: 0
+    - name: validate
+      arity: 0
+    - name: _check_required_keys
+      arity: 0
+    - name: _check_llm_providers
+      arity: 0
+    - name: _check_proxy_url
+      arity: 0
+    - name: _check_ollama
+      arity: 0
+    - name: _check_master_key_format
+      arity: 0
+    - name: has_errors
+      arity: 0
+    - name: has_warnings
+      arity: 0
+    - name: print_report
+      arity: 0
+  functions:
+  - name: prompt_user_for_fix
+    args:
+    - issues
+    returns: null
+  - name: _run_auto_fix
+    args:
+    - issues
+    returns: null
+  - name: validate_before_llm
+    args:
+    - interactive
+    returns: null
+  - name: check_config_or_exit
+    args: []
     returns: null
 - path: src/proxym/cli/context.py
   lines: 89
