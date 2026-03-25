@@ -187,7 +187,143 @@ def _run_doctor_checks() -> list[CheckResult]:
         checks.append(CheckResult("Git repository", "warning", "Not a git repo - dashboard git sync won't work",
             "Initialize: git init && git add . && git commit -m 'initial'"))
     else:
-        checks.append(CheckResult("Git repository", "ok", "Repository present"))
+        # Check for commits
+        try:
+            result = subprocess.run(
+                ["git", "log", "--oneline", "-1"],
+                capture_output=True,
+                text=True,
+                timeout=2
+            )
+            if result.returncode == 0 and result.stdout.strip():
+                checks.append(CheckResult("Git repository", "ok", "Repository with commits"))
+            else:
+                checks.append(CheckResult("Git repository", "warning", "Git initialized but no commits",
+                    "Create initial commit: git add . && git commit -m 'initial'"))
+        except Exception:
+            checks.append(CheckResult("Git repository", "ok", "Repository present"))
+    
+    # Check Docker
+    try:
+        result = subprocess.run(
+            ["docker", "version", "--format", "{{.Server.Version}}"],
+            capture_output=True,
+            text=True,
+            timeout=3
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            version = result.stdout.strip()
+            checks.append(CheckResult("Docker", "ok", f"Docker v{version}"))
+        else:
+            checks.append(CheckResult("Docker", "warning", "Docker installed but daemon not running",
+                "Start Docker: sudo systemctl start docker or launch Docker Desktop"))
+    except FileNotFoundError:
+        checks.append(CheckResult("Docker", "info", "Not installed (optional)",
+            "Install Docker for containerized tools"))
+    except Exception as e:
+        checks.append(CheckResult("Docker", "warning", f"Docker check failed: {e}"))
+    
+    # Check Node.js (for dashboard dev)
+    try:
+        result = subprocess.run(
+            ["node", "--version"],
+            capture_output=True,
+            text=True,
+            timeout=2
+        )
+        if result.returncode == 0:
+            version = result.stdout.strip().lstrip('v')
+            major = int(version.split('.')[0])
+            if major >= 18:
+                checks.append(CheckResult("Node.js", "ok", f"v{version}"))
+            else:
+                checks.append(CheckResult("Node.js", "warning", f"v{version} (recommended: v18+)",
+                    "Upgrade: nvm install 20"))
+        else:
+            checks.append(CheckResult("Node.js", "info", "Not installed (optional for dashboard dev)"))
+    except FileNotFoundError:
+        checks.append(CheckResult("Node.js", "info", "Not installed (optional)"))
+    except Exception as e:
+        checks.append(CheckResult("Node.js", "warning", f"Check failed: {e}"))
+    
+    # Check Python dependencies
+    try:
+        import proxym
+        checks.append(CheckResult("Python packages", "ok", "proxym importable"))
+    except ImportError as e:
+        checks.append(CheckResult("Python packages", "error", f"Cannot import proxym: {e}",
+            "Install: pip install -e ."))
+    
+    # Check Ollama if configured
+    ollama_url = env_vars.get("OLLAMA_BASE_URL", "")
+    if ollama_url:
+        try:
+            r = httpx.get(f"{ollama_url}/api/tags", timeout=3)
+            if r.status_code == 200:
+                models = r.json().get("models", [])
+                checks.append(CheckResult("Ollama", "ok", f"Running with {len(models)} models"))
+            else:
+                checks.append(CheckResult("Ollama", "warning", f"Ollama returned HTTP {r.status_code}",
+                    "Check Ollama service"))
+        except Exception as e:
+            checks.append(CheckResult("Ollama", "warning", f"Not reachable: {e}",
+                "Start Ollama or check OLLAMA_BASE_URL"))
+    
+    # Check LLM backend connectivity (if server running and key available)
+    proxy_running = any(c.name == "Proxy server" and c.status == "ok" for c in checks)
+    master_key = env_vars.get("AI_PROXY_MASTER_KEY", "")
+    
+    if proxy_running and master_key:
+        try:
+            r = httpx.post(
+                f"{proxy_url}/v1/chat/completions",
+                headers={"Authorization": f"Bearer {master_key}", "Content-Type": "application/json"},
+                json={
+                    "model": "cheap",
+                    "messages": [{"role": "user", "content": "hi"}],
+                    "max_tokens": 5
+                },
+                timeout=10
+            )
+            if r.status_code == 200:
+                checks.append(CheckResult("LLM backend", "ok", "LLM API responding"))
+            elif r.status_code == 401:
+                checks.append(CheckResult("LLM backend", "error", "Authentication failed - invalid master key",
+                    "Check AI_PROXY_MASTER_KEY or regenerate: proxym keys generate"))
+            elif r.status_code == 429:
+                checks.append(CheckResult("LLM backend", "warning", "Rate limited by provider",
+                    "Wait and retry, or check provider quotas"))
+            else:
+                error = r.json().get("error", {}).get("message", f"HTTP {r.status_code}")
+                checks.append(CheckResult("LLM backend", "error", f"LLM error: {error}",
+                    "Check LLM provider API key configuration"))
+        except httpx.ConnectError:
+            checks.append(CheckResult("LLM backend", "error", "Cannot connect to LLM backend",
+                "Check proxy server and AI_PROXY_URL"))
+        except Exception as e:
+            checks.append(CheckResult("LLM backend", "warning", f"Test failed: {e}"))
+    elif not proxy_running:
+        checks.append(CheckResult("LLM backend", "info", "Skipped - proxy server not running",
+            "Start server to test LLM: proxym serve"))
+    else:
+        checks.append(CheckResult("LLM backend", "info", "Skipped - no master key",
+            "Add AI_PROXY_MASTER_KEY to test LLM"))
+    
+    # Check SQLite/database
+    try:
+        import sqlite3
+        data_dir = Path("data")
+        if data_dir.exists():
+            db_files = list(data_dir.glob("*.sqlite")) + list(data_dir.glob("*.db"))
+            if db_files:
+                checks.append(CheckResult("Database", "ok", f"SQLite DB found ({len(db_files)} file(s))"))
+            else:
+                checks.append(CheckResult("Database", "info", "No SQLite DB yet (will be created on first use)"))
+        else:
+            checks.append(CheckResult("Database", "warning", "Data directory missing",
+                "Create: mkdir data"))
+    except Exception as e:
+        checks.append(CheckResult("Database", "warning", f"SQLite check failed: {e}"))
     
     return checks
 

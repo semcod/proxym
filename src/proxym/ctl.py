@@ -197,6 +197,7 @@ from proxym.cli._groups.tools_ctl import tools             # noqa: E402
 from proxym.cli._groups.keys_ctl import keys               # noqa: E402
 from proxym.cli._groups.do_ctl import do_cmd               # noqa: E402
 from proxym.cli._groups.multi_ctl import compare_cmd, batch_cmd  # noqa: E402
+from proxym.cli._groups.diagnostics_ctl import doctor_cmd  # noqa: E402
 
 cli.add_command(accounts)
 cli.add_command(vm)
@@ -214,6 +215,7 @@ cli.add_command(keys)
 cli.add_command(do_cmd)
 cli.add_command(compare_cmd)
 cli.add_command(batch_cmd)
+cli.add_command(doctor_cmd)
 
 
 # ── Convenience aliases ──────────────────────────────────────
