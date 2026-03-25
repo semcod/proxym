@@ -11,8 +11,8 @@ from typing import Any
 
 import structlog
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
 
+from proxym.dashboard._users_api_models import CreateUserRequest, UpdateUserRequest
 from proxym.dashboard.users import User, UserManager
 
 logger = structlog.get_logger()
@@ -23,22 +23,6 @@ from proxym.dashboard.utils._emit_event import emit_event as _emit_event
 
 
 # ── Request models ────────────────────────────────────────
-
-class CreateUserRequest(BaseModel):
-    name: str = Field(..., description="User display name")
-    email: str = Field(..., description="User email address")
-    username: str = Field("", description="Username/login")
-    role: str = Field("developer", description="User role: admin, developer, viewer")
-    is_default: bool = Field(False, description="Set as default/delegated user")
-
-
-class UpdateUserRequest(BaseModel):
-    name: str | None = Field(None, description="User display name")
-    email: str | None = Field(None, description="User email address")
-    username: str | None = Field(None, description="Username/login")
-    role: str | None = Field(None, description="User role")
-    is_default: bool | None = Field(None, description="Set as default user")
-    is_active: bool | None = Field(None, description="Active status")
 
 
 # ── Singleton helper ─────────────────────────────────────

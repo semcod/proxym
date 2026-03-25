@@ -1,7 +1,7 @@
 <!-- code2docs:start --># proxy
 
 ![version](https://img.shields.io/badge/version-0.1.0-blue) ![python](https://img.shields.io/badge/python-%3E%3D3.11-blue) ![coverage](https://img.shields.io/badge/coverage-unknown-lightgrey) ![functions](https://img.shields.io/badge/functions-2144-green)
-> **2144** functions | **218** classes | **269** files | CC̄ = 4.7
+> **2144** functions | **219** classes | **271** files | CC̄ = 4.7
 
 > Auto-generated project documentation from source code analysis.
 
@@ -152,7 +152,7 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 
 ```
 proxy/
-    ├── seed_sprint8        ├── advanced_usage    ├── proxym-voice-chat    ├── fix_corrupted_db    ├── proxym/        ├── ctl        ├── quickstart        ├── storage            ├── users            ├── _tickets_support        ├── config            ├── _events_sse        ├── dashboard/            ├── _projects_api            ├── _users_api            ├── _system            ├── _costs            ├── _users_models            ├── _tickets_api            ├── _shared            ├── _setup_api            ├── _environments_api            ├── _accounts        ├── projects/        ├── cache/        ├── middleware/            ├── startup        ├── tools/            ├── _tickets_models            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── _vms            ├── _project            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── _state            ├── system            ├── browser            ├── observability            ├── diagnostics            ├── vms        ├── cli/            ├── context            ├── executor            ├── chat            ├── _client            ├── voice            ├── tickets            ├── smart_defaults            ├── tts            ├── dsl            ├── vscode            ├── accounts            ├── _lifecycle        ├── providers/            ├── bus        ├── domain/        ├── accounts/        ├── utils/            ├── get_settings            ├── messages            ├── _helpers            ├── setup        ├── mcp/            ├── registry            ├── _tools_accounts            ├── client            ├── router            ├── _tools_system            ├── _tools_tickets            ├── self_server            ├── _tools_vallm            ├── _tools_vm            ├── events        ├── observability/            ├── health_events            ├── watchdog        ├── context/            ├── repair_agent            ├── detector            ├── _context            ├── tool_selector            ├── session            ├── _diag_proxy            ├── _diag_common            ├── voice_actions            ├── completions            ├── strategy            ├── _diag_roo        ├── router/            ├── system            ├── observability_api            ├── vscode_api        ├── api/            ├── _diag_agent            ├── diagnostics            ├── _diag_vscode            ├── _diag_providers            ├── console            ├── _pipeline            ├── _state            ├── context_api            ├── frontend            ├── client        ├── watch/                ├── setup_commands            ├── commands/                ├── user_commands                ├── task_commands                ├── project_commands            ├── handlers/                ├── task_handler                ├── setup_handler                ├── user_handler            ├── queries/                ├── project_queries                ├── user_queries                ├── setup_queries                ├── cmd_sessions_list                ├── project_handler                ├── diagnostics_ctl            ├── _groups/                ├── tickets_ctl                ├── accounts_ctl                ├── context_ctl                ├── projects_ctl                ├── observability_ctl                ├── tools_ctl                ├── _shared                ├── vscode_ctl                ├── browser_ctl                ├── detect_chrome_profiles            ├── profiles/                ├── vms_ctl                ├── _claude_code                ├── _human                ├── _llm_cli                ├── do_ctl                ├── _plandex                ├── _result                ├── _llm_fallback                ├── _codex                ├── _vscode            ├── adapters/                ├── _goose                ├── _aider                ├── _interpreter                ├── _shell            ├── tickets/                ├── _base                ├── _models                ├── _helpers                ├── _providers                ├── TicketManagerRefactored            ├── tools/                ├── _manager                ├── HealthCheckerRefactored                ├── _dispatch                ├── _lifecycle                ├── _health                ├── _registry            ├── utils/                ├── delete_milestone                ├── _delete_item                ├── _emit_event                ├── delete_ticket                ├── utils/                    ├── _aider_install_fix                    ├── start_executor                    ├── delete_ticket                ├── _autofix            ├── types            ├── commands        ├── templates/            ├── format            ├── store        ├── proxym_tools            ├── api    ├── dashboard-sse-service                ├── formatters    ├── proxym-dashboard            ├── panel                ├── useDashboardData                ├── voice                ├── diagnostics                ├── voice_engine                ├── logs                ├── human                ├── vms                ├── ui                ├── tasks                ├── tools                ├── overview                ├── models                ├── tickets                ├── _queue                ├── home                ├── voice_schemas                ├── system                ├── environments                ├── users                ├── layout                ├── accounts                ├── projects                    ├── TicketFilters                    ├── TicketList                    ├── BulkOperations                    ├── TicketStats                    ├── TicketsPanelRefactored                    ├── DiagExtensions                    ├── DiagConfig                    ├── helpers                    ├── DiagAgent                    ├── DiagInfrastructure                    ├── DiagnosticActions                    ├── DispatchTableHeader                ├── setup                    ├── ProjectInfoResolver                    ├── ToolsPanelRefactored                    ├── ToolsJobQueue                    ├── TicketDispatchTableRefactored                    ├── TicketStatusBadges                    ├── DispatchTableRow                    ├── ToolsDispatch                    ├── ProviderConfigPanel                    ├── ToolsRegistry                    ├── ToolHealthCard                    ├── DispatchActions                    ├── BulkAutoFix                    ├── ToolAvailabilityAlert                    ├── ToolHealthDisplay                    ├── TasksBoard                    ├── TasksList                    ├── TasksTable                    ├── TasksViewControls                    ├── ToolHealthPanelRefactored                    ├── TasksRecentJobs                    ├── HumanTaskTable                    ├── HumanTaskList                    ├── HumanTaskBoard                    ├── HumanJobsList                    ├── HumanViewControls                    ├── HumanTaskStats                    ├── HumanTaskPanelRefactored                    ├── TasksPanelRefactored                    ├── TicketConstants                    ├── TableExport                    ├── RecentJobsList                    ├── ViewControls├── project    ├── cli_shell_scenario    ├── jetson-entrypoint    ├── evaluate_llm_work    ├── setup    ├── check_dashboard    ├── proxym-voice-server    ├── validate_system        ├── run        ├── entrypoint        ├── run                    ├── EditableTicketTable        ├── verify        ├── main```
+    ├── fix_corrupted_db        ├── advanced_usage        ├── quickstart    ├── proxym-voice-chat    ├── proxym/    ├── seed_sprint8        ├── storage        ├── ctl            ├── users            ├── _users_git_support            ├── _tickets_support        ├── config            ├── _events_sse            ├── _users_api_models        ├── dashboard/            ├── _setup_api            ├── _users_api            ├── _system            ├── _projects_api            ├── _users_models            ├── _costs            ├── _shared            ├── _environments_api            ├── _accounts            ├── _tickets_api        ├── projects/        ├── cache/        ├── middleware/            ├── startup            ├── _tickets_models        ├── tools/            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── _vms            ├── _project            ├── clonebox_adapter            ├── _config            ├── _orchestrator            ├── _state            ├── system            ├── browser            ├── observability            ├── diagnostics            ├── vms        ├── cli/            ├── context            ├── tickets            ├── _lifecycle            ├── _client            ├── voice            ├── chat            ├── smart_defaults            ├── tts            ├── dsl            ├── vscode            ├── accounts        ├── providers/            ├── bus        ├── accounts/        ├── domain/            ├── events        ├── utils/            ├── get_settings            ├── setup            ├── _helpers            ├── messages        ├── mcp/            ├── executor            ├── registry            ├── client            ├── _tools_accounts            ├── router            ├── _tools_system            ├── self_server            ├── _tools_tickets            ├── _tools_vm            ├── _tools_vallm            ├── health_events            ├── watchdog            ├── repair_agent        ├── context/        ├── observability/            ├── _context            ├── tool_selector            ├── detector            ├── session            ├── _diag_proxy            ├── _diag_common            ├── voice_actions            ├── strategy        ├── router/            ├── _diag_roo            ├── completions            ├── system            ├── observability_api            ├── vscode_api        ├── api/            ├── _diag_agent            ├── diagnostics            ├── _diag_vscode            ├── console            ├── _diag_providers            ├── _pipeline            ├── context_api            ├── frontend            ├── _state            ├── client        ├── watch/                ├── setup_commands            ├── commands/                ├── user_commands                ├── task_commands                ├── project_commands            ├── handlers/                ├── task_handler                ├── setup_handler            ├── queries/                ├── project_queries                ├── user_queries                ├── user_handler                ├── setup_queries                ├── cmd_sessions_list                ├── project_handler                ├── diagnostics_ctl            ├── _groups/                ├── tickets_ctl                ├── accounts_ctl                ├── context_ctl                ├── projects_ctl                ├── observability_ctl                ├── tools_ctl                ├── _shared                ├── vscode_ctl                ├── vms_ctl                ├── detect_chrome_profiles                ├── browser_ctl            ├── profiles/                ├── _claude_code                ├── _human                ├── _llm_cli                ├── _plandex                ├── do_ctl                ├── _result                ├── _codex            ├── adapters/                ├── _llm_fallback                ├── _aider                ├── _goose                ├── _interpreter                ├── _shell                ├── _vscode            ├── tickets/                ├── _base                ├── _manager                ├── _helpers                ├── TicketManagerRefactored            ├── tools/                ├── _models                ├── _providers                ├── _queue                ├── _health                ├── _lifecycle                ├── _registry                ├── HealthCheckerRefactored            ├── utils/                ├── delete_milestone                ├── _delete_item                ├── _emit_event                ├── delete_ticket                ├── utils/                    ├── _aider_install_fix                    ├── start_executor                ├── _autofix                    ├── delete_ticket            ├── types            ├── commands        ├── templates/            ├── format        ├── proxym_tools            ├── store            ├── api    ├── dashboard-sse-service                ├── formatters    ├── proxym-dashboard            ├── panel                ├── voice                ├── useDashboardData                ├── diagnostics                ├── voice_engine                ├── logs                ├── human                ├── vms                ├── ui                ├── tasks                ├── tools                ├── overview                ├── models                ├── tickets                ├── home                ├── projects                ├── voice_schemas                ├── system                ├── users                ├── environments                ├── accounts                ├── layout                    ├── TicketFilters                    ├── BulkOperations                    ├── TicketList                ├── setup                    ├── TicketStats                    ├── TicketsPanelRefactored                    ├── DiagConfig                    ├── helpers                    ├── DiagExtensions                    ├── DiagInfrastructure                    ├── DiagAgent                    ├── DiagnosticActions                    ├── DispatchTableHeader                    ├── ProjectInfoResolver                    ├── ToolsJobQueue                    ├── ToolsPanelRefactored                    ├── TicketDispatchTableRefactored                    ├── DispatchTableRow                    ├── TicketStatusBadges                    ├── ToolsDispatch                    ├── ProviderConfigPanel                    ├── ToolsRegistry                    ├── ToolHealthCard                    ├── DispatchActions                    ├── BulkAutoFix                    ├── ToolAvailabilityAlert                    ├── ToolHealthDisplay                    ├── ToolHealthPanelRefactored                    ├── TasksBoard                    ├── TasksList                    ├── TasksTable                    ├── TasksViewControls                    ├── TasksRecentJobs                    ├── HumanTaskBoard                    ├── HumanTaskTable                    ├── HumanTaskList                    ├── TasksPanelRefactored                    ├── HumanJobsList                    ├── HumanViewControls                    ├── HumanTaskStats                    ├── HumanTaskPanelRefactored                    ├── TicketConstants                    ├── RecentJobsList                    ├── TableExport                    ├── ViewControls├── project    ├── cli_shell_scenario    ├── jetson-entrypoint    ├── evaluate_llm_work    ├── setup    ├── validate_system    ├── check_dashboard    ├── proxym-voice-server                    ├── EditableTicketTable        ├── entrypoint        ├── run        ├── verify        ├── run                ├── _dispatch        ├── main```
 
 ## API Overview
 
@@ -160,15 +160,16 @@ proxy/
 
 - **`SQLiteNamespaceStore`** — —
 - **`UserManager`** — In-memory user store with SQLite persistence and git integration.
+- **`GitUserIdentityMixin`** — Git identity and repository discovery helpers for UserManager.
 - **`Settings`** — All settings with sensible defaults. Override via env vars or .env file.
+- **`CreateUserRequest`** — —
+- **`UpdateUserRequest`** — —
+- **`ToggleSetupStepReq`** — —
 - **`AddProjectReq`** — Dodaj projekt — jedno z: path, git_url, ssh.
 - **`UpdateProjectReq`** — —
 - **`ScanReq`** — —
-- **`CreateUserRequest`** — —
-- **`UpdateUserRequest`** — —
 - **`UserRole`** — User roles in the system.
 - **`User`** — A user in the system, identified by git configuration.
-- **`ToggleSetupStepReq`** — —
 - **`EnvironmentKind`** — —
 - **`Environment`** — —
 - **`EnvironmentCreateRequest`** — —
@@ -187,11 +188,6 @@ proxy/
 - **`AuthMiddleware`** — Simple bearer token auth (matches LiteLLM master_key pattern).
 - **`CostTrackingMiddleware`** — Log request timing and attach cost headers to responses.
 - **`ToolStartupOrchestrator`** — Probes tools on startup and periodically; emits SSE events.
-- **`ToolCategory`** — High-level tool categories.
-- **`ToolCapability`** — Capabilities a tool can advertise.
-- **`ToolInstance`** — Concrete runtime instance for a registered tool.
-- **`ToolDefinition`** — Describes a registered development tool.
-- **`ToolRegistry`** — Singleton registry of available development tools.
 - **`CreateTicketReq`** — —
 - **`UpdateTicketReq`** — —
 - **`AssignToolReq`** — —
@@ -200,6 +196,11 @@ proxy/
 - **`UpdateSprintReq`** — —
 - **`CreateMilestoneReq`** — —
 - **`UpdateMilestoneReq`** — —
+- **`ToolCategory`** — High-level tool categories.
+- **`ToolCapability`** — Capabilities a tool can advertise.
+- **`ToolInstance`** — Concrete runtime instance for a registered tool.
+- **`ToolDefinition`** — Describes a registered development tool.
+- **`ToolRegistry`** — Singleton registry of available development tools.
 - **`BrowserProfile`** — Detected browser profile on the host.
 - **`AppDataSync`** — Configuration for syncing browser data into a VM.
 - **`VMBackend`** — —
@@ -213,9 +214,6 @@ proxy/
 - **`VMConfig`** — Configuration for a development VM.
 - **`VMStatus`** — Runtime status of a VM.
 - **`VMOrchestrator`** — Manages VMs for isolated dev environments.
-- **`JobStatus`** — —
-- **`ToolJob`** — A single tool execution job.
-- **`ToolExecutor`** — Async executor for tool jobs with a bounded queue.
 - **`VoiceListener`** — Local STT: microphone → text via Faster-Whisper.
 - **`TTSEngine`** — Text-to-speech engine with pluggable backends.
 - **`ParsedCommand`** — Result of successfully parsing a user phrase against the DSL.
@@ -235,23 +233,6 @@ proxy/
 - **`ToolBinding`** — Binds an account to a specific tool/IDE instance.
 - **`Account`** — Single provider account with all associated data.
 - **`AccountManager`** — Central account registry.
-- **`MCPTransport`** — Transport protocol for MCP communication.
-- **`MCPServerSpec`** — Specification of a registered MCP server.
-- **`MCPRegistry`** — Registry of available MCP servers.
-- **`AccountAddRequest`** — —
-- **`MCPToolResult`** — Result of an MCP tool invocation.
-- **`MCPClient`** — HTTP client for MCP server communication.
-- **`MCPRouter`** — Routes tool requests to appropriate MCP servers.
-- **`TicketCreateRequest`** — —
-- **`TicketAssignRequest`** — —
-- **`SprintCreateRequest`** — —
-- **`ValidateCodeReq`** — Request to validate code.
-- **`ValidateSyntaxReq`** — —
-- **`ValidateSecurityReq`** — —
-- **`VMCreateRequest`** — —
-- **`VMActionRequest`** — —
-- **`VMSnapshotRequest`** — —
-- **`VMSwitchRequest`** — —
 - **`DomainEvent`** — Base class for all domain events.
 - **`ProjectCreated`** — Emitted when a new project is added.
 - **`ProjectUpdated`** — Emitted when a project is modified.
@@ -279,6 +260,26 @@ proxy/
 - **`ValidationRequested`** — Emitted when code validation is requested.
 - **`ValidationCompleted`** — Emitted when code validation finishes.
 - **`EventStore`** — Append-only event store with optional SQLite persistence.
+- **`JobStatus`** — —
+- **`ToolJob`** — A single tool execution job.
+- **`ToolExecutor`** — Async executor for tool jobs with a bounded queue.
+- **`MCPTransport`** — Transport protocol for MCP communication.
+- **`MCPServerSpec`** — Specification of a registered MCP server.
+- **`MCPRegistry`** — Registry of available MCP servers.
+- **`MCPToolResult`** — Result of an MCP tool invocation.
+- **`MCPClient`** — HTTP client for MCP server communication.
+- **`AccountAddRequest`** — —
+- **`MCPRouter`** — Routes tool requests to appropriate MCP servers.
+- **`TicketCreateRequest`** — —
+- **`TicketAssignRequest`** — —
+- **`SprintCreateRequest`** — —
+- **`VMCreateRequest`** — —
+- **`VMActionRequest`** — —
+- **`VMSnapshotRequest`** — —
+- **`VMSwitchRequest`** — —
+- **`ValidateCodeReq`** — Request to validate code.
+- **`ValidateSyntaxReq`** — —
+- **`ValidateSecurityReq`** — —
 - **`Severity`** — —
 - **`HealthEvent`** — Jedno zdarzenie zdrowia systemu.
 - **`HealthEventStore`** — In-memory store zdarzeń z persystencją opcjonalną.
@@ -312,8 +313,6 @@ proxy/
 - **`SetupChecklistProjection`** — Event-sourced projection for dashboard setup progress.
 - **`SetupCommandHandler`** — Handle setup checklist commands and emit domain events.
 - **`SetupQueryHandler`** — Return the current setup checklist projection.
-- **`UserCommandHandler`** — Handle user commands, delegate to UserManager, emit events.
-- **`UserQueryHandler`** — Handle user read queries.
 - **`ListProjectsQuery`** — List projects with optional filters.
 - **`GetProjectQuery`** — Get a single project by ID or name.
 - **`GetProjectTicketsQuery`** — Get tickets associated with a project.
@@ -321,6 +320,8 @@ proxy/
 - **`GetUserQuery`** — Get a single user by ID.
 - **`GetDefaultUserQuery`** — Get the default/delegated user.
 - **`GetGitSyncStatusQuery`** — Get the last git sync metadata.
+- **`UserCommandHandler`** — Handle user commands, delegate to UserManager, emit events.
+- **`UserQueryHandler`** — Handle user read queries.
 - **`GetSetupChecklistQuery`** — Return the current setup checklist snapshot.
 - **`ProjectCommandHandler`** — Handles project commands — the single write path for all project operations.
 - **`ProjectQueryHandler`** — Handles project queries — the single read path for all project data.
@@ -330,12 +331,17 @@ proxy/
 - **`PlandexAdapter`** — Adapter for Plandex CLI.
 - **`ToolResult`** — Result of a tool execution.
 - **`CodexAdapter`** — Adapter for OpenAI Codex CLI.
-- **`VSCodeAdapter`** — Adapter for VS Code Web / code-server (starts container, sends task via API).
-- **`GooseAdapter`** — Adapter for Goose CLI (block/goose).
 - **`AiderAdapter`** — Adapter for aider CLI.
+- **`GooseAdapter`** — Adapter for Goose CLI (block/goose).
 - **`InterpreterAdapter`** — Adapter for Open Interpreter CLI.
 - **`ShellAdapter`** — Generic shell adapter — runs tool binary with prompt via stdin/args.
+- **`VSCodeAdapter`** — Adapter for VS Code Web / code-server (starts container, sends task via API).
 - **`BaseAdapter`** — Base class for tool adapters.
+- **`TicketManager`** — In-memory ticket & sprint store with optional JSON persistence.
+- **`TicketFilter`** — Extracted filtering logic from TicketManager.
+- **`TicketValidator`** — Extracted validation logic for ticket operations.
+- **`TicketPersistence`** — Extracted persistence logic.
+- **`TicketManagerRefactored`** — Refactored ticket & sprint store with separated concerns.
 - **`TicketStatus`** — —
 - **`TicketPriority`** — —
 - **`TicketType`** — —
@@ -348,11 +354,6 @@ proxy/
 - **`Ticket`** — —
 - **`Sprint`** — —
 - **`ToolProviderRequest`** — —
-- **`TicketFilter`** — Extracted filtering logic from TicketManager.
-- **`TicketValidator`** — Extracted validation logic for ticket operations.
-- **`TicketPersistence`** — Extracted persistence logic.
-- **`TicketManagerRefactored`** — Refactored ticket & sprint store with separated concerns.
-- **`TicketManager`** — In-memory ticket & sprint store with optional JSON persistence.
 - **`HealthCheck`** — Base class for specific health checks.
 - **`BinaryHealthCheck`** — Check if tool binary is available on PATH.
 - **`InstanceHealthCheck`** — Check tool instances (Docker, KVM, VM).
@@ -360,9 +361,6 @@ proxy/
 - **`HumanToolHealthCheck`** — Special health check for human tool category.
 - **`HealthStatusCalculator`** — Calculate overall health status from diagnostics.
 - **`HealthCheckerRefactored`** — Main health checker that orchestrates specific checks.
-- **`DispatchRequest`** — —
-- **`DryRunRequest`** — —
-- **`PreviewPromptRequest`** — —
 - **`AutoFixRequest`** — —
 - **`Todo`** — —
 - **`TodoCreateInput`** — —
@@ -370,6 +368,9 @@ proxy/
 - **`TodoStats`** — —
 - **`ProxymTools`** — Tools for managing proxym AI proxy from Open WebUI.
 - **`SSEService`** — —
+- **`DispatchRequest`** — —
+- **`DryRunRequest`** — —
+- **`PreviewPromptRequest`** — —
 
 ### Functions
 
@@ -378,6 +379,7 @@ proxy/
 - `install_voice_deps()` — Zainstaluj zależności głosowe.
 - `main()` — —
 - `main()` — —
+- `is_sqlite_database(path)` — —
 - `cli(ctx, proxy, key, fmt)` — Proxym — intelligent AI proxy with VM isolation.
 - `serve(host, port, reload)` — Start the proxy server.
 - `status(ctx, fmt)` — Show system status.
@@ -398,7 +400,6 @@ proxy/
 - `config_group()` — Manage persistent proxym configuration.
 - `config_set(key, value)` — Set a config value.  Example: proxym config set proxy_url http://localhost:4000
 - `config_get(key)` — Show config values.  Example: proxym config get proxy_url
-- `is_sqlite_database(path)` — —
 - `build_job_execution(job, environment_snapshot)` — —
 - `build_ticket_detail(ticket_store, ticket, tool_executor_get)` — —
 - `build_ticket_export_rows(ticket_store, tickets)` — —
@@ -406,14 +407,9 @@ proxy/
 - `maybe_auto_dispatch_ticket(ticket_id)` — —
 - `get_settings()` — —
 - `events_stream(request, token)` — SSE endpoint — streams domain events as JSON.
-- `list_projects(status, source_type)` — Lista wszystkich projektów z informacją o przypisanych obiektach.
-- `get_project(project_id)` — —
-- `add_project(req)` — Dodaj projekt — po nazwie lub z pełną konfiguracją.
-- `update_project(project_id, req)` — —
-- `remove_project(project_id)` — —
-- `scan_directory(req)` — Skanuj folder i dodaj znalezione projekty.
-- `project_tickets(project_id)` — Tickety powiązane z projektem (match by id or name).
-- `create_project_ticket(project_id, req)` — Stwórz ticket od razu powiązany z projektem.
+- `get_setup_state()` — Return the current setup checklist snapshot.
+- `toggle_setup_step(step_id, req)` — Mark a setup checklist step complete/incomplete.
+- `reset_setup()` — Clear the setup checklist state.
 - `list_users(active_only)` — List all users.
 - `create_user(req)` — Create a new user.
 - `sync_git_users(repo_path)` — Sync users from git commit history.
@@ -426,9 +422,33 @@ proxy/
 - `system_status()` — Full system overview: accounts + VMs + costs + libvirt + providers + watchdog + repair.
 - `list_providers()` — Show configured providers from .env and their model counts.
 - `get_logs(lines, level)` — Get recent log entries from proxym log file.
+- `list_projects(status, source_type)` — Lista wszystkich projektów z informacją o przypisanych obiektach.
+- `get_project(project_id)` — —
+- `add_project(req)` — Dodaj projekt — po nazwie lub z pełną konfiguracją.
+- `update_project(project_id, req)` — —
+- `remove_project(project_id)` — —
+- `scan_directory(req)` — Skanuj folder i dodaj znalezione projekty.
+- `project_tickets(project_id)` — Tickety powiązane z projektem (match by id or name).
+- `create_project_ticket(project_id, req)` — Stwórz ticket od razu powiązany z projektem.
 - `cost_summary()` — Aggregate cost dashboard across all accounts.
 - `cost_detailed()` — Per-account cost breakdown.
 - `list_tools()` — Return available VM tool profiles (host/browser environments).
+- `shared_accounts()` — Return the singleton AccountManager.
+- `shared_vms()` — Return the singleton VMOrchestrator.
+- `get_environment_registry()` — —
+- `get_tool_environment_snapshot(tool_name)` — —
+- `list_environments()` — —
+- `list_environment_assignments()` — —
+- `get_environment(environment_id)` — —
+- `create_environment(req)` — —
+- `update_environment(environment_id, req)` — —
+- `delete_environment(environment_id)` — —
+- `assign_tool_to_environment(req)` — —
+- `list_accounts(provider, tag)` — —
+- `create_account(req)` — —
+- `get_account(account_id)` — —
+- `delete_account(account_id)` — —
+- `bind_tool(account_id, req)` — —
 - `list_tickets(sprint_id, milestone_id, status, priority)` — List tickets with optional filters.
 - `export_tickets(sprint_id, milestone_id, status, priority)` — Export ticket data for grouped dashboard views.
 - `create_ticket(task, title, project_id, description)` — Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
@@ -449,25 +469,6 @@ proxy/
 - `get_milestone(milestone_id)` — Get milestone details with ticket stats.
 - `update_milestone(milestone_id, req)` — Update milestone fields.
 - `delete_milestone(milestone_id)` — Delete a milestone.
-- `shared_accounts()` — Return the singleton AccountManager.
-- `shared_vms()` — Return the singleton VMOrchestrator.
-- `get_setup_state()` — Return the current setup checklist snapshot.
-- `toggle_setup_step(step_id, req)` — Mark a setup checklist step complete/incomplete.
-- `reset_setup()` — Clear the setup checklist state.
-- `get_environment_registry()` — —
-- `get_tool_environment_snapshot(tool_name)` — —
-- `list_environments()` — —
-- `list_environment_assignments()` — —
-- `get_environment(environment_id)` — —
-- `create_environment(req)` — —
-- `update_environment(environment_id, req)` — —
-- `delete_environment(environment_id)` — —
-- `assign_tool_to_environment(req)` — —
-- `list_accounts(provider, tag)` — —
-- `create_account(req)` — —
-- `get_account(account_id)` — —
-- `delete_account(account_id)` — —
-- `bind_tool(account_id, req)` — —
 - `detect_firefox_profiles()` — Detect Firefox profiles by parsing profiles.ini.
 - `detect_all_profiles()` — Detect all browser profiles on the host.
 - `detect_chrome_profiles()` — Detect Chrome browser profiles.
@@ -518,11 +519,6 @@ proxy/
 - `cmd_context_stats(args)` — Show context store statistics.
 - `cmd_sessions_list(args)` — List active agent sessions.
 - `cmd_mcp_servers(args)` — List registered MCP servers.
-- `cmd_chat(args)` — Interactive chat with proxym — DSL first, LLM fallback.
-- `make_client(base, key)` — Create HTTP client with configuration from settings.
-- `print_json(data)` — —
-- `print_json_if_yaml(args, data)` — Print JSON output and return True when the CLI requested YAML output.
-- `print_table(rows, columns, widths)` — —
 - `cmd_ticket_list(args)` — List tickets with optional filters.
 - `cmd_ticket_create(args)` — Create a new ticket.
 - `cmd_ticket_show(args)` — Show ticket details.
@@ -538,6 +534,11 @@ proxy/
 - `cmd_ticket_dedup(args)` — Find and remove duplicate tickets.
 - `cmd_ticket_analyze(args)` — Analyze whether a ticket was completed correctly.
 - `cmd_board(args)` — Show kanban board.
+- `make_client(base, key)` — Create HTTP client with configuration from settings.
+- `print_json(data)` — —
+- `print_json_if_yaml(args, data)` — Print JSON output and return True when the CLI requested YAML output.
+- `print_table(rows, columns, widths)` — —
+- `cmd_chat(args)` — Interactive chat with proxym — DSL first, LLM fallback.
 - `detect_ticket_type(task)` — Guess ticket type from natural-language task description.
 - `default_priority(ticket_type)` — Return sensible default priority for a ticket type.
 - `resolve_tool(ticket_type, project, explicit)` — Pick the best tool: explicit > project default > type hint.
@@ -562,11 +563,11 @@ proxy/
 - `filter_models()` — Filter models by various criteria, sorted by effective cost ascending.
 - `all_model_ids()` — Return all model IDs sorted by effective cost.
 - `get_singleton(instance_var, instance_class)` — Generic singleton getter with lazy initialization.
-- `extract_system_text(messages)` — Extract the first system message's text content.
 - `get_event_store()` — Get or create the global event store.
 - `get_command_bus()` — Get or create the global command bus with registered handlers.
 - `get_query_bus()` — Get or create the global query bus with registered handlers.
 - `reset_buses()` — Reset buses (for testing).
+- `extract_system_text(messages)` — Extract the first system message's text content.
 - `tool_account_list()` — List all accounts with costs.
 - `tool_account_costs()` — Cost summary per account and model.
 - `tool_account_add(req)` — Add a new API account.
@@ -578,24 +579,24 @@ proxy/
 - `tool_ticket_assign(req)` — Assign a development tool to work on a ticket.
 - `tool_ticket_board(sprint_id)` — Get kanban board view of tickets grouped by status.
 - `tool_sprint_create(req)` — Create a new sprint.
-- `tool_validate_syntax(req)` — Validate code syntax using vallm SyntaxValidator.
-- `tool_validate_imports(req)` — Validate code imports using vallm ImportValidator.
-- `tool_validate_security(req)` — Validate code security using vallm SecurityValidator.
-- `tool_validate_code(req)` — Full code validation pipeline using multiple vallm validators.
 - `tool_vm_list()` — List all VMs with their status.
 - `tool_vm_create(req)` — Create a new VM with an AI tool.
 - `tool_vm_start(req)` — Start a stopped VM.
 - `tool_vm_stop(req)` — Stop a running VM.
 - `tool_vm_snapshot(req)` — Create a VM snapshot.
 - `tool_vm_switch_project(req)` — Switch project in a running VM.
+- `tool_validate_syntax(req)` — Validate code syntax using vallm SyntaxValidator.
+- `tool_validate_imports(req)` — Validate code imports using vallm ImportValidator.
+- `tool_validate_security(req)` — Validate code security using vallm SecurityValidator.
+- `tool_validate_code(req)` — Full code validation pipeline using multiple vallm validators.
+- `get_health_store()` — —
 - `get_log_buffer(limit, level)` — Pobierz ostatnie logi z bufora.
 - `get_error_summary()` — Podsumowanie błędów z ostatnich logów.
 - `log_call()` — Dekorator logujący wywołanie, czas i błędy.
 - `log_endpoint()` — Dekorator dla FastAPI endpointów — loguje request/response + timing.
 - `retry_with_log(max_retries, backoff_base, retryable)` — Retry z exponential backoff i logowaniem każdej próby.
-- `get_health_store()` — —
-- `detect_project(messages, headers)` — Detect project context from request data.
 - `select_tools(context, analysis, available_servers)` — Select MCP servers for a given project and task analysis.
+- `detect_project(messages, headers)` — Detect project context from request data.
 - `check_llm_proxy(base_url)` — Check LLM proxy connectivity and available models.
 - `vms_list()` — List VMs (alias for GET /dashboard/vms).
 - `vms_start(vm_id)` — Start VM (alias for POST /dashboard/vms/{vm_id}/start).
@@ -606,10 +607,10 @@ proxy/
 - `logs_list(lines, level)` — Recent logs (alias for GET /dashboard/logs).
 - `voice_tickets(status)` — List tickets — voice-friendly summary.
 - `voice_diagnose()` — Run diagnostics — voice-friendly summary.
+- `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
+- `check_roo_cline_config()` — Check if Roo Code is configured in VS Code settings.
 - `completion()` — —
 - `chat_completions(request, x_task_tier)` — OpenAI-compatible chat completions with intelligent routing.
-- `check_roo_cline_config()` — Check if Roo Code is configured in VS Code settings.
-- `analyze_request(messages)` — Analyze a chat completion request and return routing metadata.
 - `get_cost_ledger()` — —
 - `favicon()` — Return empty favicon to prevent 401 errors.
 - `health(request, authorization, x_api_key)` — Health check with optional VM identification.
@@ -643,16 +644,10 @@ proxy/
 - `test_agent()` — Test agent with a simple completion.
 - `check_vscode_status()` — Check if VS Code Web is running and accessible.
 - `check_extensions()` — Check installed VS Code extensions via docker exec.
-- `check_providers_config()` — Check which LLM providers are configured with API keys.
 - `routing_test()` — Return routing status (no network calls).
 - `ollama_status()` — Check Ollama connectivity and list available local models.
 - `vm_console(vm_id)` — Return noVNC connection URL for a running VM.
-- `get_router()` — —
-- `get_delta_buffer()` — —
-- `get_mcp_router()` — —
-- `get_session_store()` — —
-- `get_context_payload()` — —
-- `set_context_payload(payload)` — —
+- `check_providers_config()` — Check which LLM providers are configured with API keys.
 - `get_context_store()` — —
 - `get_mcp_registry()` — —
 - `receive_delta(request)` — Receive context delta from the file watcher client.
@@ -665,6 +660,12 @@ proxy/
 - `dashboard_diagnostics_jsx()` — Serve DiagnosticsPanel for testing VS Code, proxy, and agent.
 - `dashboard_jsx()` — Serve the React dashboard JSX entry point.
 - `get_frontend_config(request)` — Return configuration for frontend.
+- `get_router()` — —
+- `get_delta_buffer()` — —
+- `get_mcp_router()` — —
+- `get_session_store()` — —
+- `get_context_payload()` — —
+- `set_context_payload(payload)` — —
 - `cli()` — CLI entry point for proxym-client.
 - `get_setup_projection(event_store)` — Get or create the singleton setup projection for the active event store.
 - `reset_setup_projection()` — Reset the singleton projection (used by tests).
@@ -727,14 +728,6 @@ proxy/
 - `register_commands()` — Register a batch of Click commands built from spec tuples.
 - `api_json_arg_cmd(name, method, path_tpl, help_text)` — Click command with argument: call API endpoint with path arg, print JSON.
 - `vscode()` — Manage VS Code Web service.
-- `browser()` — Manage browser profiles.
-- `browser_assign(ctx, profile, account)` — Assign profile to account.
-- `detect_chrome_profiles()` — Detect Google Chrome profiles by parsing Local State.
-- `detect_chromium_profiles()` — Detect Chromium profiles by parsing Local State.
-- `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
-- `list_builtin_profiles()` — List all available built-in profile names.
-- `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
-- `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
 - `vm()` — Manage VMs.
 - `vm_create(ctx, name, tool, account)` — Create VM.
 - `vm_stop(ctx, vm_id, force)` — Stop a VM.
@@ -742,18 +735,29 @@ proxy/
 - `vm_switch(ctx, vm_id, project)` — Switch project in VM.
 - `vm_ssh(ctx, vm_id, user)` — SSH into VM.
 - `vm_bulk_delete(ctx, vm_ids)` — Delete multiple VMs.
+- `detect_chrome_profiles()` — Detect Google Chrome profiles by parsing Local State.
+- `detect_chromium_profiles()` — Detect Chromium profiles by parsing Local State.
+- `browser()` — Manage browser profiles.
+- `browser_assign(ctx, profile, account)` — Assign profile to account.
+- `get_builtin_profile(tool)` — Get the path to a built-in profile YAML for a tool.
+- `list_builtin_profiles()` — List all available built-in profile names.
+- `merge_profiles(base, override)` — Deep-merge two profile dicts. Override values take precedence.
+- `load_profile_yaml(path)` — Load a YAML profile, with graceful fallback if PyYAML is not installed.
 - `do_cmd(ctx, task, project_name, tool_name)` — One command to rule them all.
 - `get_adapter(tool_name)` — Return an adapter instance for the named tool, or None.
 - `register_adapter(tool_name, adapter_cls)` — Register a custom adapter class for a tool.
 - `set_tool_provider(req)` — Assign an LLM provider to a specific tool.
 - `get_tool_providers()` — Get current tool → provider mappings.
-- `preview_prompt(req)` — Preview the prompt that would be sent to a tool for a ticket.
-- `dispatch_dry_run(req)` — Pre-flight validation: check project, tool health, and dependencies without dispatching.
-- `dispatch_job(req)` — Dispatch a tool to work on a ticket. Enqueues a job.
-- `start_executor()` — Start the background executor loop.
-- `stop_executor()` — Stop the background executor loop.
+- `queue_status()` — Get queue summary and recent jobs.
+- `list_jobs(status, limit)` — List jobs with optional status filter.
+- `get_job(job_id)` — Get details for a specific job.
+- `cancel_job(job_id)` — Cancel a queued job.
+- `retry_job(job_id)` — Retry a failed job — re-enqueue with same parameters.
+- `repair_job(job_id)` — Run auto-diagnosis on a failed job and suggest/apply fixes.
 - `tools_readiness(request)` — Return cached tool readiness snapshot from the startup orchestrator.
 - `tools_healthcheck()` — Comprehensive health check for every registered tool.
+- `start_executor()` — Start the background executor loop.
+- `stop_executor()` — Stop the background executor loop.
 - `list_tools(category, available_only)` — List all registered tools.
 - `tools_summary()` — Summary of tool availability.
 - `update_tool(tool_name, body)` — Update a tool's mutable fields (default_model, default_instance, description, force_available).
@@ -765,9 +769,9 @@ proxy/
 - `delete_ticket_from_dict(tickets_dict, ticket_id, save_func)` — Delete a ticket from the tickets dictionary.
 - `start_executor()` — Start the background executor loop.
 - `stop_executor()` — Stop the background executor loop.
-- `delete_ticket_from_dict(tickets, ticket_id, save_callback)` — Delete a ticket from the tickets dictionary.
 - `execute_autofix(req)` — Execute an automatic fix for a tool issue.
 - `bulk_autofix()` — Run auto-fix for all degraded tools that support automatic fixes.
+- `delete_ticket_from_dict(tickets, ticket_id, save_callback)` — Delete a ticket from the tickets dictionary.
 - `ct()` — —
 - `get()` — —
 - `body()` — —
@@ -793,6 +797,27 @@ proxy/
 - `Dashboard()` — —
 - `data()` — —
 - `root()` — —
+- `VoiceHeader()` — —
+- `h()` — —
+- `VoiceBubbles()` — —
+- `VoiceCommands()` — —
+- `VoiceHistoryBox()` — —
+- `u()` — —
+- `SR()` — —
+- `r()` — —
+- `VoiceChat()` — —
+- `recRef()` — —
+- `abortRef()` — —
+- `finish()` — —
+- `handleInput()` — —
+- `ctrl()` — —
+- `reply()` — —
+- `startListening()` — —
+- `text()` — —
+- `stopAll()` — —
+- `onKey()` — —
+- `sc()` — —
+- `label()` — —
 - `useHealth()` — —
 - `refresh()` — —
 - `h()` — —
@@ -860,27 +885,6 @@ proxy/
 - `newTab()` — —
 - `handlePopState()` — —
 - `i()` — —
-- `VoiceHeader()` — —
-- `h()` — —
-- `VoiceBubbles()` — —
-- `VoiceCommands()` — —
-- `VoiceHistoryBox()` — —
-- `u()` — —
-- `SR()` — —
-- `r()` — —
-- `VoiceChat()` — —
-- `recRef()` — —
-- `abortRef()` — —
-- `finish()` — —
-- `handleInput()` — —
-- `ctrl()` — —
-- `reply()` — —
-- `startListening()` — —
-- `text()` — —
-- `stopAll()` — —
-- `onKey()` — —
-- `sc()` — —
-- `label()` — —
 - `DiagnosticsPanel()` — —
 - `runTests()` — —
 - `r()` — —
@@ -1308,12 +1312,6 @@ proxy/
 - `stats()` — —
 - `count()` — —
 - `selectedTicketSummary()` — —
-- `queue_status()` — Get queue summary and recent jobs.
-- `list_jobs(status, limit)` — List jobs with optional status filter.
-- `get_job(job_id)` — Get details for a specific job.
-- `cancel_job(job_id)` — Cancel a queued job.
-- `retry_job(job_id)` — Retry a failed job — re-enqueue with same parameters.
-- `repair_job(job_id)` — Run auto-diagnosis on a failed job and suggest/apply fixes.
 - `useQuickDo()` — —
 - `submit()` — —
 - `r()` — —
@@ -1348,83 +1346,6 @@ proxy/
 - `tickets()` — —
 - `jobs()` — —
 - `HomeTab()` — —
-- `vms()` — —
-- `running()` — —
-- `daily()` — —
-- `monthly()` — —
-- `logs()` — —
-- `ids()` — —
-- `routes()` — —
-- `ok()` — —
-- `fail()` — —
-- `accounts()` — —
-- `useSystemData()` — —
-- `refresh()` — —
-- `SystemPanel()` — —
-- `activeProviders()` — —
-- `useState()` — —
-- `useEffect()` — —
-- `useMemo()` — —
-- `useCallback()` — —
-- `instances()` — —
-- `EnvironmentsPanel()` — —
-- `environmentMap()` — —
-- `refresh()` — —
-- `resetForm()` — —
-- `handleSubmit()` — —
-- `payload()` — —
-- `handleEdit()` — —
-- `handleDelete()` — —
-- `response()` — —
-- `handleToolAssign()` — —
-- `countsByKind()` — —
-- `assignedToolCount()` — —
-- `assignedInstanceCount()` — —
-- `currentEnvironmentId()` — —
-- `currentEnvironment()` — —
-- `currentInstanceName()` — —
-- `toolInstances()` — —
-- `toolInstanceOptions()` — —
-- `useRef()` — —
-- `USER_EVENT_TYPES()` — —
-- `useUsers()` — —
-- `refreshUsers()` — —
-- `data()` — —
-- `syncGitUsers()` — —
-- `createUser()` — —
-- `setDefaultUser()` — —
-- `unsubscribe()` — —
-- `UserCard()` — —
-- `roleClass()` — —
-- `CreateUserForm()` — —
-- `handleSubmit()` — —
-- `field()` — —
-- `UsersPanel()` — —
-- `handleSetDefault()` — —
-- `handleCreate()` — —
-- `handleSyncGit()` — —
-- `result()` — —
-- `activeUsers()` — —
-- `defaultUserId()` — —
-- `ALL_TAB_IDS()` — —
-- `DashboardHeader()` — —
-- `isDark()` — —
-- `headerClass()` — —
-- `titleClass()` — —
-- `subtitleClass()` — —
-- `themeLabel()` — —
-- `toggleClass()` — —
-- `refreshClass()` — —
-- `TabNav()` — —
-- `navClass()` — —
-- `activeTabClass()` — —
-- `inactiveTabClass()` — —
-- `AccountRow()` — —
-- `a()` — —
-- `NewAccountForm()` — —
-- `handleSubmit()` — —
-- `AccountsPanel()` — —
-- `handleCreate()` — —
 - `useProjects()` — —
 - `refresh()` — —
 - `data()` — —
@@ -1491,8 +1412,92 @@ proxy/
 - `editingProject()` — —
 - `stats()` — —
 - `projectCountSuffix()` — —
+- `vms()` — —
+- `running()` — —
+- `daily()` — —
+- `monthly()` — —
+- `logs()` — —
+- `ids()` — —
+- `routes()` — —
+- `ok()` — —
+- `fail()` — —
+- `accounts()` — —
+- `useSystemData()` — —
+- `refresh()` — —
+- `SystemPanel()` — —
+- `activeProviders()` — —
+- `useRef()` — —
+- `USER_EVENT_TYPES()` — —
+- `useUsers()` — —
+- `refreshUsers()` — —
+- `data()` — —
+- `syncGitUsers()` — —
+- `createUser()` — —
+- `setDefaultUser()` — —
+- `unsubscribe()` — —
+- `UserCard()` — —
+- `roleClass()` — —
+- `CreateUserForm()` — —
+- `handleSubmit()` — —
+- `field()` — —
+- `UsersPanel()` — —
+- `handleSetDefault()` — —
+- `handleCreate()` — —
+- `handleSyncGit()` — —
+- `result()` — —
+- `activeUsers()` — —
+- `defaultUserId()` — —
+- `useState()` — —
+- `useEffect()` — —
+- `useMemo()` — —
+- `useCallback()` — —
+- `instances()` — —
+- `EnvironmentsPanel()` — —
+- `environmentMap()` — —
+- `refresh()` — —
+- `resetForm()` — —
+- `handleSubmit()` — —
+- `payload()` — —
+- `handleEdit()` — —
+- `handleDelete()` — —
+- `response()` — —
+- `handleToolAssign()` — —
+- `countsByKind()` — —
+- `assignedToolCount()` — —
+- `assignedInstanceCount()` — —
+- `currentEnvironmentId()` — —
+- `currentEnvironment()` — —
+- `currentInstanceName()` — —
+- `toolInstances()` — —
+- `toolInstanceOptions()` — —
+- `AccountRow()` — —
+- `a()` — —
+- `NewAccountForm()` — —
+- `handleSubmit()` — —
+- `AccountsPanel()` — —
+- `handleCreate()` — —
+- `ALL_TAB_IDS()` — —
+- `DashboardHeader()` — —
+- `isDark()` — —
+- `headerClass()` — —
+- `titleClass()` — —
+- `subtitleClass()` — —
+- `themeLabel()` — —
+- `toggleClass()` — —
+- `refreshClass()` — —
+- `TabNav()` — —
+- `navClass()` — —
+- `activeTabClass()` — —
+- `inactiveTabClass()` — —
 - `TicketFilters()` — —
 - `handleReset()` — —
+- `BulkOperations()` — —
+- `toggleTicketSelection()` — —
+- `newSet()` — —
+- `selectAllTickets()` — —
+- `clearSelection()` — —
+- `executeBulkAction()` — —
+- `ids()` — —
 - `TableExport()` — —
 - `convertToCSV()` — —
 - `headers()` — —
@@ -1507,54 +1512,6 @@ proxy/
 - `downloadJSON()` — —
 - `json()` — —
 - `TicketList()` — —
-- `BulkOperations()` — —
-- `toggleTicketSelection()` — —
-- `newSet()` — —
-- `selectAllTickets()` — —
-- `clearSelection()` — —
-- `executeBulkAction()` — —
-- `ids()` — —
-- `TicketStats()` — —
-- `useTicketFilters()` — —
-- `result()` — —
-- `q()` — —
-- `comparison()` — —
-- `useTicketStats()` — —
-- `count()` — —
-- `useTicketsData()` — —
-- `refreshTickets()` — —
-- `data()` — —
-- `refreshSprints()` — —
-- `refreshMilestones()` — —
-- `refresh()` — —
-- `TicketsPanelRefactored()` — —
-- `filterStatus()` — —
-- `setFilterStatus()` — —
-- `searchQuery()` — —
-- `setSearchQuery()` — —
-- `filtered()` — —
-- `stats()` — —
-- `handleRefresh()` — —
-- `toggleTicketSelection()` — —
-- `newSet()` — —
-- `visibleSprints()` — —
-- `DiagExtensions()` — —
-- `ok()` — —
-- `DiagCopilot()` — —
-- `DiagRooConfig()` — —
-- `ok()` — —
-- `badge()` — —
-- `DiagProviders()` — —
-- `cls()` — —
-- `DiagAgentSetup()` — —
-- `DiagAgentTest()` — —
-- `skipped()` — —
-- `DiagVSCode()` — —
-- `DiagProxy()` — —
-- `DiagnosticActions()` — —
-- `isAutoFixable()` — —
-- `requiresHuman()` — —
-- `DispatchTableHeader()` — —
 - `useState()` — —
 - `useEffect()` — —
 - `useCallback()` — —
@@ -1584,13 +1541,53 @@ proxy/
 - `lastUpdatedLabel()` — —
 - `hasCommands()` — —
 - `hasSudoCommands()` — —
+- `TicketStats()` — —
+- `useTicketFilters()` — —
+- `result()` — —
+- `q()` — —
+- `comparison()` — —
+- `useTicketStats()` — —
+- `count()` — —
+- `useTicketsData()` — —
+- `refreshTickets()` — —
+- `data()` — —
+- `refreshSprints()` — —
+- `refreshMilestones()` — —
+- `refresh()` — —
+- `TicketsPanelRefactored()` — —
+- `filterStatus()` — —
+- `setFilterStatus()` — —
+- `searchQuery()` — —
+- `setSearchQuery()` — —
+- `filtered()` — —
+- `stats()` — —
+- `handleRefresh()` — —
+- `toggleTicketSelection()` — —
+- `newSet()` — —
+- `visibleSprints()` — —
+- `DiagRooConfig()` — —
+- `ok()` — —
+- `badge()` — —
+- `DiagProviders()` — —
+- `cls()` — —
+- `DiagExtensions()` — —
+- `ok()` — —
+- `DiagCopilot()` — —
+- `DiagVSCode()` — —
+- `DiagProxy()` — —
+- `DiagAgentSetup()` — —
+- `DiagAgentTest()` — —
+- `skipped()` — —
+- `DiagnosticActions()` — —
+- `isAutoFixable()` — —
+- `requiresHuman()` — —
+- `DispatchTableHeader()` — —
 - `ProjectInfoResolver()` — —
 - `getProjectInfo()` — —
 - `project()` — —
 - `path()` — —
 - `renderProjectInfo()` — —
 - `projectInfo()` — —
-- `ToolsPanelRefactored()` — —
 - `ToolsJobQueue()` — —
 - `handleStartStop()` — —
 - `handleRetryJob()` — —
@@ -1599,6 +1596,7 @@ proxy/
 - `details()` — —
 - `handleSelectJob()` — —
 - `handleCloseJobDetails()` — —
+- `ToolsPanelRefactored()` — —
 - `TicketDispatchTableRefactored()` — —
 - `availableTools()` — —
 - `unavailableTools()` — —
@@ -1608,6 +1606,13 @@ proxy/
 - `data()` — —
 - `loadProjects()` — —
 - `handleToolSelect()` — —
+- `DispatchTableRow()` — —
+- `statusBadges()` — —
+- `projectResolver()` — —
+- `currentTool()` — —
+- `toolInfo()` — —
+- `projectInfo()` — —
+- `projectDir()` — —
 - `TicketStatusBadges()` — —
 - `getStatusBadgeClass()` — —
 - `getPriorityBadgeClass()` — —
@@ -1619,13 +1624,6 @@ proxy/
 - `priorityClass()` — —
 - `displayPriority()` — —
 - `renderCurrentTool()` — —
-- `DispatchTableRow()` — —
-- `statusBadges()` — —
-- `projectResolver()` — —
-- `currentTool()` — —
-- `toolInfo()` — —
-- `projectInfo()` — —
-- `projectDir()` — —
 - `ToolsDispatch()` — —
 - `ProviderConfigPanel()` — —
 - `ToolsRegistry()` — —
@@ -1640,10 +1638,6 @@ proxy/
 - `ToolHealthDisplay()` — —
 - `summary()` — —
 - `degradedCount()` — —
-- `TasksBoard()` — —
-- `TasksList()` — —
-- `TasksTable()` — —
-- `TasksViewControls()` — —
 - `ToolHealthPanelRefactored()` — —
 - `loadReadiness()` — —
 - `data()` — —
@@ -1660,25 +1654,14 @@ proxy/
 - `summary()` — —
 - `tools()` — —
 - `degradedCount()` — —
+- `TasksBoard()` — —
+- `TasksList()` — —
+- `TasksTable()` — —
+- `TasksViewControls()` — —
 - `TasksRecentJobs()` — —
+- `HumanTaskBoard()` — —
 - `HumanTaskTable()` — —
 - `HumanTaskList()` — —
-- `HumanTaskBoard()` — —
-- `HumanJobsList()` — —
-- `HumanViewControls()` — —
-- `HumanTaskStats()` — —
-- `HumanTaskPanelRefactored()` — —
-- `view()` — —
-- `setView()` — —
-- `filterStatus()` — —
-- `setFilterStatus()` — —
-- `filtered()` — —
-- `boardColumns()` — —
-- `humanJobs()` — —
-- `stats()` — —
-- `handleStartStop()` — —
-- `handleViewChange()` — —
-- `handleFilterChange()` — —
 - `TasksPanelRefactored()` — —
 - `view()` — —
 - `setView()` — —
@@ -1695,6 +1678,22 @@ proxy/
 - `handleStartStop()` — —
 - `handleViewChange()` — —
 - `handleFilterChange()` — —
+- `HumanJobsList()` — —
+- `HumanViewControls()` — —
+- `HumanTaskStats()` — —
+- `HumanTaskPanelRefactored()` — —
+- `view()` — —
+- `setView()` — —
+- `filterStatus()` — —
+- `setFilterStatus()` — —
+- `filtered()` — —
+- `boardColumns()` — —
+- `humanJobs()` — —
+- `stats()` — —
+- `handleStartStop()` — —
+- `handleViewChange()` — —
+- `handleFilterChange()` — —
+- `RecentJobsList()` — —
 - `TableExport()` — —
 - `convertToCSV()` — —
 - `headers()` — —
@@ -1711,20 +1710,11 @@ proxy/
 - `copyToClipboard()` — —
 - `button()` — —
 - `originalText()` — —
-- `RecentJobsList()` — —
 - `ViewControls()` — —
 - `viewOptions()` — —
 - `statusList()` — —
 - `check()` — —
 - `skip()` — —
-- `usage()` — —
-- `log_pass()` — —
-- `log_fail()` — —
-- `log_info()` — —
-- `require_cmd()` — —
-- `check_contains()` — —
-- `check_status()` — —
-- `main()` — —
 - `api()` — —
 - `parse_response()` — —
 - `phase_health()` — —
@@ -1736,8 +1726,14 @@ proxy/
 - `phase_tickets()` — —
 - `phase_healthcheck()` — —
 - `summary()` — —
+- `usage()` — —
+- `log_pass()` — —
+- `log_fail()` — —
+- `log_info()` — —
+- `require_cmd()` — —
+- `check_contains()` — —
+- `check_status()` — —
 - `main()` — —
-- `print()` — —
 - `EditableTicketTable()` — —
 - `cardTitle()` — —
 - `editable()` — —
@@ -1747,7 +1743,12 @@ proxy/
 - `handleProjectChange()` — —
 - `colCount()` — —
 - `isSelected()` — —
+- `print()` — —
 - `main()` — —
+- `main()` — —
+- `preview_prompt(req)` — Preview the prompt that would be sent to a tool for a ticket.
+- `dispatch_dry_run(req)` — Pre-flight validation: check project, tool health, and dependencies without dispatching.
+- `dispatch_job(req)` — Dispatch a tool to work on a ticket. Enqueues a job.
 - `lifespan(app)` — —
 - `cli()` — —
 
@@ -1849,7 +1850,9 @@ proxy/
 📄 `src.proxym.dashboard._tickets_api` (21 functions)
 📄 `src.proxym.dashboard._tickets_models` (8 classes)
 📄 `src.proxym.dashboard._tickets_support` (8 functions)
-📄 `src.proxym.dashboard._users_api` (9 functions, 2 classes)
+📄 `src.proxym.dashboard._users_api` (9 functions)
+📄 `src.proxym.dashboard._users_api_models` (2 classes)
+📄 `src.proxym.dashboard._users_git_support` (35 functions, 1 classes)
 📄 `src.proxym.dashboard._users_models` (1 functions, 2 classes)
 📄 `src.proxym.dashboard._vms` (12 functions, 3 classes)
 📄 `src.proxym.dashboard.api` (14 functions)
@@ -1939,7 +1942,7 @@ proxy/
 📦 `src.proxym.dashboard.tools.utils`
 📄 `src.proxym.dashboard.tools.utils._aider_install_fix` (1 functions)
 📄 `src.proxym.dashboard.tools.utils.start_executor` (3 functions)
-📄 `src.proxym.dashboard.users` (57 functions, 1 classes)
+📄 `src.proxym.dashboard.users` (22 functions, 1 classes)
 📦 `src.proxym.dashboard.utils`
 📄 `src.proxym.dashboard.utils._delete_item` (1 functions)
 📄 `src.proxym.dashboard.utils._emit_event` (1 functions)

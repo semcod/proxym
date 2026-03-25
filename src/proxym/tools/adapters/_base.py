@@ -134,12 +134,37 @@ class BaseAdapter(ABC):
                 proc.communicate(), timeout=timeout,
             )
             duration = time.monotonic() - t0
+            exit_code = proc.returncode if proc.returncode is not None else -1
+            stdout_str = stdout_b.decode(errors="replace")
+            stderr_str = stderr_b.decode(errors="replace")
+
+            # Detect known failure patterns even when exit_code == 0
+            if exit_code == 0:
+                combined = stdout_str + stderr_str
+                _FAILURE_PATTERNS = [
+                    "AuthenticationError",
+                    "No api key passed in",
+                    "Invalid API key",
+                    "Connection refused",
+                    "ECONNREFUSED",
+                    "Rate limit exceeded",
+                    "Could not connect",
+                ]
+                for pattern in _FAILURE_PATTERNS:
+                    if pattern in combined:
+                        exit_code = 1
+                        if not stderr_str.strip():
+                            stderr_str = f"Detected failure pattern in output: {pattern}"
+                        logger.warning("adapter_exit0_but_failed",
+                                       tool=self.tool.name, pattern=pattern)
+                        break
+
             result = ToolResult(
                 tool=self.tool.name,
                 ticket_id=ticket_id,
-                exit_code=proc.returncode or 0,
-                stdout=stdout_b.decode(errors="replace"),
-                stderr=stderr_b.decode(errors="replace"),
+                exit_code=exit_code,
+                stdout=stdout_str,
+                stderr=stderr_str,
                 duration_s=duration,
                 execution_metadata={
                     "adapter": self.tool.name, "binary": binary,

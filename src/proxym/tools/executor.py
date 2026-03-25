@@ -377,12 +377,14 @@ class ToolExecutor:
                 execution_metadata = dict(getattr(job.result, "execution_metadata", {}) or {})
             if job.environment:
                 execution_metadata.setdefault("environment", job.environment)
-            if job.status == JobStatus.DONE:
-                success = True
-                exit_code = 0
-            elif job.status == JobStatus.FAILED:
-                success = False
-                exit_code = -1
+            # Only override success/exit_code when no result exists (e.g. queue full, cancelled)
+            if not job.result:
+                if job.status == JobStatus.DONE:
+                    success = True
+                    exit_code = 0
+                elif job.status == JobStatus.FAILED:
+                    success = False
+                    exit_code = exit_code if exit_code is not None else -1
             execution = JobExecution(
                 job_id=job.id,
                 tool=job.tool_name,

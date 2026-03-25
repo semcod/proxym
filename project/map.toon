@@ -1,6 +1,6 @@
-# proxy | 270f 43143L | python:180,typescript:5,javascript:73,shell:12
+# proxy | 272f 43210L | python:182,typescript:5,javascript:73,shell:12
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
-M[270]:
+M[272]:
   docs/open-webui-tools/proxym_tools.py,90
   examples/cli_shell_scenario.sh,37
   examples/simple-3-tickets/run.sh,221
@@ -97,7 +97,9 @@ M[270]:
   src/proxym/dashboard/_tickets_api.py,499
   src/proxym/dashboard/_tickets_models.py,96
   src/proxym/dashboard/_tickets_support.py,183
-  src/proxym/dashboard/_users_api.py,209
+  src/proxym/dashboard/_users_api.py,193
+  src/proxym/dashboard/_users_api_models.py,25
+  src/proxym/dashboard/_users_git_support.py,637
   src/proxym/dashboard/_users_models.py,60
   src/proxym/dashboard/_vms.py,228
   src/proxym/dashboard/api.js,46
@@ -177,7 +179,7 @@ M[270]:
   src/proxym/dashboard/tools/__init__.py,24
   src/proxym/dashboard/tools/HealthCheckerRefactored.py,257
   src/proxym/dashboard/tools/_autofix.py,243
-  src/proxym/dashboard/tools/_dispatch.py,217
+  src/proxym/dashboard/tools/_dispatch.py,222
   src/proxym/dashboard/tools/_health.py,217
   src/proxym/dashboard/tools/_helpers.py,52
   src/proxym/dashboard/tools/_lifecycle.py,21
@@ -187,7 +189,7 @@ M[270]:
   src/proxym/dashboard/tools/utils/__init__.py,1
   src/proxym/dashboard/tools/utils/_aider_install_fix.py,31
   src/proxym/dashboard/tools/utils/start_executor.py,24
-  src/proxym/dashboard/users.py,882
+  src/proxym/dashboard/users.py,271
   src/proxym/dashboard/utils/__init__.py,1
   src/proxym/dashboard/utils/_delete_item.py,10
   src/proxym/dashboard/utils/_emit_event.py,12
@@ -237,7 +239,7 @@ M[270]:
   src/proxym/tools/__init__.py,646
   src/proxym/tools/adapters/__init__.py,80
   src/proxym/tools/adapters/_aider.py,48
-  src/proxym/tools/adapters/_base.py,170
+  src/proxym/tools/adapters/_base.py,195
   src/proxym/tools/adapters/_claude_code.py,28
   src/proxym/tools/adapters/_codex.py,18
   src/proxym/tools/adapters/_goose.py,17
@@ -249,7 +251,7 @@ M[270]:
   src/proxym/tools/adapters/_result.py,38
   src/proxym/tools/adapters/_shell.py,102
   src/proxym/tools/adapters/_vscode.py,113
-  src/proxym/tools/executor.py,438
+  src/proxym/tools/executor.py,440
   src/proxym/tools/startup.py,221
   src/proxym/utils/__init__.py,1
   src/proxym/utils/get_settings.py,12
@@ -1428,9 +1430,9 @@ Try...
     ToolHealthDisplay()
     summary()
     degradedCount()
-  src/proxym/dashboard/users.py:
-    e: UserManager
-    UserManager: get(1),reset(0),_candidate_git_repo_paths(0),_is_existing_directory(1),_resolve_git_root_candidate(1),_read_git_identity_from_cli(0),_read_git_identity(0),_read_git_identity_from_repo(0),_upsert_git_identity(2),_read_git_ref_from_file(2),_resolve_git_ref_content(2),_parse_packed_git_ref_line(2),_read_packed_git_ref(2),_append_git_sha(3),_parse_packed_ref_name(1),_iter_git_ref_names(1),_find_git_commit_author(1),_commit_author_from_object(2),_remember_git_author(3),_enqueue_git_object_children(3),_sync_from_git_log_with_cli(1),_git_binary_available(0),_repo_root_from_candidate(1),_resolve_git_dir(1),_read_git_config_identity(1),_is_git_sha(1),_read_git_ref(2),_iter_git_starting_shas(1),_read_loose_git_object(2),_read_pack_index(1),_apply_pack_delta(2),_read_pack_object(2),_read_git_object(2),_parse_git_identity_line(1),_parse_git_commit_parents(1),_parse_git_tag_target(1),_collect_git_authors_from_objects(1),__init__(1),_discover_git_user(0),create_user(1),get_user(1),find_by_email(1),find_by_username(1),list_users(1),get_default_user(0),update_user(2),delete_user(1),_resolve_git_repo_root(0),_parse_git_log_authors(1),_upsert_git_user(2),_upsert_git_authors(1),_sync_git_users_from_repo(2),sync_from_git_log(1),get_git_sync_metadata(0),set_git_sync_metadata(2),_save(0),_load(0)  # In-memory user store with SQLite persistence and git integra...
+  src/proxym/dashboard/_users_git_support.py:
+    e: GitUserIdentityMixin
+    GitUserIdentityMixin: _candidate_git_repo_paths(0),_is_existing_directory(1),_resolve_git_root_candidate(1),_read_git_identity_from_cli(0),_read_git_identity(0),_read_git_identity_from_repo(0),_upsert_git_identity(2),_read_git_ref_from_file(2),_resolve_git_ref_content(2),_parse_packed_git_ref_line(2),_read_packed_git_ref(2),_append_git_sha(3),_parse_packed_ref_name(1),_iter_git_ref_names(1),_find_git_commit_author(1),_commit_author_from_object(2),_remember_git_author(3),_enqueue_git_object_children(3),_sync_from_git_log_with_cli(1),_git_binary_available(0),_repo_root_from_candidate(1),_resolve_git_dir(1),_read_git_config_identity(1),_is_git_sha(1),_read_git_ref(2),_iter_git_starting_shas(1),_read_loose_git_object(2),_read_pack_index(1),_apply_pack_delta(2),_read_pack_object(2),_read_git_object(2),_parse_git_identity_line(1),_parse_git_commit_parents(1),_parse_git_tag_target(1),_collect_git_authors_from_objects(1)  # Git identity and repository discovery helpers for UserManage...
   src/proxym/dashboard/_system.py:
     e: dashboard_root,system_status,list_providers,get_logs
     dashboard_root()
@@ -1500,6 +1502,38 @@ Try...
   src/proxym/api/_diag_providers.py:
     e: check_providers_config
     check_providers_config()
+  src/proxym/tools/adapters/_base.py:
+    e: BaseAdapter,_resolve_model_for_tool,_build_proxy_env
+    BaseAdapter(ABC): __init__(1),build_args(5),run(7)  # Base class for tool adapters...
+    _resolve_model_for_tool(model;tool_name)
+    _build_proxy_env()
+  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
+    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
+    HealthCheck(ABC): check(2)  # Base class for specific health checks...
+    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
+    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
+    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
+    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
+    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
+    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
+  src/proxym/dashboard/tools/_queue.py:
+    e: queue_status,list_jobs,get_job,cancel_job,retry_job,repair_job,_suggest_quick_fixes,_finalize_repair_diagnosis
+    queue_status()
+    list_jobs(status;limit)
+    get_job(job_id)
+    cancel_job(job_id)
+    retry_job(job_id)
+    repair_job(job_id)
+    _suggest_quick_fixes(job)
+    _finalize_repair_diagnosis(job_id;job;quick_fixes;diagnosis)
+  src/proxym/dashboard/tools/_autofix.py:
+    e: AutoFixRequest,execute_autofix,bulk_autofix,_process_bulk_fix,_create_human_action_ticket,_get_default_user
+    AutoFixRequest(BaseModel):
+    execute_autofix(req)
+    bulk_autofix()
+    _process_bulk_fix(tool_name;fix)
+    _create_human_action_ticket(tool_name;action;command)
+    _get_default_user()
   src/proxym/dashboard/tickets/_models.py:
     e: TicketStatus,TicketPriority,TicketType,SprintStatus,MilestoneStatus,ToolAssignment,JobExecution,TicketComment,Milestone,Ticket,Sprint
     TicketStatus(str,Enum):
@@ -1513,33 +1547,6 @@ Try...
     Milestone(BaseModel): summary(2)
     Ticket(BaseModel): __init__(0),summary(0)
     Sprint(BaseModel): summary(1)
-  src/proxym/dashboard/tools/_queue.py:
-    e: queue_status,list_jobs,get_job,cancel_job,retry_job,repair_job,_suggest_quick_fixes,_finalize_repair_diagnosis
-    queue_status()
-    list_jobs(status;limit)
-    get_job(job_id)
-    cancel_job(job_id)
-    retry_job(job_id)
-    repair_job(job_id)
-    _suggest_quick_fixes(job)
-    _finalize_repair_diagnosis(job_id;job;quick_fixes;diagnosis)
-  src/proxym/dashboard/tools/HealthCheckerRefactored.py:
-    e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
-    HealthCheck(ABC): check(2)  # Base class for specific health checks...
-    BinaryHealthCheck(HealthCheck): check(2),_add_binary_fixes(2)  # Check if tool binary is available on PATH...
-    InstanceHealthCheck(HealthCheck): check(2),_check_vm_access(2),_add_vm_fixes(2)  # Check tool instances (Docker, KVM, VM)...
-    ProviderHealthCheck(HealthCheck): check(2)  # Check provider configuration and API keys...
-    HumanToolHealthCheck(HealthCheck): check(2)  # Special health check for human tool category...
-    HealthStatusCalculator: calculate_status(0)  # Calculate overall health status from diagnostics...
-    HealthCheckerRefactored: __init__(0),create_base_diagnosis(2),apply_provider_health(2),check_tool_health(3),check_all_tools_health(2),_get_tool_providers(1)  # Main health checker that orchestrates specific checks...
-  src/proxym/dashboard/tools/_autofix.py:
-    e: AutoFixRequest,execute_autofix,bulk_autofix,_process_bulk_fix,_create_human_action_ticket,_get_default_user
-    AutoFixRequest(BaseModel):
-    execute_autofix(req)
-    bulk_autofix()
-    _process_bulk_fix(tool_name;fix)
-    _create_human_action_ticket(tool_name;action;command)
-    _get_default_user()
   src/proxym/dashboard/components/home.jsx:
     e: useQuickDo,submit,r,toolInfo,onKey,canSubmit,QuickDoFeedback,color,QuickDoCompact,q,QuickDo,q,HealthCard,checks,total,ok,alerts,BudgetMiniCard,dailyUsed,monthlyUsed,monthlyLimit,remaining,QueueMiniCard,load,data,timer,qs,running,done,_jobIcon,_fmtTime,ms,_ticketToEvent,_jobToEvent,ActivityRow,RecentActivity,load,tickets,jobs,timer,HomeTab
     useQuickDo()
@@ -1769,19 +1776,6 @@ Try...
     sprint_create(ctx;name;goal;start;end)
     sprint_update(ctx;sprint_id;name;status;goal)
     sprint_board(ctx;sprint)
-  src/proxym/cli/_groups/projects_ctl.py:
-    e: _list_projects,_resolve_project_id,_build_project_update_payload,project,project_list,project_add,project_scan,project_show,project_update,project_remove,project_task
-    _list_projects(client)
-    _resolve_project_id(client;project_ref)
-    _build_project_update_payload(name;description;default_tool;environment_ids;tool_names;llm_names;user_ids)
-    project()
-    project_list(ctx;source_type;status)
-    project_add(ctx;path_or_url;git;ssh;name;tool)
-    project_scan(ctx;directory)
-    project_show(ctx;project_id)
-    project_update(ctx;project_ref;name;description;default_tool;environment_ids;tool_names;llm_names;user_ids)
-    project_remove(ctx;project_id)
-    project_task(ctx;project_name;task_text;tool;priority;ticket_type)
   src/proxym/cli/_groups/tools_ctl.py:
     e: tools,tools_list,tools_dispatch,tools_queue,tools_jobs,tools_set_model
     tools()
@@ -1796,6 +1790,19 @@ Try...
     TicketValidator: validate_ticket_data(0),validate_ticket_update(1)  # Extracted validation logic for ticket operations...
     TicketPersistence: __init__(1),save(1),load(0)  # Extracted persistence logic...
     TicketManagerRefactored: __init__(1),create_ticket(1),get_ticket(1),list_tickets(6),update_ticket(2),delete_ticket(1),create_sprint(1),list_sprints(1),create_milestone(1),list_milestones(0),_sort_tickets(1),_save(0),_load(0)  # Refactored ticket & sprint store with separated concerns...
+  src/proxym/cli/_groups/projects_ctl.py:
+    e: _list_projects,_resolve_project_id,_build_project_update_payload,project,project_list,project_add,project_scan,project_show,project_update,project_remove,project_task
+    _list_projects(client)
+    _resolve_project_id(client;project_ref)
+    _build_project_update_payload(name;description;default_tool;environment_ids;tool_names;llm_names;user_ids)
+    project()
+    project_list(ctx;source_type;status)
+    project_add(ctx;path_or_url;git;ssh;name;tool)
+    project_scan(ctx;directory)
+    project_show(ctx;project_id)
+    project_update(ctx;project_ref;name;description;default_tool;environment_ids;tool_names;llm_names;user_ids)
+    project_remove(ctx;project_id)
+    project_task(ctx;project_name;task_text;tool;priority;ticket_type)
   src/proxym/dashboard/components/system.jsx:
     e: useSystemData,refresh,SystemPanel,activeProviders
     useSystemData()
@@ -1823,6 +1830,9 @@ Try...
     loadProjects()
     data()
     handleToolSelect()
+  src/proxym/dashboard/users.py:
+    e: UserManager
+    UserManager(GitUserIdentityMixin): get(1),reset(0),__init__(1),_discover_git_user(0),create_user(1),get_user(1),find_by_email(1),find_by_username(1),list_users(1),get_default_user(0),update_user(2),delete_user(1),_resolve_git_repo_root(0),_parse_git_log_authors(1),_upsert_git_user(2),_upsert_git_authors(1),_sync_git_users_from_repo(2),sync_from_git_log(1),get_git_sync_metadata(0),set_git_sync_metadata(2),_save(0),_load(0)  # In-memory user store with SQLite persistence and git integra...
   src/proxym/cache/__init__.py:
     e: FileSnapshot,DeltaPayload,DeltaBuffer
     FileSnapshot: from_path(0)  # Immutable snapshot of a single file...
@@ -1873,16 +1883,6 @@ Parame...
     print_json(data)
     print_json_if_yaml(args;data)
     print_table(rows;columns;widths)
-  src/proxym/context/detector.py:
-    e: detect_project,_from_directory,_get_git_remote,_detect_stack,_detect_frameworks,_extract_paths,_find_common_root,_from_system_prompt
-    detect_project(messages;headers)
-    _from_directory(directory)
-    _get_git_remote(root)
-    _detect_stack(root)
-    _detect_frameworks(root)
-    _extract_paths(messages)
-    _find_common_root(paths)
-    _from_system_prompt(text)
   src/proxym/observability/__init__.py:
     e: get_log_buffer,get_error_summary,_emit,log_call,log_endpoint,retry_with_log,_safe_args,_truncate
     get_log_buffer(limit;level)
@@ -1893,17 +1893,16 @@ Parame...
     retry_with_log(max_retries;backoff_base;retryable)
     _safe_args(args;kwargs;include)
     _truncate(value;max_len)
-  src/proxym/api/voice_actions.py:
-    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
-    vms_list()
-    vms_start(vm_id)
-    vms_stop(vm_id;force)
-    vms_snapshot(vm_id;name)
-    accounts_list(provider;tag)
-    dashboard_costs_summary()
-    logs_list(lines;level)
-    voice_tickets(status)
-    voice_diagnose()
+  src/proxym/context/detector.py:
+    e: detect_project,_from_directory,_get_git_remote,_detect_stack,_detect_frameworks,_extract_paths,_find_common_root,_from_system_prompt
+    detect_project(messages;headers)
+    _from_directory(directory)
+    _get_git_remote(root)
+    _detect_stack(root)
+    _detect_frameworks(root)
+    _extract_paths(messages)
+    _find_common_root(paths)
+    _from_system_prompt(text)
   src/proxym/router/__init__.py:
     e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text
     AnalysisResult:  # Result of content analysis...
@@ -1920,6 +1919,17 @@ Parame...
     _select_tier(tier_scores;signals;text_len)
     _estimate_output_tokens(tier)
     _extract_user_text(messages)
+  src/proxym/api/voice_actions.py:
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
+    vms_list()
+    vms_start(vm_id)
+    vms_stop(vm_id;force)
+    vms_snapshot(vm_id;name)
+    accounts_list(provider;tag)
+    dashboard_costs_summary()
+    logs_list(lines;level)
+    voice_tickets(status)
+    voice_diagnose()
   src/proxym/router/strategy.py:
     e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
     RoutingDecision:  # Complete routing decision with audit trail...
@@ -1983,9 +1993,7 @@ Tracks spend ...
     project_tickets(project_id)
     create_project_ticket(project_id;req)
   src/proxym/dashboard/_users_api.py:
-    e: CreateUserRequest,UpdateUserRequest,_users,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user,update_user,delete_user
-    CreateUserRequest(BaseModel):
-    UpdateUserRequest(BaseModel):
+    e: _users,list_users,create_user,sync_git_users,get_default_user,set_default_user,get_user,update_user,delete_user
     _users()
     list_users(active_only)
     create_user(req)
@@ -2006,11 +2014,6 @@ Tracks spend ...
   src/proxym/tools/adapters/_shell.py:
     e: ShellAdapter
     ShellAdapter(BaseAdapter): build_args(5),run(7)  # Generic shell adapter — runs tool binary with prompt via std...
-  src/proxym/tools/adapters/_base.py:
-    e: BaseAdapter,_resolve_model_for_tool,_build_proxy_env
-    BaseAdapter(ABC): __init__(1),build_args(5),run(7)  # Base class for tool adapters...
-    _resolve_model_for_tool(model;tool_name)
-    _build_proxy_env()
   scripts/fix_corrupted_db.py:
     e: main
     main()
@@ -2037,13 +2040,13 @@ Tracks spend ...
     config_group()
     config_set(key;value)
     config_get(key)
+  src/proxym/virt/_state.py:
+    e: _StateMixin
+    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
   src/proxym/virt/_lifecycle.py:
     e: _LifecycleMixin,_safe_backend
     _LifecycleMixin: create_vm(1),_prepare_clonebox_args(2),_write_cloud_init_file(1),_create_vm_clonebox(1),_create_vm_virsh(1),start_vm(1),_start_vm_clonebox(2),stop_vm(2),_stop_vm_clonebox(1),pause_vm(1),resume_vm(1)  # VM creation, start, stop, pause, resume...
     _safe_backend(orchestrator;config)
-  src/proxym/virt/_state.py:
-    e: _StateMixin
-    _StateMixin: get_status(1),_refresh_state_clonebox(1),_refresh_state_virsh(1),_get_vm_ip(1),list_vms(0)  # VM status queries and state refresh...
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -2127,6 +2130,13 @@ Checks:
 
 Parameters
 -...
+  src/proxym/api/_pipeline.py:
+    e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
+    CompletionPipeline: __init__(3),execute(0),_build_context(0),_route(0),_inject_tools(0),_touch_session(0),_run(0),_build_kwargs(0),_execute_with_fallbacks(1),_make_stream_response(3),_make_non_stream_response(4),_stream_wrapper(3)  # Structured pipeline for processing a chat completion request...
+    _set_provider_keys(kwargs;model)
+    _calculate_cost(model;prompt_tokens;completion_tokens)
+    _inject_context(messages)
+    _resolve_model_alias(requested_model)
   src/proxym/domain/handlers/setup_handler.py:
     e: SetupChecklistSnapshot,SetupChecklistProjection,SetupCommandHandler,SetupQueryHandler,get_setup_projection,reset_setup_projection
     SetupChecklistSnapshot:  # Current checklist state derived from the event log...
@@ -2135,13 +2145,6 @@ Parameters
     SetupQueryHandler: __init__(1),handle(1)  # Return the current setup checklist projection...
     get_setup_projection(event_store)
     reset_setup_projection()
-  src/proxym/api/_pipeline.py:
-    e: CompletionPipeline,_set_provider_keys,_calculate_cost,_inject_context,_resolve_model_alias
-    CompletionPipeline: __init__(3),execute(0),_build_context(0),_route(0),_inject_tools(0),_touch_session(0),_run(0),_build_kwargs(0),_execute_with_fallbacks(1),_make_stream_response(3),_make_non_stream_response(4),_stream_wrapper(3)  # Structured pipeline for processing a chat completion request...
-    _set_provider_keys(kwargs;model)
-    _calculate_cost(model;prompt_tokens;completion_tokens)
-    _inject_context(messages)
-    _resolve_model_alias(requested_model)
   src/proxym/tools/adapters/_vscode.py:
     e: VSCodeAdapter
     VSCodeAdapter(BaseAdapter): build_args(5),run(7),_find_compose_dir(1)  # Adapter for VS Code Web / code-server (starts container, sen...
@@ -2664,6 +2667,9 @@ Populated by ``dete...
     obs_health(ctx)
     obs_logs(ctx;limit;level)
     obs_repair(ctx;error;mode;from_logs)
+  src/proxym/cli/_groups/vscode_ctl.py:
+    e: vscode
+    vscode()
   src/proxym/cli/_groups/vms_ctl.py:
     e: vm,vm_create,vm_stop,vm_snapshot,vm_switch,vm_ssh,vm_bulk_delete
     vm()
@@ -2673,9 +2679,6 @@ Populated by ``dete...
     vm_switch(ctx;vm_id;project)
     vm_ssh(ctx;vm_id;user)
     vm_bulk_delete(ctx;vm_ids)
-  src/proxym/cli/_groups/vscode_ctl.py:
-    e: vscode
-    vscode()
   src/proxym/cli/_groups/browser_ctl.py:
     e: browser,browser_assign
     browser()
@@ -2736,6 +2739,10 @@ Populated by ``dete...
   project/examples/advanced_usage.py:
   project/examples/quickstart.py:
   src/proxym/__init__.py:
+  src/proxym/dashboard/_users_api_models.py:
+    e: CreateUserRequest,UpdateUserRequest
+    CreateUserRequest(BaseModel):
+    UpdateUserRequest(BaseModel):
   src/proxym/dashboard/__init__.py:
   src/proxym/dashboard/_tickets_models.py:
     e: CreateTicketReq,UpdateTicketReq,AssignToolReq,AddCommentReq,CreateSprintReq,UpdateSprintReq,CreateMilestoneReq,UpdateMilestoneReq
@@ -2821,11 +2828,11 @@ Populated by ``dete...
   project.sh:
   scripts/jetson-entrypoint.sh:
   examples/cli_shell_scenario.sh:
-  scripts/setup.sh:
   scripts/evaluate_llm_work.sh:
     e: check,skip
     check()
     skip()
+  scripts/setup.sh:
   scripts/check_dashboard.sh:
     e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
     usage()
@@ -2857,10 +2864,6 @@ Populated by ``dete...
     print()
     print()
     print()
-  examples/simple-3-tickets/run.sh:
-    e: _extract_tid,_wait_for_jobs
-    _extract_tid()
-    _wait_for_jobs()
   examples/todo-app-ts/run.sh:
     e: _check_prerequisites,_create_project_scaffold,_register_project,_create_sprint_and_tickets,_dispatch_all,_analyze_results,_verify_project,_print_summary,main
     _check_prerequisites()
@@ -2872,6 +2875,10 @@ Populated by ``dete...
     _verify_project()
     _print_summary()
     main()
+  examples/simple-3-tickets/run.sh:
+    e: _extract_tid,_wait_for_jobs
+    _extract_tid()
+    _wait_for_jobs()
   examples/todo-app-ts/verify.sh:
     e: _check_file,_check_contains,_check_not_stub,_verify_structure,_verify_source_code,_verify_package_json,_verify_npm_install,_verify_typecheck,_verify_build,_verify_tests,_smoke_extract_task_id,_smoke_test_add,_smoke_test_list,_smoke_test_stats,_smoke_test_done,_smoke_test_undone,_smoke_test_edit,_smoke_test_remove,_smoke_test_clear,_smoke_test_error_handling,_smoke_test_shebang,_verify_smoke_test,_verify_proxym,_print_summary,main
     _check_file()

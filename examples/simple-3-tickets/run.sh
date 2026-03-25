@@ -20,7 +20,7 @@ set -euo pipefail
 
 # ── Configuration ────────────────────────────────────────────────────────────
 
-PROXYM_URL="${PROXYM_URL:-http://localhost:4000}"
+PROXYM_URL="${PROXYM_URL:-${DEFAULT_PROXY_URL:-http://localhost:4000}}"
 PROJECT_DIR="${PROJECT_DIR:-$HOME/projects/simple-demo}"
 PROJECT_NAME="simple-demo"
 TOOL="${TOOL:-aider}"
@@ -65,7 +65,7 @@ _wait_for_jobs() {
   local elapsed=0
   while [[ $elapsed -lt $max_wait ]]; do
     local active
-    active=$($CLI q 2>&1 | grep -cE "running|queued" || echo 0)
+    active=$($CLI q 2>&1 | grep -cE "\s(running|queued)\s*$" || true)
     [[ "$active" -eq 0 ]] && return 0
     sleep 3
     elapsed=$((elapsed + 3))
