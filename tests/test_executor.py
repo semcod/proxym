@@ -228,7 +228,7 @@ class TestToolExecutor:
 
     @pytest.mark.asyncio
     async def test_start_stop(self, executor):
-        await executor.start()
+        executor.start()
         assert executor._running is True
         await executor.stop()
         assert executor._running is False

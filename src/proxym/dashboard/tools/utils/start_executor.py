@@ -8,7 +8,7 @@ async def _executor_action(action: str, message: str) -> dict[str, Any]:
     from proxym.tools.executor import ToolExecutor
     executor = ToolExecutor.get()
     if action == "start":
-        await executor.start()
+        executor.start()
     elif action == "stop":
         await executor.stop()
     return {"ok": True, "message": message}

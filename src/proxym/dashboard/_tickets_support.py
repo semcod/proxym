@@ -128,7 +128,7 @@ async def enqueue_ticket_job(
     )
 
     executor = tool_executor_get()
-    await executor.start()
+    executor.start()
     job = executor.enqueue(
         ticket,
         tool_def,

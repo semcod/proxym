@@ -6,51 +6,27 @@ Listens to TicketStatusChanged events and syncs to external systems.
 from __future__ import annotations
 
 import asyncio
-import json
 from typing import Any, Dict
-from urllib.parse import urljoin
 
 import httpx
 import structlog
 
 from proxym.domain.events import TicketStatusChanged, TaskCommentAdded, TaskUpdated
 from proxym.domain.setup import get_event_store
+from proxym.dashboard._lifecycle import LifecycleMixin
 
 logger = structlog.get_logger()
 
 
-class WebhookManager:
+class WebhookManager(LifecycleMixin):
     """Manages webhooks to external systems."""
     
-    _instance: WebhookManager | None = None
+    _logger_name = "webhook_manager"
     
     def __init__(self) -> None:
+        super().__init__()
         self._event_store = get_event_store()
-        self._running = False
-        self._task: asyncio.Task | None = None
         self._webhooks: Dict[str, str] = {}  # system -> webhook_url
-        
-    @classmethod
-    def get(cls) -> WebhookManager:
-        """Get singleton instance."""
-        if cls._instance is None:
-            cls._instance = cls()
-        return cls._instance
-    
-    def start(self) -> None:
-        """Start listening for events."""
-        if self._running:
-            return
-        self._running = True
-        self._task = asyncio.create_task(self._event_loop())
-        logger.info("webhook_manager_started")
-    
-    def stop(self) -> None:
-        """Stop listening for events."""
-        self._running = False
-        if self._task:
-            self._task.cancel()
-        logger.info("webhook_manager_stopped")
     
     def register_webhook(self, system: str, url: str) -> None:
         """Register a webhook URL for a system."""

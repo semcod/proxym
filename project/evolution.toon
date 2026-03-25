@@ -1,4 +1,4 @@
-# code2llm/evolution | 2294 func | 258f | 2026-03-25
+# code2llm/evolution | 2394 func | 266f | 2026-03-25
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/dashboard/users/_git_support.py
@@ -13,46 +13,46 @@ NEXT[10] (ranked by impact):
       WHY: CC=91 exceeds 15
       EFFORT: ~1h  IMPACT: 5096
 
-  [4] !! SPLIT-FUNC      ProjectFormUnified  CC=129  fan=31
+  [4] !! SPLIT           src/proxym/external/providers.py
+      WHY: 649L, 6 classes, max CC=7
+      EFFORT: ~4h  IMPACT: 4543
+
+  [5] !! SPLIT-FUNC      ProjectFormUnified  CC=129  fan=31
       WHY: CC=129 exceeds 15
       EFFORT: ~1h  IMPACT: 3999
 
-  [5] !! SPLIT-FUNC      EnvironmentsPanel  CC=59  fan=42
+  [6] !! SPLIT-FUNC      EnvironmentsPanel  CC=59  fan=42
       WHY: CC=59 exceeds 15
       EFFORT: ~1h  IMPACT: 2478
 
-  [6] !! SPLIT-FUNC      useDashboardData  CC=28  fan=50
+  [7] !! SPLIT-FUNC      TicketsPanelRefactored  CC=55  fan=28
+      WHY: CC=55 exceeds 15
+      EFFORT: ~1h  IMPACT: 1540
+
+  [8] !! SPLIT-FUNC      useDashboardData  CC=28  fan=50
       WHY: CC=28 exceeds 15
       EFFORT: ~1h  IMPACT: 1400
 
-  [7] !! SPLIT-FUNC      SetupPanel  CC=36  fan=36
+  [9] !! SPLIT-FUNC      SetupPanel  CC=36  fan=36
       WHY: CC=36 exceeds 15
       EFFORT: ~1h  IMPACT: 1296
 
-  [8] !! SPLIT-FUNC      HumanTaskPanel  CC=65  fan=19
+  [10] !! SPLIT-FUNC      HumanTaskPanel  CC=65  fan=19
       WHY: CC=65 exceeds 15
       EFFORT: ~1h  IMPACT: 1235
-
-  [9] !! SPLIT-FUNC      DiagnosticsPanel  CC=40  fan=30
-      WHY: CC=40 exceeds 15
-      EFFORT: ~1h  IMPACT: 1200
-
-  [10] !! SPLIT-FUNC      ToolHealthPanelRefactored  CC=40  fan=27
-      WHY: CC=40 exceeds 15
-      EFFORT: ~1h  IMPACT: 1080
 
 
 RISKS[3]:
   ⚠ Splitting tests/gui/test_gui_vscode.py may break 0 import paths
+  ⚠ Splitting src/proxym/external/providers.py may break 40 import paths
   ⚠ Splitting src/proxym/dashboard/users/_git_support.py may break 35 import paths
-  ⚠ Splitting tests/test_project_e2e.py may break 0 import paths
 
 METRICS-TARGET:
-  CC̄:          4.5 → ≤3.1
+  CC̄:          4.4 → ≤3.1
   max-CC:      129 → ≤20
-  god-modules: 11 → 0
-  high-CC(≥15): 117 → ≤58
+  god-modules: 13 → 0
+  high-CC(≥15): 119 → ≤59
   hub-types:   0 → ≤0
 
 HISTORY:
-  prev CC̄=4.5 → now CC̄=4.5
+  prev CC̄=4.5 → now CC̄=4.4

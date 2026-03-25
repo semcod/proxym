@@ -198,7 +198,7 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
 
     # Make dispatch self-contained: if the worker isn't running yet, start it
     # before enqueueing so the job doesn't stay queued forever.
-    await executor.start()
+    executor.start()
     # Resolve model alias before enqueueing
     from proxym.tools.adapters._base import _resolve_model_for_tool
     resolved_model = _resolve_model_for_tool(req.model or tool.default_model, tool.name)

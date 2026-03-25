@@ -12,6 +12,8 @@
             this.isConnecting = false;
             this.reconnectDelay = 1000;
             this.maxReconnectDelay = 30000;
+            this.connectionState = "disconnected";
+            this.connectAttempts = 0;
         }
         
         /**
@@ -24,7 +26,14 @@
             this.subscribers.set(id, { eventTypes, callback });
             
             if (!this.eventSource && !this.isConnecting) {
-                this.connect();
+                // Wait for page to be fully loaded before connecting
+                if (document.readyState === 'complete') {
+                    setTimeout(() => this.connect(), 100);
+                } else {
+                    window.addEventListener('load', () => {
+                        setTimeout(() => this.connect(), 100);
+                    }, { once: true });
+                }
             }
             
             // Return unsubscribe function
@@ -45,7 +54,11 @@
             
             // Wait for APP_CONFIG to be loaded from /config before connecting
             const configReady = globalThis.__APP_CONFIG_READY__ || Promise.resolve(globalThis.APP_CONFIG);
-            configReady.then(() => this._doConnect()).catch(() => this._doConnect());
+            configReady.then(() => {
+                this._doConnect();
+            }).catch(() => {
+                this._doConnect();
+            });
         }
         
         _doConnect() {
@@ -60,12 +73,15 @@
             sseUrl.searchParams.set("token", apiKey);
             
             try {
+                this.connectAttempts++;
+                this.connectionState = "connecting";
                 this.eventSource = new EventSource(sseUrl.toString());
                 
                 this.eventSource.onopen = () => {
-                    console.log("SSE connected");
-                    this.isConnecting = false;
+                    this.connectionState = "connected";
+                    this.connectAttempts = 0;
                     this.reconnectDelay = 1000;
+                    this.isConnecting = false;
                 };
                 
                 this.eventSource.onmessage = (evt) => {
@@ -73,12 +89,16 @@
                         const event = JSON.parse(evt.data);
                         this.distributeEvent(event);
                     } catch (e) {
-                        console.warn("Malformed SSE event:", e);
+                        // Silently ignore malformed events
                     }
                 };
                 
                 this.eventSource.onerror = () => {
-                    console.warn("SSE connection error");
+                    // Only log after multiple failures to reduce noise
+                    if (this.connectAttempts > 2) {
+                        console.warn("SSE reconnecting... (attempt " + this.connectAttempts + ")");
+                    }
+                    this.connectionState = "error";
                     this.isConnecting = false;
                     this.disconnect();
                     
@@ -96,7 +116,7 @@
                 };
                 
             } catch (e) {
-                console.error("Failed to create SSE connection:", e);
+                this.connectionState = "error";
                 this.isConnecting = false;
             }
         }
@@ -105,7 +125,26 @@
             if (this.eventSource) {
                 this.eventSource.close();
                 this.eventSource = null;
+                this.connectionState = "disconnected";
             }
+        }
+        
+        /**
+         * Get current connection state
+         * @returns {string} - 'disconnected' | 'connecting' | 'connected' | 'error'
+         */
+        getConnectionState() {
+            return this.connectionState;
+        }
+        
+        /**
+         * Check if currently connected
+         * @returns {boolean}
+         */
+        isConnected() {
+            return this.connectionState === "connected" && 
+                   this.eventSource !== null && 
+                   this.eventSource.readyState === EventSource.OPEN;
         }
         
         distributeEvent(event) {

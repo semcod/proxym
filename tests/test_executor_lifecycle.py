@@ -186,7 +186,7 @@ class TestExecutorLifecycle:
     async def test_start_stop(self):
         executor = ToolExecutor.get()
         assert executor._running is False
-        await executor.start()
+        executor.start()
         assert executor._running is True
         await executor.stop()
         assert executor._running is False
@@ -194,9 +194,9 @@ class TestExecutorLifecycle:
     @pytest.mark.asyncio
     async def test_start_idempotent(self):
         executor = ToolExecutor.get()
-        await executor.start()
+        executor.start()
         task1 = executor._worker_task
-        await executor.start()  # second call should be no-op
+        executor.start()  # second call should be no-op
         assert executor._worker_task is task1
         await executor.stop()
 
@@ -395,7 +395,7 @@ class TestJobExecution:
             mock_adapter.run.return_value = mock_result
             mock_get.return_value = mock_adapter
 
-            await executor.start()
+            executor.start()
             job = executor.enqueue(sample_ticket, tool, "/tmp")
 
             # Wait for job to be processed
