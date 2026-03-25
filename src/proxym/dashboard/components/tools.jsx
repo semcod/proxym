@@ -216,7 +216,7 @@ function useTools() {
 
 // Direct model IDs from the registry — no aliases
 const REGISTRY_MODELS = [
-  { id: "anthropic/sonnet-4.6", label: "Sonnet 4.6 ($3/$15)" },
+  { id: "google/gemini-3-flash-preview", label: "Gemini 3 Flash Preview ($0.5/$3)" },
   { id: "anthropic/haiku-4.5", label: "Haiku 4.5 ($1/$5)" },
   { id: "anthropic/opus-4.6", label: "Opus 4.6 ($5/$25)" },
   { id: "openai/gpt-4.1", label: "GPT-4.1 ($2/$8)" },

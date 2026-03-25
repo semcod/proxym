@@ -97,8 +97,8 @@ The proxy analyzes each prompt and picks the optimal model:
 |-----------|------|----------------|----------------|
 | "Fix this typo" | trivial | Cerebras Llama 70B / DeepSeek V3 | $0.27–$0.60 |
 | "What does this function do?" | operational | Haiku 4.5 / Gemini Flash | $0.15–$1.00 |
-| "Implement a REST endpoint" | standard | Sonnet 4.6 / GPT-4.1 | $2.00–$3.00 |
-| "Refactor auth across 20 files" | complex | Sonnet 4.6 / Gemini Pro | $3.00–$10.00 |
+| "Implement a REST endpoint" | standard | Gemini 3 Flash Preview / GPT-4.1 | $0.50–$3.00 |
+| "Refactor auth across 20 files" | complex | Gemini 3 Flash Preview / Gemini Pro | $0.50–$10.00 |
 | "Debug this race condition step by step" | deep | Opus 4.6 / DeepSeek R1 | $0.55–$5.00 |
 
 ### Model Aliases
@@ -108,7 +108,7 @@ Use these as the `model` parameter for explicit routing:
 | Alias | Routes To | When to Use |
 |-------|-----------|-------------|
 | `cheap` | Haiku 4.5 | Debug, validation, simple Q&A |
-| `balanced` | Sonnet 4.6 | Default coding, implementation |
+| `balanced` | Gemini 3 Flash Preview | Default coding, implementation |
 | `premium` | Opus 4.6 | Complex refactoring, architecture |
 | `free` | Gemini 2.5 Flash | Planning, analysis (free tier) |
 | `local` | Qwen 3B (Ollama) | Offline, privacy, autocomplete |
@@ -119,7 +119,7 @@ Aliases are configurable via environment variables (see `.env.example`):
 
 ```env
 PROXYM_ALIAS_CHEAP=anthropic:claude-3-5-haiku-20241022
-PROXYM_ALIAS_BALANCED=anthropic:claude-3-5-sonnet-20241022
+PROXYM_ALIAS_BALANCED=google:gemini-3-flash-preview
 PROXYM_ALIAS_PREMIUM=anthropic:claude-3-opus-20240229
 PROXYM_ALIAS_FREE=google:gemini-1.5-flash
 ```
@@ -267,7 +267,7 @@ Response includes `_proxy` metadata:
 {
   "choices": [...],
   "_proxy": {
-    "model_id": "anthropic/sonnet-4.6",
+    "model_id": "google/gemini-3-flash-preview",
     "tier": "standard",
     "cost_usd": 0.000045,
     "routing_reason": "tier=standard, cost=$0.0000",
@@ -412,7 +412,7 @@ DAILY_BUDGET_USD=1.5
 MONTHLY_BUDGET_USD=25
 ```
 
-Autocomplete: Ollama local ($0) → Planning: Gemini free ($0) → Coding: Sonnet 4.6 ($15) → Complex: skip Opus, use DeepSeek R1 ($5)
+Autocomplete: Ollama local ($0) → Planning: Gemini free ($0) → Coding: Gemini 3 Flash Preview ($3) → Complex: skip Opus, use DeepSeek R1 ($5)
 
 ### $60/month (intensive, 8h/day)
 

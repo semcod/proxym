@@ -101,7 +101,7 @@ class TestTicketAPI:
             ticket_id=ticket_id,
             tool_name="roo-code",
             mode="code",
-            model="claude-sonnet-4-6",
+            model="gemini/gemini-3-flash-preview",
             project_dir="/projects/history-old",
             prompt="Refactor the history view and update tests.",
         )
@@ -209,7 +209,7 @@ class TestToolAssignmentAPI:
         r = client.post(f"/dashboard/tickets/{ticket_id}/assign", json={
             "tool": "aider",
             "agent_mode": "code",
-            "model": "claude-sonnet-4-6",
+            "model": "google/gemini-3-flash-preview",
         })
         assert r.status_code == 200
         assert r.json()["ok"] is True
@@ -507,7 +507,7 @@ class TestMultiToolWorkflowAPI:
 
         # Assign tools
         client.post(f"/dashboard/tickets/{t1['id']}/assign", json={
-            "tool": "aider", "model": "claude-sonnet-4-6",
+            "tool": "aider", "model": "google/gemini-3-flash-preview",
         })
         client.post(f"/dashboard/tickets/{t2['id']}/assign", json={
             "tool": "vscode", "agent_mode": "code",

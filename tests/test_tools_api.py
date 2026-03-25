@@ -50,7 +50,7 @@ def _make_job(job_id: str, status: str = "queued", project_dir: str = "/projects
         id=job_id,
         tool_name="aider",
         mode="code",
-        model="claude-sonnet-4-6",
+        model="gemini/gemini-3-flash-preview",
         project_dir=project_dir,
         prompt="Dispatch prompt for ticket",
         status=JobStatus(status),
@@ -121,7 +121,7 @@ class TestQueueEndpoints:
             ticket_id=ticket.id,
             tool_name="roo-code",
             mode="code",
-            model="claude-sonnet-4-6",
+            model="gemini/gemini-3-flash-preview",
             project_dir="/projects/export-logs",
             prompt="Update the export logs summary and ensure test coverage.",
         )
@@ -148,7 +148,7 @@ class TestQueueEndpoints:
         assert snapshot["ticket"]["title"] == "Export logs ticket"
         assert snapshot["project_dir"] == "/projects/export-logs"
         assert snapshot["prompt_excerpt"].startswith("Update the export logs")
-        assert snapshot["model"] == "claude-sonnet-4-6"
+        assert snapshot["model"] == "gemini/gemini-3-flash-preview"
         assert snapshot["result"]["stdout"] == "hello\nworld"
         assert snapshot["result"]["stderr"] == "warning line"
         assert snapshot["result"]["success"] is True
@@ -225,7 +225,7 @@ class TestDispatch:
             context_files=[],
             depends_on=[],
         )
-        tool = SimpleNamespace(name="aider", get_instance=lambda name: None, default_model="anthropic/sonnet-4.6")
+        tool = SimpleNamespace(name="aider", get_instance=lambda name: None, default_model="google/gemini-3-flash-preview")
         mock_get_ticket.return_value = ticket
 
         registry = MagicMock()
@@ -250,7 +250,7 @@ class TestDispatch:
         assert call_args[0][1] is tool
         assert call_args[0][2] == "/projects/proj-123"
         # model is resolved from tool.default_model → litellm model string
-        assert "claude-sonnet" in call_args[0][4] or call_args[0][4] == ""
+        assert call_args[0][4] == "gemini/gemini-3-flash-preview"
 
 
 class TestTicketAutoDispatch:
@@ -270,7 +270,7 @@ class TestTicketAutoDispatch:
         ticket = mgr.create_ticket(Ticket(title="Auto dispatch ticket", project_id="proj-123"))
         mgr.update_ticket(
             ticket.id,
-            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="claude-sonnet-4-6").model_dump()},
+            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview").model_dump()},
         )
 
         tool = SimpleNamespace(name="aider")
@@ -288,7 +288,7 @@ class TestTicketAutoDispatch:
 
         assert r.status_code == 200
         executor.start.assert_awaited_once()
-        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "claude-sonnet-4-6", environment={})
+        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "google/gemini-3-flash-preview", environment={})
         updated = _tickets().get_ticket(ticket.id)
         assert updated.last_execution is not None
         assert updated.last_execution.job_id == "job-auto-1"
@@ -322,12 +322,12 @@ class TestTicketAutoDispatch:
 
         r = dashboard_client.post(
             f"/dashboard/tickets/{ticket.id}/assign",
-            json={"tool": "aider", "agent_mode": "code", "model": "claude-sonnet-4-6"},
+            json={"tool": "aider", "agent_mode": "code", "model": "google/gemini-3-flash-preview"},
         )
 
         assert r.status_code == 200
         executor.start.assert_awaited_once()
-        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "claude-sonnet-4-6", environment={})
+        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "google/gemini-3-flash-preview", environment={})
         updated = _tickets().get_ticket(ticket.id)
         assert updated.last_execution is not None
         assert updated.last_execution.job_id == "job-auto-2"
@@ -349,7 +349,7 @@ class TestTicketAutoDispatch:
         ticket = mgr.create_ticket(Ticket(title="Busy ticket", status=TicketStatus.TODO, project_id="proj-123"))
         mgr.update_ticket(
             ticket.id,
-            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="claude-sonnet-4-6").model_dump()},
+            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview").model_dump()},
         )
 
         tool = SimpleNamespace(name="aider")

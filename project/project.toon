@@ -1,7 +1,6 @@
-# proxy | 336f 58384L | python:256/typescript:8/javascript:72
+# proxy | 336f 58385L | python:256/typescript:8/javascript:72
 # Keys: M=modules, D=details, i=imports, c=classes, f=functions, m=methods
 M[336]:
-  src/proxym/dashboard/_users_models.py,45
   docs/open-webui-tools/proxym_tools.py,75
   examples/todo-app-ts/templates/commands.test.ts,7
   examples/todo-app-ts/templates/commands.ts,10
@@ -90,6 +89,7 @@ M[336]:
   src/proxym/dashboard/_tickets_models.py,76
   src/proxym/dashboard/_tickets_support.py,157
   src/proxym/dashboard/_users_api.py,162
+  src/proxym/dashboard/_users_models.py,45
   src/proxym/dashboard/_vms.py,181
   src/proxym/dashboard/api.js,37
   src/proxym/dashboard/components/accounts.jsx,76
@@ -134,7 +134,7 @@ M[336]:
   src/proxym/dashboard/components/tickets/TicketList.jsx,188
   src/proxym/dashboard/components/tickets/TicketStats.jsx,41
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx,174
-  src/proxym/dashboard/components/tools.jsx,1453
+  src/proxym/dashboard/components/tools.jsx,1458
   src/proxym/dashboard/components/tools/BulkAutoFix.jsx,57
   src/proxym/dashboard/components/tools/DiagnosticActions.jsx,76
   src/proxym/dashboard/components/tools/DispatchActions.jsx,43
@@ -221,7 +221,7 @@ M[336]:
   src/proxym/observability/repair_agent.py,271
   src/proxym/observability/watchdog.py,184
   src/proxym/projects/__init__.py,250
-  src/proxym/providers/__init__.py,461
+  src/proxym/providers/__init__.py,456
   src/proxym/router/__init__.py,279
   src/proxym/router/strategy.py,267
   src/proxym/storage.py,138
@@ -338,11 +338,6 @@ M[336]:
   tests/test_vm_console_endpoint.py,4
   tests/test_vscode.py,93
 D:
-  src/proxym/dashboard/_users_models.py:
-    i: time,uuid,pydantic.{BaseModel,Field},typing.Any
-    e: UserRole,User
-    UserRole:   # User roles in the system.
-    User: summary(0)  # A user in the system, identified by g...
   docs/open-webui-tools/proxym_tools.py:
     i: httpx,pydantic.BaseModel
     e: PROXYM_BASE,PROXYM_KEY,ProxymTools
@@ -917,6 +912,11 @@ D:
     set_default_user(user_id:str)->dict[str, Any]
     get_user(user_id:str)->dict[str, Any]
     update_user(user_id:str;req:UpdateUserRequest)->dict[str, Any]
+  src/proxym/dashboard/_users_models.py:
+    i: time,uuid,pydantic.{BaseModel,Field},typing.Any
+    e: UserRole,User
+    UserRole:   # User roles in the system.
+    User: summary(0)  # A user in the system, identified by g...
   src/proxym/dashboard/_vms.py:
     i: fastapi.{APIRouter,HTTPException},proxym.dashboard._shared._vms,proxym.virt.{VMConfig,VMOrchestrator},pydantic.BaseModel
     e: CreateVMReq,SwitchProjectReq,list_vms,create_vm,start_vm,stop_vm,pause_vm,resume_vm
@@ -932,7 +932,7 @@ D:
     snapshot_vm(vm_id:str;name:str='')
     switch_project(vm_id:str;req:SwitchProjectReq)
   src/proxym/dashboard/api.js:
-    e: _headers,_key,_api,_debug
+    e: _headers,_api,_debug,_key
     _api()
     _key()
     _debug()
@@ -942,7 +942,7 @@ D:
     post(path;body)
     put(path;body)
   src/proxym/dashboard/components/accounts.jsx:
-    e: AccountRow,AccountsPanel,NewAccountForm
+    e: NewAccountForm,AccountsPanel,AccountRow
     AccountRow()
     NewAccountForm()
     AccountsPanel()
@@ -950,7 +950,7 @@ D:
     e: DiagnosticsPanel
     DiagnosticsPanel()
   src/proxym/dashboard/components/diagnostics/DiagAgent.jsx:
-    e: DiagAgentSetup,DiagAgentTest
+    e: DiagAgentTest,DiagAgentSetup
     DiagAgentSetup()
     DiagAgentTest()
   src/proxym/dashboard/components/diagnostics/DiagConfig.jsx:
@@ -966,12 +966,12 @@ D:
     DiagVSCode()
     DiagProxy()
   src/proxym/dashboard/components/diagnostics/helpers.jsx:
-    e: _diagWarnBadge,_diagRow,_diagBadge
+    e: _diagBadge,_diagRow,_diagWarnBadge
     _diagBadge(ok;label)
     _diagWarnBadge(label)
     _diagRow(label;value;mono)
   src/proxym/dashboard/components/environments.jsx:
-    e: _environmentToolLabel,_toolInstanceLabel,_environmentFormFromItem,_environmentFormToPayload,_toolInstanceNames,_toolCurrentInstanceName,_environmentKindMeta,EnvironmentsPanel
+    e: _environmentKindMeta,_toolInstanceLabel,_environmentFormToPayload,EnvironmentsPanel,_toolCurrentInstanceName,_environmentFormFromItem,_toolInstanceNames,_environmentToolLabel
     _environmentKindMeta(kind)
     _environmentFormToPayload(form)
     _environmentFormFromItem(item)
@@ -981,7 +981,7 @@ D:
     _toolInstanceLabel(instance)
     EnvironmentsPanel()
   src/proxym/dashboard/components/home.jsx:
-    e: useQuickDo,QueueMiniCard,HomeTab,_fmtTime,QuickDoFeedback,_jobToEvent,RecentActivity,BudgetMiniCard
+    e: _fmtTime,useQuickDo,HomeTab,ActivityRow,QuickDo,QuickDoFeedback,RecentActivity,_ticketToEvent
     useQuickDo()
     QuickDoFeedback()
     QuickDoCompact()
@@ -991,7 +991,7 @@ D:
     QueueMiniCard()
     _jobIcon(status)
   src/proxym/dashboard/components/human.jsx:
-    e: useHumanTasks,HumanTaskPanel,_isHumanTicket
+    e: HumanTaskPanel,_isHumanTicket,useHumanTasks
     _isHumanTicket(ticket)
     useHumanTasks()
     HumanTaskPanel()
@@ -1009,7 +1009,7 @@ D:
     HumanTaskList()
   src/proxym/dashboard/components/human/HumanTaskPanelRefactored.jsx:
     i: react,,..{/Card,/QuickTaskCreator},../../api.js
-    e: _isHumanTicket,HumanTaskPanelRefactored
+    e: HumanTaskPanelRefactored,_isHumanTicket
     HumanTaskPanelRefactored()
     _isHumanTicket(ticket)
   src/proxym/dashboard/components/human/HumanTaskStats.jsx:
@@ -1025,27 +1025,27 @@ D:
     e: HumanViewControls
     HumanViewControls(props)
   src/proxym/dashboard/components/layout.jsx:
-    e: DashboardHeader,TabNav
+    e: TabNav,DashboardHeader
     DashboardHeader()
     TabNav()
   src/proxym/dashboard/components/logs.jsx:
-    e: LogRow,LogPanel,useLogFilter
+    e: LogPanel,LogRow,useLogFilter
     useLogFilter(logs)
     LogRow()
     LogPanel()
   src/proxym/dashboard/components/models.jsx:
-    e: ModelsTable,TableExport
+    e: TableExport,ModelsTable
     TableExport()
     ModelsTable()
   src/proxym/dashboard/components/overview.jsx:
-    e: BudgetCards,OverviewTab,CostSummary,ProvidersCard,SystemCard
+    e: OverviewTab,ProvidersCard,SystemCard,CostSummary,BudgetCards
     CostSummary()
     BudgetCards()
     SystemCard()
     ProvidersCard()
     OverviewTab()
   src/proxym/dashboard/components/projects.jsx:
-    e: MultiSelectSection,AssignmentBadge,_environmentMeta,useProjects,_normalizeApiResult,_metaFrom,_toggleValue,ProjectsPanel
+    e: MultiSelectSection,TicketTable,AssignmentBadge,ProjectsPanel,useProjects,_projectKey,_metaFrom,ProjectFormUnified
     useProjects()
     _normalizeApiResult(result;errorMessage)
     _projectKey(project)
@@ -1055,7 +1055,7 @@ D:
     _toggleValue(list;value)
     MultiSelectSection()
   src/proxym/dashboard/components/setup.jsx:
-    e: _setupCompletedMap,_setupInitialValues,_setupEnvSnippet,_setupCommandBlock,SetupPanel
+    e: _setupEnvSnippet,_setupCommandBlock,_setupInitialValues,SetupPanel,_setupCompletedMap
     _setupCompletedMap(snapshot)
     _setupInitialValues()
     _setupCommandBlock(values)
@@ -1075,11 +1075,11 @@ D:
     e: ViewControls
     ViewControls()
   src/proxym/dashboard/components/system.jsx:
-    e: useSystemData,SystemPanel
+    e: SystemPanel,useSystemData
     useSystemData()
     SystemPanel()
   src/proxym/dashboard/components/tasks.jsx:
-    e: TaskJobError,TasksPanel,TaskBulkEditBar,TaskJobResult,TaskCardHeader,CreateMilestoneForm,TaskStatusActions,_extractTags
+    e: _resolveJobEnvironment,QuickTaskCreator,TasksPanel,_isHumanTicket,TaskStatusActions,TaskCardHeader,_resolveToolEnvironment,TaskSelectionCheckbox
     _resolveToolEnvironment(toolName;tools)
     _resolveJobEnvironment(ticket;job;tools)
     TableExport()
@@ -1113,7 +1113,7 @@ D:
     e: TasksViewControls
     TasksViewControls(props)
   src/proxym/dashboard/components/tickets.jsx:
-    e: CreateMilestoneForm,_ticketExportMarkdown,TicketCard,MilestoneCard,_ticketExportCSV,SprintCard,TicketDetailPanel,useTickets
+    e: CreateTicketForm,TicketExportMenu,SprintCard,TicketsPanel,CreateSprintForm,_ticketExportMarkdown,formatTimestamp,TicketDetailPanel
     _resolveToolEnvironment(toolName;tools)
     useTickets()
     TicketCard()
@@ -1132,7 +1132,7 @@ D:
     TicketFilters()
   src/proxym/dashboard/components/tickets/TicketList.jsx:
     i: react,./TicketCard
-    e: TicketList,TableExport
+    e: TableExport,TicketList
     TableExport()
     TicketList()
   src/proxym/dashboard/components/tickets/TicketStats.jsx:
@@ -1141,13 +1141,13 @@ D:
     TicketStats()
   src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx:
     i: react,.{/BulkOperations,/TicketFilters,/TicketList,/TicketStats},../../api.js
-    e: TicketsPanelRefactored,useTicketsData,useTicketFilters,useTicketStats
+    e: useTicketStats,useTicketFilters,useTicketsData,TicketsPanelRefactored
     useTicketFilters(tickets;selectedMilestone;selectedSprint;filterStatus;filterTool;filterPriority;...+1)
     useTicketStats(filtered)
     useTicketsData()
     TicketsPanelRefactored()
   src/proxym/dashboard/components/tools.jsx:
-    e: useTools,JobRow,ToolCard,TableExport,ToolsPanel,ToolHealthPanel,HealthTrends,TicketDispatchTable
+    e: JobDetailsPanel,HealthTrends,JobRow,TicketDispatchTable,PredictiveAlerts,QueueSummary,TableExport,ToolHealthPanel
     TableExport()
     useTools()
     ToolCard()
@@ -1225,19 +1225,19 @@ D:
     e: ToolsRegistry
     ToolsRegistry()
   src/proxym/dashboard/components/ui.jsx:
-    e: Card,StatusBadge,CostBar,StateBadge
+    e: StatusBadge,CostBar,Card,StateBadge
     StatusBadge()
     CostBar()
     Card()
     StateBadge()
   src/proxym/dashboard/components/users.jsx:
-    e: CreateUserForm,useUsers,UsersPanel,UserCard
+    e: CreateUserForm,UserCard,UsersPanel,useUsers
     useUsers()
     UserCard()
     CreateUserForm()
     UsersPanel()
   src/proxym/dashboard/components/vms.jsx:
-    e: _compareByName,useVMSort,_compareByCreated,_compareBySize,useVMSelection,VMsPanel,_compareByLastStarted,_compareByState
+    e: useVMSelection,_compareBySize,VMCard,_compareByName,_compareByCreated,_compareByState,_compareByLastStarted,VMsPanel
     _compareByState(a;b)
     _compareByName(a;b)
     _compareByCreated(a;b)
@@ -1247,7 +1247,7 @@ D:
     useVMSelection(vms)
     VMCard()
   src/proxym/dashboard/components/voice.jsx:
-    e: _createRecognizer,VoiceHistoryBox,VoiceChat,_roleLabelStyle,_speakTTS,_bubbleStyle,VoiceCommands,VoiceHeader
+    e: _speakTTS,VoiceHeader,_roleLabelStyle,_createRecognizer,VoiceCommands,VoiceChat,VoiceHistoryBox,VoiceBubbles
     _bubbleStyle(role)
     _roleLabelStyle(role)
     VoiceHeader()
@@ -1257,7 +1257,7 @@ D:
     _speakTTS(text;lang;onEnd)
     _createRecognizer(lang)
   src/proxym/dashboard/components/voice_engine.jsx:
-    e: _handleDSL,apiCall,formatToolResult,_handleToolCalls,executeDSL,_buildMessages,setVoiceCredentials,matchDSL
+    e: _handleToolCalls,formatToolResult,_buildMessages,matchDSL,executeDSL,_callLLM,setVoiceCredentials,processVoiceInput
     apiCall(method;path)
     matchDSL(text)
     executeDSL(rule;captured)
@@ -1267,7 +1267,7 @@ D:
     _buildMessages(text;history;lang)
     _callLLM(messages;model;signal)
   src/proxym/dashboard/hooks/useDashboardData.js:
-    e: useDashboardData,useBudget,useProviders,useModels,useHealth,useResources,useLogs
+    e: useModels,useDashboardData,useHealth,useResources,useProviders,useLogs,useBudget
     useHealth()
     useBudget()
     useModels()
@@ -1404,7 +1404,7 @@ D:
     delete_item(delete_func;item_id:str;not_found_msg:str)
     delete_ticket_from_dict(tickets_dict:dict;ticket_id:str;save_func=None)->bool
   src/proxym/dashboard/utils/formatters.js:
-    e: formatSize,formatDuration,formatDate
+    e: formatDuration,formatSize,formatDate
     formatDate(timestamp)
     formatDuration(seconds)
     formatSize(mb)
@@ -1612,7 +1612,7 @@ D:
     ProjectRegistry: __init__(1),add(1),get(1),find_by_name(1),find_by_path(1)  # Rejestr projektów z persystencją JSON.
   src/proxym/providers/__init__.py:
     i: dataclasses.{dataclass,field},enum.Enum
-    e: TaskTier,_TIER_RANKS,Capability,ModelSpec,MODELS,models_for_tier,cheapest_model,get_model
+    e: TaskTier,_TIER_RANKS,Capability,ModelSpec,MODELS,models_for_tier,cheapest_model,_MODEL_COMPAT_ALIASES
     TaskTier: rank(0)  # Complexity tier that determines which...
     Capability: 
     ModelSpec: effective_cost(0),summary_dict(0)  # Immutable specification for a single...

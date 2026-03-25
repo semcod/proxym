@@ -5,7 +5,7 @@
 - **Project**: proxy
 - **Language**: python
 - **Files**: 225
-- **Lines**: 60035
+- **Lines**: 60034
 - **Functions**: 2173
 - **Classes**: 214
 - **Avg CC**: 4.6
@@ -107,12 +107,12 @@
 - `_vms.py` — 228L, 12 methods, CC↑12
 - _13 more files_
 
-### src/proxym/dashboard/components/ (21 files, 10173L, 699 functions)
+### src/proxym/dashboard/components/ (21 files, 10178L, 699 functions)
 
 - `projects.jsx` — 1070L, 72 methods, CC↑129
 - `tasks.jsx` — 1697L, 110 methods, CC↑129
 - `tickets.jsx` — 1500L, 94 methods, CC↑94
-- `tools.jsx` — 1605L, 113 methods, CC↑87
+- `tools.jsx` — 1610L, 113 methods, CC↑87
 - `human.jsx` — 366L, 18 methods, CC↑65
 - _16 more files_
 
@@ -260,14 +260,14 @@
 
 - `__init__.py` — 303L, 14 methods, CC↑21
 
-### src/proxym/providers/ (1 files, 541L, 9 functions)
+### src/proxym/providers/ (1 files, 537L, 9 functions)
 
-- `__init__.py` — 541L, 9 methods, CC↑25
+- `__init__.py` — 537L, 9 methods, CC↑25
 
-### src/proxym/router/ (2 files, 684L, 32 functions)
+### src/proxym/router/ (2 files, 682L, 32 functions)
 
 - `__init__.py` — 352L, 13 methods, CC↑9
-- `strategy.py` — 332L, 19 methods, CC↑9
+- `strategy.py` — 330L, 19 methods, CC↑9
 
 ### src/proxym/tools/ (3 files, 1305L, 44 functions)
 
@@ -462,8 +462,8 @@
 | 6 | Split LogPanel (CC=34 → target CC<10) | high | low |
 | 7 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 | 8 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 9 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
-| 10 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
+| 9 | Split TicketCard (CC=42 → target CC<10) | high | low |
+| 10 | Split TicketHistoryItem (CC=42 → target CC<10) | high | low |
 
 ## Context for LLM
 

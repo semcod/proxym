@@ -300,7 +300,7 @@ Returns detailed job information including logs and execution metadata.
     "stdout_lines": ["Modified src/auth.py", "Modified tests/test_auth.py"],
     "stderr_lines": [],
     "execution_metadata": {
-      "model": "openrouter/anthropic/claude-sonnet-4.6",
+      "model": "openrouter/gemini/gemini-3-flash-preview",
       "provider": "openrouter",
       "tokens_used": 2500,
       "duration_seconds": 145.5
@@ -573,7 +573,7 @@ Returns detailed ticket information including job history.
     "stdout_lines": ["Modified src/auth.py"],
     "stderr_lines": [],
     "execution_metadata": {
-      "model": "openrouter/anthropic/claude-sonnet-4.6",
+      "model": "openrouter/gemini/gemini-3-flash-preview",
       "tokens_used": 2500,
       "duration_seconds": 145.5
     }
@@ -872,7 +872,7 @@ Events:
 - Added `PROXYM_DATA_DIR` environment variable for configurable SQLite persistence path
 - All managers now persist to SQLite via `SQLiteNamespaceStore` — tickets, sprints, milestones, accounts, environments, projects, users
 - Docker containers write to `/app/data/proxym.sqlite` via mounted volume
-- LLM fallback execution: when tool binaries are unavailable, adapters delegate to OpenRouter (`anthropic/claude-sonnet-4.6`); execution metadata (model, provider, tokens, duration) stored in job results
+- LLM fallback execution: when tool binaries are unavailable, adapters delegate to OpenRouter (`openrouter/gemini/gemini-3-flash-preview`); execution metadata (model, provider, tokens, duration) stored in job results
 - Tool instance support: host and docker-backed runtime instances with availability checks
 - Instance-aware environment assignments (`instance_name` in `/dashboard/environments/assign`)
 
