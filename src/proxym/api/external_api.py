@@ -137,7 +137,7 @@ async def configure_provider(
     manager.add_provider(config)
 
     # Test the configuration
-    success, message = manager.test_provider(provider, request.name)
+    success, message = await manager.test_provider(provider, request.name)
 
     return ProviderConfigResponse(
         provider=provider,
@@ -178,7 +178,7 @@ async def test_provider(provider: str, name: str = "default") -> TestResult:
             detail=f"No configuration found for {provider}:{name}"
         )
 
-    success, message = manager.test_provider(provider, name)
+    success, message = await manager.test_provider(provider, name)
     return TestResult(success=success, message=message)
 
 

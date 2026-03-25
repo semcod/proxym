@@ -59,7 +59,9 @@ def external_configure(
     click.echo(f"  ✓ Configured {provider}:{name}")
 
     # Test the configuration
-    success, message = manager.test_provider(provider, name)
+    async def _test():
+        return await manager.test_provider(provider, name)
+    success, message = asyncio.run(_test())
     if success:
         click.echo("  ✓ Credentials valid")
     else:
@@ -101,7 +103,9 @@ def external_test(ctx: click.Context, provider: str, name: str):
         return
 
     click.echo(f"  Testing {provider}:{name}...")
-    success, message = manager.test_provider(provider, name)
+    async def _test():
+        return await manager.test_provider(provider, name)
+    success, message = asyncio.run(_test())
 
     if success:
         click.echo(f"  ✓ {message}")

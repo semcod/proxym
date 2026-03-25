@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxym"
-version = "0.1.104"
+version = "0.1.105"
 description = "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers"
 readme = "README.md"
 license = "Apache-2.0"
@@ -67,6 +67,8 @@ addopts = [
     "--dist=worksteal",  # Work-stealing load balancing
     "--max-worker-restart=2",  # Allow worker restarts
     "-m", "not (slow or e2e or playwright)",  # Exclude slow tests by default
+    "--ignore=tests/e2e",  # Exclude e2e tests (not marked consistently)
+    "--ignore=tests/test_dashboard_live.py",  # Requires running server
 ]
 markers = [
     "unit: fast unit tests (default)",

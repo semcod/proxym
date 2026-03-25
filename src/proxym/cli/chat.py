@@ -94,6 +94,13 @@ def _ask_proxym_llm(text: str, proxy_url: str, api_key: str) -> str:
     """Forward a question to the LLM via proxym with MCP tools."""
     from proxym.mcp.self_server import TOOL_SCHEMA
 
+    # Check if API key is valid (basic check)
+    if not api_key or api_key == "your-api-key-here" or len(api_key) < 10:
+        return (
+            "\033[33m⚠ LLM not available: Invalid or missing API key.\033[0m\n"
+            "Set a valid API key in your .env file or use --key flag."
+        )
+
     try:
         r = httpx.post(
             f"{proxy_url}/v1/chat/completions",
@@ -116,20 +123,54 @@ def _ask_proxym_llm(text: str, proxy_url: str, api_key: str) -> str:
             },
             timeout=30.0,
         )
+
+        # Handle HTTP errors
+        if r.status_code == 401:
+            return "\033[33m⚠ Authentication error: Invalid API key for LLM.\033[0m"
+        if r.status_code == 429:
+            return "\033[33m⚠ Rate limit exceeded. Please try again later.\033[0m"
+        if r.status_code >= 500:
+            return f"\033[33m⚠ LLM service error ({r.status_code}). Please try again later.\033[0m"
+
         data = r.json()
+
+        # Handle LiteLLM/Gemini errors
+        if "error" in data:
+            error_detail = data.get("error", {})
+            if isinstance(error_detail, dict):
+                message = error_detail.get("message", str(error_detail))
+                if "API key not valid" in message:
+                    return "\033[33m⚠ LLM authentication failed: Invalid API key.\033[0m"
+                return f"\033[33m⚠ LLM error: {message[:100]}\033[0m"
+            return f"\033[33m⚠ LLM error: {str(error_detail)[:100]}\033[0m"
+
         choices = data.get("choices", [])
         if choices:
             return choices[0].get("message", {}).get("content", "(no response)")
         return json.dumps(data, indent=2, ensure_ascii=False)
+
     except httpx.ConnectError:
         return "\033[31m✗ Cannot connect to proxym server\033[0m"
+    except httpx.TimeoutException:
+        return "\033[33m⚠ LLM request timed out. Please try again.\033[0m"
     except Exception as exc:
-        return f"\033[31m✗ LLM error: {exc}\033[0m"
+        return f"\033[33m⚠ LLM error: {exc}\033[0m"
 
 
 def _generate_cli_command(user_request: str, proxy_url: str, api_key: str) -> dict[str, Any]:
     """Generate CLI command from natural language request using LLM."""
     from proxym.cli._cli_schema import get_cli_schema_text
+
+    # Check if API key is valid
+    if not api_key or api_key == "your-api-key-here" or len(api_key) < 10:
+        return {
+            "command": None,
+            "explanation": "LLM not available: Invalid or missing API key. Set a valid API key in .env file.",
+            "confidence": "low",
+            "alternatives": [],
+            "dangerous": False,
+            "error": "missing_api_key"
+        }
 
     cli_schema_text = get_cli_schema_text()
 
@@ -169,24 +210,80 @@ Response:"""
             timeout=30.0,
         )
 
+        # Handle HTTP errors
+        if r.status_code == 401:
+            return {
+                "command": None,
+                "explanation": "Cannot generate command: Invalid API key for LLM.",
+                "confidence": "low",
+                "alternatives": [],
+                "dangerous": False,
+                "error": "auth_error"
+            }
+
+        if r.status_code >= 500:
+            return {
+                "command": None,
+                "explanation": f"LLM service unavailable (status {r.status_code}). Try again later.",
+                "confidence": "low",
+                "alternatives": [],
+                "dangerous": False,
+                "error": "service_error"
+            }
+
         data = r.json()
+
+        # Handle API errors
+        if "error" in data:
+            error_detail = data.get("error", {})
+            if isinstance(error_detail, dict):
+                message = error_detail.get("message", str(error_detail))
+                return {
+                    "command": None,
+                    "explanation": f"LLM error: {message[:100]}",
+                    "confidence": "low",
+                    "alternatives": [],
+                    "dangerous": False,
+                    "error": "llm_error"
+                }
+
         content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
 
         # Extract JSON from response
-        json_match = re.search(r'\{[^}]*\}', content, re.DOTALL)
-        if json_match:
-            try:
-                return json.loads(json_match.group())
-            except json.JSONDecodeError:
-                pass
+        if content.strip():
+            # Try to find JSON in the response
+            json_match = re.search(r'\{[\s\S]*?\}', content)
+            if json_match:
+                try:
+                    result = json.loads(json_match.group())
+                    # Ensure all required fields exist
+                    return {
+                        "command": result.get("command"),
+                        "explanation": result.get("explanation", ""),
+                        "confidence": result.get("confidence", "low"),
+                        "alternatives": result.get("alternatives", []),
+                        "dangerous": result.get("dangerous", False)
+                    }
+                except json.JSONDecodeError:
+                    pass
 
-        # Fallback: return raw content
+        # Fallback: return raw content as explanation
         return {
             "command": None,
-            "explanation": content,
+            "explanation": content[:200] if content else "Could not parse LLM response",
             "confidence": "low",
             "alternatives": [],
             "dangerous": False
+        }
+
+    except httpx.TimeoutException:
+        return {
+            "command": None,
+            "explanation": "Request timed out. LLM service may be slow or unavailable.",
+            "confidence": "low",
+            "alternatives": [],
+            "dangerous": False,
+            "error": "timeout"
         }
 
     except Exception as exc:
@@ -195,7 +292,8 @@ Response:"""
             "explanation": f"Error generating command: {exc}",
             "confidence": "low",
             "alternatives": [],
-            "dangerous": False
+            "dangerous": False,
+            "error": "exception"
         }
 
 

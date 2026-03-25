@@ -152,21 +152,29 @@ async def maybe_auto_dispatch_ticket(
     default_project_dir: Callable[[str | None], str],
 ) -> bool:
     ticket = ticket_store.get_ticket(ticket_id)
+    logger.info("auto_dispatch_check", ticket_id=ticket_id, ticket_exists=ticket is not None, status=ticket.status.value if ticket else None)
     if not ticket or ticket.status != TicketStatus.IN_PROGRESS:
+        logger.warning("auto_dispatch_failed_status", ticket_id=ticket_id, status=ticket.status.value if ticket else None)
         return False
 
     assignment = ticket.assigned_tool
+    logger.info("auto_dispatch_assignment", ticket_id=ticket_id, assignment=assignment.tool if assignment else None)
     if not assignment or assignment.tool == "human":
+        logger.warning("auto_dispatch_failed_assignment", ticket_id=ticket_id, has_assignment=assignment is not None)
         return False
 
-    if _ticket_has_active_job(ticket_id, tool_executor_get):
+    has_active = _ticket_has_active_job(ticket_id, tool_executor_get)
+    logger.info("auto_dispatch_active_job", ticket_id=ticket_id, has_active_job=has_active)
+    if has_active:
         return False
 
     tool_def = tool_registry_get().get_tool(assignment.tool)
+    logger.info("auto_dispatch_tool", ticket_id=ticket_id, tool_def_exists=tool_def is not None)
     if not tool_def:
         return False
 
     try:
+        logger.info("auto_dispatch_enqueue", ticket_id=ticket_id, tool=assignment.tool)
         await enqueue_ticket_job(
             ticket,
             tool_def,

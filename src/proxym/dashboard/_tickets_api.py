@@ -376,11 +376,15 @@ async def assign_ticket_tool(
     instance: str = Body(""),
 ):
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
+    import structlog
+    logger = structlog.get_logger()
+    logger.info("assign_tool_endpoint", ticket_id=ticket_id, tool=tool)
     assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model, instance=instance)
     existing = _tickets().get_ticket(ticket_id)
     if not existing:
         raise HTTPException(404, TICKET_NOT_FOUND)
     if _tickets().assign_tool(ticket_id, assignment):
+        logger.info("assign_tool_success", ticket_id=ticket_id, new_status=existing.status.value if existing else None)
         _emit_event(
             TaskAssigned(
                 aggregate_id=ticket_id,
@@ -390,6 +394,7 @@ async def assign_ticket_tool(
         )
         # Auto-dispatch job for non-human tools
         if tool != "human":
+            logger.info("assign_tool_dispatching", ticket_id=ticket_id, tool=tool)
             await _maybe_auto_dispatch_ticket_impl(
                 ticket_id,
                 ticket_store=_tickets(),

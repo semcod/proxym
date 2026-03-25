@@ -10,22 +10,30 @@ These tests verify end-to-end API flows for:
 from __future__ import annotations
 
 import pytest
+import httpx
+
+
+def _is_api_server_available():
+    """Quick check if API server is running."""
+    try:
+        with httpx.Client(base_url="http://localhost:4001", timeout=2.0) as client:
+            response = client.get("/health")
+            return response.status_code == 200
+    except Exception:
+        return False
+
+
+# Skip all tests if server not available
+pytestmark = pytest.mark.skipif(
+    not _is_api_server_available(),
+    reason="API server not available on localhost:4001"
+)
 
 
 @pytest.fixture
 async def api_client():
     """Return client and auto-skip if server not available."""
-    import httpx
-
-    client = httpx.AsyncClient(base_url="http://localhost:4001", timeout=30.0)
-
-    # Check if server is available
-    try:
-        await client.get("/health")
-    except Exception as exc:
-        await client.aclose()
-        pytest.skip(f"Dashboard API not available on localhost:4001: {exc}")
-
+    client = httpx.AsyncClient(base_url="http://localhost:4001", timeout=5.0)
     yield client
     await client.aclose()
 

@@ -1,10 +1,10 @@
-# vallm batch | 482f | 322✓ 160✗
+# vallm batch | 485f | 325✓ 160✗
 
 SUMMARY:
-  total: 482
-  passed: 322
+  total: 485
+  passed: 325
   failed: 160
-  success: 66.8%
+  success: 67.0%
 
 FILES:
   [json]
@@ -327,8 +327,8 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: autofix_cmd has cyclomatic complexity 16 (max: 15)@343
-        [warning] complexity.lizard_cc: autofix_cmd: CC=16 exceeds limit 15@343
+        [warning] complexity.cyclomatic: autofix_cmd has cyclomatic complexity 16 (max: 15)@352
+        [warning] complexity.lizard_cc: autofix_cmd: CC=16 exceeds limit 15@352
     ✓ src/proxym/__init__.py
       verdict: pass
       score: 1.00
@@ -479,6 +479,9 @@ FILES:
     ✓ src/proxym/cli/system.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/cli/_cli_schema.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/cli/browser.py
       verdict: pass
       score: 1.00
@@ -506,7 +509,10 @@ FILES:
         [warning] complexity.lizard_cc: cmd_ticket_analyze: CC=23 exceeds limit 15@331
     ✓ src/proxym/cli/chat.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 20 (max: 15)@307
+        [warning] complexity.lizard_cc: cmd_chat: CC=20 exceeds limit 15@307
     ✓ src/proxym/cli/_client.py
       verdict: pass
       score: 1.00
@@ -624,6 +630,9 @@ FILES:
     ✓ src/proxym/external/config.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/external/__init__.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/external/providers.py
       verdict: pass
       score: 1.00
@@ -681,6 +690,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/api/frontend.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/api/external_api.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/api/context_api.py
@@ -1215,11 +1227,13 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/integrations.jsx
       verdict: review
-      score: 0.71
-      issues: 3
+      score: 0.64
+      issues: 5
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@155
         [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@236
+        [warning] complexity.lizard_cc: ): CC=19 exceeds limit 15@491
+        [warning] complexity.lizard_length: (anonymous): 135 lines exceeds limit 100@347
     ✗ src/proxym/dashboard/components/setup.jsx
       verdict: review
       score: 0.78

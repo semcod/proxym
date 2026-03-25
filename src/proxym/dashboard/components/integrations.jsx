@@ -584,6 +584,8 @@ const EXTERNAL_PROVIDERS = [
     color: "bg-gray-900",
     keyLabel: "Personal Access Token",
     keyHelp: "https://github.com/settings/tokens",
+    scopes: ["repo"],
+    scopeHelp: "Required: 'repo' scope to create issues",
   },
   {
     id: "gitlab",
@@ -593,6 +595,8 @@ const EXTERNAL_PROVIDERS = [
     color: "bg-orange-500",
     keyLabel: "Personal/Project Access Token",
     keyHelp: "https://gitlab.com/-/profile/personal_access_tokens",
+    scopes: ["api", "write_repository"],
+    scopeHelp: "Required: 'api' or 'write_repository' scope",
   },
   {
     id: "jira",
@@ -603,6 +607,8 @@ const EXTERNAL_PROVIDERS = [
     keyLabel: "API Token",
     keyHelp: "https://id.atlassian.com/manage-profile/security/api-tokens",
     needsEmail: true,
+    scopes: ["write:issue:jira"],
+    scopeHelp: "Required: 'write:issue:jira' scope + your email",
   },
 ];
 
@@ -643,14 +649,23 @@ function useExternalProviders() {
     }
 
     setLoading(true);
+    setMessage({ kind: "info", text: "Saving and testing configuration..." });
+
     try {
       const payload = { api_key: apiKey, name };
       if (baseUrl) payload.base_url = baseUrl;
       if (email) payload.email = email;
 
       const response = await post(`/external/providers/${provider}`, payload);
-      if (response && response.ok === false) {
-        throw new Error(response.body?.detail || "Failed to configure");
+      
+      // Handle HTTP error responses
+      if (!response) {
+        throw new Error("No response from server");
+      }
+      
+      if (response.ok === false) {
+        const errorDetail = response.body?.detail || response.body?.message || "Failed to configure";
+        throw new Error(errorDetail);
       }
 
       // Show test result from the response
@@ -662,7 +677,7 @@ function useExternalProviders() {
       } else {
         setMessage({
           kind: "error",
-          text: `${provider} saved but test failed: ${testMessage}`,
+          text: `${provider} saved but test failed: ${testMessage}. Check your token and scopes.`,
         });
       }
 
@@ -670,7 +685,11 @@ function useExternalProviders() {
       setShowForm(false);
       await refresh();
     } catch (err) {
-      setMessage({ kind: "error", text: err?.message || "Configuration failed" });
+      console.error("Configure provider error:", err);
+      setMessage({ 
+        kind: "error", 
+        text: err?.message || "Configuration failed. Check server logs for details." 
+      });
     } finally {
       setLoading(false);
     }
@@ -866,14 +885,19 @@ function ExternalProviderPanel() {
                     className="w-full rounded-lg border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900"
                   />
                   {selectedProvider?.keyHelp && (
-                    <a
-                      href={selectedProvider.keyHelp}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs text-blue-600 hover:underline"
-                    >
-                      Get your token →
-                    </a>
+                    <div className="text-xs text-gray-500">
+                      <a
+                        href={selectedProvider.keyHelp}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline"
+                      >
+                        Get your token →
+                      </a>
+                      {selectedProvider.scopeHelp && (
+                        <p className="mt-1 text-amber-600">{selectedProvider.scopeHelp}</p>
+                      )}
+                    </div>
                   )}
                 </label>
 
