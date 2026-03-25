@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import click
 
+from proxym.cli._client import print_json_if_yaml
 from proxym.cli._groups._shared import make_args as _make_args
 from proxym.cli._groups._shared import passthrough_arg
 from proxym.cli.tickets import (
@@ -68,8 +69,16 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag, project
     if tag:
         params["tag"] = tag
     if project:
-        # Try as project_id first, then as project_name
-        params["project_id"] = project
+        # Resolve project name → ID (same logic as ticket add)
+        resolved_pid = project
+        with make_client(args.proxy, args.key) as pc:
+            pr = pc.get("/dashboard/projects")
+            projects_data = pr.json() if isinstance(pr.json(), list) else pr.json().get("projects", [])
+            for p in projects_data:
+                if p.get("name") == project or p.get("id") == project:
+                    resolved_pid = p["id"]
+                    break
+        params["project_id"] = resolved_pid
     r = c.get("/dashboard/tickets", params=params)
     data = r.json()
     if print_json_if_yaml(args, data):

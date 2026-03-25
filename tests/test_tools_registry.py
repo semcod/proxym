@@ -138,7 +138,8 @@ class TestToolRegistry:
         assert any(i.kind == "docker" for i in vscode.instances)
 
     def test_docker_backed_tool_can_be_available_without_binary(self, monkeypatch):
-        monkeypatch.setattr("proxym.tools.shutil.which", lambda cmd: "/usr/bin/docker" if cmd == "docker" else None)
+        monkeypatch.setattr("proxym.tools._instance.shutil.which", lambda cmd: "/usr/bin/docker" if cmd == "docker" else None)
+        monkeypatch.setattr("proxym.tools._definition.shutil.which", lambda cmd: "/usr/bin/docker" if cmd == "docker" else None)
         ToolRegistry._instance = None
         r = ToolRegistry.get()
         assert r.get_tool("browser").is_available is True
@@ -158,7 +159,8 @@ class TestToolRegistry:
 
     def test_env_override_specific(self, monkeypatch):
         monkeypatch.setenv("PROXYM_TOOLS_AVAILABLE", "aider,claude-code")
-        monkeypatch.setattr("proxym.tools.shutil.which", lambda _: None)
+        monkeypatch.setattr("proxym.tools._instance.shutil.which", lambda _: None)
+        monkeypatch.setattr("proxym.tools._definition.shutil.which", lambda _: None)
         ToolRegistry._instance = None
         r = ToolRegistry.get()
         assert r.get_tool("aider").is_available is True
@@ -168,7 +170,8 @@ class TestToolRegistry:
 
     def test_env_override_empty(self, monkeypatch):
         monkeypatch.setenv("PROXYM_TOOLS_AVAILABLE", "")
-        monkeypatch.setattr("proxym.tools.shutil.which", lambda _: None)
+        monkeypatch.setattr("proxym.tools._instance.shutil.which", lambda _: None)
+        monkeypatch.setattr("proxym.tools._definition.shutil.which", lambda _: None)
         ToolRegistry._instance = None
         r = ToolRegistry.get()
         # No override applied; browser with empty binary stays unavailable

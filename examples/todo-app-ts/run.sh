@@ -319,11 +319,11 @@ _verify_project() {
 
   if [[ -f "${PROJECT_DIR}/dist/index.js" ]]; then
     (cd "${PROJECT_DIR}" && node dist/index.js add "Smoke test" --priority high 2>&1) \
-      && _ok "Smoke: add" || _warn "Smoke: add failed"
+      && _ok "Smoke: add" || { _warn "Smoke: add failed"; ok=false; }
     (cd "${PROJECT_DIR}" && node dist/index.js list 2>&1) \
-      && _ok "Smoke: list" || _warn "Smoke: list failed"
+      && _ok "Smoke: list" || { _warn "Smoke: list failed"; ok=false; }
     (cd "${PROJECT_DIR}" && node dist/index.js stats 2>&1) \
-      && _ok "Smoke: stats" || _warn "Smoke: stats failed"
+      && _ok "Smoke: stats" || { _warn "Smoke: stats failed"; ok=false; }
   fi
 
   $ok && _ok "All verifications passed" || _warn "Some verifications failed"

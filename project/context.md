@@ -4,9 +4,9 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 227
-- **Lines**: 59921
-- **Functions**: 2154
+- **Files**: 229
+- **Lines**: 60344
+- **Functions**: 2178
 - **Classes**: 216
 - **Avg CC**: 4.6
 - **Critical (CC≥10)**: 219
@@ -98,14 +98,14 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (19 files, 3387L, 174 functions)
+### src/proxym/dashboard/ (15 files, 2472L, 129 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
-- `_users_git_support.py` — 637L, 35 methods, CC↑13
 - `_vms.py` — 228L, 12 methods, CC↑12
-- _14 more files_
+- `_tickets_support.py` — 184L, 8 methods, CC↑11
+- _10 more files_
 
 ### src/proxym/dashboard/components/ (21 files, 10178L, 699 functions)
 
@@ -197,10 +197,14 @@
 - `start_executor.py` — 24L, 3 methods, CC↑3
 - `__init__.py` — 1L, 0 methods, CC↑0
 
-### src/proxym/dashboard/users/ (2 files, 89L, 3 functions)
+### src/proxym/dashboard/users/ (8 files, 1223L, 69 functions)
 
+- `_git_support.py` — 637L, 35 methods, CC↑13
+- `_api.py` — 194L, 9 methods, CC↑8
+- `_manager.py` — 139L, 13 methods, CC↑7
+- `_git_sync.py` — 125L, 9 methods, CC↑6
 - `_permissions.py` — 29L, 2 methods, CC↑6
-- `_models.py` — 60L, 1 methods, CC↑1
+- _3 more files_
 
 ### src/proxym/dashboard/utils/ (6 files, 88L, 18 functions)
 
@@ -316,6 +320,10 @@
 
 - `__init__.py` — 146L, 5 methods, CC↑5
 - `client.py` — 4L, 0 methods, CC↑0
+
+### ~/github/src/components/ (1 files, 21L, 3 functions)
+
+- `Panel.js` — 21L, 3 methods, CC↑1
 
 ## Key Exports
 
