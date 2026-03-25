@@ -269,13 +269,13 @@ class TestTicketFiltering:
 class TestToolAssignment:
     def test_assign_tool(self, mgr, sample_ticket):
         mgr.create_ticket(sample_ticket)
-        assignment = ToolAssignment(tool="aider", agent_mode="code", model="claude-sonnet-4-6")
+        assignment = ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview")
         result = mgr.assign_tool(sample_ticket.id, assignment)
         assert result is True
         ticket = mgr.get_ticket(sample_ticket.id)
         assert ticket.assigned_tool.tool == "aider"
         assert ticket.assigned_tool.agent_mode == "code"
-        assert ticket.assigned_tool.model == "claude-sonnet-4-6"
+        assert ticket.assigned_tool.model == "google/gemini-3-flash-preview"
         assert ticket.assigned_tool.started_at > 0
 
     def test_assign_tool_moves_to_in_progress(self, mgr):
@@ -515,7 +515,7 @@ class TestMultiToolWorkflow:
         )
         mgr.create_ticket(ticket)
 
-        mgr.assign_tool(ticket.id, ToolAssignment(tool="aider", agent_mode="code", model="claude-sonnet-4-6"))
+        mgr.assign_tool(ticket.id, ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview"))
         mgr.add_comment(ticket.id, TicketComment(author="aider", content="Starting refactor of auth module"))
         mgr.update_ticket(ticket.id, {"status": "in_review"})
         mgr.add_comment(ticket.id, TicketComment(author="aider", content="Refactor complete, 2 files changed"))

@@ -437,7 +437,7 @@ class TestTaskExecution:
 
         # Tool picks up ticket
         client.post(f"/dashboard/tickets/{t['id']}/assign", json={
-            "tool": "aider", "model": "claude-sonnet-4-6",
+            "tool": "aider", "model": "google/gemini-3-flash-preview",
         })
 
         # Tool adds progress

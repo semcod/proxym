@@ -504,8 +504,8 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: filter_models has cyclomatic complexity 25 (max: 15)@499
-        [warning] complexity.lizard_cc: filter_models: CC=25 exceeds limit 15@499
+        [warning] complexity.cyclomatic: filter_models has cyclomatic complexity 25 (max: 15)@495
+        [warning] complexity.lizard_cc: filter_models: CC=25 exceeds limit 15@495
     ✓ src/proxym/accounts/__init__.py
       verdict: pass
       score: 1.00

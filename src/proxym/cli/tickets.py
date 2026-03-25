@@ -5,7 +5,7 @@ Usage:
   proxym ticket create --title "..." [--type bug] [--priority high] [--sprint SPR-...]
   proxym ticket show TICKET_ID
   proxym ticket update TICKET_ID --status done
-  proxym ticket assign TICKET_ID --tool aider [--mode code] [--model claude-sonnet-4-6]
+  proxym ticket assign TICKET_ID --tool aider [--mode code] [--model google/gemini-3-flash-preview]
   proxym ticket comment TICKET_ID --author aider --content "Fixed the bug"
   proxym ticket delete TICKET_ID
   proxym sprint list [--status active]

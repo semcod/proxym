@@ -3,11 +3,11 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-25T08:55:02Z'
+  analyzed_at: '2026-03-25T09:01:13Z'
   tool: code2llm
   stats:
     files: 225
-    lines: 60035
+    lines: 60034
     functions: 2173
     classes: 214
 health:
@@ -979,7 +979,7 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1605
+  lines: 1610
   classes: 0
   methods: 113
   cc_max: 87
@@ -2280,7 +2280,7 @@ modules:
     flag: split
     fan_out: 19
 - path: src/proxym/providers/__init__.py
-  lines: 541
+  lines: 537
   classes: 3
   methods: 9
   cc_max: 25
@@ -4706,7 +4706,7 @@ modules:
     cc: 7
     fan_out: 17
 - path: src/proxym/router/strategy.py
-  lines: 332
+  lines: 330
   classes: 3
   methods: 19
   cc_max: 9
@@ -7335,6 +7335,26 @@ refactoring:
     impact: high
     effort: low
     module: vms.jsx
+  - action: Split TicketCard (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketHistoryItem (CC=42 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketDetailPanel (CC=94 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split TicketsPanel (CC=91 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
+  - action: Split filtered (CC=35 → target CC<10)
+    impact: high
+    effort: low
+    module: tickets.jsx
   - action: Split _resolveJobEnvironment (CC=25 → target CC<10)
     impact: high
     effort: low
@@ -7343,26 +7363,6 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TaskJobBadge (CC=25 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TaskBulkEditBar (CC=30 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split QuickTaskCreator (CC=31 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split TasksPanel (CC=129 → target CC<10)
-    impact: high
-    effort: low
-    module: tasks.jsx
-  - action: Split REGISTRY_MODEL_IDS (CC=26 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7387,5 +7387,5 @@ evolution:
 - date: '2026-03-25'
   cc_avg: 4.6
   critical: 218
-  lines: 60035
+  lines: 60034
   note: Automated analysis

@@ -142,7 +142,7 @@ class Settings(BaseSettings):
         3. Return original string as-is
 
         Args:
-            model_str: Model registry ID (e.g. "anthropic/sonnet-4.6"),
+            model_str: Model registry ID (e.g. "google/gemini-3-flash-preview"),
                        litellm name, or legacy alias
 
         Returns:

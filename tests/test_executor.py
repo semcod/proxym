@@ -122,7 +122,7 @@ class TestJobSummary:
             ticket_id="TKT-TEST",
             tool_name="aider",
             mode="code",
-            model="claude-sonnet-4-6",
+            model="gemini/gemini-3-flash-preview",
             project_dir="/tmp/project",
             prompt="Please update the docs and add tests for the new flow.",
         )
@@ -131,7 +131,7 @@ class TestJobSummary:
         assert s["ticket_id"] == "TKT-TEST"
         assert s["tool"] == "aider"
         assert s["project_dir"] == "/tmp/project"
-        assert s["model"] == "claude-sonnet-4-6"
+        assert s["model"] == "gemini/gemini-3-flash-preview"
         assert s["prompt_length"] == len(job.prompt)
         assert s["prompt_excerpt"].startswith("Please update the docs")
         assert s["status"] == "queued"
