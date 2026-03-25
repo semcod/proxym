@@ -202,14 +202,14 @@ job count, success rate, and
 > Compare current files against last-sent snapshots, return delta.
 - **Calls**: self.scan, self._classify_changes, max, self._build_diff_text, self._estimate_tokens, logger.info, DeltaPayload, self._make_full_payload
 
+### src.proxym.main.lifespan
+- **Calls**: src.proxym.config.get_settings, bool, settings.available_providers, logger.info, _env_keys.items, ToolExecutor.get, tool_executor.start, ToolStartupOrchestrator
+
 ### src.proxym.dashboard.components.voice.VoiceChat
 - **Calls**: src.proxym.dashboard.components.voice.setVoiceCredentials, src.proxym.dashboard.components.voice.useState, src.proxym.dashboard.components.voice.useRef, src.proxym.dashboard.components.voice.setHistory, src.proxym.dashboard.components.voice.slice, src.proxym.dashboard.components.voice.setState, src.proxym.dashboard.components.voice._speakTTS, src.proxym.dashboard.components.voice.trim
 
 ### src.proxym.dashboard.components.projects.ProjectFormUnified
 - **Calls**: src.proxym.dashboard.components.projects.useState, src.proxym.dashboard.components.projects.changes, src.proxym.dashboard.components.projects.useEffect, src.proxym.dashboard.components.projects.setMode, src.proxym.dashboard.components.projects.map, src.proxym.dashboard.components.projects.filter, src.proxym.dashboard.components.projects.setName, src.proxym.dashboard.components.projects.setDescription
-
-### src.proxym.main.lifespan
-- **Calls**: src.proxym.config.get_settings, bool, settings.available_providers, logger.info, _env_keys.items, ToolExecutor.get, tool_executor.start, ToolStartupOrchestrator
 
 ### src.proxym.accounts.AccountManager._load
 - **Calls**: src.proxym.storage.is_sqlite_database, json.loads, logger.info, self.config_path.exists, data.values, logger.info, json.loads, logger.info
@@ -485,15 +485,19 @@ If interactive=True, prompts user to fix issues.
 > Route text through DSL or LLM and return formatted response.
 - **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
 
-### src.proxym.cli.tts.TTSEngine._validate
-> Check that the chosen backend is available.
-- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
-
 ### src.proxym.cli.dsl.DSLParser.parse
 > Try to match *text* against DSL patterns.
 
 Returns ``None`` if no pattern matches — caller should fo
 - **Output to**: text.strip, regex.fullmatch, regex.match, spec.get, None.items
+
+### src.proxym.cli.tts.TTSEngine._validate
+> Check that the chosen backend is available.
+- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
+
+### src.proxym.mcp.client.MCPClient._parse_response
+> Parse a successful JSON-RPC response into MCPToolResult.
+- **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
 
 ### src.proxym.domain.events.EventStore.mark_processed
 > Mark events as processed by a specific processor.
@@ -501,10 +505,6 @@ Returns ``None`` if no pattern matches — caller should fo
 
 ### src.proxym.domain.events.EventStore._processed_marker
 - **Output to**: None.replace, None.lower, None.strip
-
-### src.proxym.mcp.client.MCPClient._parse_response
-> Parse a successful JSON-RPC response into MCPToolResult.
-- **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
 
 ### src.proxym.mcp._tools_vallm._validate_single
 > Run a single vallm validator and return the result dict.
@@ -603,9 +603,9 @@ Functions exposed as public API (no underscore prefix):
 - `src.proxym.cli._groups.tickets_ctl.ticket_list` - 34 calls
 - `examples.multi-project-nlp.benchmark.main` - 32 calls
 - `src.proxym.cache.DeltaBuffer.compute_delta` - 31 calls
+- `src.proxym.main.lifespan` - 31 calls
 - `src.proxym.dashboard.components.voice.VoiceChat` - 31 calls
 - `src.proxym.dashboard.components.projects.ProjectFormUnified` - 31 calls
-- `src.proxym.main.lifespan` - 31 calls
 - `src.proxym.api._diag_agent.check_agent_setup` - 30 calls
 - `src.proxym.dashboard.components.diagnostics.DiagnosticsPanel` - 30 calls
 - `scripts.seed_sprint8.main` - 29 calls
