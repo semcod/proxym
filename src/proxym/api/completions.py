@@ -186,7 +186,7 @@ async def chat_completions(
     _inject_provider_key(kwargs, provider)
 
     settings = get_settings()
-    fallback_model = settings.resolve_model_alias("cheap")
+    fallback_model = settings.resolve_model_alias(settings.fallback_model)
 
     try:
         resp = await _try_providers(kwargs, body, fallback_model, settings)
@@ -222,7 +222,7 @@ async def _handle_provider_error(exc: httpx.HTTPStatusError, kwargs: dict, body:
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     model = kwargs.get("model", "")
-    fb = fallback_model if fallback_model != model else settings.resolve_model_alias("balanced")
+    fb = fallback_model if fallback_model != model else settings.resolve_model_alias(settings.default_model)
     fb_spec = _find_model_spec(fb)
     kwargs["model"] = fb_spec.litellm_model if fb_spec else fb
     if fb_spec:

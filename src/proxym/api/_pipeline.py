@@ -35,7 +35,7 @@ logger = structlog.get_logger()
 
 _TIER_ALIASES: dict[str, str] = {
     "cheap": "anthropic/haiku-4.5",
-    "balanced": "anthropic/sonnet-4.6",
+    "balanced": "google/gemini-3-flash-preview",
     "premium": "anthropic/opus-4.6",
     "free": "google/gemini-2.5-flash",
     "local": "ollama/qwen2.5-coder-3b",

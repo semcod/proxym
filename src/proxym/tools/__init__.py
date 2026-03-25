@@ -256,7 +256,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.FILE_CREATE, ToolCapability.CHAT,
             ToolCapability.DEBUG, ToolCapability.ARCHITECT,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code", "architect", "debug", "ask"],
         instances=[
             _host_instance("claude", "Run the Claude Code CLI directly on the host."),
@@ -279,7 +279,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.FILE_CREATE, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code", "architect"],
         instances=[
             _host_instance("windsurf", "Launch the Windsurf desktop app on the host."),
@@ -302,7 +302,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.FILE_CREATE, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code", "architect"],
         instances=[
             _host_instance("cursor", "Launch the Cursor desktop app on the host."),
@@ -324,7 +324,7 @@ _BUILTINS: list[ToolDefinition] = [
         capabilities=[
             ToolCapability.CODE_EDIT, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code"],
         default_instance="docker",
         instances=[
@@ -348,7 +348,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.CHAT, ToolCapability.DEBUG,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code", "architect", "debug", "ask"],
         default_instance="docker",
         instances=[
@@ -371,7 +371,7 @@ _BUILTINS: list[ToolDefinition] = [
         capabilities=[
             ToolCapability.CODE_EDIT, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code"],
         default_instance="docker",
         instances=[
@@ -392,7 +392,7 @@ _BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.BROWSER,
         binary="",
         capabilities=[ToolCapability.CHAT],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=[],
         default_instance="docker",
         instances=[
@@ -415,7 +415,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
             ToolCapability.FILE_CREATE, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="openai/gpt-4.1",
         modes=["code", "ask"],
         instances=[
             _host_instance("codex", "Run the OpenAI Codex CLI directly on the host."),
@@ -430,7 +430,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
             ToolCapability.REFACTOR, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code", "ask"],
         instances=[
             _host_instance("goose", "Run Goose CLI directly on the host."),
@@ -445,7 +445,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
             ToolCapability.TEST_RUN, ToolCapability.CHAT,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code", "ask"],
         instances=[
             _host_instance("interpreter", "Run Open Interpreter CLI on the host."),
@@ -460,7 +460,7 @@ _BUILTINS: list[ToolDefinition] = [
             ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
             ToolCapability.ARCHITECT, ToolCapability.REFACTOR,
         ],
-        default_model="balanced",
+        default_model="google/gemini-3-flash-preview",
         modes=["code", "architect"],
         instances=[
             _host_instance("plandex", "Run Plandex CLI on the host."),
@@ -474,7 +474,7 @@ _BUILTINS: list[ToolDefinition] = [
         capabilities=[
             ToolCapability.CHAT, ToolCapability.CODE_REVIEW,
         ],
-        default_model="balanced",
+        default_model="anthropic/haiku-4.5",
         modes=["ask"],
         instances=[
             _host_instance("llm", "Run llm CLI (Simon Willison) on the host."),

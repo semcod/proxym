@@ -195,7 +195,7 @@ class TestDiagnosticsBackend:
         data = response.json()
         assert data["service"] == "providers"
         assert "providers" in data
-        assert "aliases" in data
+        assert "models" in data
         assert data["total_providers"] >= 1
 
 

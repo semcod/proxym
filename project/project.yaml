@@ -3,16 +3,16 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-25T08:18:54Z'
+  analyzed_at: '2026-03-25T08:55:02Z'
   tool: code2llm
   stats:
-    files: 223
-    lines: 59561
-    functions: 2161
+    files: 225
+    lines: 60035
+    functions: 2173
     classes: 214
 health:
   cc_avg: 4.6
-  critical_count: 215
+  critical_count: 218
   critical_limit: 10
   duplicates: 1
   cycles: 0
@@ -979,9 +979,9 @@ modules:
     type: function
     cc: 1
 - path: src/proxym/dashboard/components/tools.jsx
-  lines: 1586
+  lines: 1605
   classes: 0
-  methods: 112
+  methods: 113
   cc_max: 87
   inbound_deps: 0
   exports:
@@ -1057,6 +1057,10 @@ modules:
   - name: unsubscribe
     type: function
     cc: 1
+  - name: REGISTRY_MODEL_IDS
+    type: function
+    cc: 26
+    flag: split
   - name: ToolCard
     type: function
     cc: 26
@@ -2275,6 +2279,44 @@ modules:
     cc: 28
     flag: split
     fan_out: 19
+- path: src/proxym/providers/__init__.py
+  lines: 541
+  classes: 3
+  methods: 9
+  cc_max: 25
+  inbound_deps: 3
+  exports:
+  - name: TaskTier
+    type: class
+    cc_avg: 0.0
+  - name: Capability
+    type: class
+    cc_avg: 0.0
+  - name: ModelSpec
+    type: class
+    cc_avg: 2.0
+  - name: models_for_tier
+    type: function
+    cc: 8
+  - name: cheapest_model
+    type: function
+    cc: 2
+  - name: get_model
+    type: function
+    cc: 1
+  - name: find_model_by_litellm
+    type: function
+    cc: 3
+  - name: resolve_model
+    type: function
+    cc: 7
+  - name: filter_models
+    type: function
+    cc: 25
+    flag: split
+  - name: all_model_ids
+    type: function
+    cc: 2
 - path: src/proxym/tools/executor.py
   lines: 438
   classes: 3
@@ -2454,6 +2496,61 @@ modules:
   - name: label
     type: function
     cc: 1
+- path: src/proxym/cli/tickets.py
+  lines: 450
+  classes: 0
+  methods: 16
+  cc_max: 23
+  inbound_deps: 2
+  exports:
+  - name: cmd_ticket_list
+    type: function
+    cc: 8
+  - name: cmd_ticket_create
+    type: function
+    cc: 12
+  - name: cmd_ticket_show
+    type: function
+    cc: 10
+  - name: cmd_ticket_update
+    type: function
+    cc: 8
+  - name: cmd_ticket_assign
+    type: function
+    cc: 4
+  - name: cmd_ticket_comment
+    type: function
+    cc: 3
+  - name: cmd_ticket_delete
+    type: function
+    cc: 1
+  - name: cmd_sprint_list
+    type: function
+    cc: 4
+  - name: cmd_sprint_create
+    type: function
+    cc: 4
+  - name: cmd_sprint_show
+    type: function
+    cc: 6
+  - name: cmd_sprint_update
+    type: function
+    cc: 6
+  - name: cmd_sprint_delete
+    type: function
+    cc: 1
+  - name: cmd_ticket_dedup
+    type: function
+    cc: 12
+  - name: cmd_ticket_analyze
+    type: function
+    cc: 23
+    flag: split
+    fan_out: 14
+  - name: cmd_board
+    type: function
+    cc: 6
+    fan_out: 10
 - path: src/proxym/dashboard/tickets/_manager.py
   lines: 478
   classes: 1
@@ -2819,18 +2916,6 @@ modules:
   - name: ids
     type: function
     cc: 7
-- path: src/proxym/api/_diag_providers.py
-  lines: 60
-  classes: 0
-  methods: 1
-  cc_max: 19
-  inbound_deps: 2
-  exports:
-  - name: check_providers_config
-    type: function
-    cc: 19
-    flag: split
-    fan_out: 15
 - path: src/proxym/dashboard/panel.jsx
   lines: 118
   classes: 0
@@ -2860,104 +2945,8 @@ modules:
   - name: root
     type: function
     cc: 1
-- path: src/proxym/dashboard/_tickets_api.py
-  lines: 684
-  classes: 8
-  methods: 25
-  cc_max: 18
-  inbound_deps: 9
-  exports:
-  - name: CreateTicketReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateTicketReq
-    type: class
-    cc_avg: 0.0
-  - name: AssignToolReq
-    type: class
-    cc_avg: 0.0
-  - name: AddCommentReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateSprintReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateSprintReq
-    type: class
-    cc_avg: 0.0
-  - name: CreateMilestoneReq
-    type: class
-    cc_avg: 0.0
-  - name: UpdateMilestoneReq
-    type: class
-    cc_avg: 0.0
-  - name: list_tickets
-    type: function
-    cc: 4
-  - name: export_tickets
-    type: function
-    cc: 9
-    fan_out: 13
-  - name: create_ticket
-    type: function
-    cc: 18
-    flag: split
-    fan_out: 31
-  - name: ticket_board
-    type: function
-    cc: 1
-  - name: deduplicate_tickets
-    type: function
-    cc: 1
-  - name: get_ticket
-    type: function
-    cc: 3
-  - name: update_ticket
-    type: function
-    cc: 8
-    fan_out: 13
-  - name: delete_ticket
-    type: function
-    cc: 1
-  - name: assign_ticket_tool
-    type: function
-    cc: 4
-    fan_out: 12
-  - name: add_ticket_comment
-    type: function
-    cc: 2
-  - name: list_sprints
-    type: function
-    cc: 3
-  - name: create_sprint
-    type: function
-    cc: 1
-  - name: get_sprint
-    type: function
-    cc: 2
-  - name: update_sprint
-    type: function
-    cc: 4
-  - name: delete_sprint
-    type: function
-    cc: 1
-  - name: list_milestones
-    type: function
-    cc: 3
-  - name: create_milestone
-    type: function
-    cc: 1
-  - name: get_milestone
-    type: function
-    cc: 2
-  - name: update_milestone
-    type: function
-    cc: 4
-  - name: delete_milestone
-    type: function
-    cc: 1
 - path: src/proxym/tools/adapters/_llm_fallback.py
-  lines: 389
+  lines: 388
   classes: 0
   methods: 5
   cc_max: 18
@@ -3456,18 +3445,12 @@ modules:
     cc: 13
     fan_out: 14
 - path: src/proxym/dashboard/users.py
-  lines: 929
-  classes: 3
-  methods: 58
+  lines: 882
+  classes: 1
+  methods: 57
   cc_max: 13
   inbound_deps: 0
   exports:
-  - name: UserRole
-    type: class
-    cc_avg: 0.0
-  - name: User
-    type: class
-    cc_avg: 1.0
   - name: UserManager
     type: class
     cc_avg: 4.6
@@ -3491,56 +3474,16 @@ modules:
     - name: _collect_git_authors_from_objects
       cc: 7
       fan_out: 13
-- path: src/proxym/cli/tickets.py
-  lines: 351
+- path: src/proxym/api/_diag_providers.py
+  lines: 57
   classes: 0
-  methods: 15
+  methods: 1
   cc_max: 12
-  inbound_deps: 1
+  inbound_deps: 2
   exports:
-  - name: cmd_ticket_list
-    type: function
-    cc: 8
-  - name: cmd_ticket_create
+  - name: check_providers_config
     type: function
     cc: 12
-  - name: cmd_ticket_show
-    type: function
-    cc: 10
-  - name: cmd_ticket_update
-    type: function
-    cc: 8
-  - name: cmd_ticket_assign
-    type: function
-    cc: 4
-  - name: cmd_ticket_comment
-    type: function
-    cc: 3
-  - name: cmd_ticket_delete
-    type: function
-    cc: 1
-  - name: cmd_sprint_list
-    type: function
-    cc: 4
-  - name: cmd_sprint_create
-    type: function
-    cc: 4
-  - name: cmd_sprint_show
-    type: function
-    cc: 6
-  - name: cmd_sprint_update
-    type: function
-    cc: 6
-  - name: cmd_sprint_delete
-    type: function
-    cc: 1
-  - name: cmd_ticket_dedup
-    type: function
-    cc: 12
-  - name: cmd_board
-    type: function
-    cc: 6
-    fan_out: 10
 - path: src/proxym/dashboard/_vms.py
   lines: 228
   classes: 3
@@ -3995,6 +3938,28 @@ modules:
   - name: cmd_test_agent
     type: function
     cc: 8
+- path: src/proxym/dashboard/_tickets_support.py
+  lines: 183
+  classes: 0
+  methods: 8
+  cc_max: 11
+  inbound_deps: 0
+  exports:
+  - name: build_job_execution
+    type: function
+    cc: 3
+  - name: build_ticket_detail
+    type: function
+    cc: 2
+  - name: build_ticket_export_rows
+    type: function
+    cc: 6
+  - name: enqueue_ticket_job
+    type: function
+    cc: 1
+  - name: maybe_auto_dispatch_ticket
+    type: function
+    cc: 11
 - path: src/proxym/dashboard/components/accounts.jsx
   lines: 86
   classes: 0
@@ -4144,7 +4109,7 @@ modules:
     cc: 10
     fan_out: 14
 - path: src/proxym/api/console.py
-  lines: 177
+  lines: 184
   classes: 0
   methods: 4
   cc_max: 10
@@ -4153,11 +4118,11 @@ modules:
   - name: routing_test
     type: function
     cc: 10
-    fan_out: 13
+    fan_out: 12
   - name: ollama_status
     type: function
-    cc: 8
-    fan_out: 17
+    cc: 9
+    fan_out: 18
   - name: vm_console
     type: function
     cc: 3
@@ -4199,7 +4164,7 @@ modules:
     cc: 3
     fan_out: 11
 - path: src/proxym/cli/_groups/tickets_ctl.py
-  lines: 319
+  lines: 321
   classes: 0
   methods: 15
   cc_max: 10
@@ -4300,6 +4265,76 @@ modules:
   - name: cmd_obs_logs
     type: function
     cc: 3
+- path: src/proxym/dashboard/_tickets_api.py
+  lines: 499
+  classes: 0
+  methods: 21
+  cc_max: 10
+  inbound_deps: 9
+  exports:
+  - name: list_tickets
+    type: function
+    cc: 4
+  - name: export_tickets
+    type: function
+    cc: 3
+  - name: create_ticket
+    type: function
+    cc: 10
+    fan_out: 23
+  - name: ticket_board
+    type: function
+    cc: 1
+  - name: deduplicate_tickets
+    type: function
+    cc: 1
+  - name: get_ticket
+    type: function
+    cc: 2
+  - name: update_ticket
+    type: function
+    cc: 8
+    fan_out: 13
+  - name: delete_ticket
+    type: function
+    cc: 1
+  - name: assign_ticket_tool
+    type: function
+    cc: 4
+    fan_out: 12
+  - name: add_ticket_comment
+    type: function
+    cc: 2
+  - name: list_sprints
+    type: function
+    cc: 3
+  - name: create_sprint
+    type: function
+    cc: 1
+  - name: get_sprint
+    type: function
+    cc: 2
+  - name: update_sprint
+    type: function
+    cc: 4
+  - name: delete_sprint
+    type: function
+    cc: 1
+  - name: list_milestones
+    type: function
+    cc: 3
+  - name: create_milestone
+    type: function
+    cc: 1
+  - name: get_milestone
+    type: function
+    cc: 2
+  - name: update_milestone
+    type: function
+    cc: 4
+  - name: delete_milestone
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx
   lines: 28
   classes: 0
@@ -4853,33 +4888,8 @@ modules:
     type: function
     cc: 8
     fan_out: 10
-- path: src/proxym/providers/__init__.py
-  lines: 331
-  classes: 3
-  methods: 4
-  cc_max: 8
-  inbound_deps: 3
-  exports:
-  - name: TaskTier
-    type: class
-    cc_avg: 0.0
-  - name: Capability
-    type: class
-    cc_avg: 0.0
-  - name: ModelSpec
-    type: class
-    cc_avg: 0.0
-  - name: models_for_tier
-    type: function
-    cc: 8
-  - name: cheapest_model
-    type: function
-    cc: 2
-  - name: get_model
-    type: function
-    cc: 1
 - path: src/proxym/tools/adapters/_base.py
-  lines: 177
+  lines: 170
   classes: 1
   methods: 5
   cc_max: 8
@@ -5004,9 +5014,9 @@ modules:
     type: class
     cc_avg: 3.4
 - path: src/proxym/ctl.py
-  lines: 337
+  lines: 347
   classes: 0
-  methods: 20
+  methods: 21
   cc_max: 7
   inbound_deps: 9
   exports:
@@ -5060,6 +5070,9 @@ modules:
     type: function
     cc: 1
   - name: board_shortcut
+    type: function
+    cc: 1
+  - name: analyze_shortcut
     type: function
     cc: 1
   - name: config_group
@@ -5796,6 +5809,19 @@ modules:
   - name: obs_domain_events
     type: function
     cc: 4
+- path: src/proxym/config.py
+  lines: 187
+  classes: 1
+  methods: 3
+  cc_max: 4
+  inbound_deps: 34
+  exports:
+  - name: Settings
+    type: class
+    cc_avg: 3.5
+  - name: get_settings
+    type: function
+    cc: 1
 - path: src/proxym/dashboard/_costs.py
   lines: 65
   classes: 0
@@ -6091,19 +6117,6 @@ modules:
   - name: cmd_vscode_build
     type: function
     cc: 2
-- path: src/proxym/config.py
-  lines: 153
-  classes: 1
-  methods: 3
-  cc_max: 3
-  inbound_deps: 34
-  exports:
-  - name: Settings
-    type: class
-    cc_avg: 2.0
-  - name: get_settings
-    type: function
-    cc: 1
 - path: src/proxym/context/_context.py
   lines: 33
   classes: 1
@@ -6702,6 +6715,19 @@ modules:
   - name: vscode
     type: function
     cc: 1
+- path: src/proxym/dashboard/_users_models.py
+  lines: 60
+  classes: 2
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: UserRole
+    type: class
+    cc_avg: 0.0
+  - name: User
+    type: class
+    cc_avg: 1.0
 - path: src/proxym/dashboard/components/human/HumanJobsList.jsx
   lines: 9
   classes: 0
@@ -7003,6 +7029,37 @@ modules:
   methods: 0
   cc_max: 0
   inbound_deps: 0
+- path: src/proxym/dashboard/_tickets_models.py
+  lines: 96
+  classes: 8
+  methods: 0
+  cc_max: 0
+  inbound_deps: 0
+  exports:
+  - name: CreateTicketReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateTicketReq
+    type: class
+    cc_avg: 0.0
+  - name: AssignToolReq
+    type: class
+    cc_avg: 0.0
+  - name: AddCommentReq
+    type: class
+    cc_avg: 0.0
+  - name: CreateSprintReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateSprintReq
+    type: class
+    cc_avg: 0.0
+  - name: CreateMilestoneReq
+    type: class
+    cc_avg: 0.0
+  - name: UpdateMilestoneReq
+    type: class
+    cc_avg: 0.0
 - path: src/proxym/dashboard/components/shared/TicketConstants.jsx
   lines: 48
   classes: 0
@@ -7228,9 +7285,6 @@ hotspots:
 - name: SetupPanel
   fan_out: 36
   note: Orchestrates 36 calls
-- name: create_ticket
-  fan_out: 31
-  note: Create a new ticket. Accepts 'task' (new) or 'title' (legacy).
 - name: VoiceChat
   fan_out: 31
   note: Orchestrates 31 calls
@@ -7243,12 +7297,20 @@ hotspots:
 - name: run_all_tests
   fan_out: 28
   note: Run all diagnostic tests and return comprehensive status.
+- name: chat_completions
+  fan_out: 27
+  note: "OpenAI-compatible chat completions with intelligent routing.\n\nExtra headers:\n\
+    \  X"
 refactoring:
   priorities:
   - action: Split ToolExecutor._sync_ticket_execution (CC=25 → target CC<10)
     impact: high
     effort: low
     module: executor.py
+  - action: Split filter_models (CC=25 → target CC<10)
+    impact: high
+    effort: low
+    module: __init__.py
   - action: Split enrich_project (CC=28 → target CC<10)
     impact: high
     effort: low
@@ -7297,11 +7359,7 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split ToolCard (CC=26 → target CC<10)
-    impact: high
-    effort: low
-    module: tools.jsx
-  - action: Split JobRow (CC=35 → target CC<10)
+  - action: Split REGISTRY_MODEL_IDS (CC=26 → target CC<10)
     impact: high
     effort: low
     module: tools.jsx
@@ -7328,6 +7386,6 @@ evolution:
   note: Automated analysis
 - date: '2026-03-25'
   cc_avg: 4.6
-  critical: 215
-  lines: 59561
+  critical: 218
+  lines: 60035
   note: Automated analysis

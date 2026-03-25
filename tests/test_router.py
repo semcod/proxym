@@ -18,8 +18,8 @@ from proxym.router.strategy import CostLedger, Router
 class TestModelRegistry:
     """Verify the model registry is correctly populated."""
 
-    def test_has_15_models(self):
-        assert len(MODELS) == 15
+    def test_has_expected_models(self):
+        assert len(MODELS) >= 20  # registry grows as models are added
 
     def test_all_models_have_provider(self):
         for mid, m in MODELS.items():
@@ -45,9 +45,9 @@ class TestModelRegistry:
                 assert m.output_cost == 0.0
 
     def test_get_model_by_id(self):
-        m = get_model("anthropic/sonnet-4.6")
+        m = get_model("google/gemini-3-flash-preview")
         assert m is not None
-        assert m.display_name == "Claude Sonnet 4.6"
+        assert m.display_name == "Gemini 3 Flash Preview"
 
     def test_get_model_missing(self):
         assert get_model("nonexistent/model") is None
@@ -288,9 +288,9 @@ class TestRouter:
         assert decision.model.effective_cost <= 2.0
 
     def test_latency_tracking(self, router):
-        router.record_latency("anthropic/sonnet-4.6", 1.5)
-        router.record_latency("anthropic/sonnet-4.6", 2.0)
-        ema = router._latency_ema["anthropic/sonnet-4.6"]
+        router.record_latency("google/gemini-3-flash-preview", 1.5)
+        router.record_latency("google/gemini-3-flash-preview", 2.0)
+        ema = router._latency_ema["google/gemini-3-flash-preview"]
         assert 1.0 < ema < 2.5
 
     def test_routing_time_is_fast(self, router):

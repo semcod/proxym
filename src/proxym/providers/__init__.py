@@ -1,4 +1,4 @@
-"""Model registry: 10 providers × 15 models with cost/capability metadata.
+"""Model registry: 10 providers × 19 models with cost/capability metadata.
 
 Cost figures are per-million-tokens (March 2026).  The router uses these to
 pick the cheapest model that satisfies the task requirements.
@@ -94,7 +94,7 @@ class ModelSpec:
 
 
 # ============================================================
-# MODEL REGISTRY — 15 models across 10 providers
+# MODEL REGISTRY — 19 models across 10 providers
 # Sorted by effective cost ascending within each tier
 # ============================================================
 
@@ -201,19 +201,19 @@ _r(ModelSpec(
 ))
 
 _r(ModelSpec(
-    id="anthropic/sonnet-4.6",
-    provider="anthropic",
-    litellm_model="anthropic/claude-sonnet-4-6-20250514",
-    display_name="Claude Sonnet 4.6",
-    input_cost=3.00, output_cost=15.00,
-    context_window=200_000,
-    params_b=70.0,
-    capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.TOOL_USE}),
+    id="google/gemini-3-flash-preview",
+    provider="google",
+    litellm_model="gemini/gemini-3-flash-preview",
+    display_name="Gemini 3 Flash Preview",
+    input_cost=0.50, output_cost=3.00,
+    context_window=1_048_576,
+    params_b=0.0,
+    capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING, Capability.TOOL_USE, Capability.LONG_CONTEXT}),
     min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.COMPLEX,
-    cache_read_cost=0.30,
+    cache_read_cost=0.05,
     batch_discount=0.5,
-    speed_tps=120,
-    notes="Best balanced model for daily coding",
+    speed_tps=250,
+    notes="Balanced preview model for agentic coding and long-context tasks",
 ))
 
 _r(ModelSpec(
@@ -273,6 +273,64 @@ _r(ModelSpec(
     min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.STANDARD,
     speed_tps=90,
     notes="Specialized for SWE tasks; cheap via OpenRouter",
+))
+
+_r(ModelSpec(
+    id="openrouter/step-3.5-flash:free",
+    provider="openrouter",
+    litellm_model="openrouter/stepfun/step-3.5-flash:free",
+    display_name="Step 3.5 Flash (free)",
+    input_cost=0.0, output_cost=0.0,
+    context_window=256_000,
+    params_b=196.0,
+    is_free=True,
+    capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING, Capability.FAST, Capability.LONG_CONTEXT}),
+    min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.COMPLEX,
+    speed_tps=240,
+    notes="Free via OpenRouter; flash MoE with strong reasoning and long context",
+))
+
+_r(ModelSpec(
+    id="openrouter/nemotron-3-nano-30b-a3b:free",
+    provider="openrouter",
+    litellm_model="openrouter/nvidia/nemotron-3-nano-30b-a3b:free",
+    display_name="Nemotron 3 Nano 30B A3B (free)",
+    input_cost=0.0, output_cost=0.0,
+    context_window=256_000,
+    params_b=30.0,
+    is_free=True,
+    capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING, Capability.TOOL_USE, Capability.FAST, Capability.LONG_CONTEXT}),
+    min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.COMPLEX,
+    speed_tps=200,
+    notes="Free via OpenRouter; efficient agentic MoE model",
+))
+
+_r(ModelSpec(
+    id="openrouter/gpt-oss-120b",
+    provider="openrouter",
+    litellm_model="openrouter/openai/gpt-oss-120b",
+    display_name="GPT-OSS 120B",
+    input_cost=0.039, output_cost=0.19,
+    context_window=131_072,
+    params_b=120.0,
+    capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING, Capability.TOOL_USE, Capability.LONG_CONTEXT}),
+    min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.DEEP_REASONING,
+    speed_tps=100,
+    notes="Open-weight MoE from OpenAI; high-reasoning and agentic",
+))
+
+_r(ModelSpec(
+    id="openrouter/qwen3-235b-a22b-2507",
+    provider="openrouter",
+    litellm_model="openrouter/qwen/qwen3-235b-a22b-2507",
+    display_name="Qwen3 235B A22B Instruct 2507",
+    input_cost=0.071, output_cost=0.10,
+    context_window=262_144,
+    params_b=235.0,
+    capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING, Capability.LONG_CONTEXT}),
+    min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.DEEP_REASONING,
+    speed_tps=90,
+    notes="Large Qwen MoE; multilingual reasoning and coding",
 ))
 
 _r(ModelSpec(
@@ -386,7 +444,18 @@ def cheapest_model(tier: TaskTier, available_providers: set[str] | None = None,
     return candidates[0] if candidates else None
 
 
+_MODEL_COMPAT_ALIASES: dict[str, str] = {
+    "balanced": "google/gemini-3-flash-preview",
+    "smart": "google/gemini-3-flash-preview",
+    "cheap": "google/gemini-2.5-flash",
+    "sonnet-4.6": "google/gemini-3-flash-preview",
+    "anthropic/sonnet-4.6": "google/gemini-3-flash-preview",
+    "anthropic/claude-sonnet-4-6-20250514": "google/gemini-3-flash-preview",
+}
+
+
 def get_model(model_id: str) -> ModelSpec | None:
+    model_id = _MODEL_COMPAT_ALIASES.get(model_id, model_id)
     return MODELS.get(model_id)
 
 
@@ -405,6 +474,7 @@ def resolve_model(model_str: str) -> ModelSpec | None:
     """
     if not model_str:
         return None
+    model_str = _MODEL_COMPAT_ALIASES.get(model_str, model_str)
     # Exact id
     spec = MODELS.get(model_str)
     if spec:
@@ -419,6 +489,7 @@ def resolve_model(model_str: str) -> ModelSpec | None:
         if model_lower in m.id.lower() or model_lower in m.litellm_model.lower():
             return m
     return None
+
 
 
 def filter_models(

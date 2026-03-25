@@ -124,7 +124,7 @@ class TestAdapterBuildArgs:
         adapter = get_adapter("aider")
         args = adapter.build_args("Fix bug", "/tmp/project")
         assert args[0] == "aider"
-        assert "--yes-always" in args
+        assert "--yes" in args
         assert "--message" in args
         assert "Fix bug" in args
 

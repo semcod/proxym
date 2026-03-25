@@ -328,6 +328,105 @@ def cmd_ticket_dedup(args):
     print()
 
 
+def cmd_ticket_analyze(args):
+    """Analyze whether a ticket was completed correctly."""
+    with make_client(getattr(args, "proxy", None), getattr(args, "key", None)) as c:
+        r = c.get(f"/dashboard/tickets/{args.ticket_id}")
+        if r.status_code == 404:
+            print(f"  Ticket {args.ticket_id} not found.")
+            return
+        data = r.json()
+
+    tid = data["id"]
+    title = data.get("title", data.get("task", ""))
+    status = data.get("status", "?")
+    priority = data.get("priority", "?")
+    ttype = data.get("type", "?")
+
+    status_icons = {
+        "done": "\033[32m●\033[0m",
+        "in_review": "\033[33m◐\033[0m",
+        "in_progress": "\033[36m◐\033[0m",
+        "todo": "○",
+        "backlog": "○",
+        "blocked": "\033[31m⊘\033[0m",
+        "cancelled": "\033[31m✗\033[0m",
+    }
+    icon = status_icons.get(status, "?")
+
+    print(f"\n  {icon} {tid}  {title}")
+    print(f"  Status: {status}  Priority: {priority}  Type: {ttype}")
+
+    tool_info = data.get("assigned_tool")
+    if tool_info:
+        tool_str = tool_info.get("tool", "?")
+        if tool_info.get("agent_mode"):
+            tool_str += f" ({tool_info['agent_mode']})"
+        print(f"  Tool: {tool_str}")
+
+    last_job = data.get("last_job") or data.get("last_execution")
+    if not last_job:
+        print(f"\n  No execution found — ticket has not been dispatched yet.")
+        print(f"\n  Next step:")
+        print(f"    proxym tools dispatch --ticket {tid} --tool <tool>")
+        print(f"    proxym do \"{title[:50]}\"")
+        print()
+        return
+
+    job_status = last_job.get("status", "?")
+    success = last_job.get("success")
+    duration = last_job.get("duration_s", 0)
+    job_id = last_job.get("job_id", "?")
+    error = last_job.get("error", "")
+    files = last_job.get("files_changed", [])
+    stdout_tail = last_job.get("stdout_tail", "")
+    stderr_tail = last_job.get("stderr_tail", "")
+
+    job_icon = {"done": "✅", "failed": "❌", "running": "⏳", "queued": "○", "cancelled": "🚫"}.get(job_status, "?")
+    print(f"\n  Last execution:")
+    print(f"    {job_icon} Job: {job_id}  Status: {job_status}  Duration: {duration:.0f}s")
+
+    if last_job.get("tool"):
+        model_str = last_job.get("model", "")
+        print(f"    Tool: {last_job['tool']}" + (f"  Model: {model_str}" if model_str else ""))
+
+    if files:
+        print(f"    Files changed ({len(files)}):")
+        for f in files[:10]:
+            print(f"      {f}")
+        if len(files) > 10:
+            print(f"      ... +{len(files) - 10} more")
+
+    if success is True and job_status == "done":
+        print(f"\n  \033[32mResult: PASS\033[0m — ticket completed successfully")
+        if status != "done":
+            print(f"    Ticket status is '{status}', you may want to mark it done:")
+            print(f"    proxym ticket update {tid} --status done")
+    elif success is False or job_status == "failed":
+        print(f"\n  \033[31mResult: FAIL\033[0m — execution failed")
+        if error:
+            print(f"    Error: {error[:300]}")
+        if stderr_tail:
+            print(f"\n    stderr (last lines):")
+            for line in stderr_tail.strip().splitlines()[-5:]:
+                print(f"      {line}")
+        print(f"\n    Next steps:")
+        print(f"      proxym tools retry {job_id}")
+        print(f"      proxym tools repair {job_id}")
+    elif job_status in ("queued", "running"):
+        print(f"\n  \033[33mResult: PENDING\033[0m — still executing")
+        print(f"    proxym tools job {job_id}")
+    else:
+        print(f"\n  Result: {job_status}")
+
+    if stdout_tail and success:
+        print(f"\n    Output (last lines):")
+        for line in stdout_tail.strip().splitlines()[-5:]:
+            print(f"      {line}")
+
+    print()
+
+
 def cmd_board(args):
     """Show kanban board."""
     params = {}

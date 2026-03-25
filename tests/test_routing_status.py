@@ -9,14 +9,13 @@ def test_routing_test_endpoint_status_only(authed_client):
     assert "routing" in data
     assert isinstance(data["routing"], dict)
 
-    # Should include at least the default aliases
-    for alias in ("cheap", "balanced", "premium", "free", "local"):
-        assert alias in data["routing"]
-        entry = data["routing"][alias]
-        assert entry["alias"] == alias
+    # Should include registry model IDs (no aliases)
+    assert len(data["routing"]) > 0
+    for model_id, entry in data["routing"].items():
         assert "model" in entry
         assert "provider" in entry
         assert entry["status"] in ("ok", "no_key")
+        assert "model_id" in entry
 
     assert "providers" in data
     assert "ollama_base_url" in data["providers"]
