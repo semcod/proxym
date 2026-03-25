@@ -1,110 +1,82 @@
-format: evolution-toon-yaml
-timestamp: '2026-03-25'
-stats:
-  total_funcs: 2363
-  total_files: 253
-  avg_cc: 4.6
-  max_cc: 129
-  high_cc_count: 125
-  critical_count: 244
-refactoring:
-  action_count: 23
-  actions:
-  - priority: critical
-    action: SPLIT-FUNC
-    target: TasksPanel
-    cc: 129
-    fan_out: 46
-    reason: CC=129 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: TicketsPanel
-    cc: 91
-    fan_out: 56
-    reason: CC=91 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: ProjectFormUnified
-    cc: 129
-    fan_out: 31
-    reason: CC=129 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: EnvironmentsPanel
-    cc: 59
-    fan_out: 42
-    reason: CC=59 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: TicketsPanelRefactored
-    cc: 55
-    fan_out: 28
-    reason: CC=55 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: useDashboardData
-    cc: 28
-    fan_out: 50
-    reason: CC=28 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: SetupPanel
-    cc: 36
-    fan_out: 36
-    reason: CC=36 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: HumanTaskPanel
-    cc: 65
-    fan_out: 19
-    reason: CC=65 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: DiagnosticsPanel
-    cc: 40
-    fan_out: 30
-    reason: CC=40 exceeds 15
-    effort: ~1h
-  - priority: critical
-    action: SPLIT-FUNC
-    target: ToolHealthPanelRefactored
-    cc: 40
-    fan_out: 27
-    reason: CC=40 exceeds 15
-    effort: ~1h
-risks:
-  count: 3
-  items:
-  - type: breaking_imports
-    target: src/proxym/cli/chat.py
-    impact: may break 20 import paths
-  - type: breaking_imports
-    target: src/proxym/external/providers.py
-    impact: may break 40 import paths
-  - type: breaking_imports
-    target: src/proxym/dashboard/users/_git_support.py
-    impact: may break 35 import paths
-metrics_target:
-  avg_cc:
-    current: 4.6
-    target: 3.2
-  max_cc:
-    current: 129
-    target: 20
-  god_modules:
-    current: 9
-    target: 0
-  high_cc:
-    current: 125
-    target: 62
-  hub_types:
-    current: 0
-    target: 0
+# code2llm/evolution | 2367 func | 253f | 2026-03-25
+
+NEXT[10] (ranked by impact):
+  [1] !! SPLIT           src/proxym/cli/chat.py
+      WHY: 974L, 0 classes, max CC=50
+      EFFORT: ~4h  IMPACT: 48700
+
+  [2] !! SPLIT           src/proxym/dashboard/users/_git_support.py
+      WHY: 637L, 1 classes, max CC=13
+      EFFORT: ~4h  IMPACT: 8281
+
+  [3] !! SPLIT-FUNC      TasksPanel  CC=129  fan=46
+      WHY: CC=129 exceeds 15
+      EFFORT: ~1h  IMPACT: 5934
+
+  [4] !! SPLIT-FUNC      TicketsPanel  CC=91  fan=56
+      WHY: CC=91 exceeds 15
+      EFFORT: ~1h  IMPACT: 5096
+
+  [5] !! SPLIT           src/proxym/external/providers.py
+      WHY: 649L, 6 classes, max CC=7
+      EFFORT: ~4h  IMPACT: 4543
+
+  [6] !! SPLIT-FUNC      ProjectFormUnified  CC=129  fan=31
+      WHY: CC=129 exceeds 15
+      EFFORT: ~1h  IMPACT: 3999
+
+  [7] !! SPLIT-FUNC      EnvironmentsPanel  CC=59  fan=42
+      WHY: CC=59 exceeds 15
+      EFFORT: ~1h  IMPACT: 2478
+
+  [8] !! SPLIT-FUNC      _run_doctor_checks  CC=46  fan=35
+      WHY: CC=46 exceeds 15
+      EFFORT: ~1h  IMPACT: 1610
+
+  [9] !! SPLIT-FUNC      TicketsPanelRefactored  CC=55  fan=28
+      WHY: CC=55 exceeds 15
+      EFFORT: ~1h  IMPACT: 1540
+
+  [10] !! SPLIT-FUNC      useDashboardData  CC=28  fan=50
+      WHY: CC=28 exceeds 15
+      EFFORT: ~1h  IMPACT: 1400
+
+
+RISKS[3]:
+  ⚠ Splitting src/proxym/cli/chat.py may break 20 import paths
+  ⚠ Splitting src/proxym/external/providers.py may break 40 import paths
+  ⚠ Splitting src/proxym/dashboard/users/_git_support.py may break 35 import paths
+
+METRICS-TARGET:
+  CC̄:          4.6 → ≤3.2
+  max-CC:      129 → ≤20
+  god-modules: 9 → 0
+  high-CC(≥15): 127 → ≤63
+  hub-types:   0 → ≤0
+
+PATTERNS (language parser shared logic):
+  _extract_declarations() in base.py — unified extraction for:
+    - TypeScript: interfaces, types, classes, functions, arrow funcs
+    - PHP: namespaces, traits, classes, functions, includes
+    - Ruby: modules, classes, methods, requires
+    - C++: classes, structs, functions, #includes
+    - C#: classes, interfaces, methods, usings
+    - Java: classes, interfaces, methods, imports
+    - Go: packages, functions, structs
+    - Rust: modules, functions, traits, use statements
+
+  Shared regex patterns per language:
+    - import: language-specific import/require/using patterns
+    - class: class/struct/trait declarations with inheritance
+    - function: function/method signatures with visibility
+    - brace_tracking: for C-family languages ({ })
+    - end_keyword_tracking: for Ruby (module/class/def...end)
+
+  Benefits:
+    - Consistent extraction logic across all languages
+    - Reduced code duplication (~70% reduction in parser LOC)
+    - Easier maintenance: fix once, apply everywhere
+    - Standardized FunctionInfo/ClassInfo models
+
+HISTORY:
+  previous evolution.toon.yaml found but no metrics parsed
