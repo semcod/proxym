@@ -1,10 +1,10 @@
-# vallm batch | 443f | 303✓ 140✗
+# vallm batch | 450f | 303✓ 147✗
 
 SUMMARY:
-  total: 443
+  total: 450
   passed: 303
-  failed: 140
-  success: 68.4%
+  failed: 147
+  success: 67.3%
 
 FILES:
   [json]
@@ -712,7 +712,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/cli/_groups/tickets_ctl.py
       verdict: pass
-      score: 1.00
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: ticket_list has cyclomatic complexity 17 (max: 15)@55
+        [warning] complexity.lizard_cc: ticket_list: CC=17 exceeds limit 15@55
     ✓ src/proxym/cli/_groups/projects_ctl.py
       verdict: pass
       score: 1.00
@@ -1044,16 +1047,9 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/tools.jsx
       verdict: review
-      score: 0.56
-      issues: 8
+      score: 0.78
+      issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
-        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@358
-        [warning] complexity.lizard_cc: (anonymous): CC=73 exceeds limit 15@521
-        [warning] complexity.lizard_length: (anonymous): 128 lines exceeds limit 100@521
-        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@1054
-        [warning] complexity.lizard_cc: HealthTrends: CC=28 exceeds limit 15@985
-        [warning] complexity.lizard_length: HealthTrends: 131 lines exceeds limit 100@985
     ✗ src/proxym/dashboard/components/tickets.jsx
       verdict: review
       score: 0.56
@@ -1188,6 +1184,22 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/tools/ToolCard.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/tools/JobRow.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/tools/PredictiveAlerts.jsx
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=17 exceeds limit 15@4
     ✗ src/proxym/dashboard/components/tools/DiagnosticActions.jsx
       verdict: review
       score: 0.78
@@ -1214,6 +1226,11 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/tools/HealthTrends.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx
       verdict: review
       score: 0.78
@@ -1225,6 +1242,11 @@ FILES:
       issues: 2
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
         [warning] complexity.lizard_cc: TicketStatusBadges: CC=16 exceeds limit 15@4
+    ✗ src/proxym/dashboard/components/tools/JobDetailsPanel.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/tools/DispatchTableRow.jsx
       verdict: review
       score: 0.78
@@ -1246,6 +1268,11 @@ FILES:
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/tools/ToolsRegistry.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/tools/QueueSummary.jsx
       verdict: review
       score: 0.78
       issues: 1
@@ -1440,6 +1467,7 @@ FAILED:
   ✗ docs/API.md: Unsupported file type
   ✗ docs/VOICE_SERVER.md: Unsupported file type
   ✗ docs/README.md: Unsupported file type
+  ✗ examples/TESTING_REPORT.md: Unsupported file type
   ✗ TODO/proxym-audit-report.md: Unsupported file type
   ✗ project/CONTRIBUTING.md: Unsupported file type
   ✗ project/mkdocs.yml: Unsupported file type
@@ -1499,18 +1527,24 @@ FAILED:
   ✗ src/proxym/dashboard/components/diagnostics/helpers.jsx: Validation review
   ✗ src/proxym/dashboard/components/diagnostics/DiagInfrastructure.jsx: Validation review
   ✗ src/proxym/dashboard/components/diagnostics/DiagAgent.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/ToolCard.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/JobRow.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/PredictiveAlerts.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/DiagnosticActions.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ToolsJobQueue.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/DispatchTableHeader.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ProjectInfoResolver.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/TicketDispatchTableRefactored.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/HealthTrends.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ToolsPanelRefactored.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/TicketStatusBadges.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/JobDetailsPanel.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/DispatchTableRow.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ToolsDispatch.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ToolHealthCard.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ProviderConfigPanel.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ToolsRegistry.jsx: Validation review
+  ✗ src/proxym/dashboard/components/tools/QueueSummary.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/BulkAutoFix.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/DispatchActions.jsx: Validation review
   ✗ src/proxym/dashboard/components/tools/ToolHealthPanelRefactored.jsx: Validation review

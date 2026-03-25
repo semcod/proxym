@@ -3,7 +3,7 @@ import React from 'react';
 import Card from '../Card';
 import ToolCard from './ToolCard';
 
-function ToolsRegistry({ tools, selectedTool, onToolSelect }) {
+function ToolsRegistry({ tools, selectedTool, onToolSelect, onRefresh }) {
   const available = tools.filter(t => t.available);
   const unavailable = tools.filter(t => !t.available);
 
@@ -16,6 +16,7 @@ function ToolsRegistry({ tools, selectedTool, onToolSelect }) {
             tool={t} 
             isSelected={selectedTool === t.name}
             onSelect={onToolSelect}
+            onRefresh={onRefresh}
           />
         ))}
         {unavailable.map(t => (
@@ -24,6 +25,7 @@ function ToolsRegistry({ tools, selectedTool, onToolSelect }) {
             tool={t} 
             isSelected={selectedTool === t.name}
             onSelect={onToolSelect}
+            onRefresh={onRefresh}
           />
         ))}
       </div>
