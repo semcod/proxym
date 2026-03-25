@@ -15,6 +15,7 @@ import json
 import re
 import subprocess
 import sys
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -26,6 +27,109 @@ from proxym.config import get_settings
 _ANSI_RE = re.compile(r"\033\[[0-9;]*m")
 
 logger = structlog.get_logger()
+
+# ANSI colors
+CYAN = "\033[36m"
+GREEN = "\033[32m"
+YELLOW = "\033[33m"
+RED = "\033[31m"
+BOLD = "\033[1m"
+RESET = "\033[0m"
+
+
+def _get_config_path() -> Path:
+    """Get the path to the user config file."""
+    return Path.home() / ".config" / "proxym" / "config.json"
+
+
+def _load_config() -> dict:
+    """Load user config from file."""
+    config_path = _get_config_path()
+    if config_path.exists():
+        try:
+            return json.loads(config_path.read_text())
+        except (json.JSONDecodeError, IOError):
+            pass
+    return {}
+
+
+def _save_config(config: dict) -> None:
+    """Save user config to file."""
+    config_path = _get_config_path()
+    config_path.parent.mkdir(parents=True, exist_ok=True)
+    config_path.write_text(json.dumps(config, indent=2) + "\n")
+
+
+def _test_api_key(api_key: str, proxy_url: str) -> bool:
+    """Test if API key is valid by making a simple request."""
+    try:
+        r = httpx.get(
+            f"{proxy_url}/v1/models",
+            headers={"Authorization": f"Bearer {api_key}"},
+            timeout=10.0,
+        )
+        return r.status_code == 200
+    except Exception:
+        return False
+
+
+def _interactive_api_key_setup(proxy_url: str) -> str | None:
+    """Interactively prompt for and validate API key.
+
+    Returns the valid API key or None if user cancelled.
+    """
+    print(f"\n{BOLD}🔑 API Key Setup{RESET}")
+    print(f"{YELLOW}An API key is needed to use the LLM features.{RESET}")
+    print(f"You can get one from: https://aistudio.google.com/app/apikey")
+    print(f"Or from your OpenAI/Anthropic dashboard.\n")
+
+    # Check if there's already a key in env/config
+    config = _load_config()
+    existing_key = config.get("api_key", "")
+
+    if existing_key and len(existing_key) > 10:
+        print(f"Found existing API key in config ({len(existing_key)} chars)")
+        test = input(f"Test this key? [Y/n]: ").strip().lower()
+        if test != 'n':
+            if _test_api_key(existing_key, proxy_url):
+                print(f"{GREEN}✓ Existing API key is valid!{RESET}\n")
+                return existing_key
+            else:
+                print(f"{YELLOW}⚠ Existing key is invalid. Let's set a new one.{RESET}\n")
+
+    # Prompt for new key
+    print(f"Enter your API key (starts with 'sk-', 'AIza', or similar):")
+    api_key = input(f"{CYAN}API Key: {RESET}").strip()
+
+    if not api_key:
+        print(f"{YELLOW}No key entered. Skipping setup.{RESET}\n")
+        return None
+
+    if len(api_key) < 10:
+        print(f"{YELLOW}Key too short. Please provide a valid API key.{RESET}\n")
+        return None
+
+    # Test the key
+    print(f"\nTesting API key...")
+    if _test_api_key(api_key, proxy_url):
+        print(f"{GREEN}✓ API key is valid!{RESET}")
+
+        # Save to config
+        save = input(f"\nSave this key for future use? [Y/n]: ").strip().lower()
+        if save != 'n':
+            config["api_key"] = api_key
+            _save_config(config)
+            print(f"{GREEN}✓ Saved to {_get_config_path()}{RESET}\n")
+        else:
+            print(f"{YELLOW}Key not saved (will be used for this session only){RESET}\n")
+
+        return api_key
+    else:
+        print(f"{RED}✗ API key test failed. The key may be invalid or the server is unreachable.{RESET}\n")
+        retry = input(f"Try a different key? [y/N]: ").strip().lower()
+        if retry == 'y':
+            return _interactive_api_key_setup(proxy_url)
+        return None
 
 
 _FORMATTERS: dict[str, Any] = {}  # populated below
@@ -90,12 +194,26 @@ def _format_result(data: dict[str, Any], pattern_name: str) -> str:
     return json.dumps(data, indent=2, ensure_ascii=False)
 
 
-def _ask_proxym_llm(text: str, proxy_url: str, api_key: str) -> str:
+def _ask_proxym_llm(text: str, proxy_url: str, api_key: str, interactive: bool = True) -> str:
     """Forward a question to the LLM via proxym with MCP tools."""
     from proxym.mcp.self_server import TOOL_SCHEMA
 
     # Check if API key is valid (basic check)
-    if not api_key or api_key == "your-api-key-here" or len(api_key) < 10:
+    is_key_valid = api_key and api_key != "your-api-key-here" and len(api_key) >= 10
+
+    # Try interactive setup if key is missing and we're in interactive mode
+    if not is_key_valid and interactive:
+        new_key = _interactive_api_key_setup(proxy_url)
+        if new_key:
+            api_key = new_key
+            is_key_valid = True
+        else:
+            return (
+                "\033[33m⚠ LLM not available: API key is required.\033[0m\n"
+                "Run 'proxym chat' and try again, or set API_KEY in your .env file."
+            )
+
+    if not is_key_valid:
         return (
             "\033[33m⚠ LLM not available: Invalid or missing API key.\033[0m\n"
             "Set a valid API key in your .env file or use --key flag."
@@ -157,17 +275,45 @@ def _ask_proxym_llm(text: str, proxy_url: str, api_key: str) -> str:
         return f"\033[33m⚠ LLM error: {exc}\033[0m"
 
 
-def _generate_cli_command(user_request: str, proxy_url: str, api_key: str) -> dict[str, Any]:
+def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, interactive: bool = True) -> dict[str, Any]:
     """Generate CLI command from natural language request using LLM."""
     from proxym.cli._cli_schema import get_cli_schema_text
 
     # Check if API key is valid
-    if not api_key or api_key == "your-api-key-here" or len(api_key) < 10:
+    is_key_valid = api_key and api_key != "your-api-key-here" and len(api_key) >= 10
+
+    # Try interactive setup if key is missing and we're in interactive mode
+    if not is_key_valid and interactive:
+        new_key = _interactive_api_key_setup(proxy_url)
+        if new_key:
+            api_key = new_key
+            is_key_valid = True
+        else:
+            return {
+                "command": None,
+                "explanation": "API key is required for CLI generation. Run 'proxym chat' interactively to set up.",
+                "confidence": "low",
+                "alternatives": [
+                    "proxym ticket list",
+                    "proxym project list",
+                    "proxym board",
+                    "proxym status"
+                ],
+                "dangerous": False,
+                "error": "missing_api_key"
+            }
+
+    if not is_key_valid:
         return {
             "command": None,
-            "explanation": "LLM not available: Invalid or missing API key. Set a valid API key in .env file.",
+            "explanation": "LLM not available: Invalid or missing API key. Set a valid API key in .env file or run interactively.",
             "confidence": "low",
-            "alternatives": [],
+            "alternatives": [
+                "proxym ticket list",
+                "proxym project list",
+                "proxym board",
+                "proxym status"
+            ],
             "dangerous": False,
             "error": "missing_api_key"
         }
@@ -373,13 +519,13 @@ def _get_input(voice) -> str | None:
     return text or None
 
 
-def _process_input(text: str, dsl: DSLParser, proxy_url: str, api_key: str) -> str:
+def _process_input(text: str, dsl: DSLParser, proxy_url: str, api_key: str, interactive: bool = True) -> str:
     """Route text through DSL or LLM and return formatted response."""
     cmd = dsl.parse(text)
     if cmd:
         result = dsl.execute(cmd)
         return _format_result(result, cmd.raw_pattern)
-    return _ask_proxym_llm(text, proxy_url, api_key)
+    return _ask_proxym_llm(text, proxy_url, api_key, interactive=interactive)
 
 
 def _init_voice(args):
@@ -408,6 +554,11 @@ def cmd_chat(args) -> None:
     proxy_url = getattr(args, "proxy", settings.default_proxy_url)
     api_key = getattr(args, "key", settings.default_api_key)
 
+    # Try to load API key from config if not provided via args/env
+    if not api_key or api_key == "your-api-key-here":
+        config = _load_config()
+        api_key = config.get("api_key", api_key)
+
     cli_mode = getattr(args, "cli_mode", False)
     execute = getattr(args, "execute", False)
     prompt = getattr(args, "prompt", None)
@@ -415,9 +566,9 @@ def cmd_chat(args) -> None:
     # One-shot mode: prompt provided as argument
     if prompt:
         if cli_mode:
-            # CLI generation mode
+            # CLI generation mode - non-interactive (no prompts during one-shot)
             print(f"\033[36mGenerating CLI command for:\033[0m {prompt}")
-            result = _generate_cli_command(prompt, proxy_url, api_key)
+            result = _generate_cli_command(prompt, proxy_url, api_key, interactive=False)
             _print_cli_generation_result(result)
 
             # Execute if requested and confidence is high enough
@@ -438,7 +589,7 @@ def cmd_chat(args) -> None:
                 else:
                     print("\033[33mCommand not executed due to low confidence. Review and run manually.\033[0m")
         else:
-            # Regular chat mode
+            # Regular chat mode - interactive (can prompt for API key)
             dsl = DSLParser()
             response = _process_input(prompt, dsl, proxy_url, api_key)
             print(f"\033[32mproxym:\033[0m {response}")
@@ -472,7 +623,7 @@ def cmd_chat(args) -> None:
             if cli_mode and text.lower().startswith("cli:"):
                 request = text[4:].strip()
                 print(f"\033[36mGenerating CLI command...\033[0m")
-                result = _generate_cli_command(request, proxy_url, api_key)
+                result = _generate_cli_command(request, proxy_url, api_key, interactive=True)
                 _print_cli_generation_result(result)
                 continue
 

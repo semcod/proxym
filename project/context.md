@@ -4,12 +4,12 @@
 
 - **Project**: /home/tom/github/wronai/proxy
 - **Primary Language**: python
-- **Languages**: python: 209, javascript: 85, shell: 13, typescript: 5
+- **Languages**: python: 209, javascript: 85, shell: 15, typescript: 5
 - **Analysis Mode**: static
-- **Total Functions**: 2441
+- **Total Functions**: 2444
 - **Total Classes**: 253
-- **Modules**: 312
-- **Entry Points**: 1937
+- **Modules**: 314
+- **Entry Points**: 1940
 
 ## Architecture by Module
 
@@ -34,7 +34,7 @@
 - **File**: `coverage_html_cb_dd2e7eb5.js`
 
 ### src.proxym.dashboard.components.integrations
-- **Functions**: 55
+- **Functions**: 56
 - **File**: `integrations.jsx`
 
 ### src.proxym.dashboard.components.home
@@ -50,6 +50,11 @@
 - **Functions**: 39
 - **File**: `TicketsPanelRefactored.jsx`
 
+### src.proxym.dashboard.users._git_support
+- **Functions**: 35
+- **Classes**: 1
+- **File**: `_git_support.py`
+
 ### src.proxym.dashboard.components.vms
 - **Functions**: 35
 - **File**: `vms.jsx`
@@ -57,11 +62,6 @@
 ### src.proxym.dashboard.components.setup
 - **Functions**: 35
 - **File**: `setup.jsx`
-
-### src.proxym.dashboard.users._git_support
-- **Functions**: 35
-- **Classes**: 1
-- **File**: `_git_support.py`
 
 ### src.proxym.dashboard.tickets._manager
 - **Functions**: 34
@@ -372,16 +372,16 @@ Checks:
 - **Methods**: 13
 - **Key Methods**: src.proxym.observability.watchdog.HealthWatchdog.__init__, src.proxym.observability.watchdog.HealthWatchdog.start, src.proxym.observability.watchdog.HealthWatchdog.stop, src.proxym.observability.watchdog.HealthWatchdog._loop, src.proxym.observability.watchdog.HealthWatchdog._run_checks, src.proxym.observability.watchdog.HealthWatchdog._check_proxy_health, src.proxym.observability.watchdog.HealthWatchdog._check_providers, src.proxym.observability.watchdog.HealthWatchdog._check_vscode, src.proxym.observability.watchdog.HealthWatchdog._check_budget, src.proxym.observability.watchdog.HealthWatchdog._check_error_rate
 
+### src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored
+> Refactored ticket & sprint store with separated concerns.
+- **Methods**: 13
+- **Key Methods**: src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.__init__, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.get_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_tickets, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.update_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.delete_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_sprint, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_sprints, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_milestone, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_milestones
+
 ### src.proxym.dashboard.users._manager.UserManager
 > In-memory user store with SQLite persistence and git integration.
 - **Methods**: 13
 - **Key Methods**: src.proxym.dashboard.users._manager.UserManager.get, src.proxym.dashboard.users._manager.UserManager.reset, src.proxym.dashboard.users._manager.UserManager.__init__, src.proxym.dashboard.users._manager.UserManager.create_user, src.proxym.dashboard.users._manager.UserManager.get_user, src.proxym.dashboard.users._manager.UserManager.find_by_email, src.proxym.dashboard.users._manager.UserManager.find_by_username, src.proxym.dashboard.users._manager.UserManager.list_users, src.proxym.dashboard.users._manager.UserManager.get_default_user, src.proxym.dashboard.users._manager.UserManager.update_user
 - **Inherits**: GitSyncMixin, GitUserIdentityMixin
-
-### src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored
-> Refactored ticket & sprint store with separated concerns.
-- **Methods**: 13
-- **Key Methods**: src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.__init__, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.get_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_tickets, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.update_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.delete_ticket, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_sprint, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_sprints, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.create_milestone, src.proxym.dashboard.tickets.TicketManagerRefactored.TicketManagerRefactored.list_milestones
 
 ### src.proxym.tools._registry.ToolRegistry
 > Singleton registry of available development tools.
@@ -408,18 +408,18 @@ The store keeps events in memory and opti
 - **Methods**: 11
 - **Key Methods**: src.proxym.domain.events.EventStore.__init__, src.proxym.domain.events.EventStore.append, src.proxym.domain.events.EventStore.subscribe, src.proxym.domain.events.EventStore.events_for, src.proxym.domain.events.EventStore.all_events, src.proxym.domain.events.EventStore.get_events, src.proxym.domain.events.EventStore.mark_processed, src.proxym.domain.events.EventStore._processed_marker, src.proxym.domain.events.EventStore.count, src.proxym.domain.events.EventStore._persist_event
 
-### src.proxym.external.providers.BaseExternalProvider
-> Base class for external provider integrations.
-- **Methods**: 11
-- **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
-- **Inherits**: ABC
-
 ### src.proxym.router.strategy.CostLedger
 > In-memory cost ledger with Redis persistence.
 
 Tracks spend per day and month.  Call ``record()`` af
 - **Methods**: 11
 - **Key Methods**: src.proxym.router.strategy.CostLedger.__init__, src.proxym.router.strategy.CostLedger._connect_redis, src.proxym.router.strategy.CostLedger._redis_day_key, src.proxym.router.strategy.CostLedger._redis_month_key, src.proxym.router.strategy.CostLedger._load_from_redis, src.proxym.router.strategy.CostLedger._save_to_redis, src.proxym.router.strategy.CostLedger._rotate_keys, src.proxym.router.strategy.CostLedger.can_spend, src.proxym.router.strategy.CostLedger.record, src.proxym.router.strategy.CostLedger.daily_remaining
+
+### src.proxym.external.providers.BaseExternalProvider
+> Base class for external provider integrations.
+- **Methods**: 11
+- **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
+- **Inherits**: ABC
 
 ### src.proxym.context.session.SessionStore
 > In-memory session store with TTL-based expiry.
@@ -457,7 +457,7 @@ Key functions that process and transform data:
 
 ### src.proxym.cli._cli_schema.format_schema_for_llm
 > Format CLI schema as string for LLM prompt.
-- **Output to**: schema.get, lines.extend, None.join, src.proxym.cli._cli_schema._format_command, schema.get
+- **Output to**: schema.get, schema.get, lines.extend, None.join, src.proxym.cli._cli_schema._format_command
 
 ### src.proxym.cli._cli_schema._format_command
 > Helper to format command data.
@@ -485,6 +485,13 @@ Key functions that process and transform data:
 Returns ``None`` if no pattern matches — caller should fo
 - **Output to**: text.strip, regex.fullmatch, regex.match, self._build_command, m.groupdict
 
+### src.proxym.domain.events.EventStore.mark_processed
+> Mark events as processed by a specific processor.
+- **Output to**: self._processed_marker, object.__setattr__
+
+### src.proxym.domain.events.EventStore._processed_marker
+- **Output to**: None.replace, None.lower, None.strip
+
 ### src.proxym.mcp.client.MCPClient._parse_response
 > Parse a successful JSON-RPC response into MCPToolResult.
 - **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
@@ -510,13 +517,6 @@ Returns ``None`` if no pattern matches — caller should fo
 
 Runs the requested validators in seq
 - **Output to**: router.post, src.proxym.mcp._tools_vallm._try_import_vallm, src.proxym.mcp._tools_vallm._make_proposal, src.proxym.mcp._tools_vallm._get_validator_map, src.proxym.mcp._tools_vallm._emit_validation_event
-
-### src.proxym.domain.events.EventStore.mark_processed
-> Mark events as processed by a specific processor.
-- **Output to**: self._processed_marker, object.__setattr__
-
-### src.proxym.domain.events.EventStore._processed_marker
-- **Output to**: None.replace, None.lower, None.strip
 
 ### src.proxym.external.providers.BaseExternalProvider.validate_credentials
 > Validate that the API key works.

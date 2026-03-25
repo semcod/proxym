@@ -1,12 +1,12 @@
-# redup/duplication | 4 groups | 172f 28985L | 2026-03-25
+# redup/duplication | 4 groups | 172f 29254L | 2026-03-25
 
 SUMMARY:
   files_scanned: 172
-  total_lines:   28985
+  total_lines:   29254
   dup_groups:    4
   dup_fragments: 9
   saved_lines:   38
-  scan_ms:       3924
+  scan_ms:       3925
 
 DUPLICATES[4] (ranked by impact):
   [c673958185d9634a]   STRU  validate_credentials  L=8 N=3 saved=16 sim=1.00
@@ -21,7 +21,7 @@ DUPLICATES[4] (ranked by impact):
       src/proxym/domain/setup.py:71-77  (get_event_store)
   [e04424c9f5b1d2e6]   STRU  shared_vms  L=6 N=2 saved=6 sim=1.00
       src/proxym/dashboard/_shared.py:20-25  (shared_vms)
-      src/proxym/external/config.py:128-133  (get_config_manager)
+      src/proxym/external/config.py:124-129  (get_config_manager)
 
 REFACTOR[4] (ranked by priority):
   [1] ○ extract_function   → src/proxym/external/utils/validate_credentials.py
