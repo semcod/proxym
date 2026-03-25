@@ -22,7 +22,8 @@ function ToolsPanelRefactored({ selectedTool, setSelectedTool }) {
       <ToolsRegistry 
         tools={tools} 
         selectedTool={selectedTool} 
-        onToolSelect={setSelectedTool} 
+        onToolSelect={setSelectedTool}
+        onRefresh={refresh}
       />
 
       {/* Predictive Alerts */}

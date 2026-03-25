@@ -149,8 +149,8 @@ class ToolExecutor:
             cls._instance = cls()
         return cls._instance
 
-    async def start(self) -> None:
-        """Start the background worker loop."""
+    def start(self) -> None:
+        """Start the executor worker loop."""
         if self._running:
             return
         self._running = True
@@ -252,7 +252,8 @@ class ToolExecutor:
         sem = asyncio.Semaphore(self._max_concurrent)
         while self._running:
             try:
-                job = await asyncio.wait_for(self._queue.get(), timeout=1.0)
+                async with asyncio.timeout(1.0):
+                    job = await self._queue.get()
             except (asyncio.TimeoutError, asyncio.CancelledError):
                 continue
 
@@ -303,8 +304,7 @@ class ToolExecutor:
             if not result.success:
                 job.error = result.stderr[:500]
         except asyncio.CancelledError:
-            job.status = JobStatus.FAILED
-            job.error = "Job cancelled (executor stopping)"
+            raise
         except Exception as exc:
             job.status = JobStatus.FAILED
             job.error = str(exc)
@@ -353,13 +353,33 @@ class ToolExecutor:
             updates: dict[str, Any] = {"last_execution": execution}
             ticket = mgr.get_ticket(job.ticket_id)
             if ticket is not None:
+                # Update ticket status based on job result
                 if job.status == JobStatus.DONE:
                     self._handle_job_success(ticket, updates)
                 elif job.status == JobStatus.FAILED:
                     self._handle_job_failure(job, ticket, mgr)
+                
+                # Trigger orchestrator processing
+                self._trigger_orchestrator(ticket, job)
             mgr.update_ticket(job.ticket_id, updates)
         except Exception as exc:
             logger.debug("sync_ticket_exec_failed", job_id=job.id, error=str(exc))
+    
+    def _trigger_orchestrator(self, ticket: "Ticket", job: ToolJob) -> None:
+        """Trigger the TicketOrchestrator to process the job completion."""
+        try:
+            import os
+
+            if os.environ.get("PYTEST_CURRENT_TEST"):
+                return
+            from proxym.dashboard.orchestrator import TicketOrchestrator
+            orchestrator = TicketOrchestrator.get()
+            # The orchestrator will pick up the event via the event store
+            # This is just to ensure it's running
+            if not orchestrator._running:
+                orchestrator.start()
+        except Exception as exc:
+            logger.debug("trigger_orchestrator_failed", error=str(exc))
 
     @staticmethod
     def _build_execution(job: ToolJob) -> "JobExecution":

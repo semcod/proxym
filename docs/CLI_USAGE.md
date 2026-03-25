@@ -11,11 +11,16 @@ przez CLI `proxym`.
 - [3. Tickety i sprinty](#3-tickety-i-sprinty)
 - [4. Zlecanie zadań narzędziom AI](#4-zlecanie-zadań-narzędziom-ai)
 - [5. `proxym do` — jeden command do wszystkiego](#5-proxym-do--jeden-command-do-wszystkiego)
-- [6. Observability](#6-observability)
-- [7. Monitorowanie kolejki zadań](#7-monitorowanie-kolejki-zadań)
-- [8. Scenariusze end-to-end](#8-scenariusze-end-to-end)
-- [9. Testowanie przez Playwright (GUI)](#9-testowanie-przez-playwright-gui)
-- [10. Weryfikacja przez CLI shell](#10-weryfikacja-przez-cli-shell)
+- [6. `proxym run` — all-in-one workflow](#6-proxym-run--all-in-one-workflow)
+- [7. Dispatch, retry, autofix](#7-dispatch-retry-autofix)
+- [8. `proxym compare` i `proxym batch`](#8-proxym-compare-i-proxym-batch)
+- [9. `.proxym.yaml` — konfiguracja projektu](#9-proxymyaml--konfiguracja-projektu)
+- [10. Modele — aliasy i tiery](#10-modele--aliasy-i-tiery)
+- [11. Observability](#11-observability)
+- [12. Monitorowanie kolejki zadań](#12-monitorowanie-kolejki-zadań)
+- [13. Scenariusze end-to-end](#13-scenariusze-end-to-end)
+- [14. Testowanie przez Playwright (GUI)](#14-testowanie-przez-playwright-gui)
+- [15. Weryfikacja przez CLI shell](#15-weryfikacja-przez-cli-shell)
 
 ---
 
@@ -35,7 +40,7 @@ Domyślny adres: `http://localhost:4000`. Konfiguracja w `.env` lub `--proxy URL
 
 Wszystkie dane dashboardu (tickety, sprinty, projekty, konta, środowiska, użytkownicy) są zapisywane w jednym pliku SQLite:
 
-```
+```text
 ~/.local/share/proxym/proxym.sqlite
 ```
 
@@ -206,14 +211,36 @@ proxym tools show aider
 ### 4.2 Ręczny dispatch
 
 ```bash
-# Wyślij ticket do narzędzia
-proxym tools dispatch --ticket <ticket-id> --tool aider
+# Wyślij ticket do narzędzia (tool auto-resolved z ticketa/projektu)
+proxym tools dispatch <ticket-id>
 
-# Z konkretnym trybem i modelem
-proxym tools dispatch --ticket <ticket-id> --tool claude-code --mode architect --model balanced
+# Z konkretnym narzędziem, trybem i modelem
+proxym tools dispatch <ticket-id> --tool claude-code --mode architect --model balanced
+
+# Skrót top-level
+proxym dispatch <ticket-id>
+proxym dispatch <ticket-id> --tool aider --model cheap
 ```
 
-### 4.3 Kolejka zadań
+### 4.3 Dashboard narzędzi
+
+```bash
+# Terminal dashboard: status, model, joby, pass rate
+proxym tools status
+```
+
+Przykładowy output:
+
+```
+  Tool             Status     Model          Jobs  Pass      Avg
+  ──────────────── ────────── ────────────── ───── ────── ───────
+  aider            ✓ ready    balanced         12   83%     45s
+  claude-code      ✓ ready    balanced          8  100%     62s
+  roo-code         ◐ degr.    balanced          3   67%     38s
+  browser          ✗ down     balanced          —     —       —
+```
+
+### 4.4 Kolejka zadań
 
 ```bash
 # Status kolejki
@@ -251,11 +278,17 @@ proxym do "napraw crash w endpoincie /health"
 # Wskaż projekt
 proxym do "zaktualizuj dokumentację API" --on proxym
 
-# Wskaż narzędzie
-proxym do "refaktoruj panel.jsx" --on proxym --with claude-code
+# Wskaż narzędzie i model
+proxym do "refaktoruj panel.jsx" --on proxym --with claude-code --model balanced
 
 # Dry-run: pokaż co by się stało
 proxym do "dodaj testy dla observability" --dry-run
+
+# Z analizą po zakończeniu
+proxym do "dodaj walidację" --on proxym --analyze
+
+# Streaming output — widać stdout na żywo
+proxym do "napraw crash" --on proxym --stream
 ```
 
 ### 5.2 Skróty
@@ -277,13 +310,174 @@ proxym do "nowy feature X" --no-run
 # Uruchom, ale nie czekaj na wynik
 proxym do "napraw Y" --no-wait
 
-# Z priorytetem i typem
-proxym do "security audit middleware" --type refactor --priority critical --on proxym
+# Z priorytetem, typem i timeoutem
+proxym do "security audit middleware" --type refactor --priority critical --on proxym --timeout 600
 ```
 
 ---
 
-## 6. Observability
+## 6. `proxym run` — all-in-one workflow
+
+`proxym run` to alias na `proxym do --analyze` — tworzy ticket, dispatchuje, czeka, analizuje.
+
+```bash
+# Podstawowe
+proxym run "dodaj walidację do forms.py" --on my-project
+
+# Z konkretnym narzędziem i modelem
+proxym run "dodaj testy" --on my-project --with claude-code --model balanced
+
+# Ze streamingiem outputu
+proxym run "refaktoruj views.py" --on my-project --stream
+
+# Bez czekania
+proxym run "dodaj CI/CD" --on my-project --no-wait
+```
+
+---
+
+## 7. Dispatch, retry, autofix
+
+### 7.1 Smart dispatch
+
+```bash
+# Auto-resolve tool i project-dir z ticketa
+proxym dispatch TKT-XXXXXX
+
+# Override tool
+proxym dispatch TKT-XXXXXX --tool claude-code
+
+# Dry-run
+proxym dispatch TKT-XXXXXX --dry-run
+```
+
+### 7.2 Retry — ponów dispatch
+
+```bash
+# Re-dispatch ten sam ticket (optionalnie z innym tool/model)
+proxym retry TKT-XXXXXX
+proxym retry TKT-XXXXXX --tool aider --model cheap
+
+# Z czekaniem na wynik
+proxym retry TKT-XXXXXX --wait
+```
+
+### 7.3 Autofix — naprawa po błędzie
+
+```bash
+# Utwórz nowy ticket z kontekstem błędu z failed joba i dispatch
+proxym autofix TKT-XXXXXX
+proxym autofix TKT-XXXXXX --tool claude-code --wait
+```
+
+---
+
+## 8. `proxym compare` i `proxym batch`
+
+### 8.1 Compare — A/B test narzędzi
+
+Wysyła to samo zadanie do wielu narzędzi jednocześnie i porównuje wyniki.
+
+```bash
+# Porównaj aider vs claude-code
+proxym compare "napraw endpoint /health" --on proxym --tools aider,claude-code
+
+# Z konkretnym modelem i timeoutem
+proxym compare "dodaj testy" --on proxym --tools aider,roo-code --model balanced --timeout 300
+```
+
+### 8.2 Batch — wykonanie z pliku YAML
+
+Wykonaj wiele zadań z pliku YAML.
+
+```bash
+# Sekwencyjnie
+proxym batch tasks.yaml
+
+# Równolegle, z czekaniem i analizą
+proxym batch tasks.yaml --parallel --wait --analyze
+
+# Z timeoutem per job
+proxym batch tasks.yaml --wait --timeout 300
+```
+
+Format pliku `tasks.yaml`:
+
+```yaml
+- task: "Dodaj walidację do forms.py"
+  project: my-project
+  tool: aider
+  type: feature
+
+- task: "Napisz testy dla auth.py"
+  project: my-project
+  tool: claude-code
+  type: test
+
+- task: "Napraw crash w /health"
+  project: proxym
+  tool: aider
+  type: bug
+  priority: high
+```
+
+---
+
+## 9. `.proxym.yaml` — konfiguracja projektu
+
+Plik `.proxym.yaml` w katalogu projektu ustawia domyślne wartości dla CLI:
+
+```yaml
+name: my-project
+default_tool: aider
+model: balanced
+timeout: 300
+context_files:
+  - spec.md
+  - src/types.ts
+auto_analyze: true
+```
+
+| Pole | Opis | Domyślnie |
+|---|---|---|
+| `name` | Nazwa projektu | `""` |
+| `default_tool` | Narzędzie AI (aider, claude-code, ...) | `""` |
+| `model` | Alias modelu (balanced, cheap, ...) | `""` |
+| `timeout` | Timeout w sekundach | `300` |
+| `context_files` | Pliki dołączane do opisu ticketa | `[]` |
+| `auto_analyze` | Automatyczna analiza po zakończeniu | `false` |
+
+Komendy `proxym do`, `proxym run`, `proxym dispatch` automatycznie czytają ten plik.
+
+---
+
+## 10. Modele — aliasy i tiery
+
+Zamiast pełnych nazw modeli, używaj aliasów:
+
+| Alias | Model | Koszt |
+|---|---|---|
+| `balanced` | `google/gemini-3-flash-preview` | niski |
+| `smart` | `google/gemini-3-flash-preview` | niski |
+| `cheap` / `free` | `google/gemini-2.5-flash` | bardzo niski |
+| `local` | `ollama/qwen2.5-coder-7b` | darmowy |
+| `premium` | `anthropic/opus-4.6` | wysoki |
+
+Legacy aliasy (`sonnet`, `claude-sonnet`, `haiku`) automatycznie przekierowują na tańsze modele.
+
+```bash
+# Ustaw model dla narzędzia
+proxym tools set-model aider balanced
+proxym tools set-model claude-code cheap
+
+# Użyj modelu w komendzie
+proxym do "napraw crash" --on proxym --model cheap
+proxym run "dodaj testy" --on proxym --model balanced
+```
+
+---
+
+## 11. Observability
 
 ### 6.1 Logi
 
@@ -327,7 +521,7 @@ proxym obs repair --error "..." --mode apply
 
 ---
 
-## 7. Monitorowanie kolejki zadań
+## 12. Monitorowanie kolejki zadań
 
 ```bash
 # Szybki podgląd kolejki
@@ -347,7 +541,7 @@ proxym logs --level error
 
 ---
 
-## 8. Scenariusze end-to-end
+## 13. Scenariusze end-to-end
 
 ### Scenariusz A: Aktualizacja dokumentacji wielu projektów
 
@@ -531,7 +725,7 @@ Skrypt wykonuje pełny cykl:
 
 ---
 
-## 9. Testowanie przez Playwright (GUI)
+## 14. Testowanie przez Playwright (GUI)
 
 Dashboard jest dostępny pod `http://localhost:4000/dashboard-ui`.
 Testy GUI znajdują się w `tests/gui/`.
@@ -559,7 +753,7 @@ proxym web tasks
 
 ---
 
-## 10. Weryfikacja przez CLI shell
+## 15. Weryfikacja przez CLI shell
 
 Pełny test end-to-end z poziomu terminala:
 
@@ -619,8 +813,15 @@ Lub użyj gotowego skryptu: `scripts/evaluate_llm_work.sh`
 | Analiza ticketu | `proxym analyze <ticket-id>` |
 | Deduplikacja | `proxym ticket dedup --execute` |
 | Zlecenie AI | `proxym do "opis" --on projekt` |
+| All-in-one | `proxym run "opis" --on projekt` |
+| Smart dispatch | `proxym dispatch TKT-XXXXXX` |
+| Retry ticket | `proxym retry TKT-XXXXXX` |
+| Autofix po błędzie | `proxym autofix TKT-XXXXXX` |
+| A/B test narzędzi | `proxym compare "opis" --tools aider,claude-code` |
+| Batch z YAML | `proxym batch tasks.yaml --wait` |
 | Fix buga | `proxym fix "opis" --on projekt` |
 | Refactoring | `proxym refactor "opis" --on projekt` |
+| Status narzędzi | `proxym tools status` |
 | Kolejka | `proxym q` |
 | Logi | `proxym log` |
 | Błędy | `proxym obs errors` |

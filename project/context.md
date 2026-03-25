@@ -4,12 +4,12 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 238
-- **Lines**: 59389
-- **Functions**: 2119
-- **Classes**: 216
+- **Files**: 249
+- **Lines**: 62653
+- **Functions**: 2218
+- **Classes**: 224
 - **Avg CC**: 4.6
-- **Critical (CC≥10)**: 215
+- **Critical (CC≥10)**: 230
 
 ## Architecture
 
@@ -43,24 +43,25 @@
 
 - `entrypoint.sh` — 369L, 1 methods, CC↑0
 
-### src/proxym/ (5 files, 924L, 33 functions)
+### src/proxym/ (6 files, 1236L, 39 functions)
 
-- `main.py` — 234L, 2 methods, CC↑12
-- `ctl.py` — 347L, 21 methods, CC↑7
+- `ctl.py` — 548L, 25 methods, CC↑16
+- `main.py` — 261L, 2 methods, CC↑15
 - `storage.py` — 153L, 7 methods, CC↑6
+- `project_config.py` — 84L, 2 methods, CC↑5
 - `config.py` — 187L, 3 methods, CC↑4
-- `__init__.py` — 3L, 0 methods, CC↑0
+- _1 more files_
 
 ### src/proxym/accounts/ (1 files, 398L, 20 functions)
 
 - `__init__.py` — 398L, 20 methods, CC↑15
 
-### src/proxym/api/ (18 files, 2687L, 114 functions)
+### src/proxym/api/ (18 files, 2686L, 114 functions)
 
 - `_diag_agent.py` — 230L, 5 methods, CC↑14
 - `_diag_vscode.py` — 143L, 2 methods, CC↑14
 - `_diag_roo.py` — 121L, 4 methods, CC↑13
-- `completions.py` — 262L, 12 methods, CC↑13
+- `completions.py` — 261L, 12 methods, CC↑13
 - `_diag_providers.py` — 57L, 1 methods, CC↑12
 - _13 more files_
 
@@ -68,23 +69,23 @@
 
 - `__init__.py` — 333L, 10 methods, CC↑9
 
-### src/proxym/cli/ (16 files, 2282L, 107 functions)
+### src/proxym/cli/ (16 files, 2319L, 109 functions)
 
 - `tickets.py` — 450L, 16 methods, CC↑23
-- `smart_defaults.py` — 109L, 4 methods, CC↑13
+- `smart_defaults.py` — 146L, 6 methods, CC↑13
 - `diagnostics.py` — 148L, 7 methods, CC↑11
 - `observability.py` — 147L, 6 methods, CC↑10
 - `_client.py` — 47L, 4 methods, CC↑9
 - _11 more files_
 
-### src/proxym/cli/_groups/ (13 files, 1521L, 77 functions)
+### src/proxym/cli/_groups/ (14 files, 2077L, 84 functions)
 
-- `do_ctl.py` — 228L, 10 methods, CC↑17
+- `do_ctl.py` — 330L, 11 methods, CC↑26
+- `multi_ctl.py` — 308L, 4 methods, CC↑25
+- `tools_ctl.py` — 324L, 8 methods, CC↑22
 - `tickets_ctl.py` — 333L, 15 methods, CC↑15
-- `tools_ctl.py` — 178L, 6 methods, CC↑15
 - `projects_ctl.py` — 286L, 11 methods, CC↑10
-- `_shared.py` — 84L, 7 methods, CC↑2
-- _8 more files_
+- _9 more files_
 
 ### src/proxym/cli/utils/ (1 files, 46L, 3 functions)
 
@@ -98,23 +99,23 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (15 files, 2495L, 129 functions)
+### src/proxym/dashboard/ (18 files, 3316L, 165 functions)
 
-- `panel.jsx` — 118L, 7 methods, CC↑19
+- `panel.jsx` — 119L, 7 methods, CC↑20
+- `orchestrator.py` — 371L, 16 methods, CC↑16
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - `_vms.py` — 228L, 12 methods, CC↑12
-- `_tickets_api.py` — 522L, 21 methods, CC↑11
-- _10 more files_
+- _13 more files_
 
-### src/proxym/dashboard/components/ (21 files, 8661L, 595 functions)
+### src/proxym/dashboard/components/ (22 files, 9057L, 615 functions)
 
-- `projects.jsx` — 1070L, 72 methods, CC↑129
+- `projects.jsx` — 1138L, 74 methods, CC↑129
 - `tasks.jsx` — 1697L, 110 methods, CC↑129
 - `tickets.jsx` — 1500L, 94 methods, CC↑94
 - `human.jsx` — 366L, 18 methods, CC↑65
 - `environments.jsx` — 611L, 30 methods, CC↑59
-- _16 more files_
+- _17 more files_
 
 ### src/proxym/dashboard/components/diagnostics/ (5 files, 211L, 16 functions)
 
@@ -133,13 +134,20 @@
 - `HumanJobsList.jsx` — 9L, 1 methods, CC↑1
 - _2 more files_
 
-### src/proxym/dashboard/components/shared/ (5 files, 577L, 29 functions)
+### src/proxym/dashboard/components/shared/ (6 files, 661L, 42 functions)
 
-- `RecentJobsList.jsx` — 82L, 1 methods, CC↑37
 - `EditableTicketTable.jsx` — 210L, 9 methods, CC↑29
 - `TableExport.jsx` — 134L, 16 methods, CC↑16
 - `ViewControls.jsx` — 103L, 3 methods, CC↑12
-- `TicketConstants.jsx` — 48L, 0 methods, CC↑0
+- `ProjectExport.jsx` — 121L, 13 methods, CC↑9
+- `RecentJobsList.jsx` — 45L, 1 methods, CC↑2
+- _1 more files_
+
+### src/proxym/dashboard/components/shared/jobs/ (3 files, 68L, 5 functions)
+
+- `jobFormatters.js` — 37L, 2 methods, CC↑31
+- `JobRow.jsx` — 19L, 1 methods, CC↑4
+- `JobStatusBadge.jsx` — 12L, 2 methods, CC↑2
 
 ### src/proxym/dashboard/components/tasks/ (6 files, 228L, 21 functions)
 
@@ -150,9 +158,9 @@
 - `TasksRecentJobs.jsx` — 9L, 1 methods, CC↑1
 - _1 more files_
 
-### src/proxym/dashboard/components/tickets/ (5 files, 780L, 47 functions)
+### src/proxym/dashboard/components/tickets/ (5 files, 1014L, 47 functions)
 
-- `TicketsPanelRefactored.jsx` — 217L, 23 methods, CC↑31
+- `TicketsPanelRefactored.jsx` — 451L, 23 methods, CC↑31
 - `BulkOperations.jsx` — 157L, 7 methods, CC↑20
 - `TicketList.jsx` — 209L, 14 methods, CC↑12
 - `TicketFilters.jsx` — 151L, 2 methods, CC↑7
@@ -164,16 +172,16 @@
 - `ToolsJobQueue.jsx` — 164L, 8 methods, CC↑48
 - `ToolHealthPanelRefactored.jsx` — 197L, 16 methods, CC↑40
 - `JobRow.jsx` — 98L, 4 methods, CC↑35
-- `ToolCard.jsx` — 151L, 6 methods, CC↑26
+- `ToolCard.jsx` — 150L, 6 methods, CC↑26
 - _18 more files_
 
 ### src/proxym/dashboard/hooks/ (1 files, 446L, 70 functions)
 
 - `useDashboardData.js` — 446L, 70 methods, CC↑28
 
-### src/proxym/dashboard/tickets/ (4 files, 1067L, 64 functions)
+### src/proxym/dashboard/tickets/ (4 files, 1089L, 64 functions)
 
-- `_manager.py` — 486L, 34 methods, CC↑28
+- `_manager.py` — 508L, 34 methods, CC↑28
 - `_models.py` — 249L, 4 methods, CC↑12
 - `TicketManagerRefactored.py` — 296L, 26 methods, CC↑10
 - `__init__.py` — 36L, 0 methods, CC↑0
@@ -215,9 +223,9 @@
 - `delete_milestone.py` — 13L, 2 methods, CC↑1
 - _1 more files_
 
-### src/proxym/domain/ (4 files, 690L, 21 functions)
+### src/proxym/domain/ (4 files, 745L, 25 functions)
 
-- `events.py` — 348L, 11 methods, CC↑7
+- `events.py` — 403L, 15 methods, CC↑15
 - `bus.py` — 154L, 6 methods, CC↑5
 - `setup.py` — 162L, 4 methods, CC↑2
 - `__init__.py` — 26L, 0 methods, CC↑0
@@ -265,31 +273,32 @@
 - `watchdog.py` — 211L, 13 methods, CC↑7
 - `health_events.py` — 93L, 7 methods, CC↑6
 
-### src/proxym/projects/ (1 files, 303L, 14 functions)
+### src/proxym/projects/ (2 files, 360L, 19 functions)
 
-- `__init__.py` — 303L, 14 methods, CC↑21
+- `__init__.py` — 251L, 14 methods, CC↑10
+- `_enrichment.py` — 109L, 5 methods, CC↑7
 
-### src/proxym/providers/ (1 files, 537L, 9 functions)
+### src/proxym/providers/ (1 files, 561L, 9 functions)
 
-- `__init__.py` — 537L, 9 methods, CC↑25
+- `__init__.py` — 561L, 9 methods, CC↑25
 
 ### src/proxym/router/ (2 files, 682L, 32 functions)
 
 - `__init__.py` — 352L, 13 methods, CC↑9
 - `strategy.py` — 330L, 19 methods, CC↑9
 
-### src/proxym/tools/ (8 files, 1382L, 47 functions)
+### src/proxym/tools/ (8 files, 1402L, 48 functions)
 
-- `executor.py` — 467L, 21 methods, CC↑18
+- `executor.py` — 487L, 22 methods, CC↑18
 - `startup.py` — 221L, 7 methods, CC↑18
 - `_registry.py` — 166L, 12 methods, CC↑10
 - `_instance.py` — 82L, 2 methods, CC↑9
 - `_definition.py` — 63L, 2 methods, CC↑5
 - _3 more files_
 
-### src/proxym/tools/adapters/ (14 files, 1131L, 27 functions)
+### src/proxym/tools/adapters/ (14 files, 1134L, 27 functions)
 
-- `_llm_fallback.py` — 388L, 5 methods, CC↑18
+- `_llm_fallback.py` — 391L, 5 methods, CC↑18
 - `_base.py` — 195L, 5 methods, CC↑12
 - `_shell.py` — 102L, 2 methods, CC↑8
 - `_vscode.py` — 113L, 3 methods, CC↑7
@@ -324,15 +333,15 @@
 - `__init__.py` — 146L, 5 methods, CC↑5
 - `client.py` — 4L, 0 methods, CC↑0
 
-### ~/github/src/components/ (1 files, 21L, 3 functions)
+### ~/github/src/components/ (2 files, 39L, 3 functions)
 
 - `Panel.js` — 21L, 3 methods, CC↑1
+- `Panel.tsx` — 18L, 0 methods, CC↑0
 
 ## Key Exports
 
 - **MultiSelectSection** (function, CC=15) ⚠ split
-- **TicketTable** (function, CC=26) ⚠ split
-- **hours** (function, CC=19) ⚠ split
+- **TicketTable** (function, CC=35) ⚠ split
 - **ProjectCard** (function, CC=28) ⚠ split
 - **ProjectFormUnified** (function, CC=129) ⚠ split
 - **environmentOptionsSource** (function, CC=17) ⚠ split
@@ -387,27 +396,33 @@
 - **setSearchQuery** (function, CC=23) ⚠ split
 - **filtered** (function, CC=23) ⚠ split
 - **result** (function, CC=16) ⚠ split
-- **RecentJobsList** (function, CC=37) ⚠ split
 - **SetupPanel** (function, CC=36) ⚠ split
 - **VMsPanel** (function, CC=36) ⚠ split
 - **JobRow** (function, CC=35) ⚠ split
 - **LogPanel** (function, CC=34) ⚠ split
+- **jobToExportRow** (function, CC=31) ⚠ split
 - **useTicketFilters** (function, CC=31) ⚠ split
 - **DiagRooConfig** (function, CC=29) ⚠ split
 - **EditableTicketTable** (function, CC=29) ⚠ split
 - **useDashboardData** (function, CC=28) ⚠ split
-- **TicketManager** (class, CC̄=5.1)
+- **TicketManager** (class, CC̄=5.3)
   - `_apply_filters` CC=28 ⚠ split
-  - `update_ticket` CC=18 ⚠ split
+  - `update_ticket` CC=22 ⚠ split
   - `ticket_context` CC=15 ⚠ split
   - `_load` CC=18 ⚠ split
 - **enrich_project** (function, CC=28) ⚠ split
+- **do_cmd** (function, CC=26) ⚠ split
+- **useWebhookIntegrations** (function, CC=26) ⚠ split
 - **REGISTRY_MODEL_IDS** (function, CC=26) ⚠ split
 - **ToolCard** (function, CC=26) ⚠ split
+- **compare_cmd** (function, CC=24) ⚠ split
+- **batch_cmd** (function, CC=25) ⚠ split
 - **filter_models** (function, CC=25) ⚠ split
 - **UsersPanel** (function, CC=24) ⚠ split
 - **VoiceChat** (function, CC=24) ⚠ split
 - **cmd_ticket_analyze** (function, CC=23) ⚠ split
+- **tools_dispatch** (function, CC=22) ⚠ split
+- **tools_status** (function, CC=19) ⚠ split
 - **table** (function, CC=21) ⚠ split
 - **table_body_rows** (function, CC=21) ⚠ split
 - **no_rows** (function, CC=21) ⚠ split
@@ -415,30 +430,32 @@
 - **ratio_columns** (function, CC=21) ⚠ split
 - **filter_handler** (function, CC=21) ⚠ split
 - **dispatch_dry_run** (function, CC=21) ⚠ split
-- **ProjectRegistry** (class, CC̄=5.5)
-  - `_enrich_local` CC=21 ⚠ split
 - **DiagExtensions** (function, CC=20) ⚠ split
 - **BulkOperations** (function, CC=20) ⚠ split
-- **useState** (function, CC=19) ⚠ split
-- **useEffect** (function, CC=19) ⚠ split
-- **useCallback** (function, CC=19) ⚠ split
-- **Dashboard** (function, CC=19) ⚠ split
-- **ToolExecutor** (class, CC̄=5.1)
+- **useState** (function, CC=20) ⚠ split
+- **useEffect** (function, CC=20) ⚠ split
+- **useCallback** (function, CC=20) ⚠ split
+- **Dashboard** (function, CC=20) ⚠ split
+- **ToolExecutor** (class, CC̄=5.0)
   - `_build_execution` CC=18 ⚠ split
 - **ToolStartupOrchestrator** (class, CC̄=5.0)
   - `_probe_tool` CC=18 ⚠ split
-- **do_cmd** (function, CC=17) ⚠ split
 - **DiagnosticActions** (function, CC=17) ⚠ split
+- **autofix_cmd** (function, CC=16) ⚠ split
 - **TableExport** (function, CC=16) ⚠ split
 - **TicketStatusBadges** (function, CC=16) ⚠ split
+- **TicketOrchestrator** (class, CC̄=5.3)
+  - `_normalise_review_payload` CC=16 ⚠ split
 - **AccountCredentials** (class, CC̄=5.0)
 - **AccountManager** (class, CC̄=4.4)
   - `_load` CC=15 ⚠ split
 - **ticket_list** (function, CC=15) ⚠ split
-- **tools_dispatch** (function, CC=15) ⚠ split
 - **HumanTaskPanelRefactored** (function, CC=15) ⚠ split
 - **BulkAutoFix** (function, CC=15) ⚠ split
 - **HealthTrends** (function, CC=15) ⚠ split
+- **EventStore** (class, CC̄=3.7)
+  - `all_events` CC=15 ⚠ split
+- **lifespan** (function, CC=15) ⚠ split
 - **RepairAgent** (class, CC̄=5.4)
 - **GitUserIdentityMixin** (class, CC̄=5.1)
 - **Milestone** (class, CC̄=12.0)
@@ -469,15 +486,15 @@
 | # | Action | Impact | Effort |
 |---|--------|--------|--------|
 | 1 | Split filter_models (CC=25 → target CC<10) | high | low |
-| 2 | Split TicketManager._apply_filters (CC=28 → target CC<10) | high | low |
-| 3 | Split enrich_project (CC=28 → target CC<10) | high | low |
-| 4 | Split useDashboardData (CC=28 → target CC<10) | high | low |
-| 5 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
-| 6 | Split LogPanel (CC=34 → target CC<10) | high | low |
-| 7 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
-| 8 | Split VMsPanel (CC=36 → target CC<10) | high | low |
-| 9 | Split _resolveJobEnvironment (CC=25 → target CC<10) | high | low |
-| 10 | Split TaskCardMeta (CC=37 → target CC<10) | high | low |
+| 2 | Split enrich_project (CC=28 → target CC<10) | high | low |
+| 3 | Split batch_cmd (CC=25 → target CC<10) | high | low |
+| 4 | Split do_cmd (CC=26 → target CC<10) | high | low |
+| 5 | Split TicketManager._apply_filters (CC=28 → target CC<10) | high | low |
+| 6 | Split useDashboardData (CC=28 → target CC<10) | high | low |
+| 7 | Split jobToExportRow (CC=31 → target CC<10) | high | low |
+| 8 | Split DiagnosticsPanel (CC=40 → target CC<10) | high | low |
+| 9 | Split LogPanel (CC=34 → target CC<10) | high | low |
+| 10 | Split HumanTaskPanel (CC=65 → target CC<10) | high | low |
 
 ## Context for LLM
 

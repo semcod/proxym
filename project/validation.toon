@@ -1,10 +1,10 @@
-# vallm batch | 452f | 304✓ 148✗
+# vallm batch | 471f | 314✓ 157✗
 
 SUMMARY:
-  total: 452
-  passed: 304
-  failed: 148
-  success: 67.3%
+  total: 471
+  passed: 314
+  failed: 157
+  success: 66.7%
 
 FILES:
   [json]
@@ -87,8 +87,8 @@ FILES:
       verdict: pass
       score: 0.96
       issues: 2
-        [warning] complexity.cyclomatic: test_dashboard_setup_api_uses_cqrs_projection has cyclomatic complexity 16 (max: 15)@203
-        [warning] complexity.maintainability: Low maintainability index: 14.9 (threshold: 20)
+        [warning] complexity.cyclomatic: test_dashboard_setup_api_uses_cqrs_projection has cyclomatic complexity 16 (max: 15)@228
+        [warning] complexity.maintainability: Low maintainability index: 11.9 (threshold: 20)
     ✓ tests/test_api_context.py
       verdict: pass
       score: 1.00
@@ -99,7 +99,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 1.5 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 0.4 (threshold: 20)
     ✓ tests/test_router.py
       verdict: pass
       score: 1.00
@@ -150,6 +150,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ tests/test_context.py
+      verdict: pass
+      score: 1.00
+    ✓ tests/test_r3_cli_refactor.py
       verdict: pass
       score: 1.00
     ✓ tests/test_tools_api.py
@@ -317,9 +320,15 @@ FILES:
     ✓ src/proxym/config.py
       verdict: pass
       score: 1.00
-    ✓ src/proxym/ctl.py
+    ✓ src/proxym/project_config.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/ctl.py
+      verdict: pass
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: autofix_cmd has cyclomatic complexity 16 (max: 15)@341
+        [warning] complexity.lizard_cc: autofix_cmd: CC=16 exceeds limit 15@341
     ✓ src/proxym/__init__.py
       verdict: pass
       score: 1.00
@@ -330,6 +339,9 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/_setup_api.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/webhooks.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/_tickets_support.py
@@ -353,6 +365,15 @@ FILES:
     ✓ src/proxym/dashboard/_costs.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/dashboard/integrations_api.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/orchestrator.py
+      verdict: pass
+      score: 0.97
+      issues: 2
+        [warning] complexity.cyclomatic: _normalise_review_payload has cyclomatic complexity 16 (max: 15)@247
+        [warning] complexity.lizard_cc: _normalise_review_payload: CC=16 exceeds limit 15@247
     ✓ src/proxym/dashboard/_tickets_api.py
       verdict: pass
       score: 1.00
@@ -372,10 +393,10 @@ FILES:
       score: 1.00
     ✓ src/proxym/projects/__init__.py
       verdict: pass
-      score: 0.97
-      issues: 2
-        [warning] complexity.cyclomatic: _enrich_local has cyclomatic complexity 21 (max: 15)@216
-        [warning] complexity.lizard_cc: _enrich_local: CC=21 exceeds limit 15@216
+      score: 1.00
+    ✓ src/proxym/projects/_enrichment.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/middleware/__init__.py
       verdict: pass
       score: 1.00
@@ -401,9 +422,9 @@ FILES:
       verdict: pass
       score: 0.96
       issues: 3
-        [warning] complexity.cyclomatic: _build_execution has cyclomatic complexity 18 (max: 15)@365
-        [warning] complexity.maintainability: Low maintainability index: 17.8 (threshold: 20)
-        [warning] complexity.lizard_cc: _build_execution: CC=18 exceeds limit 15@365
+        [warning] complexity.cyclomatic: _build_execution has cyclomatic complexity 18 (max: 15)@385
+        [warning] complexity.maintainability: Low maintainability index: 18.5 (threshold: 20)
+        [warning] complexity.lizard_cc: _build_execution: CC=18 exceeds limit 15@385
     ✓ src/proxym/tools/_instance.py
       verdict: pass
       score: 1.00
@@ -508,8 +529,8 @@ FILES:
       verdict: pass
       score: 0.97
       issues: 2
-        [warning] complexity.cyclomatic: filter_models has cyclomatic complexity 25 (max: 15)@495
-        [warning] complexity.lizard_cc: filter_models: CC=25 exceeds limit 15@495
+        [warning] complexity.cyclomatic: filter_models has cyclomatic complexity 25 (max: 15)@519
+        [warning] complexity.lizard_cc: filter_models: CC=25 exceeds limit 15@519
     ✓ src/proxym/accounts/__init__.py
       verdict: pass
       score: 1.00
@@ -727,10 +748,23 @@ FILES:
       score: 1.00
     ✓ src/proxym/cli/_groups/tools_ctl.py
       verdict: pass
-      score: 1.00
+      score: 0.93
+      issues: 4
+        [warning] complexity.cyclomatic: tools_dispatch has cyclomatic complexity 22 (max: 15)@80
+        [warning] complexity.cyclomatic: tools_status has cyclomatic complexity 19 (max: 15)@197
+        [warning] complexity.lizard_cc: tools_dispatch: CC=20 exceeds limit 15@80
+        [warning] complexity.lizard_cc: tools_status: CC=19 exceeds limit 15@197
     ✓ src/proxym/cli/_groups/context_ctl.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/cli/_groups/multi_ctl.py
+      verdict: pass
+      score: 0.93
+      issues: 4
+        [warning] complexity.cyclomatic: compare_cmd has cyclomatic complexity 24 (max: 15)@78
+        [warning] complexity.cyclomatic: batch_cmd has cyclomatic complexity 25 (max: 15)@198
+        [warning] complexity.lizard_cc: compare_cmd: CC=24 exceeds limit 15@78
+        [warning] complexity.lizard_cc: batch_cmd: CC=24 exceeds limit 15@198
     ✓ src/proxym/cli/_groups/observability_ctl.py
       verdict: pass
       score: 1.00
@@ -745,10 +779,12 @@ FILES:
       score: 1.00
     ✓ src/proxym/cli/_groups/do_ctl.py
       verdict: pass
-      score: 0.97
-      issues: 2
-        [warning] complexity.cyclomatic: do_cmd has cyclomatic complexity 17 (max: 15)@175
-        [warning] complexity.lizard_cc: do_cmd: CC=17 exceeds limit 15@175
+      score: 0.93
+      issues: 4
+        [warning] complexity.cyclomatic: _follow_job has cyclomatic complexity 18 (max: 15)@144
+        [warning] complexity.cyclomatic: do_cmd has cyclomatic complexity 26 (max: 15)@247
+        [warning] complexity.lizard_cc: _follow_job: CC=17 exceeds limit 15@144
+        [warning] complexity.lizard_cc: do_cmd: CC=26 exceeds limit 15@247
     ✓ src/proxym/cli/_groups/browser_ctl.py
       verdict: pass
       score: 1.00
@@ -770,7 +806,7 @@ FILES:
       issues: 3
         [warning] complexity.cyclomatic: _build_project_context has cyclomatic complexity 18 (max: 15)@153
         [warning] complexity.lizard_cc: _build_project_context: CC=18 exceeds limit 15@153
-        [warning] complexity.lizard_length: _llm_fallback_execute: 131 lines exceeds limit 100@229
+        [warning] complexity.lizard_length: _llm_fallback_execute: 131 lines exceeds limit 100@232
     ✓ src/proxym/tools/adapters/_llm_cli.py
       verdict: pass
       score: 1.00
@@ -809,12 +845,12 @@ FILES:
       score: 0.90
       issues: 7
         [warning] complexity.cyclomatic: _apply_filters has cyclomatic complexity 28 (max: 15)@74
-        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 18 (max: 15)@111
-        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@455
-        [warning] complexity.maintainability: Low maintainability index: 6.2 (threshold: 20)
+        [warning] complexity.cyclomatic: update_ticket has cyclomatic complexity 22 (max: 15)@111
+        [warning] complexity.cyclomatic: _load has cyclomatic complexity 18 (max: 15)@477
+        [warning] complexity.maintainability: Low maintainability index: 4.8 (threshold: 20)
         [warning] complexity.lizard_cc: _apply_filters: CC=28 exceeds limit 15@74
-        [warning] complexity.lizard_cc: update_ticket: CC=18 exceeds limit 15@111
-        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@455
+        [warning] complexity.lizard_cc: update_ticket: CC=22 exceeds limit 15@111
+        [warning] complexity.lizard_cc: _load: CC=18 exceeds limit 15@477
     ✓ src/proxym/dashboard/tickets/__init__.py
       verdict: pass
       score: 1.00
@@ -913,6 +949,22 @@ FILES:
     ✓ src/proxym/dashboard/tickets/utils/delete_ticket.py
       verdict: pass
       score: 1.00
+    ✗ examples/multi-project/src/calculator/src/test_calculator.py
+      verdict: fail
+      score: 0.79
+      issues: 1
+        [error] python.import.resolvable: Module 'calculator' not found@2
+    ✓ examples/multi-project/src/calculator/src/calculator.py
+      verdict: pass
+      score: 1.00
+    ✓ examples/multi-project/src/greeter/src/greeter.py
+      verdict: pass
+      score: 1.00
+    ✗ examples/multi-project/src/greeter/src/test_greeter.py
+      verdict: fail
+      score: 0.79
+      issues: 1
+        [error] python.import.resolvable: Module 'greeter' not found@2
     ✓ docs/open-webui-tools/proxym_tools.py
       verdict: pass
       score: 1.00
@@ -981,6 +1033,11 @@ FILES:
     ✓ src/proxym/dashboard/utils/formatters.js
       verdict: pass
       score: 1.00
+    ✓ src/proxym/dashboard/components/shared/jobs/jobFormatters.js
+      verdict: pass
+      score: 0.97
+      issues: 1
+        [warning] complexity.lizard_cc: jobToExportRow: CC=20 exceeds limit 15@11
   [jsx]
     ✗ frontend/proxym-dashboard.jsx
       verdict: review
@@ -992,8 +1049,8 @@ FILES:
       score: 0.71
       issues: 3
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: Dashboard: CC=19 exceeds limit 15@13
-        [warning] complexity.lizard_length: Dashboard: 101 lines exceeds limit 100@13
+        [warning] complexity.lizard_cc: Dashboard: CC=20 exceeds limit 15@13
+        [warning] complexity.lizard_length: Dashboard: 102 lines exceeds limit 100@13
     ✗ src/proxym/dashboard/components/voice.jsx
       verdict: review
       score: 0.71
@@ -1078,14 +1135,14 @@ FILES:
       score: 0.56
       issues: 9
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@258
-        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@548
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@573
-        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@590
-        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@607
-        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@680
-        [warning] complexity.lizard_length: (anonymous): 161 lines exceeds limit 100@680
-        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@868
+        [warning] complexity.lizard_cc: (anonymous): CC=35 exceeds limit 15@309
+        [warning] complexity.lizard_cc: (anonymous): CC=51 exceeds limit 15@616
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@641
+        [warning] complexity.lizard_cc: (anonymous): CC=45 exceeds limit 15@658
+        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@675
+        [warning] complexity.lizard_cc: (anonymous): CC=33 exceeds limit 15@748
+        [warning] complexity.lizard_length: (anonymous): 161 lines exceeds limit 100@748
+        [warning] complexity.lizard_cc: (anonymous): CC=23 exceeds limit 15@936
     ✗ src/proxym/dashboard/components/home.jsx
       verdict: review
       score: 0.71
@@ -1124,6 +1181,12 @@ FILES:
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/integrations.jsx
+      verdict: review
+      score: 0.74
+      issues: 2
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+        [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@73
     ✗ src/proxym/dashboard/components/setup.jsx
       verdict: review
       score: 0.78
@@ -1149,10 +1212,13 @@ FILES:
         [warning] complexity.lizard_cc: (anonymous): CC=19 exceeds limit 15@15
     ✗ src/proxym/dashboard/components/tickets/TicketsPanelRefactored.jsx
       verdict: review
-      score: 0.74
-      issues: 2
+      score: 0.64
+      issues: 5
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@11
+        [warning] complexity.lizard_cc: (anonymous): CC=60 exceeds limit 15@35
+        [warning] complexity.lizard_cc: (anonymous): CC=25 exceeds limit 15@107
+        [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@257
+        [warning] complexity.lizard_length: (anonymous): 205 lines exceeds limit 100@257
     ✗ src/proxym/dashboard/components/tickets/TicketStats.jsx
       verdict: review
       score: 0.78
@@ -1382,16 +1448,30 @@ FILES:
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/shared/RecentJobsList.jsx
       verdict: review
-      score: 0.74
-      issues: 2
+      score: 0.78
+      issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
-        [warning] complexity.lizard_cc: (anonymous): CC=75 exceeds limit 15@21
+    ✗ src/proxym/dashboard/components/shared/ProjectExport.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/shared/ViewControls.jsx
       verdict: review
       score: 0.78
       issues: 1
         [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
     ✗ src/proxym/dashboard/components/shared/EditableTicketTable.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/shared/jobs/JobRow.jsx
+      verdict: review
+      score: 0.78
+      issues: 1
+        [warning] syntax.unsupported: Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: ["all"]
+    ✗ src/proxym/dashboard/components/shared/jobs/JobStatusBadge.jsx
       verdict: review
       score: 0.78
       issues: 1
@@ -1466,6 +1546,7 @@ FAILED:
   ✗ docs/VM_FIXLOG.md: Unsupported file type
   ✗ docs/API.md: Unsupported file type
   ✗ docs/VOICE_SERVER.md: Unsupported file type
+  ✗ docs/PROJECT_EXPORT_FEATURE.md: Unsupported file type
   ✗ docs/README.md: Unsupported file type
   ✗ examples/TESTING_REPORT.md: Unsupported file type
   ✗ TODO/proxym-audit-report.md: Unsupported file type
@@ -1516,6 +1597,7 @@ FAILED:
   ✗ src/proxym/dashboard/components/users.jsx: Validation review
   ✗ src/proxym/dashboard/components/layout.jsx: Validation review
   ✗ src/proxym/dashboard/components/accounts.jsx: Validation review
+  ✗ src/proxym/dashboard/components/integrations.jsx: Validation review
   ✗ src/proxym/dashboard/components/setup.jsx: Validation review
   ✗ src/proxym/dashboard/components/tickets/TicketFilters.jsx: Validation review
   ✗ src/proxym/dashboard/components/tickets/BulkOperations.jsx: Validation review
@@ -1566,8 +1648,11 @@ FAILED:
   ✗ src/proxym/dashboard/components/shared/TableExport.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/TicketConstants.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/RecentJobsList.jsx: Validation review
+  ✗ src/proxym/dashboard/components/shared/ProjectExport.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/ViewControls.jsx: Validation review
   ✗ src/proxym/dashboard/components/shared/EditableTicketTable.jsx: Validation review
+  ✗ src/proxym/dashboard/components/shared/jobs/JobRow.jsx: Validation review
+  ✗ src/proxym/dashboard/components/shared/jobs/JobStatusBadge.jsx: Validation review
   ✗ services/vscode/extensions.txt: Unsupported file type
   ✗ services/vscode/login.html: Unsupported file type
   ✗ services/vscode/Dockerfile: Unsupported file type
@@ -1579,3 +1664,7 @@ FAILED:
   ✗ examples/todo-app-ts/templates/commands.test.ts: Validation review
   ✗ examples/todo-app-ts/templates/vitest.config.ts: Validation review
   ✗ examples/todo-app-ts/templates/README.md: Unsupported file type
+  ✗ examples/multi-project/src/calculator/src/test_calculator.py: Validation fail
+  ✗ examples/multi-project/src/calculator/src/README.md: Unsupported file type
+  ✗ examples/multi-project/src/greeter/src/README.md: Unsupported file type
+  ✗ examples/multi-project/src/greeter/src/test_greeter.py: Validation fail

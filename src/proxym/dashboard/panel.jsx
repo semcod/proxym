@@ -95,6 +95,7 @@ function Dashboard() {
         {data.tab === "environments" && <EnvironmentsPanel />}
         {data.tab === "users" && <UsersPanel />}
         {data.tab === "setup" && <SetupPanel />}
+        {data.tab === "integrations" && <IntegrationsPanel />}
         {data.tab === "system" && <SystemPanel />}
       </main>
       <LogPanel logs={data.logs} error={data.logsError} source={data.logsSource} />

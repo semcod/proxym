@@ -76,6 +76,51 @@ class TestDomainEvents:
         api_events = [e for e in events if e.get("actor") == "api"]
         assert len(api_events) > 0
 
+    def test_ticket_comment_emits_domain_event(self, authed_client):
+        """Adding a ticket comment should emit a TaskCommentAdded event for audit/SSE."""
+        created = authed_client.post("/dashboard/tickets", json={"title": "audit comments"})
+        assert created.status_code == 200
+        ticket_id = created.json()["id"]
+
+        comment_text = "[LLM review] Ready for final verification"
+        posted = authed_client.post(
+            f"/dashboard/tickets/{ticket_id}/comment",
+            json={"author": "orchestrator", "content": comment_text},
+        )
+        assert posted.status_code == 200
+
+        r = authed_client.get(
+            f"/observability/domain-events?event_type=TaskCommentAdded&aggregate_id={ticket_id}"
+        )
+        data = r.json()
+        assert any(
+            event["data"].get("content") == comment_text
+            and event["data"].get("author") == "orchestrator"
+            for event in data["events"]
+        )
+
+    def test_event_store_markers_are_processor_specific(self):
+        """Orchestrator and webhook processors must not steal each other's events."""
+        from proxym.domain.events import EventStore, TaskCommentAdded
+
+        store = EventStore()
+        event = TaskCommentAdded(
+            aggregate_id="TKT-TEST01",
+            actor="orchestrator",
+            data={"comment_id": "c1", "author": "orchestrator", "content": "hello"},
+        )
+        store.append(event)
+
+        assert len(store.get_events(since="last_orchestrator_run")) == 1
+        assert len(store.get_events(since="last_webhook_run")) == 1
+
+        store.mark_processed("orchestrator", [event])
+        assert len(store.get_events(since="last_orchestrator_run")) == 0
+        assert len(store.get_events(since="last_webhook_run")) == 1
+
+        store.mark_processed("webhook", [event])
+        assert len(store.get_events(since="last_webhook_run")) == 0
+
 
 # ---------------------------------------------------------------------------
 # CQRS Command/Query Bus

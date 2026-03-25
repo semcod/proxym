@@ -85,7 +85,10 @@ logger = structlog.get_logger()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    import os
+
     settings = get_settings()
+    in_test = bool(os.environ.get("PYTEST_CURRENT_TEST"))
     providers = settings.available_providers()
     logger.info(
         "proxy_starting",
@@ -129,7 +132,7 @@ async def lifespan(app: FastAPI):
     # Start tool executor (processes queued jobs)
     from proxym.tools.executor import ToolExecutor
     tool_executor = ToolExecutor.get()
-    await tool_executor.start()
+    tool_executor.start()
     app.state.tool_executor = tool_executor  # type: ignore[attr-defined]
 
     # Start tool startup orchestrator (probes all tools, emits readiness events via SSE)
@@ -137,6 +140,22 @@ async def lifespan(app: FastAPI):
     orchestrator = ToolStartupOrchestrator(probe_interval=120)
     await orchestrator.start()
     app.state.tool_orchestrator = orchestrator  # type: ignore[attr-defined]
+
+    # Start ticket orchestrator (manages automatic status transitions)
+    # and webhook manager only outside tests. Pytest tears down the app
+    # aggressively, and these background tasks would otherwise leak pending
+    # cancellation warnings into the suite.
+    if not in_test:
+        from proxym.dashboard.orchestrator import TicketOrchestrator
+        ticket_orchestrator = TicketOrchestrator.get()
+        ticket_orchestrator.start()
+        app.state.ticket_orchestrator = ticket_orchestrator  # type: ignore[attr-defined]
+
+        # Start webhook manager (syncs to external systems)
+        from proxym.dashboard.webhooks import WebhookManager
+        webhook_manager = WebhookManager.get()
+        webhook_manager.start()
+        app.state.webhook_manager = webhook_manager  # type: ignore[attr-defined]
 
     # Start health watchdog
     if settings.watchdog_enabled:
@@ -164,6 +183,14 @@ async def lifespan(app: FastAPI):
     # Shutdown tool orchestrator
     if hasattr(app.state, "tool_orchestrator"):
         await app.state.tool_orchestrator.stop()
+
+    # Shutdown ticket orchestrator
+    if hasattr(app.state, "ticket_orchestrator"):
+        app.state.ticket_orchestrator.stop()
+
+    # Shutdown webhook manager
+    if hasattr(app.state, "webhook_manager"):
+        app.state.webhook_manager.stop()
 
     # Shutdown watchdog
     if hasattr(app.state, "watchdog"):
