@@ -108,7 +108,7 @@ def get_command_bus() -> CommandBus:
         _command_bus.register(ResetSetupChecklistCommand, setup_handler)
 
         # Register user command handler
-        from proxym.dashboard._users_api import _users
+        from proxym.dashboard.users._api import _users
         user_mgr = _users()
         user_handler = UserCommandHandler(user_mgr, store)
         _command_bus.register(CreateUserCommand, user_handler)
@@ -139,7 +139,7 @@ def get_query_bus() -> QueryBus:
         _query_bus.register(GetSetupChecklistQuery, SetupQueryHandler(setup_projection))
 
         # Register user query handler
-        from proxym.dashboard._users_api import _users
+        from proxym.dashboard.users._api import _users
         user_mgr = _users()
         user_query_handler = UserQueryHandler(user_mgr)
         _query_bus.register(ListUsersQuery, user_query_handler)

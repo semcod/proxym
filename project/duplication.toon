@@ -1,29 +1,233 @@
-# redup/duplication | 2 groups | 151f 24449L | 2026-03-25
+# redup/duplication | 36 groups | 155f 25170L | 2026-03-25
 
 SUMMARY:
-  files_scanned: 151
-  total_lines:   24449
-  dup_groups:    2
-  dup_fragments: 4
-  saved_lines:   16
-  scan_ms:       3338
+  files_scanned: 155
+  total_lines:   25170
+  dup_groups:    36
+  dup_fragments: 72
+  saved_lines:   612
+  scan_ms:       3785
 
-DUPLICATES[2] (ranked by impact):
+DUPLICATES[36] (ranked by impact):
+  [57f0d7de4b8d31b0] ! EXAC  _apply_pack_delta  L=59 N=2 saved=59 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:437-495  (_apply_pack_delta)
+      src/proxym/dashboard/users/_git_support.py:437-495  (_apply_pack_delta)
+  [34f5cec4ebc08912] ! EXAC  _read_pack_index  L=50 N=2 saved=50 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:386-435  (_read_pack_index)
+      src/proxym/dashboard/users/_git_support.py:386-435  (_read_pack_index)
+  [771852541ad8b5b7] ! EXAC  _read_pack_object  L=49 N=2 saved=49 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:497-545  (_read_pack_object)
+      src/proxym/dashboard/users/_git_support.py:497-545  (_read_pack_object)
+  [4d46de6432ac062a]   EXAC  _collect_git_authors_from_objects  L=30 N=2 saved=30 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:608-637  (_collect_git_authors_from_objects)
+      src/proxym/dashboard/users/_git_support.py:608-637  (_collect_git_authors_from_objects)
+  [bc1d7e711610ccbc]   EXAC  _resolve_git_root_candidate  L=28 N=2 saved=28 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:41-68  (_resolve_git_root_candidate)
+      src/proxym/dashboard/users/_git_support.py:41-68  (_resolve_git_root_candidate)
+  [55914b8f63a85fdb]   EXAC  _upsert_git_identity  L=24 N=2 saved=24 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:107-130  (_upsert_git_identity)
+      src/proxym/dashboard/users/_git_support.py:107-130  (_upsert_git_identity)
+  [abc74479ac0acaae]   EXAC  _resolve_git_dir  L=24 N=2 saved=24 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:310-333  (_resolve_git_dir)
+      src/proxym/dashboard/users/_git_support.py:310-333  (_resolve_git_dir)
+  [39c1aa22f434e8f3]   EXAC  _read_git_object  L=23 N=2 saved=23 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:547-569  (_read_git_object)
+      src/proxym/dashboard/users/_git_support.py:547-569  (_read_git_object)
+  [eef8779251af6fc2]   EXAC  _iter_git_ref_names  L=21 N=2 saved=21 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:210-230  (_iter_git_ref_names)
+      src/proxym/dashboard/users/_git_support.py:210-230  (_iter_git_ref_names)
+  [d2f09f1b2775d2a8]   EXAC  summary  L=17 N=2 saved=17 sim=1.00
+      src/proxym/dashboard/_users_models.py:41-57  (summary)
+      src/proxym/dashboard/users/_models.py:41-57  (summary)
+  [8ec68e90c3c53ef4]   EXAC  _sync_from_git_log_with_cli  L=17 N=2 saved=17 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:272-288  (_sync_from_git_log_with_cli)
+      src/proxym/dashboard/users/_git_support.py:272-288  (_sync_from_git_log_with_cli)
+  [d432c90abda91c22]   EXAC  _read_git_identity_from_cli  L=16 N=2 saved=16 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:70-85  (_read_git_identity_from_cli)
+      src/proxym/dashboard/users/_git_support.py:70-85  (_read_git_identity_from_cli)
+  [7044847fb25fa2ab]   EXAC  _read_packed_git_ref  L=15 N=2 saved=15 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:169-183  (_read_packed_git_ref)
+      src/proxym/dashboard/users/_git_support.py:169-183  (_read_packed_git_ref)
+  [11225f3920bac93a]   EXAC  _repo_root_from_candidate  L=15 N=2 saved=15 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:294-308  (_repo_root_from_candidate)
+      src/proxym/dashboard/users/_git_support.py:294-308  (_repo_root_from_candidate)
+  [eb156fad2ffd66d1]   EXAC  _read_git_config_identity  L=15 N=2 saved=15 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:335-349  (_read_git_config_identity)
+      src/proxym/dashboard/users/_git_support.py:335-349  (_read_git_config_identity)
+  [0515c486543a81a1]   EXAC  _parse_packed_git_ref_line  L=14 N=2 saved=14 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:154-167  (_parse_packed_git_ref_line)
+      src/proxym/dashboard/users/_git_support.py:154-167  (_parse_packed_git_ref_line)
+  [cf736948a6ba2e91]   EXAC  _remember_git_author  L=13 N=2 saved=13 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:247-259  (_remember_git_author)
+      src/proxym/dashboard/users/_git_support.py:247-259  (_remember_git_author)
+  [1414dbaef402ed9f]   EXAC  _read_loose_git_object  L=13 N=2 saved=13 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:372-384  (_read_loose_git_object)
+      src/proxym/dashboard/users/_git_support.py:372-384  (_read_loose_git_object)
+  [49bec8fadf20d1fd]   EXAC  _parse_git_identity_line  L=13 N=2 saved=13 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:571-583  (_parse_git_identity_line)
+      src/proxym/dashboard/users/_git_support.py:571-583  (_parse_git_identity_line)
+  [8e549b1303f8ed35]   EXAC  _read_git_ref_from_file  L=12 N=2 saved=12 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:132-143  (_read_git_ref_from_file)
+      src/proxym/dashboard/users/_git_support.py:132-143  (_read_git_ref_from_file)
+  [4f69b9711953229a]   EXAC  _parse_packed_ref_name  L=12 N=2 saved=12 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:197-208  (_parse_packed_ref_name)
+      src/proxym/dashboard/users/_git_support.py:197-208  (_parse_packed_ref_name)
+  [3cf07b551fecf34a]   EXAC  _read_git_identity_from_repo  L=11 N=2 saved=11 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:95-105  (_read_git_identity_from_repo)
+      src/proxym/dashboard/users/_git_support.py:95-105  (_read_git_identity_from_repo)
+  [068a6afd99ee81d5]   EXAC  _append_git_sha  L=11 N=2 saved=11 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:185-195  (_append_git_sha)
+      src/proxym/dashboard/users/_git_support.py:185-195  (_append_git_sha)
+  [bf6cff9c639447dd]   EXAC  _parse_git_commit_parents  L=11 N=2 saved=11 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:585-595  (_parse_git_commit_parents)
+      src/proxym/dashboard/users/_git_support.py:585-595  (_parse_git_commit_parents)
+  [9a88e9046ccc54de]   EXAC  _candidate_git_repo_paths  L=10 N=2 saved=10 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:26-35  (_candidate_git_repo_paths)
+      src/proxym/dashboard/users/_git_support.py:26-35  (_candidate_git_repo_paths)
+  [fa4b8893646e423d]   EXAC  _enqueue_git_object_children  L=10 N=2 saved=10 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:261-270  (_enqueue_git_object_children)
+      src/proxym/dashboard/users/_git_support.py:261-270  (_enqueue_git_object_children)
+  [6e9f5c3a85a5791f]   EXAC  _parse_git_tag_target  L=10 N=2 saved=10 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:597-606  (_parse_git_tag_target)
+      src/proxym/dashboard/users/_git_support.py:597-606  (_parse_git_tag_target)
+  [ca91f83d729e0b41]   EXAC  read_varint  L=10 N=2 saved=10 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:439-448  (read_varint)
+      src/proxym/dashboard/users/_git_support.py:439-448  (read_varint)
   [7b6715420dcc0c00]   STRU  cmd_sessions_list  L=10 N=2 saved=10 sim=1.00
       src/proxym/cli/utils/cmd_sessions_list.py:25-34  (cmd_sessions_list)
       src/proxym/cli/utils/cmd_sessions_list.py:37-46  (cmd_mcp_servers)
+  [de4a8f316b6c0278]   EXAC  _iter_git_starting_shas  L=9 N=2 saved=9 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:362-370  (_iter_git_starting_shas)
+      src/proxym/dashboard/users/_git_support.py:362-370  (_iter_git_starting_shas)
+  [e693071a6a232c95]   EXAC  _resolve_git_ref_content  L=8 N=2 saved=8 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:145-152  (_resolve_git_ref_content)
+      src/proxym/dashboard/users/_git_support.py:145-152  (_resolve_git_ref_content)
+  [2f9e1278f5586a9e]   EXAC  _find_git_commit_author  L=8 N=2 saved=8 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:232-239  (_find_git_commit_author)
+      src/proxym/dashboard/users/_git_support.py:232-239  (_find_git_commit_author)
+  [0850810aaa8cd76f]   EXAC  _read_git_identity  L=7 N=2 saved=7 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:87-93  (_read_git_identity)
+      src/proxym/dashboard/users/_git_support.py:87-93  (_read_git_identity)
+  [629773edc881a841]   EXAC  _read_git_ref  L=6 N=2 saved=6 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:355-360  (_read_git_ref)
+      src/proxym/dashboard/users/_git_support.py:355-360  (_read_git_ref)
   [12f2644d089ce371]   STRU  shared_accounts  L=6 N=2 saved=6 sim=1.00
       src/proxym/dashboard/_shared.py:12-17  (shared_accounts)
       src/proxym/domain/setup.py:71-77  (get_event_store)
+  [8a4d1f16e2169ee6]   EXAC  _commit_author_from_object  L=5 N=2 saved=5 sim=1.00
+      src/proxym/dashboard/_users_git_support.py:241-245  (_commit_author_from_object)
+      src/proxym/dashboard/users/_git_support.py:241-245  (_commit_author_from_object)
 
-REFACTOR[2] (ranked by priority):
-  [1] ○ extract_function   → src/proxym/cli/utils/utils/cmd_sessions_list.py
+REFACTOR[36] (ranked by priority):
+  [1] ◐ extract_class      → src/proxym/dashboard/utils/_apply_pack_delta.py
+      WHY: 2 occurrences of 59-line block across 2 files — saves 59 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [2] ◐ extract_class      → src/proxym/dashboard/utils/_read_pack_index.py
+      WHY: 2 occurrences of 50-line block across 2 files — saves 50 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [3] ◐ extract_class      → src/proxym/dashboard/utils/_read_pack_object.py
+      WHY: 2 occurrences of 49-line block across 2 files — saves 49 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [4] ○ extract_class      → src/proxym/dashboard/utils/_collect_git_authors_from_objects.py
+      WHY: 2 occurrences of 30-line block across 2 files — saves 30 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [5] ○ extract_class      → src/proxym/dashboard/utils/_resolve_git_root_candidate.py
+      WHY: 2 occurrences of 28-line block across 2 files — saves 28 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [6] ○ extract_class      → src/proxym/dashboard/utils/_upsert_git_identity.py
+      WHY: 2 occurrences of 24-line block across 2 files — saves 24 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [7] ○ extract_class      → src/proxym/dashboard/utils/_resolve_git_dir.py
+      WHY: 2 occurrences of 24-line block across 2 files — saves 24 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [8] ○ extract_class      → src/proxym/dashboard/utils/_read_git_object.py
+      WHY: 2 occurrences of 23-line block across 2 files — saves 23 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [9] ○ extract_class      → src/proxym/dashboard/utils/_iter_git_ref_names.py
+      WHY: 2 occurrences of 21-line block across 2 files — saves 21 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [10] ○ extract_class      → src/proxym/dashboard/utils/summary.py
+      WHY: 2 occurrences of 17-line block across 2 files — saves 17 lines
+      FILES: src/proxym/dashboard/_users_models.py, src/proxym/dashboard/users/_models.py
+  [11] ○ extract_class      → src/proxym/dashboard/utils/_sync_from_git_log_with_cli.py
+      WHY: 2 occurrences of 17-line block across 2 files — saves 17 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [12] ○ extract_class      → src/proxym/dashboard/utils/_read_git_identity_from_cli.py
+      WHY: 2 occurrences of 16-line block across 2 files — saves 16 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [13] ○ extract_class      → src/proxym/dashboard/utils/_read_packed_git_ref.py
+      WHY: 2 occurrences of 15-line block across 2 files — saves 15 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [14] ○ extract_class      → src/proxym/dashboard/utils/_repo_root_from_candidate.py
+      WHY: 2 occurrences of 15-line block across 2 files — saves 15 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [15] ○ extract_class      → src/proxym/dashboard/utils/_read_git_config_identity.py
+      WHY: 2 occurrences of 15-line block across 2 files — saves 15 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [16] ○ extract_class      → src/proxym/dashboard/utils/_parse_packed_git_ref_line.py
+      WHY: 2 occurrences of 14-line block across 2 files — saves 14 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [17] ○ extract_class      → src/proxym/dashboard/utils/_remember_git_author.py
+      WHY: 2 occurrences of 13-line block across 2 files — saves 13 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [18] ○ extract_class      → src/proxym/dashboard/utils/_read_loose_git_object.py
+      WHY: 2 occurrences of 13-line block across 2 files — saves 13 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [19] ○ extract_class      → src/proxym/dashboard/utils/_parse_git_identity_line.py
+      WHY: 2 occurrences of 13-line block across 2 files — saves 13 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [20] ○ extract_class      → src/proxym/dashboard/utils/_read_git_ref_from_file.py
+      WHY: 2 occurrences of 12-line block across 2 files — saves 12 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [21] ○ extract_class      → src/proxym/dashboard/utils/_parse_packed_ref_name.py
+      WHY: 2 occurrences of 12-line block across 2 files — saves 12 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [22] ○ extract_class      → src/proxym/dashboard/utils/_read_git_identity_from_repo.py
+      WHY: 2 occurrences of 11-line block across 2 files — saves 11 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [23] ○ extract_class      → src/proxym/dashboard/utils/_append_git_sha.py
+      WHY: 2 occurrences of 11-line block across 2 files — saves 11 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [24] ○ extract_class      → src/proxym/dashboard/utils/_parse_git_commit_parents.py
+      WHY: 2 occurrences of 11-line block across 2 files — saves 11 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [25] ○ extract_class      → src/proxym/dashboard/utils/_candidate_git_repo_paths.py
+      WHY: 2 occurrences of 10-line block across 2 files — saves 10 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [26] ○ extract_class      → src/proxym/dashboard/utils/_enqueue_git_object_children.py
+      WHY: 2 occurrences of 10-line block across 2 files — saves 10 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [27] ○ extract_class      → src/proxym/dashboard/utils/_parse_git_tag_target.py
+      WHY: 2 occurrences of 10-line block across 2 files — saves 10 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [28] ○ extract_class      → src/proxym/dashboard/utils/read_varint.py
+      WHY: 2 occurrences of 10-line block across 2 files — saves 10 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [29] ○ extract_function   → src/proxym/cli/utils/utils/cmd_sessions_list.py
       WHY: 2 occurrences of 10-line block across 1 files — saves 10 lines
       FILES: src/proxym/cli/utils/cmd_sessions_list.py
-  [2] ○ extract_function   → src/proxym/utils/shared_accounts.py
+  [30] ○ extract_class      → src/proxym/dashboard/utils/_iter_git_starting_shas.py
+      WHY: 2 occurrences of 9-line block across 2 files — saves 9 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [31] ○ extract_class      → src/proxym/dashboard/utils/_resolve_git_ref_content.py
+      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [32] ○ extract_class      → src/proxym/dashboard/utils/_find_git_commit_author.py
+      WHY: 2 occurrences of 8-line block across 2 files — saves 8 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [33] ○ extract_class      → src/proxym/dashboard/utils/_read_git_identity.py
+      WHY: 2 occurrences of 7-line block across 2 files — saves 7 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [34] ○ extract_class      → src/proxym/dashboard/utils/_read_git_ref.py
+      WHY: 2 occurrences of 6-line block across 2 files — saves 6 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
+  [35] ○ extract_function   → src/proxym/utils/shared_accounts.py
       WHY: 2 occurrences of 6-line block across 2 files — saves 6 lines
       FILES: src/proxym/dashboard/_shared.py, src/proxym/domain/setup.py
+  [36] ○ extract_class      → src/proxym/dashboard/utils/_commit_author_from_object.py
+      WHY: 2 occurrences of 5-line block across 2 files — saves 5 lines
+      FILES: src/proxym/dashboard/_users_git_support.py, src/proxym/dashboard/users/_git_support.py
 
 METRICS-TARGET:
-  dup_groups:  2 → 0
-  saved_lines: 16 lines recoverable
+  dup_groups:  36 → 0
+  saved_lines: 612 lines recoverable

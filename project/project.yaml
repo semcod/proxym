@@ -3,18 +3,18 @@ project:
   name: proxy
   repo: /home/tom/github/wronai/proxy
   language: python
-  analyzed_at: '2026-03-25T09:23:36Z'
+  analyzed_at: '2026-03-25T09:35:42Z'
   tool: code2llm
   stats:
-    files: 226
-    lines: 60101
-    functions: 2173
-    classes: 215
+    files: 227
+    lines: 59921
+    functions: 2154
+    classes: 216
 health:
   cc_avg: 4.6
   critical_count: 219
   critical_limit: 10
-  duplicates: 1
+  duplicates: 3
   cycles: 0
   alerts:
   - type: cc_exceeded
@@ -2795,7 +2795,7 @@ modules:
     type: function
     cc: 2
 - path: src/proxym/dashboard/tools/_dispatch.py
-  lines: 222
+  lines: 223
   classes: 3
   methods: 4
   cc_max: 21
@@ -3953,7 +3953,7 @@ modules:
     type: function
     cc: 8
 - path: src/proxym/dashboard/_tickets_support.py
-  lines: 183
+  lines: 184
   classes: 0
   methods: 8
   cc_max: 11
@@ -4681,16 +4681,6 @@ modules:
   - name: projectInfo
     type: function
     cc: 2
-- path: src/proxym/dashboard/users.py
-  lines: 271
-  classes: 1
-  methods: 22
-  cc_max: 9
-  inbound_deps: 0
-  exports:
-  - name: UserManager
-    type: class
-    cc_avg: 3.9
 - path: src/proxym/observability/__init__.py
   lines: 308
   classes: 0
@@ -5470,6 +5460,19 @@ modules:
   methods: 3
   cc_max: 6
   inbound_deps: 3
+- path: src/proxym/dashboard/users/_permissions.py
+  lines: 29
+  classes: 0
+  methods: 2
+  cc_max: 6
+  inbound_deps: 0
+  exports:
+  - name: ensure_single_default
+    type: function
+    cc: 4
+  - name: resolve_default_user
+    type: function
+    cc: 6
 - path: src/proxym/mcp/client.py
   lines: 151
   classes: 2
@@ -5847,7 +5850,7 @@ modules:
   classes: 0
   methods: 4
   cc_max: 4
-  inbound_deps: 6
+  inbound_deps: 5
   exports:
   - name: cls
     type: function
@@ -6821,6 +6824,19 @@ modules:
   - name: stop_executor
     type: function
     cc: 1
+- path: src/proxym/dashboard/users/_models.py
+  lines: 60
+  classes: 2
+  methods: 1
+  cc_max: 1
+  inbound_deps: 0
+  exports:
+  - name: UserRole
+    type: class
+    cc_avg: 0.0
+  - name: User
+    type: class
+    cc_avg: 1.0
 - path: src/proxym/dashboard/utils/delete_milestone.py
   lines: 13
   classes: 0
@@ -7376,10 +7392,10 @@ refactoring:
     impact: high
     effort: low
     module: tasks.jsx
-  - action: Split TicketTable (CC=26 → target CC<10)
+  - action: Split REGISTRY_MODEL_IDS (CC=26 → target CC<10)
     impact: high
     effort: low
-    module: projects.jsx
+    module: tools.jsx
 evolution:
 - date: '2026-03-21'
   cc_avg: 3.3
@@ -7404,5 +7420,5 @@ evolution:
 - date: '2026-03-25'
   cc_avg: 4.6
   critical: 219
-  lines: 60101
+  lines: 59921
   note: Automated analysis

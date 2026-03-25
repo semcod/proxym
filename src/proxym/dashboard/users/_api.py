@@ -12,8 +12,9 @@ from typing import Any
 import structlog
 from fastapi import APIRouter, HTTPException
 
-from proxym.dashboard._users_api_models import CreateUserRequest, UpdateUserRequest
-from proxym.dashboard.users import User, UserManager
+from proxym.dashboard.users._api_models import CreateUserRequest, UpdateUserRequest
+from proxym.dashboard.users._models import User
+from proxym.dashboard.users._manager import UserManager
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/users", tags=["users"])
