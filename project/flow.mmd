@@ -4,22 +4,22 @@ flowchart TD
     classDef entry fill:#4dabf7,stroke:#1971c2,color:#fff
 
     subgraph Core
-        ~__github__src__hello__greet["greet"]
         ~__github__src__calculator__add["add"]
         ~__github__src__calculator__subtract["subtract"]
         ~__github__src__calculator__multiply["multiply"]
         ~__github__src__calculator__divide["divide"]
         ~__github__src__calculator__calculate["calculate"]
+        ~__github__src__hello__greet["greet"]
+        src__proxym__storage__SQLiteNamespaceStore___open["_open"]
+        src__proxym__storage__SQLiteNamespaceStore__load_namespace["load_namespace"]
+        src__proxym__storage__SQLiteNamespaceStore__save_namespace["save_namespace"]
+        src__proxym__storage__SQLiteNamespaceStore__save_namespaces["save_namespaces"]
+        src__proxym__storage__SQLiteNamespaceStore___connect["_connect"]
         src__proxym__ctl__cli["cli"]
         src__proxym__ctl__serve["serve"]
         src__proxym__ctl__status["status"]
         src__proxym__ctl__models["models"]
-        src__proxym__ctl__chat["chat"]
-        src__proxym__ctl__logs_cmd["logs_cmd"]
-        src__proxym__ctl__providers_cmd["providers_cmd"]
-        src__proxym__ctl__routing_test_cmd["routing_test_cmd"]
-        src__proxym__ctl__projects_cmd["projects_cmd"]
-        ...["+1861 more"]
+        ...["+1860 more"]
     end
 
     subgraph Exporters
@@ -29,10 +29,10 @@ flowchart TD
         src__CloneBoxAdapter__export_encrypted["export_encrypted"]
         src__proxym__cli___groups__tickets_ctl__ticket_export["ticket_export"]
         src__proxym__dashboard__components__shared__jobs__jobFormatt["jobToExportRow"]
+        src__proxym__dashboard__components__tickets__TicketExportMen["TicketExportMenu"]
+        src__proxym__dashboard__components__tasks__TableExport["TableExport"]
         src__proxym__dashboard__components__models__TableExport["TableExport"]
         src__proxym__dashboard__components__models__exportData["exportData"]
-        src__proxym__dashboard__components__tasks__TableExport["TableExport"]
-        src__proxym__dashboard__components__tickets__TicketExportMen["TicketExportMenu"]
         src__TicketList__TableExport["TableExport"]
         src__TableExport__TableExport["TableExport"]
         src__TableExport__headers["headers"]
@@ -41,4 +41,4 @@ flowchart TD
         ...["+20 more"]
     end
 
-    class ~__github__src__hello__greet,~__github__src__calculator__add,~__github__src__calculator__subtract,~__github__src__calculator__multiply,~__github__src__calculator__divide,~__github__src__calculator__calculate,src__proxym__ctl__cli,src__proxym__ctl__serve,src__proxym__ctl__status,src__proxym__ctl__models entry
+    class ~__github__src__calculator__add,~__github__src__calculator__subtract,~__github__src__calculator__multiply,~__github__src__calculator__divide,~__github__src__calculator__calculate,~__github__src__hello__greet,src__proxym__storage__SQLiteNamespaceStore___open,src__proxym__storage__SQLiteNamespaceStore__load_namespace,src__proxym__storage__SQLiteNamespaceStore__save_namespace,src__proxym__storage__SQLiteNamespaceStore__save_namespaces entry
