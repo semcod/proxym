@@ -2,11 +2,11 @@ format: map-toon-yaml
 project: proxy
 timestamp: '2026-03-25'
 stats:
-  files: 299
-  lines: 48818
-  functions: 2404
+  files: 298
+  lines: 48312
+  functions: 2389
   languages:
-    python: 206
+    python: 205
     javascript: 85
     shell: 8
 modules:
@@ -2181,57 +2181,6 @@ modules:
     - stream
     - timeout
     - dry_run
-    returns: null
-- path: src/proxym/cli/_groups/doctor_ctl.py
-  lines: 506
-  imports: []
-  exports:
-  - type: class
-    name: CheckResult
-  - type: class
-    name: SystemDoctor
-  - type: function
-    name: cmd_doctor
-  classes:
-  - name: CheckResult
-    bases:
-    - NamedTuple
-    methods: []
-  - name: SystemDoctor
-    bases: []
-    methods:
-    - name: __init__
-      arity: 0
-    - name: _load_env
-      arity: 0
-    - name: run_all_checks
-      arity: 0
-    - name: _check_env_file
-      arity: 0
-    - name: _check_required_config
-      arity: 0
-    - name: _check_llm_providers
-      arity: 0
-    - name: _check_proxy_server
-      arity: 0
-    - name: _check_llm_backend
-      arity: 0
-    - name: _check_docker
-      arity: 0
-    - name: _check_data_directory
-      arity: 0
-    - name: _check_git_repository
-      arity: 0
-    - name: _check_node_version
-      arity: 0
-    - name: _check_python_deps
-      arity: 0
-    - name: print_report
-      arity: 0
-  functions:
-  - name: cmd_doctor
-    args:
-    - args
     returns: null
 - path: src/proxym/cli/_groups/external_ctl.py
   lines: 594

@@ -19,6 +19,8 @@ class TestNLPCommandsE2E:
     def run_nlp_command(prompt: str, timeout: int = 30) -> tuple[bool, str, float]:
         """Run NLP command and return (success, output, duration_ms)."""
         import os
+        import tempfile
+        from pathlib import Path
         start = time.time()
         # Set up environment with mock API keys
         env = os.environ.copy()
@@ -31,13 +33,24 @@ class TestNLPCommandsE2E:
             "DEEPSEEK_API_KEY": "sk-ds-test",
             "GROQ_API_KEY": "gsk-test",
         })
+        # Create temporary .env file for CLI validation
+        import tempfile
+        temp_dir = tempfile.mkdtemp()
+        env_path = Path(temp_dir) / ".env"
+        env_path.write_text(
+            f"AI_PROXY_MASTER_KEY=sk-test-nlp\n"
+            f"OPENROUTER_API_KEY=sk-or-test\n"
+            f"OPENAI_API_KEY=sk-openai-test\n"
+            f"ANTHROPIC_API_KEY=sk-ant-test\n"
+        )
         try:
             result = subprocess.run(
                 ["proxym", "chat", prompt, "--cli-mode"],
                 capture_output=True,
                 text=True,
                 timeout=timeout,
-                env=env
+                env=env,
+                cwd=str(temp_dir)  # Run from temp dir where .env exists
             )
             duration = (time.time() - start) * 1000
             success = result.returncode == 0 and "proxym" in result.stdout
@@ -46,6 +59,13 @@ class TestNLPCommandsE2E:
             return False, "Timeout", (time.time() - start) * 1000
         except Exception as e:
             return False, str(e), (time.time() - start) * 1000
+        finally:
+            # Cleanup temp dir
+            import shutil
+            try:
+                shutil.rmtree(temp_dir)
+            except Exception:
+                pass
 
     def _assert_dsl_match(self, output: str, expected_command: str) -> None:
         """Assert that DSL matched and generated expected command."""
