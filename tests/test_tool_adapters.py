@@ -69,7 +69,7 @@ class TestAiderAdapter:
         a = self._make()
         args = a.build_args("fix the bug", "/tmp/proj")
         assert args[0] == "aider"
-        assert "--yes" in args
+        assert "--yes-always" in args
         assert "--no-auto-commits" in args
         assert "--message" in args
         assert "fix the bug" in args

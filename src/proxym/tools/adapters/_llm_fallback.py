@@ -210,7 +210,7 @@ def _build_project_context(project_dir: str) -> str:
 
 def _resolve_litellm_model(resolved_model: str, settings) -> tuple[str, str]:
     """Resolve to a concrete litellm model + provider. Returns (model, provider)."""
-    _OR_FALLBACK = "openrouter/anthropic/claude-sonnet-4.6"
+    _OR_FALLBACK = "openrouter/openai/gpt-4o-mini"
     try:
         from proxym.api.completions import _find_model_spec
         spec = _find_model_spec(resolved_model)
@@ -250,12 +250,11 @@ async def _llm_fallback_execute(
     settings = get_settings()
     t0 = time.monotonic()
 
-    # Resolve model: override → "balanced" fallback, then resolve alias
-    model_alias = model_override if model_override else "balanced"
-    resolved_model = settings.resolve_model_alias(model_alias)
-    # If alias didn't resolve (returned same string), try "balanced" as safety net
-    if resolved_model == model_alias and model_alias not in ("balanced", "cheap", "premium", "free", "local"):
-        resolved_model = settings.resolve_model_alias("balanced")
+    # Resolve model: use override if given, otherwise settings.default_model
+    from proxym.providers import resolve_model as _resolve
+    model_str = model_override if model_override else settings.default_model
+    spec = _resolve(model_str)
+    resolved_model = spec.litellm_model if spec else settings.resolve_model_alias(model_str)
 
     system_prompt = _TOOL_SYSTEM_PROMPTS.get(tool_name, _TOOL_SYSTEM_PROMPTS["browser"])
     if mode:

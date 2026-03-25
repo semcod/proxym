@@ -398,9 +398,9 @@ FILES:
       verdict: pass
       score: 0.96
       issues: 3
-        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 25 (max: 15)@333
-        [warning] complexity.maintainability: Low maintainability index: 16.9 (threshold: 20)
-        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=25 exceeds limit 15@333
+        [warning] complexity.cyclomatic: _sync_ticket_execution has cyclomatic complexity 25 (max: 15)@345
+        [warning] complexity.maintainability: Low maintainability index: 17.5 (threshold: 20)
+        [warning] complexity.lizard_cc: _sync_ticket_execution: CC=25 exceeds limit 15@345
     ✓ src/proxym/tools/prompt_builder.py
       verdict: pass
       score: 1.00

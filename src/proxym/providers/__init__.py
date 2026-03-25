@@ -55,6 +55,9 @@ class ModelSpec:
     input_cost: float                # $/1M input tokens
     output_cost: float               # $/1M output tokens
     context_window: int              # max tokens
+    params_b: float = 0.0            # parameter count in billions (0 = unknown)
+    is_local: bool = False           # runs locally (Ollama, llama.cpp, etc.)
+    is_free: bool = False            # zero cost (free tier / local)
     capabilities: frozenset[Capability] = field(default_factory=frozenset)
     min_tier: TaskTier = TaskTier.TRIVIAL
     max_tier: TaskTier = TaskTier.DEEP_REASONING
@@ -67,6 +70,27 @@ class ModelSpec:
     def effective_cost(self) -> float:
         """Blended cost per 1M tokens (assuming 1:1 input:output ratio)."""
         return (self.input_cost + self.output_cost) / 2
+
+    def summary_dict(self) -> dict:
+        """Return a dict suitable for API/CLI display."""
+        return {
+            "id": self.id,
+            "provider": self.provider,
+            "litellm_model": self.litellm_model,
+            "display_name": self.display_name,
+            "params_b": self.params_b,
+            "is_local": self.is_local,
+            "is_free": self.is_free,
+            "input_cost": self.input_cost,
+            "output_cost": self.output_cost,
+            "effective_cost": self.effective_cost,
+            "context_window": self.context_window,
+            "capabilities": sorted(c.value for c in self.capabilities),
+            "min_tier": self.min_tier.value,
+            "max_tier": self.max_tier.value,
+            "speed_tps": self.speed_tps,
+            "notes": self.notes,
+        }
 
 
 # ============================================================
@@ -91,9 +115,10 @@ _r(ModelSpec(
     display_name="Llama 3.3 70B (Cerebras)",
     input_cost=0.60, output_cost=0.60,
     context_window=128_000,
+    params_b=70.0,
     capabilities=frozenset({Capability.CODE, Capability.FAST}),
     min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.OPERATIONAL,
-    speed_tps=2200,  # Cerebras is extremely fast
+    speed_tps=2200,
     notes="Fastest inference available; good for simple tasks",
 ))
 
@@ -104,11 +129,12 @@ _r(ModelSpec(
     display_name="DeepSeek V3",
     input_cost=0.27, output_cost=1.10,
     context_window=128_000,
+    params_b=671.0,
     capabilities=frozenset({Capability.CODE, Capability.REASONING}),
     min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.STANDARD,
     cache_read_cost=0.07,
     speed_tps=60,
-    notes="Best cost/quality ratio for routine coding",
+    notes="Best cost/quality ratio for routine coding; MoE 671B (37B active)",
 ))
 
 _r(ModelSpec(
@@ -118,6 +144,7 @@ _r(ModelSpec(
     display_name="Llama 3.3 70B (Groq)",
     input_cost=0.59, output_cost=0.79,
     context_window=128_000,
+    params_b=70.0,
     capabilities=frozenset({Capability.CODE, Capability.FAST}),
     min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.OPERATIONAL,
     speed_tps=1200,
@@ -131,6 +158,7 @@ _r(ModelSpec(
     display_name="Claude Haiku 4.5",
     input_cost=1.00, output_cost=5.00,
     context_window=200_000,
+    params_b=8.0,
     capabilities=frozenset({Capability.CODE, Capability.TOOL_USE}),
     min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.STANDARD,
     cache_read_cost=0.10,
@@ -146,6 +174,8 @@ _r(ModelSpec(
     display_name="Gemini 2.5 Flash",
     input_cost=0.15, output_cost=0.60,
     context_window=1_048_576,
+    params_b=0.0,
+    is_free=True,
     capabilities=frozenset({Capability.CODE, Capability.FAST, Capability.LONG_CONTEXT, Capability.THINKING}),
     min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.STANDARD,
     speed_tps=350,
@@ -161,6 +191,8 @@ _r(ModelSpec(
     display_name="Gemini 2.5 Pro",
     input_cost=1.25, output_cost=10.00,
     context_window=1_048_576,
+    params_b=0.0,
+    is_free=True,
     capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING,
                            Capability.LONG_CONTEXT, Capability.TOOL_USE}),
     min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.COMPLEX,
@@ -175,6 +207,7 @@ _r(ModelSpec(
     display_name="Claude Sonnet 4.6",
     input_cost=3.00, output_cost=15.00,
     context_window=200_000,
+    params_b=70.0,
     capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.TOOL_USE}),
     min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.COMPLEX,
     cache_read_cost=0.30,
@@ -190,6 +223,7 @@ _r(ModelSpec(
     display_name="GPT-4.1",
     input_cost=2.00, output_cost=8.00,
     context_window=1_047_576,
+    params_b=0.0,
     capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.TOOL_USE,
                            Capability.LONG_CONTEXT}),
     min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.COMPLEX,
@@ -204,6 +238,7 @@ _r(ModelSpec(
     display_name="Codestral 2501",
     input_cost=0.30, output_cost=0.90,
     context_window=256_000,
+    params_b=22.0,
     capabilities=frozenset({Capability.CODE, Capability.FAST}),
     min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.STANDARD,
     speed_tps=180,
@@ -219,6 +254,7 @@ _r(ModelSpec(
     display_name="Kimi K2.5 (Moonshot)",
     input_cost=1.00, output_cost=4.00,
     context_window=131_072,
+    params_b=0.0,
     capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING}),
     min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.COMPLEX,
     speed_tps=80,
@@ -232,6 +268,7 @@ _r(ModelSpec(
     display_name="SWE-1.5 (OpenHands)",
     input_cost=0.80, output_cost=0.80,
     context_window=131_072,
+    params_b=32.0,
     capabilities=frozenset({Capability.CODE, Capability.TOOL_USE}),
     min_tier=TaskTier.OPERATIONAL, max_tier=TaskTier.STANDARD,
     speed_tps=90,
@@ -245,6 +282,7 @@ _r(ModelSpec(
     display_name="GPT-5.4",
     input_cost=2.50, output_cost=15.00,
     context_window=1_047_576,
+    params_b=0.0,
     capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING,
                            Capability.LONG_CONTEXT, Capability.TOOL_USE, Capability.VISION}),
     min_tier=TaskTier.STANDARD, max_tier=TaskTier.DEEP_REASONING,
@@ -261,6 +299,7 @@ _r(ModelSpec(
     display_name="Claude Opus 4.6",
     input_cost=5.00, output_cost=25.00,
     context_window=1_000_000,
+    params_b=0.0,
     capabilities=frozenset({Capability.CODE, Capability.REASONING, Capability.THINKING,
                            Capability.LONG_CONTEXT, Capability.TOOL_USE, Capability.VISION}),
     min_tier=TaskTier.COMPLEX, max_tier=TaskTier.DEEP_REASONING,
@@ -277,10 +316,11 @@ _r(ModelSpec(
     display_name="DeepSeek R1",
     input_cost=0.55, output_cost=2.19,
     context_window=128_000,
+    params_b=671.0,
     capabilities=frozenset({Capability.REASONING, Capability.THINKING}),
     min_tier=TaskTier.STANDARD, max_tier=TaskTier.DEEP_REASONING,
     speed_tps=40,
-    notes="Best cost/quality for deep reasoning tasks",
+    notes="Best cost/quality for deep reasoning; MoE 671B (37B active)",
 ))
 
 # --- Local models (Ollama — $0) ---
@@ -292,10 +332,29 @@ _r(ModelSpec(
     display_name="Qwen2.5-Coder 3B (local)",
     input_cost=0.0, output_cost=0.0,
     context_window=32_768,
+    params_b=3.0,
+    is_local=True,
+    is_free=True,
     capabilities=frozenset({Capability.CODE, Capability.FAST}),
     min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.OPERATIONAL,
     speed_tps=20,
     notes="Jetson Orin 8GB / RPi 5 compatible",
+))
+
+_r(ModelSpec(
+    id="ollama/qwen2.5-coder-7b",
+    provider="ollama",
+    litellm_model="ollama/qwen2.5-coder:7b",
+    display_name="Qwen2.5-Coder 7B (local)",
+    input_cost=0.0, output_cost=0.0,
+    context_window=32_768,
+    params_b=7.0,
+    is_local=True,
+    is_free=True,
+    capabilities=frozenset({Capability.CODE, Capability.FAST}),
+    min_tier=TaskTier.TRIVIAL, max_tier=TaskTier.STANDARD,
+    speed_tps=15,
+    notes="Good local coding model; 16GB RAM minimum",
 ))
 
 
@@ -329,3 +388,79 @@ def cheapest_model(tier: TaskTier, available_providers: set[str] | None = None,
 
 def get_model(model_id: str) -> ModelSpec | None:
     return MODELS.get(model_id)
+
+
+def find_model_by_litellm(litellm_model: str) -> ModelSpec | None:
+    """Find a model by its litellm_model string."""
+    for m in MODELS.values():
+        if m.litellm_model == litellm_model:
+            return m
+    return None
+
+
+def resolve_model(model_str: str) -> ModelSpec | None:
+    """Resolve a model string to a ModelSpec.
+
+    Tries in order: exact id match, litellm_model match, partial id match.
+    """
+    if not model_str:
+        return None
+    # Exact id
+    spec = MODELS.get(model_str)
+    if spec:
+        return spec
+    # litellm_model match
+    spec = find_model_by_litellm(model_str)
+    if spec:
+        return spec
+    # Partial id match (e.g. "sonnet-4.6" matches "anthropic/sonnet-4.6")
+    model_lower = model_str.lower()
+    for m in MODELS.values():
+        if model_lower in m.id.lower() or model_lower in m.litellm_model.lower():
+            return m
+    return None
+
+
+def filter_models(
+    *,
+    provider: str | None = None,
+    is_free: bool | None = None,
+    is_local: bool | None = None,
+    min_params_b: float | None = None,
+    max_params_b: float | None = None,
+    max_input_cost: float | None = None,
+    max_output_cost: float | None = None,
+    capability: Capability | None = None,
+    tier: TaskTier | None = None,
+    available_providers: set[str] | None = None,
+) -> list[ModelSpec]:
+    """Filter models by various criteria, sorted by effective cost ascending."""
+    results = []
+    for m in MODELS.values():
+        if provider and m.provider != provider:
+            continue
+        if is_free is not None and m.is_free != is_free:
+            continue
+        if is_local is not None and m.is_local != is_local:
+            continue
+        if min_params_b is not None and m.params_b > 0 and m.params_b < min_params_b:
+            continue
+        if max_params_b is not None and m.params_b > 0 and m.params_b > max_params_b:
+            continue
+        if max_input_cost is not None and m.input_cost > max_input_cost:
+            continue
+        if max_output_cost is not None and m.output_cost > max_output_cost:
+            continue
+        if capability and capability not in m.capabilities:
+            continue
+        if tier and (tier.rank < m.min_tier.rank or tier.rank > m.max_tier.rank):
+            continue
+        if available_providers and m.provider not in available_providers:
+            continue
+        results.append(m)
+    return sorted(results, key=lambda m: m.effective_cost)
+
+
+def all_model_ids() -> list[str]:
+    """Return all model IDs sorted by effective cost."""
+    return [m.id for m in sorted(MODELS.values(), key=lambda m: m.effective_cost)]
