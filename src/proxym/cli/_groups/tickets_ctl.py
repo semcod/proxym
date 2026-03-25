@@ -56,7 +56,6 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag, project
     """List tickets."""
     from proxym.cli._client import make_client
     args = _make_args(ctx)
-    c = make_client(args.proxy, args.key)
     params = {}
     if status:
         params["status"] = status
@@ -69,18 +68,22 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag, project
     if tag:
         params["tag"] = tag
     if project:
-        # Resolve project name → ID (same logic as ticket add)
+        # Resolve project name → ID (pick most recently created when duplicates exist)
         resolved_pid = project
         with make_client(args.proxy, args.key) as pc:
             pr = pc.get("/dashboard/projects")
             projects_data = pr.json() if isinstance(pr.json(), list) else pr.json().get("projects", [])
+            best_match = None
             for p in projects_data:
                 if p.get("name") == project or p.get("id") == project:
-                    resolved_pid = p["id"]
-                    break
+                    if best_match is None or p.get("created_at", 0) > best_match.get("created_at", 0):
+                        best_match = p
+            if best_match:
+                resolved_pid = best_match["id"]
         params["project_id"] = resolved_pid
-    r = c.get("/dashboard/tickets", params=params)
-    data = r.json()
+    with make_client(args.proxy, args.key) as c:
+        r = c.get("/dashboard/tickets", params=params)
+        data = r.json()
     if print_json_if_yaml(args, data):
         return
     tickets = data.get("tickets", [])
@@ -117,11 +120,14 @@ def ticket_add(ctx: click.Context, task, project, tool, priority, ticket_type, s
     if project:
         with make_client(args.proxy, args.key) as c:
             r = c.get("/dashboard/projects")
-            projects = r.json() if isinstance(r.json(), list) else r.json().get("projects", [])
-            for p in projects:
-                if p["name"] == project or p["id"] == project:
-                    project_id = p["id"]
-                    break
+            projects_data = r.json() if isinstance(r.json(), list) else r.json().get("projects", [])
+            best_match = None
+            for p in projects_data:
+                if p.get("name") == project or p.get("id") == project:
+                    if best_match is None or p.get("created_at", 0) > best_match.get("created_at", 0):
+                        best_match = p
+            if best_match:
+                project_id = best_match["id"]
 
     payload = {
         "task": task,

@@ -81,7 +81,20 @@ def tools_dispatch(ctx: click.Context, ticket: str, tool: str, mode: str, model:
         r = c.post("/dashboard/tools/dispatch", json={
             "ticket_id": ticket, "tool": tool, "mode": mode, "model": model, "project_dir": project_dir,
         })
-        print_json(r.json())
+        data = r.json()
+        if print_json_if_yaml(args, data):
+            return
+        job = data.get("job")
+        msg = data.get("message", "")
+        if job:
+            click.echo(f"  ✅ {msg}")
+            click.echo(f"     Job: {job['id']}  Tool: {job.get('tool', tool)}  Status: {job.get('status', '?')}")
+            if job.get("project_dir"):
+                click.echo(f"     Dir: {job['project_dir']}")
+        elif data.get("error"):
+            click.echo(f"  ✗ {data['error']}")
+        else:
+            click.echo(f"  ✅ {msg or 'Dispatched'}")
 
 
 @tools.command(name="queue")
