@@ -33,10 +33,24 @@ def _auth_headers() -> dict:
 
 @pytest.fixture(autouse=True)
 def _clear_settings_cache():
-    """Clear settings cache before each test."""
+    """Clear settings cache before each test and set up mock providers."""
     import proxym.config
+    import os
+
+    # Clear settings cache
     proxym.config._settings = None
-    yield
+
+    # Set mock provider keys for testing
+    with patch.dict(os.environ, {
+        "OPENROUTER_API_KEY": "sk-or-test",
+        "OPENAI_API_KEY": "sk-openai-test",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "AI_PROXY_MASTER_KEY": "sk-test-dashboard-integration",
+    }, clear=False):
+        yield
+
+    # Cleanup
+    proxym.config._settings = None
 
 
 @pytest.fixture(scope="session")

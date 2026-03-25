@@ -4,11 +4,26 @@ End-to-End tests for NLP functionality.
 Tests the complete flow: DSL parsing -> CLI generation -> Command execution.
 """
 
+import os
 import pytest
 import subprocess
 import json
 import time
 from typing import Optional
+from unittest.mock import patch
+
+
+@pytest.fixture(autouse=True, scope="module")
+def setup_api_keys():
+    """Set mock API keys for NLP tests."""
+    env_vars = {
+        "OPENROUTER_API_KEY": "sk-or-test",
+        "OPENAI_API_KEY": "sk-openai-test",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "AI_PROXY_MASTER_KEY": "sk-test-nlp",
+    }
+    with patch.dict(os.environ, env_vars, clear=False):
+        yield
 
 
 class TestNLPCommandsE2E:
