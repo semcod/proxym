@@ -1,5 +1,5 @@
-# code2llm | 299f 49011L | python:205,javascript:85,shell:8 | 2026-03-25
-# CC̄=4.6 | critical:128/2494 | dups:0 | cycles:0
+# code2llm | 299f 49157L | python:205,javascript:85,shell:8 | 2026-03-25
+# CC̄=4.6 | critical:124/2496 | dups:0 | cycles:0
 
 HEALTH[20]:
   🔴 GOD   src/proxym/external/providers.py = 649L, 6 classes, 40m, max CC=7
@@ -10,7 +10,7 @@ HEALTH[20]:
   🟡 CC    _build_execution CC=18 (limit:15)
   🟡 CC    cmd_ticket_analyze CC=23 (limit:15)
   🟡 CC    _ask_proxym_llm CC=21 (limit:15)
-  🟡 CC    _generate_cli_command CC=50 (limit:15)
+  🟡 CC    _generate_cli_command CC=61 (limit:15)
   🟡 CC    cmd_chat CC=31 (limit:15)
   🟡 CC    filter_models CC=25 (limit:15)
   🟡 CC    _load CC=15 (limit:15)
@@ -20,19 +20,19 @@ HEALTH[20]:
   🟡 CC    _resolve_dispatch_args CC=15 (limit:15)
   🟡 CC    tools_dispatch CC=22 (limit:15)
   🟡 CC    tools_status CC=19 (limit:15)
-  🟡 CC    compare_cmd CC=24 (limit:15)
-  🟡 CC    batch_cmd CC=25 (limit:15)
+  🟡 CC    _check_llm_backend CC=16 (limit:15)
+  🟡 CC    _print_doctor_report CC=17 (limit:15)
 
 REFACTOR[2]:
   1. split src/proxym/external/providers.py  (god module)
   2. split 19 high-CC methods  (CC>15)
 
-PIPELINES[1537]:
-  [1] Src [main]: main → print
+PIPELINES[1538]:
+  [1] Src [divide]: divide
       PURITY: 100% pure
-  [2] Src [divide]: divide
+  [2] Src [calculate]: calculate
       PURITY: 100% pure
-  [3] Src [calculate]: calculate
+  [3] Src [main]: main → print
       PURITY: 100% pure
   [4] Src [main]: main → print
       PURITY: 100% pure
@@ -41,10 +41,10 @@ PIPELINES[1537]:
 
 LAYERS:
   src/                            CC̄=4.7    ←in:0  →out:0
-  │ !! tasks.jsx                 1697L  0C  110m  CC=129    ←5
+  │ !! tasks.jsx                 1697L  0C  110m  CC=129    ←0
   │ !! tickets.jsx               1500L  0C   94m  CC=94     ←0
   │ !! projects.jsx              1138L  0C   74m  CC=129    ←0
-  │ !! chat                       983L  0C   20m  CC=50     ←0
+  │ !! chat                      1070L  0C   20m  CC=61     ←0
   │ !! integrations.jsx           983L  0C   48m  CC=33     ←0
   │ !! providers                  649L  6C   40m  CC=7      ←0
   │ !! setup.jsx                  649L  0C   33m  CC=36     ←0
@@ -85,7 +85,7 @@ LAYERS:
   │ browser_profiles           314L  2C   12m  CC=9      ←2
   │ __init__                   308L  0C    8m  CC=9      ←15
   │ !! multi_ctl                  308L  0C    4m  CC=25     ←0
-  │ !! vms.jsx                    305L  0C   33m  CC=36     ←24
+  │ !! vms.jsx                    305L  0C   33m  CC=36     ←29
   │ !! config                     303L  1C    5m  CC=25     ←37
   │ _pipeline                  299L  1C   16m  CC=7      ←0
   │ TicketManagerRefactored    296L  4C   26m  CC=10     ←0
@@ -129,6 +129,7 @@ LAYERS:
   │ voice_schemas.jsx          187L  0C   10m  CC=3      ←0
   │ system                     185L  0C    6m  CC=6      ←0
   │ console                    184L  0C    4m  CC=10     ←0
+  │ panel.jsx                  178L  0C    9m  CC=4      ←0
   │ user_handler               175L  2C   12m  CC=5      ←0
   │ setup_handler              172L  4C   14m  CC=7      ←1
   │ vms                        168L  0C   11m  CC=7      ←0
@@ -162,7 +163,6 @@ LAYERS:
   │ accounts                   124L  0C    6m  CC=8      ←0
   │ _diag_roo                  121L  0C    4m  CC=13     ←2
   │ ProjectExport.jsx          121L  0C   13m  CC=9      ←0
-  │ !! panel.jsx                  119L  0C    7m  CC=20     ←0
   │ _infra                     118L  1C    4m  CC=4      ←0
   │ voice_actions              118L  0C    9m  CC=9      ←0
   │ task_handler               116L  1C    5m  CC=5      ←0
@@ -182,8 +182,8 @@ LAYERS:
   │ _accounts                   97L  2C    5m  CC=3      ←0
   │ _tickets_models             96L  8C    0m  CC=0.0    ←0
   │ router                      95L  1C    4m  CC=5      ←0
-  │ _config                     94L  3C    1m  CC=9      ←0
   │ _orchestrator               94L  1C    5m  CC=5      ←0
+  │ _config                     94L  3C    1m  CC=9      ←0
   │ _state                      94L  1C    5m  CC=7      ←0
   │ layout.jsx                  94L  0C   13m  CC=12     ←0
   │ health_events               93L  3C    7m  CC=6      ←3

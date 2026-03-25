@@ -154,13 +154,7 @@ class TestCQRSBus:
         from proxym.projects import ProjectRegistry
         from proxym.main import app
         from starlette.testclient import TestClient
-
-        # Reset ProjectRegistry singleton completely
-        ProjectRegistry._instance = None
-        projects_api._registry = None
-        # Also reset the global variable in the module
-        import importlib
-        importlib.reload(projects_api)
+        from pathlib import Path
 
         workspace_root = tmp_path / "reduplikacja"
         workspace_root.mkdir()
@@ -171,6 +165,11 @@ class TestCQRSBus:
         module_path.parent.mkdir(parents=True)
         module_path.write_text("# fake module path for workspace seeding\n")
 
+        # Reset singletons
+        ProjectRegistry._instance = None
+        projects_api._registry = None
+
+        # Patch __file__ in the module
         monkeypatch.setattr(projects_api, "__file__", str(module_path))
         monkeypatch.setattr(
             projects_api,
@@ -182,9 +181,9 @@ class TestCQRSBus:
             "get_settings",
             lambda: SimpleNamespace(projects_root=str(tmp_path / "missing-projects-root")),
         )
-        # Reset registry singleton to force re-initialization with patched __file__
+
+        # Reset registry again after patching
         projects_api._registry = None
-        ProjectRegistry._instance = None
 
         # Use fresh TestClient to ensure proper isolation
         with TestClient(app) as client:
@@ -236,6 +235,15 @@ class TestCQRSBus:
 # ---------------------------------------------------------------------------
 # MCP Vallm Integration
 # ---------------------------------------------------------------------------
+
+@pytest.fixture(autouse=True, scope="class")
+def _skip_if_no_vallm():
+    """Skip MCP vallm tests if vallm is not installed."""
+    try:
+        import vallm
+    except ImportError:
+        pytest.skip("vallm not installed", allow_module_level=True)
+
 
 class TestMCPVallmIntegration:
     """Test vallm code validation exposed as MCP tools."""
