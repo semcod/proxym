@@ -1,10 +1,10 @@
-# vallm batch | 509f | 340✓ 169✗
+# vallm batch | 511f | 338✓ 173✗
 
 SUMMARY:
-  total: 509
-  passed: 340
-  failed: 169
-  success: 66.8%
+  total: 511
+  passed: 338
+  failed: 173
+  success: 66.1%
 
 FILES:
   [json]
@@ -32,12 +32,22 @@ FILES:
       score: 0.00
       issues: 1
         [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in yaml
+    ✗ project/toon.toon.yaml
+      verdict: fail
+      score: 0.00
+      issues: 1
+        [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in yaml
     ✗ project/duplication.toon.yaml
       verdict: fail
       score: 0.00
       issues: 1
         [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in yaml
     ✗ project/evolution.yaml
+      verdict: fail
+      score: 0.00
+      issues: 1
+        [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in yaml
+    ✗ project/validation.toon.yaml
       verdict: fail
       score: 0.00
       issues: 1
@@ -50,12 +60,16 @@ FILES:
       score: 0.00
       issues: 1
         [error] syntax.tree_sitter: tree-sitter found 41 parse error(s) in yaml
-    ✓ project/map.toon.yaml
-      verdict: pass
-      score: 1.00
-    ✓ project/evolution.toon.yaml
-      verdict: pass
-      score: 1.00
+    ✗ project/map.toon.yaml
+      verdict: fail
+      score: 0.00
+      issues: 1
+        [error] syntax.tree_sitter: tree-sitter found 41 parse error(s) in yaml
+    ✗ project/evolution.toon.yaml
+      verdict: fail
+      score: 0.00
+      issues: 1
+        [error] syntax.tree_sitter: tree-sitter found 1 parse error(s) in yaml
     ✓ project/analysis.toon.yaml
       verdict: pass
       score: 1.00
@@ -1686,6 +1700,7 @@ FAILED:
   ✗ project/dependency-graph.md: Unsupported file type
   ✗ project/modules.md: Unsupported file type
   ✗ project/calls.mmd: Unsupported file type
+  ✗ project/toon.toon.yaml: Validation fail
   ✗ project/index.html: Unsupported file type
   ✗ project/flow.toon: Unsupported file type
   ✗ project/duplication.toon.yaml: Validation fail
@@ -1696,12 +1711,15 @@ FAILED:
   ✗ project/getting-started.md: Unsupported file type
   ✗ project/evolution.toon: Unsupported file type
   ✗ project/architecture.md: Unsupported file type
+  ✗ project/validation.toon.yaml: Validation fail
   ✗ project/configuration.md: Unsupported file type
   ✗ project/api.md: Unsupported file type
   ✗ project/coverage.md: Unsupported file type
   ✗ project/map.yaml: Validation fail
+  ✗ project/map.toon.yaml: Validation fail
   ✗ project/flow.mmd: Unsupported file type
   ✗ project/dashboard.html: Unsupported file type
+  ✗ project/evolution.toon.yaml: Validation fail
   ✗ project/README.md: Unsupported file type
   ✗ project/analysis.toon: Unsupported file type
   ✗ project/duplication.toon: Unsupported file type

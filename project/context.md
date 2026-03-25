@@ -401,11 +401,6 @@ Stages:
 - **Methods**: 11
 - **Key Methods**: src.proxym.cli.config_validate.ConfigValidator.__init__, src.proxym.cli.config_validate.ConfigValidator.load_env, src.proxym.cli.config_validate.ConfigValidator.validate, src.proxym.cli.config_validate.ConfigValidator._check_required_keys, src.proxym.cli.config_validate.ConfigValidator._check_llm_providers, src.proxym.cli.config_validate.ConfigValidator._check_proxy_url, src.proxym.cli.config_validate.ConfigValidator._check_ollama, src.proxym.cli.config_validate.ConfigValidator._check_master_key_format, src.proxym.cli.config_validate.ConfigValidator.has_errors, src.proxym.cli.config_validate.ConfigValidator.has_warnings
 
-### src.proxym.virt._lifecycle._LifecycleMixin
-> VM creation, start, stop, pause, resume.
-- **Methods**: 11
-- **Key Methods**: src.proxym.virt._lifecycle._LifecycleMixin.create_vm, src.proxym.virt._lifecycle._LifecycleMixin._prepare_clonebox_args, src.proxym.virt._lifecycle._LifecycleMixin._write_cloud_init_file, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_virsh, src.proxym.virt._lifecycle._LifecycleMixin.start_vm, src.proxym.virt._lifecycle._LifecycleMixin._start_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.stop_vm, src.proxym.virt._lifecycle._LifecycleMixin._stop_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.pause_vm
-
 ### src.proxym.domain.events.EventStore
 > Append-only event store with optional SQLite persistence.
 
@@ -413,18 +408,23 @@ The store keeps events in memory and opti
 - **Methods**: 11
 - **Key Methods**: src.proxym.domain.events.EventStore.__init__, src.proxym.domain.events.EventStore.append, src.proxym.domain.events.EventStore.subscribe, src.proxym.domain.events.EventStore.events_for, src.proxym.domain.events.EventStore.all_events, src.proxym.domain.events.EventStore.get_events, src.proxym.domain.events.EventStore.mark_processed, src.proxym.domain.events.EventStore._processed_marker, src.proxym.domain.events.EventStore.count, src.proxym.domain.events.EventStore._persist_event
 
-### src.proxym.router.strategy.CostLedger
-> In-memory cost ledger with Redis persistence.
-
-Tracks spend per day and month.  Call ``record()`` af
+### src.proxym.virt._lifecycle._LifecycleMixin
+> VM creation, start, stop, pause, resume.
 - **Methods**: 11
-- **Key Methods**: src.proxym.router.strategy.CostLedger.__init__, src.proxym.router.strategy.CostLedger._connect_redis, src.proxym.router.strategy.CostLedger._redis_day_key, src.proxym.router.strategy.CostLedger._redis_month_key, src.proxym.router.strategy.CostLedger._load_from_redis, src.proxym.router.strategy.CostLedger._save_to_redis, src.proxym.router.strategy.CostLedger._rotate_keys, src.proxym.router.strategy.CostLedger.can_spend, src.proxym.router.strategy.CostLedger.record, src.proxym.router.strategy.CostLedger.daily_remaining
+- **Key Methods**: src.proxym.virt._lifecycle._LifecycleMixin.create_vm, src.proxym.virt._lifecycle._LifecycleMixin._prepare_clonebox_args, src.proxym.virt._lifecycle._LifecycleMixin._write_cloud_init_file, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_virsh, src.proxym.virt._lifecycle._LifecycleMixin.start_vm, src.proxym.virt._lifecycle._LifecycleMixin._start_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.stop_vm, src.proxym.virt._lifecycle._LifecycleMixin._stop_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.pause_vm
 
 ### src.proxym.external.providers.BaseExternalProvider
 > Base class for external provider integrations.
 - **Methods**: 11
 - **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
 - **Inherits**: ABC
+
+### src.proxym.router.strategy.CostLedger
+> In-memory cost ledger with Redis persistence.
+
+Tracks spend per day and month.  Call ``record()`` af
+- **Methods**: 11
+- **Key Methods**: src.proxym.router.strategy.CostLedger.__init__, src.proxym.router.strategy.CostLedger._connect_redis, src.proxym.router.strategy.CostLedger._redis_day_key, src.proxym.router.strategy.CostLedger._redis_month_key, src.proxym.router.strategy.CostLedger._load_from_redis, src.proxym.router.strategy.CostLedger._save_to_redis, src.proxym.router.strategy.CostLedger._rotate_keys, src.proxym.router.strategy.CostLedger.can_spend, src.proxym.router.strategy.CostLedger.record, src.proxym.router.strategy.CostLedger.daily_remaining
 
 ## Data Transformation Functions
 
@@ -450,6 +450,10 @@ Key functions that process and transform data:
 > Transform raw API responses into a structured status dict.
 - **Output to**: health.get, round, round, round, round
 
+### src.proxym.cli.observability._format_entry
+> Format a structured observability entry for CLI display.
+- **Output to**: entry.get, isinstance, None.upper, src.proxym.cli.observability._short_value, src.proxym.cli.observability._short_value
+
 ### src.proxym.cli._cli_schema.format_schema_for_llm
 > Format CLI schema as string for LLM prompt.
 - **Output to**: schema.get, schema.get, lines.extend, None.join, src.proxym.cli._cli_schema._format_command
@@ -457,10 +461,6 @@ Key functions that process and transform data:
 ### src.proxym.cli._cli_schema._format_command
 > Helper to format command data.
 - **Output to**: cmd_data.get, cmd_data.get, None.split, lines.append, lines.append
-
-### src.proxym.cli.observability._format_entry
-> Format a structured observability entry for CLI display.
-- **Output to**: entry.get, isinstance, None.upper, src.proxym.cli.observability._short_value, src.proxym.cli.observability._short_value
 
 ### src.proxym.cli.config_validate.ConfigValidator.validate
 > Run all validation checks.
@@ -495,16 +495,16 @@ If interactive=True, prompts user to fix issues.
 Returns ``None`` if no pattern matches — caller should fo
 - **Output to**: text.strip, regex.fullmatch, regex.match, spec.get, None.items
 
-### src.proxym.mcp.client.MCPClient._parse_response
-> Parse a successful JSON-RPC response into MCPToolResult.
-- **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
-
 ### src.proxym.domain.events.EventStore.mark_processed
 > Mark events as processed by a specific processor.
 - **Output to**: self._processed_marker, object.__setattr__
 
 ### src.proxym.domain.events.EventStore._processed_marker
 - **Output to**: None.replace, None.lower, None.strip
+
+### src.proxym.mcp.client.MCPClient._parse_response
+> Parse a successful JSON-RPC response into MCPToolResult.
+- **Output to**: data.get, isinstance, MCPToolResult, result.get, isinstance
 
 ### src.proxym.mcp._tools_vallm._validate_single
 > Run a single vallm validator and return the result dict.
@@ -536,6 +536,11 @@ Runs the requested validators in seq
 
 ## Behavioral Patterns
 
+### recursion_delete_vm
+- **Type**: recursion
+- **Confidence**: 0.90
+- **Functions**: src.proxym.dashboard._vms.delete_vm
+
 ### recursion_scan_command_group
 - **Type**: recursion
 - **Confidence**: 0.90
@@ -550,11 +555,6 @@ Runs the requested validators in seq
 - **Type**: recursion
 - **Confidence**: 0.90
 - **Functions**: src.proxym.cli.chat._interactive_api_key_setup
-
-### recursion_delete_vm
-- **Type**: recursion
-- **Confidence**: 0.90
-- **Functions**: src.proxym.dashboard._vms.delete_vm
 
 ### recursion_merge_profiles
 - **Type**: recursion
