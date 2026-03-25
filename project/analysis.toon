@@ -1,5 +1,5 @@
-# code2llm | 261f 41696L | python:180,javascript:73,shell:8 | 2026-03-25
-# CC̄=4.6 | critical:219/2209 | dups:0 | cycles:0
+# code2llm | 262f 41516L | python:181,javascript:73,shell:8 | 2026-03-25
+# CC̄=4.6 | critical:219/2211 | dups:0 | cycles:0
 
 HEALTH[20]:
   🔴 GOD   src/proxym/tools/__init__.py = 646L, 5 classes, 19m, max CC=10
@@ -13,15 +13,15 @@ HEALTH[20]:
   🟡 CC    do_cmd CC=17 (limit:15)
   🟡 CC    _build_project_context CC=18 (limit:15)
   🟡 CC    _llm_fallback_execute CC=15 (limit:15)
-  🟡 CC    _apply_filters CC=22 (limit:15)
-  🟡 CC    update_ticket CC=18 (limit:15)
-  🟡 CC    ticket_context CC=15 (limit:15)
-  🟡 CC    _load CC=18 (limit:15)
   🟡 CC    _apply_runtime_health CC=21 (limit:15)
   🟡 CC    dispatch_dry_run CC=21 (limit:15)
+  🟡 CC    useDashboardData CC=28 (limit:15)
+  🟡 CC    useState CC=19 (limit:15)
+  🟡 CC    useEffect CC=19 (limit:15)
+  🟡 CC    useCallback CC=19 (limit:15)
+  🟡 CC    Dashboard CC=19 (limit:15)
   🟡 CC    table CC=21 (limit:15)
   🟡 CC    table_body_rows CC=21 (limit:15)
-  🟡 CC    no_rows CC=21 (limit:15)
 
 REFACTOR[2]:
   1. split src/proxym/tools/__init__.py  (god module)
@@ -78,7 +78,6 @@ LAYERS:
   │ _projects_api              295L  3C   15m  CC=8      ←4
   │ dsl                        287L  2C    8m  CC=5      ←0
   │ !  projects_ctl               286L  0C   11m  CC=10     ←0
-  │ users                      271L  1C   22m  CC=9      ←3
   │ frontend                   266L  0C   11m  CC=6      ←0
   │ !  completions                262L  0C   12m  CC=13     ←1
   │ !  HealthCheckerRefactored    257L  7C   15m  CC=12     ←1
@@ -92,7 +91,7 @@ LAYERS:
   │ diagnostics                229L  0C    9m  CC=9      ←0
   │ !  _vms                       228L  3C   12m  CC=12     ←0
   │ !! do_ctl                     228L  0C   10m  CC=17     ←0
-  │ !! _dispatch                  222L  3C    4m  CC=21     ←0
+  │ !! _dispatch                  223L  3C    4m  CC=21     ←0
   │ !! startup                    221L  1C    7m  CC=18     ←0
   │ _vm_config                 220L  1C    7m  CC=9      ←0
   │ !! _health                    217L  0C    6m  CC=21     ←1
@@ -115,8 +114,8 @@ LAYERS:
   │ config                     187L  1C    3m  CC=4      ←34
   │ voice_schemas.jsx          187L  0C   10m  CC=3      ←0
   │ system                     185L  0C    6m  CC=6      ←0
+  │ !  _tickets_support           184L  0C    8m  CC=11     ←0
   │ !  console                    184L  0C    4m  CC=10     ←0
-  │ !  _tickets_support           183L  0C    8m  CC=11     ←0
   │ user_handler               175L  2C   12m  CC=5      ←0
   │ setup_handler              172L  4C   14m  CC=7      ←1
   │ vms                        168L  0C   11m  CC=7      ←0
@@ -195,6 +194,7 @@ LAYERS:
   │ !  _diag_proxy                 63L  0C    1m  CC=10     ←2
   │ !! BulkAutoFix.jsx             62L  0C    1m  CC=15     ←0
   │ _users_models               60L  2C    1m  CC=1      ←0
+  │ _models                     60L  2C    1m  CC=1      ←0
   │ !! DiagConfig.jsx              59L  0C    4m  CC=29     ←0
   │ !  _diag_providers             57L  0C    1m  CC=12     ←2
   │ _providers                  55L  1C    2m  CC=4      ←0
@@ -234,6 +234,7 @@ LAYERS:
   │ HumanTaskStats.jsx          33L  0C    1m  CC=1      ←0
   │ _aider_install_fix          31L  0C    1m  CC=4      ←2
   │ user_queries                31L  4C    0m  CC=0.0    ←0
+  │ _permissions                29L  0C    2m  CC=6      ←0
   │ project_queries             29L  3C    0m  CC=0.0    ←0
   │ _claude_code                28L  1C    1m  CC=2      ←0
   │ !  DiagInfrastructure.jsx      28L  0C    2m  CC=10     ←0
@@ -252,7 +253,7 @@ LAYERS:
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
-  │ helpers.jsx                 22L  0C    4m  CC=4      ←6
+  │ helpers.jsx                 22L  0C    4m  CC=4      ←5
   │ setup_commands              22L  2C    0m  CC=0.0    ←0
   │ _lifecycle                  21L  0C    2m  CC=1      ←0
   │ _helpers                    20L  0C    3m  CC=1      ←4
@@ -317,7 +318,7 @@ LAYERS:
 
 DUPLICATES[0]: none
 
-FUNCTIONS (CC≥10, 219 of 2173):
+FUNCTIONS (CC≥10, 219 of 2154):
   129.0  TasksPanel                                  0n            !! split
   129.0  ProjectFormUnified                          0n            !! split
    94.0  TicketDetailPanel                           0n            !! split
@@ -338,8 +339,8 @@ FUNCTIONS (CC≥10, 219 of 2173):
    37.0  RecentJobsList                              0n            !! split
    36.0  VMsPanel                                    0n            !! split
    36.0  SetupPanel                                  0n            !! split
-   35.0  filtered                                    0n            !! split
    35.0  JobRow                                      0n            !! split
+   35.0  filtered                                    0n            !! split
    34.0  LogPanel                                    0n            !! split
    31.0  QuickTaskCreator                            0n            !! split
    31.0  useTicketFilters                            0n            !! split
@@ -350,10 +351,10 @@ FUNCTIONS (CC≥10, 219 of 2173):
    28.0  useDashboardData                            0n            !! split
    28.0  ProjectCard                                 0n            !! split
    27.0  ToolExecutor._sync_ticket_execution         5n   2exit  cond+ret  !! split
-   26.0  TicketTable                                 0n            !! split
-   26.0  ProjectsPanel                               0n            !! split
    26.0  REGISTRY_MODEL_IDS                          0n            !! split
    26.0  ToolCard                                    0n            !! split
+   26.0  TicketTable                                 0n            !! split
+   26.0  ProjectsPanel                               0n            !! split
    25.0  filter_models                              24n   2exit  loops+cond+ret  !! split
    25.0  _resolveJobEnvironment                      0n            !! split
    25.0  TaskJobBadge                                0n            !! split
@@ -361,8 +362,8 @@ FUNCTIONS (CC≥10, 219 of 2173):
    24.0  TicketDispatchButton                        0n            !! split
    24.0  UsersPanel                                  0n            !! split
    23.0  cmd_ticket_analyze                         32n   2exit  loops+cond+ret  !! split
-   23.0  modelOptions                                0n            !! split
    23.0  _environmentFormFromItem                    0n            !! split
+   23.0  modelOptions                                0n            !! split
    23.0  view                                        0n            !! split
    23.0  setView                                     0n            !! split
    23.0  filterStatus                                0n            !! split
@@ -370,8 +371,8 @@ FUNCTIONS (CC≥10, 219 of 2173):
    23.0  filterAgent                                 0n            !! split
 
   summary:
-    critical(≥10): 219 | high(5-10): 401 | medium(2-5): 884 | low(<2): 669
-    10% CC≥10  29% CC≥5
+    critical(≥10): 219 | high(5-10): 393 | medium(2-5): 876 | low(<2): 666
+    10% CC≥10  28% CC≥5
 
 HOTSPOTS:
   #1  TicketsPanel                         fan=56   "calls 56 functions"
@@ -388,10 +389,9 @@ HOTSPOTS:
 CLASSES:
   GitUserIdentityMixin           ████████████████████████  35m  CC̄=5.1   max=13  
   TicketManager                  ███████████████████████   34m  CC̄=5.0   max=22    !!
-  UserManager                    ███████████████           22m  CC̄=3.9   max=9   
   EnvironmentRegistry            ████████████              18m  CC̄=4.0   max=13  
-  ToolExecutor                   ███████████               17m  CC̄=5.8   max=27    !!
   CloneBoxAdapter                ███████████               17m  CC̄=1.9   max=5   
+  ToolExecutor                   ███████████               17m  CC̄=5.8   max=27    !!
   AccountManager                 ██████████                15m  CC̄=4.4   max=15    !!
   ProjectRegistry                █████████                 14m  CC̄=5.5   max=21    !!
   HealthWatchdog                 ████████                  13m  CC̄=3.5   max=7   
@@ -405,8 +405,8 @@ CLASSES:
   RepairAgent                    ██████                     9m  CC̄=5.4   max=14  
   CostLedger                     ██████                     9m  CC̄=2.6   max=5   
   DSLParser                      █████                      8m  CC̄=3.4   max=5   
-  EventStore                     █████                      8m  CC̄=3.4   max=7   
   MCPRegistry                    █████                      8m  CC̄=2.2   max=4   
+  EventStore                     █████                      8m  CC̄=3.4   max=7   
   TicketFilter                   █████                      8m  CC̄=3.6   max=6   
   ProxymTools                    █████                      8m  CC̄=1.0   max=1   
   ToolStartupOrchestrator        ████                       7m  CC̄=5.0   max=18    !!
@@ -450,14 +450,14 @@ CLASSES:
   HumanAdapter                   █                          2m  CC̄=1.0   max=1   
   ShellAdapter                   █                          2m  CC̄=6.0   max=8   
   TicketValidator                █                          2m  CC̄=8.5   max=10  
-  BinaryHealthCheck              █                          2m  CC̄=3.5   max=4   
   Ticket                         █                          2m  CC̄=7.5   max=12  
+  BinaryHealthCheck              █                          2m  CC̄=3.5   max=4   
   User                                                      1m  CC̄=1.0   max=1   
   FileSnapshot                                              1m  CC̄=2.0   max=2   
   CostTrackingMiddleware                                    1m  CC̄=2.0   max=2   
   BrowserProfile                                            1m  CC̄=1.0   max=1   
-  ToolJob                                                   1m  CC̄=4.0   max=4   
   ProjectsConfig                                            1m  CC̄=9.0   max=9   
+  ToolJob                                                   1m  CC̄=4.0   max=4   
   ModelSpec                                                 1m  CC̄=2.0   max=2   
   AccountCredentials                                        1m  CC̄=5.0   max=5   
   UsageMetrics                                              1m  CC̄=2.0   max=2   
@@ -471,12 +471,13 @@ CLASSES:
   AiderAdapter                                              1m  CC̄=5.0   max=5   
   GooseAdapter                                              1m  CC̄=2.0   max=2   
   InterpreterAdapter                                        1m  CC̄=2.0   max=2   
+  Milestone                                                 1m  CC̄=12.0  max=12  
+  Sprint                                                    1m  CC̄=7.0   max=7   
   HealthCheck                                               1m  CC̄=1.0   max=1   
   ProviderHealthCheck                                       1m  CC̄=1.0   max=1   
   HumanToolHealthCheck                                      1m  CC̄=2.0   max=2   
   HealthStatusCalculator                                    1m  CC̄=12.0  max=12  
-  Milestone                                                 1m  CC̄=12.0  max=12  
-  Sprint                                                    1m  CC̄=7.0   max=7   
+  User                                                      1m  CC̄=1.0   max=1   
   CreateUserRequest                                         0m  CC̄=0.0   max=0.0 
   UpdateUserRequest                                         0m  CC̄=0.0   max=0.0 
   AddProjectReq                                             0m  CC̄=0.0   max=0.0 
@@ -486,6 +487,14 @@ CLASSES:
   ToggleSetupStepReq                                        0m  CC̄=0.0   max=0.0 
   CreateAccountReq                                          0m  CC̄=0.0   max=0.0 
   BindToolReq                                               0m  CC̄=0.0   max=0.0 
+  EnvironmentKind                                           0m  CC̄=0.0   max=0.0 
+  EnvironmentCreateRequest                                  0m  CC̄=0.0   max=0.0 
+  EnvironmentUpdateRequest                                  0m  CC̄=0.0   max=0.0 
+  ToolEnvironmentAssignRequest                              0m  CC̄=0.0   max=0.0 
+  SourceType                                                0m  CC̄=0.0   max=0.0 
+  ProjectStatus                                             0m  CC̄=0.0   max=0.0 
+  Project                                                   0m  CC̄=0.0   max=0.0 
+  DeltaPayload                                              0m  CC̄=0.0   max=0.0 
   CreateTicketReq                                           0m  CC̄=0.0   max=0.0 
   UpdateTicketReq                                           0m  CC̄=0.0   max=0.0 
   AssignToolReq                                             0m  CC̄=0.0   max=0.0 
@@ -494,31 +503,25 @@ CLASSES:
   UpdateSprintReq                                           0m  CC̄=0.0   max=0.0 
   CreateMilestoneReq                                        0m  CC̄=0.0   max=0.0 
   UpdateMilestoneReq                                        0m  CC̄=0.0   max=0.0 
-  SourceType                                                0m  CC̄=0.0   max=0.0 
-  ProjectStatus                                             0m  CC̄=0.0   max=0.0 
-  Project                                                   0m  CC̄=0.0   max=0.0 
-  DeltaPayload                                              0m  CC̄=0.0   max=0.0 
-  EnvironmentKind                                           0m  CC̄=0.0   max=0.0 
-  EnvironmentCreateRequest                                  0m  CC̄=0.0   max=0.0 
-  EnvironmentUpdateRequest                                  0m  CC̄=0.0   max=0.0 
-  ToolEnvironmentAssignRequest                              0m  CC̄=0.0   max=0.0 
   ToolCategory                                              0m  CC̄=0.0   max=0.0 
   ToolCapability                                            0m  CC̄=0.0   max=0.0 
   AppDataSync                                               0m  CC̄=0.0   max=0.0 
   VMBackend                                                 0m  CC̄=0.0   max=0.0 
   VMState                                                   0m  CC̄=0.0   max=0.0 
-  JobStatus                                                 0m  CC̄=0.0   max=0.0 
-  CloneBoxResult                                            0m  CC̄=0.0   max=0.0 
-  VMConfig                                                  0m  CC̄=0.0   max=0.0 
-  VMStatus                                                  0m  CC̄=0.0   max=0.0 
   CreateVMReq                                               0m  CC̄=0.0   max=0.0 
   SwitchProjectReq                                          0m  CC̄=0.0   max=0.0 
   AssignToolReq                                             0m  CC̄=0.0   max=0.0 
+  CloneBoxResult                                            0m  CC̄=0.0   max=0.0 
+  VMConfig                                                  0m  CC̄=0.0   max=0.0 
+  VMStatus                                                  0m  CC̄=0.0   max=0.0 
+  JobStatus                                                 0m  CC̄=0.0   max=0.0 
   ParsedCommand                                             0m  CC̄=0.0   max=0.0 
-  Command                                                   0m  CC̄=0.0   max=0.0 
-  Query                                                     0m  CC̄=0.0   max=0.0 
   TaskTier                                                  0m  CC̄=0.0   max=0.0 
   Capability                                                0m  CC̄=0.0   max=0.0 
+  Command                                                   0m  CC̄=0.0   max=0.0 
+  Query                                                     0m  CC̄=0.0   max=0.0 
+  MCPTransport                                              0m  CC̄=0.0   max=0.0 
+  MCPServerSpec                                             0m  CC̄=0.0   max=0.0 
   ProjectCreated                                            0m  CC̄=0.0   max=0.0 
   ProjectUpdated                                            0m  CC̄=0.0   max=0.0 
   ProjectRemoved                                            0m  CC̄=0.0   max=0.0 
@@ -544,13 +547,11 @@ CLASSES:
   MCPServerRegistered                                       0m  CC̄=0.0   max=0.0 
   ValidationRequested                                       0m  CC̄=0.0   max=0.0 
   ValidationCompleted                                       0m  CC̄=0.0   max=0.0 
+  AccountAddRequest                                         0m  CC̄=0.0   max=0.0 
+  MCPToolResult                                             0m  CC̄=0.0   max=0.0 
   ProviderType                                              0m  CC̄=0.0   max=0.0 
   ToolType                                                  0m  CC̄=0.0   max=0.0 
   ToolBinding                                               0m  CC̄=0.0   max=0.0 
-  AccountAddRequest                                         0m  CC̄=0.0   max=0.0 
-  MCPToolResult                                             0m  CC̄=0.0   max=0.0 
-  MCPTransport                                              0m  CC̄=0.0   max=0.0 
-  MCPServerSpec                                             0m  CC̄=0.0   max=0.0 
   TicketCreateRequest                                       0m  CC̄=0.0   max=0.0 
   TicketAssignRequest                                       0m  CC̄=0.0   max=0.0 
   SprintCreateRequest                                       0m  CC̄=0.0   max=0.0 
@@ -563,15 +564,15 @@ CLASSES:
   ValidateSecurityReq                                       0m  CC̄=0.0   max=0.0 
   Severity                                                  0m  CC̄=0.0   max=0.0 
   HealthEvent                                               0m  CC̄=0.0   max=0.0 
+  RoutingDecision                                           0m  CC̄=0.0   max=0.0 
   AnalysisResult                                            0m  CC̄=0.0   max=0.0 
   RepairRequest                                             0m  CC̄=0.0   max=0.0 
-  RoutingDecision                                           0m  CC̄=0.0   max=0.0 
-  ToggleSetupStepCommand                                    0m  CC̄=0.0   max=0.0 
-  ResetSetupChecklistCommand                                0m  CC̄=0.0   max=0.0 
   CreateUserCommand                                         0m  CC̄=0.0   max=0.0 
   UpdateUserCommand                                         0m  CC̄=0.0   max=0.0 
   DeleteUserCommand                                         0m  CC̄=0.0   max=0.0 
   SyncGitUsersCommand                                       0m  CC̄=0.0   max=0.0 
+  ToggleSetupStepCommand                                    0m  CC̄=0.0   max=0.0 
+  ResetSetupChecklistCommand                                0m  CC̄=0.0   max=0.0 
   CreateTaskCommand                                         0m  CC̄=0.0   max=0.0 
   AssignTaskCommand                                         0m  CC̄=0.0   max=0.0 
   CompleteTaskCommand                                       0m  CC̄=0.0   max=0.0 
@@ -583,16 +584,11 @@ CLASSES:
   ListProjectsQuery                                         0m  CC̄=0.0   max=0.0 
   GetProjectQuery                                           0m  CC̄=0.0   max=0.0 
   GetProjectTicketsQuery                                    0m  CC̄=0.0   max=0.0 
+  GetSetupChecklistQuery                                    0m  CC̄=0.0   max=0.0 
   ListUsersQuery                                            0m  CC̄=0.0   max=0.0 
   GetUserQuery                                              0m  CC̄=0.0   max=0.0 
   GetDefaultUserQuery                                       0m  CC̄=0.0   max=0.0 
   GetGitSyncStatusQuery                                     0m  CC̄=0.0   max=0.0 
-  GetSetupChecklistQuery                                    0m  CC̄=0.0   max=0.0 
-  ToolProviderRequest                                       0m  CC̄=0.0   max=0.0 
-  DispatchRequest                                           0m  CC̄=0.0   max=0.0 
-  DryRunRequest                                             0m  CC̄=0.0   max=0.0 
-  PreviewPromptRequest                                      0m  CC̄=0.0   max=0.0 
-  AutoFixRequest                                            0m  CC̄=0.0   max=0.0 
   TicketStatus                                              0m  CC̄=0.0   max=0.0 
   TicketPriority                                            0m  CC̄=0.0   max=0.0 
   TicketType                                                0m  CC̄=0.0   max=0.0 
@@ -601,6 +597,12 @@ CLASSES:
   ToolAssignment                                            0m  CC̄=0.0   max=0.0 
   JobExecution                                              0m  CC̄=0.0   max=0.0 
   TicketComment                                             0m  CC̄=0.0   max=0.0 
+  ToolProviderRequest                                       0m  CC̄=0.0   max=0.0 
+  DispatchRequest                                           0m  CC̄=0.0   max=0.0 
+  DryRunRequest                                             0m  CC̄=0.0   max=0.0 
+  PreviewPromptRequest                                      0m  CC̄=0.0   max=0.0 
+  UserRole                                                  0m  CC̄=0.0   max=0.0 
+  AutoFixRequest                                            0m  CC̄=0.0   max=0.0 
 
 D:
   src/proxym/dashboard/components/tasks.jsx:
@@ -1867,6 +1869,23 @@ Try...
       __init__(1)  CC=1.0
     _resolve_model_for_tool(model,tool_name)
     _build_proxy_env()
+  src/proxym/dashboard/tickets/_models.py:
+    e: TicketStatus,TicketPriority,TicketType,SprintStatus,MilestoneStatus,ToolAssignment,JobExecution,TicketComment,Milestone,Ticket,Sprint
+    TicketStatus
+    TicketPriority
+    TicketType
+    SprintStatus
+    MilestoneStatus
+    ToolAssignment  # Which tool is assigned to work on a ticket....
+    JobExecution  # Snapshot of the latest job execution for a ticket....
+    TicketComment
+    Milestone
+      summary(2)  CC=12.0
+    Ticket
+      __init__(0)  CC=12.0
+        → __init__(0)  CC=12.0
+    Sprint
+      summary(1)  CC=7.0
   src/proxym/dashboard/tools/HealthCheckerRefactored.py:
     e: HealthCheck,BinaryHealthCheck,InstanceHealthCheck,ProviderHealthCheck,HumanToolHealthCheck,HealthStatusCalculator,HealthCheckerRefactored
     HealthCheck  # Base class for specific health checks....
@@ -1904,23 +1923,6 @@ Try...
     _process_bulk_fix(tool_name,fix)
     _create_human_action_ticket(tool_name,action,command)
     _get_default_user()
-  src/proxym/dashboard/tickets/_models.py:
-    e: TicketStatus,TicketPriority,TicketType,SprintStatus,MilestoneStatus,ToolAssignment,JobExecution,TicketComment,Milestone,Ticket,Sprint
-    TicketStatus
-    TicketPriority
-    TicketType
-    SprintStatus
-    MilestoneStatus
-    ToolAssignment  # Which tool is assigned to work on a ticket....
-    JobExecution  # Snapshot of the latest job execution for a ticket....
-    TicketComment
-    Milestone
-      summary(2)  CC=12.0
-    Ticket
-      __init__(0)  CC=12.0
-        → __init__(0)  CC=12.0
-    Sprint
-      summary(1)  CC=7.0
   src/proxym/dashboard/components/home.jsx:
     e: useQuickDo,submit,r,toolInfo,onKey,canSubmit,QuickDoFeedback,color,QuickDoCompact,q,QuickDo,q,HealthCard,checks,total,ok,alerts,BudgetMiniCard,dailyUsed,monthlyUsed,monthlyLimit,remaining,QueueMiniCard,load,data,timer,qs,running,done,_jobIcon,_fmtTime,ms,_ticketToEvent,_jobToEvent,ActivityRow,RecentActivity,load,tickets,jobs,timer,HomeTab
     useQuickDo()
@@ -2159,6 +2161,19 @@ Try...
     sprint_create(ctx,name,goal,start,end)
     sprint_update(ctx,sprint_id,name,status,goal)
     sprint_board(ctx,sprint)
+  src/proxym/cli/_groups/projects_ctl.py:
+    e: _list_projects,_resolve_project_id,_build_project_update_payload,project,project_list,project_add,project_scan,project_show,project_update,project_remove,project_task
+    _list_projects(client)
+    _resolve_project_id(client,project_ref)
+    _build_project_update_payload(name,description,default_tool,environment_ids,tool_names,llm_names,user_ids)
+    project()
+    project_list(ctx,source_type,status)
+    project_add(ctx,path_or_url,git,ssh,name,tool)
+    project_scan(ctx,directory)
+    project_show(ctx,project_id)
+    project_update(ctx,project_ref,name,description,default_tool,environment_ids,tool_names,llm_names,user_ids)
+    project_remove(ctx,project_id)
+    project_task(ctx,project_name,task_text,tool,priority,ticket_type)
   src/proxym/cli/_groups/tools_ctl.py:
     e: tools,tools_list,tools_dispatch,tools_queue,tools_jobs,tools_set_model
     tools()
@@ -2178,19 +2193,6 @@ Try...
     TicketManagerRefactored  # Refactored ticket & sprint store with separated concerns....
       __init__(1)  CC=3.0
         → _load(0)  CC=5.0
-  src/proxym/cli/_groups/projects_ctl.py:
-    e: _list_projects,_resolve_project_id,_build_project_update_payload,project,project_list,project_add,project_scan,project_show,project_update,project_remove,project_task
-    _list_projects(client)
-    _resolve_project_id(client,project_ref)
-    _build_project_update_payload(name,description,default_tool,environment_ids,tool_names,llm_names,user_ids)
-    project()
-    project_list(ctx,source_type,status)
-    project_add(ctx,path_or_url,git,ssh,name,tool)
-    project_scan(ctx,directory)
-    project_show(ctx,project_id)
-    project_update(ctx,project_ref,name,description,default_tool,environment_ids,tool_names,llm_names,user_ids)
-    project_remove(ctx,project_id)
-    project_task(ctx,project_name,task_text,tool,priority,ticket_type)
   src/proxym/dashboard/components/system.jsx:
     e: useSystemData,refresh,SystemPanel,activeProviders
     useSystemData()
@@ -2218,13 +2220,6 @@ Try...
     loadProjects()
     data()
     handleToolSelect()
-  src/proxym/dashboard/users.py:
-    e: UserManager
-    UserManager  # In-memory user store with SQLite persistence and git integra...
-      __init__(1)  CC=7.0
-        → _load(0)  CC=7.0
-        → get(1)  CC=2.0
-        → _discover_git_user(0)  CC=4.0
   src/proxym/cache/__init__.py:
     e: FileSnapshot,DeltaPayload,DeltaBuffer
     FileSnapshot  # Immutable snapshot of a single file....
@@ -2300,33 +2295,6 @@ Parame...
     _extract_paths(messages)
     _find_common_root(paths)
     _from_system_prompt(text)
-  src/proxym/router/__init__.py:
-    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text
-    AnalysisResult  # Result of content analysis....
-    analyze_request(messages)
-    _handle_explicit_tier(explicit_tier)
-    _handle_explicit_model(explicit_model)
-    _match_patterns(user_text,all_text,tier_scores,caps,signals)
-    _detect_image_blocks(messages,caps,signals)
-    _length_signals(text_len,tier_scores,signals)
-    _file_signals(file_count,tier_scores,signals)
-    _context_signals(context_tokens,tier_scores,caps,signals)
-    _keyword_signals(user_text,all_text,tier_scores,caps,signals)
-    _apply_heuristics(user_text,all_text,file_count,context_tokens,tier_scores,caps,signals)
-    _select_tier(tier_scores,signals,text_len)
-    _estimate_output_tokens(tier)
-    _extract_user_text(messages)
-  src/proxym/api/voice_actions.py:
-    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
-    vms_list()
-    vms_start(vm_id)
-    vms_stop(vm_id,force)
-    vms_snapshot(vm_id,name)
-    accounts_list(provider,tag)
-    dashboard_costs_summary()
-    logs_list(lines,level)
-    voice_tickets(status)
-    voice_diagnose()
   src/proxym/router/strategy.py:
     e: RoutingDecision,CostLedger,Router,_find_candidates,_resolve_explicit,_estimate_cost
     RoutingDecision  # Complete routing decision with audit trail....
@@ -2344,6 +2312,33 @@ Tracks spend ...
     _find_candidates(analysis,available_providers)
     _resolve_explicit(model_str)
     _estimate_cost(model,estimated_output_tokens)
+  src/proxym/api/voice_actions.py:
+    e: vms_list,vms_start,vms_stop,vms_snapshot,accounts_list,dashboard_costs_summary,logs_list,voice_tickets,voice_diagnose
+    vms_list()
+    vms_start(vm_id)
+    vms_stop(vm_id,force)
+    vms_snapshot(vm_id,name)
+    accounts_list(provider,tag)
+    dashboard_costs_summary()
+    logs_list(lines,level)
+    voice_tickets(status)
+    voice_diagnose()
+  src/proxym/router/__init__.py:
+    e: AnalysisResult,analyze_request,_handle_explicit_tier,_handle_explicit_model,_match_patterns,_detect_image_blocks,_length_signals,_file_signals,_context_signals,_keyword_signals,_apply_heuristics,_select_tier,_estimate_output_tokens,_extract_user_text
+    AnalysisResult  # Result of content analysis....
+    analyze_request(messages)
+    _handle_explicit_tier(explicit_tier)
+    _handle_explicit_model(explicit_model)
+    _match_patterns(user_text,all_text,tier_scores,caps,signals)
+    _detect_image_blocks(messages,caps,signals)
+    _length_signals(text_len,tier_scores,signals)
+    _file_signals(file_count,tier_scores,signals)
+    _context_signals(context_tokens,tier_scores,caps,signals)
+    _keyword_signals(user_text,all_text,tier_scores,caps,signals)
+    _apply_heuristics(user_text,all_text,file_count,context_tokens,tier_scores,caps,signals)
+    _select_tier(tier_scores,signals,text_len)
+    _estimate_output_tokens(tier)
+    _extract_user_text(messages)
   src/proxym/api/diagnostics.py:
     e: run_all_tests,test_vscode,test_proxy,test_roo,test_extensions,test_providers,test_copilot,test_agent_setup,test_agent
     run_all_tests(request)
@@ -2453,16 +2448,14 @@ Tracks spend ...
         → _refresh_state_clonebox(1)  CC=7.0
         → _refresh_state_virsh(1)  CC=2.0
         → _get_vm_ip(1)  CC=7.0
-  src/proxym/virt/_lifecycle.py:
-    e: _LifecycleMixin,_safe_backend
-    _LifecycleMixin  # VM creation, start, stop, pause, resume....
-      create_vm(1)  CC=4.0
-        → _create_vm_clonebox(1)  CC=7.0
-        → _prepare_clonebox_args(2)  CC=4.0
-        → _write_cloud_init_file(1)  CC=3.0
-        → create_vm(1)  CC=4.0
-        → _create_vm_virsh(1)  CC=4.0
-    _safe_backend(orchestrator,config)
+  src/proxym/cli/context.py:
+    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,_cmd_list,cmd_sessions_list,cmd_mcp_servers
+    cmd_context_delta(args)
+    cmd_context_detect(args)
+    cmd_context_stats(args)
+    _cmd_list(args,endpoint,item_name,columns,widths,empty_msg)
+    cmd_sessions_list(args)
+    cmd_mcp_servers(args)
   src/proxym/cli/vms.py:
     e: cmd_vm_list,cmd_vm_create,cmd_vm_action,cmd_vm_switch,cmd_vm_open,_find_vm,cmd_vm_ssh,cmd_vm_logs,cmd_vm_delete,cmd_vm_console,cmd_vm_bulk_delete
     cmd_vm_list(args)
@@ -2476,14 +2469,16 @@ Tracks spend ...
     cmd_vm_delete(args)
     cmd_vm_console(args)
     cmd_vm_bulk_delete(args)
-  src/proxym/cli/context.py:
-    e: cmd_context_delta,cmd_context_detect,cmd_context_stats,_cmd_list,cmd_sessions_list,cmd_mcp_servers
-    cmd_context_delta(args)
-    cmd_context_detect(args)
-    cmd_context_stats(args)
-    _cmd_list(args,endpoint,item_name,columns,widths,empty_msg)
-    cmd_sessions_list(args)
-    cmd_mcp_servers(args)
+  src/proxym/virt/_lifecycle.py:
+    e: _LifecycleMixin,_safe_backend
+    _LifecycleMixin  # VM creation, start, stop, pause, resume....
+      create_vm(1)  CC=4.0
+        → _create_vm_clonebox(1)  CC=7.0
+        → _prepare_clonebox_args(2)  CC=4.0
+        → _write_cloud_init_file(1)  CC=3.0
+        → create_vm(1)  CC=4.0
+        → _create_vm_virsh(1)  CC=4.0
+    _safe_backend(orchestrator,config)
   src/proxym/domain/events.py:
     e: DomainEvent,ProjectCreated,ProjectUpdated,ProjectRemoved,ProjectScanned,SetupStepToggled,SetupChecklistReset,UserCreated,UserUpdated,UserDeleted,UsersSyncedFromGit,TaskCreated,TaskAssigned,TaskCompleted,TaskFailed,TaskUpdated,TaskDeleted,JobDispatched,JobCompleted,JobFailed,ToolReadinessProbed,ToolStartupComplete,MCPToolInvoked,MCPServerRegistered,ValidationRequested,ValidationCompleted,EventStore
     DomainEvent  # Base class for all domain events.
@@ -2626,6 +2621,13 @@ Parameters
     _SnapshotMixin  # VM snapshots: create, restore, delete VM....
       snapshot_vm(2)  CC=5.0
         → _snapshot_clonebox(2)  CC=3.0
+  src/proxym/cli/browser.py:
+    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
+    cmd_browser_list(args)
+    cmd_browser_assign(args)
+    _vm_browser_action(args,endpoint,ok_msg,fail_msg)
+    cmd_browser_sync(args)
+    cmd_browser_snapshot(args)
   src/proxym/cli/system.py:
     e: cmd_serve,_fetch_all_status,_format_status_data,_print_status_human,cmd_status,cmd_models
     cmd_serve(args)
@@ -2634,13 +2636,6 @@ Parameters
     _print_status_human(output)
     cmd_status(args)
     cmd_models(args)
-  src/proxym/cli/browser.py:
-    e: cmd_browser_list,cmd_browser_assign,_vm_browser_action,cmd_browser_sync,cmd_browser_snapshot
-    cmd_browser_list(args)
-    cmd_browser_assign(args)
-    _vm_browser_action(args,endpoint,ok_msg,fail_msg)
-    cmd_browser_sync(args)
-    cmd_browser_snapshot(args)
   src/proxym/cli/tts.py:
     e: TTSEngine
     TTSEngine  # Text-to-speech engine with pluggable backends.
@@ -2691,6 +2686,10 @@ Parameters
     _get_ticket(ticket_id)
     _default_project_dir(project_id)
     _job_snapshot(job)
+  src/proxym/dashboard/users/_permissions.py:
+    e: ensure_single_default,resolve_default_user
+    ensure_single_default(users,new_default_id)
+    resolve_default_user(users)
   scripts/proxym-voice-chat.py:
     e: check_voice_deps,install_voice_deps,main
     check_voice_deps()
@@ -2879,6 +2878,15 @@ Servers can be registere...
   src/proxym/dashboard/tools/utils/_aider_install_fix.py:
     e: _aider_install_fix
     _aider_install_fix()
+  examples/todo-app-ts/templates/commands.ts:
+    i: ./store.js
+    e: store,addCommand,listCommand,todos,statsCommand,s
+    store()
+    addCommand()
+    listCommand()
+    todos()
+    statsCommand()
+    s()
   src/proxym/dashboard/components/ui.jsx:
     e: StatusBadge,CostBar,pct,Card,StateBadge,colors
     StatusBadge()
@@ -3090,6 +3098,19 @@ Populated by ``dete...
   src/proxym/dashboard/tickets/utils/delete_ticket.py:
     e: delete_ticket_from_dict
     delete_ticket_from_dict(tickets,ticket_id,save_callback)
+  examples/todo-app-ts/templates/store.ts:
+    i: ./types.js
+    e: TodoStore
+    TodoStore
+      constructor(-1)  CC=2.0
+  examples/todo-app-ts/templates/format.ts:
+    i: ./types.js
+    e: shortId,colorPriority,formatTodoRow,check,formatStats
+    shortId()
+    colorPriority()
+    formatTodoRow()
+    check()
+    formatStats()
   src/proxym/dashboard/components/tickets/TicketStats.jsx:
     i: react
     e: TicketStats
@@ -3175,11 +3196,20 @@ Populated by ``dete...
     e: delete_milestone,delete_vm
     delete_milestone(delete_func,item_id)
     delete_vm(delete_func,item_id)
+  src/proxym/dashboard/users/_models.py:
+    e: UserRole,User
+    UserRole  # User roles in the system....
+    User  # A user in the system, identified by git configuration....
+      summary(0)  CC=1.0
   docs/open-webui-tools/proxym_tools.py:
     e: ProxymTools,_call
     ProxymTools  # Tools for managing proxym AI proxy from Open WebUI....
       get_status(0)  CC=1.0
     _call(method,path)
+  examples/todo-app-ts/templates/index.ts:
+    i: ./commands.js,commander
+    e: program
+    program()
   src/proxym/dashboard/components/tools/ToolsDispatch.jsx:
     i: ../Card,./TicketDispatchTableRefactored,react
     e: ToolsDispatch
@@ -3211,8 +3241,8 @@ Populated by ``dete...
     e: HumanTaskStats
     HumanTaskStats()
   project/examples/advanced_usage.py:
-  project/examples/quickstart.py:
   src/proxym/__init__.py:
+  project/examples/quickstart.py:
   src/proxym/dashboard/_users_api_models.py:
     e: CreateUserRequest,UpdateUserRequest
     CreateUserRequest
@@ -3241,16 +3271,16 @@ Populated by ``dete...
   src/proxym/context/__init__.py:
   src/proxym/api/__init__.py:
   src/proxym/watch/client.py:
-  src/proxym/domain/commands/setup_commands.py:
-    e: ToggleSetupStepCommand,ResetSetupChecklistCommand
-    ToggleSetupStepCommand  # Toggle or explicitly set a setup checklist step....
-    ResetSetupChecklistCommand  # Clear the setup checklist state....
   src/proxym/domain/commands/user_commands.py:
     e: CreateUserCommand,UpdateUserCommand,DeleteUserCommand,SyncGitUsersCommand
     CreateUserCommand  # Create a new user (manual or git-discovered)....
     UpdateUserCommand  # Update an existing user....
     DeleteUserCommand  # Delete a user....
     SyncGitUsersCommand  # Sync users from git commit history into the database....
+  src/proxym/domain/commands/setup_commands.py:
+    e: ToggleSetupStepCommand,ResetSetupChecklistCommand
+    ToggleSetupStepCommand  # Toggle or explicitly set a setup checklist step....
+    ResetSetupChecklistCommand  # Clear the setup checklist state....
   src/proxym/domain/commands/__init__.py:
   src/proxym/domain/commands/task_commands.py:
     e: CreateTaskCommand,AssignTaskCommand,CompleteTaskCommand
@@ -3270,15 +3300,15 @@ Populated by ``dete...
     ListProjectsQuery  # List projects with optional filters....
     GetProjectQuery  # Get a single project by ID or name....
     GetProjectTicketsQuery  # Get tickets associated with a project....
+  src/proxym/domain/queries/setup_queries.py:
+    e: GetSetupChecklistQuery
+    GetSetupChecklistQuery  # Return the current setup checklist snapshot....
   src/proxym/domain/queries/user_queries.py:
     e: ListUsersQuery,GetUserQuery,GetDefaultUserQuery,GetGitSyncStatusQuery
     ListUsersQuery  # List all users, optionally filtered....
     GetUserQuery  # Get a single user by ID....
     GetDefaultUserQuery  # Get the default/delegated user....
     GetGitSyncStatusQuery  # Get the last git sync metadata....
-  src/proxym/domain/queries/setup_queries.py:
-    e: GetSetupChecklistQuery
-    GetSetupChecklistQuery  # Return the current setup checklist snapshot....
   src/proxym/cli/_groups/__init__.py:
   src/proxym/dashboard/tickets/__init__.py:
   src/proxym/dashboard/tools/__init__.py:
@@ -3290,34 +3320,16 @@ Populated by ``dete...
     TodoCreateInput
     TodoUpdateInput
     TodoStats
-  examples/todo-app-ts/templates/commands.ts:
-    i: ./store.js
-  examples/todo-app-ts/templates/index.ts:
-  examples/todo-app-ts/templates/format.ts:
-    i: ./types.js
-  examples/todo-app-ts/templates/store.ts:
-    i: ./types.js
   frontend/proxym-dashboard.jsx:
   src/proxym/dashboard/components/shared/TicketConstants.jsx:
   project.sh:
-  scripts/jetson-entrypoint.sh:
   examples/cli_shell_scenario.sh:
+  scripts/jetson-entrypoint.sh:
   scripts/evaluate_llm_work.sh:
     e: check,skip
     check()
     skip()
   scripts/setup.sh:
-  scripts/check_dashboard.sh:
-    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
-    usage()
-    log_pass()
-    log_fail()
-    log_info()
-    require_cmd()
-    check_contains()
-    check_status()
-    main()
-  scripts/proxym-voice-server.sh:
   scripts/validate_system.sh:
     e: api,parse_response,phase_health,phase_tools,phase_executor,dispatch_and_monitor,phase_lifecycle,phase_queue_logs,phase_tickets,phase_healthcheck,summary
     api()
@@ -3331,6 +3343,17 @@ Populated by ``dete...
     phase_tickets()
     phase_healthcheck()
     summary()
+  scripts/check_dashboard.sh:
+    e: usage,log_pass,log_fail,log_info,require_cmd,check_contains,check_status,main
+    usage()
+    log_pass()
+    log_fail()
+    log_info()
+    require_cmd()
+    check_contains()
+    check_status()
+    main()
+  scripts/proxym-voice-server.sh:
   services/vscode/entrypoint.sh:
     e: print,print,print,print,print
     print()

@@ -14,7 +14,7 @@ import zlib
 
 import structlog
 
-from proxym.dashboard._users_models import User
+from proxym.dashboard.users._models import User
 
 
 logger = structlog.get_logger()

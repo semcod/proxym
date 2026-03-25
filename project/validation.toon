@@ -1,10 +1,10 @@
-# vallm batch | 435f | 295✓ 140✗
+# vallm batch | 440f | 296✓ 144✗
 
 SUMMARY:
-  total: 435
-  passed: 295
-  failed: 140
-  success: 67.8%
+  total: 440
+  passed: 296
+  failed: 144
+  success: 67.3%
 
 FILES:
   [json]
@@ -329,17 +329,9 @@ FILES:
     ✓ src/proxym/storage.py
       verdict: pass
       score: 1.00
-    ✓ src/proxym/dashboard/users.py
-      verdict: pass
-      score: 1.00
     ✓ src/proxym/dashboard/_setup_api.py
       verdict: pass
       score: 1.00
-    ✓ src/proxym/dashboard/_users_git_support.py
-      verdict: pass
-      score: 0.98
-      issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 0.0 (threshold: 20)
     ✓ src/proxym/dashboard/_tickets_support.py
       verdict: pass
       score: 1.00
@@ -349,25 +341,16 @@ FILES:
     ✓ src/proxym/dashboard/_events_sse.py
       verdict: pass
       score: 1.00
-    ✓ src/proxym/dashboard/_users_api_models.py
-      verdict: pass
-      score: 1.00
     ✓ src/proxym/dashboard/__init__.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/_projects_api.py
       verdict: pass
       score: 1.00
-    ✓ src/proxym/dashboard/_users_api.py
-      verdict: pass
-      score: 1.00
     ✓ src/proxym/dashboard/_system.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/_costs.py
-      verdict: pass
-      score: 1.00
-    ✓ src/proxym/dashboard/_users_models.py
       verdict: pass
       score: 1.00
     ✓ src/proxym/dashboard/_tickets_api.py
@@ -877,6 +860,26 @@ FILES:
     ✓ src/proxym/dashboard/utils/delete_ticket.py
       verdict: pass
       score: 1.00
+    ✓ src/proxym/dashboard/users/_manager.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/users/_permissions.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/users/_models.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/users/_git_sync.py
+      verdict: pass
+      score: 1.00
+    ✓ src/proxym/dashboard/users/_git_support.py
+      verdict: pass
+      score: 0.98
+      issues: 1
+        [warning] complexity.maintainability: Low maintainability index: 0.0 (threshold: 20)
+    ✓ src/proxym/dashboard/users/_api_models.py
+      verdict: pass
+      score: 1.00
     ✓ src/proxym/dashboard/tools/utils/__init__.py
       verdict: pass
       score: 1.00
@@ -1359,7 +1362,9 @@ FILES:
       score: 1.00
     ✓ examples/todo-app-ts/templates/index.ts
       verdict: pass
-      score: 1.00
+      score: 0.83
+      issues: 1
+        [warning] js.import.resolvable: Module 'commander' not found@13
     ✗ examples/todo-app-ts/templates/commands.test.ts
       verdict: review
       score: 0.67
@@ -1441,6 +1446,10 @@ FAILED:
   ✗ project/analysis.toon: Unsupported file type
   ✗ project/duplication.toon: Unsupported file type
   ✗ toon/validation.txt: Unsupported file type
+  ✗ src/proxym/dashboard/_users_git_support.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_git_support.py'
+  ✗ src/proxym/dashboard/_users_api_models.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_api_models.py'
+  ✗ src/proxym/dashboard/_users_api.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_api.py'
+  ✗ src/proxym/dashboard/_users_models.py: Error: [Errno 2] No such file or directory: 'src/proxym/dashboard/_users_models.py'
   ✗ src/proxym/dashboard/panel.jsx: Validation review
   ✗ src/proxym/dashboard/components/voice.jsx: Validation review
   ✗ src/proxym/dashboard/components/diagnostics.jsx: Validation review

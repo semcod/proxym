@@ -1,0 +1,15 @@
+.panel {
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 16px;
+    margin: 16px 0;
+}
+
+.panel-title {
+    font-size: 1.5em;
+    margin-bottom: 8px;
+}
+
+.panel-content {
+    font-size: 1em;
+}

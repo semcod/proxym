@@ -4,10 +4,10 @@
 
 - **Project**: proxy
 - **Language**: python
-- **Files**: 226
-- **Lines**: 60101
-- **Functions**: 2173
-- **Classes**: 215
+- **Files**: 227
+- **Lines**: 59921
+- **Functions**: 2154
+- **Classes**: 216
 - **Avg CC**: 4.6
 - **Critical (CC≥10)**: 219
 
@@ -98,14 +98,14 @@
 - `_context.py` — 33L, 1 methods, CC↑3
 - `__init__.py` — 24L, 0 methods, CC↑0
 
-### src/proxym/dashboard/ (20 files, 3657L, 196 functions)
+### src/proxym/dashboard/ (19 files, 3387L, 174 functions)
 
 - `panel.jsx` — 118L, 7 methods, CC↑19
 - `_environments_api.py` — 460L, 33 methods, CC↑13
 - `_system.py` — 156L, 4 methods, CC↑13
 - `_users_git_support.py` — 637L, 35 methods, CC↑13
 - `_vms.py` — 228L, 12 methods, CC↑12
-- _15 more files_
+- _14 more files_
 
 ### src/proxym/dashboard/components/ (21 files, 10178L, 699 functions)
 
@@ -182,9 +182,9 @@
 
 - `delete_ticket.py` — 25L, 1 methods, CC↑2
 
-### src/proxym/dashboard/tools/ (10 files, 1365L, 50 functions)
+### src/proxym/dashboard/tools/ (10 files, 1366L, 50 functions)
 
-- `_dispatch.py` — 222L, 4 methods, CC↑21
+- `_dispatch.py` — 223L, 4 methods, CC↑21
 - `_health.py` — 217L, 6 methods, CC↑21
 - `HealthCheckerRefactored.py` — 257L, 15 methods, CC↑12
 - `_autofix.py` — 243L, 5 methods, CC↑12
@@ -196,6 +196,11 @@
 - `_aider_install_fix.py` — 31L, 1 methods, CC↑4
 - `start_executor.py` — 24L, 3 methods, CC↑3
 - `__init__.py` — 1L, 0 methods, CC↑0
+
+### src/proxym/dashboard/users/ (2 files, 89L, 3 functions)
+
+- `_permissions.py` — 29L, 2 methods, CC↑6
+- `_models.py` — 60L, 1 methods, CC↑1
 
 ### src/proxym/dashboard/utils/ (6 files, 88L, 18 functions)
 
