@@ -1,10 +1,10 @@
-# vallm batch | 489f | 328✓ 161✗
+# vallm batch | 503f | 339✓ 164✗
 
 SUMMARY:
-  total: 489
-  passed: 328
-  failed: 161
-  success: 67.1%
+  total: 503
+  passed: 339
+  failed: 164
+  success: 67.4%
 
 FILES:
   [json]
@@ -28,6 +28,15 @@ FILES:
       verdict: pass
       score: 1.00
     ✓ project/project.yaml
+      verdict: pass
+      score: 1.00
+    ✓ project/map.toon.yaml
+      verdict: pass
+      score: 1.00
+    ✓ project/evolution.toon.yaml
+      verdict: pass
+      score: 1.00
+    ✓ project/analysis.toon.yaml
       verdict: pass
       score: 1.00
     ✓ src/proxym/cli/dsl.yaml
@@ -122,7 +131,10 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 10.4 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 9.7 (threshold: 20)
+    ✓ tests/test_nlp_e2e.py
+      verdict: pass
+      score: 1.00
     ✓ tests/test_diag_roo.py
       verdict: pass
       score: 1.00
@@ -142,7 +154,7 @@ FILES:
       verdict: pass
       score: 0.98
       issues: 1
-        [warning] complexity.maintainability: Low maintainability index: 16.3 (threshold: 20)
+        [warning] complexity.maintainability: Low maintainability index: 15.9 (threshold: 20)
     ✓ tests/test_dsl.py
       verdict: pass
       score: 1.00
@@ -510,14 +522,15 @@ FILES:
     ✓ src/proxym/cli/chat.py
       verdict: pass
       score: 0.87
-      issues: 7
-        [warning] complexity.cyclomatic: _ask_proxym_llm has cyclomatic complexity 17 (max: 15)@197
-        [warning] complexity.cyclomatic: _generate_cli_command has cyclomatic complexity 17 (max: 15)@278
-        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 20 (max: 15)@551
-        [warning] complexity.lizard_cc: _ask_proxym_llm: CC=17 exceeds limit 15@197
-        [warning] complexity.lizard_cc: _generate_cli_command: CC=17 exceeds limit 15@278
-        [warning] complexity.lizard_length: _generate_cli_command: 125 lines exceeds limit 100@278
-        [warning] complexity.lizard_cc: cmd_chat: CC=20 exceeds limit 15@551
+      issues: 8
+        [warning] complexity.cyclomatic: _ask_proxym_llm has cyclomatic complexity 17 (max: 15)@198
+        [warning] complexity.cyclomatic: _generate_cli_command has cyclomatic complexity 50 (max: 15)@279
+        [warning] complexity.cyclomatic: cmd_chat has cyclomatic complexity 22 (max: 15)@809
+        [warning] complexity.maintainability: Low maintainability index: 12.8 (threshold: 20)
+        [warning] complexity.lizard_cc: _ask_proxym_llm: CC=17 exceeds limit 15@198
+        [warning] complexity.lizard_cc: _generate_cli_command: CC=50 exceeds limit 15@279
+        [warning] complexity.lizard_length: _generate_cli_command: 358 lines exceeds limit 100@279
+        [warning] complexity.lizard_cc: cmd_chat: CC=22 exceeds limit 15@809
     ✓ src/proxym/cli/_client.py
       verdict: pass
       score: 1.00
@@ -987,6 +1000,9 @@ FILES:
     ✓ examples/orchestrator-test/test_orchestrator.py
       verdict: pass
       score: 1.00
+    ✓ examples/multi-project-nlp/benchmark.py
+      verdict: pass
+      score: 1.00
     ✗ examples/multi-project/src/calculator/src/test_calculator.py
       verdict: fail
       score: 0.79
@@ -1064,7 +1080,25 @@ FILES:
     ✓ examples/orchestrator-test/run.sh
       verdict: pass
       score: 1.00
+    ✓ examples/orchestrator-test/test_complete.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/orchestrator-test/test_cli.sh
+      verdict: pass
+      score: 1.00
     ✓ examples/multi-project/run.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/multi-project-nlp/run.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/multi-project-nlp/test_nlp_commands.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/multi-project-nlp/quick_test.sh
+      verdict: pass
+      score: 1.00
+    ✓ examples/multi-project-nlp/test_nlp_comprehensive.sh
       verdict: pass
       score: 1.00
     ✓ examples/todo-app-ts/run.sh
@@ -1720,6 +1754,9 @@ FAILED:
   ✗ services/vscode/Dockerfile: Unsupported file type
   ✗ examples/chat-nlp-test/README.md: Unsupported file type
   ✗ examples/multi-project/README.md: Unsupported file type
+  ✗ examples/multi-project-nlp/NLP_TEST_REPORT.md: Unsupported file type
+  ✗ examples/multi-project-nlp/nlp_comprehensive_report.md: Unsupported file type
+  ✗ examples/multi-project-nlp/README.md: Unsupported file type
   ✗ examples/todo-app-ts/spec.md: Unsupported file type
   ✗ examples/todo-app-ts/README.md: Unsupported file type
   ✗ examples/simple-3-tickets/README.md: Unsupported file type

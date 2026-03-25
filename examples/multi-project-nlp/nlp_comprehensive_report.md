@@ -1,6 +1,6 @@
 # Comprehensive NLP Test Report
 
-**Date:** Wed Mar 25 15:39:27 CET 2026
+**Date:** Wed Mar 25 17:17:39 CET 2026
 **Duration:** ~106 seconds
 
 ## Summary
@@ -35,49 +35,43 @@
 ## Performance
 
 ### Slow Commands (>500ms)
-- status query: 745ms
-- vms list: 1722ms
-- tickets list: 613ms
-- board view: 659ms
-- sprints list: 639ms
-- projects list: 1457ms
-- models list: 739ms
-- providers list: 623ms
-- logs view: 622ms
-- costs view: 1117ms
-- diagnose: 1092ms
-- tools list: 801ms
-- jobs list: 770ms
-- queue view: 1875ms
-- create simple ticket: 551ms
-- create priority ticket: 606ms
-- create ticket in project: 557ms
-- dispatch ticket: 550ms
-- analyze ticket: 1552ms
-- utwórz ticket: 618ms
-- utwórz w projekcie: 574ms
-- create sprint: 545ms
-- start sprint: 559ms
-- close sprint: 571ms
-- add ticket to sprint: 538ms
-- utwórz sprint: 589ms
-- add project with tool: 600ms
-- remove project: 511ms
-- zarejestruj projekt: 515ms
-- start VM: 755ms
-- stop VM: 644ms
-- restart VM: 566ms
-- delete VM: 562ms
-- snapshot VM: 532ms
-- restore VM: 610ms
-- switch project: 552ms
-- stwórz VM: 596ms
-- dispatch all tickets: 613ms
-- run task: 1115ms
-- only spaces: 635ms
-- special chars: 540ms
-- very long task: 1558ms
-- multiple spaces: 605ms
+- status query: 1081ms
+- vms list: 681ms
+- tickets list: 725ms
+- board view: 705ms
+- sprints list: 748ms
+- projects list: 667ms
+- models list: 623ms
+- providers list: 710ms
+- logs view: 662ms
+- costs view: 639ms
+- diagnose: 818ms
+- tools list: 880ms
+- jobs list: 865ms
+- queue view: 772ms
+- create typed ticket: 529ms
+- create priority ticket: 541ms
+- create full ticket: 517ms
+- create ticket in project: 655ms
+- dispatch ticket: 560ms
+- assign ticket: 827ms
+- close ticket: 557ms
+- analyze ticket: 622ms
+- utwórz ticket: 541ms
+- register project: 529ms
+- add project with tool: 525ms
+- remove project: 643ms
+- snapshot VM: 572ms
+- restore VM: 653ms
+- switch project: 643ms
+- stwórz VM: 641ms
+- run task: 639ms
+- empty prompt: 572ms
+- only spaces: 793ms
+- special chars: 728ms
+- very long task: 871ms
+- unicode text: 901ms
+- multiple spaces: 667ms
 
 ## Failures
 
