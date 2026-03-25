@@ -9,7 +9,6 @@ import structlog
 
 from proxym.dashboard.tools._helpers import _job_snapshot
 from proxym.dashboard.tickets import JobExecution, Ticket, TicketManager, TicketStatus
-from proxym.tools.executor import JobStatus, ToolExecutor
 
 logger = structlog.get_logger()
 
@@ -95,7 +94,8 @@ def build_ticket_export_rows(
     return rows
 
 
-def _ticket_has_active_job(ticket_id: str, tool_executor_get: Callable[[], ToolExecutor]) -> bool:
+def _ticket_has_active_job(ticket_id: str, tool_executor_get: Callable[[], Any]) -> bool:
+    from proxym.tools.executor import JobStatus
     active_statuses = {JobStatus.QUEUED, JobStatus.RUNNING}
     return any(
         job.status in active_statuses for job in tool_executor_get().get_jobs_for_ticket(ticket_id)
@@ -111,10 +111,11 @@ async def enqueue_ticket_job(
     instance: str = "",
     project_dir: str = "",
     ticket_store: TicketManager,
-    tool_executor_get: Callable[[], ToolExecutor],
+    tool_executor_get: Callable[[], Any],
     get_tool_environment_snapshot: Callable[[str], dict[str, object] | None],
     default_project_dir: Callable[[str | None], str],
 ) -> tuple[Any, JobExecution]:
+    from proxym.tools.executor import ToolExecutor
     environment_snapshot = _prepare_environment_snapshot(
         tool_def,
         instance,
@@ -147,10 +148,11 @@ async def maybe_auto_dispatch_ticket(
     *,
     ticket_store: TicketManager,
     tool_registry_get: Callable[[], Any],
-    tool_executor_get: Callable[[], ToolExecutor],
+    tool_executor_get: Callable[[], Any],
     get_tool_environment_snapshot: Callable[[str], dict[str, object] | None],
     default_project_dir: Callable[[str | None], str],
 ) -> bool:
+    from proxym.tools.executor import ToolExecutor
     ticket = ticket_store.get_ticket(ticket_id)
     logger.info("auto_dispatch_check", ticket_id=ticket_id, ticket_exists=ticket is not None, status=ticket.status.value if ticket else None)
     if not ticket or ticket.status != TicketStatus.IN_PROGRESS:
