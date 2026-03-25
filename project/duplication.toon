@@ -1,12 +1,12 @@
-# redup/duplication | 4 groups | 170f 28158L | 2026-03-25
+# redup/duplication | 4 groups | 172f 28985L | 2026-03-25
 
 SUMMARY:
-  files_scanned: 170
-  total_lines:   28158
+  files_scanned: 172
+  total_lines:   28985
   dup_groups:    4
   dup_fragments: 9
   saved_lines:   38
-  scan_ms:       4582
+  scan_ms:       3924
 
 DUPLICATES[4] (ranked by impact):
   [c673958185d9634a]   STRU  validate_credentials  L=8 N=3 saved=16 sim=1.00

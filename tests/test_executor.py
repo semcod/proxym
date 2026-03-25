@@ -113,6 +113,11 @@ def executor():
     ex = ToolExecutor(max_concurrent=1)
     ToolExecutor._instance = ex
     yield ex
+    # Cleanup - reset running state without awaiting (event loop may be closed)
+    ex._running = False
+    ex._jobs = {}
+    if ex._worker_task:
+        ex._worker_task.cancel()
     ToolExecutor._instance = None
 
 

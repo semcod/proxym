@@ -159,6 +159,26 @@ def load_schema_from_file(path: Path) -> dict[str, Any]:
 
 def format_schema_for_llm(schema: dict[str, Any]) -> str:
     """Format CLI schema as string for LLM prompt."""
+    # Check if schema has error (fallback schema)
+    if schema.get("_error"):
+        return """# Proxym CLI Schema (Available Commands)
+
+## Common Commands
+
+- `proxym status` — Check server status
+- `proxym ticket list` — List all tickets
+- `proxym ticket add <description> -p <project> -t <tool>` — Create ticket
+- `proxym project list` — List projects
+- `proxym project add <path> --name <name>` — Register project
+- `proxym board` — Show kanban board
+- `proxym vm list` — List VMs
+- `proxym tools list` — List available tools
+- `proxym sprint list` — List sprints
+- `proxym analyze <ticket_id>` — Analyze ticket
+- `proxym q` — Show job queue
+- `proxym jobs` — Show job history
+"""
+
     lines = [
         "# Proxym CLI Schema",
         "",
@@ -221,16 +241,50 @@ def get_cli_schema(force_refresh: bool = False) -> dict[str, Any]:
         return _cli_schema_cache
 
     # Import here to avoid circular imports
-    from proxym.ctl import cli
-
-    _cli_schema_cache = generate_cli_schema(cli)
-    return _cli_schema_cache
+    try:
+        from proxym.ctl import cli
+        _cli_schema_cache = generate_cli_schema(cli)
+        return _cli_schema_cache
+    except Exception as exc:
+        # Return minimal schema if import fails
+        return {
+            "schema_version": "1.0",
+            "cli_name": "proxym",
+            "commands": [],
+            "usage_patterns": [
+                {"pattern": "proxym status", "description": "Check server status", "example": "proxym status"},
+                {"pattern": "proxym ticket list", "description": "List all tickets", "example": "proxym ticket list"},
+                {"pattern": "proxym project list", "description": "List projects", "example": "proxym project list"},
+                {"pattern": "proxym board", "description": "Show kanban board", "example": "proxym board"},
+                {"pattern": "proxym vm list", "description": "List VMs", "example": "proxym vm list"},
+                {"pattern": "proxym tools list", "description": "List tools", "example": "proxym tools list"},
+            ],
+            "_error": str(exc)
+        }
 
 
 def get_cli_schema_text() -> str:
     """Get CLI schema formatted as text for LLM prompts."""
-    schema = get_cli_schema()
-    return format_schema_for_llm(schema)
+    try:
+        schema = get_cli_schema()
+        return format_schema_for_llm(schema)
+    except Exception as exc:
+        # Fallback to hardcoded schema
+        return """# Proxym CLI Schema (Fallback)
+
+## Common Commands
+
+- `proxym status` — Check server status
+- `proxym ticket list` — List all tickets
+- `proxym ticket add <description> -p <project> -t <tool>` — Create ticket
+- `proxym project list` — List projects
+- `proxym project add <path> --name <name>` — Register project
+- `proxym board` — Show kanban board
+- `proxym vm list` — List VMs
+- `proxym tools list` — List available tools
+- `proxym sprint list` — List sprints
+- `proxym analyze <ticket_id>` — Analyze ticket
+"""
 
 
 if __name__ == "__main__":

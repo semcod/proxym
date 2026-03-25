@@ -119,14 +119,19 @@ def fast_test_isolation():
     """Lightweight test isolation - resets only critical state."""
     import proxym.config
     import proxym.storage
+    from proxym.tools.executor import ToolExecutor
     
     proxym.config._settings = None
     proxym.storage.DEFAULT_SQLITE_PATH = ":memory:"
+    
+    # Reset ToolExecutor to prevent job execution in tests
+    ToolExecutor._instance = None
     
     yield
     
     # Cleanup after test
     proxym.config._settings = None
+    ToolExecutor._instance = None
 
 
 @pytest.fixture

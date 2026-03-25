@@ -95,30 +95,26 @@ class ExternalConfigManager:
 
         return configs
 
-    def test_provider(self, provider: str, name: Optional[str] = None) -> tuple[bool, str]:
+    async def test_provider(self, provider: str, name: Optional[str] = None) -> tuple[bool, str]:
         """Test provider credentials by making a simple API call."""
         config = self.get_provider(provider, name)
         if not config:
             return False, f"No configuration found for {provider}:{name or 'default'}"
 
-        import asyncio
         from proxym.external.providers import get_provider
 
-        async def _test():
-            try:
-                provider_instance = get_provider(
-                    config.provider,
-                    config.api_key,
-                    config.base_url,
-                    config.email,
-                )
-                async with provider_instance:
-                    is_valid = await provider_instance.validate_credentials()
-                    return is_valid, "Credentials valid" if is_valid else "Invalid credentials"
-            except Exception as e:
-                return False, str(e)
-
-        return asyncio.run(_test())
+        try:
+            provider_instance = get_provider(
+                config.provider,
+                config.api_key,
+                config.base_url,
+                config.email,
+            )
+            async with provider_instance:
+                is_valid = await provider_instance.validate_credentials()
+                return is_valid, "Credentials valid" if is_valid else "Invalid credentials"
+        except Exception as e:
+            return False, str(e)
 
 
 # Global instance

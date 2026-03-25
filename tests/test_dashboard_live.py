@@ -5,6 +5,23 @@ import httpx
 import time
 
 
+def _is_server_available():
+    """Quick check if dashboard server is running."""
+    try:
+        with httpx.Client(base_url="http://localhost:4001", timeout=2.0) as client:
+            response = client.get("/health")
+            return response.status_code == 200
+    except Exception:
+        return False
+
+
+# Skip all tests if server not available
+pytestmark = pytest.mark.skipif(
+    not _is_server_available(),
+    reason="Dashboard server not available on localhost:4001"
+)
+
+
 class TestDashboardLive:
     """Live integration tests for dashboard."""
 

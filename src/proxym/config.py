@@ -60,7 +60,7 @@ class Settings(BaseSettings):
         alias="PROXYM_DEFAULT_MODEL",
     )
     fallback_model: str = Field(
-        "anthropic/haiku-4.5",
+        "google/gemini-2.5-flash",
         alias="PROXYM_FALLBACK_MODEL",
     )
     local_model: str = Field(
