@@ -6,10 +6,10 @@
 - **Primary Language**: python
 - **Languages**: python: 211, javascript: 85, shell: 16, typescript: 5
 - **Analysis Mode**: static
-- **Total Functions**: 2476
-- **Total Classes**: 255
+- **Total Functions**: 2480
+- **Total Classes**: 256
 - **Modules**: 317
-- **Entry Points**: 1957
+- **Entry Points**: 1958
 
 ## Architecture by Module
 
@@ -106,6 +106,10 @@ Main execution flows into the system:
 > Run all diagnostic tests and return comprehensive status.
 - **Calls**: router.get, enumerate, sum, src.proxym.api._diag_vscode.check_vscode_status, src.proxym.api._diag_proxy.check_llm_proxy, src.proxym.api._diag_roo.check_roo_cline_config, src.proxym.api._diag_vscode.check_extensions, src.proxym.api._diag_providers.check_providers_config
 
+### src.proxym.cli.chat.cmd_chat
+> Interactive chat with proxym — DSL first, LLM fallback, CLI generation.
+- **Calls**: src.proxym.config.get_settings, getattr, getattr, getattr, getattr, getattr, DSLParser, src.proxym.cli.chat._init_voice
+
 ### src.proxym.cli._groups.multi_ctl.compare_cmd
 > A/B test: send same task to multiple tools and compare results.
 
@@ -116,10 +120,6 @@ Examples:
 
 ### src.proxym.dashboard.components.tickets.TicketsPanel
 - **Calls**: src.proxym.dashboard.components.tickets.useTickets, src.proxym.dashboard.components.tickets.useState, src.proxym.dashboard.components.tickets.Set, src.proxym.dashboard.components.tickets.useCallback, src.proxym.dashboard.components.tickets.setSelectedTicketDetails, src.proxym.dashboard.components.tickets.setSelectedTicketError, src.proxym.dashboard.components.tickets.setSelectedTicketLoading, src.proxym.dashboard.components.tickets.get
-
-### src.proxym.cli.chat.cmd_chat
-> Interactive chat with proxym — DSL first, LLM fallback, CLI generation.
-- **Calls**: src.proxym.config.get_settings, getattr, getattr, getattr, getattr, getattr, DSLParser, src.proxym.cli.chat._init_voice
 
 ### src.proxym.cli._groups.multi_ctl.batch_cmd
 > Execute multiple tasks from a YAML file.
@@ -202,14 +202,14 @@ job count, success rate, and
 > Compare current files against last-sent snapshots, return delta.
 - **Calls**: self.scan, self._classify_changes, max, self._build_diff_text, self._estimate_tokens, logger.info, DeltaPayload, self._make_full_payload
 
-### src.proxym.main.lifespan
-- **Calls**: src.proxym.config.get_settings, bool, settings.available_providers, logger.info, _env_keys.items, ToolExecutor.get, tool_executor.start, ToolStartupOrchestrator
-
 ### src.proxym.dashboard.components.voice.VoiceChat
 - **Calls**: src.proxym.dashboard.components.voice.setVoiceCredentials, src.proxym.dashboard.components.voice.useState, src.proxym.dashboard.components.voice.useRef, src.proxym.dashboard.components.voice.setHistory, src.proxym.dashboard.components.voice.slice, src.proxym.dashboard.components.voice.setState, src.proxym.dashboard.components.voice._speakTTS, src.proxym.dashboard.components.voice.trim
 
 ### src.proxym.dashboard.components.projects.ProjectFormUnified
 - **Calls**: src.proxym.dashboard.components.projects.useState, src.proxym.dashboard.components.projects.changes, src.proxym.dashboard.components.projects.useEffect, src.proxym.dashboard.components.projects.setMode, src.proxym.dashboard.components.projects.map, src.proxym.dashboard.components.projects.filter, src.proxym.dashboard.components.projects.setName, src.proxym.dashboard.components.projects.setDescription
+
+### src.proxym.main.lifespan
+- **Calls**: src.proxym.config.get_settings, bool, settings.available_providers, logger.info, _env_keys.items, ToolExecutor.get, tool_executor.start, ToolStartupOrchestrator
 
 ### src.proxym.accounts.AccountManager._load
 - **Calls**: src.proxym.storage.is_sqlite_database, json.loads, logger.info, self.config_path.exists, data.values, logger.info, json.loads, logger.info
@@ -259,22 +259,22 @@ run_all_tests [src.proxym.api.diagnostics]
           └─ →> get_singleton
 ```
 
-### Flow 2: compare_cmd
-```
-compare_cmd [src.proxym.cli._groups.multi_ctl]
-```
-
-### Flow 3: TicketsPanel
-```
-TicketsPanel [src.proxym.dashboard.components.tickets]
-  └─> useTickets
-```
-
-### Flow 4: cmd_chat
+### Flow 2: cmd_chat
 ```
 cmd_chat [src.proxym.cli.chat]
   └─ →> get_settings
       └─ →> get_singleton
+```
+
+### Flow 3: compare_cmd
+```
+compare_cmd [src.proxym.cli._groups.multi_ctl]
+```
+
+### Flow 4: TicketsPanel
+```
+TicketsPanel [src.proxym.dashboard.components.tickets]
+  └─> useTickets
 ```
 
 ### Flow 5: batch_cmd
@@ -413,18 +413,18 @@ The store keeps events in memory and opti
 - **Methods**: 11
 - **Key Methods**: src.proxym.domain.events.EventStore.__init__, src.proxym.domain.events.EventStore.append, src.proxym.domain.events.EventStore.subscribe, src.proxym.domain.events.EventStore.events_for, src.proxym.domain.events.EventStore.all_events, src.proxym.domain.events.EventStore.get_events, src.proxym.domain.events.EventStore.mark_processed, src.proxym.domain.events.EventStore._processed_marker, src.proxym.domain.events.EventStore.count, src.proxym.domain.events.EventStore._persist_event
 
+### src.proxym.external.providers.BaseExternalProvider
+> Base class for external provider integrations.
+- **Methods**: 11
+- **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
+- **Inherits**: ABC
+
 ### src.proxym.router.strategy.CostLedger
 > In-memory cost ledger with Redis persistence.
 
 Tracks spend per day and month.  Call ``record()`` af
 - **Methods**: 11
 - **Key Methods**: src.proxym.router.strategy.CostLedger.__init__, src.proxym.router.strategy.CostLedger._connect_redis, src.proxym.router.strategy.CostLedger._redis_day_key, src.proxym.router.strategy.CostLedger._redis_month_key, src.proxym.router.strategy.CostLedger._load_from_redis, src.proxym.router.strategy.CostLedger._save_to_redis, src.proxym.router.strategy.CostLedger._rotate_keys, src.proxym.router.strategy.CostLedger.can_spend, src.proxym.router.strategy.CostLedger.record, src.proxym.router.strategy.CostLedger.daily_remaining
-
-### src.proxym.external.providers.BaseExternalProvider
-> Base class for external provider integrations.
-- **Methods**: 11
-- **Key Methods**: src.proxym.external.providers.BaseExternalProvider.__init__, src.proxym.external.providers.BaseExternalProvider.__aenter__, src.proxym.external.providers.BaseExternalProvider.__aexit__, src.proxym.external.providers.BaseExternalProvider._get_headers, src.proxym.external.providers.BaseExternalProvider.get_name, src.proxym.external.providers.BaseExternalProvider.validate_credentials, src.proxym.external.providers.BaseExternalProvider.list_projects, src.proxym.external.providers.BaseExternalProvider.create_project, src.proxym.external.providers.BaseExternalProvider.create_issue, src.proxym.external.providers.BaseExternalProvider.update_issue_status
-- **Inherits**: ABC
 
 ## Data Transformation Functions
 
@@ -477,13 +477,9 @@ If interactive=True, prompts user to fix issues.
 
 - **Output to**: ConfigValidator, validator.validate, validator.print_report, sys.stdin.isatty, src.proxym.cli.config_validate.prompt_user_for_fix
 
-### src.proxym.cli.chat._format_result
-> Format API response for human-readable chat output.
-- **Output to**: _FORMATTERS.get, json.dumps, fmt
-
-### src.proxym.cli.chat._process_input
-> Route text through DSL or LLM and return formatted response.
-- **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
+### src.proxym.cli.tts.TTSEngine._validate
+> Check that the chosen backend is available.
+- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
 
 ### src.proxym.cli.dsl.DSLParser.parse
 > Try to match *text* against DSL patterns.
@@ -491,9 +487,13 @@ If interactive=True, prompts user to fix issues.
 Returns ``None`` if no pattern matches — caller should fo
 - **Output to**: text.strip, regex.fullmatch, regex.match, spec.get, None.items
 
-### src.proxym.cli.tts.TTSEngine._validate
-> Check that the chosen backend is available.
-- **Output to**: shutil.which, logger.warning, shutil.which, logger.warning
+### src.proxym.cli.chat._format_result
+> Format API response for human-readable chat output.
+- **Output to**: _FORMATTERS.get, json.dumps, fmt
+
+### src.proxym.cli.chat._process_input
+> Route text through DSL or LLM and return formatted response.
+- **Output to**: dsl.parse, src.proxym.cli.chat._ask_proxym_llm, dsl.execute, src.proxym.cli.chat._format_result
 
 ### src.proxym.mcp.client.MCPClient._parse_response
 > Parse a successful JSON-RPC response into MCPToolResult.
@@ -528,12 +528,11 @@ Returns ``None`` if no pattern matches — caller should fo
 Runs the requested validators in seq
 - **Output to**: router.post, src.proxym.mcp._tools_vallm._try_import_vallm, src.proxym.mcp._tools_vallm._make_proposal, src.proxym.mcp._tools_vallm._get_validator_map, src.proxym.mcp._tools_vallm._emit_validation_event
 
-### src.proxym.api.completions._format_response
-> Format completion response with metadata.
-- **Output to**: src.proxym.api.completions._usage_tokens, ledger.record, src.proxym.api.completions._response_to_dict, JSONResponse, src.proxym.api.completions._resolve_model
-
 ### src.proxym.external.providers.BaseExternalProvider.validate_credentials
 > Validate that the API key works.
+
+### src.proxym.external.providers.GitHubProvider.validate_credentials
+- **Output to**: RuntimeError, self._client.get
 
 ## Behavioral Patterns
 
@@ -582,10 +581,10 @@ Runs the requested validators in seq
 Functions exposed as public API (no underscore prefix):
 
 - `src.proxym.api.diagnostics.run_all_tests` - 111 calls
+- `src.proxym.cli.chat.cmd_chat` - 69 calls
 - `src.proxym.cli.tickets.cmd_ticket_analyze` - 65 calls
 - `src.proxym.cli._groups.multi_ctl.compare_cmd` - 57 calls
 - `src.proxym.dashboard.components.tickets.TicketsPanel` - 56 calls
-- `src.proxym.cli.chat.cmd_chat` - 55 calls
 - `src.proxym.cli._groups.multi_ctl.batch_cmd` - 52 calls
 - `src.proxym.cli._groups.tools_ctl.tools_dispatch` - 51 calls
 - `src.proxym.dashboard.hooks.useDashboardData.useDashboardData` - 50 calls
@@ -603,9 +602,9 @@ Functions exposed as public API (no underscore prefix):
 - `src.proxym.cli._groups.tickets_ctl.ticket_list` - 34 calls
 - `examples.multi-project-nlp.benchmark.main` - 32 calls
 - `src.proxym.cache.DeltaBuffer.compute_delta` - 31 calls
-- `src.proxym.main.lifespan` - 31 calls
 - `src.proxym.dashboard.components.voice.VoiceChat` - 31 calls
 - `src.proxym.dashboard.components.projects.ProjectFormUnified` - 31 calls
+- `src.proxym.main.lifespan` - 31 calls
 - `src.proxym.api._diag_agent.check_agent_setup` - 30 calls
 - `src.proxym.dashboard.components.diagnostics.DiagnosticsPanel` - 30 calls
 - `scripts.seed_sprint8.main` - 29 calls
@@ -619,8 +618,8 @@ Functions exposed as public API (no underscore prefix):
 - `src.proxym.dashboard.components.integrations.useWebhookIntegrations` - 27 calls
 - `src.proxym.dashboard.components.tools.ToolHealthPanelRefactored.ToolHealthPanelRefactored` - 27 calls
 - `src.proxym.ctl.retry_cmd` - 26 calls
-- `src.proxym.cli._groups.tickets_ctl.ticket_add` - 26 calls
 - `src.proxym.tools.adapters._base.BaseAdapter.run` - 26 calls
+- `src.proxym.cli._groups.tickets_ctl.ticket_add` - 26 calls
 
 ## System Interactions
 
@@ -633,6 +632,8 @@ graph TD
     run_all_tests --> sum
     run_all_tests --> check_vscode_status
     run_all_tests --> check_llm_proxy
+    cmd_chat --> get_settings
+    cmd_chat --> getattr
     compare_cmd --> command
     compare_cmd --> argument
     compare_cmd --> option
@@ -641,8 +642,6 @@ graph TD
     TicketsPanel --> Set
     TicketsPanel --> useCallback
     TicketsPanel --> setSelectedTicketDet
-    cmd_chat --> get_settings
-    cmd_chat --> getattr
     batch_cmd --> command
     batch_cmd --> argument
     batch_cmd --> option
