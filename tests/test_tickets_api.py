@@ -30,15 +30,12 @@ AUTH = {"Authorization": "Bearer sk-test-tickets"}
 
 @pytest.fixture(autouse=True)
 def _reset_ticket_state():
-    """Reset ticket manager and tool executor between tests."""
+    """Reset ticket manager between tests."""
     import proxym.dashboard._tickets_api as tickets_mod
     from proxym.dashboard.tickets import TicketManager
-    from proxym.tools.executor import ToolExecutor
     tickets_mod._ticket_mgr = TicketManager()  # in-memory, no persistence
-    ToolExecutor._instance = None  # Reset executor to prevent job execution
     yield
     tickets_mod._ticket_mgr = None
-    ToolExecutor._instance = None
 
 
 @pytest.fixture
@@ -205,27 +202,7 @@ class TestTicketAPI:
 # ── Tool Assignment via API ───────────────────────────────────
 
 class TestToolAssignmentAPI:
-    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
-    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
-    def test_assign_tool(self, mock_registry_get, mock_executor_get, client):
-        # Setup mocks
-        from types import SimpleNamespace
-        tool = SimpleNamespace(name="aider")
-        registry = MagicMock()
-        registry.get_tool.return_value = tool
-        mock_registry_get.return_value = registry
-        
-        executor = MagicMock()
-        executor.start = MagicMock()
-        executor.enqueue.return_value = SimpleNamespace(
-            id="job-123",
-            status="queued",
-            tool="aider",
-            ticket_id="TKT-test"
-        )
-        executor.get_jobs_for_ticket.return_value = []
-        mock_executor_get.return_value = executor
-        
+    def test_assign_tool(self, client):
         create_r = client.post("/dashboard/tickets", json={"title": "Assign me"})
         ticket_id = create_r.json()["id"]
 
@@ -264,27 +241,7 @@ class TestToolAssignmentAPI:
         assert r.status_code == 200
         assert r.json()["ticket"]["assigned_tool"]["tool"] == "vscode"
 
-    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
-    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
-    def test_assign_claude_code(self, mock_registry_get, mock_executor_get, client):
-        # Setup mocks
-        from types import SimpleNamespace
-        tool = SimpleNamespace(name="claude-code")
-        registry = MagicMock()
-        registry.get_tool.return_value = tool
-        mock_registry_get.return_value = registry
-        
-        executor = MagicMock()
-        executor.start = MagicMock()
-        executor.enqueue.return_value = SimpleNamespace(
-            id="job-claude-123",
-            status="queued",
-            tool="claude-code",
-            ticket_id="TKT-test"
-        )
-        executor.get_jobs_for_ticket.return_value = []
-        mock_executor_get.return_value = executor
-        
+    def test_assign_claude_code(self, client):
         create_r = client.post("/dashboard/tickets", json={"title": "Claude Code task"})
         ticket_id = create_r.json()["id"]
 
@@ -529,30 +486,8 @@ class TestSprintAPI:
 class TestMultiToolWorkflowAPI:
     """End-to-end API tests simulating multi-tool collaboration."""
 
-    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
-    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
-    def test_full_workflow_aider_and_vscode(self, mock_registry_get, mock_executor_get, client):
+    def test_full_workflow_aider_and_vscode(self, client):
         """Sprint with tasks assigned to aider and vscode."""
-        # Setup mocks
-        from types import SimpleNamespace
-        
-        def get_tool(name):
-            return SimpleNamespace(name=name)
-        
-        registry = MagicMock()
-        registry.get_tool = get_tool
-        mock_registry_get.return_value = registry
-        
-        executor = MagicMock()
-        executor.start = MagicMock()
-        executor.enqueue.return_value = SimpleNamespace(
-            id="job-workflow-123",
-            status="queued",
-            tool="aider",
-            ticket_id="TKT-test"
-        )
-        executor.get_jobs_for_ticket.return_value = []
-        mock_executor_get.return_value = executor
         # Create sprint
         sprint_r = client.post("/dashboard/sprints", json={
             "name": "Auth Sprint",
@@ -600,30 +535,8 @@ class TestMultiToolWorkflowAPI:
         final = client.get(f"/dashboard/sprints/{sprint_id}").json()
         assert final["status"] == "completed"
 
-    @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
-    @patch("proxym.dashboard._tickets_api.ToolRegistry.get")
-    def test_claude_code_picks_up_ticket(self, mock_registry_get, mock_executor_get, client):
+    def test_claude_code_picks_up_ticket(self, client):
         """Simulate claude-code reading a ticket and completing it."""
-        # Setup mocks
-        from types import SimpleNamespace
-        
-        def get_tool(name):
-            return SimpleNamespace(name=name)
-        
-        registry = MagicMock()
-        registry.get_tool = get_tool
-        mock_registry_get.return_value = registry
-        
-        executor = MagicMock()
-        executor.start = MagicMock()
-        executor.enqueue.return_value = SimpleNamespace(
-            id="job-claude-456",
-            status="queued",
-            tool="claude-code",
-            ticket_id="TKT-test"
-        )
-        executor.get_jobs_for_ticket.return_value = []
-        mock_executor_get.return_value = executor
         t = client.post("/dashboard/tickets", json={
             "title": "Implement API pagination",
             "description": "Add limit/offset to all list endpoints",

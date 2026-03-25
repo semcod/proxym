@@ -148,7 +148,6 @@ class TestCQRSBus:
         projects = r.json()
         assert isinstance(projects, list)
 
-    @pytest.mark.slow
     def test_list_projects_seeds_active_workspace(self, client, monkeypatch, tmp_path):
         """GET /dashboard/projects should include the active workspace even when registry is empty."""
         from proxym.dashboard import _projects_api as projects_api

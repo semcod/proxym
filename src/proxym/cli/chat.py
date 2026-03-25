@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import re
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -22,6 +23,7 @@ import httpx
 import structlog
 
 from proxym.cli.dsl import DSLParser
+from proxym.cli.config_validate import validate_before_llm, ConfigValidator
 from proxym.config import get_settings
 
 _ANSI_RE = re.compile(r"\033\[[0-9;]*m")
@@ -267,8 +269,35 @@ def _ask_proxym_llm(text: str, proxy_url: str, api_key: str, interactive: bool =
             return choices[0].get("message", {}).get("content", "(no response)")
         return json.dumps(data, indent=2, ensure_ascii=False)
 
-    except httpx.ConnectError:
-        return "\033[31m✗ Cannot connect to proxym server\033[0m"
+    except httpx.ConnectError as exc:
+        # Detailed diagnostics for connection errors
+        error_msg = str(exc)
+        if "[Errno 111]" in error_msg or "Connection refused" in error_msg:
+            return (
+                "\033[31m✗ Cannot connect to proxym server\033[0m\n"
+                "\n\033[1mDiagnosis:\033[0m Connection refused (port not open)\n"
+                "\n\033[1mPossible causes:\033[0m\n"
+                "  • Proxym server is not running\n"
+                "  • Wrong port in AI_PROXY_URL (check .env)\n"
+                "  • Server crashed or restarting\n"
+                "\n\033[1mFix:\033[0m\n"
+                "  1. Start server: proxym serve\n"
+                "  2. Check port: grep AI_PROXY_URL .env\n"
+                "  3. Check status: proxym status\n"
+            )
+        elif "[Errno -2]" in error_msg or "Name or service not known" in error_msg:
+            return (
+                "\033[31m✗ Cannot connect to proxym server\033[0m\n"
+                "\n\033[1mDiagnosis:\033[0m DNS resolution failed\n"
+                "\n\033[1mPossible causes:\033[0m\n"
+                "  • Invalid hostname in AI_PROXY_URL\n"
+                "  • Network connectivity issues\n"
+                "\n\033[1mFix:\033[0m\n"
+                "  1. Check AI_PROXY_URL in .env\n"
+                "  2. Use 'localhost' or '127.0.0.1' for local server\n"
+            )
+        else:
+            return f"\033[31m✗ Cannot connect to proxym server: {exc}\033[0m"
     except httpx.TimeoutException:
         return "\033[33m⚠ LLM request timed out. Please try again.\033[0m"
     except Exception as exc:
@@ -708,7 +737,7 @@ def _execute_cli_command(command: str) -> tuple[bool, str]:
             command = command[7:]
 
         result = subprocess.run(
-            ["proxym"] + command.split(),
+            ["proxym"] + shlex.split(command),
             capture_output=True,
             text=True,
             timeout=60
@@ -810,6 +839,15 @@ def cmd_chat(args) -> None:
     settings = get_settings()
     proxy_url = getattr(args, "proxy", settings.default_proxy_url)
     api_key = getattr(args, "key", settings.default_api_key)
+
+    # Validate configuration before using LLM features
+    if not validate_before_llm(interactive=True):
+        print("\n\033[0;31mConfiguration errors must be fixed before using chat.\033[0m")
+        print("\nQuick fix options:")
+        print("  1. proxym keys init          # Initialize API keys")
+        print("  2. proxym doctor             # Full diagnostics")
+        print("  3. Edit .env manually        # Manual configuration")
+        return
 
     # Try to load API key from config if not provided via args/env
     if not api_key or api_key == "your-api-key-here":

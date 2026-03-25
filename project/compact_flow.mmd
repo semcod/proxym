@@ -1,14 +1,17 @@
 flowchart TD
     docs_open_webui_tools["docs.open-webui-tools<br/>9 funcs"]
+    examples_multi_project_nlp["examples.multi-project-nlp<br/>4 funcs"]
     examples_todo_app_ts["examples.todo-app-ts<br/>61 funcs"]
     scripts_fix_corrupted_db["scripts.fix_corrupted_db<br/>1 funcs"]
     scripts_proxym_voice_chat["scripts.proxym-voice-chat<br/>3 funcs"]
     scripts_seed_sprint8["scripts.seed_sprint8<br/>1 funcs"]
     services_vscode["services.vscode<br/>1 funcs"]
-    src_proxym["src.proxym<br/>2237 funcs"]
-    src_proxym ==>|235| services_vscode
+    src_proxym["src.proxym<br/>2250 funcs"]
+    src_proxym ==>|250| services_vscode
     src_proxym ==>|43| examples_todo_app_ts
-    scripts_seed_sprint8 ==>|11| services_vscode
+    examples_multi_project_nlp ==>|24| services_vscode
     scripts_proxym_voice_chat ==>|11| services_vscode
+    scripts_seed_sprint8 ==>|11| services_vscode
     scripts_fix_corrupted_db ==>|10| services_vscode
+    examples_multi_project_nlp -->|1| src_proxym
     docs_open_webui_tools -->|1| src_proxym
