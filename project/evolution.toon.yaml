@@ -1,9 +1,9 @@
-# code2llm/evolution | 2399 func | 257f | 2026-03-26
+# code2llm/evolution | 2394 func | 258f | 2026-03-26
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/cli/chat.py
-      WHY: 1070L, 0 classes, max CC=61
-      EFFORT: ~4h  IMPACT: 65270
+      WHY: 1098L, 0 classes, max CC=61
+      EFFORT: ~4h  IMPACT: 66978
 
   [2] !! SPLIT           src/proxym/dashboard/users/_git_support.py
       WHY: 637L, 1 classes, max CC=13
@@ -43,15 +43,15 @@ NEXT[10] (ranked by impact):
 
 
 RISKS[3]:
-  ⚠ Splitting src/proxym/cli/chat.py may break 20 import paths
+  ⚠ Splitting src/proxym/cli/chat.py may break 21 import paths
   ⚠ Splitting src/proxym/external/providers.py may break 40 import paths
   ⚠ Splitting src/proxym/dashboard/users/_git_support.py may break 35 import paths
 
 METRICS-TARGET:
   CC̄:          4.6 → ≤3.2
   max-CC:      129 → ≤20
-  god-modules: 11 → 0
-  high-CC(≥15): 125 → ≤62
+  god-modules: 10 → 0
+  high-CC(≥15): 122 → ≤61
   hub-types:   0 → ≤0
 
 PATTERNS (language parser shared logic):

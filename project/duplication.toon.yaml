@@ -1,36 +1,36 @@
-# redup/duplication | 32 groups | 178f 31840L | 2026-03-26
+# redup/duplication | 32 groups | 179f 31409L | 2026-03-26
 
 SUMMARY:
-  files_scanned: 178
-  total_lines:   31840
+  files_scanned: 179
+  total_lines:   31409
   dup_groups:    32
   dup_fragments: 102
   saved_lines:   258
-  scan_ms:       3762
+  scan_ms:       3273
 
 DUPLICATES[32] (ranked by impact):
   [1742a273cb5b123d] ! STRU  config_group  L=3 N=19 saved=54 sim=1.00
       src/proxym/ctl.py:518-520  (config_group)
+      src/proxym/cli/_groups/planfile_ctl.py:10-12  (planfile_group)
       src/proxym/cli/_groups/context_ctl.py:11-13  (context)
       src/proxym/cli/_groups/observability_ctl.py:11-13  (obs)
-      src/proxym/cli/_groups/accounts_ctl.py:11-13  (accounts)
-      src/proxym/cli/_groups/projects_ctl.py:54-56  (project)
-      src/proxym/cli/_groups/tools_ctl.py:15-17  (tools)
       src/proxym/cli/_groups/vscode_ctl.py:12-14  (vscode)
+      src/proxym/cli/_groups/accounts_ctl.py:11-13  (accounts)
+      src/proxym/cli/_groups/browser_ctl.py:16-18  (browser)
+      src/proxym/cli/_groups/keys_ctl.py:41-43  (keys)
+      src/proxym/cli/_groups/projects_ctl.py:54-56  (project)
+      src/proxym/cli/_groups/vms_ctl.py:15-17  (vm)
       src/proxym/cli/_groups/diagnostics_ctl.py:42-44  (tests)
       src/proxym/cli/_groups/diagnostics_ctl.py:64-66  (diagnose)
-      src/proxym/cli/_groups/vms_ctl.py:15-17  (vm)
-      src/proxym/cli/_groups/browser_ctl.py:16-18  (browser)
       src/proxym/cli/_groups/tickets_ctl.py:32-34  (ticket)
       src/proxym/cli/_groups/tickets_ctl.py:280-282  (sprint)
-      src/proxym/cli/_groups/planfile_ctl.py:10-12  (planfile_group)
-      src/proxym/cli/_groups/keys_ctl.py:41-43  (keys)
+      src/proxym/cli/_groups/tools_ctl.py:15-17  (tools)
       src/proxym/cli/_groups/external_ctl.py:20-22  (external_group)
       src/proxym/cli/_groups/external_ctl.py:136-138  (external_project)
       src/proxym/cli/_groups/external_ctl.py:283-285  (external_issue)
       src/proxym/cli/_groups/external_ctl.py:495-497  (external_gitlab_shell)
   [69335d8b79983cdb]   STRU  dashboard_root  L=3 N=8 saved=21 sim=1.00
-      src/proxym/dashboard/_system.py:19-21  (dashboard_root)
+      src/proxym/dashboard/_system.py:31-33  (dashboard_root)
       src/proxym/mcp/_helpers.py:11-14  (_get_tickets)
       src/proxym/api/diagnostics.py:185-187  (test_vscode)
       src/proxym/api/diagnostics.py:197-199  (test_roo)
@@ -57,22 +57,22 @@ DUPLICATES[32] (ranked by impact):
       src/proxym/cli/utils/cmd_sessions_list.py:25-34  (cmd_sessions_list)
       src/proxym/cli/utils/cmd_sessions_list.py:37-46  (cmd_mcp_servers)
   [5836227d825139c1]   STRU  _cmd_bus  L=3 N=4 saved=9 sim=1.00
-      src/proxym/dashboard/_projects_api.py:46-48  (_cmd_bus)
-      src/proxym/dashboard/_projects_api.py:51-53  (_qry_bus)
       src/proxym/dashboard/_setup_api.py:19-21  (_cmd_bus)
       src/proxym/dashboard/_setup_api.py:24-26  (_qry_bus)
-  [87b95e40af81b899]   STRU  register_github_webhook  L=4 N=3 saved=8 sim=1.00
-      src/proxym/dashboard/webhooks.py:258-261  (register_github_webhook)
-      src/proxym/dashboard/webhooks.py:264-267  (register_gitlab_webhook)
-      src/proxym/dashboard/webhooks.py:270-273  (register_jira_webhook)
+      src/proxym/dashboard/_projects_api.py:46-48  (_cmd_bus)
+      src/proxym/dashboard/_projects_api.py:51-53  (_qry_bus)
   [037dd2c0029791f5]   STRU  delete_account  L=4 N=3 saved=8 sim=1.00
       src/proxym/dashboard/_accounts.py:80-83  (delete_account)
       src/proxym/dashboard/_vms.py:111-114  (pause_vm)
       src/proxym/dashboard/_vms.py:118-121  (resume_vm)
-  [eaac1b5d16162d8e]   STRU  vm_switch  L=4 N=3 saved=8 sim=1.00
+  [87b95e40af81b899]   STRU  register_github_webhook  L=4 N=3 saved=8 sim=1.00
+      src/proxym/dashboard/webhooks.py:258-261  (register_github_webhook)
+      src/proxym/dashboard/webhooks.py:264-267  (register_gitlab_webhook)
+      src/proxym/dashboard/webhooks.py:270-273  (register_jira_webhook)
+  [eaac1b5d16162d8e]   STRU  browser_assign  L=4 N=3 saved=8 sim=1.00
+      src/proxym/cli/_groups/browser_ctl.py:33-36  (browser_assign)
       src/proxym/cli/_groups/vms_ctl.py:85-88  (vm_switch)
       src/proxym/cli/_groups/vms_ctl.py:95-98  (vm_ssh)
-      src/proxym/cli/_groups/browser_ctl.py:33-36  (browser_assign)
   [888c2525d3679270]   STRU  ticket_assign  L=4 N=3 saved=8 sim=1.00
       src/proxym/cli/_groups/tickets_ctl.py:206-209  (ticket_assign)
       src/proxym/cli/_groups/tickets_ctl.py:309-312  (sprint_create)
@@ -102,7 +102,7 @@ DUPLICATES[32] (ranked by impact):
       src/proxym/dashboard/tickets/TicketManagerRefactored.py:255-259  (create_milestone)
       src/proxym/dashboard/tickets/_manager.py:235-238  (create_milestone)
   [5cff9e78158f289c]   STRU  get_settings  L=4 N=2 saved=4 sim=1.00
-      src/proxym/config.py:300-303  (get_settings)
+      src/proxym/config.py:308-311  (get_settings)
       src/proxym/api/_state.py:73-76  (get_session_store)
   [1799283898a81639]   STRU  delete_vm_post  L=4 N=2 saved=4 sim=1.00
       src/proxym/dashboard/_vms.py:145-148  (delete_vm_post)
@@ -166,13 +166,13 @@ REFACTOR[32] (ranked by priority):
   [7] ○ extract_function   → src/proxym/dashboard/utils/_cmd_bus.py
       WHY: 4 occurrences of 3-line block across 2 files — saves 9 lines
       FILES: src/proxym/dashboard/_projects_api.py, src/proxym/dashboard/_setup_api.py
-  [8] ○ extract_function   → src/proxym/dashboard/utils/register_github_webhook.py
-      WHY: 3 occurrences of 4-line block across 1 files — saves 8 lines
-      FILES: src/proxym/dashboard/webhooks.py
-  [9] ○ extract_function   → src/proxym/dashboard/utils/delete_account.py
+  [8] ○ extract_function   → src/proxym/dashboard/utils/delete_account.py
       WHY: 3 occurrences of 4-line block across 2 files — saves 8 lines
       FILES: src/proxym/dashboard/_accounts.py, src/proxym/dashboard/_vms.py
-  [10] ○ extract_function   → src/proxym/cli/_groups/utils/vm_switch.py
+  [9] ○ extract_function   → src/proxym/dashboard/utils/register_github_webhook.py
+      WHY: 3 occurrences of 4-line block across 1 files — saves 8 lines
+      FILES: src/proxym/dashboard/webhooks.py
+  [10] ○ extract_function   → src/proxym/cli/_groups/utils/browser_assign.py
       WHY: 3 occurrences of 4-line block across 2 files — saves 8 lines
       FILES: src/proxym/cli/_groups/browser_ctl.py, src/proxym/cli/_groups/vms_ctl.py
   [11] ○ extract_function   → src/proxym/cli/_groups/utils/ticket_assign.py
