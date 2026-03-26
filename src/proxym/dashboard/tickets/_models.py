@@ -163,6 +163,7 @@ class Ticket(BaseModel):
     comments: list[TicketComment] = Field(default_factory=list)
     estimated_hours: float = 0
     actual_hours: float = 0
+    metadata: dict[str, Any] = Field(default_factory=dict)  # Custom metadata (e.g., planfile hints)
     created_at: float = Field(default_factory=time.time)
     updated_at: float = Field(default_factory=time.time)
     completed_at: float = 0
@@ -210,6 +211,7 @@ class Ticket(BaseModel):
             "comments_count": len(self.comments),
             "estimated_hours": self.estimated_hours,
             "actual_hours": self.actual_hours,
+            "metadata": self.metadata,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "completed_at": self.completed_at,
