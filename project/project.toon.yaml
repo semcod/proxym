@@ -1,0 +1,51 @@
+# proxy | 2409 func | 259f | 68692L | python | 2026-03-26
+
+HEALTH:
+  CC̄=4.6  critical=247 (limit:10)  dup=1  cycles=0
+
+ALERTS[20]:
+  !!! cc_exceeded      TasksPanel = 129 (limit:15)
+  !!! cc_exceeded      ProjectFormUnified = 129 (limit:15)
+  !!! cc_exceeded      TicketDetailPanel = 94 (limit:15)
+  !!! cc_exceeded      TicketsPanel = 91 (limit:15)
+  !!! cc_exceeded      JobDetailsPanel = 77 (limit:15)
+  !!! cc_exceeded      HumanTaskPanel = 65 (limit:15)
+  !!! cc_exceeded      _generate_cli_command = 61 (limit:15)
+  !!! cc_exceeded      EnvironmentsPanel = 59 (limit:15)
+  !!! high_fan_out     TicketsPanel = 56 (limit:10)
+  !!! cc_exceeded      TicketsPanelRefactored = 55 (limit:15)
+
+MODULES[300] (top by size):
+  M[src/proxym/dashboard/components/tasks.jsx] 1697L C:0 F:110 CC↑129 D:0 (javascript)
+  M[src/proxym/dashboard/components/tickets.jsx] 1500L C:0 F:94 CC↑94 D:0 (javascript)
+  M[src/proxym/dashboard/components/projects.jsx] 1138L C:0 F:74 CC↑129 D:0 (javascript)
+  M[src/proxym/cli/chat.py] 1070L C:0 F:20 CC↑61 D:0 (python)
+  M[src/proxym/dashboard/components/integrations.jsx] 983L C:0 F:48 CC↑33 D:0 (javascript)
+  M[htmlcov/coverage_html_cb_dd2e7eb5.js] 735L C:0 F:65 CC↑21 D:0 (javascript)
+  M[src/proxym/dashboard/components/setup.jsx] 649L C:0 F:33 CC↑36 D:0 (javascript)
+  M[src/proxym/external/providers.py] 649L C:6 F:40 CC↑7 D:0 (python)
+  M[src/proxym/dashboard/users/_git_support.py] 637L C:1 F:35 CC↑13 D:0 (python)
+  M[src/proxym/dashboard/components/environments.jsx] 611L C:0 F:30 CC↑59 D:0 (javascript)
+  M[src/proxym/cli/_groups/external_ctl.py] 594L C:0 F:16 CC↑12 D:0 (python)
+  M[src/proxym/cli/dsl.py] 569L C:2 F:8 CC↑10 D:0 (python)
+  M[src/proxym/cli/_groups/diagnostics_ctl.py] 565L C:1 F:19 CC↑17 D:0 (python)
+  M[src/proxym/ctl.py] 563L C:0 F:25 CC↑16 D:10 (python)
+  M[src/proxym/providers/__init__.py] 561L C:3 F:9 CC↑25 D:2 (python)
+  LANGS: python:206/javascript:85/shell:8/typescript:1
+
+HOTSPOTS[10]:
+  ★ TicketsPanel fan=56  // Orchestrates 56 calls
+  ★ useDashboardData fan=50  // Orchestrates 50 calls
+  ★ TasksPanel fan=46  // Orchestrates 46 calls
+  ★ EnvironmentsPanel fan=42  // Orchestrates 42 calls
+  ★ SetupPanel fan=36  // Orchestrates 36 calls
+
+REFACTOR[15]:
+  [1] H/L Split Settings.get_best_available_model (CC=25 → target CC<10)
+  [2] H/L Split _generate_cli_command (CC=61 → target CC<10)
+  [3] H/L Split cmd_chat (CC=31 → target CC<10)
+  [4] H/L Split filter_models (CC=25 → target CC<10)
+  [5] H/L Split enrich_project (CC=28 → target CC<10)
+
+EVOLUTION:
+  2026-03-26 CC̄=4.6 crit=247 68692L // Automated analysis
