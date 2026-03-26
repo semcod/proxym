@@ -194,16 +194,24 @@ class Settings(BaseSettings):
         
         Priority:
         1. User-defined alias from .env (if exists)
-        2. Configured provider with working API key
-        3. Local Ollama model
-        4. Default fallback model
+        2. llx model selection
+        3. Default fallback model
         """
         # Get user preference
         user_alias = getattr(self, f"alias_{preferred_alias}", "")
         if user_alias:
             return user_alias
+        
+        # Use llx for model selection
+        try:
+            from proxym.providers._bridge import get_best_available_model as llx_get_best
+            return llx_get_best(preferred_alias)
+        except Exception:
+            # Fallback to default
+            return "claude-sonnet-4-20250514"
             
         # Fallback to configured providers based on availability and key validation
+        # (This code is kept for backward compatibility but llx should handle model selection)
         if self.anthropic_api_key and self.validate_api_key("anthropic", self.anthropic_api_key):
             if preferred_alias == "cheap":
                 return self.anthropic_cheap_model

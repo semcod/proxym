@@ -44,29 +44,40 @@ async def routing_test():
     """
     settings = get_settings()
 
-    from proxym.providers import MODELS
+    from proxym.providers import filter_models
     providers = settings.available_providers()
     routing: dict[str, Any] = {}
-    for model_id, spec in MODELS.items():
-        has_key = spec.provider in providers if spec.provider not in ("unknown", "ollama") else spec.provider == "ollama"
-        status = "ok" if has_key else "no_key"
-        entry: dict[str, Any] = {
-            "model_id": model_id,
-            "model": spec.litellm_model,
-            "provider": spec.provider,
-            "display_name": spec.display_name,
-            "params_b": spec.params_b,
-            "is_local": spec.is_local,
-            "is_free": spec.is_free,
-            "input_cost": spec.input_cost,
-            "output_cost": spec.output_cost,
-            "status": status,
-        }
-
-        if spec.is_local and spec.litellm_model.startswith("ollama/"):
-            entry["ollama_base_url"] = settings.ollama_base_url
-            entry["ollama_model"] = spec.litellm_model.split("/", 1)[1]
-        routing[model_id] = entry
+    
+    # Get models from llx
+    try:
+        from proxym.providers._bridge import LLX_AVAILABLE
+        if LLX_AVAILABLE:
+            all_models = filter_models()
+            for model in all_models:
+                model_id = model["model_id"]
+                provider = model["provider"]
+                has_key = provider in providers if provider not in ("unknown", "ollama") else provider == "ollama"
+                status = "ok" if has_key else "no_key"
+                entry: dict[str, Any] = {
+                    "model_id": model_id,
+                    "model": model_id,
+                    "provider": provider,
+                    "display_name": model_id,
+                    "params_b": 0,  # llx handles this internally
+                    "is_local": provider == "ollama",
+                    "is_free": False,  # llx handles this internally
+                    "input_cost": 0,  # llx handles this internally
+                    "output_cost": 0,  # llx handles this internally
+                    "status": status,
+                }
+                
+                if provider == "ollama":
+                    entry["ollama_base_url"] = settings.ollama_base_url
+                    entry["ollama_model"] = model_id.split("/", 1)[1] if "/" in model_id else model_id
+                routing[model_id] = entry
+    except Exception:
+        # Fallback - no models available
+        pass
 
     ok_count = sum(1 for entry in routing.values() if entry.get("status") == "ok")
 

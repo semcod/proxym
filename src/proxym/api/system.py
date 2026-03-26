@@ -5,7 +5,7 @@ from fastapi import APIRouter, Header, Request
 from fastapi.responses import Response
 
 from proxym.config import get_settings
-from proxym.providers import MODELS
+from proxym.providers import filter_models
 
 from proxym.api._state import get_delta_buffer, get_router
 
@@ -90,22 +90,45 @@ async def list_models():
     """List available models (OpenAI-compatible) including model aliases."""
     models_list = []
     settings = get_settings()
-    providers = set(settings.available_providers().keys())
-
-    # Add actual models
-    for mid, m in MODELS.items():
-        if m.provider in providers:
-            models_list.append({
-                "id": mid,
-                "object": "model",
-                "owned_by": m.provider,
-                "display_name": m.display_name,
-                "input_cost_per_1m": m.input_cost,
-                "output_cost_per_1m": m.output_cost,
-                "context_window": m.context_window,
-                "capabilities": [c.value for c in m.capabilities],
-                "tier_range": f"{m.min_tier.value}–{m.max_tier.value}",
-            })
+    
+    # Get models from llx
+    try:
+        from proxym.providers._bridge import LLX_AVAILABLE
+        if LLX_AVAILABLE:
+            # Use llx models
+            all_models = filter_models()
+            for model in all_models:
+                models_list.append({
+                    "id": model["model_id"],
+                    "object": "model",
+                    "owned_by": model["provider"],
+                    "display_name": model["model_id"],
+                    "input_cost_per_1m": 0,  # llx handles cost internally
+                    "output_cost_per_1m": 0,
+                    "context_window": 0,  # llx handles this internally
+                    "capabilities": [],  # llx handles this internally
+                    "tier_range": "unknown",  # llx handles this internally
+                })
+        else:
+            # Fallback - no models available
+            pass
+    except Exception:
+        # Fallback - no models available
+        pass
+    
+    # Add model aliases from settings
+    for alias, resolved in settings.model_aliases.items():
+        models_list.append({
+            "id": alias,
+            "object": "model",
+            "owned_by": "alias",
+            "display_name": f"{alias} → {resolved}",
+            "input_cost_per_1m": 0,
+            "output_cost_per_1m": 0,
+            "context_window": 0,
+            "capabilities": [],
+            "tier_range": "alias",
+        })
 
     return {"object": "list", "data": models_list}
 

@@ -52,7 +52,6 @@ from proxym.api import (
 )
 from proxym.config import get_settings
 from proxym.middleware import AuthMiddleware, CostTrackingMiddleware
-from proxym.providers import MODELS
 
 # ── Logging: console + file ──────────────────────────────────
 _LOG_DIR = Path.home() / ".local" / "share" / "proxym"
@@ -102,7 +101,7 @@ async def lifespan(app: FastAPI):
         "proxy_starting",
         port=settings.port,
         providers=list(providers.keys()),
-        models=len(MODELS),
+        models="delegated to llx",
         budget_daily=f"${settings.daily_budget_usd}",
         budget_monthly=f"${settings.monthly_budget_usd}",
     )
