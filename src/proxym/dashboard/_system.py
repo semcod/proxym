@@ -6,11 +6,23 @@ from pathlib import Path
 from fastapi import APIRouter
 
 from proxym.config import get_settings
-from proxym.providers import MODELS
+from proxym.providers import filter_models
 from proxym.virt import VMOrchestrator
 from proxym.dashboard._shared import shared_accounts as _accounts, shared_vms as _vms
 
 router = APIRouter(tags=["system"])
+
+
+def _get_total_models_count(configured: dict) -> int:
+    """Get total count of models for configured providers."""
+    try:
+        from proxym.providers._bridge import LLX_AVAILABLE
+        if LLX_AVAILABLE:
+            all_models = filter_models()
+            return sum(1 for m in all_models if m["provider"] in configured)
+    except Exception:
+        pass
+    return 0
 
 
 # ── System status ────────────────────────────────────────────
@@ -68,9 +80,7 @@ async def system_status():
         "libvirt": libvirt,
         "providers": {
             "configured": list(configured.keys()),
-            "total_models": sum(
-                1 for m in MODELS.values() if m.provider in configured
-            ),
+            "total_models": _get_total_models_count(configured),
         },
         "watchdog": watchdog_status,
         "repair": repair_status,
@@ -84,8 +94,22 @@ async def list_providers():
     settings = get_settings()
     configured = settings.available_providers()
     providers = []
+    
+    # Get model counts from llx
+    model_counts = {}
+    try:
+        from proxym.providers._bridge import LLX_AVAILABLE
+        if LLX_AVAILABLE:
+            all_models = filter_models()
+            for model in all_models:
+                provider = model["provider"]
+                model_counts[provider] = model_counts.get(provider, 0) + 1
+    except Exception:
+        # Fallback - no models available
+        pass
+    
     for name, key in configured.items():
-        model_count = sum(1 for m in MODELS.values() if m.provider == name)
+        model_count = model_counts.get(name, 0)
         # Ollama doesn't require API key (local service)
         is_active = name == "ollama" or (name != "ollama" and bool(key))
         providers.append({

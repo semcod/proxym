@@ -19,7 +19,7 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from proxym.api._pipeline import CompletionPipeline
 from proxym.api._state import get_router
 from proxym.config import get_settings
-from proxym.providers import MODELS, TaskTier
+from proxym.providers import TaskTier
 from proxym.observability import log_call
 from proxym.router import analyze_request
 from proxym.router.strategy import CostLedger
