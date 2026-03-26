@@ -26,7 +26,14 @@ import logging.handlers
 from contextlib import asynccontextmanager
 from pathlib import Path
 
-import litellm
+try:
+    import litellm
+    LITELLM_AVAILABLE = True
+except ImportError:
+    # llx provides its own completion interface
+    LITELLM_AVAILABLE = False
+    litellm = None
+
 import structlog
 import uvicorn
 from fastapi import FastAPI
@@ -120,15 +127,17 @@ async def lifespan(app: FastAPI):
         if env_val and env_name not in os.environ:
             os.environ[env_name] = env_val
 
-    # Also set litellm-specific key attributes
-    if settings.anthropic_api_key:
-        litellm.anthropic_key = settings.anthropic_api_key
-    if settings.openai_api_key:
-        litellm.openai_key = settings.openai_api_key
+    # Configure litellm if available
+    if LITELLM_AVAILABLE and litellm:
+        # Also set litellm-specific key attributes
+        if settings.anthropic_api_key:
+            litellm.anthropic_key = settings.anthropic_api_key
+        if settings.openai_api_key:
+            litellm.openai_key = settings.openai_api_key
 
-    # Set LiteLLM to drop unsupported params silently
-    litellm.drop_params = True
-    litellm.set_verbose = False
+        # Set LiteLLM to drop unsupported params silently
+        litellm.drop_params = True
+        litellm.set_verbose = False
 
     # Start tool executor (processes queued jobs)
     from proxym.tools.executor import ToolExecutor

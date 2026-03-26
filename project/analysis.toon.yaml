@@ -1,5 +1,5 @@
-# code2llm | 300f 49162L | python:206,javascript:85,shell:8 | 2026-03-26
-# CC̄=4.6 | critical:124/2496 | dups:0 | cycles:0
+# code2llm | 305f 49762L | python:211,javascript:85,shell:8 | 2026-03-26
+# CC̄=4.6 | critical:125/2512 | dups:0 | cycles:0
 
 HEALTH[20]:
   🔴 GOD   src/proxym/external/providers.py = 649L, 6 classes, 40m, max CC=7
@@ -11,12 +11,12 @@ HEALTH[20]:
   🟡 CC    _ask_proxym_llm CC=21 (limit:15)
   🟡 CC    _generate_cli_command CC=61 (limit:15)
   🟡 CC    cmd_chat CC=31 (limit:15)
+  🟡 CC    _execute_job CC=17 (limit:15)
+  🟡 CC    _build_execution CC=18 (limit:15)
   🟡 CC    filter_models CC=25 (limit:15)
   🟡 CC    _load CC=15 (limit:15)
   🟡 CC    all_events CC=16 (limit:15)
-  🟡 CC    _build_execution CC=18 (limit:15)
   🟡 CC    enrich_project CC=28 (limit:15)
-  🟡 CC    ticket_list CC=15 (limit:15)
   🟡 CC    _check_llm_backend CC=16 (limit:15)
   🟡 CC    _print_doctor_report CC=17 (limit:15)
   🟡 CC    _resolve_dispatch_args CC=15 (limit:15)
@@ -27,12 +27,12 @@ REFACTOR[2]:
   1. split src/proxym/external/providers.py  (god module)
   2. split 19 high-CC methods  (CC>15)
 
-PIPELINES[1538]:
-  [1] Src [divide]: divide
+PIPELINES[1546]:
+  [1] Src [main]: main → print
       PURITY: 100% pure
-  [2] Src [calculate]: calculate
+  [2] Src [divide]: divide
       PURITY: 100% pure
-  [3] Src [main]: main → print
+  [3] Src [calculate]: calculate
       PURITY: 100% pure
   [4] Src [main]: main → print
       PURITY: 100% pure
@@ -52,13 +52,13 @@ LAYERS:
   │ !! environments.jsx           611L  0C   30m  CC=59     ←0
   │ !! external_ctl               594L  0C   16m  CC=12     ←0
   │ !! dsl                        569L  2C    8m  CC=10     ←0
+  │ !! ctl                        565L  0C   25m  CC=16     ←10
   │ !! diagnostics_ctl            565L  1C   19m  CC=17     ←0
-  │ !! ctl                        563L  0C   25m  CC=16     ←10
   │ !! __init__                   561L  3C    9m  CC=25     ←2
-  │ !! _tickets_api               539L  0C   21m  CC=11     ←10
+  │ !! _tickets_api               539L  0C   21m  CC=11     ←12
+  │ !! executor                   514L  3C   22m  CC=18     ←6
   │ !! _manager                   508L  1C   34m  CC=28     ←0
   │ _cli_schema                490L  1C   18m  CC=14     ←2
-  │ !! executor                   487L  3C   22m  CC=18     ←6
   │ !! TicketsPanelRefactored.jsx   477L  0C   35m  CC=55     ←0
   │ _environments_api          460L  6C   33m  CC=13     ←5
   │ !! users.jsx                  457L  0C   21m  CC=24     ←0
@@ -93,11 +93,11 @@ LAYERS:
   │ webhooks                   273L  1C   12m  CC=10     ←0
   │ config_validate            271L  2C   15m  CC=11     ←1
   │ frontend                   267L  0C   11m  CC=6      ←0
-  │ !! main                       263L  0C    2m  CC=15     ←0
+  │ !! main                       265L  0C    2m  CC=15     ←0
   │ completions                261L  0C   12m  CC=13     ←1
   │ HealthCheckerRefactored    257L  7C   15m  CC=12     ←1
   │ __init__                   251L  4C   14m  CC=10     ←0
-  │ _models                    249L  11C    4m  CC=12     ←0
+  │ _models                    251L  11C    4m  CC=12     ←0
   │ session                    247L  2C   12m  CC=7      ←0
   │ !! voice.jsx                  245L  0C   25m  CC=24     ←0
   │ _autofix                   243L  1C    5m  CC=12     ←0
@@ -123,6 +123,7 @@ LAYERS:
   │ !! ToolHealthPanelRefactored.jsx   197L  0C   16m  CC=40     ←0
   │ _base                      195L  1C    5m  CC=12     ←3
   │ _tickets_support           194L  0C    8m  CC=14     ←0
+  │ tracker                    194L  0C    3m  CC=12     ←2
   │ _tools_vm                  194L  4C    7m  CC=4      ←0
   │ _api                       194L  0C    9m  CC=8      ←1
   │ models.jsx                 194L  0C   18m  CC=14     ←0
@@ -144,6 +145,7 @@ LAYERS:
   │ context_api                152L  0C    7m  CC=9      ←0
   │ client                     151L  2C    4m  CC=6      ←0
   │ TicketFilters.jsx          151L  0C    2m  CC=7      ←0
+  │ importer                   150L  0C    4m  CC=5      ←0
   │ voice_engine.jsx           150L  0C   30m  CC=11     ←2
   │ !! ToolCard.jsx               150L  0C    6m  CC=26     ←0
   │ diagnostics                148L  0C    7m  CC=11     ←0
@@ -159,6 +161,7 @@ LAYERS:
   │ !! TableExport.jsx            134L  0C   16m  CC=16     ←0
   │ integrations_api           129L  2C    4m  CC=3      ←0
   │ config                     129L  2C    9m  CC=5      ←2
+  │ planfile_ctl               126L  0C    5m  CC=9      ←0
   │ _git_sync                  125L  1C    9m  CC=6      ←0
   │ accounts                   124L  0C    6m  CC=8      ←0
   │ _diag_roo                  121L  0C    4m  CC=13     ←2
@@ -182,8 +185,8 @@ LAYERS:
   │ _accounts                   97L  2C    5m  CC=3      ←0
   │ _tickets_models             96L  8C    0m  CC=0.0    ←0
   │ router                      95L  1C    4m  CC=5      ←0
-  │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ _config                     94L  3C    1m  CC=9      ←0
+  │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ _state                      94L  1C    5m  CC=7      ←0
   │ layout.jsx                  94L  0C   13m  CC=12     ←0
   │ health_events               93L  3C    7m  CC=6      ←3
@@ -194,6 +197,7 @@ LAYERS:
   │ !! DiagnosticActions.jsx       86L  0C    3m  CC=17     ←0
   │ ToolHealthCard.jsx          86L  0C    3m  CC=12     ←0
   │ tts                         85L  1C    5m  CC=6      ←0
+  │ planfile_api                85L  0C    4m  CC=5      ←0
   │ _state                      85L  0C    6m  CC=2      ←4
   │ project_config              84L  1C    2m  CC=5      ←1
   │ _shared                     84L  0C    7m  CC=2      ←0
@@ -231,7 +235,7 @@ LAYERS:
   │ self_server                 50L  0C    0m  CC=0.0    ←0
   │ _aider                      48L  1C    1m  CC=5      ←0
   │ TicketConstants.jsx         48L  0C    0m  CC=0.0    ←0
-  │ _client                     47L  0C    4m  CC=9      ←18
+  │ _client                     47L  0C    4m  CC=9      ←19
   │ cmd_sessions_list           46L  0C    3m  CC=3      ←0
   │ context_ctl                 46L  0C    3m  CC=1      ←0
   │ api.js                      46L  0C   12m  CC=3      ←0
@@ -270,6 +274,7 @@ LAYERS:
   │ detect_chrome_profiles      27L  0C    3m  CC=1      ←0
   │ _enums                      27L  2C    0m  CC=0.0    ←0
   │ __init__                    26L  0C    0m  CC=0.0    ←0
+  │ __init__                    26L  0C    0m  CC=0.0    ←0
   │ _shared                     25L  0C    2m  CC=2      ←0
   │ delete_ticket               25L  0C    1m  CC=2      ←0
   │ _api_models                 25L  2C    0m  CC=0.0    ←0
@@ -279,7 +284,6 @@ LAYERS:
   │ ToolAvailabilityAlert.jsx    24L  0C    1m  CC=4      ←0
   │ TasksList.jsx               24L  0C    1m  CC=2      ←0
   │ HumanTaskList.jsx           24L  0C    1m  CC=2      ←0
-  │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
   │ __init__                    24L  0C    0m  CC=0.0    ←0
@@ -310,6 +314,7 @@ LAYERS:
   │ JobStatusBadge.jsx          12L  0C    2m  CC=2      ←0
   │ messages                    11L  0C    1m  CC=4      ←0
   │ _delete_item                10L  0C    1m  CC=2      ←2
+  │ __init__                    10L  0C    0m  CC=0.0    ←0
   │ TasksRecentJobs.jsx          9L  0C    1m  CC=1      ←0
   │ HumanJobsList.jsx            9L  0C    1m  CC=1      ←0
   │ TasksViewControls.jsx        8L  0C    1m  CC=1      ←0

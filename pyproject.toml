@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "proxym"
-version = "0.1.120"
+version = "0.1.121"
 description = "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers"
 readme = "README.md"
 license = "Apache-2.0"
@@ -17,7 +17,8 @@ dependencies = [
     "fastapi>=0.115.0",
     "uvicorn[standard]>=0.30.0",
     "httpx>=0.27.0",
-    "litellm>=1.55.0",
+    "llx>=0.2.0",
+    "planfile>=0.1.0",
     "redis>=5.0.0",
     "pydantic>=2.9.0",
     "pydantic-settings>=2.5.0",
