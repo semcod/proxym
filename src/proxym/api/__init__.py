@@ -11,6 +11,7 @@ from proxym.api.system import router as system_router
 from proxym.api.diagnostics import router as tests_router
 from proxym.api.vscode_api import router as vscode_router
 from proxym.api.voice_actions import router as voice_actions_router
+from proxym.api.planfile_api import router as planfile_router
 
 __all__ = [
     "completions_router",
@@ -21,4 +22,5 @@ __all__ = [
     "tests_router",
     "vscode_router",
     "voice_actions_router",
+    "planfile_router",
 ]

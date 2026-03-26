@@ -283,6 +283,9 @@ class ToolExecutor:
         try:
             # Get files from ticket
             files = []
+            model_to_use = job.model
+            metadata = {}
+            
             if job.ticket_id:
                 from proxym.dashboard._tickets_api import _tickets
                 mgr = _tickets()
@@ -290,13 +293,28 @@ class ToolExecutor:
                 if ticket:
                     # Use context_files as the files to edit
                     files = ticket.context_files or []
+                    
+                    # Check for planfile model hints
+                    if ticket.metadata and ticket.metadata.get("source") == "planfile":
+                        model_hints = ticket.metadata.get("model_hints", {})
+                        metadata = ticket.metadata
+                        
+                        # Use model hint if available and no explicit model was set
+                        if not model_to_use and model_hints:
+                            # Map planfile model hints to proxym model names
+                            hint_model = model_hints.get("implementation") or model_hints.get("analysis")
+                            if hint_model:
+                                model_to_use = hint_model
+                                logger.info("using_planfile_model_hint", 
+                                           ticket_id=job.ticket_id,
+                                           model=model_to_use)
             
             result = await adapter.run(
                 prompt=job.prompt,
                 project_dir=job.project_dir,
                 ticket_id=job.ticket_id,
                 mode=job.mode,
-                model=job.model,
+                model=model_to_use,
                 files=files,
             )
             job.result = result
@@ -358,6 +376,15 @@ class ToolExecutor:
                     self._handle_job_success(ticket, updates)
                 elif job.status == JobStatus.FAILED:
                     self._handle_job_failure(job, ticket, mgr)
+                
+                # Update planfile metadata if this is a planfile ticket
+                if ticket.metadata and ticket.metadata.get("source") == "planfile":
+                    metadata = ticket.metadata.copy()
+                    metadata["model_used"] = execution.model
+                    if job.result and job.result.success:
+                        metadata["files_changed"] = job.result.files_changed or []
+                        metadata["last_execution_at"] = job.finished_at
+                    updates["metadata"] = metadata
                 
                 # Trigger orchestrator processing
                 self._trigger_orchestrator(ticket, job)

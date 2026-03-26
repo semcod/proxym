@@ -1,7 +1,7 @@
-# vallm batch | 483f | 337✓ 115⚠ 3✗ | 2026-03-26
+# vallm batch | 488f | 340✓ 115⚠ 5✗ | 2026-03-26
 
 SUMMARY:
-  scanned: 483  passed: 337 (69.8%)  warnings: 115  errors: 3  unsupported: 62
+  scanned: 488  passed: 340 (69.7%)  warnings: 115  errors: 5  unsupported: 62
 
 WARNINGS[115]{path,score}:
   src/proxym/dashboard/components/projects.jsx,0.56
@@ -347,16 +347,18 @@ WARNINGS[115]{path,score}:
       complexity.cyclomatic,warning,_build_project_context has cyclomatic complexity 18 (max: 15),153
       complexity.lizard_cc,warning,_build_project_context: CC=18 exceeds limit 15,153
       complexity.lizard_length,warning,_llm_fallback_execute: 131 lines exceeds limit 100,232
+  src/proxym/tools/executor.py,0.93
+    issues[5]{rule,severity,message,line}:
+      complexity.cyclomatic,warning,_execute_job has cyclomatic complexity 17 (max: 15),267
+      complexity.cyclomatic,warning,_build_execution has cyclomatic complexity 18 (max: 15),412
+      complexity.maintainability,warning,Low maintainability index: 17.2 (threshold: 20),
+      complexity.lizard_cc,warning,_execute_job: CC=18 exceeds limit 15,267
+      complexity.lizard_cc,warning,_build_execution: CC=18 exceeds limit 15,412
   src/proxym/cli/tickets.py,0.96
     issues[3]{rule,severity,message,line}:
       complexity.cyclomatic,warning,cmd_ticket_analyze has cyclomatic complexity 23 (max: 15),331
       complexity.maintainability,warning,Low maintainability index: 12.3 (threshold: 20),
       complexity.lizard_cc,warning,cmd_ticket_analyze: CC=23 exceeds limit 15,331
-  src/proxym/tools/executor.py,0.96
-    issues[3]{rule,severity,message,line}:
-      complexity.cyclomatic,warning,_build_execution has cyclomatic complexity 18 (max: 15),385
-      complexity.maintainability,warning,Low maintainability index: 18.5 (threshold: 20),
-      complexity.lizard_cc,warning,_build_execution: CC=18 exceeds limit 15,385
   tests/gui/test_gui_voice_diag.py,0.96
     issues[2]{rule,severity,message,line}:
       complexity.cyclomatic,warning,test_tests_status_endpoint has cyclomatic complexity 16 (max: 15),151
@@ -377,8 +379,8 @@ WARNINGS[115]{path,score}:
       complexity.lizard_cc,warning,get_best_available_model: CC=25 exceeds limit 15,192
   src/proxym/ctl.py,0.97
     issues[2]{rule,severity,message,line}:
-      complexity.cyclomatic,warning,autofix_cmd has cyclomatic complexity 16 (max: 15),354
-      complexity.lizard_cc,warning,autofix_cmd: CC=16 exceeds limit 15,354
+      complexity.cyclomatic,warning,autofix_cmd has cyclomatic complexity 16 (max: 15),356
+      complexity.lizard_cc,warning,autofix_cmd: CC=16 exceeds limit 15,356
   src/proxym/dashboard/components/shared/jobs/jobFormatters.js,0.97
     issues[1]{rule,severity,message,line}:
       complexity.lizard_cc,warning,jobToExportRow: CC=20 exceeds limit 15,11
@@ -441,7 +443,11 @@ WARNINGS[115]{path,score}:
     issues[1]{rule,severity,message,line}:
       complexity.maintainability,warning,Low maintainability index: 14.7 (threshold: 20),
 
-ERRORS[3]{path,score}:
+ERRORS[5]{path,score}:
+  src/proxym/planfile/__init__.py,0.57
+    issues[2]{rule,severity,message,line}:
+      python.import.resolvable,error,Module 'importer' not found,3
+      python.import.resolvable,error,Module 'tracker' not found,4
   examples/multi-project/src/calculator/src/test_calculator.py,0.79
     issues[1]{rule,severity,message,line}:
       python.import.resolvable,error,Module 'calculator' not found,2
@@ -451,6 +457,9 @@ ERRORS[3]{path,score}:
   examples/multi-project/src/greeter/src/test_greeter.py,0.79
     issues[1]{rule,severity,message,line}:
       python.import.resolvable,error,Module 'greeter' not found,2
+  src/proxym/planfile/tracker.py,0.95
+    issues[1]{rule,severity,message,line}:
+      python.import.resolvable,error,Module 'llx' not found,94
 
 UNSUPPORTED[6]{bucket,count}:
   *.md,36

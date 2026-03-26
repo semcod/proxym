@@ -41,6 +41,7 @@ from proxym.api import (
     tests_router,
     vscode_router,
     voice_actions_router,
+    planfile_router,
 )
 from proxym.config import get_settings
 from proxym.middleware import AuthMiddleware, CostTrackingMiddleware
@@ -223,6 +224,7 @@ app.include_router(tests_router)
 app.include_router(vscode_router)
 app.include_router(voice_actions_router)
 app.include_router(external_router)
+app.include_router(planfile_router)
 
 # Add middleware
 settings = get_settings()
