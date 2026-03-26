@@ -7,7 +7,12 @@ import json
 from typing import Any
 
 import httpx
-import litellm
+try:
+    import litellm
+    LITELLM_AVAILABLE = True
+except ImportError:
+    LITELLM_AVAILABLE = False
+    litellm = None
 from fastapi import APIRouter, Header, HTTPException, Request
 from fastapi.responses import JSONResponse, StreamingResponse
 
@@ -87,10 +92,18 @@ def _route_to_model(messages, model: str | None = None, x_task_tier: str | None 
 
 async def completion(**kwargs):
     if kwargs.get("stream"):
+        if LITELLM_AVAILABLE and litellm:
+            from proxym.main import litellm as main_litellm
+            return main_litellm.acompletion(**kwargs)
+        else:
+            # Use llx streaming via pipeline
+            raise HTTPException(status_code=501, detail="Streaming not available without litellm")
+    if LITELLM_AVAILABLE and litellm:
         from proxym.main import litellm as main_litellm
-        return main_litellm.acompletion(**kwargs)
-    from proxym.main import litellm as main_litellm
-    return await main_litellm.acompletion(**kwargs)
+        return await main_litellm.acompletion(**kwargs)
+    else:
+        # Use llx via pipeline
+        raise HTTPException(status_code=501, detail="Non-streaming completion not available without litellm")
 
 
 def _usage_tokens(resp) -> tuple[int, int]:

@@ -4,12 +4,12 @@
 
 - **Project**: /home/tom/github/wronai/proxy
 - **Primary Language**: python
-- **Languages**: python: 212, javascript: 85, shell: 16, typescript: 5
+- **Languages**: python: 217, javascript: 85, shell: 16, typescript: 5
 - **Analysis Mode**: static
-- **Total Functions**: 2496
+- **Total Functions**: 2512
 - **Total Classes**: 256
-- **Modules**: 318
-- **Entry Points**: 1961
+- **Modules**: 323
+- **Entry Points**: 1969
 
 ## Architecture by Module
 
@@ -205,11 +205,11 @@ job count, success rate, and
 ### src.proxym.dashboard.components.voice.VoiceChat
 - **Calls**: src.proxym.dashboard.components.voice.setVoiceCredentials, src.proxym.dashboard.components.voice.useState, src.proxym.dashboard.components.voice.useRef, src.proxym.dashboard.components.voice.setHistory, src.proxym.dashboard.components.voice.slice, src.proxym.dashboard.components.voice.setState, src.proxym.dashboard.components.voice._speakTTS, src.proxym.dashboard.components.voice.trim
 
-### src.proxym.dashboard.components.projects.ProjectFormUnified
-- **Calls**: src.proxym.dashboard.components.projects.useState, src.proxym.dashboard.components.projects.changes, src.proxym.dashboard.components.projects.useEffect, src.proxym.dashboard.components.projects.setMode, src.proxym.dashboard.components.projects.map, src.proxym.dashboard.components.projects.filter, src.proxym.dashboard.components.projects.setName, src.proxym.dashboard.components.projects.setDescription
-
 ### src.proxym.main.lifespan
 - **Calls**: src.proxym.config.get_settings, bool, settings.available_providers, logger.info, _env_keys.items, ToolExecutor.get, tool_executor.start, ToolStartupOrchestrator
+
+### src.proxym.dashboard.components.projects.ProjectFormUnified
+- **Calls**: src.proxym.dashboard.components.projects.useState, src.proxym.dashboard.components.projects.changes, src.proxym.dashboard.components.projects.useEffect, src.proxym.dashboard.components.projects.setMode, src.proxym.dashboard.components.projects.map, src.proxym.dashboard.components.projects.filter, src.proxym.dashboard.components.projects.setName, src.proxym.dashboard.components.projects.setDescription
 
 ### src.proxym.accounts.AccountManager._load
 - **Calls**: src.proxym.storage.is_sqlite_database, json.loads, logger.info, self.config_path.exists, data.values, logger.info, json.loads, logger.info
@@ -396,11 +396,6 @@ Stages:
 - **Methods**: 12
 - **Key Methods**: src.proxym.api._pipeline.CompletionPipeline.__init__, src.proxym.api._pipeline.CompletionPipeline.execute, src.proxym.api._pipeline.CompletionPipeline._build_context, src.proxym.api._pipeline.CompletionPipeline._route, src.proxym.api._pipeline.CompletionPipeline._inject_tools, src.proxym.api._pipeline.CompletionPipeline._touch_session, src.proxym.api._pipeline.CompletionPipeline._run, src.proxym.api._pipeline.CompletionPipeline._build_kwargs, src.proxym.api._pipeline.CompletionPipeline._execute_with_fallbacks, src.proxym.api._pipeline.CompletionPipeline._make_stream_response
 
-### src.proxym.virt._lifecycle._LifecycleMixin
-> VM creation, start, stop, pause, resume.
-- **Methods**: 11
-- **Key Methods**: src.proxym.virt._lifecycle._LifecycleMixin.create_vm, src.proxym.virt._lifecycle._LifecycleMixin._prepare_clonebox_args, src.proxym.virt._lifecycle._LifecycleMixin._write_cloud_init_file, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_virsh, src.proxym.virt._lifecycle._LifecycleMixin.start_vm, src.proxym.virt._lifecycle._LifecycleMixin._start_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.stop_vm, src.proxym.virt._lifecycle._LifecycleMixin._stop_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.pause_vm
-
 ### src.proxym.cli.config_validate.ConfigValidator
 > Validates Proxym configuration from .env file.
 - **Methods**: 11
@@ -412,6 +407,11 @@ Stages:
 The store keeps events in memory and opti
 - **Methods**: 11
 - **Key Methods**: src.proxym.domain.events.EventStore.__init__, src.proxym.domain.events.EventStore.append, src.proxym.domain.events.EventStore.subscribe, src.proxym.domain.events.EventStore.events_for, src.proxym.domain.events.EventStore.all_events, src.proxym.domain.events.EventStore.get_events, src.proxym.domain.events.EventStore.mark_processed, src.proxym.domain.events.EventStore._processed_marker, src.proxym.domain.events.EventStore.count, src.proxym.domain.events.EventStore._persist_event
+
+### src.proxym.virt._lifecycle._LifecycleMixin
+> VM creation, start, stop, pause, resume.
+- **Methods**: 11
+- **Key Methods**: src.proxym.virt._lifecycle._LifecycleMixin.create_vm, src.proxym.virt._lifecycle._LifecycleMixin._prepare_clonebox_args, src.proxym.virt._lifecycle._LifecycleMixin._write_cloud_init_file, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin._create_vm_virsh, src.proxym.virt._lifecycle._LifecycleMixin.start_vm, src.proxym.virt._lifecycle._LifecycleMixin._start_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.stop_vm, src.proxym.virt._lifecycle._LifecycleMixin._stop_vm_clonebox, src.proxym.virt._lifecycle._LifecycleMixin.pause_vm
 
 ### src.proxym.router.strategy.CostLedger
 > In-memory cost ledger with Redis persistence.
@@ -532,8 +532,9 @@ Returns ``None`` if no pattern matches — caller should fo
 Runs the requested validators in seq
 - **Output to**: router.post, src.proxym.mcp._tools_vallm._try_import_vallm, src.proxym.mcp._tools_vallm._make_proposal, src.proxym.mcp._tools_vallm._get_validator_map, src.proxym.mcp._tools_vallm._emit_validation_event
 
-### src.proxym.external.providers.BaseExternalProvider.validate_credentials
-> Validate that the API key works.
+### src.proxym.api.completions._format_response
+> Format completion response with metadata.
+- **Output to**: src.proxym.api.completions._usage_tokens, ledger.record, src.proxym.api.completions._response_to_dict, JSONResponse, src.proxym.api.completions._resolve_model
 
 ## Behavioral Patterns
 
@@ -556,6 +557,16 @@ Runs the requested validators in seq
 - **Type**: recursion
 - **Confidence**: 0.90
 - **Functions**: src.proxym.cli.chat._interactive_api_key_setup
+
+### recursion_import_strategy
+- **Type**: recursion
+- **Confidence**: 0.90
+- **Functions**: src.proxym.api.planfile_api.import_strategy
+
+### recursion_import_strategy
+- **Type**: recursion
+- **Confidence**: 0.90
+- **Functions**: src.proxym.cli._groups.planfile_ctl.import_strategy
 
 ### recursion_merge_profiles
 - **Type**: recursion
@@ -604,8 +615,8 @@ Functions exposed as public API (no underscore prefix):
 - `examples.multi-project-nlp.benchmark.main` - 32 calls
 - `src.proxym.cache.DeltaBuffer.compute_delta` - 31 calls
 - `src.proxym.dashboard.components.voice.VoiceChat` - 31 calls
-- `src.proxym.dashboard.components.projects.ProjectFormUnified` - 31 calls
 - `src.proxym.main.lifespan` - 31 calls
+- `src.proxym.dashboard.components.projects.ProjectFormUnified` - 31 calls
 - `src.proxym.api._diag_agent.check_agent_setup` - 30 calls
 - `src.proxym.dashboard.components.diagnostics.DiagnosticsPanel` - 30 calls
 - `scripts.seed_sprint8.main` - 29 calls

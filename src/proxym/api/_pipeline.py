@@ -11,7 +11,14 @@ import time
 from dataclasses import dataclass, field
 from typing import Any
 
-import litellm
+try:
+    import litellm
+    LITELLM_AVAILABLE = True
+except ImportError:
+    # llx provides its own completion interface
+    LITELLM_AVAILABLE = False
+    litellm = None
+
 import structlog
 from fastapi import HTTPException
 from fastapi.responses import JSONResponse, StreamingResponse
@@ -211,6 +218,26 @@ class CompletionPipeline:
 
     def _make_stream_response(self, kwargs, model_spec, t0) -> StreamingResponse:
         """Build streaming response."""
+        if not LITELLM_AVAILABLE:
+            # Use llx streaming if available
+            try:
+                from llx.routing.client import LlxClient, ChatMessage
+                from llx.config import LlxConfig
+                messages = kwargs.get("messages", [])
+                client = LlxClient(LlxConfig.load())
+                response = client.stream_chat([ChatMessage(role=m["role"], content=m["content"]) for m in messages])
+                return StreamingResponse(
+                    self._stream_wrapper_llx(response, model_spec, t0),
+                    media_type="text/event-stream",
+                    headers={
+                        "X-Model-Id": model_spec.id,
+                        "X-Task-Tier": self.analysis.tier.value,
+                        "X-Routing-Reason": self.decision.reason[:100],
+                    },
+                )
+            except ImportError:
+                raise HTTPException(status_code=502, detail="LLX not available for streaming")
+        
         response = litellm.acompletion(**kwargs)
         return StreamingResponse(
             self._stream_wrapper(response, model_spec, t0),
@@ -224,6 +251,66 @@ class CompletionPipeline:
 
     async def _make_non_stream_response(self, kwargs, model_spec, t0, fallback_index) -> JSONResponse:
         """Execute non-streaming completion, record cost, return JSONResponse."""
+        if not LITELLM_AVAILABLE:
+            # Use llx if available
+            try:
+                from llx.routing.client import LlxClient, ChatMessage
+                from llx.config import LlxConfig
+                messages = kwargs.get("messages", [])
+                client = LlxClient(LlxConfig.load())
+                response = client.chat([ChatMessage(role=m["role"], content=m["content"]) for m in messages])
+                
+                # Convert llx response to litellm-like format
+                elapsed = time.monotonic() - t0
+                self.rtr.record_latency(model_spec.id, elapsed)
+                
+                resp_data = {
+                    "id": f"llx-{response.id}",
+                    "object": "chat.completion",
+                    "created": int(time.time()),
+                    "model": model_spec.litellm_model,
+                    "choices": [{
+                        "index": 0,
+                        "message": {
+                            "role": "assistant",
+                            "content": response.content,
+                        },
+                        "finish_reason": "stop",
+                    }],
+                    "usage": {
+                        "prompt_tokens": response.usage.prompt_tokens if hasattr(response, 'usage') else 0,
+                        "completion_tokens": response.usage.completion_tokens if hasattr(response, 'usage') else 0,
+                        "total_tokens": response.usage.total_tokens if hasattr(response, 'usage') else 0,
+                    },
+                }
+                
+                usage = resp_data.get("usage") or {}
+                prompt_tokens = usage.get("prompt_tokens", 0) or 0
+                completion_tokens = usage.get("completion_tokens", 0) or 0
+                cost = _calculate_cost(model_spec, prompt_tokens, completion_tokens)
+                self.rtr.record_cost(cost)
+                
+                resp_data["_proxy"] = {
+                    "model_id": model_spec.id,
+                    "tier": self.analysis.tier.value,
+                    "cost_usd": round(cost, 6),
+                    "routing_reason": self.decision.reason,
+                    "elapsed_ms": round(elapsed * 1000, 1),
+                    "fallback_index": fallback_index,
+                }
+                
+                return JSONResponse(
+                    content=resp_data,
+                    headers={
+                        "X-Model-Id": model_spec.id,
+                        "X-Task-Tier": self.analysis.tier.value,
+                        "X-Routing-Reason": self.decision.reason[:100],
+                        "X-Cost-USD": f"{cost:.6f}",
+                    },
+                )
+            except ImportError:
+                raise HTTPException(status_code=502, detail="LLX not available")
+        
         response = await litellm.acompletion(**kwargs)
         elapsed = time.monotonic() - t0
         self.rtr.record_latency(model_spec.id, elapsed)
@@ -267,6 +354,39 @@ class CompletionPipeline:
                 completion_tokens = getattr(chunk.usage, "completion_tokens", 0) or 0
 
             yield f"data: {json.dumps(chunk.model_dump() if hasattr(chunk, 'model_dump') else dict(chunk))}\n\n"
+
+        elapsed = time.monotonic() - t0
+        self.rtr.record_latency(model_spec.id, elapsed)
+        cost = _calculate_cost(model_spec, prompt_tokens, completion_tokens)
+        self.rtr.record_cost(cost)
+
+        yield "data: [DONE]\n\n"
+
+    async def _stream_wrapper_llx(self, response_iter, model_spec, t0):
+        """Wrap llx streaming response to track cost after completion."""
+        prompt_tokens = 0
+        completion_tokens = 0
+        
+        for chunk in response_iter:
+            # Convert llx chunk to OpenAI-compatible format
+            chunk_data = {
+                "id": f"llx-{chunk.get('id', 'unknown')}",
+                "object": "chat.completion.chunk",
+                "created": int(time.time()),
+                "model": model_spec.litellm_model,
+                "choices": [{
+                    "index": 0,
+                    "delta": {"content": chunk.get("content", "")},
+                    "finish_reason": chunk.get("finish_reason", None),
+                }],
+            }
+            
+            yield f"data: {json.dumps(chunk_data)}\n\n"
+            
+            # Track tokens if available
+            if "usage" in chunk:
+                prompt_tokens += chunk["usage"].get("prompt_tokens", 0)
+                completion_tokens += chunk["usage"].get("completion_tokens", 0)
 
         elapsed = time.monotonic() - t0
         self.rtr.record_latency(model_spec.id, elapsed)

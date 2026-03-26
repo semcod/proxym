@@ -1,4 +1,4 @@
-# code2llm/evolution | 2383 func | 253f | 2026-03-26
+# code2llm/evolution | 2399 func | 257f | 2026-03-26
 
 NEXT[10] (ranked by impact):
   [1] !! SPLIT           src/proxym/cli/chat.py
@@ -50,8 +50,8 @@ RISKS[3]:
 METRICS-TARGET:
   CC̄:          4.6 → ≤3.2
   max-CC:      129 → ≤20
-  god-modules: 10 → 0
-  high-CC(≥15): 124 → ≤62
+  god-modules: 11 → 0
+  high-CC(≥15): 125 → ≤62
   hub-types:   0 → ≤0
 
 PATTERNS (language parser shared logic):

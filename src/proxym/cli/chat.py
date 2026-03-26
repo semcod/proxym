@@ -197,7 +197,35 @@ def _format_result(data: dict[str, Any], pattern_name: str) -> str:
 
 
 def _ask_proxym_llm(text: str, proxy_url: str, api_key: str, interactive: bool = True) -> str:
-    """Forward a question to the LLM via proxym with MCP tools."""
+    """Forward a question to the LLM via llx client."""
+    try:
+        from llx.routing.client import LlxClient, ChatMessage
+        from llx.config import LlxConfig
+    except ImportError:
+        # Fallback to original implementation if llx not available
+        return _ask_proxym_llm_fallback(text, proxy_url, api_key, interactive)
+    
+    try:
+        with LlxClient(LlxConfig.load()) as client:
+            response = client.chat([
+                ChatMessage(
+                    role="system", 
+                    content=(
+                        "Jesteś asystentem zarządzającym proxym — lokalnym proxy AI. "
+                        "Używaj dostępnych narzędzi aby odpowiadać na pytania. "
+                        "Odpowiadaj zwięźle po polsku."
+                    )
+                ),
+                ChatMessage(role="user", content=text)
+            ])
+            return response.content
+    except Exception as e:
+        logger.error("llx_client_error", error=str(e))
+        return f"\033[31m✗ Błąd komunikacji z LLM: {e}\033[0m"
+
+
+def _ask_proxym_llm_fallback(text: str, proxy_url: str, api_key: str, interactive: bool = True) -> str:
+    """Fallback implementation using original proxym API."""
     from proxym.mcp.self_server import TOOL_SCHEMA
 
     # Check if API key is valid (basic check)

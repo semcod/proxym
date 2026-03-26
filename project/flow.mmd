@@ -4,12 +4,12 @@ flowchart TD
     classDef entry fill:#4dabf7,stroke:#1971c2,color:#fff
 
     subgraph Core
-        N____github__src__hello__greet["greet"]
         N____github__src__calculator__add["add"]
         N____github__src__calculator__subtract["subtract"]
         N____github__src__calculator__multiply["multiply"]
         N____github__src__calculator__divide["divide"]
         N____github__src__calculator__calculate["calculate"]
+        N____github__src__hello__greet["greet"]
         src__proxym__ctl__cli["cli"]
         src__proxym__ctl__serve["serve"]
         src__proxym__ctl__status["status"]
@@ -19,7 +19,7 @@ flowchart TD
         src__proxym__ctl__providers_cmd["providers_cmd"]
         src__proxym__ctl__routing_test_cmd["routing_test_cmd"]
         src__proxym__ctl__projects_cmd["projects_cmd"]
-        ...["+1875 more"]
+        ...["+1884 more"]
     end
 
     subgraph Exporters
@@ -29,9 +29,9 @@ flowchart TD
         src__proxym__virt__clonebox_adapter__CloneBoxAdapter__export_encrypted["export_encrypted"]
         src__proxym__cli___groups__tickets_ctl__ticket_export["ticket_export"]
         src__proxym__dashboard__components__shared__jobs__jobFormatters__jobToExportRow["jobToExportRow"]
-        src__proxym__dashboard__components__tasks__TableExport["TableExport"]
         src__proxym__dashboard__components__models__TableExport["TableExport"]
         src__proxym__dashboard__components__models__exportData["exportData"]
+        src__proxym__dashboard__components__tasks__TableExport["TableExport"]
         src__proxym__dashboard__components__tickets__TicketExportMenu["TicketExportMenu"]
         src__proxym__dashboard__components__tickets__TicketList__TableExport["TableExport"]
         src__proxym__dashboard__components__shared__TableExport__TableExport["TableExport"]
@@ -41,4 +41,4 @@ flowchart TD
         ...["+20 more"]
     end
 
-    class N____github__src__hello__greet,N____github__src__calculator__add,N____github__src__calculator__subtract,N____github__src__calculator__multiply,N____github__src__calculator__divide,N____github__src__calculator__calculate,src__proxym__ctl__cli,src__proxym__ctl__serve,src__proxym__ctl__status,src__proxym__ctl__models entry
+    class N____github__src__calculator__add,N____github__src__calculator__subtract,N____github__src__calculator__multiply,N____github__src__calculator__divide,N____github__src__calculator__calculate,N____github__src__hello__greet,src__proxym__ctl__cli,src__proxym__ctl__serve,src__proxym__ctl__status,src__proxym__ctl__models entry
