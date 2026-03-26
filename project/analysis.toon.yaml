@@ -1,4 +1,4 @@
-# code2llm | 299f 49157L | python:205,javascript:85,shell:8 | 2026-03-25
+# code2llm | 300f 49162L | python:206,javascript:85,shell:8 | 2026-03-26
 # CC̄=4.6 | critical:124/2496 | dups:0 | cycles:0
 
 HEALTH[20]:
@@ -13,15 +13,15 @@ HEALTH[20]:
   🟡 CC    _generate_cli_command CC=61 (limit:15)
   🟡 CC    cmd_chat CC=31 (limit:15)
   🟡 CC    filter_models CC=25 (limit:15)
-  🟡 CC    _load CC=15 (limit:15)
   🟡 CC    all_events CC=16 (limit:15)
+  🟡 CC    _load CC=15 (limit:15)
   🟡 CC    enrich_project CC=28 (limit:15)
-  🟡 CC    ticket_list CC=15 (limit:15)
+  🟡 CC    _check_llm_backend CC=16 (limit:15)
+  🟡 CC    _print_doctor_report CC=17 (limit:15)
   🟡 CC    _resolve_dispatch_args CC=15 (limit:15)
   🟡 CC    tools_dispatch CC=22 (limit:15)
   🟡 CC    tools_status CC=19 (limit:15)
-  🟡 CC    _check_llm_backend CC=16 (limit:15)
-  🟡 CC    _print_doctor_report CC=17 (limit:15)
+  🟡 CC    compare_cmd CC=24 (limit:15)
 
 REFACTOR[2]:
   1. split src/proxym/external/providers.py  (god module)
@@ -182,8 +182,8 @@ LAYERS:
   │ _accounts                   97L  2C    5m  CC=3      ←0
   │ _tickets_models             96L  8C    0m  CC=0.0    ←0
   │ router                      95L  1C    4m  CC=5      ←0
-  │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ _config                     94L  3C    1m  CC=9      ←0
+  │ _orchestrator               94L  1C    5m  CC=5      ←0
   │ _state                      94L  1C    5m  CC=7      ←0
   │ layout.jsx                  94L  0C   13m  CC=12     ←0
   │ health_events               93L  3C    7m  CC=6      ←3
@@ -314,6 +314,7 @@ LAYERS:
   │ HumanJobsList.jsx            9L  0C    1m  CC=1      ←0
   │ TasksViewControls.jsx        8L  0C    1m  CC=1      ←0
   │ HumanViewControls.jsx        8L  0C    1m  CC=1      ←0
+  │ __main__                     5L  0C    0m  CC=0.0    ←0
   │ client                       4L  0C    0m  CC=0.0    ←0
   │ __init__                     3L  0C    0m  CC=0.0    ←0
   │ __init__                     1L  0C    0m  CC=0.0    ←0
