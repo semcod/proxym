@@ -14,7 +14,6 @@ import time
 from typing import Any
 
 import structlog
-from litellm import acompletion
 
 from proxym.config import get_settings
 from proxym.dashboard.tickets import Ticket, TicketStatus, TicketComment
@@ -150,13 +149,30 @@ class TicketOrchestrator(LifecycleMixin):
         payload: dict[str, Any] = {}
 
         try:
-            response = await acompletion(
-                model=self._review_model(),
-                messages=[{"role": "user", "content": prompt}],
-                max_tokens=350,
-                temperature=0.2,
-            )
-            content = response.choices[0].message.content.strip()
+            # Use llx bridge instead of direct litellm call
+            from proxym.providers._bridge import get_best_available_model
+            import httpx
+            
+            model = get_best_available_model("standard")
+            settings = get_settings()
+            
+            async with httpx.AsyncClient() as client:
+                response = await client.post(
+                    f"{settings.llm_base_url}/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {settings.llm_api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json={
+                        "model": model,
+                        "messages": [{"role": "user", "content": prompt}],
+                        "max_tokens": 350,
+                        "temperature": 0.2,
+                    }
+                )
+                response.raise_for_status()
+                content = response.json()["choices"][0]["message"]["content"].strip()
+                
             if content.startswith("```"):
                 content = content.split("\n", 1)[1].rsplit("```", 1)[0].strip()
             payload = json.loads(content)

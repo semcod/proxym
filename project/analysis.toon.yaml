@@ -1,22 +1,22 @@
-# code2llm | 305f 49762L | python:211,javascript:85,shell:8 | 2026-03-26
-# CC̄=4.6 | critical:125/2512 | dups:0 | cycles:0
+# code2llm | 307f 49358L | python:213,javascript:85,shell:8 | 2026-03-26
+# CC̄=4.6 | critical:122/2507 | dups:0 | cycles:0
 
 HEALTH[20]:
   🔴 GOD   src/proxym/external/providers.py = 649L, 6 classes, 40m, max CC=7
   🟡 CC    autofix_cmd CC=16 (limit:15)
-  🟡 CC    get_best_available_model CC=25 (limit:15)
+  🟡 CC    get_best_available_model CC=26 (limit:15)
   🟡 CC    _normalise_review_payload CC=16 (limit:15)
   🟡 CC    _probe_tool CC=18 (limit:15)
-  🟡 CC    cmd_ticket_analyze CC=23 (limit:15)
-  🟡 CC    _ask_proxym_llm CC=21 (limit:15)
-  🟡 CC    _generate_cli_command CC=61 (limit:15)
-  🟡 CC    cmd_chat CC=31 (limit:15)
   🟡 CC    _execute_job CC=17 (limit:15)
   🟡 CC    _build_execution CC=18 (limit:15)
-  🟡 CC    filter_models CC=25 (limit:15)
-  🟡 CC    _load CC=15 (limit:15)
+  🟡 CC    cmd_ticket_analyze CC=23 (limit:15)
+  🟡 CC    _ask_proxym_llm_fallback CC=21 (limit:15)
+  🟡 CC    _generate_cli_command CC=61 (limit:15)
+  🟡 CC    cmd_chat CC=31 (limit:15)
   🟡 CC    all_events CC=16 (limit:15)
+  🟡 CC    _load CC=15 (limit:15)
   🟡 CC    enrich_project CC=28 (limit:15)
+  🟡 CC    ticket_list CC=15 (limit:15)
   🟡 CC    _check_llm_backend CC=16 (limit:15)
   🟡 CC    _print_doctor_report CC=17 (limit:15)
   🟡 CC    _resolve_dispatch_args CC=15 (limit:15)
@@ -40,11 +40,11 @@ PIPELINES[1546]:
       PURITY: 100% pure
 
 LAYERS:
-  src/                            CC̄=4.7    ←in:0  →out:0
-  │ !! tasks.jsx                 1697L  0C  110m  CC=129    ←0
+  src/                            CC̄=4.6    ←in:0  →out:0
+  │ !! tasks.jsx                 1697L  0C  110m  CC=129    ←5
   │ !! tickets.jsx               1500L  0C   94m  CC=94     ←0
   │ !! projects.jsx              1138L  0C   74m  CC=129    ←0
-  │ !! chat                      1070L  0C   20m  CC=61     ←0
+  │ !! chat                      1098L  0C   21m  CC=61     ←0
   │ !! integrations.jsx           983L  0C   48m  CC=33     ←0
   │ !! providers                  649L  6C   40m  CC=7      ←0
   │ !! setup.jsx                  649L  0C   33m  CC=36     ←0
@@ -54,7 +54,6 @@ LAYERS:
   │ !! dsl                        569L  2C    8m  CC=10     ←0
   │ !! ctl                        565L  0C   25m  CC=16     ←10
   │ !! diagnostics_ctl            565L  1C   19m  CC=17     ←0
-  │ !! __init__                   561L  3C    9m  CC=25     ←2
   │ !! _tickets_api               539L  0C   21m  CC=11     ←12
   │ !! executor                   514L  3C   22m  CC=18     ←6
   │ !! _manager                   508L  1C   34m  CC=28     ←0
@@ -65,36 +64,35 @@ LAYERS:
   │ !! tickets                    450L  0C   16m  CC=23     ←2
   │ !! useDashboardData.js        446L  0C   70m  CC=28     ←0
   │ !! events                     433L  33C   15m  CC=16     ←0
+  │ _pipeline                  419L  1C   17m  CC=14     ←0
   │ !! __init__                   398L  8C   20m  CC=15     ←0
-  │ !! _llm_fallback              391L  0C    5m  CC=18     ←2
   │ external_api               370L  8C    8m  CC=4      ←0
   │ !! human.jsx                  366L  0C   18m  CC=65     ←0
   │ !! project_handler            362L  2C   12m  CC=28     ←1
   │ !! orchestrator               354L  1C   13m  CC=16     ←0
   │ __init__                   352L  1C   13m  CC=9      ←2
+  │ strategy                   350L  3C   19m  CC=10     ←0
   │ _projects_api              343L  3C   16m  CC=8      ←5
   │ repair_agent               341L  1C    9m  CC=14     ←0
   │ _tools_vallm               339L  3C   10m  CC=10     ←0
   │ __init__                   333L  3C   10m  CC=9      ←1
   │ !! tickets_ctl                333L  0C   15m  CC=15     ←0
-  │ strategy                   330L  3C   19m  CC=9      ←0
   │ !! do_ctl                     330L  0C   11m  CC=26     ←2
   │ _builtins                  328L  0C    3m  CC=2      ←0
   │ !! tools_ctl                  324L  0C    8m  CC=22     ←0
   │ home.jsx                   316L  0C   38m  CC=12     ←0
   │ browser_profiles           314L  2C   12m  CC=9      ←2
+  │ !! config                     311L  1C    5m  CC=26     ←35
   │ __init__                   308L  0C    8m  CC=9      ←15
   │ !! multi_ctl                  308L  0C    4m  CC=25     ←0
-  │ !! vms.jsx                    305L  0C   33m  CC=36     ←29
-  │ !! config                     303L  1C    5m  CC=25     ←37
-  │ _pipeline                  299L  1C   16m  CC=7      ←0
+  │ !! vms.jsx                    305L  0C   33m  CC=36     ←23
   │ TicketManagerRefactored    296L  4C   26m  CC=10     ←0
   │ projects_ctl               286L  0C   11m  CC=10     ←0
+  │ completions                274L  0C   12m  CC=13     ←0
   │ webhooks                   273L  1C   12m  CC=10     ←0
+  │ !! main                       273L  0C    2m  CC=17     ←0
   │ config_validate            271L  2C   15m  CC=11     ←1
   │ frontend                   267L  0C   11m  CC=6      ←0
-  │ !! main                       265L  0C    2m  CC=15     ←0
-  │ completions                261L  0C   12m  CC=13     ←1
   │ HealthCheckerRefactored    257L  7C   15m  CC=12     ←1
   │ __init__                   251L  4C   14m  CC=10     ←0
   │ _models                    251L  11C    4m  CC=12     ←0
@@ -121,6 +119,7 @@ LAYERS:
   │ _tools_tickets             198L  3C    5m  CC=4      ←0
   │ vscode_api                 198L  0C   11m  CC=5      ←0
   │ !! ToolHealthPanelRefactored.jsx   197L  0C   16m  CC=40     ←0
+  │ console                    195L  0C    4m  CC=12     ←0
   │ _base                      195L  1C    5m  CC=12     ←3
   │ _tickets_support           194L  0C    8m  CC=14     ←0
   │ tracker                    194L  0C    3m  CC=12     ←2
@@ -129,17 +128,17 @@ LAYERS:
   │ models.jsx                 194L  0C   18m  CC=14     ←0
   │ voice_schemas.jsx          187L  0C   10m  CC=3      ←0
   │ system                     185L  0C    6m  CC=6      ←0
-  │ console                    184L  0C    4m  CC=10     ←0
+  │ _system                    180L  0C    5m  CC=13     ←0
   │ panel.jsx                  178L  0C    9m  CC=4      ←0
   │ user_handler               175L  2C   12m  CC=5      ←0
   │ setup_handler              172L  4C   14m  CC=7      ←1
   │ vms                        168L  0C   11m  CC=7      ←0
   │ _registry                  166L  1C   12m  CC=10     ←11
+  │ system                     165L  0C    8m  CC=6      ←0
   │ !! ToolsJobQueue.jsx          164L  0C    8m  CC=48     ←0
   │ setup                      162L  0C    4m  CC=2      ←12
   │ !! logs.jsx                   158L  0C    9m  CC=34     ←0
   │ !! BulkOperations.jsx         157L  0C    7m  CC=20     ←0
-  │ _system                    156L  0C    4m  CC=13     ←0
   │ bus                        154L  4C    6m  CC=5      ←0
   │ storage                    153L  1C    7m  CC=6      ←3
   │ context_api                152L  0C    7m  CC=9      ←0
@@ -154,7 +153,6 @@ LAYERS:
   │ __init__                   146L  1C    5m  CC=5      ←0
   │ _diag_vscode               143L  0C    2m  CC=14     ←1
   │ !! HumanTaskPanelRefactored.jsx   143L  0C   13m  CC=15     ←0
-  │ system                     142L  0C    8m  CC=6      ←0
   │ TicketDispatchTableRefactored.jsx   141L  0C    9m  CC=10     ←0
   │ _manager                   139L  1C   13m  CC=7      ←3
   │ !! TasksPanelRefactored.jsx   136L  0C   16m  CC=39     ←0
@@ -178,6 +176,7 @@ LAYERS:
   │ ViewControls.jsx           103L  0C    3m  CC=12     ←0
   │ _shell                     102L  1C    2m  CC=8      ←0
   │ _events_sse                101L  0C    2m  CC=5      ←0
+  │ _bridge                    101L  0C    4m  CC=8      ←5
   │ tool_selector              101L  0C    2m  CC=5      ←1
   │ _tools_system              100L  0C    3m  CC=3      ←0
   │ overview.jsx               100L  0C    7m  CC=7      ←0
@@ -193,6 +192,7 @@ LAYERS:
   │ tools.jsx                   93L  0C    9m  CC=7      ←0
   │ _snapshot                   90L  1C    4m  CC=6      ←0
   │ context                     89L  0C    6m  CC=7      ←0
+  │ _types                      89L  3C    1m  CC=2      ←0
   │ accounts.jsx                86L  0C    6m  CC=11     ←0
   │ !! DiagnosticActions.jsx       86L  0C    3m  CC=17     ←0
   │ ToolHealthCard.jsx          86L  0C    3m  CC=12     ←0
@@ -214,9 +214,11 @@ LAYERS:
   │ __init__                    69L  0C    4m  CC=5      ←2
   │ _registry                   69L  0C    5m  CC=4      ←0
   │ project_commands            69L  4C    0m  CC=0.0    ←0
+  │ _diag_providers             68L  0C    1m  CC=14     ←2
   │ _costs                      65L  0C    3m  CC=4      ←0
   │ _lifecycle                  65L  1C    6m  CC=2      ←0
   │ browser                     65L  0C    5m  CC=6      ←0
+  │ _llm_fallback               65L  0C    1m  CC=6      ←2
   │ ui.jsx                      65L  0C    6m  CC=4      ←0
   │ _setup_api                  63L  1C    5m  CC=3      ←0
   │ _definition                 63L  1C    2m  CC=5      ←0
@@ -224,7 +226,6 @@ LAYERS:
   │ !! BulkAutoFix.jsx             62L  0C    1m  CC=15     ←0
   │ _models                     60L  2C    1m  CC=1      ←0
   │ !! DiagConfig.jsx              59L  0C    4m  CC=29     ←0
-  │ _diag_providers             57L  0C    1m  CC=12     ←2
   │ _providers                  55L  1C    2m  CC=4      ←0
   │ DispatchTableRow.jsx        55L  0C    7m  CC=4      ←0
   │ _human                      53L  1C    2m  CC=1      ←0
@@ -273,6 +274,7 @@ LAYERS:
   │ __init__                    28L  0C    0m  CC=0.0    ←0
   │ detect_chrome_profiles      27L  0C    3m  CC=1      ←0
   │ _enums                      27L  2C    0m  CC=0.0    ←0
+  │ __init__                    27L  0C    0m  CC=0.0    ←0
   │ __init__                    26L  0C    0m  CC=0.0    ←0
   │ __init__                    26L  0C    0m  CC=0.0    ←0
   │ _shared                     25L  0C    2m  CC=2      ←0
@@ -370,8 +372,8 @@ COUPLING:
   docs.open-webui-tools                                             1                                            ──
   CYCLES: none
   HUB: services.vscode/ (fan-in=347)
-  SMELL: src.proxym/ fan-out=315 → split needed
   SMELL: scripts/ fan-out=32 → split needed
+  SMELL: src.proxym/ fan-out=315 → split needed
 
 EXTERNAL:
   validation: run `vallm batch .` → validation.toon

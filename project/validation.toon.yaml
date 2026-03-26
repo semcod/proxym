@@ -1,9 +1,9 @@
-# vallm batch | 488f | 340✓ 115⚠ 5✗ | 2026-03-26
+# vallm batch | 492f | 338✓ 113⚠ 9✗ | 2026-03-26
 
 SUMMARY:
-  scanned: 488  passed: 340 (69.7%)  warnings: 115  errors: 5  unsupported: 62
+  scanned: 492  passed: 338 (68.7%)  warnings: 113  errors: 9  unsupported: 64
 
-WARNINGS[115]{path,score}:
+WARNINGS[113]{path,score}:
   src/proxym/dashboard/components/projects.jsx,0.56
     issues[9]{rule,severity,message,line}:
       syntax.unsupported,warning,"Could not parse jsx: Download error: Language 'jsx' not available for download. Available groups: [""all""]",
@@ -298,17 +298,6 @@ WARNINGS[115]{path,score}:
   examples/todo-app-ts/templates/index.ts,0.83
     issues[1]{rule,severity,message,line}:
       js.import.resolvable,warning,Module 'commander' not found,13
-  src/proxym/cli/chat.py,0.83
-    issues[9]{rule,severity,message,line}:
-      complexity.cyclomatic,warning,_ask_proxym_llm has cyclomatic complexity 21 (max: 15),199
-      complexity.cyclomatic,warning,_generate_cli_command has cyclomatic complexity 61 (max: 15),307
-      complexity.cyclomatic,warning,cmd_chat has cyclomatic complexity 31 (max: 15),924
-      complexity.maintainability,warning,Low maintainability index: 8.2 (threshold: 20),
-      complexity.lizard_cc,warning,_ask_proxym_llm: CC=21 exceeds limit 15,199
-      complexity.lizard_cc,warning,_generate_cli_command: CC=61 exceeds limit 15,307
-      complexity.lizard_length,warning,_generate_cli_command: 440 lines exceeds limit 100,307
-      complexity.lizard_cc,warning,cmd_chat: CC=31 exceeds limit 15,924
-      complexity.lizard_length,warning,cmd_chat: 104 lines exceeds limit 100,924
   src/proxym/dashboard/tickets/_manager.py,0.90
     issues[7]{rule,severity,message,line}:
       complexity.cyclomatic,warning,_apply_filters has cyclomatic complexity 28 (max: 15),74
@@ -342,11 +331,6 @@ WARNINGS[115]{path,score}:
       complexity.cyclomatic,warning,tools_status has cyclomatic complexity 19 (max: 15),197
       complexity.lizard_cc,warning,tools_dispatch: CC=20 exceeds limit 15,80
       complexity.lizard_cc,warning,tools_status: CC=19 exceeds limit 15,197
-  src/proxym/tools/adapters/_llm_fallback.py,0.93
-    issues[3]{rule,severity,message,line}:
-      complexity.cyclomatic,warning,_build_project_context has cyclomatic complexity 18 (max: 15),153
-      complexity.lizard_cc,warning,_build_project_context: CC=18 exceeds limit 15,153
-      complexity.lizard_length,warning,_llm_fallback_execute: 131 lines exceeds limit 100,232
   src/proxym/tools/executor.py,0.93
     issues[5]{rule,severity,message,line}:
       complexity.cyclomatic,warning,_execute_job has cyclomatic complexity 17 (max: 15),267
@@ -375,8 +359,8 @@ WARNINGS[115]{path,score}:
       complexity.lizard_cc,warning,run_all_tests._as_issues: CC=45 exceeds limit 15,96
   src/proxym/config.py,0.97
     issues[2]{rule,severity,message,line}:
-      complexity.cyclomatic,warning,get_best_available_model has cyclomatic complexity 25 (max: 15),192
-      complexity.lizard_cc,warning,get_best_available_model: CC=25 exceeds limit 15,192
+      complexity.cyclomatic,warning,get_best_available_model has cyclomatic complexity 26 (max: 15),192
+      complexity.lizard_cc,warning,get_best_available_model: CC=26 exceeds limit 15,192
   src/proxym/ctl.py,0.97
     issues[2]{rule,severity,message,line}:
       complexity.cyclomatic,warning,autofix_cmd has cyclomatic complexity 16 (max: 15),356
@@ -404,10 +388,10 @@ WARNINGS[115]{path,score}:
     issues[2]{rule,severity,message,line}:
       complexity.cyclomatic,warning,enrich_project has cyclomatic complexity 28 (max: 15),40
       complexity.lizard_cc,warning,enrich_project: CC=28 exceeds limit 15,40
-  src/proxym/providers/__init__.py,0.97
+  src/proxym/main.py,0.97
     issues[2]{rule,severity,message,line}:
-      complexity.cyclomatic,warning,filter_models has cyclomatic complexity 25 (max: 15),519
-      complexity.lizard_cc,warning,filter_models: CC=25 exceeds limit 15,519
+      complexity.cyclomatic,warning,lifespan has cyclomatic complexity 17 (max: 15),94
+      complexity.lizard_cc,warning,lifespan: CC=17 exceeds limit 15,94
   src/proxym/tools/startup.py,0.97
     issues[2]{rule,severity,message,line}:
       complexity.cyclomatic,warning,_probe_tool has cyclomatic complexity 18 (max: 15),139
@@ -443,11 +427,17 @@ WARNINGS[115]{path,score}:
     issues[1]{rule,severity,message,line}:
       complexity.maintainability,warning,Low maintainability index: 14.7 (threshold: 20),
 
-ERRORS[5]{path,score}:
+ERRORS[9]{path,score}:
   src/proxym/planfile/__init__.py,0.57
     issues[2]{rule,severity,message,line}:
       python.import.resolvable,error,Module 'importer' not found,3
       python.import.resolvable,error,Module 'tracker' not found,4
+  src/proxym/providers/_bridge.py,0.66
+    issues[4]{rule,severity,message,line}:
+      python.import.resolvable,error,Module 'llx' not found,6
+      python.import.resolvable,error,Module 'llx.analysis.collector' not found,7
+      python.import.resolvable,error,Module 'llx.litellm_config' not found,8
+      python.import.resolvable,error,Module 'llx' not found,98
   examples/multi-project/src/calculator/src/test_calculator.py,0.79
     issues[1]{rule,severity,message,line}:
       python.import.resolvable,error,Module 'calculator' not found,2
@@ -457,9 +447,23 @@ ERRORS[5]{path,score}:
   examples/multi-project/src/greeter/src/test_greeter.py,0.79
     issues[1]{rule,severity,message,line}:
       python.import.resolvable,error,Module 'greeter' not found,2
+  src/proxym/tools/adapters/_llm_fallback.py,0.88
+    issues[2]{rule,severity,message,line}:
+      python.import.resolvable,error,Module 'llx.prellm.preprocessor' not found,25
+      python.import.resolvable,error,Module 'llx.prellm.context.codebase_indexer' not found,26
+  src/proxym/api/_pipeline.py,0.90
+    issues[4]{rule,severity,message,line}:
+      python.import.resolvable,error,Module 'llx.routing.client' not found,224
+      python.import.resolvable,error,Module 'llx.config' not found,225
+      python.import.resolvable,error,Module 'llx.routing.client' not found,257
+      python.import.resolvable,error,Module 'llx.config' not found,258
   src/proxym/planfile/tracker.py,0.95
     issues[1]{rule,severity,message,line}:
       python.import.resolvable,error,Module 'llx' not found,94
+  src/proxym/cli/chat.py,0.96
+    issues[2]{rule,severity,message,line}:
+      python.import.resolvable,error,Module 'llx.routing.client' not found,202
+      python.import.resolvable,error,Module 'llx.config' not found,203
 
 UNSUPPORTED[6]{bucket,count}:
   *.md,36
@@ -467,4 +471,4 @@ UNSUPPORTED[6]{bucket,count}:
   *.txt,5
   *.yml,3
   *.example,1
-  other,14
+  other,16

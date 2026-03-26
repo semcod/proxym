@@ -8,6 +8,21 @@ Widok na liście projektów
 
 # Proxym — Intelligent Multi-Provider LLM Gateway
 
+![Version](https://img.shields.io/badge/version-0.1.123-blue)
+![License](https://img.shields.io/badge/license-Apache%202.0-green)
+![Python](https://img.shields.io/badge/python-3.11%2B-blue)
+![Docker](https://img.shields.io/badge/docker-ready-blue)
+![Platform](https://img.shields.io/badge/platform-linux%20%7C%20arm64-lightgrey)
+![Tests](https://img.shields.io/badge/tests-1046%20passed-brightgreen)
+![Coverage](https://img.shields.io/badge/coverage-high-green)
+![FastAPI](https://img.shields.io/badge/FastAPI-compatible-orange)
+![OpenAI](https://img.shields.io/badge/OpenAI%20API-compatible-blue)
+![Providers](https://img.shields.io/badge/providers-10-blue)
+![Models](https://img.shields.io/badge/models-15-blueviolet)
+![Budget](https://img.shields.io/badge/budget-control-green)
+![Cache](https://img.shields.io/badge/Redis%20cache-enabled-red)
+![Jetson](https://img.shields.io/badge/NVIDIA%20Jetson-supported-green)
+
 > Lokalne proxy łączące 10 providerów, 15 modeli, NVIDIA Jetson Orin, i delta context buffer
 > w jednym OpenAI-compatible API. Budżet $20–60/mies. zamiast $150+.
 
@@ -18,9 +33,9 @@ Widok na liście projektów
 ├─────────────────────────────────────────────────┤
 │              Proxym (FastAPI)                   │
 │  ┌─────────┐ ┌────────────┐ ┌───────────────┐   │
-│  │Analyzer │→│  Router    │→│  LiteLLM      │   │
-│  │(tier+   │ │(cost+      │ │(10 providers  │   │
-│  │ caps)   │ │ fallbacks) │ │ 15 models)    │   │
+│  │Analyzer │→│  Router    │→│  LLX          │   │
+│  │(tier+   │ │(cost+      │ │(model select) │   │
+│  │ caps)   │ │ fallbacks) │ │ 10 providers  │   │
 │  └─────────┘ └────────────┘ └───────────────┘   │
 │       ↑            ↑              ↑             │
 │  Delta Buffer  Redis Cache  Budget Ledger       │
@@ -393,7 +408,7 @@ pytest tests/ --ignore=tests/test_e2e.py -v
 # SQLite persistence tests (21 tests, all managers)
 pytest tests/test_sqlite_persistence.py -v
 
-# E2E tests (mock LiteLLM, no real API calls)
+# E2E tests (mock LLX, no real API calls)
 pytest tests/test_e2e.py -v -m e2e
 
 # GUI tests (FastAPI TestClient)
