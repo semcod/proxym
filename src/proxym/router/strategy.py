@@ -291,10 +291,30 @@ def _find_candidates(analysis: AnalysisResult, available_providers: set[str]) ->
                 break
 
     if not candidates:
-        from proxym.providers import MODELS
-        local = [m for m in MODELS.values() if m.provider == "ollama"]
-        if local:
-            return local
+        # Try to get local models via llx
+        try:
+            from proxym.providers._bridge import LLX_AVAILABLE
+            if LLX_AVAILABLE:
+                local_models = filter_models(provider="ollama")
+                if local_models:
+                    # Convert to ModelSpec objects
+                    from proxym.providers._types import ModelSpec
+                    return [
+                        ModelSpec(
+                            id=m["model_id"],
+                            provider=m["provider"],
+                            litellm_model=m["model_id"],
+                            display_name=m["model_id"],
+                            input_cost=0,
+                            output_cost=0,
+                            context_window=0,
+                            is_local=True,
+                            is_free=True,
+                        )
+                        for m in local_models
+                    ]
+        except Exception:
+            pass
         raise RuntimeError("No models available — check provider API keys")
 
     return candidates

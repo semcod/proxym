@@ -23,26 +23,37 @@ async def check_providers_config() -> dict[str, Any]:
     # Check all registry models against available providers.
     # OpenRouter acts as a universal gateway — if configured, it can serve
     # models from anthropic, google, openai, deepseek, mistral, etc.
-    from proxym.providers import MODELS
+    from proxym.providers import filter_models
     has_openrouter = "openrouter" in providers
     model_status = []
-    for model_id, spec in MODELS.items():
-        # Model is available if its direct provider is configured OR if openrouter
-        # is configured (openrouter can proxy anthropic, google, openai, etc.)
-        available = spec.provider in providers or (has_openrouter and spec.provider != "ollama")
-        model_status.append({
-            "model_id": model_id,
-            "model": spec.litellm_model,
-            "provider": spec.provider,
-            "display_name": spec.display_name,
-            "params_b": spec.params_b,
-            "is_local": spec.is_local,
-            "is_free": spec.is_free,
-            "input_cost": spec.input_cost,
-            "output_cost": spec.output_cost,
-            "available": available,
-            "via_openrouter": available and spec.provider not in providers and has_openrouter,
-        })
+    
+    # Get models from llx
+    try:
+        from proxym.providers._bridge import LLX_AVAILABLE
+        if LLX_AVAILABLE:
+            all_models = filter_models()
+            for model in all_models:
+                model_id = model["model_id"]
+                provider = model["provider"]
+                # Model is available if its direct provider is configured OR if openrouter
+                # is configured (openrouter can proxy anthropic, google, openai, etc.)
+                available = provider in providers or (has_openrouter and provider != "ollama")
+                model_status.append({
+                    "model_id": model_id,
+                    "model": model_id,
+                    "provider": provider,
+                    "display_name": model_id,
+                    "params_b": 0,  # llx handles this internally
+                    "is_local": provider == "ollama",
+                    "is_free": False,  # llx handles this internally
+                    "input_cost": 0,  # llx handles this internally
+                    "output_cost": 0,  # llx handles this internally
+                    "available": available,
+                    "via_openrouter": available and provider not in providers and has_openrouter,
+                })
+    except Exception:
+        # Fallback - no models available
+        pass
 
     return {
         "service": "providers",
