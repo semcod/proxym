@@ -17,6 +17,11 @@ Przykłady:
     >>> # LLM bezpośrednio
     >>> llm = LLMClient(model="cheap")
     >>> response = llm.chat("Cześć!")
+    >>> 
+    >>> # GitHub integration via planfile
+    >>> from proxym.lib import GitHubManager
+    >>> github = GitHubManager(repo="owner/repo", token="ghp_...")
+    >>> github.sync_ticket_to_github("TKT-123")
 """
 
 from __future__ import annotations
@@ -25,12 +30,16 @@ from proxym.lib._tickets import TicketManager
 from proxym.lib._tools import ToolRunner
 from proxym.lib._llm import LLMClient
 from proxym.lib._jobs import JobManager
+from proxym.lib._github import GitHubManager, GitHubSyncManager, SyncResult
 
 __all__ = [
     "TicketManager",
     "ToolRunner", 
     "LLMClient",
     "JobManager",
+    "GitHubManager",
+    "GitHubSyncManager",
+    "SyncResult",
 ]
 
 __version__ = "0.1.0"
