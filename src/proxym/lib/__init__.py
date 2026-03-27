@@ -58,6 +58,10 @@ from proxym.lib._strategy import (
     SprintResult,
     StrategyExecutionResult,
 )
+from proxym.lib._importer import (
+    UnifiedImporter,
+    ImportResult,
+)
 
 __all__ = [
     "TicketManager",
@@ -84,6 +88,8 @@ __all__ = [
     "StrategyTaskResult",
     "SprintResult",
     "StrategyExecutionResult",
+    "UnifiedImporter",
+    "ImportResult",
 ]
 
 __version__ = "0.1.0"
