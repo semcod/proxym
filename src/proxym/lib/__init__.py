@@ -38,6 +38,19 @@ from proxym.lib._github import (
     UniversalSyncManager,
     SyncResult,
 )
+from proxym.lib._analysis import (
+    CIIntegration,
+    FileAnalyzer,
+    TestResult,
+    BugReport,
+    CodeIssue,
+)
+from proxym.lib._llx import (
+    LlxClient,
+    UnifiedLLM,
+    ProjectMetrics,
+    ModelSelectionResult,
+)
 
 __all__ = [
     "TicketManager",
@@ -50,6 +63,15 @@ __all__ = [
     "JiraManager",
     "UniversalSyncManager",
     "SyncResult",
+    "CIIntegration",
+    "FileAnalyzer",
+    "TestResult",
+    "BugReport",
+    "CodeIssue",
+    "LlxClient",
+    "UnifiedLLM",
+    "ProjectMetrics",
+    "ModelSelectionResult",
 ]
 
 __version__ = "0.1.0"
