@@ -51,6 +51,13 @@ from proxym.lib._llx import (
     ProjectMetrics,
     ModelSelectionResult,
 )
+from proxym.lib._strategy import (
+    StrategyRunner,
+    StrategyImporter,
+    StrategyTaskResult,
+    SprintResult,
+    StrategyExecutionResult,
+)
 
 __all__ = [
     "TicketManager",
@@ -72,6 +79,11 @@ __all__ = [
     "UnifiedLLM",
     "ProjectMetrics",
     "ModelSelectionResult",
+    "StrategyRunner",
+    "StrategyImporter",
+    "StrategyTaskResult",
+    "SprintResult",
+    "StrategyExecutionResult",
 ]
 
 __version__ = "0.1.0"
