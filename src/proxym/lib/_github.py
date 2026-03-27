@@ -462,3 +462,482 @@ class GitHubSyncManager:
             results.append(result)
         
         return results
+
+
+class GitLabManager:
+    """Manager GitLab integration via planfile backend.
+    
+    Provides synchronization between proxym tickets and GitLab issues
+    using planfile's robust GitLab backend (python-gitlab).
+    
+    Attributes:
+        backend: Planfile GitLabBackend instance
+        tickets: Proxym TicketManager instance
+        project_id: GitLab project ID
+    """
+    
+    def __init__(
+        self,
+        project_id: int | str,
+        url: str = "https://gitlab.com",
+        token: str | None = None,
+        tickets: TicketManager | None = None,
+    ):
+        """Initialize GitLab manager.
+        
+        Args:
+            project_id: GitLab project ID (numeric)
+            url: GitLab instance URL (defaults to https://gitlab.com)
+            token: GitLab Personal Access Token (defaults to GITLAB_TOKEN env var)
+            tickets: Optional TicketManager instance
+        """
+        self.token = token or os.environ.get("GITLAB_TOKEN")
+        if not self.token:
+            raise ValueError(
+                "GitLab token required. Set GITLAB_TOKEN env var or pass token parameter."
+            )
+        
+        self.project_id = int(project_id)
+        self.url = url
+        self._backend = None
+        self.tickets = tickets or TicketManager()
+    
+    @property
+    def backend(self):
+        """Lazy initialization of GitLabBackend."""
+        if self._backend is None:
+            from planfile.integrations.gitlab import GitLabBackend
+            self._backend = GitLabBackend(
+                url=self.url,
+                token=self.token,
+                project_id=self.project_id
+            )
+        return self._backend
+    
+    def validate(self) -> bool:
+        """Validate GitLab connection."""
+        try:
+            _ = self.backend.project.name
+            return True
+        except Exception:
+            return False
+    
+    def sync_ticket_to_gitlab(
+        self,
+        ticket_id: str,
+        labels: list[str] | None = None,
+        assignee: str | None = None,
+    ) -> SyncResult:
+        """Create GitLab issue from proxym ticket."""
+        try:
+            ticket = self.tickets.get(ticket_id)
+            if not ticket:
+                return SyncResult(
+                    success=False,
+                    message=f"Ticket {ticket_id} not found"
+                )
+            
+            issue_labels = labels or []
+            issue_labels.append(f"type:{ticket.type.value}")
+            
+            body = f"{ticket.task}\n\n"
+            body += f"**Proxym Ticket:** {ticket.id}\n"
+            body += f"**Status:** {ticket.status.value}\n"
+            body += f"**Priority:** {ticket.priority.value}\n"
+            
+            if ticket.files:
+                body += f"**Files:** {', '.join(ticket.files)}\n"
+            
+            issue_ref = self.backend.create_ticket(
+                title=ticket.title or ticket.task[:80],
+                body=body,
+                labels=issue_labels,
+                priority=ticket.priority.value,
+                assignee=assignee,
+                metadata={"proxym_ticket_id": ticket.id}
+            )
+            
+            self.tickets.comment(
+                ticket_id,
+                "gitlab-sync",
+                f"Synced to GitLab issue #{issue_ref.id}: {issue_ref.url}"
+            )
+            
+            return SyncResult(
+                success=True,
+                ticket_id=ticket_id,
+                issue_number=int(issue_ref.id),
+                issue_url=issue_ref.url,
+                message=f"Created GitLab issue #{issue_ref.id}"
+            )
+            
+        except Exception as e:
+            return SyncResult(
+                success=False,
+                ticket_id=ticket_id,
+                message=f"Sync failed: {str(e)}"
+            )
+    
+    def sync_issue_to_ticket(
+        self,
+        issue_iid: int,
+        create_if_missing: bool = True,
+    ) -> SyncResult:
+        """Import GitLab issue as proxym ticket."""
+        try:
+            issue = self.backend.get_ticket(str(issue_iid))
+            
+            # Find existing ticket
+            ticket = None
+            for t in self.tickets.list():
+                for c in t.comments:
+                    if f"gitlab issue #{issue_iid}" in c.content.lower():
+                        ticket = t
+                        break
+                if ticket:
+                    break
+            
+            if ticket:
+                status_map = {"opened": "todo", "closed": "done"}
+                new_status = status_map.get(issue.status, ticket.status.value)
+                self.tickets.update(ticket.id, status=new_status)
+                
+                return SyncResult(
+                    success=True,
+                    ticket_id=ticket.id,
+                    issue_number=issue_iid,
+                    message=f"Updated ticket {ticket.id}"
+                )
+            
+            elif create_if_missing:
+                new_ticket = self.tickets.create(
+                    task=f"GitLab #{issue_iid}: {issue.status}",
+                    type_="task",
+                    priority="medium",
+                )
+                self.tickets.comment(
+                    new_ticket.id,
+                    "gitlab-sync",
+                    f"Synced from GitLab issue #{issue_iid}"
+                )
+                
+                return SyncResult(
+                    success=True,
+                    ticket_id=new_ticket.id,
+                    issue_number=issue_iid,
+                    message=f"Created ticket {new_ticket.id}"
+                )
+            
+            return SyncResult(
+                success=False,
+                issue_number=issue_iid,
+                message="Ticket not found"
+            )
+            
+        except Exception as e:
+            return SyncResult(
+                success=False,
+                issue_number=issue_iid,
+                message=f"Sync failed: {str(e)}"
+            )
+    
+    def list_gitlab_issues(
+        self,
+        state: str = "all",
+        labels: list[str] | None = None,
+        limit: int = 30,
+    ) -> list:
+        """List GitLab issues."""
+        return self.backend.list_tickets(
+            state=state,
+            labels=labels,
+            limit=limit
+        )
+
+
+class JiraManager:
+    """Manager Jira integration via planfile backend.
+    
+    Provides synchronization between proxym tickets and Jira issues
+    using planfile's robust Jira backend (jira SDK).
+    
+    Attributes:
+        backend: Planfile JiraBackend instance
+        tickets: Proxym TicketManager instance
+        project: Jira project key
+    """
+    
+    def __init__(
+        self,
+        base_url: str,
+        project: str,
+        email: str | None = None,
+        token: str | None = None,
+        tickets: TicketManager | None = None,
+    ):
+        """Initialize Jira manager.
+        
+        Args:
+            base_url: Jira instance URL (e.g., https://company.atlassian.net)
+            project: Jira project key
+            email: Email for authentication (defaults to JIRA_EMAIL env var)
+            token: API token (defaults to JIRA_TOKEN env var)
+            tickets: Optional TicketManager instance
+        """
+        self.email = email or os.environ.get("JIRA_EMAIL")
+        self.token = token or os.environ.get("JIRA_TOKEN")
+        if not self.token:
+            raise ValueError(
+                "Jira token required. Set JIRA_TOKEN env var or pass token parameter."
+            )
+        if not self.email:
+            raise ValueError(
+                "Jira email required. Set JIRA_EMAIL env var or pass email parameter."
+            )
+        
+        self.base_url = base_url
+        self.project = project
+        self._backend = None
+        self.tickets = tickets or TicketManager()
+    
+    @property
+    def backend(self):
+        """Lazy initialization of JiraBackend."""
+        if self._backend is None:
+            from planfile.integrations.jira import JiraBackend
+            self._backend = JiraBackend(
+                base_url=self.base_url,
+                email=self.email,
+                token=self.token,
+                project=self.project
+            )
+        return self._backend
+    
+    def validate(self) -> bool:
+        """Validate Jira connection."""
+        try:
+            _ = self.backend.jira.myself()
+            return True
+        except Exception:
+            return False
+    
+    def sync_ticket_to_jira(
+        self,
+        ticket_id: str,
+        labels: list[str] | None = None,
+        assignee: str | None = None,
+    ) -> SyncResult:
+        """Create Jira issue from proxym ticket."""
+        try:
+            ticket = self.tickets.get(ticket_id)
+            if not ticket:
+                return SyncResult(
+                    success=False,
+                    message=f"Ticket {ticket_id} not found"
+                )
+            
+            issue_labels = labels or []
+            
+            body = f"{ticket.task}\n\n"
+            body += f"**Proxym Ticket:** {ticket.id}\n"
+            body += f"**Status:** {ticket.status.value}\n"
+            body += f"**Type:** {ticket.type.value}\n"
+            
+            if ticket.files:
+                body += f"**Files:** {', '.join(ticket.files)}\n"
+            
+            issue_ref = self.backend.create_ticket(
+                title=ticket.title or ticket.task[:80],
+                body=body,
+                labels=issue_labels,
+                priority=ticket.priority.value,
+                assignee=assignee,
+                metadata={
+                    "proxym_ticket_id": ticket.id,
+                    "type": ticket.type.value
+                }
+            )
+            
+            self.tickets.comment(
+                ticket_id,
+                "jira-sync",
+                f"Synced to Jira {issue_ref.key}: {issue_ref.url}"
+            )
+            
+            return SyncResult(
+                success=True,
+                ticket_id=ticket_id,
+                issue_number=int(issue_ref.id) if issue_ref.id.isdigit() else None,
+                issue_url=issue_ref.url,
+                message=f"Created Jira issue {issue_ref.key}"
+            )
+            
+        except Exception as e:
+            return SyncResult(
+                success=False,
+                ticket_id=ticket_id,
+                message=f"Sync failed: {str(e)}"
+            )
+    
+    def sync_issue_to_ticket(
+        self,
+        issue_key: str,
+        create_if_missing: bool = True,
+    ) -> SyncResult:
+        """Import Jira issue as proxym ticket."""
+        try:
+            issue = self.backend.get_ticket(issue_key)
+            
+            # Find existing ticket
+            ticket = None
+            for t in self.tickets.list():
+                for c in t.comments:
+                    if f"jira {issue_key}" in c.content.lower() or issue_key in c.content:
+                        ticket = t
+                        break
+                if ticket:
+                    break
+            
+            if ticket:
+                self.tickets.update(ticket.id, status=issue.status.lower())
+                
+                return SyncResult(
+                    success=True,
+                    ticket_id=ticket.id,
+                    issue_number=None,
+                    message=f"Updated ticket {ticket.id} from {issue_key}"
+                )
+            
+            elif create_if_missing:
+                new_ticket = self.tickets.create(
+                    task=f"Jira {issue.key}: {issue.status}",
+                    type_="task",
+                    priority="medium",
+                )
+                self.tickets.comment(
+                    new_ticket.id,
+                    "jira-sync",
+                    f"Synced from Jira issue {issue_key}"
+                )
+                
+                return SyncResult(
+                    success=True,
+                    ticket_id=new_ticket.id,
+                    message=f"Created ticket {new_ticket.id}"
+                )
+            
+            return SyncResult(
+                success=False,
+                message="Ticket not found"
+            )
+            
+        except Exception as e:
+            return SyncResult(
+                success=False,
+                message=f"Sync failed: {str(e)}"
+            )
+    
+    def list_jira_issues(
+        self,
+        status: str | None = None,
+        labels: list[str] | None = None,
+        limit: int = 30,
+    ) -> list:
+        """List Jira issues."""
+        return self.backend.list_tickets(
+            status=status,
+            labels=labels,
+            limit=limit
+        )
+
+
+class UniversalSyncManager:
+    """Universal manager for all external integrations (GitHub, GitLab, Jira).
+    
+    Provides unified interface for managing multiple integrations.
+    """
+    
+    def __init__(self, tickets: TicketManager | None = None):
+        """Initialize universal sync manager."""
+        self.tickets = tickets or TicketManager()
+        self._integrations: dict[str, Any] = {}
+    
+    def register_github(
+        self,
+        name: str,
+        repo: str,
+        token: str | None = None,
+    ) -> GitHubManager:
+        """Register GitHub integration."""
+        gh = GitHubManager(repo=repo, token=token, tickets=self.tickets)
+        self._integrations[f"github:{name}"] = gh
+        return gh
+    
+    def register_gitlab(
+        self,
+        name: str,
+        project_id: int | str,
+        url: str = "https://gitlab.com",
+        token: str | None = None,
+    ) -> GitLabManager:
+        """Register GitLab integration."""
+        gl = GitLabManager(
+            project_id=project_id,
+            url=url,
+            token=token,
+            tickets=self.tickets
+        )
+        self._integrations[f"gitlab:{name}"] = gl
+        return gl
+    
+    def register_jira(
+        self,
+        name: str,
+        base_url: str,
+        project: str,
+        email: str | None = None,
+        token: str | None = None,
+    ) -> JiraManager:
+        """Register Jira integration."""
+        jira = JiraManager(
+            base_url=base_url,
+            project=project,
+            email=email,
+            token=token,
+            tickets=self.tickets
+        )
+        self._integrations[f"jira:{name}"] = jira
+        return jira
+    
+    def get(self, name: str) -> Any | None:
+        """Get integration by name."""
+        return self._integrations.get(name)
+    
+    def list_integrations(self) -> list[str]:
+        """List all registered integrations."""
+        return list(self._integrations.keys())
+    
+    def sync_ticket(
+        self,
+        ticket_id: str,
+        integration_name: str,
+    ) -> SyncResult:
+        """Sync ticket to specific integration."""
+        integration = self._integrations.get(integration_name)
+        if not integration:
+            return SyncResult(
+                success=False,
+                message=f"Integration '{integration_name}' not found"
+            )
+        
+        if integration_name.startswith("github:"):
+            return integration.sync_ticket_to_github(ticket_id)
+        elif integration_name.startswith("gitlab:"):
+            return integration.sync_ticket_to_gitlab(ticket_id)
+        elif integration_name.startswith("jira:"):
+            return integration.sync_ticket_to_jira(ticket_id)
+        
+        return SyncResult(
+            success=False,
+            message=f"Unknown integration type: {integration_name}"
+        )
