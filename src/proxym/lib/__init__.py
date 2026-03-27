@@ -30,7 +30,14 @@ from proxym.lib._tickets import TicketManager
 from proxym.lib._tools import ToolRunner
 from proxym.lib._llm import LLMClient
 from proxym.lib._jobs import JobManager
-from proxym.lib._github import GitHubManager, GitHubSyncManager, SyncResult
+from proxym.lib._github import (
+    GitHubManager,
+    GitHubSyncManager,
+    GitLabManager,
+    JiraManager,
+    UniversalSyncManager,
+    SyncResult,
+)
 
 __all__ = [
     "TicketManager",
@@ -39,6 +46,9 @@ __all__ = [
     "JobManager",
     "GitHubManager",
     "GitHubSyncManager",
+    "GitLabManager",
+    "JiraManager",
+    "UniversalSyncManager",
     "SyncResult",
 ]
 
