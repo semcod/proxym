@@ -1,3 +1,5 @@
+![img_2.png](img_2.png)
+
 Tworzenie projektu w proxym
 
 ![img.png](img.png)
