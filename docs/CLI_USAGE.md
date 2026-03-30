@@ -6,6 +6,7 @@ przez CLI `proxym`.
 ## Spis treści
 
 - [Wymagania](#wymagania)
+- [Diagnostyka systemu](#diagnostyka-systemu)
 - [1. Uruchomienie serwera](#1-uruchomienie-serwera)
 - [2. Projekty](#2-projekty)
 - [3. Tickety i sprinty](#3-tickety-i-sprinty)
@@ -45,6 +46,96 @@ Wszystkie dane dashboardu (tickety, sprinty, projekty, konta, środowiska, użyt
 ```
 
 W Dockerze ustaw `PROXYM_DATA_DIR=/app/data` aby dane trafiały na zamontowany wolumen `proxym-data`.
+
+---
+
+## Diagnostyka systemu
+
+`proxym doctor` — kompleksowa diagnostyka konfiguracji i zdrowia systemu.
+
+### Jak używać
+
+```bash
+# Uruchom pełną diagnostykę
+proxym doctor
+```
+
+### Co sprawdza
+
+| Check | Opis |
+|-------|------|
+| `.env file` | Czy plik .env istnieje i ma zmienne |
+| `Master key` | Format klucza AI_PROXY_MASTER_KEY |
+| `LLM providers` | Skonfigurowani providerzy (OpenRouter, Anthropic, OpenAI, itp.) |
+| `Proxy server` | Czy serwer odpowiada na health check |
+| `LLM backend` | Test wywołania API LLM (jeśli serwer działa) |
+| `Data directory` | Czy katalog data istnieje i jest zapisywalny |
+| `Git repository` | Czy projekt jest w git (dla dashboard git sync) |
+| `Docker` | Wersja Docker i status daemona |
+| `Node.js` | Wersja Node.js (opcjonalnie dla dashboard dev) |
+| `Python packages` | Czy proxym jest importowalny |
+| `Ollama` | Status Ollama (jeśli skonfigurowany) |
+| `Database` | Status SQLite |
+
+### Przykładowy output
+
+```
+════════════════════════════════════════════════════════════
+  🔍 PROXYM SYSTEM DIAGNOSTICS
+════════════════════════════════════════════════════════════
+
+✗ 2 CRITICAL ISSUE(S)
+
+  LLM providers
+  → No provider API keys configured
+    Fix: Add at least one: OPENROUTER_API_KEY, ANTHROPIC_API_KEY, OPENAI_API_KEY, etc.
+
+  LLM backend
+  → LLM error: HTTP 502
+    Fix: Check LLM provider API key configuration
+
+⚠ 2 WARNING(S)
+
+  Data directory
+  → Directory not found
+    Fix: Create: mkdir data
+
+  Database
+  → Data directory missing
+    Fix: Create: mkdir data
+
+✓ 8 CHECK(S) PASSED
+  • .env file: Loaded 60 variables
+  • Master key: Local key format
+  • Proxy server: Running (v0.1.0)
+  • Git repository: Repository with commits
+  • Docker: Docker v28.2.2
+  • Node.js: v20.19.5
+  • Python packages: proxym importable
+  • Ollama: Running with 39 models
+
+────────────────────────────────────────────────────────────
+Status: NOT READY - fix critical issues
+────────────────────────────────────────────────────────────
+
+Quick actions:
+  proxym keys init     # Initialize API keys
+  proxym serve         # Start the proxy server
+```
+
+### Statusy
+
+- **✗ CRITICAL** — musisz naprawić, inaczej system nie zadziała
+- **⚠ WARNING** — system zadziała, ale może być ograniczony
+- **✓ PASSED** — wszystko OK
+- **ℹ INFO** — informacja, nie wymaga akcji
+
+### Kiedy używać
+
+- Przed pierwszym uruchomieniem proxym — sprawdź czy wszystko skonfigurowane
+- Gdy masz problemy z LLM — `doctor` wykryje brak kluczy API
+- Gdy serwer nie startuje — sprawdzi połączenie i port
+- Gdy dostajesz błędy 502/401 — sprawdzi backend LLM
 
 ---
 
@@ -805,6 +896,7 @@ Lub użyj gotowego skryptu: `scripts/evaluate_llm_work.sh`
 
 | Zadanie | Komenda |
 |---|---|
+| **Diagnostyka** | `proxym doctor` |
 | Start serwera | `proxym serve` |
 | Status | `proxym status` |
 | Skanuj projekty | `proxym project scan ~/github/wronai` |
