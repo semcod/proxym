@@ -183,7 +183,9 @@ async def vscode_logs(lines: int = 50):
 @router.post("/build")
 async def vscode_build():
     async def _build():
-        rc, _out, err = _run_compose("--profile", "vscode", "build", "--no-cache", "vscode", timeout=600)
+        rc, _out, err = _run_compose(
+            "--profile", "vscode", "build", "--no-cache", "vscode", timeout=600
+        )
         if rc == 0:
             log.info("vscode_build_completed")
         else:

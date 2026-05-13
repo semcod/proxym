@@ -14,19 +14,24 @@ def cmd_accounts_list(args):
         return
     rows = []
     for a in accounts:
-        rows.append({
-            "id": a["id"],
-            "name": a["name"],
-            "provider": a["provider"],
-            "plan": a.get("plan", ""),
-            "active": "✓" if a["active"] else "✗",
-            "budget": a.get("over_budget", False) and "OVER" or "ok",
-            "daily$": f"${a['usage']['daily_cost']:.4f}",
-            "total$": f"${a['usage']['total_cost']:.4f}",
-            "reqs": str(a["usage"]["total_requests"]),
-            "tools": str(len(a.get("tools", []))),
-        })
-    print_table(rows, ["id", "name", "provider", "plan", "active", "budget", "daily$", "total$", "reqs", "tools"])
+        rows.append(
+            {
+                "id": a["id"],
+                "name": a["name"],
+                "provider": a["provider"],
+                "plan": a.get("plan", ""),
+                "active": "✓" if a["active"] else "✗",
+                "budget": a.get("over_budget", False) and "OVER" or "ok",
+                "daily$": f"${a['usage']['daily_cost']:.4f}",
+                "total$": f"${a['usage']['total_cost']:.4f}",
+                "reqs": str(a["usage"]["total_requests"]),
+                "tools": str(len(a.get("tools", []))),
+            }
+        )
+    print_table(
+        rows,
+        ["id", "name", "provider", "plan", "active", "budget", "daily$", "total$", "reqs", "tools"],
+    )
 
 
 def cmd_accounts_add(args):
@@ -64,15 +69,19 @@ def cmd_accounts_costs(args):
         rows = []
         for a in accounts:
             budget = a.get("budget", {})
-            rows.append({
-                "name": a["name"],
-                "provider": a.get("provider", "?"),
-                "daily": f"${a['daily_cost']:.4f}",
-                "monthly": f"${a['monthly_cost']:.4f}",
-                "reqs": str(a.get("daily_requests", 0)),
-                "remaining": f"${budget.get('daily_remaining_usd', 0):.2f}/d" if budget else "-",
-                "status": "⚠ OVER" if a.get("over_budget") else "✓",
-            })
+            rows.append(
+                {
+                    "name": a["name"],
+                    "provider": a.get("provider", "?"),
+                    "daily": f"${a['daily_cost']:.4f}",
+                    "monthly": f"${a['monthly_cost']:.4f}",
+                    "reqs": str(a.get("daily_requests", 0)),
+                    "remaining": f"${budget.get('daily_remaining_usd', 0):.2f}/d"
+                    if budget
+                    else "-",
+                    "status": "⚠ OVER" if a.get("over_budget") else "✓",
+                }
+            )
         print_table(rows, ["name", "provider", "daily", "monthly", "reqs", "remaining", "status"])
 
 
@@ -83,6 +92,7 @@ def cmd_accounts_get(args):
         print(f"\033[31mAccount '{args.account_id}' not found.\033[0m")
         raise SystemExit(1)
     from proxym.cli._client import print_json
+
     print_json(response.json())
 
 
@@ -120,5 +130,5 @@ def cmd_accounts_bind_tool(args):
     if result.get("ok"):
         print(f"\033[32mTool '{args.tool_name}' bound to account '{args.account_id}'.\033[0m")
     else:
-        print(f"\033[31mFailed to bind tool.\033[0m")
+        print("\033[31mFailed to bind tool.\033[0m")
         raise SystemExit(1)

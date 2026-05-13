@@ -1,25 +1,26 @@
 """Tests for tool adapters — build_args and get_adapter."""
 
-import pytest
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
 
-from proxym.tools import ToolDefinition, ToolCategory, ToolCapability, ToolRegistry
+import pytest
+
+from proxym.tools import ToolCategory, ToolDefinition, ToolRegistry
 from proxym.tools.adapters import (
+    _ADAPTER_MAP,
     AiderAdapter,
+    BaseAdapter,
     ClaudeCodeAdapter,
     CodexAdapter,
     GooseAdapter,
     InterpreterAdapter,
     LLMCliAdapter,
     PlandexAdapter,
-    BaseAdapter,
     ShellAdapter,
     ToolResult,
     get_adapter,
     register_adapter,
-    _ADAPTER_MAP,
 )
-from proxym.tools.adapters._base import _resolve_model_for_tool, _build_proxy_env
+from proxym.tools.adapters._base import _build_proxy_env, _resolve_model_for_tool
 from proxym.tools.adapters._llm_fallback import _extract_file_blocks, _write_file_blocks
 
 
@@ -32,6 +33,7 @@ def reset_registry():
 
 # ── ToolResult ────────────────────────────────────────────
 
+
 class TestToolResult:
     def test_success_on_zero_exit(self):
         r = ToolResult(tool="aider", ticket_id="T-1", exit_code=0)
@@ -43,9 +45,13 @@ class TestToolResult:
 
     def test_summary(self):
         r = ToolResult(
-            tool="aider", ticket_id="TKT-1",
-            exit_code=0, stdout="line1\nline2", stderr="",
-            duration_s=2.345, files_changed=["a.py"],
+            tool="aider",
+            ticket_id="TKT-1",
+            exit_code=0,
+            stdout="line1\nline2",
+            stderr="",
+            duration_s=2.345,
+            files_changed=["a.py"],
             execution_metadata={"adapter": "shell", "binary": "aider"},
         )
         s = r.summary()
@@ -59,6 +65,7 @@ class TestToolResult:
 
 
 # ── AiderAdapter ──────────────────────────────────────────
+
 
 class TestAiderAdapter:
     def _make(self):
@@ -95,6 +102,7 @@ class TestAiderAdapter:
 
 # ── ClaudeCodeAdapter ─────────────────────────────────────
 
+
 class TestClaudeCodeAdapter:
     def _make(self):
         tool = ToolRegistry.get().get_tool("claude-code")
@@ -117,6 +125,7 @@ class TestClaudeCodeAdapter:
 
 
 # ── get_adapter / register_adapter ────────────────────────
+
 
 class TestGetAdapter:
     def test_returns_aider_adapter(self):
@@ -157,28 +166,31 @@ class TestGetAdapter:
 
 # ── BaseAdapter.run — binary not found ────────────────────
 
+
 class TestBaseAdapterRun:
     @pytest.mark.asyncio
     async def test_run_binary_not_found_uses_llm_fallback(self):
         """When binary not found, adapter uses LLM fallback instead of returning error."""
         tool = ToolDefinition(
-            name="missing", category=ToolCategory.AGENT_CLI,
+            name="missing",
+            category=ToolCategory.AGENT_CLI,
             binary="nonexistent-binary-xyz-12345",
         )
         adapter = AiderAdapter(tool)
-        
+
         # Mock litellm module to avoid real API calls
-        from unittest.mock import patch, AsyncMock, MagicMock
+        from unittest.mock import AsyncMock
+
         mock_litellm = MagicMock()
         mock_resp = AsyncMock()
         mock_resp.choices = [AsyncMock(message=AsyncMock(content="Mocked LLM response"))]
         mock_resp.usage = AsyncMock(prompt_tokens=10, completion_tokens=5)
         mock_resp.model = "openrouter/anthropic/claude-sonnet-4-20250514"
         mock_litellm.acompletion = AsyncMock(return_value=mock_resp)
-        
+
         with patch.dict("sys.modules", {"litellm": mock_litellm}):
             result = await adapter.run("test", "/tmp", ticket_id="T-1")
-        
+
         # LLM fallback returns exit_code 0 with LLM response
         assert result.exit_code == 0
         assert "LLM Execution Log" in result.stdout
@@ -186,6 +198,7 @@ class TestBaseAdapterRun:
 
 
 # ── New CLI tool adapters ─────────────────────────────────
+
 
 class TestCodexAdapter:
     def _make(self):
@@ -283,6 +296,7 @@ class TestLLMCliAdapter:
 
 # ── New tool adapters: get_adapter ────────────────────────
 
+
 class TestGetNewAdapters:
     def test_codex(self):
         adapter = get_adapter("codex")
@@ -312,6 +326,7 @@ class TestGetNewAdapters:
 
 # ── Model resolution ─────────────────────────────────────
 
+
 class TestModelResolution:
     def test_registry_id_resolves_to_litellm_model(self):
         resolved = _resolve_model_for_tool("google/gemini-3-flash-preview", "aider")
@@ -336,6 +351,7 @@ class TestModelResolution:
 
 # ── Proxy env injection ──────────────────────────────────
 
+
 class TestProxyEnv:
     def test_build_proxy_env_sets_openai_vars(self):
         env = _build_proxy_env()
@@ -348,9 +364,10 @@ class TestProxyEnv:
 
 # ── LLM fallback file block parsing ──────────────────────
 
+
 class TestExtractFileBlocks:
     def test_single_ts_file(self):
-        content = '''Here is the implementation:
+        content = """Here is the implementation:
 
 ```typescript src/store.ts
 export class TodoStore {
@@ -358,14 +375,14 @@ export class TodoStore {
 }
 ```
 
-Done.'''
+Done."""
         blocks = _extract_file_blocks(content)
         assert len(blocks) == 1
         assert blocks[0][0] == "src/store.ts"
         assert "TodoStore" in blocks[0][1]
 
     def test_multiple_files(self):
-        content = '''```typescript src/store.ts
+        content = """```typescript src/store.ts
 export class Store {}
 ```
 
@@ -375,7 +392,7 @@ export function format() {}
 
 ```typescript tests/store.test.ts
 import { Store } from '../src/store';
-```'''
+```"""
         blocks = _extract_file_blocks(content)
         assert len(blocks) == 3
         paths = [b[0] for b in blocks]
@@ -388,17 +405,17 @@ import { Store } from '../src/store';
         assert blocks == []
 
     def test_rejects_block_without_path(self):
-        content = '''```typescript
+        content = """```typescript
 const x = 1;
-```'''
+```"""
         blocks = _extract_file_blocks(content)
         assert blocks == []
 
     def test_python_file(self):
-        content = '''```python src/main.py
+        content = """```python src/main.py
 def hello():
     print("hello")
-```'''
+```"""
         blocks = _extract_file_blocks(content)
         assert len(blocks) == 1
         assert blocks[0][0] == "src/main.py"

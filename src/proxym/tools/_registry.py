@@ -9,9 +9,9 @@ from typing import Any
 
 import structlog
 
-from proxym.tools._enums import ToolCategory
-from proxym.tools._definition import ToolDefinition
 from proxym.tools._builtins import BUILTINS
+from proxym.tools._definition import ToolDefinition
+from proxym.tools._enums import ToolCategory
 
 logger = structlog.get_logger()
 
@@ -29,14 +29,16 @@ class ToolRegistry:
         self._store: Any = None
         if self._persist_path is not None:
             from proxym.storage import SQLiteNamespaceStore
+
             self._store = SQLiteNamespaceStore(self._persist_path)
         self._tools: dict[str, ToolDefinition] = {}
         for t in BUILTINS:
             self._tools[t.name] = copy.copy(t)
         self._apply_env_overrides()
         self._load_overrides()
-        logger.info("tool_registry_init", count=len(self._tools),
-                    available=len(self.list_available()))
+        logger.info(
+            "tool_registry_init", count=len(self._tools), available=len(self.list_available())
+        )
 
     def _apply_env_overrides(self) -> None:
         """Mark tools available via PROXYM_TOOLS_AVAILABLE env var.
@@ -64,6 +66,7 @@ class ToolRegistry:
         if cls._instance is None:
             if persist_path is None:
                 from proxym.storage import DEFAULT_SQLITE_PATH
+
                 persist_path = DEFAULT_SQLITE_PATH
             cls._instance = cls(persist_path)
         return cls._instance
@@ -138,6 +141,7 @@ class ToolRegistry:
             return
         if self._store is None:
             from proxym.storage import SQLiteNamespaceStore
+
             self._store = SQLiteNamespaceStore(self._persist_path)
         builtin_map = {t.name: t for t in BUILTINS}
         overrides: dict[str, dict[str, Any]] = {}

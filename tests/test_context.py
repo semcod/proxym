@@ -3,24 +3,21 @@
 from __future__ import annotations
 
 import time
-from pathlib import Path
 from unittest.mock import patch
-
-import pytest
 
 from proxym.context._context import ProjectContext
 from proxym.context.detector import (
-    detect_project,
     _detect_stack,
     _extract_paths,
     _find_common_root,
     _from_system_prompt,
+    detect_project,
 )
-from proxym.context.tool_selector import select_tools, _detect_intent
 from proxym.context.session import AgentSession, SessionStore
-
+from proxym.context.tool_selector import _detect_intent, select_tools
 
 # ── ProjectContext ────────────────────────────────────────────
+
 
 class TestProjectContext:
     def test_make_project_id_from_path(self):
@@ -47,6 +44,7 @@ class TestProjectContext:
 
 
 # ── Detector ─────────────────────────────────────────────────
+
 
 class TestDetector:
     def test_detect_from_header(self, tmp_path):
@@ -102,9 +100,9 @@ class TestDetector:
 
 class TestExtractPaths:
     def test_extracts_linux_paths(self):
-        paths = _extract_paths([
-            {"role": "user", "content": "Look at /home/tom/github/proxym/main.py please"}
-        ])
+        paths = _extract_paths(
+            [{"role": "user", "content": "Look at /home/tom/github/proxym/main.py please"}]
+        )
         assert any("proxym" in p for p in paths)
 
     def test_no_paths(self):
@@ -112,12 +110,16 @@ class TestExtractPaths:
         assert paths == []
 
     def test_multipart_content(self):
-        paths = _extract_paths([{
-            "role": "user",
-            "content": [
-                {"type": "text", "text": "Fix /home/user/project/bug.py"},
-            ],
-        }])
+        paths = _extract_paths(
+            [
+                {
+                    "role": "user",
+                    "content": [
+                        {"type": "text", "text": "Fix /home/user/project/bug.py"},
+                    ],
+                }
+            ]
+        )
         assert len(paths) >= 1
 
 
@@ -126,17 +128,21 @@ class TestFindCommonRoot:
         assert _find_common_root(["/home/user/project/src/main.py"]) == "/home/user/project/src"
 
     def test_multiple_paths(self):
-        root = _find_common_root([
-            "/home/user/project/src/a.py",
-            "/home/user/project/src/b.py",
-        ])
+        root = _find_common_root(
+            [
+                "/home/user/project/src/a.py",
+                "/home/user/project/src/b.py",
+            ]
+        )
         assert root == "/home/user/project/src"
 
     def test_divergent_paths(self):
-        root = _find_common_root([
-            "/home/user/project/src/a.py",
-            "/home/user/project/tests/b.py",
-        ])
+        root = _find_common_root(
+            [
+                "/home/user/project/src/a.py",
+                "/home/user/project/tests/b.py",
+            ]
+        )
         assert root == "/home/user/project"
 
     def test_empty(self):
@@ -159,6 +165,7 @@ class TestFromSystemPrompt:
 
 # ── Tool Selector ────────────────────────────────────────────
 
+
 class TestToolSelector:
     def test_python_project_gets_filesystem(self):
         ctx = ProjectContext(stack=["python", "fastapi"])
@@ -172,8 +179,9 @@ class TestToolSelector:
         assert tools == ["filesystem"]
 
     def test_analysis_adds_tools(self):
-        from proxym.router import AnalysisResult
         from proxym.providers import TaskTier
+        from proxym.router import AnalysisResult
+
         ctx = ProjectContext(stack=["python"])
         analysis = AnalysisResult(
             tier=TaskTier.STANDARD,
@@ -189,8 +197,9 @@ class TestToolSelector:
         assert tools == ["filesystem"]
 
     def test_detect_intent_testing(self):
-        from proxym.router import AnalysisResult
         from proxym.providers import TaskTier
+        from proxym.router import AnalysisResult
+
         analysis = AnalysisResult(
             tier=TaskTier.STANDARD,
             capabilities=frozenset(),
@@ -201,6 +210,7 @@ class TestToolSelector:
 
 
 # ── Session ──────────────────────────────────────────────────
+
 
 class TestAgentSession:
     def test_create_session(self):

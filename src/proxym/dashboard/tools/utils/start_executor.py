@@ -6,6 +6,7 @@ from typing import Any
 async def _executor_action(action: str, message: str) -> dict[str, Any]:
     """Generic executor action function."""
     from proxym.tools.executor import ToolExecutor
+
     executor = ToolExecutor.get()
     if action == "start":
         executor.start()

@@ -19,6 +19,7 @@ def cmd_serve(args):
         os.environ["AI_PROXY_PORT"] = str(args.port)
 
     from proxym.main import cli as server_cli
+
     sys.argv = ["proxym-server"]
     if args.host:
         sys.argv += ["--host", args.host]
@@ -115,17 +116,23 @@ def _print_status_human(output: dict) -> None:
     """Print status dict in human-readable format."""
     print("\033[1m=== Proxym Status ===\033[0m")
     print(f"  Version:  {output['version']}")
-    print(f"  Budget:   ${output['budget']['daily_remaining_usd']:.2f}/day remaining, "
-          f"${output['budget']['monthly_remaining_usd']:.2f}/month remaining")
+    print(
+        f"  Budget:   ${output['budget']['daily_remaining_usd']:.2f}/day remaining, "
+        f"${output['budget']['monthly_remaining_usd']:.2f}/month remaining"
+    )
     print(f"  Accounts: {output['accounts']['active']}/{output['accounts']['total']} active")
-    print(f"  Costs:    ${output['costs']['today_usd']:.4f} today, "
-          f"${output['costs']['month_usd']:.4f} this month")
+    print(
+        f"  Costs:    ${output['costs']['today_usd']:.4f} today, "
+        f"${output['costs']['month_usd']:.4f} this month"
+    )
     print(f"  Requests: {output['costs']['total_requests']} total")
-    if output['costs']['by_provider']:
-        print(f"  By provider: {', '.join(f'{k}=${v:.4f}' for k, v in output['costs']['by_provider'].items())}")
-    if output['system']['libvirt_available']:
+    if output["costs"]["by_provider"]:
+        print(
+            f"  By provider: {', '.join(f'{k}=${v:.4f}' for k, v in output['costs']['by_provider'].items())}"
+        )
+    if output["system"]["libvirt_available"]:
         print("  Libvirt:  ✓ available")
-    if output['vms']['list']:
+    if output["vms"]["list"]:
         print(f"  VMs:      {output['vms']['running']}/{output['vms']['total']} running")
 
 
@@ -150,7 +157,7 @@ def cmd_models(args):
     c = make_client(args.proxy, args.key)
     data = c.get("/v1/models").json()
     models = data.get("data", [])
-    
+
     if getattr(args, "format", None) == "yaml":
         # YAML output
         output = {
@@ -174,12 +181,14 @@ def cmd_models(args):
         for m in models:
             in_cost = m["input_cost_per_1m"]
             out_cost = m["output_cost_per_1m"]
-            rows.append({
-                "model": m["id"],
-                "provider": m["owned_by"],
-                "in$/1M": "FREE" if in_cost == 0 else f"${in_cost:.2f}",
-                "out$/1M": "FREE" if out_cost == 0 else f"${out_cost:.2f}",
-                "ctx": f"{m['context_window'] // 1000}K",
-                "tiers": m["tier_range"],
-            })
+            rows.append(
+                {
+                    "model": m["id"],
+                    "provider": m["owned_by"],
+                    "in$/1M": "FREE" if in_cost == 0 else f"${in_cost:.2f}",
+                    "out$/1M": "FREE" if out_cost == 0 else f"${out_cost:.2f}",
+                    "ctx": f"{m['context_window'] // 1000}K",
+                    "tiers": m["tier_range"],
+                }
+            )
         print_table(rows, ["model", "provider", "in$/1M", "out$/1M", "ctx", "tiers"])

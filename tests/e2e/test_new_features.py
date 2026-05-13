@@ -7,10 +7,11 @@ These tests verify end-to-end API flows for:
 - Job history in ticket details
 - Bulk auto-fix
 """
+
 from __future__ import annotations
 
-import pytest
 import httpx
+import pytest
 
 
 def _is_api_server_available():
@@ -25,8 +26,7 @@ def _is_api_server_available():
 
 # Skip all tests if server not available
 pytestmark = pytest.mark.skipif(
-    not _is_api_server_available(),
-    reason="API server not available on localhost:4001"
+    not _is_api_server_available(), reason="API server not available on localhost:4001"
 )
 
 
@@ -89,11 +89,7 @@ class TestAutoFix:
     @pytest.mark.asyncio
     async def test_autofix_endpoint_exists(self, api_client):
         """Auto-fix endpoint is accessible and returns expected format."""
-        payload = {
-            "tool_name": "test-tool",
-            "fix_action": "info",
-            "command": "echo test"
-        }
+        payload = {"tool_name": "test-tool", "fix_action": "info", "command": "echo test"}
         resp = await api_client.post("/dashboard/tools/autofix", json=payload)
         # May fail due to auth or tool not found, but endpoint should exist
         assert resp.status_code in (200, 400, 404, 422)
@@ -104,7 +100,7 @@ class TestAutoFix:
         payload = {
             "tool_name": "windsurf",
             "fix_action": "info",
-            "command": "# Install windsurf from website"
+            "command": "# Install windsurf from website",
         }
         resp = await api_client.post("/dashboard/tools/autofix", json=payload)
         assert resp.status_code == 200
@@ -142,7 +138,7 @@ class TestHumanTool:
             "task": "Human approval needed for API key",
             "description": "Please approve the API key request",
             "priority": "high",
-            "type": "task"
+            "type": "task",
         }
         resp = await api_client.post("/dashboard/tickets", json=ticket_payload)
         assert resp.status_code in (200, 201)
@@ -150,12 +146,7 @@ class TestHumanTool:
         ticket_id = ticket["id"]
 
         # Dispatch human tool
-        dispatch_payload = {
-            "ticket_id": ticket_id,
-            "tool": "human",
-            "mode": "",
-            "model": ""
-        }
+        dispatch_payload = {"ticket_id": ticket_id, "tool": "human", "mode": "", "model": ""}
         resp = await api_client.post("/dashboard/tools/dispatch", json=dispatch_payload)
         assert resp.status_code == 200
         data = resp.json()
@@ -349,10 +340,7 @@ class TestToolProviderAssignment:
     @pytest.mark.asyncio
     async def test_set_tool_provider_validation(self, api_client):
         """Setting invalid provider returns error."""
-        payload = {
-            "tool": "aider",
-            "provider": "invalid-provider-name-12345"
-        }
+        payload = {"tool": "aider", "provider": "invalid-provider-name-12345"}
         resp = await api_client.post("/dashboard/tools/provider", json=payload)
         # Should fail validation or return 400
         assert resp.status_code in (400, 422, 200)
@@ -369,7 +357,7 @@ class TestEndToEndToolFlow:
             "task": "E2E test: add README file",
             "description": "Create a README.md file with project description",
             "priority": "low",
-            "type": "task"
+            "type": "task",
         }
         resp = await api_client.post("/dashboard/tickets", json=ticket_payload)
         assert resp.status_code in (200, 201)
@@ -377,12 +365,7 @@ class TestEndToEndToolFlow:
         ticket_id = ticket["id"]
 
         # 2. Dispatch a tool (use human to avoid actual execution)
-        dispatch_payload = {
-            "ticket_id": ticket_id,
-            "tool": "human",
-            "mode": "",
-            "model": ""
-        }
+        dispatch_payload = {"ticket_id": ticket_id, "tool": "human", "mode": "", "model": ""}
         resp = await api_client.post("/dashboard/tools/dispatch", json=dispatch_payload)
         assert resp.status_code == 200
 

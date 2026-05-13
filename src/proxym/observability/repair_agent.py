@@ -3,9 +3,9 @@
 Reads errors from health events, sends context to LLM,
 applies suggested fixes if auto_apply is enabled.
 """
+
 from __future__ import annotations
 
-import asyncio
 import json
 import subprocess
 import time
@@ -40,7 +40,8 @@ class RepairAgent:
     BLACKLISTED_FILES = {
         "src/proxym/config.py",
         "src/proxym/middleware/__init__.py",
-        ".env", ".env.example",
+        ".env",
+        ".env.example",
         "docker-compose.yml",
     }
 
@@ -71,7 +72,9 @@ class RepairAgent:
         """
         settings = get_settings()
         model = getattr(settings, "repair_model", "") or "google/gemini-2.5-flash"
-        api_key = getattr(settings, "repair_api_key", "") or getattr(settings, "openrouter_api_key", "")
+        api_key = getattr(settings, "repair_api_key", "") or getattr(
+            settings, "openrouter_api_key", ""
+        )
         budget = getattr(settings, "repair_budget_daily", 2.0)
 
         if not api_key:
@@ -86,7 +89,9 @@ class RepairAgent:
         # Budget check
         self._maybe_reset_daily_budget()
         if self._daily_cost >= budget:
-            return {"error": f"Daily repair budget exhausted (${self._daily_cost:.2f}/${budget:.2f})"}
+            return {
+                "error": f"Daily repair budget exhausted (${self._daily_cost:.2f}/${budget:.2f})"
+            }
 
         # Build context
         context = self._build_context(event, error_text, file_path, traceback_text)
@@ -114,17 +119,20 @@ class RepairAgent:
             apply_result = await self._apply_fix(result)
             result.update(apply_result)
 
-        self._history.append({
-            "timestamp": time.time(),
-            "error_key": error_key,
-            **result,
-        })
+        self._history.append(
+            {
+                "timestamp": time.time(),
+                "error_key": error_key,
+                **result,
+            }
+        )
 
         return result
 
     async def diagnose_from_logs(self) -> dict[str, Any]:
         """Zbierz ostatnie błędy z ring buffer i zaproponuj fix."""
         from proxym.observability import get_error_summary
+
         summary = get_error_summary()
         if not summary["recent_errors"]:
             return {"status": "no_errors", "message": "No recent errors to diagnose"}
@@ -197,8 +205,13 @@ class RepairAgent:
         if context.get("traceback"):
             parts += ["## Traceback", context["traceback"], ""]
         if context.get("source_code"):
-            parts += [f"## Source: {context.get('file_path', '?')}", "```python",
-                       context["source_code"], "```", ""]
+            parts += [
+                f"## Source: {context.get('file_path', '?')}",
+                "```python",
+                context["source_code"],
+                "```",
+                "",
+            ]
         if context.get("code_health"):
             parts += ["## Code health (from code2llm)", context["code_health"], ""]
 
@@ -217,7 +230,10 @@ class RepairAgent:
     # ----- LLM call -----
 
     async def _call_llm(
-        self, prompt: str, model: str, api_key: str,
+        self,
+        prompt: str,
+        model: str,
+        api_key: str,
     ) -> dict[str, Any]:
         base_url = "https://openrouter.ai/api/v1"
 
@@ -271,14 +287,18 @@ class RepairAgent:
         # Git stash
         stash_result = subprocess.run(
             ["git", "stash", "push", "-m", "proxym-repair-agent"],
-            capture_output=True, text=True, cwd=str(self._root),
+            capture_output=True,
+            text=True,
+            cwd=str(self._root),
         )
 
         try:
             # Apply patch
             proc = subprocess.run(
                 ["git", "apply", "--check", "-"],
-                input=diff, capture_output=True, text=True,
+                input=diff,
+                capture_output=True,
+                text=True,
                 cwd=str(self._root),
             )
             if proc.returncode != 0:
@@ -286,27 +306,45 @@ class RepairAgent:
 
             subprocess.run(
                 ["git", "apply", "-"],
-                input=diff, capture_output=True, text=True,
-                cwd=str(self._root), check=True,
+                input=diff,
+                capture_output=True,
+                text=True,
+                cwd=str(self._root),
+                check=True,
             )
 
             # Run tests
             test_proc = subprocess.run(
-                ["python", "-m", "pytest", "tests/", "-x", "-q",
-                 "--timeout=60", "--ignore=tests/gui/",
-                 "--ignore=tests/test_dashboard_live.py"],
-                capture_output=True, text=True, cwd=str(self._root),
+                [
+                    "python",
+                    "-m",
+                    "pytest",
+                    "tests/",
+                    "-x",
+                    "-q",
+                    "--timeout=60",
+                    "--ignore=tests/gui/",
+                    "--ignore=tests/test_dashboard_live.py",
+                ],
+                capture_output=True,
+                text=True,
+                cwd=str(self._root),
                 timeout=120,
             )
 
             if test_proc.returncode == 0:
                 # Tests pass — commit
                 subprocess.run(
-                    ["git", "add", "-A"], cwd=str(self._root),
+                    ["git", "add", "-A"],
+                    cwd=str(self._root),
                 )
                 subprocess.run(
-                    ["git", "commit", "-m",
-                     f"fix(repair-agent): {result.get('diagnosis', 'auto-fix')[:72]}"],
+                    [
+                        "git",
+                        "commit",
+                        "-m",
+                        f"fix(repair-agent): {result.get('diagnosis', 'auto-fix')[:72]}",
+                    ],
                     cwd=str(self._root),
                 )
                 return {
@@ -317,7 +355,8 @@ class RepairAgent:
             else:
                 # Tests fail — revert
                 subprocess.run(
-                    ["git", "checkout", "--", "."], cwd=str(self._root),
+                    ["git", "checkout", "--", "."],
+                    cwd=str(self._root),
                 )
                 return {
                     "applied": False,
@@ -330,7 +369,8 @@ class RepairAgent:
             # Restore stash if we stashed
             if "No local changes" not in stash_result.stdout:
                 subprocess.run(
-                    ["git", "stash", "pop"], cwd=str(self._root),
+                    ["git", "stash", "pop"],
+                    cwd=str(self._root),
                     capture_output=True,
                 )
 

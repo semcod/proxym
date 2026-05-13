@@ -1,14 +1,17 @@
 """Click wrappers: tools group — tool registry + job queue CLI."""
+
 from __future__ import annotations
 
 import click
 
+from proxym.cli._client import print_json_if_yaml
+from proxym.cli._groups._shared import (
+    api_json_arg_cmd,
+    api_json_cmd,
+)
 from proxym.cli._groups._shared import (
     make_args as _make_args,
-    api_json_cmd,
-    api_json_arg_cmd,
 )
-from proxym.cli._client import print_json_if_yaml
 
 
 @click.group(name="tools")
@@ -19,11 +22,16 @@ def tools():
 
 @tools.command(name="list")
 @click.option("--category", default=None, help="Filter: ide, agent_cli, browser")
-@click.option("--available", is_flag=True, help="Only show tools with an available host or docker-backed instance")
+@click.option(
+    "--available",
+    is_flag=True,
+    help="Only show tools with an available host or docker-backed instance",
+)
 @click.pass_context
 def tools_list(ctx: click.Context, category: str | None, available: bool):
     """List registered tools."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     params = {}
@@ -37,7 +45,9 @@ def tools_list(ctx: click.Context, category: str | None, available: bool):
         return
     for t in data.get("tools", []):
         icon = "\033[32m\u2713\033[0m" if t.get("available") else "\033[31m\u2717\033[0m"
-        click.echo(f"  {icon}  {t['name']:<15s}  {t.get('category', ''):<10s}  {t.get('description', '')}")
+        click.echo(
+            f"  {icon}  {t['name']:<15s}  {t.get('category', ''):<10s}  {t.get('description', '')}"
+        )
 
 
 def _resolve_dispatch_args(client, ticket_id: str, tool: str, project_dir: str) -> tuple[str, str]:
@@ -70,15 +80,29 @@ def _resolve_dispatch_args(client, ticket_id: str, tool: str, project_dir: str) 
 
 @tools.command(name="dispatch")
 @click.argument("ticket", required=False, default=None)
-@click.option("--ticket", "ticket_opt", default=None, help="Ticket ID (alternative to positional arg)", hidden=True)
+@click.option(
+    "--ticket",
+    "ticket_opt",
+    default=None,
+    help="Ticket ID (alternative to positional arg)",
+    hidden=True,
+)
 @click.option("--tool", default=None, help="Tool name (auto-resolved from ticket if omitted)")
 @click.option("--mode", default="", help="Agent mode (code, architect, debug, ask)")
 @click.option("--model", default="", help="Model alias or full name")
 @click.option("--project-dir", default="", help="Project directory (auto-resolved if omitted)")
 @click.option("--dry-run", is_flag=True, help="Validate without dispatching (pre-flight check)")
 @click.pass_context
-def tools_dispatch(ctx: click.Context, ticket: str | None, ticket_opt: str | None,
-                  tool: str | None, mode: str, model: str, project_dir: str, dry_run: bool):
+def tools_dispatch(
+    ctx: click.Context,
+    ticket: str | None,
+    ticket_opt: str | None,
+    tool: str | None,
+    mode: str,
+    model: str,
+    project_dir: str,
+    dry_run: bool,
+):
     """Dispatch a tool to work on a ticket.
 
     \b
@@ -88,7 +112,8 @@ def tools_dispatch(ctx: click.Context, ticket: str | None, ticket_opt: str | Non
       proxym tools dispatch TKT-XXX --tool claude-code  # override tool
       proxym tools dispatch TKT-XXX --dry-run           # validate only
     """
-    from proxym.cli._client import make_client, print_json
+    from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
 
@@ -106,33 +131,45 @@ def tools_dispatch(ctx: click.Context, ticket: str | None, ticket_opt: str | Non
         return
 
     if dry_run:
-        r = c.post("/dashboard/tools/dispatch/dry-run", json={
-            "ticket_id": ticket_id, "tool": resolved_tool, "mode": mode, "model": model,
-            "project_dir": resolved_dir,
-        })
+        r = c.post(
+            "/dashboard/tools/dispatch/dry-run",
+            json={
+                "ticket_id": ticket_id,
+                "tool": resolved_tool,
+                "mode": mode,
+                "model": model,
+                "project_dir": resolved_dir,
+            },
+        )
         data = r.json()
         click.echo(f"\n  Dry-run: {ticket_id} → {resolved_tool}")
         click.echo(f"  Can dispatch: {'✓ Yes' if data.get('can_dispatch') else '✗ No'}")
-        if data.get('errors'):
+        if data.get("errors"):
             click.echo(f"\n  {click.style('Errors:', fg='red')}")
-            for err in data['errors']:
+            for err in data["errors"]:
                 click.echo(f"    ✗ {err}")
-        if data.get('warnings'):
+        if data.get("warnings"):
             click.echo(f"\n  {click.style('Warnings:', fg='yellow')}")
-            for warn in data['warnings']:
+            for warn in data["warnings"]:
                 click.echo(f"    ⚠ {warn}")
-        if data.get('project_dir'):
+        if data.get("project_dir"):
             click.echo(f"\n  Project dir: {data['project_dir']}")
-        if data.get('next_steps'):
+        if data.get("next_steps"):
             click.echo(f"\n  {click.style('Next steps:', fg='cyan')}")
-            for step in data['next_steps']:
+            for step in data["next_steps"]:
                 click.echo(f"    → {step}")
         click.echo()
     else:
-        r = c.post("/dashboard/tools/dispatch", json={
-            "ticket_id": ticket_id, "tool": resolved_tool, "mode": mode, "model": model,
-            "project_dir": resolved_dir,
-        })
+        r = c.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": ticket_id,
+                "tool": resolved_tool,
+                "mode": mode,
+                "model": model,
+                "project_dir": resolved_dir,
+            },
+        )
         data = r.json()
         if print_json_if_yaml(args, data):
             return
@@ -140,7 +177,9 @@ def tools_dispatch(ctx: click.Context, ticket: str | None, ticket_opt: str | Non
         msg = data.get("message", "")
         if job:
             click.echo(f"  ✅ {msg}")
-            click.echo(f"     Job: {job['id']}  Tool: {job.get('tool', resolved_tool)}  Status: {job.get('status', '?')}")
+            click.echo(
+                f"     Job: {job['id']}  Tool: {job.get('tool', resolved_tool)}  Status: {job.get('status', '?')}"
+            )
             if job.get("project_dir"):
                 click.echo(f"     Dir: {job['project_dir']}")
         elif data.get("error"):
@@ -153,19 +192,21 @@ def tools_dispatch(ctx: click.Context, ticket: str | None, ticket_opt: str | Non
             click.echo(f"     (dir auto-resolved: {resolved_dir})")
 
 
-
 @tools.command(name="queue")
 @click.pass_context
 def tools_queue(ctx: click.Context):
     """Show job queue status."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.get("/dashboard/tools/queue")
     data = r.json()
     if print_json_if_yaml(args, data):
         return
-    click.echo(f"  Queue: {data.get('queue_size', 0)} pending  |  Total: {data.get('total_jobs', 0)}")
+    click.echo(
+        f"  Queue: {data.get('queue_size', 0)} pending  |  Total: {data.get('total_jobs', 0)}"
+    )
     click.echo(f"  Executor: {'running' if data.get('running') else 'stopped'}")
     for s, count in data.get("by_status", {}).items():
         click.echo(f"    {s}: {count}")
@@ -178,6 +219,7 @@ def tools_queue(ctx: click.Context):
 def tools_jobs(ctx: click.Context, status: str | None, limit: int):
     """List jobs."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     params = {"limit": limit}
@@ -202,6 +244,7 @@ def tools_status(ctx: click.Context):
     job count, success rate, and average duration.
     """
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
 
@@ -227,7 +270,9 @@ def tools_status(ctx: click.Context):
         r_jobs = c.get("/dashboard/tools/queue/jobs", params={"limit": 200})
         for j in r_jobs.json().get("jobs", []):
             tool_name = j.get("tool", "?")
-            st = job_stats.setdefault(tool_name, {"total": 0, "done": 0, "failed": 0, "dur_sum": 0.0})
+            st = job_stats.setdefault(
+                tool_name, {"total": 0, "done": 0, "failed": 0, "dur_sum": 0.0}
+            )
             st["total"] += 1
             if j.get("status") == "done":
                 st["done"] += 1
@@ -242,7 +287,9 @@ def tools_status(ctx: click.Context):
         return
 
     # Build table
-    click.echo(f"\n  {'Tool':<16s} {'Status':<10s} {'Model':<14s} {'Jobs':>5s} {'Pass':>6s} {'Avg':>7s}")
+    click.echo(
+        f"\n  {'Tool':<16s} {'Status':<10s} {'Model':<14s} {'Jobs':>5s} {'Pass':>6s} {'Avg':>7s}"
+    )
     click.echo(f"  {'─' * 16} {'─' * 10} {'─' * 14} {'─' * 5} {'─' * 6} {'─' * 7}")
 
     for t in tool_list:
@@ -276,7 +323,9 @@ def tools_status(ctx: click.Context):
             pass_str = "—"
         avg_str = f"{dur_sum / done:.0f}s" if done > 0 else "—"
 
-        click.echo(f"  {name:<16s} {status_str} {model:<14s} {jobs_str:>5s} {pass_str:>6s} {avg_str:>7s}")
+        click.echo(
+            f"  {name:<16s} {status_str} {model:<14s} {jobs_str:>5s} {pass_str:>6s} {avg_str:>7s}"
+        )
 
     click.echo()
 
@@ -294,7 +343,8 @@ def tools_set_model(ctx: click.Context, tool_name: str, model: str):
       proxym tools set-model claude-code premium
       proxym tools set-model roo-code google/gemini-2.5-flash
     """
-    from proxym.cli._client import make_client, print_json
+    from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.put(f"/dashboard/tools/{tool_name}", json={"default_model": model})
@@ -308,17 +358,27 @@ def tools_set_model(ctx: click.Context, tool_name: str, model: str):
 # ── Simple API passthrough commands ──────────────────────────
 
 for _name, _method, _path_tpl, _help in [
-    ("show",   "get",  "/dashboard/tools/{tool_name}",              "Show details for a specific tool."),
-    ("job",    "get",  "/dashboard/tools/queue/jobs/{job_id}",      "Show details for a specific job."),
+    ("show", "get", "/dashboard/tools/{tool_name}", "Show details for a specific tool."),
+    ("job", "get", "/dashboard/tools/queue/jobs/{job_id}", "Show details for a specific job."),
     ("cancel", "post", "/dashboard/tools/queue/jobs/{job_id}/cancel", "Cancel a queued job."),
-    ("retry",  "post", "/dashboard/tools/queue/jobs/{job_id}/retry",  "Retry a failed or cancelled job."),
-    ("repair", "post", "/dashboard/tools/queue/jobs/{job_id}/repair", "Run diagnosis for a failed job and print suggestions."),
+    (
+        "retry",
+        "post",
+        "/dashboard/tools/queue/jobs/{job_id}/retry",
+        "Retry a failed or cancelled job.",
+    ),
+    (
+        "repair",
+        "post",
+        "/dashboard/tools/queue/jobs/{job_id}/repair",
+        "Run diagnosis for a failed job and print suggestions.",
+    ),
 ]:
     _arg = "tool_name" if "tool_name" in _path_tpl else "job_id"
     tools.add_command(api_json_arg_cmd(_name, _method, _path_tpl, _help, arg_name=_arg))
 
 for _name, _method, _path, _help in [
     ("start", "post", "/dashboard/tools/queue/start", "Start the background executor."),
-    ("stop",  "post", "/dashboard/tools/queue/stop",  "Stop the background executor."),
+    ("stop", "post", "/dashboard/tools/queue/stop", "Stop the background executor."),
 ]:
     tools.add_command(api_json_cmd(_name, _method, _path, _help))

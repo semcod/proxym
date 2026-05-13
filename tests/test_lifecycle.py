@@ -2,15 +2,14 @@
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import MagicMock, patch, PropertyMock
+from unittest.mock import MagicMock, patch
 
 import pytest
 
 from proxym.virt._config import VMConfig
-from proxym.virt._enums import VMBackend, VMState
+from proxym.virt._enums import VMState
 
 
 # Minimal concrete class that pulls in all mixins like VMOrchestrator
@@ -158,7 +157,6 @@ class TestWriteCloudInitFile:
 
     def test_returns_none_without_pyyaml(self, orch):
         with patch.dict("sys.modules", {"yaml": None}):
-            import importlib
             # Force ImportError for yaml
             cloud_init = {"write_files": []}
             # This is tricky to test without actually removing yaml.
@@ -181,11 +179,13 @@ class TestStartVM:
         orch.vms["vm-1"] = config
         # First call is dominfo (success), second is start (failure)
         call_count = [0]
+
         def mock_run(cmd, check=True):
             call_count[0] += 1
             if "dominfo" in cmd:
                 return SimpleNamespace(returncode=0, stderr="")
             return SimpleNamespace(returncode=1, stderr="error")
+
         orch._run = mock_run
         assert orch.start_vm("vm-1") is False
 
@@ -204,7 +204,10 @@ class TestStopVM:
         config = VMConfig(name="test", id="vm-1", state=VMState.RUNNING, backend="virsh")
         orch.vms["vm-1"] = config
         commands = []
-        orch._run = lambda cmd, check=True: (commands.append(cmd), SimpleNamespace(returncode=0, stderr=""))[1]
+        orch._run = lambda cmd, check=True: (
+            commands.append(cmd),
+            SimpleNamespace(returncode=0, stderr=""),
+        )[1]
         orch.stop_vm("vm-1", force=True)
         assert "destroy" in commands[0]
 

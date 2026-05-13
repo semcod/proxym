@@ -16,8 +16,8 @@ from typing import Any
 import structlog
 
 from proxym.dashboard.tickets import Ticket, TicketStatus
-from proxym.tools import ToolDefinition, ToolRegistry
 from proxym.observability import log_call
+from proxym.tools import ToolDefinition
 from proxym.tools.adapters import get_adapter
 from proxym.tools.adapters._base import _resolve_model_for_tool
 from proxym.tools.prompt_builder import build_prompt
@@ -36,6 +36,7 @@ class JobStatus(str, Enum):
 @dataclass
 class ToolJob:
     """A single tool execution job."""
+
     id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
     ticket_id: str = ""
     tool_name: str = ""
@@ -90,12 +91,14 @@ class ToolExecutor:
         self._store: Any = None
         self._init_store()
         self._load_jobs()
-        logger.info("tool_executor_init", max_concurrent=max_concurrent,
-                    restored_jobs=len(self._jobs))
+        logger.info(
+            "tool_executor_init", max_concurrent=max_concurrent, restored_jobs=len(self._jobs)
+        )
 
     def _init_store(self) -> None:
         try:
             from proxym.storage import DEFAULT_SQLITE_PATH, SQLiteNamespaceStore
+
             self._store = SQLiteNamespaceStore(DEFAULT_SQLITE_PATH)
         except Exception:
             self._store = None
@@ -112,12 +115,20 @@ class ToolExecutor:
                 result_data = payload.pop("result", None)
                 result = None
                 if result_data and isinstance(result_data, dict):
-                    result = ToolResult(**{k: v for k, v in result_data.items()
-                                          if k in ToolResult.__dataclass_fields__})
+                    result = ToolResult(
+                        **{
+                            k: v
+                            for k, v in result_data.items()
+                            if k in ToolResult.__dataclass_fields__
+                        }
+                    )
                 status_str = payload.pop("status", "done")
                 job = ToolJob(
-                    **{k: v for k, v in payload.items()
-                       if k in ToolJob.__dataclass_fields__ and k != "status"},
+                    **{
+                        k: v
+                        for k, v in payload.items()
+                        if k in ToolJob.__dataclass_fields__ and k != "status"
+                    },
                     status=JobStatus(status_str),
                 )
                 job.result = result
@@ -127,14 +138,23 @@ class ToolExecutor:
 
     def _persist_job(self, job: ToolJob) -> None:
         """Save a finished job to SQLite."""
-        if self._store is None or job.status not in (JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED):
+        if self._store is None or job.status not in (
+            JobStatus.DONE,
+            JobStatus.FAILED,
+            JobStatus.CANCELLED,
+        ):
             return
         try:
             # Keep only last 200 jobs
-            all_finished = {jid: j for jid, j in self._jobs.items()
-                           if j.status in (JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED)}
+            all_finished = {
+                jid: j
+                for jid, j in self._jobs.items()
+                if j.status in (JobStatus.DONE, JobStatus.FAILED, JobStatus.CANCELLED)
+            }
             if len(all_finished) > 200:
-                oldest = sorted(all_finished.values(), key=lambda j: j.created_at)[:len(all_finished) - 200]
+                oldest = sorted(all_finished.values(), key=lambda j: j.created_at)[
+                    : len(all_finished) - 200
+                ]
                 for old in oldest:
                     self._jobs.pop(old.id, None)
                     all_finished.pop(old.id, None)
@@ -164,9 +184,10 @@ class ToolExecutor:
             # Give the current job time to finish before cancelling
             try:
                 await asyncio.wait_for(
-                    asyncio.shield(self._worker_task), timeout=timeout,
+                    asyncio.shield(self._worker_task),
+                    timeout=timeout,
                 )
-            except (asyncio.TimeoutError, asyncio.CancelledError):
+            except (TimeoutError, asyncio.CancelledError):
                 self._worker_task.cancel()
                 try:
                     await self._worker_task
@@ -216,7 +237,9 @@ class ToolExecutor:
         return jobs
 
     def list_jobs(
-        self, status: JobStatus | None = None, limit: int = 50,
+        self,
+        status: JobStatus | None = None,
+        limit: int = 50,
     ) -> list[ToolJob]:
         jobs = list(self._jobs.values())
         if status:
@@ -254,7 +277,7 @@ class ToolExecutor:
             try:
                 async with asyncio.timeout(1.0):
                     job = await self._queue.get()
-            except (asyncio.TimeoutError, asyncio.CancelledError):
+            except (TimeoutError, asyncio.CancelledError):
                 continue
 
             if job.status == JobStatus.CANCELLED:
@@ -285,30 +308,35 @@ class ToolExecutor:
             files = []
             model_to_use = job.model
             metadata = {}
-            
+
             if job.ticket_id:
                 from proxym.dashboard._tickets_api import _tickets
+
                 mgr = _tickets()
                 ticket = mgr.get_ticket(job.ticket_id)
                 if ticket:
                     # Use context_files as the files to edit
                     files = ticket.context_files or []
-                    
+
                     # Check for planfile model hints
                     if ticket.metadata and ticket.metadata.get("source") == "planfile":
                         model_hints = ticket.metadata.get("model_hints", {})
                         metadata = ticket.metadata
-                        
+
                         # Use model hint if available and no explicit model was set
                         if not model_to_use and model_hints:
                             # Map planfile model hints to proxym model names
-                            hint_model = model_hints.get("implementation") or model_hints.get("analysis")
+                            hint_model = model_hints.get("implementation") or model_hints.get(
+                                "analysis"
+                            )
                             if hint_model:
                                 model_to_use = hint_model
-                                logger.info("using_planfile_model_hint", 
-                                           ticket_id=job.ticket_id,
-                                           model=model_to_use)
-            
+                                logger.info(
+                                    "using_planfile_model_hint",
+                                    ticket_id=job.ticket_id,
+                                    model=model_to_use,
+                                )
+
             result = await adapter.run(
                 prompt=job.prompt,
                 project_dir=job.project_dir,
@@ -332,8 +360,12 @@ class ToolExecutor:
             if job.status == JobStatus.RUNNING:
                 job.status = JobStatus.FAILED
                 job.error = job.error or "Job interrupted unexpectedly"
-            logger.info("tool_job_finished", job_id=job.id, status=job.status.value,
-                       duration=f"{job.finished_at - job.started_at:.1f}s")
+            logger.info(
+                "tool_job_finished",
+                job_id=job.id,
+                status=job.status.value,
+                duration=f"{job.finished_at - job.started_at:.1f}s",
+            )
             self._sync_ticket_execution(job)
             self._persist_job(job)
             self._emit_job_event(job)
@@ -341,22 +373,26 @@ class ToolExecutor:
     def _emit_job_event(self, job: ToolJob) -> None:
         """Emit a domain event when a job finishes (best-effort)."""
         try:
-            from proxym.domain.setup import get_event_store
             from proxym.domain.events import JobCompleted, JobFailed
+            from proxym.domain.setup import get_event_store
 
             store = get_event_store()
             event_cls = JobCompleted if job.status == JobStatus.DONE else JobFailed
-            store.append(event_cls(
-                aggregate_id=job.id,
-                actor="executor",
-                data={
-                    "ticket_id": job.ticket_id,
-                    "tool": job.tool_name,
-                    "status": job.status.value,
-                    "duration_s": round(job.finished_at - job.started_at, 2) if job.started_at else 0,
-                    "error": job.error[:300] if job.error else "",
-                },
-            ))
+            store.append(
+                event_cls(
+                    aggregate_id=job.id,
+                    actor="executor",
+                    data={
+                        "ticket_id": job.ticket_id,
+                        "tool": job.tool_name,
+                        "status": job.status.value,
+                        "duration_s": round(job.finished_at - job.started_at, 2)
+                        if job.started_at
+                        else 0,
+                        "error": job.error[:300] if job.error else "",
+                    },
+                )
+            )
         except Exception:
             pass
 
@@ -366,6 +402,7 @@ class ToolExecutor:
             return
         try:
             from proxym.dashboard._tickets_api import _tickets
+
             mgr = _tickets()
             execution = self._build_execution(job)
             updates: dict[str, Any] = {"last_execution": execution}
@@ -376,7 +413,7 @@ class ToolExecutor:
                     self._handle_job_success(ticket, updates)
                 elif job.status == JobStatus.FAILED:
                     self._handle_job_failure(job, ticket, mgr)
-                
+
                 # Update planfile metadata if this is a planfile ticket
                 if ticket.metadata and ticket.metadata.get("source") == "planfile":
                     metadata = ticket.metadata.copy()
@@ -385,14 +422,14 @@ class ToolExecutor:
                         metadata["files_changed"] = job.result.files_changed or []
                         metadata["last_execution_at"] = job.finished_at
                     updates["metadata"] = metadata
-                
+
                 # Trigger orchestrator processing
                 self._trigger_orchestrator(ticket, job)
             mgr.update_ticket(job.ticket_id, updates)
         except Exception as exc:
             logger.debug("sync_ticket_exec_failed", job_id=job.id, error=str(exc))
-    
-    def _trigger_orchestrator(self, ticket: "Ticket", job: ToolJob) -> None:
+
+    def _trigger_orchestrator(self, ticket: Ticket, job: ToolJob) -> None:
         """Trigger the TicketOrchestrator to process the job completion."""
         try:
             import os
@@ -400,6 +437,7 @@ class ToolExecutor:
             if os.environ.get("PYTEST_CURRENT_TEST"):
                 return
             from proxym.dashboard.orchestrator import TicketOrchestrator
+
             orchestrator = TicketOrchestrator.get()
             # The orchestrator will pick up the event via the event store
             # This is just to ensure it's running
@@ -409,7 +447,7 @@ class ToolExecutor:
             logger.debug("trigger_orchestrator_failed", error=str(exc))
 
     @staticmethod
-    def _build_execution(job: ToolJob) -> "JobExecution":
+    def _build_execution(job: ToolJob) -> JobExecution:
         """Build a JobExecution record from a ToolJob."""
         from proxym.dashboard.tickets import JobExecution
 
@@ -424,11 +462,21 @@ class ToolExecutor:
 
         # Extract environment info
         environment_snapshot = job.environment or {}
-        environment_tool_instance = environment_snapshot.get("tool_instance") if isinstance(environment_snapshot, dict) else None
-        environment_tool_instance_name = environment_snapshot.get("tool_instance_name", "") if isinstance(environment_snapshot, dict) else ""
+        environment_tool_instance = (
+            environment_snapshot.get("tool_instance")
+            if isinstance(environment_snapshot, dict)
+            else None
+        )
+        environment_tool_instance_name = (
+            environment_snapshot.get("tool_instance_name", "")
+            if isinstance(environment_snapshot, dict)
+            else ""
+        )
         if not environment_tool_instance_name and isinstance(environment_tool_instance, dict):
             environment_tool_instance_name = str(environment_tool_instance.get("name", ""))
-        environment_tool_instance_payload = environment_tool_instance if isinstance(environment_tool_instance, dict) else {}
+        environment_tool_instance_payload = (
+            environment_tool_instance if isinstance(environment_tool_instance, dict) else {}
+        )
 
         # Extract result data
         if job.result:
@@ -481,7 +529,7 @@ class ToolExecutor:
         )
 
     @staticmethod
-    def _handle_job_success(ticket: "Ticket", updates: dict[str, Any]) -> None:
+    def _handle_job_success(ticket: Ticket, updates: dict[str, Any]) -> None:
         """Transition ticket to IN_REVIEW on successful job completion."""
         if ticket.status in {
             TicketStatus.BACKLOG,
@@ -491,7 +539,7 @@ class ToolExecutor:
             updates["status"] = TicketStatus.IN_REVIEW.value
 
     @staticmethod
-    def _handle_job_failure(job: ToolJob, ticket: "Ticket", mgr: Any) -> None:
+    def _handle_job_failure(job: ToolJob, ticket: Ticket, mgr: Any) -> None:
         """Create a human intervention ticket when a non-human job fails."""
         if getattr(ticket, "tool", "") == "human":
             return

@@ -21,11 +21,11 @@ router = APIRouter(prefix="/mcp/self", tags=["mcp-self"])
 
 # ── Include sub-routers ──────────────────────────────────
 
-from proxym.mcp._tools_vm import router as vm_router          # noqa: E402
-from proxym.mcp._tools_accounts import router as acc_router    # noqa: E402
-from proxym.mcp._tools_tickets import router as tkt_router     # noqa: E402
-from proxym.mcp._tools_system import router as sys_router      # noqa: E402
-from proxym.mcp._tools_vallm import router as vallm_router     # noqa: E402
+from proxym.mcp._tools_accounts import router as acc_router  # noqa: E402
+from proxym.mcp._tools_system import router as sys_router  # noqa: E402
+from proxym.mcp._tools_tickets import router as tkt_router  # noqa: E402
+from proxym.mcp._tools_vallm import router as vallm_router  # noqa: E402
+from proxym.mcp._tools_vm import router as vm_router  # noqa: E402
 
 router.include_router(vm_router)
 router.include_router(acc_router)
@@ -35,11 +35,11 @@ router.include_router(vallm_router)
 
 # ── Aggregated TOOL_SCHEMA for LLM ──────────────────────
 
-from proxym.mcp._tools_vm import TOOL_SCHEMA_VM                # noqa: E402
-from proxym.mcp._tools_accounts import TOOL_SCHEMA_ACCOUNTS    # noqa: E402
-from proxym.mcp._tools_tickets import TOOL_SCHEMA_TICKETS      # noqa: E402
-from proxym.mcp._tools_system import TOOL_SCHEMA_SYSTEM        # noqa: E402
-from proxym.mcp._tools_vallm import TOOL_SCHEMA_VALLM          # noqa: E402
+from proxym.mcp._tools_accounts import TOOL_SCHEMA_ACCOUNTS  # noqa: E402
+from proxym.mcp._tools_system import TOOL_SCHEMA_SYSTEM  # noqa: E402
+from proxym.mcp._tools_tickets import TOOL_SCHEMA_TICKETS  # noqa: E402
+from proxym.mcp._tools_vallm import TOOL_SCHEMA_VALLM  # noqa: E402
+from proxym.mcp._tools_vm import TOOL_SCHEMA_VM  # noqa: E402
 
 TOOL_SCHEMA: list[dict[str, Any]] = [
     *TOOL_SCHEMA_VM,

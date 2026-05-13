@@ -1,4 +1,5 @@
 """REST endpoints for observability, health events, and repair agent."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -6,7 +7,7 @@ from typing import Any
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from proxym.observability import get_log_buffer, get_error_summary
+from proxym.observability import get_error_summary, get_log_buffer
 from proxym.observability.health_events import get_health_store
 
 router = APIRouter(tags=["observability"])
@@ -47,11 +48,13 @@ class RepairRequest(BaseModel):
 async def obs_repair(req: RepairRequest) -> dict[str, Any]:
     """Uruchom LLM repair agent na wskazanym błędzie."""
     from proxym.config import get_settings
+
     settings = get_settings()
     if not settings.repair_enabled:
         return {"error": "Repair agent disabled. Set PROXYM_REPAIR_ENABLED=true in .env"}
 
     from proxym.observability.repair_agent import RepairAgent
+
     agent = RepairAgent(mode=req.mode or settings.repair_mode)
     return await agent.diagnose_and_repair(
         error_text=req.error_text,
@@ -64,11 +67,13 @@ async def obs_repair(req: RepairRequest) -> dict[str, Any]:
 async def obs_repair_from_logs() -> dict[str, Any]:
     """Auto-diagnozuj najczęstszy błąd z ring buffer."""
     from proxym.config import get_settings
+
     settings = get_settings()
     if not settings.repair_enabled:
         return {"error": "Repair agent disabled"}
 
     from proxym.observability.repair_agent import RepairAgent
+
     agent = RepairAgent(mode=settings.repair_mode)
     return await agent.diagnose_from_logs()
 
@@ -77,11 +82,13 @@ async def obs_repair_from_logs() -> dict[str, Any]:
 def obs_repair_history(limit: int = 20) -> list[dict]:
     """Historia napraw wykonanych przez repair agent."""
     from proxym.observability.repair_agent import RepairAgent
+
     agent = RepairAgent()
     return agent.get_history(limit=limit)
 
 
 # ── Domain Events (CQRS Event Sourcing) ─────────────────
+
 
 @router.get("/observability/domain-events")
 def obs_domain_events(
@@ -95,6 +102,7 @@ def obs_domain_events(
     """
     try:
         from proxym.domain.setup import get_event_store
+
         store = get_event_store()
 
         if aggregate_id:

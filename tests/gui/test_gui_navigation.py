@@ -1,6 +1,5 @@
 """GUI navigation tests — tab switching, routing."""
 
-import asyncio
 import pytest
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
@@ -29,36 +28,40 @@ async def page(browser):
 @pytest.fixture
 async def server():
     """Start the test server."""
-    import threading
-    import uvicorn
     import socket
+    import threading
     import time
     from unittest.mock import patch
-    
-    with patch.dict("os.environ", {
-        "AI_PROXY_MASTER_KEY": "sk-test-e2e",
-        "ANTHROPIC_API_KEY": "sk-ant-test",
-        "REDIS_URL": "redis://localhost:6379/0",
-    }):
+
+    import uvicorn
+
+    with patch.dict(
+        "os.environ",
+        {
+            "AI_PROXY_MASTER_KEY": "sk-test-e2e",
+            "ANTHROPIC_API_KEY": "sk-ant-test",
+            "REDIS_URL": "redis://localhost:6379/0",
+        },
+    ):
         from proxym.main import app
-        
+
         # Find a free port
         sock = socket.socket()
         sock.bind(("", 0))
         port = sock.getsockname()[1]
         sock.close()
-        
+
         server_url = f"http://localhost:{port}"
-        
+
         def run_server():
             uvicorn.run(app, host="localhost", port=port, log_level="error")
-        
+
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
-        
+
         # Wait for server to be ready
         time.sleep(2)
-        
+
         yield server_url
 
 
@@ -96,20 +99,21 @@ class TestDashboardNavigation:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Check main elements
         h1_text = await page.locator("h1").inner_text()
         assert "AI Proxy Dashboard" in h1_text
-        
+
         # Check elements are visible
         nav_visible = await page.locator("nav").is_visible()
         assert nav_visible is True
@@ -161,29 +165,30 @@ class TestDashboardNavigation:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Test clicking different tabs
         await page.click("#accounts-tab")
         content_text = await page.locator("#content").inner_text()
         assert "Accounts content" in content_text
-        
+
         await page.click("#models-tab")
         content_text = await page.locator("#content").inner_text()
         assert "Models content" in content_text
-        
+
         await page.click("#vms-tab")
         content_text = await page.locator("#content").inner_text()
         assert "VMs content" in content_text
-        
+
         await page.click("#overview-tab")
         content_text = await page.locator("#content").inner_text()
         assert "Overview content" in content_text

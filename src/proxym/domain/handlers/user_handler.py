@@ -118,6 +118,7 @@ class UserCommandHandler:
         discovered = self._mgr.sync_from_git_log(path)
 
         import time
+
         self._mgr.set_git_sync_metadata(time.time(), len(discovered))
 
         self._store.append(

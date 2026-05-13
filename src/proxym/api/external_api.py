@@ -3,14 +3,15 @@
 Provides endpoints for managing GitHub, GitLab, and Jira integrations
 from the dashboard UI.
 """
+
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import Any
 
 from fastapi import APIRouter, HTTPException, status
 from pydantic import BaseModel, Field
 
-from proxym.external.config import get_config_manager, ProviderConfig
+from proxym.external.config import ProviderConfig, get_config_manager
 from proxym.external.providers import get_provider
 
 router = APIRouter(prefix="/external", tags=["external"])
@@ -18,8 +19,10 @@ router = APIRouter(prefix="/external", tags=["external"])
 
 # ── Pydantic Models ──────────────────────────────────────────
 
+
 class ProviderConfigRequest(BaseModel):
     """Request to configure a provider."""
+
     api_key: str = Field(..., description="API token or personal access token")
     base_url: str | None = Field(None, description="Base URL for self-hosted instances")
     email: str | None = Field(None, description="Email (required for Jira)")
@@ -28,6 +31,7 @@ class ProviderConfigRequest(BaseModel):
 
 class ProviderConfigResponse(BaseModel):
     """Response with provider configuration."""
+
     provider: str
     name: str
     base_url: str | None
@@ -40,12 +44,14 @@ class ProviderConfigResponse(BaseModel):
 
 class TestResult(BaseModel):
     """Provider test result."""
+
     success: bool
     message: str
 
 
 class ExternalProjectResponse(BaseModel):
     """External project representation."""
+
     id: str
     external_id: str | None
     name: str
@@ -57,17 +63,19 @@ class ExternalProjectResponse(BaseModel):
 
 class ExternalIssueResponse(BaseModel):
     """External issue representation."""
+
     id: str
     number: int
     title: str
     description: str | None
     state: str
     url: str
-    labels: List[str]
+    labels: list[str]
 
 
 class CreateProjectRequest(BaseModel):
     """Request to create a project."""
+
     name: str
     description: str | None = None
     namespace: str | None = None
@@ -75,21 +83,24 @@ class CreateProjectRequest(BaseModel):
 
 class CreateIssueRequest(BaseModel):
     """Request to create an issue."""
+
     title: str
     description: str | None = None
-    labels: List[str] = []
+    labels: list[str] = []
 
 
 class SyncTicketRequest(BaseModel):
     """Request to sync a ticket to external issue."""
+
     project_id: str | None = None
-    labels: List[str] = ["proxym-sync"]
+    labels: list[str] = ["proxym-sync"]
 
 
 # ── Configuration Endpoints ──────────────────────────────────
 
-@router.get("/providers", response_model=List[ProviderConfigResponse])
-async def list_providers() -> List[ProviderConfigResponse]:
+
+@router.get("/providers", response_model=list[ProviderConfigResponse])
+async def list_providers() -> list[ProviderConfigResponse]:
     """List all configured external providers."""
     manager = get_config_manager()
     configs = manager.list_providers()
@@ -115,14 +126,12 @@ async def configure_provider(
     """Configure an external provider."""
     if provider not in ["github", "gitlab", "jira"]:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"Unsupported provider: {provider}"
+            status_code=status.HTTP_400_BAD_REQUEST, detail=f"Unsupported provider: {provider}"
         )
 
     if provider == "jira" and not request.email:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Jira requires email for authentication"
+            status_code=status.HTTP_400_BAD_REQUEST, detail="Jira requires email for authentication"
         )
 
     config = ProviderConfig(
@@ -152,15 +161,14 @@ async def configure_provider(
 
 
 @router.delete("/providers/{provider}")
-async def remove_provider(provider: str, name: str = "default") -> Dict[str, Any]:
+async def remove_provider(provider: str, name: str = "default") -> dict[str, Any]:
     """Remove a provider configuration."""
     manager = get_config_manager()
     success = manager.remove_provider(provider, name)
 
     if not success:
         raise HTTPException(
-            status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"Provider {provider}:{name} not found"
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Provider {provider}:{name} not found"
         )
 
     return {"message": f"Removed {provider}:{name}"}
@@ -175,7 +183,7 @@ async def test_provider(provider: str, name: str = "default") -> TestResult:
     if not config:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"No configuration found for {provider}:{name}"
+            detail=f"No configuration found for {provider}:{name}",
         )
 
     success, message = await manager.test_provider(provider, name)
@@ -184,11 +192,12 @@ async def test_provider(provider: str, name: str = "default") -> TestResult:
 
 # ── Project Endpoints ────────────────────────────────────────
 
-@router.get("/providers/{provider}/projects", response_model=List[ExternalProjectResponse])
+
+@router.get("/providers/{provider}/projects", response_model=list[ExternalProjectResponse])
 async def list_external_projects(
     provider: str,
     config_name: str = "default",
-) -> List[ExternalProjectResponse]:
+) -> list[ExternalProjectResponse]:
     """List projects from external provider."""
     manager = get_config_manager()
     config = manager.get_provider(provider, config_name)
@@ -196,7 +205,7 @@ async def list_external_projects(
     if not config:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"No configuration found for {provider}:{config_name}"
+            detail=f"No configuration found for {provider}:{config_name}",
         )
 
     try:
@@ -211,7 +220,7 @@ async def list_external_projects(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to list projects: {str(e)}"
+            detail=f"Failed to list projects: {str(e)}",
         )
 
     return [
@@ -241,7 +250,7 @@ async def create_external_project(
     if not config:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"No configuration found for {provider}:{config_name}"
+            detail=f"No configuration found for {provider}:{config_name}",
         )
 
     try:
@@ -260,7 +269,7 @@ async def create_external_project(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create project: {str(e)}"
+            detail=f"Failed to create project: {str(e)}",
         )
 
     return ExternalProjectResponse(
@@ -276,13 +285,16 @@ async def create_external_project(
 
 # ── Issue Endpoints ───────────────────────────────────────────
 
-@router.get("/providers/{provider}/projects/{project_id}/issues", response_model=List[ExternalIssueResponse])
+
+@router.get(
+    "/providers/{provider}/projects/{project_id}/issues", response_model=list[ExternalIssueResponse]
+)
 async def list_external_issues(
     provider: str,
     project_id: str,
     state: str = "all",
     config_name: str = "default",
-) -> List[ExternalIssueResponse]:
+) -> list[ExternalIssueResponse]:
     """List issues from external provider project."""
     manager = get_config_manager()
     config = manager.get_provider(provider, config_name)
@@ -290,7 +302,7 @@ async def list_external_issues(
     if not config:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"No configuration found for {provider}:{config_name}"
+            detail=f"No configuration found for {provider}:{config_name}",
         )
 
     try:
@@ -305,7 +317,7 @@ async def list_external_issues(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to list issues: {str(e)}"
+            detail=f"Failed to list issues: {str(e)}",
         )
 
     return [
@@ -322,7 +334,9 @@ async def list_external_issues(
     ]
 
 
-@router.post("/providers/{provider}/projects/{project_id}/issues", response_model=ExternalIssueResponse)
+@router.post(
+    "/providers/{provider}/projects/{project_id}/issues", response_model=ExternalIssueResponse
+)
 async def create_external_issue(
     provider: str,
     project_id: str,
@@ -336,7 +350,7 @@ async def create_external_issue(
     if not config:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
-            detail=f"No configuration found for {provider}:{config_name}"
+            detail=f"No configuration found for {provider}:{config_name}",
         )
 
     try:
@@ -356,7 +370,7 @@ async def create_external_issue(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"Failed to create issue: {str(e)}"
+            detail=f"Failed to create issue: {str(e)}",
         )
 
     return ExternalIssueResponse(

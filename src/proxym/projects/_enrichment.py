@@ -1,4 +1,5 @@
 """Project enrichment helpers — detect stack, frameworks, and git info."""
+
 from __future__ import annotations
 
 import json

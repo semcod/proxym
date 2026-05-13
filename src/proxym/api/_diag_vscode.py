@@ -1,4 +1,5 @@
 """Diagnostic checks: VS Code Web reachability + extensions."""
+
 from __future__ import annotations
 
 import asyncio
@@ -108,7 +109,9 @@ async def check_extensions() -> dict[str, Any]:
         proc = await asyncio.to_thread(
             subprocess.run,
             ["docker", "exec", "proxym-vscode", "code-server", "--list-extensions"],
-            capture_output=True, text=True, timeout=15,
+            capture_output=True,
+            text=True,
+            timeout=15,
         )
         if proc.returncode != 0:
             result["details"]["error"] = f"docker exec failed: {proc.stderr.strip()}"

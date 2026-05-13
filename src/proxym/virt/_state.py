@@ -78,9 +78,7 @@ class _StateMixin:
 
     def _get_vm_ip(self, vm_id: str) -> str:
         """Extract VM IP address from virsh DHCP leases."""
-        ip_result = self._run(
-            f"virsh domifaddr {vm_id} --source agent", check=False
-        )
+        ip_result = self._run(f"virsh domifaddr {vm_id} --source agent", check=False)
         if ip_result.returncode != 0:
             return ""
         for line in ip_result.stdout.splitlines():

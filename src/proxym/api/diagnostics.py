@@ -13,9 +13,9 @@ Covers:
 """
 
 import asyncio
-import structlog
 from typing import Any
 
+import structlog
 from fastapi import APIRouter, Request
 
 from proxym.api._diag_agent import (
@@ -23,8 +23,8 @@ from proxym.api._diag_agent import (
     check_copilot_conflict,
     test_agent_completion,
 )
-from proxym.api._diag_proxy import check_llm_proxy
 from proxym.api._diag_providers import check_providers_config
+from proxym.api._diag_proxy import check_llm_proxy
 from proxym.api._diag_roo import check_roo_cline_config
 from proxym.api._diag_vscode import check_extensions, check_vscode_status
 
@@ -37,9 +37,14 @@ router = APIRouter(prefix="/tests", tags=["diagnostics"])
 async def run_all_tests(request: Request):
     """Run all diagnostic tests and return comprehensive status."""
     test_names = [
-        "vscode", "llm_proxy", "roo_cline",
-        "extensions", "providers", "copilot_conflict",
-        "agent_setup", "agent_test",
+        "vscode",
+        "llm_proxy",
+        "roo_cline",
+        "extensions",
+        "providers",
+        "copilot_conflict",
+        "agent_setup",
+        "agent_test",
     ]
     tests = [
         check_vscode_status(),
@@ -57,11 +62,13 @@ async def run_all_tests(request: Request):
     processed_results: list[dict[str, Any]] = []
     for i, result in enumerate(results):
         if isinstance(result, Exception):
-            processed_results.append({
-                "service": test_names[i],
-                "error": str(result),
-                "status": "error",
-            })
+            processed_results.append(
+                {
+                    "service": test_names[i],
+                    "error": str(result),
+                    "status": "error",
+                }
+            )
         else:
             processed_results.append(result)
 
@@ -121,7 +128,9 @@ async def run_all_tests(request: Request):
         if r.get("service") == "providers":
             for a in r.get("aliases") or []:
                 if not a.get("available"):
-                    issues.append(f"alias '{a.get('alias')}' provider '{a.get('provider')}' not configured")
+                    issues.append(
+                        f"alias '{a.get('alias')}' provider '{a.get('provider')}' not configured"
+                    )
 
         if r.get("service") == "copilot_conflict" and r.get("has_conflict"):
             for e in r.get("conflicting_extensions") or []:
@@ -135,11 +144,15 @@ async def run_all_tests(request: Request):
                     issues.append(f"{c.get('name')}: {c.get('detail')}")
 
         if r.get("service") == "vscode" and not r.get("reachable"):
-            err = (details.get("error") if isinstance(details, dict) else None) or "VS Code not reachable"
+            err = (
+                details.get("error") if isinstance(details, dict) else None
+            ) or "VS Code not reachable"
             issues.append(str(err))
 
         if r.get("service") == "llm_proxy" and not r.get("reachable"):
-            err = (details.get("error") if isinstance(details, dict) else None) or "Proxy not reachable"
+            err = (
+                details.get("error") if isinstance(details, dict) else None
+            ) or "Proxy not reachable"
             issues.append(str(err))
 
         if r.get("service") == "roo_cline" and not r.get("configured"):
@@ -149,7 +162,7 @@ async def run_all_tests(request: Request):
                 issues.append("Roo Code not configured")
 
         if r.get("service") == "agent_test":
-            skipped = (details.get("skipped") if isinstance(details, dict) else None)
+            skipped = details.get("skipped") if isinstance(details, dict) else None
             if skipped:
                 issues.append(str(skipped))
             if isinstance(details, dict) and details.get("error"):

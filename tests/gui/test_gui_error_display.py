@@ -2,6 +2,7 @@
 
 SCENARIUSZ GUI: Failed banners, health alerts, repair UI.
 """
+
 from __future__ import annotations
 
 import pytest

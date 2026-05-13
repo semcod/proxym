@@ -1,8 +1,3 @@
-# proxym Voice Server — Dokumentacja
-
-## Szybki start
-
-```bash
 # 1. Uruchom serwer z obsługą głosową
 cd /home/tom/github/wronai/proxy
 ./scripts/proxym-voice-server.sh
@@ -35,11 +30,6 @@ cd /home/tom/github/wronai/proxy
 .venv/bin/pip install faster-whisper sounddevice numpy
 ```
 
-## Użycie
-
-### Serwer web (dashboard + API)
-
-```bash
 # Standardowo
 proxym serve --port 4001
 
@@ -50,26 +40,12 @@ proxym serve --reload --port 4001
 ./scripts/proxym-voice-server.sh
 ```
 
-### Voice Chat (CLI)
-
-```bash
-# Tylko STT (mów → tekst → odpowiedź tekstowa)
-proxym chat --voice
-
 # STT + TTS (pełna pętla głosowa)
 proxym chat --voice --tts
 
 # Skrypt helper
 ./scripts/proxym-voice-chat.py --tts
 ```
-
-## Konfiguracja
-
-### Język (`~/.config/proxym/.env`)
-
-```bash
-# Polski (domyślnie)
-VOICE_LANGUAGE=pl
 
 # Angielski
 VOICE_LANGUAGE=en
@@ -99,15 +75,11 @@ VoiceListener(model_size="small", language="pl")
 | `GET /dashboard/vms` | Lista VMs |
 | `POST /dashboard/vms/{id}/start` | Start VM |
 
-## Rozwiązywanie problemów
-
 ### `No module named 'faster_whisper'`
 ```bash
 .venv/bin/pip install faster-whisper sounddevice numpy
 ```
 
-### `sounddevice.PortAudioError`
-```bash
 # Ubuntu/Debian
 sudo apt-get install libportaudio2
 
@@ -115,16 +87,11 @@ sudo apt-get install libportaudio2
 sudo dnf install portaudio
 ```
 
-### Brak dostępu do mikrofonu
-```bash
 # Sprawdź uprawnienia
 arecord -l  # lista urządzeń audio
 
 # Dodaj użytkownika do grupy audio
 sudo usermod -aG audio $USER
-# (wyloguj i zaloguj ponownie)
-```
-
 ## Przykłady komend głosowych (polski)
 
 Mówisz → System rozumie → Wykonuje

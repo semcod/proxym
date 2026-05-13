@@ -13,8 +13,8 @@ import structlog
 from fastapi import APIRouter, HTTPException
 
 from proxym.dashboard.users._api_models import CreateUserRequest, UpdateUserRequest
-from proxym.dashboard.users._models import User
 from proxym.dashboard.users._manager import UserManager
+from proxym.dashboard.users._models import User
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/users", tags=["users"])
@@ -22,19 +22,21 @@ router = APIRouter(prefix="/users", tags=["users"])
 
 from proxym.dashboard.utils._emit_event import emit_event as _emit_event
 
-
 # ── Request models ────────────────────────────────────────
 
 
 # ── Singleton helper ─────────────────────────────────────
 
+
 def _users() -> UserManager:
     """Get the UserManager singleton with default persistence path."""
     from proxym.storage import DEFAULT_SQLITE_PATH
+
     return UserManager.get(DEFAULT_SQLITE_PATH)
 
 
 # ── Endpoints ─────────────────────────────────────────────
+
 
 @router.get("")
 async def list_users(active_only: bool = False) -> dict[str, Any]:
@@ -69,11 +71,14 @@ async def create_user(req: CreateUserRequest) -> dict[str, Any]:
     created = mgr.create_user(user)
     logger.info("user_created", user_id=created.id, email=created.email)
     from proxym.domain.events import UserCreated
-    _emit_event(UserCreated(
-        aggregate_id="users",
-        data={"user_id": created.id, "email": created.email, "name": created.name},
-        actor="api",
-    ))
+
+    _emit_event(
+        UserCreated(
+            aggregate_id="users",
+            data={"user_id": created.id, "email": created.email, "name": created.name},
+            actor="api",
+        )
+    )
     return created.summary()
 
 
@@ -85,15 +90,18 @@ async def sync_git_users(repo_path: str | None = None) -> dict[str, Any]:
     discovered = mgr.sync_from_git_log(path)
     mgr.set_git_sync_metadata(time.time(), len(discovered))
     from proxym.domain.events import UsersSyncedFromGit
-    _emit_event(UsersSyncedFromGit(
-        aggregate_id="users",
-        data={
-            "discovered_count": len(discovered),
-            "discovered_emails": [u.email for u in discovered],
-            "total_users": len(mgr.list_users()),
-        },
-        actor="api",
-    ))
+
+    _emit_event(
+        UsersSyncedFromGit(
+            aggregate_id="users",
+            data={
+                "discovered_count": len(discovered),
+                "discovered_emails": [u.email for u in discovered],
+                "total_users": len(mgr.list_users()),
+            },
+            actor="api",
+        )
+    )
     return {
         "discovered": len(discovered),
         "users": [u.summary() for u in discovered],
@@ -123,11 +131,14 @@ async def set_default_user(user_id: str) -> dict[str, Any]:
     updated = mgr.update_user(user_id, {"is_default": True})
     logger.info("default_user_set", user_id=user_id)
     from proxym.domain.events import UserUpdated
-    _emit_event(UserUpdated(
-        aggregate_id="users",
-        data={"user_id": user_id, "updates": ["is_default"]},
-        actor="api",
-    ))
+
+    _emit_event(
+        UserUpdated(
+            aggregate_id="users",
+            data={"user_id": user_id, "updates": ["is_default"]},
+            actor="api",
+        )
+    )
     return updated.summary()
 
 
@@ -156,11 +167,14 @@ async def update_user(user_id: str, req: UpdateUserRequest) -> dict[str, Any]:
     updated = mgr.update_user(user_id, updates)
     logger.info("user_updated", user_id=user_id, updates=list(updates.keys()))
     from proxym.domain.events import UserUpdated
-    _emit_event(UserUpdated(
-        aggregate_id="users",
-        data={"user_id": user_id, "updates": list(updates.keys())},
-        actor="api",
-    ))
+
+    _emit_event(
+        UserUpdated(
+            aggregate_id="users",
+            data={"user_id": user_id, "updates": list(updates.keys())},
+            actor="api",
+        )
+    )
     return updated.summary()
 
 
@@ -174,9 +188,7 @@ async def delete_user(user_id: str) -> dict[str, Any]:
 
     # Don't delete the last default user without setting a new one
     if user.is_default:
-        other_default_candidates = [
-            u for u in mgr.list_users() if u.id != user_id and u.is_active
-        ]
+        other_default_candidates = [u for u in mgr.list_users() if u.id != user_id and u.is_active]
         if other_default_candidates:
             # Set first other user as default
             mgr.update_user(other_default_candidates[0].id, {"is_default": True})
@@ -184,11 +196,14 @@ async def delete_user(user_id: str) -> dict[str, Any]:
     if mgr.delete_user(user_id):
         logger.info("user_deleted", user_id=user_id)
         from proxym.domain.events import UserDeleted
-        _emit_event(UserDeleted(
-            aggregate_id="users",
-            data={"user_id": user_id, "email": user.email},
-            actor="api",
-        ))
+
+        _emit_event(
+            UserDeleted(
+                aggregate_id="users",
+                data={"user_id": user_id, "email": user.email},
+                actor="api",
+            )
+        )
         return {"ok": True, "deleted": user_id}
 
     raise HTTPException(500, "Failed to delete user")

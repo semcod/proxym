@@ -1,4 +1,5 @@
 """CLI commands for observability and repair."""
+
 from __future__ import annotations
 
 import json
@@ -7,8 +8,7 @@ from typing import Any
 
 import click
 
-from proxym.cli._client import make_client, print_json
-
+from proxym.cli._client import make_client
 
 _OBS_BASE_KEYS = {"timestamp", "level", "source", "event", "traceback"}
 
@@ -100,12 +100,15 @@ def cmd_obs_health(args):
     data = r.json()
     click.echo(f"  Active issues: {data['active_issues']} ({data['critical']} critical)")
     for evt in data.get("recent", []):
-        icon = {"critical": "\u274c", "warning": "\u26a0\ufe0f", "resolved": "\u2705"}.get(evt["severity"], "\u2b55")
+        icon = {"critical": "\u274c", "warning": "\u26a0\ufe0f", "resolved": "\u2705"}.get(
+            evt["severity"], "\u2b55"
+        )
         click.echo(f"  {icon} [{evt['source']}] {evt['title']}")
 
 
 def cmd_obs_repair(args):
     import httpx
+
     if getattr(args, "from_logs", False):
         r = httpx.post(
             f"{args.proxy}/observability/repair-from-logs",

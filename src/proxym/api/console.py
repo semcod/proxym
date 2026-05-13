@@ -45,18 +45,24 @@ async def routing_test():
     settings = get_settings()
 
     from proxym.providers import filter_models
+
     providers = settings.available_providers()
     routing: dict[str, Any] = {}
-    
+
     # Get models from llx
     try:
         from proxym.providers._bridge import LLX_AVAILABLE
+
         if LLX_AVAILABLE:
             all_models = filter_models()
             for model in all_models:
                 model_id = model["model_id"]
                 provider = model["provider"]
-                has_key = provider in providers if provider not in ("unknown", "ollama") else provider == "ollama"
+                has_key = (
+                    provider in providers
+                    if provider not in ("unknown", "ollama")
+                    else provider == "ollama"
+                )
                 status = "ok" if has_key else "no_key"
                 entry: dict[str, Any] = {
                     "model_id": model_id,
@@ -70,10 +76,12 @@ async def routing_test():
                     "output_cost": 0,  # llx handles this internally
                     "status": status,
                 }
-                
+
                 if provider == "ollama":
                     entry["ollama_base_url"] = settings.ollama_base_url
-                    entry["ollama_model"] = model_id.split("/", 1)[1] if "/" in model_id else model_id
+                    entry["ollama_model"] = (
+                        model_id.split("/", 1)[1] if "/" in model_id else model_id
+                    )
                 routing[model_id] = entry
     except Exception:
         # Fallback - no models available

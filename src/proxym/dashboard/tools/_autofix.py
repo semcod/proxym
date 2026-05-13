@@ -46,7 +46,9 @@ async def execute_autofix(req: AutoFixRequest) -> dict[str, Any]:
         # Create ticket for human action
         ticket = _create_human_action_ticket(req.tool_name, req.fix_action, req.command)
         result["ticket_created"] = ticket.summary() if ticket else None
-        result["error"] = f"Fix requires human action. Ticket created: {ticket.id if ticket else 'failed'}"
+        result["error"] = (
+            f"Fix requires human action. Ticket created: {ticket.id if ticket else 'failed'}"
+        )
         return result
 
     if not auto_executable:
@@ -74,7 +76,7 @@ async def execute_autofix(req: AutoFixRequest) -> dict[str, Any]:
         result["exit_code"] = proc.returncode
         result["executed"] = proc.returncode == 0
 
-    except asyncio.TimeoutError:
+    except TimeoutError:
         result["error"] = "Fix execution timed out"
     except Exception as exc:
         result["error"] = f"Fix execution failed: {exc}"
@@ -87,9 +89,12 @@ async def bulk_autofix() -> dict[str, Any]:
     """Run auto-fix for all degraded tools that support automatic fixes."""
     from proxym.config import get_settings
     from proxym.dashboard.tools._health import (
-        _health_diag_base, _apply_provider_health,
-        _apply_runtime_health, _finalize_health_status,
+        _apply_provider_health,
+        _apply_runtime_health,
+        _finalize_health_status,
+        _health_diag_base,
     )
+
     settings = get_settings()
     configured_providers = settings.available_providers()
     tool_providers = settings.tool_providers
@@ -216,11 +221,13 @@ Please review and complete the required setup.
         created = mgr.create_ticket(ticket)
 
         from proxym.dashboard.tickets import ToolAssignment
+
         mgr.assign_tool(created.id, ToolAssignment(tool="human", agent_mode="manual", instance=""))
         created = mgr.get_ticket(created.id) or created
 
         if default_user:
             from proxym.dashboard.tickets import TicketComment
+
             comment = TicketComment(
                 author="system",
                 content=f"Auto-assigned to default user: {default_user.get('name', 'unknown')} ({default_user.get('email', 'no email')})",
@@ -236,6 +243,7 @@ Please review and complete the required setup.
 def _get_default_user() -> dict[str, Any] | None:
     """Get the default/delegated user from users store."""
     from proxym.dashboard.users import UserManager
+
     try:
         mgr = UserManager.get()
         return mgr.get_default_user()

@@ -4,10 +4,10 @@ __version__ = "0.1.123"
 
 # Library API - użycie bezpośrednie bez serwera HTTP
 from proxym.lib import (
+    JobManager,
+    LLMClient,
     TicketManager,
     ToolRunner,
-    LLMClient,
-    JobManager,
 )
 
 __all__ = [

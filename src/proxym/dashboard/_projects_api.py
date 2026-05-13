@@ -4,6 +4,7 @@ Delegates to domain CQRS handlers for business logic.
 Both this API layer and CLI use the same command/query buses,
 ensuring consistent behavior across all interfaces.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -29,6 +30,7 @@ def _get_registry():
     global _registry
     if _registry is None:
         from proxym.projects import ProjectRegistry
+
         persist = DEFAULT_SQLITE_PATH
         _registry = ProjectRegistry(persist_path=persist)
         # Auto-scan default directory
@@ -43,29 +45,34 @@ def _get_registry():
 
 # --- CQRS buses (lazy) ---
 
+
 def _cmd_bus():
     from proxym.domain.setup import get_command_bus
+
     return get_command_bus()
 
 
 def _qry_bus():
     from proxym.domain.setup import get_query_bus
+
     return get_query_bus()
 
 
 # --- Request models ---
 
+
 class AddProjectReq(BaseModel):
     """Dodaj projekt — jedno z: path, git_url, ssh."""
+
     name: str | None = None
-    path: str | None = None          # local: ~/github/my-app
-    git_url: str | None = None       # git: https://github.com/user/repo.git
-    clone_to: str | None = None      # gdzie klonować (domyślnie projects_root)
-    ssh_host: str | None = None      # SSH host
-    ssh_path: str | None = None      # SSH remote path
+    path: str | None = None  # local: ~/github/my-app
+    git_url: str | None = None  # git: https://github.com/user/repo.git
+    clone_to: str | None = None  # gdzie klonować (domyślnie projects_root)
+    ssh_host: str | None = None  # SSH host
+    ssh_path: str | None = None  # SSH remote path
     ssh_user: str = "root"
     ssh_key: str | None = None
-    ftp_url: str | None = None       # ftp://host/path
+    ftp_url: str | None = None  # ftp://host/path
     default_tool: str | None = None
     description: str = ""
     environment_ids: list[str] = Field(default_factory=list)
@@ -86,10 +93,11 @@ class UpdateProjectReq(BaseModel):
 
 
 class ScanReq(BaseModel):
-    directory: str                    # folder do skanowania
+    directory: str  # folder do skanowania
 
 
 # --- Helpers (kept for backward compat, delegates to domain) ---
+
 
 def _enrich_project(project) -> dict[str, Any]:
     """Add assignment counts to project payload.
@@ -97,6 +105,7 @@ def _enrich_project(project) -> dict[str, Any]:
     Delegates to the domain handler's enrich_project for the single source of truth.
     """
     from proxym.domain.handlers.project_handler import enrich_project
+
     return enrich_project(project)
 
 
@@ -140,16 +149,19 @@ def _seed_workspace_project(registry) -> None:
         if registry.find_by_path(str(resolved_root)):
             return
 
-        registry.add(Project(
-            name=resolved_root.name or "workspace",
-            source_type=SourceType.local,
-            source_path=str(resolved_root),
-            local_path=str(resolved_root),
-        ))
+        registry.add(
+            Project(
+                name=resolved_root.name or "workspace",
+                source_type=SourceType.local,
+                source_path=str(resolved_root),
+                local_path=str(resolved_root),
+            )
+        )
         return
 
 
 # --- Endpoints (delegate to CQRS buses) ---
+
 
 @router.get("/projects")
 async def list_projects(
@@ -158,15 +170,19 @@ async def list_projects(
 ) -> list[dict[str, Any]]:
     """Lista wszystkich projektów z informacją o przypisanych obiektach."""
     from proxym.domain.queries import ListProjectsQuery
-    return await _qry_bus().dispatch(ListProjectsQuery(
-        status=status,
-        source_type=source_type,
-    ))
+
+    return await _qry_bus().dispatch(
+        ListProjectsQuery(
+            status=status,
+            source_type=source_type,
+        )
+    )
 
 
 @router.get("/projects/{project_id}")
 async def get_project(project_id: str) -> dict[str, Any]:
     from proxym.domain.queries import GetProjectQuery
+
     result = await _qry_bus().dispatch(GetProjectQuery(project_id=project_id))
     if not result:
         raise HTTPException(404, f"Project {project_id} not found")
@@ -181,6 +197,7 @@ async def add_project(req: AddProjectReq) -> dict[str, Any]:
     Delegates to AddProjectCommand via the CommandBus (CQRS).
     """
     from proxym.domain.commands import AddProjectCommand
+
     cmd = AddProjectCommand(
         actor="api",
         name=req.name,
@@ -208,6 +225,7 @@ async def add_project(req: AddProjectReq) -> dict[str, Any]:
 @router.put("/projects/{project_id}")
 async def update_project(project_id: str, req: UpdateProjectReq) -> dict[str, Any]:
     from proxym.domain.commands import UpdateProjectCommand
+
     cmd = UpdateProjectCommand(
         actor="api",
         project_id=project_id,
@@ -229,10 +247,14 @@ async def update_project(project_id: str, req: UpdateProjectReq) -> dict[str, An
 @router.delete("/projects/{project_id}")
 async def remove_project(project_id: str) -> dict[str, str]:
     from proxym.domain.commands import RemoveProjectCommand
+
     try:
-        return await _cmd_bus().dispatch(RemoveProjectCommand(
-            actor="api", project_id=project_id,
-        ))
+        return await _cmd_bus().dispatch(
+            RemoveProjectCommand(
+                actor="api",
+                project_id=project_id,
+            )
+        )
     except ValueError:
         raise HTTPException(404)
 
@@ -242,18 +264,25 @@ async def remove_project(project_id: str) -> dict[str, str]:
 async def scan_directory(req: ScanReq) -> dict[str, Any]:
     """Skanuj folder i dodaj znalezione projekty."""
     from proxym.domain.commands import ScanDirectoryCommand
-    return await _cmd_bus().dispatch(ScanDirectoryCommand(
-        actor="api", directory=req.directory,
-    ))
+
+    return await _cmd_bus().dispatch(
+        ScanDirectoryCommand(
+            actor="api",
+            directory=req.directory,
+        )
+    )
 
 
 @router.get("/projects/{project_id}/tickets")
 async def project_tickets(project_id: str) -> list[dict[str, Any]]:
     """Tickety powiązane z projektem (match by id or name)."""
     from proxym.domain.queries import GetProjectTicketsQuery
-    return await _qry_bus().dispatch(GetProjectTicketsQuery(
-        project_id=project_id,
-    ))
+
+    return await _qry_bus().dispatch(
+        GetProjectTicketsQuery(
+            project_id=project_id,
+        )
+    )
 
 
 @router.post("/projects/{project_id}/tickets")
@@ -289,7 +318,7 @@ async def create_project_ticket(project_id: str, req: dict[str, Any]) -> dict[st
         tags=ticket_req.tags,
         files=ticket_req.files,
         context_files=ticket_req.context_files or [],  # Ensure these are lists
-        depends_on=ticket_req.depends_on or [],        # Ensure these are lists
+        depends_on=ticket_req.depends_on or [],  # Ensure these are lists
         estimated_hours=ticket_req.estimated_hours,
         tool=ticket_req.tool,
     )
@@ -300,44 +329,46 @@ async def export_project(project_id: str, include_logs: bool = True) -> dict[str
     """Export complete project data including tickets and optionally logs."""
     # Get project details
     from proxym.domain.queries import GetProjectQuery
+
     project = await _qry_bus().dispatch(GetProjectQuery(project_id=project_id))
     if not project:
         raise HTTPException(404, f"Project {project_id} not found")
-    
+
     # Get project tickets
     from proxym.domain.queries import GetProjectTicketsQuery
+
     tickets = await _qry_bus().dispatch(GetProjectTicketsQuery(project_id=project_id))
-    
+
     # Gather ticket details and logs if requested
     enriched_tickets = []
     if tickets:
-        from proxym.dashboard._tickets_api import get_ticket
-        
         for ticket in tickets:
             ticket_data = dict(ticket)
-            
+
             # Add job logs if requested
             if include_logs:
                 try:
                     # Import from tools._queue where jobs are defined
                     from proxym.dashboard.tools._queue import list_jobs
-                    jobs = await list_jobs(ticket_id=ticket['id'], limit=50)
-                    ticket_data['jobs'] = jobs
+
+                    jobs = await list_jobs(ticket_id=ticket["id"], limit=50)
+                    ticket_data["jobs"] = jobs
                 except Exception as e:
                     # Log error but don't fail the export
                     print(f"Failed to fetch jobs for ticket {ticket['id']}: {e}")
-                    ticket_data['jobs'] = []
-            
+                    ticket_data["jobs"] = []
+
             enriched_tickets.append(ticket_data)
-    
+
     # Build export payload
     from datetime import datetime
+
     export_data = {
-        'project': project,
-        'tickets': enriched_tickets,
-        'exported_at': datetime.utcnow().isoformat() + 'Z',
-        'include_logs': include_logs,
-        'ticket_count': len(enriched_tickets)
+        "project": project,
+        "tickets": enriched_tickets,
+        "exported_at": datetime.utcnow().isoformat() + "Z",
+        "include_logs": include_logs,
+        "ticket_count": len(enriched_tickets),
     }
-    
+
     return export_data

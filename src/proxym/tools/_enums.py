@@ -7,6 +7,7 @@ from enum import Enum
 
 class ToolCategory(str, Enum):
     """High-level tool categories."""
+
     IDE = "ide"
     AGENT_CLI = "agent_cli"
     BROWSER = "browser"
@@ -16,6 +17,7 @@ class ToolCategory(str, Enum):
 
 class ToolCapability(str, Enum):
     """Capabilities a tool can advertise."""
+
     CODE_EDIT = "code_edit"
     CODE_REVIEW = "code_review"
     TEST_RUN = "test_run"

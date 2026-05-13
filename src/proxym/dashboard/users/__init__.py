@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import shutil  # noqa: F401 — kept for monkeypatch-based tests
 
-from proxym.dashboard.users._models import User, UserRole
 from proxym.dashboard.users._manager import UserManager
+from proxym.dashboard.users._models import User, UserRole
 
 __all__ = ["User", "UserManager", "UserRole"]

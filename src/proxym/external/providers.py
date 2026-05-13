@@ -3,6 +3,7 @@
 One-way integrations (Proxym -> External) without webhooks.
 Supports project creation, issue management, and sync via API keys.
 """
+
 from __future__ import annotations
 
 import os
@@ -16,6 +17,7 @@ import httpx
 @dataclass
 class ExternalProject:
     """Unified project representation across providers."""
+
     id: str
     name: str
     description: str | None
@@ -28,6 +30,7 @@ class ExternalProject:
 @dataclass
 class ExternalIssue:
     """Unified issue/ticket representation."""
+
     id: str
     number: int
     title: str
@@ -87,7 +90,11 @@ class BaseExternalProvider(ABC):
 
     @abstractmethod
     async def create_issue(
-        self, project_id: str, title: str, description: str | None = None, labels: list[str] | None = None
+        self,
+        project_id: str,
+        title: str,
+        description: str | None = None,
+        labels: list[str] | None = None,
     ) -> ExternalIssue:
         """Create an issue/ticket in the project."""
         pass
@@ -149,15 +156,17 @@ class GitHubProvider(BaseExternalProvider):
                 break
 
             for repo in data:
-                repos.append(ExternalProject(
-                    id=str(repo["id"]),
-                    external_id=repo["full_name"],
-                    name=repo["name"],
-                    namespace=repo["owner"]["login"],
-                    description=repo.get("description"),
-                    url=repo["html_url"],
-                    provider="github",
-                ))
+                repos.append(
+                    ExternalProject(
+                        id=str(repo["id"]),
+                        external_id=repo["full_name"],
+                        name=repo["name"],
+                        namespace=repo["owner"]["login"],
+                        description=repo.get("description"),
+                        url=repo["html_url"],
+                        provider="github",
+                    )
+                )
 
             page += 1
             if len(data) < 100:
@@ -197,7 +206,11 @@ class GitHubProvider(BaseExternalProvider):
         )
 
     async def create_issue(
-        self, project_id: str, title: str, description: str | None = None, labels: list[str] | None = None
+        self,
+        project_id: str,
+        title: str,
+        description: str | None = None,
+        labels: list[str] | None = None,
     ) -> ExternalIssue:
         if not self._client:
             raise RuntimeError("Provider not in async context")
@@ -318,15 +331,19 @@ class GitLabProvider(BaseExternalProvider):
                 break
 
             for proj in data:
-                projects.append(ExternalProject(
-                    id=str(proj["id"]),
-                    external_id=str(proj["id"]),
-                    name=proj["name"],
-                    namespace=proj.get("namespace", {}).get("name") if isinstance(proj.get("namespace"), dict) else None,
-                    description=proj.get("description"),
-                    url=proj["web_url"],
-                    provider="gitlab",
-                ))
+                projects.append(
+                    ExternalProject(
+                        id=str(proj["id"]),
+                        external_id=str(proj["id"]),
+                        name=proj["name"],
+                        namespace=proj.get("namespace", {}).get("name")
+                        if isinstance(proj.get("namespace"), dict)
+                        else None,
+                        description=proj.get("description"),
+                        url=proj["web_url"],
+                        provider="gitlab",
+                    )
+                )
 
             page += 1
             if len(data) < 100:
@@ -348,9 +365,7 @@ class GitLabProvider(BaseExternalProvider):
             payload["description"] = description
         if namespace:
             # Need to resolve namespace ID
-            ns_response = await self._client.get(
-                f"{self.base_url}/groups/{namespace}"
-            )
+            ns_response = await self._client.get(f"{self.base_url}/groups/{namespace}")
             if ns_response.status_code == 200:
                 ns_data = ns_response.json()
                 payload["namespace_id"] = ns_data["id"]
@@ -366,14 +381,20 @@ class GitLabProvider(BaseExternalProvider):
             id=str(proj["id"]),
             external_id=str(proj["id"]),
             name=proj["name"],
-            namespace=proj.get("namespace", {}).get("name") if isinstance(proj.get("namespace"), dict) else None,
+            namespace=proj.get("namespace", {}).get("name")
+            if isinstance(proj.get("namespace"), dict)
+            else None,
             description=proj.get("description"),
             url=proj["web_url"],
             provider="gitlab",
         )
 
     async def create_issue(
-        self, project_id: str, title: str, description: str | None = None, labels: list[str] | None = None
+        self,
+        project_id: str,
+        title: str,
+        description: str | None = None,
+        labels: list[str] | None = None,
     ) -> ExternalIssue:
         if not self._client:
             raise RuntimeError("Provider not in async context")
@@ -465,6 +486,7 @@ class JiraProvider(BaseExternalProvider):
 
     def _get_headers(self) -> dict[str, str]:
         import base64
+
         credentials = base64.b64encode(f"{self.email}:{self.api_key}".encode()).decode()
         return {
             "Authorization": f"Basic {credentials}",
@@ -515,7 +537,8 @@ class JiraProvider(BaseExternalProvider):
 
         # Jira requires a project key (short uppercase identifier)
         import re
-        key = re.sub(r'[^A-Z]', '', name.upper())[:10] or "PROJ"
+
+        key = re.sub(r"[^A-Z]", "", name.upper())[:10] or "PROJ"
 
         payload: dict[str, Any] = {
             "key": key,
@@ -544,7 +567,11 @@ class JiraProvider(BaseExternalProvider):
         )
 
     async def create_issue(
-        self, project_id: str, title: str, description: str | None = None, labels: list[str] | None = None
+        self,
+        project_id: str,
+        title: str,
+        description: str | None = None,
+        labels: list[str] | None = None,
     ) -> ExternalIssue:
         if not self._client:
             raise RuntimeError("Provider not in async context")
@@ -635,7 +662,9 @@ class JiraProvider(BaseExternalProvider):
 
 
 # Provider factory
-def get_provider(provider: str, api_key: str, base_url: str | None = None, email: str | None = None) -> BaseExternalProvider:
+def get_provider(
+    provider: str, api_key: str, base_url: str | None = None, email: str | None = None
+) -> BaseExternalProvider:
     """Factory function to get the right provider instance."""
     if provider == "github":
         return GitHubProvider(api_key, base_url)

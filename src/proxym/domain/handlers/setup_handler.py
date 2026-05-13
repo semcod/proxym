@@ -16,7 +16,7 @@ logger = structlog.get_logger()
 SETUP_CHECKLIST_AGGREGATE_ID = "setup-checklist"
 _RELEVANT_EVENT_TYPES = {"SetupStepToggled", "SetupChecklistReset"}
 
-_setup_projection: "SetupChecklistProjection | None" = None
+_setup_projection: SetupChecklistProjection | None = None
 
 
 @dataclass
@@ -86,7 +86,9 @@ class SetupChecklistProjection:
         return bool(self._completed_map.get(step_id, False))
 
     def snapshot(self) -> dict[str, Any]:
-        completed_steps = sorted(step_id for step_id, completed in self._completed_map.items() if completed)
+        completed_steps = sorted(
+            step_id for step_id, completed in self._completed_map.items() if completed
+        )
         return {
             "aggregate_id": SETUP_CHECKLIST_AGGREGATE_ID,
             "completed_steps": completed_steps,

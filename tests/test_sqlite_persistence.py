@@ -12,15 +12,9 @@ Covers:
 
 from __future__ import annotations
 
-import json
-import os
 import sqlite3
-from pathlib import Path
-
-import pytest
 
 from proxym.storage import SQLiteNamespaceStore, is_sqlite_database
-
 
 # ── SQLiteNamespaceStore unit tests ──────────────────────────
 
@@ -39,10 +33,12 @@ class TestSQLiteNamespaceStore:
     def test_save_namespaces_batch(self, tmp_path):
         db = tmp_path / "test.sqlite"
         store = SQLiteNamespaceStore(db)
-        store.save_namespaces({
-            "tickets": {"t1": {"task": "fix bug"}},
-            "sprints": {"s1": {"name": "Sprint 1"}},
-        })
+        store.save_namespaces(
+            {
+                "tickets": {"t1": {"task": "fix bug"}},
+                "sprints": {"s1": {"name": "Sprint 1"}},
+            }
+        )
 
         assert store.load_namespace("tickets")["t1"]["task"] == "fix bug"
         assert store.load_namespace("sprints")["s1"]["name"] == "Sprint 1"
@@ -96,7 +92,7 @@ class TestSQLiteNamespaceStore:
 
 class TestTicketManagerSQLitePersistence:
     def test_tickets_persist_and_reload(self, tmp_path):
-        from proxym.dashboard.tickets import Ticket, TicketManager, Sprint, Milestone
+        from proxym.dashboard.tickets import Milestone, Sprint, Ticket, TicketManager
 
         db = tmp_path / "proxym.sqlite"
         mgr1 = TicketManager(persist_path=db)
@@ -141,7 +137,7 @@ class TestTicketManagerSQLitePersistence:
         assert reloaded.assigned_tool.agent_mode == "code"
 
     def test_comments_persist(self, tmp_path):
-        from proxym.dashboard.tickets import Ticket, TicketManager, TicketComment
+        from proxym.dashboard.tickets import Ticket, TicketComment, TicketManager
 
         db = tmp_path / "proxym.sqlite"
         mgr1 = TicketManager(persist_path=db)
@@ -200,7 +196,11 @@ class TestAccountManagerSQLitePersistence:
 
 class TestEnvironmentRegistrySQLitePersistence:
     def test_environment_persists(self, tmp_path):
-        from proxym.dashboard._environments_api import EnvironmentRegistry, Environment, EnvironmentKind
+        from proxym.dashboard._environments_api import (
+            Environment,
+            EnvironmentKind,
+            EnvironmentRegistry,
+        )
 
         db = tmp_path / "proxym.sqlite"
         reg1 = EnvironmentRegistry(persist_path=db)
@@ -213,7 +213,11 @@ class TestEnvironmentRegistrySQLitePersistence:
         assert list(reg2.environments.values())[0].name == "dev"
 
     def test_tool_assignment_persists(self, tmp_path):
-        from proxym.dashboard._environments_api import EnvironmentRegistry, Environment, EnvironmentKind
+        from proxym.dashboard._environments_api import (
+            Environment,
+            EnvironmentKind,
+            EnvironmentRegistry,
+        )
 
         db = tmp_path / "proxym.sqlite"
         reg1 = EnvironmentRegistry(persist_path=db)
@@ -248,7 +252,7 @@ class TestProjectRegistrySQLitePersistence:
 
 class TestUserManagerSQLitePersistence:
     def test_user_persists(self, tmp_path):
-        from proxym.dashboard.users import UserManager, User
+        from proxym.dashboard.users import User, UserManager
 
         db = tmp_path / "proxym.sqlite"
         # Reset singleton
@@ -275,10 +279,12 @@ class TestDataDirEnvVar:
 
         # Re-import to pick up env var
         import importlib
+
         import proxym.storage
+
         importlib.reload(proxym.storage)
 
-        assert proxym.storage.DEFAULT_SQLITE_PATH == custom_dir / "proxym.sqlite"
+        assert custom_dir / "proxym.sqlite" == proxym.storage.DEFAULT_SQLITE_PATH
 
         # Restore
         monkeypatch.delenv("PROXYM_DATA_DIR", raising=False)
@@ -288,7 +294,9 @@ class TestDataDirEnvVar:
         monkeypatch.delenv("PROXYM_DATA_DIR", raising=False)
 
         import importlib
+
         import proxym.storage
+
         importlib.reload(proxym.storage)
 
         assert "proxym.sqlite" in str(proxym.storage.DEFAULT_SQLITE_PATH)
@@ -301,11 +309,15 @@ class TestDataDirEnvVar:
 class TestSharedSQLiteFile:
     def test_all_managers_share_one_sqlite(self, tmp_path):
         """All managers should coexist in a single SQLite file without conflicts."""
-        from proxym.dashboard.tickets import Ticket, TicketManager, Sprint, Milestone
         from proxym.accounts import Account, AccountManager, ProviderType
-        from proxym.dashboard._environments_api import EnvironmentRegistry, Environment, EnvironmentKind
+        from proxym.dashboard._environments_api import (
+            Environment,
+            EnvironmentKind,
+            EnvironmentRegistry,
+        )
+        from proxym.dashboard.tickets import Milestone, Sprint, Ticket, TicketManager
+        from proxym.dashboard.users import User, UserManager
         from proxym.projects import Project, ProjectRegistry
-        from proxym.dashboard.users import UserManager, User
 
         db = tmp_path / "proxym.sqlite"
 

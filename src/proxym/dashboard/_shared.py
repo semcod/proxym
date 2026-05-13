@@ -1,4 +1,5 @@
 """Shared singleton accessors for dashboard sub-modules."""
+
 from __future__ import annotations
 
 from proxym.accounts import AccountManager

@@ -10,7 +10,6 @@ Verifies that:
 from __future__ import annotations
 
 import time
-from pathlib import Path
 
 import pytest
 
@@ -179,10 +178,9 @@ class TestDomainEvents:
     def test_user_events_are_defined(self):
         from proxym.domain.events import (
             UserCreated,
-            UserUpdated,
-            UserDeleted,
             UsersSyncedFromGit,
         )
+
         # Smoke: events can be constructed
         e1 = UserCreated(aggregate_id="users", data={"user_id": "u1"})
         assert e1.event_type == "UserCreated"
@@ -193,20 +191,16 @@ class TestDomainEvents:
     def test_user_commands_are_defined(self):
         from proxym.domain.commands.user_commands import (
             CreateUserCommand,
-            UpdateUserCommand,
-            DeleteUserCommand,
-            SyncGitUsersCommand,
         )
+
         cmd = CreateUserCommand(name="Test", email="test@example.com")
         assert cmd.name == "Test"
 
     def test_user_queries_are_defined(self):
         from proxym.domain.queries.user_queries import (
             ListUsersQuery,
-            GetUserQuery,
-            GetDefaultUserQuery,
-            GetGitSyncStatusQuery,
         )
+
         q = ListUsersQuery(active_only=True)
         assert q.active_only is True
 

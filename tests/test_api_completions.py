@@ -3,10 +3,7 @@
 This is the critical path — every request goes through this endpoint.
 """
 
-from unittest.mock import AsyncMock, MagicMock, patch
-
-import pytest
-from fastapi import status
+from unittest.mock import MagicMock, patch
 
 
 class TestChatCompletionsHappyPath:
@@ -35,6 +32,7 @@ class TestChatCompletionsHappyPath:
 
     def test_streaming_request_returns_stream(self, authed_client):
         """stream=True returns streaming response with SSE format."""
+
         async def mock_stream():
             chunks = [
                 {"choices": [{"delta": {"content": "Hello"}}]},
@@ -317,6 +315,7 @@ class TestChatCompletionsStreaming:
 
     def test_stream_chunks_are_valid_sse(self, authed_client):
         """Each chunk is 'data: {...}\\n\\n'."""
+
         async def mock_stream():
             chunks = [
                 {"choices": [{"delta": {"content": "Hello"}}]},
@@ -346,6 +345,7 @@ class TestChatCompletionsStreaming:
 
     def test_stream_final_chunk_has_done_marker(self, authed_client):
         """Final chunk: 'data: [DONE]'."""
+
         async def mock_stream():
             chunks = [
                 {"choices": [{"delta": {"content": "Hello"}}]},

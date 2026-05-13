@@ -9,7 +9,6 @@ from __future__ import annotations
 from proxym.context._context import ProjectContext
 from proxym.router import AnalysisResult
 
-
 # Tool routing rules: intent keywords → MCP server names
 TOOL_ROUTING_RULES: dict[str, list[str]] = {
     "file_operation": ["filesystem"],

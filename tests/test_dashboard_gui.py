@@ -1,24 +1,26 @@
 """GUI tests for the Proxym Dashboard."""
 
 import asyncio
-import os
+from unittest.mock import patch
 
 import pytest
-from unittest.mock import patch
 from fastapi.testclient import TestClient
 from playwright.async_api import async_playwright
 
 # Patch settings before importing app
-with patch.dict("os.environ", {
-    "AI_PROXY_MASTER_KEY": "sk-test-e2e",
-    "ANTHROPIC_API_KEY": "sk-ant-test",
-    "OPENAI_API_KEY": "sk-test",
-    "DEEPSEEK_API_KEY": "sk-ds-test",
-    "GOOGLE_AI_KEY": "AI-test",
-    "OPENROUTER_API_KEY": "sk-or-test",
-    "GROQ_API_KEY": "gsk-test",
-    "REDIS_URL": "redis://localhost:6379/0",
-}):
+with patch.dict(
+    "os.environ",
+    {
+        "AI_PROXY_MASTER_KEY": "sk-test-e2e",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "OPENAI_API_KEY": "sk-test",
+        "DEEPSEEK_API_KEY": "sk-ds-test",
+        "GOOGLE_AI_KEY": "AI-test",
+        "OPENROUTER_API_KEY": "sk-or-test",
+        "GROQ_API_KEY": "gsk-test",
+        "REDIS_URL": "redis://localhost:6379/0",
+    },
+):
     from proxym.main import app
 
 
@@ -62,28 +64,29 @@ def test_client():
 @pytest.fixture
 async def server(test_client):
     """Start the test server."""
-    import threading
-    import uvicorn
     import socket
+    import threading
     import time
-    
+
+    import uvicorn
+
     # Find a free port
     sock = socket.socket()
     sock.bind(("", 0))
     port = sock.getsockname()[1]
     sock.close()
-    
+
     server_url = f"http://localhost:{port}"
-    
+
     def run_server():
         uvicorn.run(app, host="localhost", port=port, log_level="error")
-    
+
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
-    
+
     # Wait for server to be ready
     time.sleep(2)
-    
+
     yield server_url
 
 
@@ -122,21 +125,22 @@ class TestDashboardGUI:
         </body>
         </html>
         """
-        
+
         # Set up route mocking
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Check main elements
         h1_text = await page.locator("h1").inner_text()
         assert "AI Proxy Dashboard" in h1_text
-        
+
         # Check elements are visible
         nav_visible = await page.locator("nav").is_visible()
         assert nav_visible is True
@@ -189,29 +193,30 @@ class TestDashboardGUI:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Test clicking different tabs
         await page.click("#accounts-tab")
         content_text = await page.locator("#content").inner_text()
         assert "Accounts content" in content_text
-        
+
         await page.click("#models-tab")
         content_text = await page.locator("#content").inner_text()
         assert "Models content" in content_text
-        
+
         await page.click("#vms-tab")
         content_text = await page.locator("#content").inner_text()
         assert "VMs content" in content_text
-        
+
         await page.click("#overview-tab")
         content_text = await page.locator("#content").inner_text()
         assert "Overview content" in content_text
@@ -298,37 +303,38 @@ class TestDashboardGUI:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Click add account button
         await page.click("#add-account-btn")
         form_visible = await page.locator("#account-form").is_visible()
         assert form_visible is True
-        
+
         # Fill form
         await page.fill("#account-name", "Test Account")
         await page.select_option("#account-provider", "anthropic")
         await page.fill("#api-key", "sk-ant-test123")
-        
+
         # Create account
         await page.click("#create-account-btn")
-        
+
         # Wait a moment for the form to hide and account to be added
         await page.wait_for_timeout(500)
-        
+
         # Verify account appears in list
         accounts_text = await page.locator("#accounts-list").inner_text()
         assert "Test Account" in accounts_text
         assert "anthropic" in accounts_text
-        
+
         # Check if form has the 'hidden' class instead of is_hidden()
         form_class = await page.locator("#account-form").get_attribute("class")
         assert "hidden" in form_class
@@ -391,16 +397,17 @@ class TestDashboardGUI:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Check initial disconnected status
         badge_text = await page.locator("#status-badge").inner_text()
         assert "Disconnected" in badge_text
@@ -408,13 +415,13 @@ class TestDashboardGUI:
         assert "bg-red-100" in badge_class
         connection_text = await page.locator("#connection-info").inner_text()
         assert "Not connected" in connection_text
-        
+
         # Click refresh to simulate connection
         await page.click("#refresh-btn")
-        
+
         # Wait for status update
         await page.wait_for_timeout(600)
-        
+
         # Check connected status
         badge_text = await page.locator("#status-badge").inner_text()
         assert "Connected" in badge_text
@@ -452,30 +459,31 @@ class TestDashboardGUI:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Test mobile view
         await page.set_viewport_size({"width": 375, "height": 667})
         cards = await page.locator(".grid > div").count()
         assert cards == 3
-        
+
         # Check that cards are stacked vertically on mobile
         first_card = await page.locator(".grid > div").first.bounding_box()
         second_card = await page.locator(".grid > div").nth(1).bounding_box()
         assert second_card["y"] > first_card["y"] + first_card["height"]
-        
+
         # Test desktop view
         await page.set_viewport_size({"width": 1200, "height": 800})
         await page.wait_for_load_state("networkidle")
-        
+
         # Check grid layout on desktop
         grid_width = await page.locator(".grid").evaluate("el => el.offsetWidth")
         assert grid_width > 800  # Should be wider on desktop

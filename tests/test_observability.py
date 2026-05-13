@@ -1,6 +1,8 @@
-import pytest
 import asyncio
-from proxym.observability import log_call, retry_with_log, get_log_buffer, _LOG_BUFFER
+
+import pytest
+
+from proxym.observability import _LOG_BUFFER, get_log_buffer, log_call, retry_with_log
 from proxym.observability.health_events import HealthEventStore, Severity
 
 
@@ -14,7 +16,9 @@ def clear_buffer():
 class TestLogCallDecorator:
     def test_sync_function_logged(self):
         @log_call(level="info")
-        def add(a, b): return a + b
+        def add(a, b):
+            return a + b
+
         result = add(1, 2)
         assert result == 3
         logs = get_log_buffer()
@@ -23,7 +27,9 @@ class TestLogCallDecorator:
 
     def test_error_logged(self):
         @log_call()
-        def fail(): raise ValueError("boom")
+        def fail():
+            raise ValueError("boom")
+
         with pytest.raises(ValueError):
             fail()
         logs = get_log_buffer(level="error")
@@ -32,24 +38,30 @@ class TestLogCallDecorator:
 
     def test_slow_warning(self):
         import time
+
         @log_call(slow_threshold_ms=10)
         def slow():
             time.sleep(0.02)
             return "done"
+
         slow()
         logs = get_log_buffer(level="warning")
         assert any(e.get("slow") for e in logs)
 
     def test_async_function(self):
         @log_call()
-        async def fetch(): return 42
+        async def fetch():
+            return 42
+
         result = asyncio.get_event_loop().run_until_complete(fetch())
         assert result == 42
         assert len(get_log_buffer()) >= 2
 
     def test_secrets_redacted(self):
         @log_call(include_args=True)
-        def login(user, api_key): return True
+        def login(user, api_key):
+            return True
+
         login("admin", api_key="sk-secret-123")
         logs = get_log_buffer()
         call_log = next(e for e in logs if e["event"] == "call")
@@ -60,18 +72,22 @@ class TestLogCallDecorator:
 class TestRetryDecorator:
     def test_retries_on_error(self):
         attempts = []
+
         @retry_with_log(max_retries=3, backoff_base=0.01, retryable=(ValueError,))
         def flaky():
             attempts.append(1)
             if len(attempts) < 3:
                 raise ValueError("not yet")
             return "ok"
+
         assert flaky() == "ok"
         assert len(attempts) == 3
 
     def test_exhausted_raises(self):
         @retry_with_log(max_retries=2, backoff_base=0.01, retryable=(ValueError,))
-        def always_fail(): raise ValueError("nope")
+        def always_fail():
+            raise ValueError("nope")
+
         with pytest.raises(ValueError):
             always_fail()
         logs = get_log_buffer(level="error")

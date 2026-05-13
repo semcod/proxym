@@ -61,7 +61,8 @@ class VoiceListener:
         sd.wait()
 
         segments, info = self.model.transcribe(
-            audio.flatten(), language=self.language,
+            audio.flatten(),
+            language=self.language,
         )
         text = " ".join(s.text for s in segments).strip()
         logger.debug("voice_transcribed", text=text, language=info.language)

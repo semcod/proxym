@@ -5,7 +5,6 @@ It registers proxym management functions as callable tools for the LLM.
 """
 
 import httpx
-from pydantic import BaseModel
 
 PROXYM_BASE = "http://localhost:4000"
 PROXYM_KEY = "sk-proxym-master-changeme"
@@ -46,9 +45,17 @@ class ProxymTools:
         :param account: (optional) API account ID; empty = cheapest active
         :return: Created VM status
         """
-        return str(_call("POST", "/api/v1/vms", json={
-            "tool": tool, "project": project, "account": account,
-        }))
+        return str(
+            _call(
+                "POST",
+                "/api/v1/vms",
+                json={
+                    "tool": tool,
+                    "project": project,
+                    "account": account,
+                },
+            )
+        )
 
     def start_vm(self, vm_id: str) -> str:
         """

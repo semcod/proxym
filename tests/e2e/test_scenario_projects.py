@@ -10,9 +10,8 @@ FLOW:
   5. Quick task z poziomu projektu
   6. Tickety widoczne w kontekście projektu
 """
-from __future__ import annotations
 
-import pytest
+from __future__ import annotations
 
 
 class TestProjectScanAndAdd:
@@ -30,9 +29,12 @@ class TestProjectScanAndAdd:
         - Zawierać duplikatów po drugim skanie
         - Crashować na pustym folderze
         """
-        r = client.post("/dashboard/projects/scan", json={
-            "directory": str(tmp_projects),
-        })
+        r = client.post(
+            "/dashboard/projects/scan",
+            json={
+                "directory": str(tmp_projects),
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["added"] == 3
@@ -40,9 +42,12 @@ class TestProjectScanAndAdd:
         assert ".hidden" not in names
 
         # Drugi skan — zero nowych
-        r2 = client.post("/dashboard/projects/scan", json={
-            "directory": str(tmp_projects),
-        })
+        r2 = client.post(
+            "/dashboard/projects/scan",
+            json={
+                "directory": str(tmp_projects),
+            },
+        )
         assert r2.json()["added"] == 0
 
     def test_scan_empty_directory(self, client, tmp_path):
@@ -54,9 +59,12 @@ class TestProjectScanAndAdd:
         NIE MOŻE:
         - Crashować
         """
-        r = client.post("/dashboard/projects/scan", json={
-            "directory": str(tmp_path),
-        })
+        r = client.post(
+            "/dashboard/projects/scan",
+            json={
+                "directory": str(tmp_path),
+            },
+        )
         assert r.status_code == 200
         assert r.json()["added"] == 0
 
@@ -86,9 +94,12 @@ class TestProjectScanAndAdd:
         - Zwrócić source_type="git"
         - Wygenerować name z URL
         """
-        r = client.post("/dashboard/projects", json={
-            "git_url": "https://github.com/example/test-repo.git",
-        })
+        r = client.post(
+            "/dashboard/projects",
+            json={
+                "git_url": "https://github.com/example/test-repo.git",
+            },
+        )
         assert r.status_code == 200
         assert r.json()["source_type"] == "git"
         assert r.json()["name"] == "test-repo"
@@ -100,12 +111,15 @@ class TestProjectScanAndAdd:
         - source_type="ssh"
         - source_path zawiera user@host:path
         """
-        r = client.post("/dashboard/projects", json={
-            "ssh_host": "192.168.1.50",
-            "ssh_path": "/opt/api",
-            "ssh_user": "deploy",
-            "name": "prod-api",
-        })
+        r = client.post(
+            "/dashboard/projects",
+            json={
+                "ssh_host": "192.168.1.50",
+                "ssh_path": "/opt/api",
+                "ssh_user": "deploy",
+                "name": "prod-api",
+            },
+        )
         assert r.status_code == 200
         p = r.json()
         assert p["source_type"] == "ssh"
@@ -157,9 +171,12 @@ class TestProjectTicketCorrelation:
         - Wymagać osobnego title
         - Stworzyć ticket bez project_id
         """
-        r = client.post(f"/dashboard/projects/{project_id}/tickets", json={
-            "task": "napraw crash w endpoincie /health",
-        })
+        r = client.post(
+            f"/dashboard/projects/{project_id}/tickets",
+            json={
+                "task": "napraw crash w endpoincie /health",
+            },
+        )
         assert r.status_code == 200
         ticket = r.json()
         assert ticket["project_id"] == project_id
@@ -177,10 +194,13 @@ class TestProjectTicketCorrelation:
         - assigned_tool jest ustawiony
         - status zmieniony (po assign)
         """
-        r = client.post(f"/dashboard/projects/{project_id}/tickets", json={
-            "task": "zrefaktoryzuj router",
-            "tool": "aider",
-        })
+        r = client.post(
+            f"/dashboard/projects/{project_id}/tickets",
+            json={
+                "task": "zrefaktoryzuj router",
+                "tool": "aider",
+            },
+        )
         ticket = r.json()
         assert ticket.get("assigned_tool") is not None or ticket.get("status") != "todo"
 
@@ -191,7 +211,10 @@ class TestProjectTicketCorrelation:
 
     def test_project_ticket_on_nonexistent_project(self, client):
         """Tworzenie ticketu na nieistniejącym projekcie → 404."""
-        r = client.post("/dashboard/projects/PROJ-FAKE/tickets", json={
-            "task": "should fail",
-        })
+        r = client.post(
+            "/dashboard/projects/PROJ-FAKE/tickets",
+            json={
+                "task": "should fail",
+            },
+        )
         assert r.status_code == 404

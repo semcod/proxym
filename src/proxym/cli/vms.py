@@ -18,14 +18,16 @@ def cmd_vm_list(args):
         return
     rows = []
     for v in vms:
-        rows.append({
-            "id": v["id"],
-            "name": v["name"],
-            "state": v["state"],
-            "tool": v.get("tool", ""),
-            "ip": v.get("ip", ""),
-            "mount": v.get("code_mount", ""),
-        })
+        rows.append(
+            {
+                "id": v["id"],
+                "name": v["name"],
+                "state": v["state"],
+                "tool": v.get("tool", ""),
+                "ip": v.get("ip", ""),
+                "mount": v.get("code_mount", ""),
+            }
+        )
     print_table(rows, ["id", "name", "state", "tool", "ip", "mount"])
 
 
@@ -62,8 +64,9 @@ def cmd_vm_action(args):
 
 def cmd_vm_switch(args):
     c = make_client(args.proxy, args.key)
-    result = c.post(f"/dashboard/vms/{args.vm_id}/switch-project",
-                    json={"project_path": args.project}).json()
+    result = c.post(
+        f"/dashboard/vms/{args.vm_id}/switch-project", json={"project_path": args.project}
+    ).json()
     if result.get("ok"):
         print(f"\033[32mVM {args.vm_id}: switched to {args.project}\033[0m")
     else:
@@ -75,8 +78,11 @@ def cmd_vm_open(args):
     vm_id = args.vm_id
     print(f"Opening SPICE viewer for {vm_id}...")
     try:
-        subprocess.Popen(["virt-viewer", "--connect", "qemu:///session", vm_id],
-                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.Popen(
+            ["virt-viewer", "--connect", "qemu:///session", vm_id],
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
+        )
     except FileNotFoundError:
         print("\033[31mvirt-viewer not found. Install: sudo apt install virt-viewer\033[0m")
         sys.exit(1)
@@ -131,6 +137,7 @@ def cmd_vm_delete(args):
 def cmd_vm_console(args):
     """Open web console for a VM (prints noVNC URL)."""
     import webbrowser
+
     c = make_client(args.proxy, args.key)
     response = c.get(f"/api/v1/vms/{args.vm_id}/console")
     if response.status_code == 404:
@@ -141,7 +148,7 @@ def cmd_vm_console(args):
         sys.exit(1)
     data = response.json()
     url = data.get("novnc_url", "")
-    proxy_url = f"http://{c._base_url.host}:{c._base_url.port}" if hasattr(c, '_base_url') else ""
+    proxy_url = f"http://{c._base_url.host}:{c._base_url.port}" if hasattr(c, "_base_url") else ""
     full_url = f"{proxy_url}{url}" if url.startswith("/") else url
     print(f"  VM console: {full_url}")
     if full_url:

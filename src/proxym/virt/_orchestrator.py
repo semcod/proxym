@@ -31,7 +31,12 @@ logger = structlog.get_logger()
 
 
 class VMOrchestrator(
-    _InfraMixin, _LifecycleMixin, _SnapshotMixin, _StateMixin, _ProjectMixin, _ConfigMixin,
+    _InfraMixin,
+    _LifecycleMixin,
+    _SnapshotMixin,
+    _StateMixin,
+    _ProjectMixin,
+    _ConfigMixin,
 ):
     """Manages VMs for isolated dev environments.
 
@@ -42,11 +47,14 @@ class VMOrchestrator(
     Set backend="auto" (default) to auto-detect.
     """
 
-    def __init__(self, config_dir: str = "~/.config/proxym/vms",
-                 images_dir: str = "~/.local/share/proxym/images",
-                 overlays_dir: str = "/var/tmp/proxym-overlays",
-                 profiles_dir: str = "~/.config/proxym/profiles",
-                 projects_root: str = "~/github"):
+    def __init__(
+        self,
+        config_dir: str = "~/.config/proxym/vms",
+        images_dir: str = "~/.local/share/proxym/images",
+        overlays_dir: str = "/var/tmp/proxym-overlays",
+        profiles_dir: str = "~/.config/proxym/profiles",
+        projects_root: str = "~/github",
+    ):
         self.config_dir = Path(config_dir).expanduser()
         self.images_dir = Path(images_dir).expanduser()
         self.overlays_dir = Path(overlays_dir).expanduser()
@@ -62,8 +70,9 @@ class VMOrchestrator(
         for f in self.config_dir.glob("*.json"):
             try:
                 data = json.loads(f.read_text())
-                vm = VMConfig(**{k: v for k, v in data.items()
-                                if k in VMConfig.__dataclass_fields__})
+                vm = VMConfig(
+                    **{k: v for k, v in data.items() if k in VMConfig.__dataclass_fields__}
+                )
                 vm.state = VMState(data.get("state", "stopped"))
                 self.vms[vm.id] = vm
             except Exception as e:
@@ -77,6 +86,7 @@ class VMOrchestrator(
         """Get or create the CloneBox adapter (lazy init)."""
         if self._clonebox is None and _check_clonebox():
             from proxym.virt.clonebox_adapter import CloneBoxAdapter
+
             self._clonebox = CloneBoxAdapter(
                 profiles_dir=str(self.profiles_dir),
             )

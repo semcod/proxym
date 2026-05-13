@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from proxym.cli.dsl import DSLParser, ParsedCommand
+from proxym.cli.dsl import DSLParser
 
 
 @pytest.fixture
@@ -19,15 +19,18 @@ def parser() -> DSLParser:
 class TestQueryMatching:
     """Test read-only query patterns (PL + EN)."""
 
-    @pytest.mark.parametrize("text", [
-        "status",
-        "Status",
-        "STATUS",
-        "jak idzie",
-        "co działa",
-        "pokaż stan",
-        "show status",
-    ])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "status",
+            "Status",
+            "STATUS",
+            "jak idzie",
+            "co działa",
+            "pokaż stan",
+            "show status",
+        ],
+    )
     def test_status_patterns(self, parser: DSLParser, text: str):
         cmd = parser.parse(text)
         assert cmd is not None
@@ -35,45 +38,57 @@ class TestQueryMatching:
         assert cmd.raw_pattern == "status"
         assert cmd.endpoint.startswith("GET /dashboard/")
 
-    @pytest.mark.parametrize("text", [
-        "pokaż VM-y",
-        "vm list",
-        "list vms",
-        "show vms",
-    ])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "pokaż VM-y",
+            "vm list",
+            "list vms",
+            "show vms",
+        ],
+    )
     def test_vms_patterns(self, parser: DSLParser, text: str):
         cmd = parser.parse(text)
         assert cmd is not None
         assert cmd.raw_pattern == "vms"
         assert cmd.action_type == "query"
 
-    @pytest.mark.parametrize("text", [
-        "ile wydałem",
-        "koszty",
-        "costs",
-        "budget",
-    ])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "ile wydałem",
+            "koszty",
+            "costs",
+            "budget",
+        ],
+    )
     def test_costs_patterns(self, parser: DSLParser, text: str):
         cmd = parser.parse(text)
         assert cmd is not None
         assert cmd.raw_pattern == "costs"
 
-    @pytest.mark.parametrize("text", [
-        "logi",
-        "logs",
-        "errors",
-        "co się stało",
-    ])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "logi",
+            "logs",
+            "errors",
+            "co się stało",
+        ],
+    )
     def test_logs_patterns(self, parser: DSLParser, text: str):
         cmd = parser.parse(text)
         assert cmd is not None
         assert cmd.raw_pattern == "logs"
 
-    @pytest.mark.parametrize("text", [
-        "models",
-        "jakie modele",
-        "dostępne modele",
-    ])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "models",
+            "jakie modele",
+            "dostępne modele",
+        ],
+    )
     def test_models_patterns(self, parser: DSLParser, text: str):
         cmd = parser.parse(text)
         assert cmd is not None
@@ -160,13 +175,16 @@ class TestCommandMatching:
 class TestNoMatch:
     """Unrecognized phrases should return None."""
 
-    @pytest.mark.parametrize("text", [
-        "dlaczego windsurf zużywa więcej",
-        "explain the architecture",
-        "hello world",
-        "",
-        "   ",
-    ])
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "dlaczego windsurf zużywa więcej",
+            "explain the architecture",
+            "hello world",
+            "",
+            "   ",
+        ],
+    )
     def test_no_match_returns_none(self, parser: DSLParser, text: str):
         assert parser.parse(text) is None
 

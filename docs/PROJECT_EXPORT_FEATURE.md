@@ -1,9 +1,5 @@
-# Project Export Feature
-
 ## Overview
 Added the ability to export complete project data including tickets and optionally job execution logs through a simple export button in each project card.
-
-## Implementation Details
 
 ### Backend Changes
 - **New API Endpoint**: `GET /dashboard/projects/{project_id}/export`

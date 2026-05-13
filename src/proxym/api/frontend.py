@@ -24,7 +24,7 @@ def _serve_file(paths: list[str], media_type: str, charset_header: str | None = 
     """Try paths in order; return content from first found file."""
     for file_path in paths:
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 content = f.read()
             headers = {"Content-Type": charset_header} if charset_header else {}
             return Response(content=content, media_type=media_type, headers=headers)
@@ -37,12 +37,14 @@ def _serve_file(paths: list[str], media_type: str, charset_header: str | None = 
     return Response(content=_FILE_NOT_FOUND_BODY, media_type=media_type, status_code=404)
 
 
-def _serve_concat_files(paths: list[str], media_type: str, charset_header: str | None = None) -> Response:
+def _serve_concat_files(
+    paths: list[str], media_type: str, charset_header: str | None = None
+) -> Response:
     parts: list[str] = []
     missing: list[str] = []
     for file_path in paths:
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 parts.append(f.read())
         except FileNotFoundError:
             missing.append(file_path)
@@ -73,11 +75,13 @@ def _strip_module_syntax(content: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def _serve_global_script(paths: list[str], media_type: str, charset_header: str | None = None) -> Response:
+def _serve_global_script(
+    paths: list[str], media_type: str, charset_header: str | None = None
+) -> Response:
     """Serve a JSX/JS file after stripping module syntax for the global-script loader."""
     for file_path in paths:
         try:
-            with open(file_path, "r") as f:
+            with open(file_path) as f:
                 content = _strip_module_syntax(f.read())
             headers = {"Content-Type": charset_header} if charset_header else {}
             return Response(content=content, media_type=media_type, headers=headers)
@@ -94,6 +98,7 @@ def _serve_global_script(paths: list[str], media_type: str, charset_header: str 
 async def root_redirect():
     """Redirect root to dashboard."""
     from fastapi.responses import RedirectResponse
+
     return RedirectResponse(url="/dashboard-ui")
 
 
@@ -119,36 +124,36 @@ async def dashboard_ui():
 _DASHBOARD_DIR = os.path.join(_SRC_ROOT, "dashboard")
 
 _COMPONENT_MAP: dict[str, str] = {
-    "sse-service":        "../../../frontend/dashboard-sse-service.js",
-    "hook":               "hooks/useDashboardData.js",
-    "api":                "api.js",
-    "formatters":         "utils/formatters.js",
-    "ui-components":      "components/ui.jsx",
-    "models":             "components/models.jsx",
-    "accounts":           "components/accounts.jsx",
-    "users":              "components/users.jsx",
-    "layout":             "components/layout.jsx",
-    "overview":           "components/overview.jsx",
-    "vms":                "components/vms.jsx",
-    "logs":               "components/logs.jsx",
-    "voice-schemas":      "components/voice_schemas.jsx",
-    "voice-engine":       "components/voice_engine.jsx",
-    "voice":              "components/voice.jsx",
-    "projects":           "components/projects.jsx",
-    "diag-helpers":       "components/diagnostics/helpers.jsx",
-    "diag-infrastructure":"components/diagnostics/DiagInfrastructure.jsx",
-    "diag-config":        "components/diagnostics/DiagConfig.jsx",
-    "diag-extensions":    "components/diagnostics/DiagExtensions.jsx",
-    "diag-agent":         "components/diagnostics/DiagAgent.jsx",
-    "tools":              "components/tools.jsx",
-    "tickets":            "components/tickets.jsx",
-    "human":              "components/human.jsx",
-    "environments":       "components/environments.jsx",
-    "home":               "components/home.jsx",
-    "tasks":              "components/tasks.jsx",
-    "integrations":       "components/integrations.jsx",
-    "system":             "components/system.jsx",
-    "setup":              "components/setup.jsx",
+    "sse-service": "../../../frontend/dashboard-sse-service.js",
+    "hook": "hooks/useDashboardData.js",
+    "api": "api.js",
+    "formatters": "utils/formatters.js",
+    "ui-components": "components/ui.jsx",
+    "models": "components/models.jsx",
+    "accounts": "components/accounts.jsx",
+    "users": "components/users.jsx",
+    "layout": "components/layout.jsx",
+    "overview": "components/overview.jsx",
+    "vms": "components/vms.jsx",
+    "logs": "components/logs.jsx",
+    "voice-schemas": "components/voice_schemas.jsx",
+    "voice-engine": "components/voice_engine.jsx",
+    "voice": "components/voice.jsx",
+    "projects": "components/projects.jsx",
+    "diag-helpers": "components/diagnostics/helpers.jsx",
+    "diag-infrastructure": "components/diagnostics/DiagInfrastructure.jsx",
+    "diag-config": "components/diagnostics/DiagConfig.jsx",
+    "diag-extensions": "components/diagnostics/DiagExtensions.jsx",
+    "diag-agent": "components/diagnostics/DiagAgent.jsx",
+    "tools": "components/tools.jsx",
+    "tickets": "components/tickets.jsx",
+    "human": "components/human.jsx",
+    "environments": "components/environments.jsx",
+    "home": "components/home.jsx",
+    "tasks": "components/tasks.jsx",
+    "integrations": "components/integrations.jsx",
+    "system": "components/system.jsx",
+    "setup": "components/setup.jsx",
 }
 
 
@@ -163,6 +168,7 @@ def _register_component_routes(rtr: APIRouter, base_dir: str) -> None:
         def _make_handler(_fp: str = full_path):
             def _handler():
                 return _serve_file([_fp], _MIME_JS, _MIME_JS_UTF8)
+
             return _handler
 
         rtr.add_api_route(route, _make_handler(), methods=["GET"])
@@ -201,6 +207,7 @@ _register_component_tree_routes(router, _DASHBOARD_DIR)
 
 # ── Special endpoints with unique logic ──────────────────────
 
+
 @router.get("/dashboard-diagnostics.jsx")
 async def dashboard_diagnostics_jsx():
     """Serve DiagnosticsPanel for testing VS Code, proxy, and agent."""
@@ -228,7 +235,8 @@ async def dashboard_jsx():
             "frontend/proxym-dashboard.jsx",
             "/app/frontend/proxym-dashboard.jsx",
         ],
-        _MIME_JS, _MIME_JS_UTF8,
+        _MIME_JS,
+        _MIME_JS_UTF8,
     )
 
 
@@ -236,7 +244,7 @@ async def dashboard_jsx():
 async def get_frontend_config(request: Request):
     """Return configuration for frontend."""
     settings = get_settings()
-    
+
     # Use Host header to get the actual port
     host_header = request.headers.get("host", "localhost:4000")
     if ":" in host_header:
@@ -246,9 +254,9 @@ async def get_frontend_config(request: Request):
         host = host_header
         port = settings.port
         scheme = "http"
-    
+
     api_url = f"{scheme}://{host}:{port}"
-    
+
     return {
         "api_url": api_url,
         "api_key": settings.master_key,

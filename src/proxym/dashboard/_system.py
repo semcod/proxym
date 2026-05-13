@@ -1,4 +1,5 @@
 """System status, providers, logs, and projects endpoints for dashboard API."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -6,9 +7,10 @@ from pathlib import Path
 from fastapi import APIRouter
 
 from proxym.config import get_settings
+from proxym.dashboard._shared import shared_accounts as _accounts
+from proxym.dashboard._shared import shared_vms as _vms
 from proxym.providers import filter_models
 from proxym.virt import VMOrchestrator
-from proxym.dashboard._shared import shared_accounts as _accounts, shared_vms as _vms
 
 router = APIRouter(tags=["system"])
 
@@ -17,6 +19,7 @@ def _get_total_models_count(configured: dict) -> int:
     """Get total count of models for configured providers."""
     try:
         from proxym.providers._bridge import LLX_AVAILABLE
+
         if LLX_AVAILABLE:
             all_models = filter_models()
             return sum(1 for m in all_models if m["provider"] in configured)
@@ -26,6 +29,7 @@ def _get_total_models_count(configured: dict) -> int:
 
 
 # ── System status ────────────────────────────────────────────
+
 
 @router.get("/")
 async def dashboard_root():
@@ -42,6 +46,7 @@ async def system_status():
 
     # Watchdog status
     from proxym.observability.health_events import get_health_store
+
     store = get_health_store()
     active_events = store.get_active()
     watchdog_status = {
@@ -49,8 +54,13 @@ async def system_status():
         "interval_s": settings.watchdog_interval,
         "active_alerts": len(active_events),
         "alerts": [
-            {"source": e.source, "severity": e.severity.value, "title": e.title,
-             "detail": e.detail, "since": e.timestamp}
+            {
+                "source": e.source,
+                "severity": e.severity.value,
+                "title": e.title,
+                "detail": e.detail,
+                "since": e.timestamp,
+            }
             for e in active_events
         ],
     }
@@ -66,6 +76,7 @@ async def system_status():
     # Tool executor status
     try:
         from proxym.tools.executor import ToolExecutor
+
         executor = ToolExecutor.get()
         executor_status = executor.queue_summary()
     except Exception:
@@ -94,11 +105,12 @@ async def list_providers():
     settings = get_settings()
     configured = settings.available_providers()
     providers = []
-    
+
     # Get model counts from llx
     model_counts = {}
     try:
         from proxym.providers._bridge import LLX_AVAILABLE
+
         if LLX_AVAILABLE:
             all_models = filter_models()
             for model in all_models:
@@ -107,17 +119,19 @@ async def list_providers():
     except Exception:
         # Fallback - no models available
         pass
-    
+
     for name, key in configured.items():
         model_count = model_counts.get(name, 0)
         # Ollama doesn't require API key (local service)
         is_active = name == "ollama" or (name != "ollama" and bool(key))
-        providers.append({
-            "name": name,
-            "configured": True,
-            "has_key": is_active,
-            "model_count": model_count,
-        })
+        providers.append(
+            {
+                "name": name,
+                "configured": True,
+                "has_key": is_active,
+                "model_count": model_count,
+            }
+        )
     return {"providers": providers}
 
 
@@ -142,7 +156,7 @@ async def get_logs(lines: int = 50, level: str | None = None):
         return {"logs": [], "error": "No log file found"}
 
     try:
-        with open(log_file, "r") as f:
+        with open(log_file) as f:
             all_lines = f.readlines()
 
         # Get last N lines
@@ -169,11 +183,13 @@ async def get_logs(lines: int = 50, level: str | None = None):
             if level and log_level.upper() != level.upper():
                 continue
 
-            logs.append({
-                "timestamp": timestamp,
-                "level": log_level.upper(),
-                "message": message,
-            })
+            logs.append(
+                {
+                    "timestamp": timestamp,
+                    "level": log_level.upper(),
+                    "message": message,
+                }
+            )
 
         return {"logs": logs[-lines:], "source": str(log_file)}
     except Exception as e:

@@ -88,11 +88,12 @@ CHROME_EXCLUDE = [
 @dataclass
 class BrowserProfile:
     """Detected browser profile on the host."""
-    browser: str           # "firefox" | "chrome" | "chromium"
-    name: str              # "default" | "Profile 1" | etc.
-    path: Path             # absolute path to profile directory
+
+    browser: str  # "firefox" | "chrome" | "chromium"
+    name: str  # "default" | "Profile 1" | etc.
+    path: Path  # absolute path to profile directory
     size_mb: float = 0.0
-    has_sessions: bool = False     # whether active sessions/cookies exist
+    has_sessions: bool = False  # whether active sessions/cookies exist
     accounts_detected: list[str] = field(default_factory=list)  # detected login domains
 
     def to_dict(self) -> dict[str, Any]:
@@ -110,15 +111,17 @@ class BrowserProfile:
 @dataclass
 class AppDataSync:
     """Configuration for syncing browser data into a VM."""
+
     browser: str
-    source: str          # host path
-    target: str          # guest path
+    source: str  # host path
+    target: str  # guest path
     include: list[str] = field(default_factory=list)
     exclude: list[str] = field(default_factory=list)
     with_passwords: bool = False  # if False, skip key4.db / Login Data
 
 
 # ── Detection ────────────────────────────────────────────────
+
 
 def detect_firefox_profiles() -> list[BrowserProfile]:
     """Detect Firefox profiles by parsing profiles.ini."""
@@ -173,8 +176,11 @@ def detect_firefox_profiles() -> list[BrowserProfile]:
 
 def detect_all_profiles() -> list[BrowserProfile]:
     """Detect all browser profiles on the host."""
-    from proxym.virt.utils.detect_chrome_profiles import detect_chrome_profiles, detect_chromium_profiles
-    
+    from proxym.virt.utils.detect_chrome_profiles import (
+        detect_chrome_profiles,
+        detect_chromium_profiles,
+    )
+
     profiles: list[BrowserProfile] = []
     profiles.extend(detect_firefox_profiles())
     profiles.extend(detect_chrome_profiles())
@@ -184,20 +190,26 @@ def detect_all_profiles() -> list[BrowserProfile]:
 
 def detect_chrome_profiles() -> list[BrowserProfile]:
     """Detect Chrome browser profiles."""
-    from proxym.virt.utils.detect_chrome_profiles import detect_chrome_profiles as _detect_chrome_profiles
+    from proxym.virt.utils.detect_chrome_profiles import (
+        detect_chrome_profiles as _detect_chrome_profiles,
+    )
+
     return _detect_chrome_profiles()
 
 
 def detect_chromium_profiles() -> list[BrowserProfile]:
     """Detect Chromium browser profiles."""
-    from proxym.virt.utils.detect_chrome_profiles import detect_chromium_profiles as _detect_chromium_profiles
+    from proxym.virt.utils.detect_chrome_profiles import (
+        detect_chromium_profiles as _detect_chromium_profiles,
+    )
+
     return _detect_chromium_profiles()
 
 
 # ── App Data Sync Config Generation ──────────────────────────
 
-def generate_app_data_sync(profile: BrowserProfile,
-                           with_passwords: bool = False) -> AppDataSync:
+
+def generate_app_data_sync(profile: BrowserProfile, with_passwords: bool = False) -> AppDataSync:
     """Generate an AppDataSync config for copying a profile into a VM.
 
     By default, key4.db (Firefox) and Login Data (Chrome) are excluded
@@ -227,6 +239,7 @@ def generate_app_data_sync(profile: BrowserProfile,
 
 
 # ── Internals ────────────────────────────────────────────────
+
 
 def _detect_chromium_family(base_dir: Path, browser: str) -> list[BrowserProfile]:
     """Detect profiles for Chrome/Chromium from Local State file."""

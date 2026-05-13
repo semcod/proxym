@@ -9,29 +9,28 @@ Validates:
 """
 
 import asyncio
-import time
 from pathlib import Path
-from unittest.mock import AsyncMock, MagicMock, patch
+from unittest.mock import AsyncMock, patch
 
 import pytest
 
-from proxym.dashboard.tickets import Ticket, TicketType, TicketPriority, JobExecution
-from proxym.tools import ToolCategory, ToolDefinition, ToolRegistry
+from proxym.dashboard.tickets import Ticket, TicketPriority, TicketType
+from proxym.tools import ToolRegistry
 from proxym.tools.adapters import (
+    _ADAPTER_MAP,
     AiderAdapter,
     BaseAdapter,
     ClaudeCodeAdapter,
     ShellAdapter,
     ToolResult,
     VSCodeAdapter,
-    _ADAPTER_MAP,
     get_adapter,
     register_adapter,
 )
 from proxym.tools.executor import JobStatus, ToolExecutor, ToolJob
 
-
 # ── Fixtures ──────────────────────────────────────────────
+
 
 @pytest.fixture(autouse=True)
 def reset_singletons():
@@ -64,6 +63,7 @@ def sample_ticket():
 # ══════════════════════════════════════════════════════════
 # 1. Adapter Coverage — every registered tool has an adapter
 # ══════════════════════════════════════════════════════════
+
 
 class TestAdapterCoverage:
     """Every builtin tool must have a registered adapter."""
@@ -118,6 +118,7 @@ class TestAdapterCoverage:
 # ══════════════════════════════════════════════════════════
 # 2. Adapter Build Args
 # ══════════════════════════════════════════════════════════
+
 
 class TestAdapterBuildArgs:
     def test_aider_basic_args(self, registry):
@@ -176,6 +177,7 @@ class TestAdapterBuildArgs:
 # 3. Executor Lifecycle
 # ══════════════════════════════════════════════════════════
 
+
 class TestExecutorLifecycle:
     def test_singleton(self):
         e1 = ToolExecutor.get()
@@ -217,6 +219,7 @@ class TestExecutorLifecycle:
 # ══════════════════════════════════════════════════════════
 # 4. Job Enqueue & State Transitions
 # ══════════════════════════════════════════════════════════
+
 
 class TestJobEnqueue:
     def test_enqueue_creates_job(self, registry, sample_ticket):
@@ -292,8 +295,11 @@ class TestJobSummary:
             finished_at=105.5,
             status=JobStatus.DONE,
             result=ToolResult(
-                tool="aider", ticket_id="TKT-TEST", exit_code=0,
-                stdout="done", duration_s=5.5,
+                tool="aider",
+                ticket_id="TKT-TEST",
+                exit_code=0,
+                stdout="done",
+                duration_s=5.5,
             ),
         )
         s = job.summary()
@@ -306,6 +312,7 @@ class TestJobSummary:
 # 5. Job Execution (mocked)
 # ══════════════════════════════════════════════════════════
 
+
 class TestJobExecution:
     @pytest.mark.asyncio
     async def test_execute_job_success(self, registry, sample_ticket):
@@ -314,8 +321,11 @@ class TestJobExecution:
         job = executor.enqueue(sample_ticket, tool, "/tmp")
 
         mock_result = ToolResult(
-            tool="roo-code", ticket_id=sample_ticket.id,
-            exit_code=0, stdout="Task completed", duration_s=1.0,
+            tool="roo-code",
+            ticket_id=sample_ticket.id,
+            exit_code=0,
+            stdout="Task completed",
+            duration_s=1.0,
         )
 
         with patch("proxym.tools.executor.get_adapter") as mock_get:
@@ -337,8 +347,11 @@ class TestJobExecution:
         job = executor.enqueue(sample_ticket, tool, "/tmp")
 
         mock_result = ToolResult(
-            tool="aider", ticket_id=sample_ticket.id,
-            exit_code=1, stderr="Error: file not found", duration_s=0.5,
+            tool="aider",
+            ticket_id=sample_ticket.id,
+            exit_code=1,
+            stderr="Error: file not found",
+            duration_s=0.5,
         )
 
         with patch("proxym.tools.executor.get_adapter") as mock_get:
@@ -386,8 +399,11 @@ class TestJobExecution:
         tool = registry.get_tool("roo-code")
 
         mock_result = ToolResult(
-            tool="roo-code", ticket_id=sample_ticket.id,
-            exit_code=0, stdout="OK", duration_s=0.1,
+            tool="roo-code",
+            ticket_id=sample_ticket.id,
+            exit_code=0,
+            stdout="OK",
+            duration_s=0.1,
         )
 
         with patch("proxym.tools.executor.get_adapter") as mock_get:
@@ -413,6 +429,7 @@ class TestJobExecution:
 # 6. ToolResult
 # ══════════════════════════════════════════════════════════
 
+
 class TestToolResult:
     def test_success_on_zero_exit(self):
         r = ToolResult(tool="x", ticket_id="t", exit_code=0)
@@ -428,9 +445,13 @@ class TestToolResult:
 
     def test_summary(self):
         r = ToolResult(
-            tool="aider", ticket_id="TKT-1",
-            exit_code=0, stdout="line1\nline2", stderr="",
-            duration_s=2.345, files_changed=["a.py"],
+            tool="aider",
+            ticket_id="TKT-1",
+            exit_code=0,
+            stdout="line1\nline2",
+            stderr="",
+            duration_s=2.345,
+            files_changed=["a.py"],
         )
         s = r.summary()
         assert s["success"] is True
@@ -443,18 +464,28 @@ class TestToolResult:
 # 7. ShellAdapter run
 # ══════════════════════════════════════════════════════════
 
+
 class TestShellAdapterRun:
     @pytest.mark.asyncio
     async def test_llm_fallback_dispatch(self, registry):
         """When binary not found, ShellAdapter delegates to LLM fallback."""
         mock_result = ToolResult(
-            tool="roo-code", ticket_id="TKT-TEST",
-            exit_code=0, stdout="LLM analysis of project...", duration_s=2.0,
+            tool="roo-code",
+            ticket_id="TKT-TEST",
+            exit_code=0,
+            stdout="LLM analysis of project...",
+            duration_s=2.0,
             execution_metadata={"adapter": "llm_fallback", "model": "test-model"},
         )
         adapter = get_adapter("roo-code")
-        with patch("shutil.which", return_value=None), \
-             patch("proxym.tools.adapters._llm_fallback_execute", new_callable=AsyncMock, return_value=mock_result):
+        with (
+            patch("shutil.which", return_value=None),
+            patch(
+                "proxym.tools.adapters._llm_fallback_execute",
+                new_callable=AsyncMock,
+                return_value=mock_result,
+            ),
+        ):
             result = await adapter.run(
                 prompt="Analyze project",
                 project_dir="/tmp",
@@ -468,13 +499,22 @@ class TestShellAdapterRun:
     async def test_browser_llm_fallback(self, registry):
         """Browser tool also uses LLM fallback when binary missing."""
         mock_result = ToolResult(
-            tool="browser", ticket_id="TKT-B",
-            exit_code=0, stdout="LLM review of code...", duration_s=1.5,
+            tool="browser",
+            ticket_id="TKT-B",
+            exit_code=0,
+            stdout="LLM review of code...",
+            duration_s=1.5,
             execution_metadata={"adapter": "llm_fallback", "model": "test-model"},
         )
         adapter = get_adapter("browser")
-        with patch("shutil.which", return_value=None), \
-             patch("proxym.tools.adapters._llm_fallback_execute", new_callable=AsyncMock, return_value=mock_result):
+        with (
+            patch("shutil.which", return_value=None),
+            patch(
+                "proxym.tools.adapters._llm_fallback_execute",
+                new_callable=AsyncMock,
+                return_value=mock_result,
+            ),
+        ):
             result = await adapter.run(
                 prompt="Review code",
                 project_dir="/tmp",
@@ -487,6 +527,7 @@ class TestShellAdapterRun:
 # ══════════════════════════════════════════════════════════
 # 8. VSCodeAdapter
 # ══════════════════════════════════════════════════════════
+
 
 class TestVSCodeAdapter:
     def test_find_compose_dir(self, registry):

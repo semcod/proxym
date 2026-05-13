@@ -2,6 +2,7 @@
 
 SCENARIUSZ GUI: Lista narzędzi, dispatch form, kolejka jobów.
 """
+
 from __future__ import annotations
 
 import pytest

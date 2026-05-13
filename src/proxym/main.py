@@ -28,6 +28,7 @@ from pathlib import Path
 
 try:
     import litellm
+
     LITELLM_AVAILABLE = True
 except ImportError:
     # llx provides its own completion interface
@@ -44,11 +45,11 @@ from proxym.api import (
     console_router,
     context_router,
     frontend_router,
+    planfile_router,
     system_router,
     tests_router,
-    vscode_router,
     voice_actions_router,
-    planfile_router,
+    vscode_router,
 )
 from proxym.config import get_settings
 from proxym.middleware import AuthMiddleware, CostTrackingMiddleware
@@ -59,7 +60,10 @@ _LOG_DIR.mkdir(parents=True, exist_ok=True)
 _LOG_FILE = _LOG_DIR / "proxym.log"
 
 _file_handler = logging.handlers.RotatingFileHandler(
-    _LOG_FILE, maxBytes=5_000_000, backupCount=3, encoding="utf-8",
+    _LOG_FILE,
+    maxBytes=5_000_000,
+    backupCount=3,
+    encoding="utf-8",
 )
 _file_handler.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
 
@@ -90,6 +94,7 @@ logger = structlog.get_logger()
 
 # ── App lifecycle ────────────────────────────────────────────
 
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     import os
@@ -110,6 +115,7 @@ async def lifespan(app: FastAPI):
     # Pydantic-settings loads .env into the Settings object but does NOT
     # export to os.environ — litellm reads env vars directly.
     import os
+
     _env_keys = {
         "ANTHROPIC_API_KEY": settings.anthropic_api_key,
         "OPENAI_API_KEY": settings.openai_api_key,
@@ -140,12 +146,14 @@ async def lifespan(app: FastAPI):
 
     # Start tool executor (processes queued jobs)
     from proxym.tools.executor import ToolExecutor
+
     tool_executor = ToolExecutor.get()
     tool_executor.start()
     app.state.tool_executor = tool_executor  # type: ignore[attr-defined]
 
     # Start tool startup orchestrator (probes all tools, emits readiness events via SSE)
     from proxym.tools.startup import ToolStartupOrchestrator
+
     orchestrator = ToolStartupOrchestrator(probe_interval=120)
     await orchestrator.start()
     app.state.tool_orchestrator = orchestrator  # type: ignore[attr-defined]
@@ -156,12 +164,14 @@ async def lifespan(app: FastAPI):
     # cancellation warnings into the suite.
     if not in_test:
         from proxym.dashboard.orchestrator import TicketOrchestrator
+
         ticket_orchestrator = TicketOrchestrator.get()
         ticket_orchestrator.start()
         app.state.ticket_orchestrator = ticket_orchestrator  # type: ignore[attr-defined]
 
         # Start webhook manager (syncs to external systems)
         from proxym.dashboard.webhooks import WebhookManager
+
         webhook_manager = WebhookManager.get()
         webhook_manager.start()
         app.state.webhook_manager = webhook_manager  # type: ignore[attr-defined]
@@ -173,6 +183,7 @@ async def lifespan(app: FastAPI):
         repair_callback = None
         if settings.repair_enabled and settings.repair_mode == "auto":
             from proxym.observability.repair_agent import RepairAgent
+
             agent = RepairAgent(mode="auto")
             repair_callback = agent.diagnose_and_repair
 
@@ -216,10 +227,11 @@ app = FastAPI(
 )
 
 # Mount sub-routers
+from proxym.api.external_api import router as external_router
+from proxym.api.observability_api import router as obs_router
 from proxym.dashboard import router as dashboard_router
 from proxym.mcp.self_server import router as self_mcp_router
-from proxym.api.observability_api import router as obs_router
-from proxym.api.external_api import router as external_router
+
 app.include_router(dashboard_router)
 app.include_router(self_mcp_router)
 app.include_router(obs_router)
@@ -240,7 +252,12 @@ settings = get_settings()
 # CORS middleware - allow frontend on different port
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:4000", "http://localhost:4001", "http://127.0.0.1:4000", "http://127.0.0.1:4001"],
+    allow_origins=[
+        "http://localhost:4000",
+        "http://localhost:4001",
+        "http://127.0.0.1:4000",
+        "http://127.0.0.1:4001",
+    ],
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
     allow_headers=["*"],
@@ -251,6 +268,7 @@ app.add_middleware(AuthMiddleware, master_key=settings.master_key)
 
 
 # ── CLI entry point ──────────────────────────────────────────
+
 
 def cli():
     parser = argparse.ArgumentParser(description="AI Proxy Server")

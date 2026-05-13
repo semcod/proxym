@@ -1,5 +1,6 @@
-from fastapi import APIRouter, HTTPException
 from pathlib import Path
+
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/api/planfile", tags=["planfile"])
 
@@ -8,7 +9,7 @@ router = APIRouter(prefix="/api/planfile", tags=["planfile"])
 async def get_strategy_status(project_name: str):
     """Get execution status of imported strategy for a project."""
     from proxym.planfile.tracker import get_strategy_progress
-    
+
     try:
         status = get_strategy_progress(project_name)
         return status
@@ -20,22 +21,23 @@ async def get_strategy_status(project_name: str):
 async def get_quality_gates(project_name: str, strategy_path: str = "strategy.yaml"):
     """Check quality gates for a project's strategy."""
     from proxym.planfile.tracker import check_quality_gates
-    
+
     # Try to find strategy.yaml in the project directory
     project_path = Path(strategy_path)
     if not project_path.is_absolute():
         # If relative, assume it's in the project directory
         from proxym.dashboard._projects_api import _projects
+
         projects = _projects()
         proj = projects.get_project_by_name(project_name)
         if proj:
             project_path = Path(proj.local_path) / strategy_path
         else:
             project_path = Path(strategy_path)
-    
+
     if not project_path.exists():
         raise HTTPException(status_code=404, detail=f"Strategy file not found: {strategy_path}")
-    
+
     try:
         results = check_quality_gates(str(project_path), str(project_path.parent))
         return {"quality_gates": results}
@@ -47,11 +49,11 @@ async def get_quality_gates(project_name: str, strategy_path: str = "strategy.ya
 async def import_strategy(project_name: str, strategy_path: str, dry_run: bool = False):
     """Import a strategy file as tickets for a project."""
     from proxym.planfile.importer import import_strategy
-    
+
     # Validate strategy path exists
     if not Path(strategy_path).exists():
         raise HTTPException(status_code=404, detail=f"Strategy file not found: {strategy_path}")
-    
+
     try:
         result = import_strategy(strategy_path, project_name, dry_run=dry_run)
         return result
@@ -70,7 +72,7 @@ async def update_ticket_from_planfile(
 ):
     """Update a ticket status from planfile execution."""
     from proxym.planfile.tracker import update_task_status
-    
+
     try:
         update_task_status(
             ticket_id=ticket_id,

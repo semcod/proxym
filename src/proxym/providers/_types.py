@@ -9,18 +9,18 @@ from enum import Enum
 class TaskTier(str, Enum):
     """Complexity tier that determines which model class is needed."""
 
-    TRIVIAL = "trivial"          # autocomplete, short answers
+    TRIVIAL = "trivial"  # autocomplete, short answers
     OPERATIONAL = "operational"  # small edits, simple generation
-    STANDARD = "standard"        # implementation, moderate complexity
-    COMPLEX = "complex"          # multi-file refactor, architecture
-    DEEP_REASONING = "deep"      # hard bugs, thinking-heavy tasks
+    STANDARD = "standard"  # implementation, moderate complexity
+    COMPLEX = "complex"  # multi-file refactor, architecture
+    DEEP_REASONING = "deep"  # hard bugs, thinking-heavy tasks
 
     @property
     def rank(self) -> int:
         return _TIER_RANKS[self]
 
 
-_TIER_RANKS: dict["TaskTier", int] = {
+_TIER_RANKS: dict[TaskTier, int] = {
     TaskTier.TRIVIAL: 0,
     TaskTier.OPERATIONAL: 1,
     TaskTier.STANDARD: 2,
@@ -32,7 +32,7 @@ _TIER_RANKS: dict["TaskTier", int] = {
 class Capability(str, Enum):
     CODE = "code"
     REASONING = "reasoning"
-    THINKING = "thinking"        # extended thinking / chain-of-thought
+    THINKING = "thinking"  # extended thinking / chain-of-thought
     FAST = "fast"
     VISION = "vision"
     LONG_CONTEXT = "long_context"  # >200K tokens
@@ -44,22 +44,22 @@ class Capability(str, Enum):
 class ModelSpec:
     """Immutable specification for a single model deployment."""
 
-    id: str                          # unique key, e.g. "anthropic/opus-4.6"
-    provider: str                    # provider name matching config key
-    litellm_model: str               # string passed to litellm.completion()
+    id: str  # unique key, e.g. "anthropic/opus-4.6"
+    provider: str  # provider name matching config key
+    litellm_model: str  # string passed to litellm.completion()
     display_name: str
-    input_cost: float                # $/1M input tokens
-    output_cost: float               # $/1M output tokens
-    context_window: int              # max tokens
-    params_b: float = 0.0            # parameter count in billions (0 = unknown)
-    is_local: bool = False           # runs locally (Ollama, llama.cpp, etc.)
-    is_free: bool = False            # zero cost (free tier / local)
+    input_cost: float  # $/1M input tokens
+    output_cost: float  # $/1M output tokens
+    context_window: int  # max tokens
+    params_b: float = 0.0  # parameter count in billions (0 = unknown)
+    is_local: bool = False  # runs locally (Ollama, llama.cpp, etc.)
+    is_free: bool = False  # zero cost (free tier / local)
     capabilities: frozenset[Capability] = field(default_factory=frozenset)
     min_tier: TaskTier = TaskTier.TRIVIAL
     max_tier: TaskTier = TaskTier.DEEP_REASONING
-    cache_read_cost: float = 0.0     # $/1M tokens for prompt cache read
-    batch_discount: float = 1.0      # multiplier (0.5 = 50% off)
-    speed_tps: int = 80              # approx output tokens/sec
+    cache_read_cost: float = 0.0  # $/1M tokens for prompt cache read
+    batch_discount: float = 1.0  # multiplier (0.5 = 50% off)
+    speed_tps: int = 80  # approx output tokens/sec
     notes: str = ""
 
     @property

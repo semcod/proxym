@@ -1,0 +1,5973 @@
+name: Code Quality Improvement
+project_name: ''
+project_type: prefactoring
+domain: dev-tools
+goal: Improve code quality using prefact
+goals:
+- Fix all prefact-detected issues
+- Improve code maintainability
+- Ensure consistent code style
+quality_gates:
+- metric: Prefact Issues
+  threshold: '0'
+sprints:
+- id: sprint-1
+  name: Code Quality Improvements
+  duration: 2 weeks
+  objectives:
+  - Fix code quality issues
+  task_patterns:
+  - id: ticket-aa659173
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in docs/open-webui-tools/proxym_tools.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - docs/open-webui-tools/proxym_tools.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-32ff3112
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in docs/open-webui-tools/proxym_tools.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - docs/open-webui-tools/proxym_tools.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ae665226
+    name: Fix smart-return-type issues
+    description: Resolve 5 smart-return-type issues in examples/multi-project/src/calculator/src/test_calculator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - examples/multi-project/src/calculator/src/test_calculator.py
+    rule_id: smart-return-type
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c25e1137
+    name: Fix smart-return-type issues
+    description: Resolve 6 smart-return-type issues in examples/library-usage/lib_examples.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - examples/library-usage/lib_examples.py
+    rule_id: smart-return-type
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a1b56d90
+    name: Fix string-concat issues
+    description: Resolve 8 string-concat issues in examples/library-usage/lib_examples.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - examples/library-usage/lib_examples.py
+    rule_id: string-concat
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2f62e6fd
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in examples/library-usage/lib_examples.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/library-usage/lib_examples.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-61c3fb0c
+    name: Fix llm-hallucinations issues
+    description: Resolve 5 llm-hallucinations issues in examples/library-usage/lib_examples.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - examples/library-usage/lib_examples.py
+    rule_id: llm-hallucinations
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1a6ad7b8
+    name: Fix magic-numbers issues
+    description: Resolve 7 magic-numbers issues in examples/library-usage/lib_examples.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - examples/library-usage/lib_examples.py
+    rule_id: magic-numbers
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1a63b1e5
+    name: Fix llm-generated-code issues
+    description: Resolve 5 llm-generated-code issues in examples/library-usage/lib_examples.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - examples/library-usage/lib_examples.py
+    rule_id: llm-generated-code
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7da9330e
+    name: Fix ai-boilerplate issues
+    description: Resolve 2 ai-boilerplate issues in examples/library-usage/lib_examples.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/library-usage/lib_examples.py
+    rule_id: ai-boilerplate
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3ecf590c
+    name: Fix smart-return-type issues
+    description: Resolve 4 smart-return-type issues in examples/multi-project/src/calculator/src/calculator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - examples/multi-project/src/calculator/src/calculator.py
+    rule_id: smart-return-type
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d710535a
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in examples/multi-project/src/calculator/src/calculator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/multi-project/src/calculator/src/calculator.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6dea1712
+    name: Fix smart-return-type issues
+    description: Resolve 3 smart-return-type issues in examples/multi-project/src/greeter/src/greeter/test_greeter.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/multi-project/src/greeter/src/greeter/test_greeter.py
+    rule_id: smart-return-type
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a8581c62
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in examples/multi-project/src/greeter/src/greeter/test_greeter.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/multi-project/src/greeter/src/greeter/test_greeter.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0ffd731d
+    name: Fix smart-return-type issues
+    description: Resolve 7 smart-return-type issues in examples/multi-project/src/greeter/src/test_greeter.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - examples/multi-project/src/greeter/src/test_greeter.py
+    rule_id: smart-return-type
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4f29fbfa
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in examples/multi-project/src/greeter/src/test_greeter.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/multi-project/src/greeter/src/test_greeter.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c9a6ade9
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in examples/multi-project-nlp/benchmark.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/multi-project-nlp/benchmark.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4fe5262c
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in examples/multi-project-nlp/benchmark.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/multi-project-nlp/benchmark.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1f06f279
+    name: Fix magic-numbers issues
+    description: Resolve 10 magic-numbers issues in examples/multi-project-nlp/benchmark.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - examples/multi-project-nlp/benchmark.py
+    rule_id: magic-numbers
+    count: 10
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7f47fa24
+    name: Fix ai-boilerplate issues
+    description: Resolve 2 ai-boilerplate issues in examples/multi-project-nlp/benchmark.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/multi-project-nlp/benchmark.py
+    rule_id: ai-boilerplate
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-11231520
+    name: Fix unused-imports issues
+    description: Resolve 6 unused-imports issues in examples/orchestrator-test/test_orchestrator.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - examples/orchestrator-test/test_orchestrator.py
+    rule_id: unused-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-80ca5249
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in examples/orchestrator-test/test_orchestrator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - examples/orchestrator-test/test_orchestrator.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-00952af1
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in project/examples/advanced_usage.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - project/examples/advanced_usage.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3e1e780d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in project/examples/quickstart.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - project/examples/quickstart.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d5147057
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in scripts/fix_corrupted_db.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - scripts/fix_corrupted_db.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0db76442
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in scripts/fix_corrupted_db.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - scripts/fix_corrupted_db.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-da9edaed
+    name: Fix ai-boilerplate issues
+    description: Resolve 2 ai-boilerplate issues in scripts/fix_corrupted_db.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - scripts/fix_corrupted_db.py
+    rule_id: ai-boilerplate
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a03d06de
+    name: Fix smart-return-type issues
+    description: Resolve 3 smart-return-type issues in scripts/proxym-voice-chat.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - scripts/proxym-voice-chat.py
+    rule_id: smart-return-type
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-59c2239f
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in scripts/proxym-voice-chat.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - scripts/proxym-voice-chat.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e58462a0
+    name: Fix ai-boilerplate issues
+    description: Resolve 2 ai-boilerplate issues in scripts/proxym-voice-chat.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - scripts/proxym-voice-chat.py
+    rule_id: ai-boilerplate
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1df56754
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in scripts/seed_sprint8.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - scripts/seed_sprint8.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-324d11cd
+    name: Fix magic-numbers issues
+    description: Resolve 6 magic-numbers issues in scripts/seed_sprint8.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - scripts/seed_sprint8.py
+    rule_id: magic-numbers
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-199cca5b
+    name: Fix ai-boilerplate issues
+    description: Resolve 2 ai-boilerplate issues in scripts/seed_sprint8.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - scripts/seed_sprint8.py
+    rule_id: ai-boilerplate
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b1cc9757
+    name: Fix smart-return-type issues
+    description: Resolve 28 smart-return-type issues in scripts/test_tool_health_draft.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - scripts/test_tool_health_draft.py
+    rule_id: smart-return-type
+    count: 28
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8a0c9149
+    name: Fix duplicate-imports issues
+    description: Resolve 5 duplicate-imports issues in scripts/test_tool_health_draft.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - scripts/test_tool_health_draft.py
+    rule_id: duplicate-imports
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-af0c83cc
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in src/proxym/__main__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/__main__.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d85225ec
+    name: Fix string-concat issues
+    description: Resolve 3 string-concat issues in src/proxym/accounts/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/accounts/__init__.py
+    rule_id: string-concat
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6577bfad
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/accounts/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/accounts/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e83cad4b
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/accounts/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/accounts/__init__.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b2b8701c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/_diag_common.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_common.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-295fc027
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/api/_diag_common.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_common.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-23311af5
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/_diag_agent.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_agent.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-463cce9a
+    name: Fix magic-numbers issues
+    description: Resolve 5 magic-numbers issues in src/proxym/api/_diag_agent.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/api/_diag_agent.py
+    rule_id: magic-numbers
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ed0a6b55
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/api/_diag_providers.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_providers.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-651cdca2
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/_diag_providers.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_providers.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-912abea0
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/_diag_proxy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_proxy.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a74367ab
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/api/_diag_proxy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/api/_diag_proxy.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-75cf5de7
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/_diag_roo.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_roo.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-be3ffe9d
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/api/_diag_vscode.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_vscode.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-02fecea8
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/_diag_vscode.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_vscode.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-bfbec6a3
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/api/_diag_vscode.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_diag_vscode.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b7dae349
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/_state.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_state.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-078110e3
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/api/_pipeline.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_pipeline.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-250bcc5b
+    name: Fix unused-imports issues
+    description: Resolve 8 unused-imports issues in src/proxym/api/_pipeline.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/api/_pipeline.py
+    rule_id: unused-imports
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-eee08b27
+    name: Fix duplicate-imports issues
+    description: Resolve 3 duplicate-imports issues in src/proxym/api/_pipeline.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/_pipeline.py
+    rule_id: duplicate-imports
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-cf2b1e99
+    name: Fix magic-numbers issues
+    description: Resolve 7 magic-numbers issues in src/proxym/api/_pipeline.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/api/_pipeline.py
+    rule_id: magic-numbers
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b1327a2d
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/api/completions.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/completions.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-87c07667
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/api/completions.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/completions.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ee322982
+    name: Fix magic-numbers issues
+    description: Resolve 12 magic-numbers issues in src/proxym/api/completions.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/api/completions.py
+    rule_id: magic-numbers
+    count: 12
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fad7cccd
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/console.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/console.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7fb942be
+    name: Fix magic-numbers issues
+    description: Resolve 7 magic-numbers issues in src/proxym/api/console.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/api/console.py
+    rule_id: magic-numbers
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b3b030b5
+    name: Fix smart-return-type issues
+    description: Resolve 2 smart-return-type issues in src/proxym/api/context_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/context_api.py
+    rule_id: smart-return-type
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d3071d26
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/api/context_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/context_api.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-69e60218
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/external_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/external_api.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a1c8411d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/observability_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/observability_api.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-770800e1
+    name: Fix duplicate-imports issues
+    description: Resolve 3 duplicate-imports issues in src/proxym/api/observability_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/observability_api.py
+    rule_id: duplicate-imports
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ef731870
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/api/observability_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/observability_api.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e92eea72
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/api/frontend.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/frontend.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9c08beee
+    name: Fix magic-numbers issues
+    description: Resolve 6 magic-numbers issues in src/proxym/api/frontend.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/api/frontend.py
+    rule_id: magic-numbers
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4e18b9e2
+    name: Fix magic-numbers issues
+    description: Resolve 6 magic-numbers issues in src/proxym/api/planfile_api.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/api/planfile_api.py
+    rule_id: magic-numbers
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8de4817f
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/api/system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/system.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-dcfec2a7
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/system.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6508cddc
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/api/voice_actions.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/voice_actions.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-be0d72e0
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/voice_actions.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/voice_actions.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e1283be6
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/api/voice_actions.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/voice_actions.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3fb6273e
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/api/vscode_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/vscode_api.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8bf9f16f
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/api/vscode_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/api/vscode_api.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-896f3b06
+    name: Fix magic-numbers issues
+    description: Resolve 14 magic-numbers issues in src/proxym/api/vscode_api.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/api/vscode_api.py
+    rule_id: magic-numbers
+    count: 14
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9bc2011c
+    name: Fix string-concat issues
+    description: Resolve 7 string-concat issues in src/proxym/cache/__init__.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cache/__init__.py
+    rule_id: string-concat
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d2215152
+    name: Fix unused-imports issues
+    description: Resolve 6 unused-imports issues in src/proxym/cache/__init__.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cache/__init__.py
+    rule_id: unused-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c4eba1e3
+    name: Fix magic-numbers issues
+    description: Resolve 11 magic-numbers issues in src/proxym/cache/__init__.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cache/__init__.py
+    rule_id: magic-numbers
+    count: 11
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c79cff46
+    name: Fix string-concat issues
+    description: Resolve 5 string-concat issues in src/proxym/cli/_cli_schema.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_cli_schema.py
+    rule_id: string-concat
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-73ee809d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_cli_schema.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_cli_schema.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-267c701d
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/cli/_cli_schema.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_cli_schema.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-cb73371e
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/cli/_cli_schema.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_cli_schema.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1bc41381
+    name: Fix llm-generated-code issues
+    description: Resolve 1 llm-generated-code issues in src/proxym/cli/_cli_schema.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_cli_schema.py
+    rule_id: llm-generated-code
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d2c6fd98
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in src/proxym/cli/_cli_schema.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_cli_schema.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d0bd65d5
+    name: Fix smart-return-type issues
+    description: Resolve 2 smart-return-type issues in src/proxym/cli/_client.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_client.py
+    rule_id: smart-return-type
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-af65711e
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_client.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_client.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f36df3f5
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/cli/_client.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_client.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9478fe1f
+    name: Fix smart-return-type issues
+    description: Resolve 7 smart-return-type issues in src/proxym/cli/_groups/_shared.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/_shared.py
+    rule_id: smart-return-type
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ba7f3450
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/_shared.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/_shared.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7b046bc8
+    name: Fix duplicate-imports issues
+    description: Resolve 2 duplicate-imports issues in src/proxym/cli/_groups/_shared.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/_shared.py
+    rule_id: duplicate-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-73cbde6d
+    name: Fix smart-return-type issues
+    description: Resolve 7 smart-return-type issues in src/proxym/cli/_groups/accounts_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/accounts_ctl.py
+    rule_id: smart-return-type
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d27a5fd7
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/accounts_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/accounts_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fe36cc7d
+    name: Fix smart-return-type issues
+    description: Resolve 2 smart-return-type issues in src/proxym/cli/_groups/browser_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/browser_ctl.py
+    rule_id: smart-return-type
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-63f09c77
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/browser_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/browser_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-922f1e65
+    name: Fix smart-return-type issues
+    description: Resolve 3 smart-return-type issues in src/proxym/cli/_groups/context_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/context_ctl.py
+    rule_id: smart-return-type
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-88a42561
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/context_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/context_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d7ec490d
+    name: Fix smart-return-type issues
+    description: Resolve 4 smart-return-type issues in src/proxym/cli/_groups/diagnostics_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/diagnostics_ctl.py
+    rule_id: smart-return-type
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-446212f1
+    name: Fix string-concat issues
+    description: Resolve 4 string-concat issues in src/proxym/cli/_groups/diagnostics_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/diagnostics_ctl.py
+    rule_id: string-concat
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2148b814
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/cli/_groups/diagnostics_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/diagnostics_ctl.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-afa81fa0
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/cli/_groups/diagnostics_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/diagnostics_ctl.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6153f331
+    name: Fix magic-numbers issues
+    description: Resolve 10 magic-numbers issues in src/proxym/cli/_groups/diagnostics_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/diagnostics_ctl.py
+    rule_id: magic-numbers
+    count: 10
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4cf331e4
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/cli/_groups/do_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/do_ctl.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-12aa41a1
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/cli/_groups/do_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/do_ctl.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0700d9a0
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/do_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/do_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ed3b9ed3
+    name: Fix magic-numbers issues
+    description: Resolve 13 magic-numbers issues in src/proxym/cli/_groups/do_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cli/_groups/do_ctl.py
+    rule_id: magic-numbers
+    count: 13
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b8f62534
+    name: Fix smart-return-type issues
+    description: Resolve 16 smart-return-type issues in src/proxym/cli/_groups/external_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cli/_groups/external_ctl.py
+    rule_id: smart-return-type
+    count: 16
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-62dccd56
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/cli/_groups/external_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/external_ctl.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4fa40a2f
+    name: Fix unused-imports issues
+    description: Resolve 6 unused-imports issues in src/proxym/cli/_groups/external_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/external_ctl.py
+    rule_id: unused-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-37fc650d
+    name: Fix duplicate-imports issues
+    description: Resolve 2 duplicate-imports issues in src/proxym/cli/_groups/external_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/external_ctl.py
+    rule_id: duplicate-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0e831ac9
+    name: Fix magic-numbers issues
+    description: Resolve 8 magic-numbers issues in src/proxym/cli/_groups/external_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/external_ctl.py
+    rule_id: magic-numbers
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b988ed8b
+    name: Fix smart-return-type issues
+    description: Resolve 5 smart-return-type issues in src/proxym/cli/_groups/keys_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/keys_ctl.py
+    rule_id: smart-return-type
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ac83b687
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/keys_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/keys_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3c533690
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/cli/_groups/keys_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/keys_ctl.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-bf5deca9
+    name: Fix smart-return-type issues
+    description: Resolve 2 smart-return-type issues in src/proxym/cli/_groups/multi_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/multi_ctl.py
+    rule_id: smart-return-type
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0219887a
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/multi_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/multi_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-476d3668
+    name: Fix magic-numbers issues
+    description: Resolve 9 magic-numbers issues in src/proxym/cli/_groups/multi_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/multi_ctl.py
+    rule_id: magic-numbers
+    count: 9
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1c7d7567
+    name: Fix smart-return-type issues
+    description: Resolve 5 smart-return-type issues in src/proxym/cli/_groups/observability_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/observability_ctl.py
+    rule_id: smart-return-type
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b4053bb3
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/observability_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/observability_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-85742c92
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/cli/_groups/observability_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/observability_ctl.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4c89ac7b
+    name: Fix smart-return-type issues
+    description: Resolve 5 smart-return-type issues in src/proxym/cli/_groups/planfile_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/planfile_ctl.py
+    rule_id: smart-return-type
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2b4808a0
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/cli/_groups/planfile_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/planfile_ctl.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-81fc5346
+    name: Fix smart-return-type issues
+    description: Resolve 8 smart-return-type issues in src/proxym/cli/_groups/projects_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/projects_ctl.py
+    rule_id: smart-return-type
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d74ef22c
+    name: Fix string-concat issues
+    description: Resolve 4 string-concat issues in src/proxym/cli/_groups/projects_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/projects_ctl.py
+    rule_id: string-concat
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7e1f0397
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/projects_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/projects_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d08f4e12
+    name: Fix duplicate-imports issues
+    description: Resolve 6 duplicate-imports issues in src/proxym/cli/_groups/projects_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/projects_ctl.py
+    rule_id: duplicate-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8f93e34f
+    name: Fix magic-numbers issues
+    description: Resolve 10 magic-numbers issues in src/proxym/cli/_groups/projects_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/projects_ctl.py
+    rule_id: magic-numbers
+    count: 10
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0a18a680
+    name: Fix smart-return-type issues
+    description: Resolve 15 smart-return-type issues in src/proxym/cli/_groups/tickets_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cli/_groups/tickets_ctl.py
+    rule_id: smart-return-type
+    count: 15
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e17432ef
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/cli/_groups/tickets_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/tickets_ctl.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c3c9473b
+    name: Fix duplicate-imports issues
+    description: Resolve 2 duplicate-imports issues in src/proxym/cli/_groups/tickets_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/tickets_ctl.py
+    rule_id: duplicate-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-582e9019
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/cli/_groups/tickets_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/tickets_ctl.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-97263db0
+    name: Fix llm-generated-code issues
+    description: Resolve 1 llm-generated-code issues in src/proxym/cli/_groups/tickets_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/tickets_ctl.py
+    rule_id: llm-generated-code
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-eaf6909d
+    name: Fix smart-return-type issues
+    description: Resolve 7 smart-return-type issues in src/proxym/cli/_groups/tools_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/tools_ctl.py
+    rule_id: smart-return-type
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8397346e
+    name: Fix string-concat issues
+    description: Resolve 3 string-concat issues in src/proxym/cli/_groups/tools_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/tools_ctl.py
+    rule_id: string-concat
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-dd685f26
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/tools_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/tools_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f30e8ea6
+    name: Fix duplicate-imports issues
+    description: Resolve 6 duplicate-imports issues in src/proxym/cli/_groups/tools_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/tools_ctl.py
+    rule_id: duplicate-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-14fa3193
+    name: Fix magic-numbers issues
+    description: Resolve 12 magic-numbers issues in src/proxym/cli/_groups/tools_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cli/_groups/tools_ctl.py
+    rule_id: magic-numbers
+    count: 12
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c2c97ee5
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/cli/_groups/vscode_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/vscode_ctl.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fbb7430b
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/vscode_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/vscode_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-87703a48
+    name: Fix smart-return-type issues
+    description: Resolve 7 smart-return-type issues in src/proxym/cli/_groups/vms_ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/_groups/vms_ctl.py
+    rule_id: smart-return-type
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-147618c6
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/_groups/vms_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/vms_ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-873fa533
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/cli/_groups/vms_ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/_groups/vms_ctl.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7982937a
+    name: Fix smart-return-type issues
+    description: Resolve 6 smart-return-type issues in src/proxym/cli/accounts.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/accounts.py
+    rule_id: smart-return-type
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-19c4a318
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/accounts.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/accounts.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-345ad0fa
+    name: Fix magic-numbers issues
+    description: Resolve 9 magic-numbers issues in src/proxym/cli/accounts.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/accounts.py
+    rule_id: magic-numbers
+    count: 9
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1480b9a5
+    name: Fix smart-return-type issues
+    description: Resolve 2 smart-return-type issues in src/proxym/cli/config_validate.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/config_validate.py
+    rule_id: smart-return-type
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-94a54650
+    name: Fix unused-imports issues
+    description: Resolve 6 unused-imports issues in src/proxym/cli/config_validate.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/config_validate.py
+    rule_id: unused-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-464280de
+    name: Fix magic-numbers issues
+    description: Resolve 5 magic-numbers issues in src/proxym/cli/config_validate.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/config_validate.py
+    rule_id: magic-numbers
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-402a638e
+    name: Fix smart-return-type issues
+    description: Resolve 4 smart-return-type issues in src/proxym/cli/browser.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/browser.py
+    rule_id: smart-return-type
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-71738251
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/browser.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/browser.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-94590aad
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/cli/browser.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/browser.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ff9afd5f
+    name: Fix string-concat issues
+    description: Resolve 8 string-concat issues in src/proxym/cli/chat.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/chat.py
+    rule_id: string-concat
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-10dd2d28
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/cli/chat.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/chat.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9f63dd30
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/cli/chat.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/chat.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3b393f27
+    name: Fix magic-numbers issues
+    description: Resolve 15 magic-numbers issues in src/proxym/cli/chat.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cli/chat.py
+    rule_id: magic-numbers
+    count: 15
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-57b64c3e
+    name: Fix smart-return-type issues
+    description: Resolve 5 smart-return-type issues in src/proxym/cli/context.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/context.py
+    rule_id: smart-return-type
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-08bfaaf1
+    name: Fix unused-imports issues
+    description: Resolve 6 unused-imports issues in src/proxym/cli/context.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/context.py
+    rule_id: unused-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e0990d23
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/dsl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/dsl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e872aab4
+    name: Fix smart-return-type issues
+    description: Resolve 7 smart-return-type issues in src/proxym/cli/diagnostics.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/diagnostics.py
+    rule_id: smart-return-type
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0a2a06d7
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/cli/diagnostics.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/diagnostics.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c30b9f05
+    name: Fix smart-return-type issues
+    description: Resolve 4 smart-return-type issues in src/proxym/cli/observability.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/observability.py
+    rule_id: smart-return-type
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fd9a8941
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/cli/observability.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/observability.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-819e3b36
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/cli/observability.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/cli/observability.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f7533344
+    name: Fix magic-numbers issues
+    description: Resolve 6 magic-numbers issues in src/proxym/cli/observability.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/observability.py
+    rule_id: magic-numbers
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9cd5ee76
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/cli/smart_defaults.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/smart_defaults.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b2641958
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/smart_defaults.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/smart_defaults.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-487dd889
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/cli/smart_defaults.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/smart_defaults.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a0d96af7
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/cli/smart_defaults.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/smart_defaults.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f62690cf
+    name: Fix smart-return-type issues
+    description: Resolve 3 smart-return-type issues in src/proxym/cli/system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/system.py
+    rule_id: smart-return-type
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-961e5b55
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/system.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-27d519d7
+    name: Fix smart-return-type issues
+    description: Resolve 15 smart-return-type issues in src/proxym/cli/tickets.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cli/tickets.py
+    rule_id: smart-return-type
+    count: 15
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-18e509e4
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/cli/tickets.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/tickets.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-be65dffb
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/tickets.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/tickets.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-18be02d8
+    name: Fix magic-numbers issues
+    description: Resolve 34 magic-numbers issues in src/proxym/cli/tickets.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/cli/tickets.py
+    rule_id: magic-numbers
+    count: 34
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-767ec75d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/tts.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/tts.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-55164c29
+    name: Fix smart-return-type issues
+    description: Resolve 3 smart-return-type issues in src/proxym/cli/utils/cmd_sessions_list.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/utils/cmd_sessions_list.py
+    rule_id: smart-return-type
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-69d29c58
+    name: Fix magic-numbers issues
+    description: Resolve 7 magic-numbers issues in src/proxym/cli/utils/cmd_sessions_list.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/utils/cmd_sessions_list.py
+    rule_id: magic-numbers
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-030259ec
+    name: Fix smart-return-type issues
+    description: Resolve 10 smart-return-type issues in src/proxym/cli/vms.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/vms.py
+    rule_id: smart-return-type
+    count: 10
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4ae32f63
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/vms.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/vms.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0757a398
+    name: Fix magic-numbers issues
+    description: Resolve 8 magic-numbers issues in src/proxym/cli/vms.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/vms.py
+    rule_id: magic-numbers
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-489894bd
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/cli/voice.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/voice.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-15eb7821
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/voice.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/voice.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b2973a7d
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/cli/voice.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/voice.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c125f1e5
+    name: Fix smart-return-type issues
+    description: Resolve 6 smart-return-type issues in src/proxym/cli/vscode.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/cli/vscode.py
+    rule_id: smart-return-type
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2760741e
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/cli/vscode.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/cli/vscode.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5ea7497e
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/config.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e7dedb8d
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/config.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5a6704fe
+    name: Fix llm-generated-code issues
+    description: Resolve 1 llm-generated-code issues in src/proxym/config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/config.py
+    rule_id: llm-generated-code
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7736d90d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/context/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/context/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5d1a1e02
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/context/_context.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/context/_context.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9a4ad2dc
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/context/_context.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/context/_context.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c5ba24ef
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/context/detector.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/context/detector.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-73b05b69
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/context/session.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/context/session.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5ec80c24
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/context/session.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/context/session.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-418168d9
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/context/tool_selector.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/context/tool_selector.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-36829a50
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/context/tool_selector.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/context/tool_selector.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-95e163f5
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/dashboard/_accounts.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/_accounts.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b270737c
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/dashboard/_accounts.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_accounts.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-eb109c6f
+    name: Fix smart-return-type issues
+    description: Resolve 24 smart-return-type issues in src/proxym/ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/ctl.py
+    rule_id: smart-return-type
+    count: 24
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f91038cb
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/ctl.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d2b72d29
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/ctl.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0bebd720
+    name: Fix duplicate-imports issues
+    description: Resolve 9 duplicate-imports issues in src/proxym/ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/ctl.py
+    rule_id: duplicate-imports
+    count: 9
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ee313fb7
+    name: Fix magic-numbers issues
+    description: Resolve 8 magic-numbers issues in src/proxym/ctl.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/ctl.py
+    rule_id: magic-numbers
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8298481a
+    name: Fix llm-generated-code issues
+    description: Resolve 2 llm-generated-code issues in src/proxym/ctl.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/ctl.py
+    rule_id: llm-generated-code
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a0894521
+    name: Fix unused-imports issues
+    description: Resolve 16 unused-imports issues in src/proxym/dashboard/__init__.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/dashboard/__init__.py
+    rule_id: unused-imports
+    count: 16
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-18f8c32c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_costs.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_costs.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-da9ecbe2
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/dashboard/_events_sse.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_events_sse.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1eec2e29
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_events_sse.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_events_sse.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-59a8a8a7
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/dashboard/_events_sse.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_events_sse.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-46940814
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/dashboard/_environments_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_environments_api.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-561de96f
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/dashboard/_environments_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_environments_api.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-87e623ab
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/dashboard/_environments_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/_environments_api.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-39f5e5b8
+    name: Fix magic-numbers issues
+    description: Resolve 7 magic-numbers issues in src/proxym/dashboard/_environments_api.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/_environments_api.py
+    rule_id: magic-numbers
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-08a356c7
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_lifecycle.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_lifecycle.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-da52628e
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/dashboard/_lifecycle.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_lifecycle.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-aec7fe2f
+    name: Fix llm-hallucinations issues
+    description: Resolve 1 llm-hallucinations issues in src/proxym/dashboard/_lifecycle.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_lifecycle.py
+    rule_id: llm-hallucinations
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f8345a5e
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/dashboard/_projects_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_projects_api.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8739c75e
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_projects_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_projects_api.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-84a6b52e
+    name: Fix duplicate-imports issues
+    description: Resolve 2 duplicate-imports issues in src/proxym/dashboard/_projects_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_projects_api.py
+    rule_id: duplicate-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e2c9affb
+    name: Fix magic-numbers issues
+    description: Resolve 8 magic-numbers issues in src/proxym/dashboard/_projects_api.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/_projects_api.py
+    rule_id: magic-numbers
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2cd4cf34
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_setup_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_setup_api.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ef1064fc
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/dashboard/_setup_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_setup_api.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b26c045b
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/dashboard/_system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_system.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-90ab6d19
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_system.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-38d1ddf8
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/dashboard/_system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_system.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b5680308
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/dashboard/_system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_system.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b8fc86d6
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_shared.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_shared.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7189c1d2
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_tickets_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_tickets_api.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-62073fbb
+    name: Fix duplicate-imports issues
+    description: Resolve 3 duplicate-imports issues in src/proxym/dashboard/_tickets_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_tickets_api.py
+    rule_id: duplicate-imports
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5370ae21
+    name: Fix magic-numbers issues
+    description: Resolve 10 magic-numbers issues in src/proxym/dashboard/_tickets_api.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/_tickets_api.py
+    rule_id: magic-numbers
+    count: 10
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-acf414f0
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_tickets_models.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_tickets_models.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6ac11406
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_tickets_support.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_tickets_support.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ef38ebcd
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/dashboard/_tickets_support.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_tickets_support.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7d83d4dd
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/dashboard/_tickets_support.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_tickets_support.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b6d5c2da
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/dashboard/integrations_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/integrations_api.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0a508508
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/dashboard/integrations_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/integrations_api.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4590259b
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/_vms.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_vms.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4c9cbb51
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/dashboard/_vms.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/_vms.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3836fd96
+    name: Fix magic-numbers issues
+    description: Resolve 12 magic-numbers issues in src/proxym/dashboard/_vms.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/dashboard/_vms.py
+    rule_id: magic-numbers
+    count: 12
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4de8317f
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/orchestrator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/orchestrator.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f7008d37
+    name: Fix magic-numbers issues
+    description: Resolve 6 magic-numbers issues in src/proxym/dashboard/orchestrator.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/orchestrator.py
+    rule_id: magic-numbers
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b93abdea
+    name: Fix unused-imports issues
+    description: Resolve 12 unused-imports issues in src/proxym/dashboard/tickets/TicketManagerRefactored.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/dashboard/tickets/TicketManagerRefactored.py
+    rule_id: unused-imports
+    count: 12
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-73af7c79
+    name: Fix string-concat issues
+    description: Resolve 6 string-concat issues in src/proxym/dashboard/tickets/_manager.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/tickets/_manager.py
+    rule_id: string-concat
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b583ff1a
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/tickets/_manager.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tickets/_manager.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-45ddb9bf
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/dashboard/tickets/_manager.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tickets/_manager.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e9644e53
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/tickets/_models.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tickets/_models.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b523eb6a
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/tools/HealthCheckerRefactored.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/HealthCheckerRefactored.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a98bf1df
+    name: Fix llm-generated-code issues
+    description: Resolve 1 llm-generated-code issues in src/proxym/dashboard/tickets/utils/delete_ticket.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tickets/utils/delete_ticket.py
+    rule_id: llm-generated-code
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-80977bd5
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/dashboard/tools/_autofix.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_autofix.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d257d225
+    name: Fix duplicate-imports issues
+    description: Resolve 2 duplicate-imports issues in src/proxym/dashboard/tools/_dispatch.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_dispatch.py
+    rule_id: duplicate-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-99f7f5e7
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/dashboard/tools/_dispatch.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_dispatch.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7d4de8cd
+    name: Fix llm-generated-code issues
+    description: Resolve 1 llm-generated-code issues in src/proxym/dashboard/tools/_dispatch.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_dispatch.py
+    rule_id: llm-generated-code
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-313e573c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/tools/_health.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_health.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b37500d3
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/dashboard/tools/_helpers.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_helpers.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-cfa36b9b
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/dashboard/tools/_providers.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_providers.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d6bf93be
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/dashboard/tools/_providers.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_providers.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fe93367a
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/dashboard/tools/_registry.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/_registry.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-83e582b0
+    name: Fix duplicate-imports issues
+    description: Resolve 7 duplicate-imports issues in src/proxym/dashboard/tools/_queue.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/tools/_queue.py
+    rule_id: duplicate-imports
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8d2fc555
+    name: Fix magic-numbers issues
+    description: Resolve 10 magic-numbers issues in src/proxym/dashboard/tools/_queue.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/tools/_queue.py
+    rule_id: magic-numbers
+    count: 10
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-baf052c7
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/dashboard/tools/utils/_aider_install_fix.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/tools/utils/_aider_install_fix.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6eabdc0e
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/dashboard/users/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/users/__init__.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ccfe8bad
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/users/_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/users/_api.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7234a765
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/dashboard/users/_api.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/users/_api.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7ae769f1
+    name: Fix magic-numbers issues
+    description: Resolve 7 magic-numbers issues in src/proxym/dashboard/users/_api.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/users/_api.py
+    rule_id: magic-numbers
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0715c10d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/users/_api_models.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/users/_api_models.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ee380b6c
+    name: Fix string-concat issues
+    description: Resolve 15 string-concat issues in src/proxym/dashboard/users/_git_support.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/dashboard/users/_git_support.py
+    rule_id: string-concat
+    count: 15
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d033857f
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/dashboard/users/_git_support.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/users/_git_support.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ce426e0e
+    name: Fix magic-numbers issues
+    description: Resolve 8 magic-numbers issues in src/proxym/dashboard/users/_git_support.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/users/_git_support.py
+    rule_id: magic-numbers
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-eca013ee
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/users/_git_sync.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/users/_git_sync.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-166ea4df
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/dashboard/users/_manager.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/dashboard/users/_manager.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b914b551
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/users/_models.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/users/_models.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-190313a9
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/users/_permissions.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/users/_permissions.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e7ac9d2e
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/dashboard/utils/_delete_item.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/utils/_delete_item.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-96f8414d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/utils/_emit_event.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/utils/_emit_event.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7d836d0f
+    name: Fix smart-return-type issues
+    description: Resolve 2 smart-return-type issues in src/proxym/dashboard/utils/delete_milestone.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/utils/delete_milestone.py
+    rule_id: smart-return-type
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-dad36c72
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/dashboard/utils/delete_ticket.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/utils/delete_ticket.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-94d533ef
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-81fc1dfc
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/dashboard/webhooks.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/dashboard/webhooks.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b9b335d5
+    name: Fix unused-imports issues
+    description: Resolve 8 unused-imports issues in src/proxym/domain/bus.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/domain/bus.py
+    rule_id: unused-imports
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0e6c7e1e
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/commands/project_commands.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/commands/project_commands.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-25e89227
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/commands/setup_commands.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/commands/setup_commands.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4aa4a2b5
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/commands/task_commands.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/commands/task_commands.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-99aa4447
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/commands/user_commands.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/commands/user_commands.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e5b8c009
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/domain/events.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/domain/events.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-790cea2a
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/handlers/project_handler.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/handlers/project_handler.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2905ab0f
+    name: Fix duplicate-imports issues
+    description: Resolve 2 duplicate-imports issues in src/proxym/domain/handlers/project_handler.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/handlers/project_handler.py
+    rule_id: duplicate-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d50390f6
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/handlers/setup_handler.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/handlers/setup_handler.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-67bcdd84
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/handlers/task_handler.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/handlers/task_handler.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-69c1f682
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/domain/handlers/task_handler.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/handlers/task_handler.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a824130d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/handlers/user_handler.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/handlers/user_handler.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-bf68f386
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/queries/setup_queries.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/queries/setup_queries.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3a498a04
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/queries/project_queries.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/queries/project_queries.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-914d94a6
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/queries/user_queries.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/queries/user_queries.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3ac3d24c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/domain/setup.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/setup.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-bdbbb03e
+    name: Fix duplicate-imports issues
+    description: Resolve 2 duplicate-imports issues in src/proxym/domain/setup.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/domain/setup.py
+    rule_id: duplicate-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-63a2b93f
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/external/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/external/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-161ef37f
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/external/config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/external/config.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f8266a2c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/external/config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/external/config.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4c61fd29
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/external/config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/external/config.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-10efde17
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/external/providers.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/external/providers.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1eadced7
+    name: Fix magic-numbers issues
+    description: Resolve 15 magic-numbers issues in src/proxym/external/providers.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/external/providers.py
+    rule_id: magic-numbers
+    count: 15
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ef082b0c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/lib/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4674de7a
+    name: Fix string-concat issues
+    description: Resolve 3 string-concat issues in src/proxym/lib/_analysis.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_analysis.py
+    rule_id: string-concat
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a6c9c190
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/lib/_analysis.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_analysis.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0db2e1fc
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/lib/_analysis.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_analysis.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c3e68c44
+    name: Fix llm-generated-code issues
+    description: Resolve 12 llm-generated-code issues in src/proxym/lib/_analysis.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/lib/_analysis.py
+    rule_id: llm-generated-code
+    count: 12
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fd2016b5
+    name: Fix smart-return-type issues
+    description: Resolve 2 smart-return-type issues in src/proxym/lib/_github.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_github.py
+    rule_id: smart-return-type
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-dd4b1983
+    name: Fix unused-imports issues
+    description: Resolve 8 unused-imports issues in src/proxym/lib/_github.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/lib/_github.py
+    rule_id: unused-imports
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f2c9147e
+    name: Fix magic-numbers issues
+    description: Resolve 6 magic-numbers issues in src/proxym/lib/_github.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/lib/_github.py
+    rule_id: magic-numbers
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4c2916fb
+    name: Fix llm-generated-code issues
+    description: Resolve 14 llm-generated-code issues in src/proxym/lib/_github.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/lib/_github.py
+    rule_id: llm-generated-code
+    count: 14
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-23f845a4
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/lib/_importer.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_importer.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0fade4e7
+    name: Fix llm-generated-code issues
+    description: Resolve 7 llm-generated-code issues in src/proxym/lib/_importer.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/lib/_importer.py
+    rule_id: llm-generated-code
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a1706469
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/lib/_jobs.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_jobs.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-abedbac4
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/lib/_jobs.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_jobs.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d8cfd972
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/lib/_jobs.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_jobs.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-430badbf
+    name: Fix llm-generated-code issues
+    description: Resolve 5 llm-generated-code issues in src/proxym/lib/_jobs.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_jobs.py
+    rule_id: llm-generated-code
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9fb24067
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/lib/_llm.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_llm.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9becff07
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/lib/_llm.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_llm.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f4110c48
+    name: Fix llm-generated-code issues
+    description: Resolve 3 llm-generated-code issues in src/proxym/lib/_llm.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_llm.py
+    rule_id: llm-generated-code
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-46df424e
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/lib/_llx.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_llx.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b2099a7e
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/lib/_llx.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_llx.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d607a32a
+    name: Fix magic-numbers issues
+    description: Resolve 8 magic-numbers issues in src/proxym/lib/_llx.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/lib/_llx.py
+    rule_id: magic-numbers
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-96bd272d
+    name: Fix llm-generated-code issues
+    description: Resolve 8 llm-generated-code issues in src/proxym/lib/_llx.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/lib/_llx.py
+    rule_id: llm-generated-code
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1a32cb90
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/lib/_strategy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_strategy.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0124af6e
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/lib/_strategy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_strategy.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-75f6ff12
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/lib/_strategy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_strategy.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4ecd39e3
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/lib/_strategy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_strategy.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d1102084
+    name: Fix llm-generated-code issues
+    description: Resolve 7 llm-generated-code issues in src/proxym/lib/_strategy.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/lib/_strategy.py
+    rule_id: llm-generated-code
+    count: 7
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-56fe686a
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/lib/_tickets.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_tickets.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-eb6c3748
+    name: Fix duplicate-imports issues
+    description: Resolve 4 duplicate-imports issues in src/proxym/lib/_tickets.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_tickets.py
+    rule_id: duplicate-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-62327158
+    name: Fix llm-generated-code issues
+    description: Resolve 5 llm-generated-code issues in src/proxym/lib/_tickets.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_tickets.py
+    rule_id: llm-generated-code
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a3d3bea9
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/lib/_tools.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/lib/_tools.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-68c39c90
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/lib/_tools.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_tools.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9b48872b
+    name: Fix llm-generated-code issues
+    description: Resolve 1 llm-generated-code issues in src/proxym/lib/_tools.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/lib/_tools.py
+    rule_id: llm-generated-code
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-39669bf6
+    name: Fix duplicate-imports issues
+    description: Resolve 3 duplicate-imports issues in src/proxym/main.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/main.py
+    rule_id: duplicate-imports
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7c994629
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/main.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/main.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fdc58e18
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/main.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/main.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2d793492
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/main.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/main.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-75236f43
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in src/proxym/main.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/main.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0c533883
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-aa1d2544
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/_helpers.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/_helpers.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6e2f718d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/_tools_accounts.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/_tools_accounts.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-83bddf0a
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/_tools_system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/_tools_system.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-aa21476d
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/mcp/_tools_system.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/_tools_system.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9d16d7a6
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/_tools_tickets.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/_tools_tickets.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1d6ac556
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/mcp/_tools_vallm.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/mcp/_tools_vallm.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-556925c0
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/_tools_vm.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/_tools_vm.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e0c0dd7a
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/mcp/client.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/client.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-de803003
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/client.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/client.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e9834189
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/mcp/client.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/mcp/client.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-cde99d6b
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/registry.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/registry.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-85182808
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/router.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/router.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9a649fc8
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/mcp/self_server.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/mcp/self_server.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6254e8d7
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/middleware/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/middleware/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2094f31b
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/middleware/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/middleware/__init__.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-665b774c
+    name: Fix string-concat issues
+    description: Resolve 3 string-concat issues in src/proxym/observability/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/observability/__init__.py
+    rule_id: string-concat
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7cc297b4
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/observability/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/observability/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-981b4a24
+    name: Fix magic-numbers issues
+    description: Resolve 5 magic-numbers issues in src/proxym/observability/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/observability/__init__.py
+    rule_id: magic-numbers
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-37283c14
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/observability/health_events.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/observability/health_events.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-04a2c2cc
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/observability/health_events.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/observability/health_events.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-ae3cf06e
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/observability/repair_agent.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/observability/repair_agent.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d0e8bc81
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/observability/repair_agent.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/observability/repair_agent.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-dfa52e25
+    name: Fix magic-numbers issues
+    description: Resolve 12 magic-numbers issues in src/proxym/observability/repair_agent.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/observability/repair_agent.py
+    rule_id: magic-numbers
+    count: 12
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-be37f8de
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/observability/watchdog.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/observability/watchdog.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-be4de898
+    name: Fix magic-numbers issues
+    description: Resolve 13 magic-numbers issues in src/proxym/observability/watchdog.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/observability/watchdog.py
+    rule_id: magic-numbers
+    count: 13
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-14a8b270
+    name: Fix relative-imports issues
+    description: Resolve 4 relative-imports issues in src/proxym/planfile/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/planfile/__init__.py
+    rule_id: relative-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-797b9d75
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/planfile/importer.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/planfile/importer.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5a2a342e
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/planfile/importer.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/planfile/importer.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-801e79d6
+    name: Fix llm-generated-code issues
+    description: Resolve 1 llm-generated-code issues in src/proxym/planfile/importer.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/planfile/importer.py
+    rule_id: llm-generated-code
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-54327507
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/planfile/tracker.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/planfile/tracker.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-4d356400
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/project_config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/project_config.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-719b7ece
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/project_config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/project_config.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-350f407f
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/projects/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/projects/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5a4b4cdb
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/projects/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/projects/__init__.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-6ae205c9
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/projects/_enrichment.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/projects/_enrichment.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-756146dd
+    name: Fix smart-return-type issues
+    description: Resolve 6 smart-return-type issues in src/proxym/providers/_bridge.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/providers/_bridge.py
+    rule_id: smart-return-type
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3aa7df60
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/providers/_types.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/providers/_types.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f95a286c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/providers/_types.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/providers/_types.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b911d63f
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/providers/_types.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/providers/_types.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-bb85b9a5
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/router/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/router/__init__.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-abef0f8c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/router/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/router/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2cac39d5
+    name: Fix magic-numbers issues
+    description: Resolve 14 magic-numbers issues in src/proxym/router/__init__.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/router/__init__.py
+    rule_id: magic-numbers
+    count: 14
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5eeb5ff4
+    name: Fix string-concat issues
+    description: Resolve 4 string-concat issues in src/proxym/router/strategy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/router/strategy.py
+    rule_id: string-concat
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-557d3ca8
+    name: Fix unused-imports issues
+    description: Resolve 8 unused-imports issues in src/proxym/router/strategy.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/router/strategy.py
+    rule_id: unused-imports
+    count: 8
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2accee75
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/router/strategy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/router/strategy.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e884a2a3
+    name: Fix magic-numbers issues
+    description: Resolve 5 magic-numbers issues in src/proxym/router/strategy.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/router/strategy.py
+    rule_id: magic-numbers
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3c44e1c9
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/storage.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/storage.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2875e98e
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/_builtins.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_builtins.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-214718d7
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/tools/_builtins.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_builtins.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-972ef04c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/_definition.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_definition.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-04401084
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/_enums.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_enums.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-df7611f5
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/_instance.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_instance.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-1d187d7e
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/tools/_instance.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_instance.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-28d87c49
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/_registry.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_registry.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7eb909d7
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/tools/_registry.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/_registry.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-575b5862
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/tools/adapters/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/tools/adapters/__init__.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c4dc4975
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_aider.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_aider.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fe280a7c
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/tools/adapters/_base.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_base.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d944e29d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_base.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_base.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0962e55d
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/tools/adapters/_base.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_base.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-09c5377c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_codex.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_codex.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c8ee0722
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_claude_code.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_claude_code.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a1fd0e05
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_goose.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_goose.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-295c2d3c
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_human.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_human.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-95b1de41
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/tools/adapters/_human.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_human.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c7599c73
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_llm_cli.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_llm_cli.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-57bd7e25
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_interpreter.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_interpreter.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-fe5dfe0c
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/tools/adapters/_llm_fallback.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/tools/adapters/_llm_fallback.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-06c0c9f4
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_plandex.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_plandex.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a9f54b89
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_result.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_result.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-e7966f0d
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_shell.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_shell.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8d50de63
+    name: Fix magic-numbers issues
+    description: Resolve 2 magic-numbers issues in src/proxym/tools/adapters/_shell.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_shell.py
+    rule_id: magic-numbers
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-92ce6f44
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/adapters/_vscode.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/adapters/_vscode.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3aeeca83
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/tools/adapters/_vscode.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/tools/adapters/_vscode.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b590eba4
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/tools/executor.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/executor.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-b03b1300
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/tools/executor.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/tools/executor.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-12c6eb81
+    name: Fix duplicate-imports issues
+    description: Resolve 1 duplicate-imports issues in src/proxym/tools/executor.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/executor.py
+    rule_id: duplicate-imports
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-19fa10de
+    name: Fix magic-numbers issues
+    description: Resolve 12 magic-numbers issues in src/proxym/tools/executor.py
+    task_type: prefactor
+    priority: high
+    estimate: 3d
+    files:
+    - src/proxym/tools/executor.py
+    rule_id: magic-numbers
+    count: 12
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a4a65a54
+    name: Fix string-concat issues
+    description: Resolve 2 string-concat issues in src/proxym/tools/prompt_builder.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/prompt_builder.py
+    rule_id: string-concat
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-931928f5
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/prompt_builder.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/prompt_builder.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-bb6ae62d
+    name: Fix magic-numbers issues
+    description: Resolve 3 magic-numbers issues in src/proxym/tools/prompt_builder.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/prompt_builder.py
+    rule_id: magic-numbers
+    count: 3
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-c1049cd2
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/tools/startup.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/startup.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-96b48702
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/tools/startup.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/tools/startup.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7aa690e9
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/utils/messages.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/utils/messages.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-610b505e
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_check.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_check.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-a7df1247
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_enums.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_enums.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3fa6d735
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_config.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-281b55f1
+    name: Fix magic-numbers issues
+    description: Resolve 4 magic-numbers issues in src/proxym/virt/_config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/virt/_config.py
+    rule_id: magic-numbers
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-8763622a
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_infra.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_infra.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-438eb8f1
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/virt/_infra.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_infra.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-17dfb4e8
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_lifecycle.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_lifecycle.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-de9dd45a
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/virt/_lifecycle.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_lifecycle.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-7278c59b
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_orchestrator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_orchestrator.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-dfeff2a8
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_project.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_project.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-30819e31
+    name: Fix unused-imports issues
+    description: Resolve 4 unused-imports issues in src/proxym/virt/_snapshot.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - src/proxym/virt/_snapshot.py
+    rule_id: unused-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-073383d1
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_state.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_state.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-2f23f9bf
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/_vm_config.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/_vm_config.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-38efd23d
+    name: Fix llm-generated-code issues
+    description: Resolve 6 llm-generated-code issues in src/proxym/virt/_vm_config.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/virt/_vm_config.py
+    rule_id: llm-generated-code
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f4fced13
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/browser_profiles.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/browser_profiles.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f5dad819
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in src/proxym/virt/clonebox_adapter.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/clonebox_adapter.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9256eced
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/clonebox_adapter.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/clonebox_adapter.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-82672317
+    name: Fix unused-imports issues
+    description: Resolve 2 unused-imports issues in src/proxym/virt/profiles/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/virt/profiles/__init__.py
+    rule_id: unused-imports
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-cd7e72de
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in src/proxym/watch/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/watch/__init__.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5ee76873
+    name: Fix unused-imports issues
+    description: Resolve 6 unused-imports issues in src/proxym/watch/__init__.py
+    task_type: prefactor
+    priority: high
+    estimate: 2d
+    files:
+    - src/proxym/watch/__init__.py
+    rule_id: unused-imports
+    count: 6
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-3003f1bb
+    name: Fix magic-numbers issues
+    description: Resolve 1 magic-numbers issues in src/proxym/watch/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/watch/__init__.py
+    rule_id: magic-numbers
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0dd7c079
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in src/proxym/watch/__init__.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - src/proxym/watch/__init__.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d4c7155f
+    name: Fix smart-return-type issues
+    description: Resolve 4 smart-return-type issues in test_refactoring.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - test_refactoring.py
+    rule_id: smart-return-type
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-5293a712
+    name: Fix duplicate-imports issues
+    description: Resolve 4 duplicate-imports issues in test_refactoring.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - test_refactoring.py
+    rule_id: duplicate-imports
+    count: 4
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-efd973ea
+    name: Fix ai-boilerplate issues
+    description: Resolve 2 ai-boilerplate issues in test_refactoring.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - test_refactoring.py
+    rule_id: ai-boilerplate
+    count: 2
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-19576a3f
+    name: Fix smart-return-type issues
+    description: Resolve 5 smart-return-type issues in ~/github/src/calculator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - ~/github/src/calculator.py
+    rule_id: smart-return-type
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-9172ec78
+    name: Fix string-concat issues
+    description: Resolve 1 string-concat issues in ~/github/src/calculator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - ~/github/src/calculator.py
+    rule_id: string-concat
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-f2f29c06
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in ~/github/src/hello.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - ~/github/src/hello.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-d2c81d8a
+    name: Fix smart-return-type issues
+    description: Resolve 5 smart-return-type issues in ~/github/src/test_calculator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 2d
+    files:
+    - ~/github/src/test_calculator.py
+    rule_id: smart-return-type
+    count: 5
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-0e8aa38b
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in ~/github/src/test_calculator.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - ~/github/src/test_calculator.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-604308be
+    name: Fix smart-return-type issues
+    description: Resolve 1 smart-return-type issues in ~/github/src/test_hello.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - ~/github/src/test_hello.py
+    rule_id: smart-return-type
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced
+  - id: ticket-009f1dfb
+    name: Fix ai-boilerplate issues
+    description: Resolve 1 ai-boilerplate issues in ~/github/src/test_hello.py
+    task_type: prefactor
+    priority: medium
+    estimate: 1d
+    files:
+    - ~/github/src/test_hello.py
+    rule_id: ai-boilerplate
+    count: 1
+    model_hints:
+      planning: balanced
+      implementation: balanced

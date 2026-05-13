@@ -14,8 +14,6 @@ Currently, the dashboard API does not require authentication. This is intended f
 
 ---
 
-## Tools API
-
 ### List All Tools
 
 ```
@@ -168,8 +166,6 @@ Comprehensive health check for every registered tool. Includes binary availabili
 
 ---
 
-## Tool Dispatch
-
 ### Dispatch Tool to Ticket
 
 ```
@@ -221,8 +217,6 @@ When dispatching `human` tool, no job is created. Instead, the ticket is directl
 ```
 
 ---
-
-## Job Queue API
 
 ### Queue Status
 
@@ -359,8 +353,6 @@ Runs auto-diagnosis on a failed job and suggests fixes.
 
 ---
 
-## Auto-Fix API
-
 ### Execute Auto-Fix
 
 ```
@@ -447,8 +439,6 @@ Run auto-fix for all degraded tools that support automatic fixes.
 
 ---
 
-## Tool Provider API
-
 ### Get Tool Providers
 
 ```
@@ -493,8 +483,6 @@ Assign an LLM provider to a specific tool.
 - `manual` - For human tool
 
 ---
-
-## Tickets API
 
 ### List Tickets
 
@@ -694,8 +682,6 @@ Assigns a tool to a ticket (without dispatching).
 
 ---
 
-## Tool Instance Types
-
 ### Host Instance
 
 Runs the tool binary directly on the host system.
@@ -767,8 +753,6 @@ Generic VM instance reachable via SSH.
 
 ---
 
-## Executor Control
-
 ### Start Executor
 
 ```
@@ -805,8 +789,6 @@ All errors follow this format:
 - `500` - Internal server error
 
 ---
-
-## Environment Variables
 
 ### Data Persistence
 
@@ -864,8 +846,6 @@ Events:
 | `GET /dashboard/tickets/{id}` | `proxym ticket show TKT-001` |
 
 ---
-
-## Changelog
 
 ### 2025-07-18
 

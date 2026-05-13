@@ -4,10 +4,9 @@ import structlog
 from fastapi import APIRouter, Header, Request
 from fastapi.responses import Response
 
+from proxym.api._state import get_router
 from proxym.config import get_settings
 from proxym.providers import filter_models
-
-from proxym.api._state import get_delta_buffer, get_router
 
 logger = structlog.get_logger()
 
@@ -35,6 +34,7 @@ def _resolve_vm_from_key(api_key: str | None) -> dict[str, str] | None:
     # Try to load from vm_key_mappings.json
     import json
     from pathlib import Path
+
     mapping_path = Path.home() / ".config/proxym/vms/vm_key_mappings.json"
     if mapping_path.exists():
         try:
@@ -90,45 +90,50 @@ async def list_models():
     """List available models (OpenAI-compatible) including model aliases."""
     models_list = []
     settings = get_settings()
-    
+
     # Get models from llx
     try:
         from proxym.providers._bridge import LLX_AVAILABLE
+
         if LLX_AVAILABLE:
             # Use llx models
             all_models = filter_models()
             for model in all_models:
-                models_list.append({
-                    "id": model["model_id"],
-                    "object": "model",
-                    "owned_by": model["provider"],
-                    "display_name": model["model_id"],
-                    "input_cost_per_1m": 0,  # llx handles cost internally
-                    "output_cost_per_1m": 0,
-                    "context_window": 0,  # llx handles this internally
-                    "capabilities": [],  # llx handles this internally
-                    "tier_range": "unknown",  # llx handles this internally
-                })
+                models_list.append(
+                    {
+                        "id": model["model_id"],
+                        "object": "model",
+                        "owned_by": model["provider"],
+                        "display_name": model["model_id"],
+                        "input_cost_per_1m": 0,  # llx handles cost internally
+                        "output_cost_per_1m": 0,
+                        "context_window": 0,  # llx handles this internally
+                        "capabilities": [],  # llx handles this internally
+                        "tier_range": "unknown",  # llx handles this internally
+                    }
+                )
         else:
             # Fallback - no models available
             pass
     except Exception:
         # Fallback - no models available
         pass
-    
+
     # Add model aliases from settings
     for alias, resolved in settings.model_aliases.items():
-        models_list.append({
-            "id": alias,
-            "object": "model",
-            "owned_by": "alias",
-            "display_name": f"{alias} → {resolved}",
-            "input_cost_per_1m": 0,
-            "output_cost_per_1m": 0,
-            "context_window": 0,
-            "capabilities": [],
-            "tier_range": "alias",
-        })
+        models_list.append(
+            {
+                "id": alias,
+                "object": "model",
+                "owned_by": "alias",
+                "display_name": f"{alias} → {resolved}",
+                "input_cost_per_1m": 0,
+                "output_cost_per_1m": 0,
+                "context_window": 0,
+                "capabilities": [],
+                "tier_range": "alias",
+            }
+        )
 
     return {"object": "list", "data": models_list}
 
@@ -148,7 +153,7 @@ async def budget_status():
 @router.get("/api/v1/cli/schema")
 async def cli_schema():
     """Return CLI schema for command discovery and auto-completion.
-    
+
     Used by:
     - proxym chat --cli-mode for NLP command generation
     - Dashboard for command palette
@@ -156,7 +161,7 @@ async def cli_schema():
     """
     from proxym.cli._cli_schema import generate_cli_schema
     from proxym.ctl import cli
-    
+
     schema = generate_cli_schema(cli)
     schema["_source"] = "api"
     return schema

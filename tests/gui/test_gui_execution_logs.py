@@ -2,6 +2,7 @@
 
 SCENARIUSZ GUI: Logi z running/completed/failed jobów.
 """
+
 from __future__ import annotations
 
 import pytest

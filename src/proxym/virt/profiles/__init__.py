@@ -35,10 +35,7 @@ def get_builtin_profile(tool: str) -> Path | None:
 
 def list_builtin_profiles() -> list[str]:
     """List all available built-in profile names."""
-    return sorted(
-        p.stem.replace(".clonebox", "")
-        for p in PROFILES_DIR.glob("*.clonebox.yaml")
-    )
+    return sorted(p.stem.replace(".clonebox", "") for p in PROFILES_DIR.glob("*.clonebox.yaml"))
 
 
 def merge_profiles(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:

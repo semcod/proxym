@@ -366,10 +366,10 @@ def cmd_ticket_analyze(args):
 
     last_job = data.get("last_job") or data.get("last_execution")
     if not last_job:
-        print(f"\n  No execution found — ticket has not been dispatched yet.")
-        print(f"\n  Next step:")
+        print("\n  No execution found — ticket has not been dispatched yet.")
+        print("\n  Next step:")
         print(f"    proxym tools dispatch --ticket {tid} --tool <tool>")
-        print(f"    proxym do \"{title[:50]}\"")
+        print(f'    proxym do "{title[:50]}"')
         print()
         return
 
@@ -382,8 +382,14 @@ def cmd_ticket_analyze(args):
     stdout_tail = last_job.get("stdout_tail", "")
     stderr_tail = last_job.get("stderr_tail", "")
 
-    job_icon = {"done": "✅", "failed": "❌", "running": "⏳", "queued": "○", "cancelled": "🚫"}.get(job_status, "?")
-    print(f"\n  Last execution:")
+    job_icon = {
+        "done": "✅",
+        "failed": "❌",
+        "running": "⏳",
+        "queued": "○",
+        "cancelled": "🚫",
+    }.get(job_status, "?")
+    print("\n  Last execution:")
     print(f"    {job_icon} Job: {job_id}  Status: {job_status}  Duration: {duration:.0f}s")
 
     if last_job.get("tool"):
@@ -398,29 +404,29 @@ def cmd_ticket_analyze(args):
             print(f"      ... +{len(files) - 10} more")
 
     if success is True and job_status == "done":
-        print(f"\n  \033[32mResult: PASS\033[0m — ticket completed successfully")
+        print("\n  \033[32mResult: PASS\033[0m — ticket completed successfully")
         if status != "done":
             print(f"    Ticket status is '{status}', you may want to mark it done:")
             print(f"    proxym ticket update {tid} --status done")
     elif success is False or job_status == "failed":
-        print(f"\n  \033[31mResult: FAIL\033[0m — execution failed")
+        print("\n  \033[31mResult: FAIL\033[0m — execution failed")
         if error:
             print(f"    Error: {error[:300]}")
         if stderr_tail:
-            print(f"\n    stderr (last lines):")
+            print("\n    stderr (last lines):")
             for line in stderr_tail.strip().splitlines()[-5:]:
                 print(f"      {line}")
-        print(f"\n    Next steps:")
+        print("\n    Next steps:")
         print(f"      proxym tools retry {job_id}")
         print(f"      proxym tools repair {job_id}")
     elif job_status in ("queued", "running"):
-        print(f"\n  \033[33mResult: PENDING\033[0m — still executing")
+        print("\n  \033[33mResult: PENDING\033[0m — still executing")
         print(f"    proxym tools job {job_id}")
     else:
         print(f"\n  Result: {job_status}")
 
     if stdout_tail and success:
-        print(f"\n    Output (last lines):")
+        print("\n    Output (last lines):")
         for line in stdout_tail.strip().splitlines()[-5:]:
             print(f"      {line}")
 

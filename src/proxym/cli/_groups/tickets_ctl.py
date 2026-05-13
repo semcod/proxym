@@ -20,7 +20,6 @@ from proxym.cli.tickets import (
     cmd_ticket_create,
     cmd_ticket_dedup,
     cmd_ticket_delete,
-    cmd_ticket_list,
     cmd_ticket_show,
     cmd_ticket_update,
 )
@@ -36,7 +35,12 @@ def ticket():
 
 for _name, _handler, _help, _arg in [
     ("show", cmd_ticket_show, "Show ticket details.", "ticket_id"),
-    ("analyze", cmd_ticket_analyze, "Analyze if a ticket was completed correctly (shows job result, files, errors).", "ticket_id"),
+    (
+        "analyze",
+        cmd_ticket_analyze,
+        "Analyze if a ticket was completed correctly (shows job result, files, errors).",
+        "ticket_id",
+    ),
     ("delete", cmd_ticket_delete, "Delete a ticket.", "ticket_id"),
 ]:
     ticket.add_command(passthrough_arg(_name, _handler, _help, arg_name=_arg))
@@ -55,6 +59,7 @@ for _name, _handler, _help, _arg in [
 def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag, project):
     """List tickets."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     params = {}
     if status:
@@ -72,7 +77,9 @@ def ticket_list(ctx: click.Context, status, tool, sprint, priority, tag, project
         matching_ids = []
         with make_client(args.proxy, args.key) as pc:
             pr = pc.get("/dashboard/projects")
-            projects_data = pr.json() if isinstance(pr.json(), list) else pr.json().get("projects", [])
+            projects_data = (
+                pr.json() if isinstance(pr.json(), list) else pr.json().get("projects", [])
+            )
             for p in projects_data:
                 if p.get("name") == project or p.get("id") == project:
                     matching_ids.append(p["id"])
@@ -121,7 +128,9 @@ def ticket_add(ctx: click.Context, task, project, tool, priority, ticket_type, s
             best_match = None
             for p in projects_data:
                 if p.get("name") == project or p.get("id") == project:
-                    if best_match is None or p.get("created_at", 0) > best_match.get("created_at", 0):
+                    if best_match is None or p.get("created_at", 0) > best_match.get(
+                        "created_at", 0
+                    ):
                         best_match = p
             if best_match:
                 project_id = best_match["id"]
@@ -158,7 +167,11 @@ def ticket_create(
     ctx: click.Context, title, description, type, priority, sprint, tags, files, hours
 ):
     """Create a new ticket (legacy — prefer 'ticket add')."""
-    click.echo(click.style("  ⚠ Warning: 'ticket create' is deprecated. Use 'ticket add' instead.", fg="yellow"))
+    click.echo(
+        click.style(
+            "  ⚠ Warning: 'ticket create' is deprecated. Use 'ticket add' instead.", fg="yellow"
+        )
+    )
     args = _make_args(
         ctx,
         title=title,
@@ -239,14 +252,23 @@ def ticket_dedup(ctx: click.Context, execute: bool):
 
 
 @ticket.command(name="export")
-@click.option("--format", "fmt", default="markdown", type=click.Choice(["markdown", "json"]), help="Export format")
+@click.option(
+    "--format",
+    "fmt",
+    default="markdown",
+    type=click.Choice(["markdown", "json"]),
+    help="Export format",
+)
 @click.option("--status", default=None, help="Filter by status")
 @click.option("--project", default=None, help="Filter by project name or ID")
 @click.option("--output", "-o", default=None, help="Output file (default: stdout)")
 @click.pass_context
-def ticket_export(ctx: click.Context, fmt: str, status: str | None, project: str | None, output: str | None):
+def ticket_export(
+    ctx: click.Context, fmt: str, status: str | None, project: str | None, output: str | None
+):
     """Export tickets to markdown or JSON."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
 
@@ -263,10 +285,11 @@ def ticket_export(ctx: click.Context, fmt: str, status: str | None, project: str
         content = data.get("content", "")
     else:
         import json
+
         content = json.dumps(data, indent=2)
 
     if output:
-        with open(output, 'w') as f:
+        with open(output, "w") as f:
             f.write(content)
         click.echo(f"  Exported to {output}")
     else:

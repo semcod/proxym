@@ -74,6 +74,7 @@ class ToolStartupOrchestrator:
         reg = ToolRegistry.get()
 
         from proxym.config import get_settings
+
         settings = get_settings()
         configured_providers = settings.available_providers()
         tool_providers = settings.tool_providers
@@ -109,7 +110,12 @@ class ToolStartupOrchestrator:
         elapsed = round(time.time() - start, 2)
         self._snapshot = {
             "tools": results,
-            "summary": {"total": len(results), "ok": ok, "degraded": degraded, "unavailable": unavailable},
+            "summary": {
+                "total": len(results),
+                "ok": ok,
+                "degraded": degraded,
+                "unavailable": unavailable,
+            },
             "providers_configured": list(configured_providers.keys()),
             "probed_at": time.time(),
             "probe_duration_s": elapsed,
@@ -130,8 +136,11 @@ class ToolStartupOrchestrator:
         )
         logger.info(
             "tool_probe_complete",
-            total=len(results), ok=ok, degraded=degraded,
-            unavailable=unavailable, elapsed_s=elapsed,
+            total=len(results),
+            ok=ok,
+            degraded=degraded,
+            unavailable=unavailable,
+            elapsed_s=elapsed,
         )
 
     # ── Single-tool probe ─────────────────────────────────────
@@ -208,14 +217,18 @@ class ToolStartupOrchestrator:
     def _emit(event_type: str, aggregate_id: str = "", data: dict | None = None) -> None:
         """Emit a domain event (best-effort)."""
         try:
-            from proxym.domain.setup import get_event_store
             from proxym.domain.events import ToolReadinessProbed, ToolStartupComplete
+            from proxym.domain.setup import get_event_store
 
-            cls = ToolReadinessProbed if event_type == "ToolReadinessProbed" else ToolStartupComplete
-            get_event_store().append(cls(
-                aggregate_id=aggregate_id,
-                actor="startup_orchestrator",
-                data=data or {},
-            ))
+            cls = (
+                ToolReadinessProbed if event_type == "ToolReadinessProbed" else ToolStartupComplete
+            )
+            get_event_store().append(
+                cls(
+                    aggregate_id=aggregate_id,
+                    actor="startup_orchestrator",
+                    data=data or {},
+                )
+            )
         except Exception:
             pass

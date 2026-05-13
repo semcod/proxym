@@ -11,8 +11,8 @@ from dataclasses import dataclass, field
 import httpx
 import structlog
 
-from proxym.observability import log_call, retry_with_log
 from proxym.mcp.registry import MCPServerSpec, MCPTransport
+from proxym.observability import log_call, retry_with_log
 
 logger = structlog.get_logger()
 
@@ -105,29 +105,43 @@ class MCPClient:
         try:
             async with httpx.AsyncClient(timeout=self.timeout) as client:
                 import time
+
                 t0 = time.monotonic()
                 resp = await client.post(server.url, json=payload)
                 elapsed = (time.monotonic() - t0) * 1000
 
                 if resp.status_code == 200:
                     return self._parse_response(
-                        resp.json(), server.name, tool_name, elapsed,
+                        resp.json(),
+                        server.name,
+                        tool_name,
+                        elapsed,
                     )
-                logger.warning("mcp_tool_error", server=server.name,
-                               tool=tool_name,
-                               error=f"HTTP {resp.status_code}",
-                               attempt=attempt)
+                logger.warning(
+                    "mcp_tool_error",
+                    server=server.name,
+                    tool=tool_name,
+                    error=f"HTTP {resp.status_code}",
+                    attempt=attempt,
+                )
         except httpx.TimeoutException:
-            logger.warning("mcp_tool_timeout", server=server.name,
-                           tool=tool_name, attempt=attempt)
+            logger.warning("mcp_tool_timeout", server=server.name, tool=tool_name, attempt=attempt)
         except Exception as e:
-            logger.warning("mcp_tool_exception", server=server.name,
-                           tool=tool_name, error=str(e)[:200], attempt=attempt)
+            logger.warning(
+                "mcp_tool_exception",
+                server=server.name,
+                tool=tool_name,
+                error=str(e)[:200],
+                attempt=attempt,
+            )
         return None
 
     @staticmethod
     def _parse_response(
-        data: dict, server_name: str, tool_name: str, elapsed_ms: float,
+        data: dict,
+        server_name: str,
+        tool_name: str,
+        elapsed_ms: float,
     ) -> MCPToolResult:
         """Parse a successful JSON-RPC response into MCPToolResult."""
         result = data.get("result", {})

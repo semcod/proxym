@@ -8,7 +8,7 @@ from pathlib import Path
 import structlog
 
 from proxym.virt._config import VMConfig
-from proxym.virt._enums import VMBackend, VMState
+from proxym.virt._enums import VMBackend
 
 logger = structlog.get_logger()
 

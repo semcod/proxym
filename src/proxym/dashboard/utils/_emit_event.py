@@ -1,4 +1,5 @@
 """Shared domain event emission helper for dashboard API modules."""
+
 from __future__ import annotations
 
 

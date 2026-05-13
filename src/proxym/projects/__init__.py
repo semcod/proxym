@@ -1,4 +1,5 @@
 """Project registry — manages project sources and metadata."""
+
 from __future__ import annotations
 
 import enum
@@ -16,11 +17,11 @@ from proxym.storage import SQLiteNamespaceStore, is_sqlite_database
 
 
 class SourceType(str, enum.Enum):
-    local = "local"       # ~/github/proxym
-    git = "git"           # git@github.com:user/repo.git
-    ssh = "ssh"           # user@host:/path/to/project
-    ftp = "ftp"           # ftp://host/path
-    url = "url"           # https://github.com/user/repo (metadata only)
+    local = "local"  # ~/github/proxym
+    git = "git"  # git@github.com:user/repo.git
+    ssh = "ssh"  # user@host:/path/to/project
+    ftp = "ftp"  # ftp://host/path
+    url = "url"  # https://github.com/user/repo (metadata only)
 
 
 class ProjectStatus(str, enum.Enum):
@@ -31,23 +32,24 @@ class ProjectStatus(str, enum.Enum):
 
 class Project(BaseModel):
     """Jeden projekt w systemie proxym."""
+
     id: str = Field(default_factory=lambda: f"proj-{uuid.uuid4().hex[:8]}")
-    name: str                                    # "proxym", "my-app"
+    name: str  # "proxym", "my-app"
     source_type: SourceType = SourceType.local
-    source_path: str                             # ścieżka/URL źródła
-    local_path: str | None = None                # gdzie zmontowany/skolonowany lokalnie
+    source_path: str  # ścieżka/URL źródła
+    local_path: str | None = None  # gdzie zmontowany/skolonowany lokalnie
     status: ProjectStatus = ProjectStatus.active
 
     # Metadata (auto-detected)
     has_git: bool = False
-    stack: list[str] = Field(default_factory=list)     # ["python", "fastapi"]
-    frameworks: list[str] = Field(default_factory=list) # ["react", "tailwind"]
-    description: str = ""                              # krótki opis (opcjonalny)
+    stack: list[str] = Field(default_factory=list)  # ["python", "fastapi"]
+    frameworks: list[str] = Field(default_factory=list)  # ["react", "tailwind"]
+    description: str = ""  # krótki opis (opcjonalny)
 
     # Powiązania
-    default_tool: str | None = None    # domyślne narzędzie: "aider", "claude-code"
-    account_id: str | None = None      # domyślne konto (dla kosztów)
-    vm_id: str | None = None           # powiązany VM
+    default_tool: str | None = None  # domyślne narzędzie: "aider", "claude-code"
+    account_id: str | None = None  # domyślne konto (dla kosztów)
+    vm_id: str | None = None  # powiązany VM
     environment_ids: list[str] = Field(default_factory=list)
     tool_names: list[str] = Field(default_factory=list)
     llm_names: list[str] = Field(default_factory=list)
@@ -72,9 +74,7 @@ class ProjectRegistry:
         self._projects: dict[str, Project] = {}
         self._persist_path = persist_path
         self._store = (
-            SQLiteNamespaceStore(self._persist_path)
-            if self._persist_path is not None
-            else None
+            SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
         )
         if persist_path and persist_path.exists():
             self._load()
@@ -167,6 +167,7 @@ class ProjectRegistry:
     def add_git_repo(self, url: str, clone_to: str | None = None) -> Project:
         """Dodaj projekt z git repo. Klonuj jeśli clone_to podane."""
         import re
+
         # Wyciągnij nazwę z URL
         name = re.sub(r"\.git$", "", url.rsplit("/", 1)[-1])
         name = re.sub(r"[^a-zA-Z0-9_-]", "", name)
@@ -179,11 +180,14 @@ class ProjectRegistry:
 
         if clone_to:
             import subprocess
+
             target = Path(clone_to).expanduser() / name
             if not target.exists():
                 subprocess.run(
                     ["git", "clone", url, str(target)],
-                    check=True, capture_output=True, timeout=120,
+                    check=True,
+                    capture_output=True,
+                    timeout=120,
                 )
             project.local_path = str(target)
             project = self._enrich_local(project)
@@ -194,8 +198,12 @@ class ProjectRegistry:
 
     @log_call(level="info")
     def add_ssh_project(
-        self, host: str, path: str, user: str = "root",
-        ssh_key: str | None = None, name: str | None = None,
+        self,
+        host: str,
+        path: str,
+        user: str = "root",
+        ssh_key: str | None = None,
+        name: str | None = None,
     ) -> Project:
         """Dodaj zdalny projekt po SSH."""
         if not name:

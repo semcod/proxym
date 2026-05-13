@@ -10,7 +10,6 @@ import pytest
 
 from proxym.dashboard import users as users_module
 
-
 EMPTY_TREE_SHA = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"
 
 
@@ -22,7 +21,7 @@ def _reset_user_manager():
 
 
 def _write_loose_git_object(git_dir: Path, obj_type: str, body: bytes) -> str:
-    raw = f"{obj_type} {len(body)}".encode("utf-8") + b"\0" + body
+    raw = f"{obj_type} {len(body)}".encode() + b"\0" + body
     sha = hashlib.sha1(raw).hexdigest()
     obj_path = git_dir / "objects" / sha[:2] / sha[2:]
     obj_path.parent.mkdir(parents=True, exist_ok=True)
@@ -54,7 +53,9 @@ def _write_commit(
 
 
 class TestGitFallbackSync:
-    def test_discovers_users_from_loose_commit_objects_without_git_binary(self, tmp_path, monkeypatch):
+    def test_discovers_users_from_loose_commit_objects_without_git_binary(
+        self, tmp_path, monkeypatch
+    ):
         repo_root = tmp_path / "repo"
         git_dir = repo_root / ".git"
         (git_dir / "refs" / "heads").mkdir(parents=True)

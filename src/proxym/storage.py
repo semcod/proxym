@@ -6,8 +6,9 @@ import os
 import sqlite3
 import threading
 import time
+from collections.abc import Generator
 from pathlib import Path
-from typing import Any, Generator
+from typing import Any
 
 import structlog
 

@@ -4,6 +4,7 @@ Aider connects to LLMs via the LiteLLM proxy using the OpenAI-compatible API.
 Environment variables OPENAI_API_BASE and OPENAI_API_KEY are injected
 automatically so aider routes all requests through the proxy.
 """
+
 from __future__ import annotations
 
 from proxym.tools.adapters._base import BaseAdapter

@@ -96,7 +96,7 @@ class _ConfigMixin:
         Returns:
             Sekcja cloud_init z profilu lub pusty słownik
         """
-        from proxym.virt.profiles import load_profile_yaml, get_builtin_profile
+        from proxym.virt.profiles import get_builtin_profile, load_profile_yaml
 
         # Najpierw szukaj w profiles_dir
         profile_path = self.profiles_dir / f"{tool}.clonebox.yaml"

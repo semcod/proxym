@@ -2,8 +2,8 @@
 
 import pytest
 
-from proxym.dashboard.tickets import Ticket, TicketType, TicketPriority, TicketStatus
-from proxym.tools import ToolDefinition, ToolCategory, ToolCapability
+from proxym.dashboard.tickets import Ticket, TicketPriority, TicketType
+from proxym.tools import ToolCapability, ToolCategory, ToolDefinition
 from proxym.tools.prompt_builder import build_prompt, build_prompt_dict
 
 

@@ -21,10 +21,10 @@ from types import SimpleNamespace
 
 import click
 
-from proxym.config import get_settings
 from proxym.cli import chat as chat_cli
 from proxym.cli import system as system_cli
 from proxym.cli._client import print_json_if_yaml
+from proxym.config import get_settings
 
 
 def _make_args(ctx: click.Context, **kwargs) -> SimpleNamespace:
@@ -37,7 +37,9 @@ def _make_args(ctx: click.Context, **kwargs) -> SimpleNamespace:
 @click.group(invoke_without_command=True)
 @click.option("--proxy", default=None, help="Proxy URL")
 @click.option("--key", default=None, help="API key")
-@click.option("--format", "fmt", default="table", type=click.Choice(["table", "yaml"]), help="Output format")
+@click.option(
+    "--format", "fmt", default="table", type=click.Choice(["table", "yaml"]), help="Output format"
+)
 @click.pass_context
 def cli(ctx: click.Context, proxy: str | None, key: str | None, fmt: str):
     """Proxym — intelligent AI proxy with VM isolation."""
@@ -52,6 +54,7 @@ def cli(ctx: click.Context, proxy: str | None, key: str | None, fmt: str):
 
 
 # ── Top-level commands ────────────────────────────────────────
+
 
 @cli.command(name="serve")
 @click.option("--host", default=None, help="Bind host")
@@ -86,11 +89,18 @@ def models(ctx: click.Context, fmt: str):
 @click.option("--voice", is_flag=True, help="Use microphone input (Whisper STT)")
 @click.option("--tts", is_flag=True, help="Enable text-to-speech responses")
 @click.option("--cli-mode", "cli_mode", is_flag=True, help="Generate CLI commands from NLP prompt")
-@click.option("--execute", "execute", is_flag=True, help="Execute generated CLI commands (use with --cli-mode)")
+@click.option(
+    "--execute",
+    "execute",
+    is_flag=True,
+    help="Execute generated CLI commands (use with --cli-mode)",
+)
 @click.pass_context
-def chat(ctx: click.Context, prompt: str | None, voice: bool, tts: bool, cli_mode: bool, execute: bool):
+def chat(
+    ctx: click.Context, prompt: str | None, voice: bool, tts: bool, cli_mode: bool, execute: bool
+):
     """Interactive chat or generate CLI commands from NLP prompt.
-    
+
     Usage:
         proxym chat                              # Interactive mode
         proxym chat "show my VMs"               # One-shot question
@@ -107,6 +117,7 @@ def chat(ctx: click.Context, prompt: str | None, voice: bool, tts: bool, cli_mod
 def logs_cmd(ctx: click.Context, lines: int, level: str | None):
     """Show proxy logs."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     params: dict = {"lines": lines}
@@ -128,6 +139,7 @@ def logs_cmd(ctx: click.Context, lines: int, level: str | None):
 def providers_cmd(ctx: click.Context):
     """List configured providers and their status."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.get("/dashboard/providers")
@@ -144,6 +156,7 @@ def providers_cmd(ctx: click.Context):
 def routing_test_cmd(ctx: click.Context):
     """Dry-run routing test — check which model would be selected."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.get("/api/v1/routing/test")
@@ -155,7 +168,9 @@ def routing_test_cmd(ctx: click.Context):
     for alias, info in data.get("routing", {}).items():
         st = info.get("status", "?")
         icon = "\033[32m\u2713\033[0m" if st == "ok" else "\033[31m\u2717\033[0m"
-        click.echo(f"  {icon}  {alias:<12s} -> {info.get('model', '?'):<35s}  [{info.get('provider', '?')}]")
+        click.echo(
+            f"  {icon}  {alias:<12s} -> {info.get('model', '?'):<35s}  [{info.get('provider', '?')}]"
+        )
     click.echo()
 
 
@@ -163,7 +178,8 @@ def routing_test_cmd(ctx: click.Context):
 @click.pass_context
 def projects_cmd(ctx: click.Context):
     """List available projects (shortcut for 'project list')."""
-    from proxym.cli._client import make_client, print_table
+    from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     with make_client(args.proxy, args.key) as c:
         r = c.get("/dashboard/projects")
@@ -176,7 +192,12 @@ def projects_cmd(ctx: click.Context):
         click.echo("  No projects found.\n")
         return
     for p in projects:
-        icon = {"local": "\U0001f4c1", "git": "\U0001f517", "ssh": "\U0001f5a5", "ftp": "\U0001f4e1"}.get(p.get("source_type"), "\U0001f4c1")
+        icon = {
+            "local": "\U0001f4c1",
+            "git": "\U0001f517",
+            "ssh": "\U0001f5a5",
+            "ftp": "\U0001f4e1",
+        }.get(p.get("source_type"), "\U0001f4c1")
         stack = ", ".join(p.get("stack", []))
         tool = f"  tool={p['default_tool']}" if p.get("default_tool") else ""
         click.echo(f"  {icon} {p['name']:<20s} {p.get('source_type', 'local'):<6s} {stack}{tool}")
@@ -184,21 +205,24 @@ def projects_cmd(ctx: click.Context):
 
 # ── Register group commands from _groups/ ─────────────────────
 
-from proxym.cli._groups.accounts_ctl import accounts       # noqa: E402
-from proxym.cli._groups.vms_ctl import vm                  # noqa: E402
-from proxym.cli._groups.browser_ctl import browser         # noqa: E402
-from proxym.cli._groups.vscode_ctl import vscode           # noqa: E402
-from proxym.cli._groups.tickets_ctl import ticket, sprint  # noqa: E402
-from proxym.cli._groups.projects_ctl import project        # noqa: E402
-from proxym.cli._groups.diagnostics_ctl import tests, diagnose  # noqa: E402
-from proxym.cli._groups.context_ctl import context         # noqa: E402
-from proxym.cli._groups.observability_ctl import obs       # noqa: E402
-from proxym.cli._groups.tools_ctl import tools             # noqa: E402
-from proxym.cli._groups.keys_ctl import keys               # noqa: E402
-from proxym.cli._groups.do_ctl import do_cmd               # noqa: E402
-from proxym.cli._groups.multi_ctl import compare_cmd, batch_cmd  # noqa: E402
-from proxym.cli._groups.diagnostics_ctl import doctor_cmd  # noqa: E402
+from proxym.cli._groups.accounts_ctl import accounts  # noqa: E402
+from proxym.cli._groups.browser_ctl import browser  # noqa: E402
+from proxym.cli._groups.context_ctl import context  # noqa: E402
+from proxym.cli._groups.diagnostics_ctl import (  # noqa: E402
+    diagnose,
+    doctor_cmd,  # noqa: E402
+    tests,
+)
+from proxym.cli._groups.do_ctl import do_cmd  # noqa: E402
+from proxym.cli._groups.keys_ctl import keys  # noqa: E402
+from proxym.cli._groups.multi_ctl import batch_cmd, compare_cmd  # noqa: E402
+from proxym.cli._groups.observability_ctl import obs  # noqa: E402
 from proxym.cli._groups.planfile_ctl import planfile_group  # noqa: E402
+from proxym.cli._groups.projects_ctl import project  # noqa: E402
+from proxym.cli._groups.tickets_ctl import sprint, ticket  # noqa: E402
+from proxym.cli._groups.tools_ctl import tools  # noqa: E402
+from proxym.cli._groups.vms_ctl import vm  # noqa: E402
+from proxym.cli._groups.vscode_ctl import vscode  # noqa: E402
 
 cli.add_command(accounts)
 cli.add_command(vm)
@@ -222,6 +246,7 @@ cli.add_command(planfile_group)
 
 # ── Convenience aliases ──────────────────────────────────────
 
+
 @cli.command("run")
 @click.argument("task")
 @click.option("--on", "project_name", default=None, help="Project name or id")
@@ -233,7 +258,9 @@ cli.add_command(planfile_group)
 @click.option("--type", "task_type", default=None, help="Task type")
 @click.option("-p", "--priority", default=None, help="Priority")
 @click.pass_context
-def run_cmd(ctx, task, project_name, tool_name, model_name, timeout, no_wait, stream, task_type, priority):
+def run_cmd(
+    ctx, task, project_name, tool_name, model_name, timeout, no_wait, stream, task_type, priority
+):
     """All-in-one: create ticket → dispatch → wait → analyze.
 
     \b
@@ -242,9 +269,19 @@ def run_cmd(ctx, task, project_name, tool_name, model_name, timeout, no_wait, st
       proxym run "add tests" --on my-project --with claude-code --model balanced
       proxym run "refactor views.py" --on my-project --stream
     """
-    ctx.invoke(do_cmd, task=task, project_name=project_name, tool_name=tool_name,
-               model_name=model_name, timeout=timeout, no_wait=no_wait,
-               stream=stream, task_type=task_type, priority=priority, analyze=True)
+    ctx.invoke(
+        do_cmd,
+        task=task,
+        project_name=project_name,
+        tool_name=tool_name,
+        model_name=model_name,
+        timeout=timeout,
+        no_wait=no_wait,
+        stream=stream,
+        task_type=task_type,
+        priority=priority,
+        analyze=True,
+    )
 
 
 @cli.command("dispatch")
@@ -264,6 +301,7 @@ def dispatch_shortcut(ctx, ticket_id, tool, model, mode, dry_run):
       proxym dispatch TKT-XXX --tool claude-code
     """
     from proxym.cli._groups.tools_ctl import tools_dispatch
+
     ctx.invoke(tools_dispatch, ticket=ticket_id, tool=tool, model=model, mode=mode, dry_run=dry_run)
 
 
@@ -282,8 +320,13 @@ def fix_cmd(ctx, description, project_name):
 @click.pass_context
 def refactor_cmd(ctx, description, project_name):
     """Shortcut: refactor code.  = proxym do "..." --type refactor --with claude-code"""
-    ctx.invoke(do_cmd, task=description, project_name=project_name,
-               task_type="refactor", tool_name="claude-code")
+    ctx.invoke(
+        do_cmd,
+        task=description,
+        project_name=project_name,
+        task_type="refactor",
+        tool_name="claude-code",
+    )
 
 
 @cli.command("retry")
@@ -303,6 +346,7 @@ def retry_cmd(ctx, ticket_id, tool, model, wait):
     """
     from proxym.cli._client import make_client
     from proxym.cli._groups.do_ctl import _follow_job
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
 
@@ -365,6 +409,7 @@ def autofix_cmd(ctx, ticket_id, tool, wait):
     """
     from proxym.cli._client import make_client
     from proxym.cli._groups.do_ctl import _follow_job
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
 
@@ -444,22 +489,29 @@ def autofix_cmd(ctx, ticket_id, tool, wait):
 def queue_shortcut(ctx):
     """Shortcut: show task queue.  = proxym tools queue"""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     c = make_client(args.proxy, args.key)
     r = c.get("/dashboard/tools/queue")
     data = r.json()
     if print_json_if_yaml(args, data):
         return
-    click.echo(f"\n  Queue: {data.get('queue_size', 0)} pending  |  "
-               f"Total: {data.get('total_jobs', 0)}  |  "
-               f"{'● Running' if data.get('running') else '○ Stopped'}")
+    click.echo(
+        f"\n  Queue: {data.get('queue_size', 0)} pending  |  "
+        f"Total: {data.get('total_jobs', 0)}  |  "
+        f"{'● Running' if data.get('running') else '○ Stopped'}"
+    )
     by = data.get("by_status", {})
     if by:
         parts = [f"{k}: {v}" for k, v in by.items()]
         click.echo(f"  Status: {', '.join(parts)}")
     for j in (data.get("recent_jobs") or [])[:5]:
-        icon = {"done": "✅", "failed": "❌", "running": "⏳", "queued": "○"}.get(j.get("status"), "?")
-        click.echo(f"  {icon} {j.get('id','?'):8s}  {j.get('tool','?'):12s}  {j.get('status','?')}")
+        icon = {"done": "✅", "failed": "❌", "running": "⏳", "queued": "○"}.get(
+            j.get("status"), "?"
+        )
+        click.echo(
+            f"  {icon} {j.get('id', '?'):8s}  {j.get('tool', '?'):12s}  {j.get('status', '?')}"
+        )
     click.echo()
 
 
@@ -469,6 +521,7 @@ def queue_shortcut(ctx):
 def web_cmd(ctx, tab):
     """Open dashboard in browser.  proxym web [home|projects|tasks|system|voice]"""
     import webbrowser
+
     args = _make_args(ctx)
     url = f"{args.proxy}/dashboard-ui"
     if tab:
@@ -492,6 +545,7 @@ def log_shortcut(ctx, lines):
 def jobs_shortcut(ctx, status, limit):
     """Shortcut: list jobs.  = proxym tools jobs"""
     from proxym.cli._groups.tools_ctl import tools_jobs
+
     ctx.invoke(tools_jobs, status=status, limit=limit)
 
 
@@ -501,6 +555,7 @@ def jobs_shortcut(ctx, status, limit):
 def board_shortcut(ctx, sprint):
     """Shortcut: show kanban board.  = proxym ticket board"""
     from proxym.cli._groups.tickets_ctl import ticket_board
+
     ctx.invoke(ticket_board, sprint=sprint)
 
 
@@ -510,6 +565,7 @@ def board_shortcut(ctx, sprint):
 def analyze_shortcut(ctx, ticket_id):
     """Shortcut: analyze ticket completion.  = proxym ticket analyze"""
     from proxym.cli.tickets import cmd_ticket_analyze
+
     args = _make_args(ctx, ticket_id=ticket_id)
     cmd_ticket_analyze(args)
 
@@ -527,6 +583,7 @@ def config_set(key: str, value: str):
     """Set a config value.  Example: proxym config set proxy_url http://localhost:4000"""
     import json
     from pathlib import Path
+
     config_path = Path.home() / ".config" / "proxym" / "config.json"
     config_path.parent.mkdir(parents=True, exist_ok=True)
     config: dict = {}
@@ -544,6 +601,7 @@ def config_get(key: str | None):
     """Show config values.  Example: proxym config get proxy_url"""
     import json
     from pathlib import Path
+
     config_path = Path.home() / ".config" / "proxym" / "config.json"
     if not config_path.exists():
         click.echo("  No config file found.")

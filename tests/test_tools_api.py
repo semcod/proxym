@@ -4,14 +4,14 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
-from fastapi.testclient import TestClient
 from fastapi import FastAPI
+from fastapi.testclient import TestClient
 
 from proxym.dashboard._tickets_api import _tickets
 from proxym.dashboard.tickets import Ticket, TicketStatus, ToolAssignment
-from proxym.tools import ToolRegistry, ToolCategory
+from proxym.tools import ToolRegistry
 from proxym.tools.adapters import ToolResult
-from proxym.tools.executor import ToolExecutor, JobStatus, ToolJob
+from proxym.tools.executor import JobStatus, ToolExecutor, ToolJob
 
 
 @pytest.fixture(autouse=True)
@@ -30,6 +30,7 @@ def reset_singletons():
 def client():
     app = FastAPI()
     from proxym.dashboard.tools import router
+
     app.include_router(router, prefix="/dashboard")
     return TestClient(app)
 
@@ -58,6 +59,7 @@ def _make_job(job_id: str, status: str = "queued", project_dir: str = "/projects
 
 
 # ── List tools ────────────────────────────────────────────
+
 
 class TestListTools:
     def test_returns_all_tools(self, client):
@@ -89,6 +91,7 @@ class TestListTools:
 
 # ── Get specific tool ─────────────────────────────────────
 
+
 class TestGetTool:
     def test_get_aider(self, client):
         r = client.get("/dashboard/tools/aider")
@@ -103,6 +106,7 @@ class TestGetTool:
 
 
 # ── Queue endpoints ───────────────────────────────────────
+
 
 class TestQueueEndpoints:
     def test_queue_status_empty(self, client):
@@ -135,7 +139,11 @@ class TestQueueEndpoints:
             stdout="hello\nworld",
             stderr="warning line",
             duration_s=1.5,
-            execution_metadata={"adapter": "shell", "binary": "roo-code", "args": ["roo-code", "prompt"]},
+            execution_metadata={
+                "adapter": "shell",
+                "binary": "roo-code",
+                "args": ["roo-code", "prompt"],
+            },
         )
         executor._jobs[job.id] = job
 
@@ -172,19 +180,26 @@ class TestQueueEndpoints:
 
 # ── Dispatch (requires ticket) ────────────────────────────
 
+
 class TestDispatch:
     def test_dispatch_unknown_tool(self, client):
-        r = client.post("/dashboard/tools/dispatch", json={
-            "ticket_id": "TKT-FAKE",
-            "tool": "nonexistent-xyz",
-        })
+        r = client.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": "TKT-FAKE",
+                "tool": "nonexistent-xyz",
+            },
+        )
         assert r.status_code == 404
 
     def test_dispatch_missing_ticket(self, client):
-        r = client.post("/dashboard/tools/dispatch", json={
-            "ticket_id": "TKT-DOESNOTEXIST",
-            "tool": "aider",
-        })
+        r = client.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": "TKT-DOESNOTEXIST",
+                "tool": "aider",
+            },
+        )
         # The ticket lookup should fail with 404
         assert r.status_code == 404
 
@@ -192,10 +207,13 @@ class TestDispatch:
     def test_dispatch_human_creates_manual_assignment(self, mock_executor_get, client):
         ticket = _tickets().create_ticket(Ticket(title="Manual handoff"))
 
-        r = client.post("/dashboard/tools/dispatch", json={
-            "ticket_id": ticket.id,
-            "tool": "human",
-        })
+        r = client.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": ticket.id,
+                "tool": "human",
+            },
+        )
 
         assert r.status_code == 200
         data = r.json()
@@ -206,7 +224,9 @@ class TestDispatch:
         mock_executor_get.assert_not_called()
 
     @patch("proxym.dashboard.tools._dispatch.get_tool_environment_snapshot", return_value=None)
-    @patch("proxym.dashboard.tools._dispatch._default_project_dir", return_value="/projects/proj-123")
+    @patch(
+        "proxym.dashboard.tools._dispatch._default_project_dir", return_value="/projects/proj-123"
+    )
     @patch("proxym.dashboard.tools._dispatch._get_ticket")
     @patch("proxym.dashboard.tools._dispatch.ToolRegistry.get")
     @patch("proxym.tools.executor.ToolExecutor.get")
@@ -220,12 +240,16 @@ class TestDispatch:
         client,
     ):
         ticket = SimpleNamespace(
-            id="TKT-123", 
+            id="TKT-123",
             project_id="proj-123",
             context_files=[],
             depends_on=[],
         )
-        tool = SimpleNamespace(name="aider", get_instance=lambda name: None, default_model="google/gemini-3-flash-preview")
+        tool = SimpleNamespace(
+            name="aider",
+            get_instance=lambda name: None,
+            default_model="google/gemini-3-flash-preview",
+        )
         mock_get_ticket.return_value = ticket
 
         registry = MagicMock()
@@ -238,10 +262,13 @@ class TestDispatch:
         executor.enqueue.return_value.summary.return_value = {"id": "job-1"}
         mock_executor_get.return_value = executor
 
-        r = client.post("/dashboard/tools/dispatch", json={
-            "ticket_id": "TKT-123",
-            "tool": "aider",
-        })
+        r = client.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": "TKT-123",
+                "tool": "aider",
+            },
+        )
 
         assert r.status_code == 200
         mock_default_project_dir.assert_called_once_with("proj-123")
@@ -270,7 +297,11 @@ class TestTicketAutoDispatch:
         ticket = mgr.create_ticket(Ticket(title="Auto dispatch ticket", project_id="proj-123"))
         mgr.update_ticket(
             ticket.id,
-            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview").model_dump()},
+            {
+                "assigned_tool": ToolAssignment(
+                    tool="aider", agent_mode="code", model="google/gemini-3-flash-preview"
+                ).model_dump()
+            },
         )
 
         tool = SimpleNamespace(name="aider")
@@ -288,7 +319,14 @@ class TestTicketAutoDispatch:
 
         assert r.status_code == 200
         executor.start.assert_called_once()
-        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "google/gemini-3-flash-preview", environment={})
+        executor.enqueue.assert_called_once_with(
+            ticket,
+            tool,
+            "/projects/proj-123",
+            "code",
+            "google/gemini-3-flash-preview",
+            environment={},
+        )
         updated = _tickets().get_ticket(ticket.id)
         assert updated.last_execution is not None
         assert updated.last_execution.job_id == "job-auto-1"
@@ -307,7 +345,11 @@ class TestTicketAutoDispatch:
         dashboard_client,
     ):
         mgr = _tickets()
-        ticket = mgr.create_ticket(Ticket(title="Already in progress", status=TicketStatus.IN_PROGRESS, project_id="proj-123"))
+        ticket = mgr.create_ticket(
+            Ticket(
+                title="Already in progress", status=TicketStatus.IN_PROGRESS, project_id="proj-123"
+            )
+        )
 
         tool = SimpleNamespace(name="aider")
         registry = MagicMock()
@@ -327,7 +369,14 @@ class TestTicketAutoDispatch:
 
         assert r.status_code == 200
         executor.start.assert_called_once()
-        executor.enqueue.assert_called_once_with(ticket, tool, "/projects/proj-123", "code", "google/gemini-3-flash-preview", environment={})
+        executor.enqueue.assert_called_once_with(
+            ticket,
+            tool,
+            "/projects/proj-123",
+            "code",
+            "google/gemini-3-flash-preview",
+            environment={},
+        )
         updated = _tickets().get_ticket(ticket.id)
         assert updated.last_execution is not None
         assert updated.last_execution.job_id == "job-auto-2"
@@ -346,10 +395,16 @@ class TestTicketAutoDispatch:
         dashboard_client,
     ):
         mgr = _tickets()
-        ticket = mgr.create_ticket(Ticket(title="Busy ticket", status=TicketStatus.TODO, project_id="proj-123"))
+        ticket = mgr.create_ticket(
+            Ticket(title="Busy ticket", status=TicketStatus.TODO, project_id="proj-123")
+        )
         mgr.update_ticket(
             ticket.id,
-            {"assigned_tool": ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview").model_dump()},
+            {
+                "assigned_tool": ToolAssignment(
+                    tool="aider", agent_mode="code", model="google/gemini-3-flash-preview"
+                ).model_dump()
+            },
         )
 
         tool = SimpleNamespace(name="aider")
@@ -373,13 +428,16 @@ class TestTicketAutoDispatch:
         assert updated.last_execution is None
 
 
-
 # ── Prompt preview (requires ticket) ─────────────────────
+
 
 class TestPromptPreview:
     def test_preview_unknown_tool(self, client):
-        r = client.post("/dashboard/tools/prompt/preview", json={
-            "ticket_id": "TKT-1",
-            "tool": "nonexistent-xyz",
-        })
+        r = client.post(
+            "/dashboard/tools/prompt/preview",
+            json={
+                "ticket_id": "TKT-1",
+                "tool": "nonexistent-xyz",
+            },
+        )
         assert r.status_code == 404

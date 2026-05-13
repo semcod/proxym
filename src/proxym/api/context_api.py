@@ -3,15 +3,14 @@
 import structlog
 from fastapi import APIRouter, HTTPException, Request
 
-from proxym.cache import DeltaBuffer
-from proxym.context import detect_project
-
 from proxym.api._state import (
     get_delta_buffer,
     get_mcp_router,
     get_session_store,
     set_context_payload,
 )
+from proxym.cache import DeltaBuffer
+from proxym.context import detect_project
 
 logger = structlog.get_logger()
 
@@ -90,15 +89,17 @@ async def list_sessions():
         if isinstance(s, dict):
             sessions.append(s)
             continue
-        sessions.append({
-            "id": getattr(s, "id", getattr(s, "session_id", "")),
-            "session_id": getattr(s, "session_id", getattr(s, "id", "")),
-            "project_id": getattr(s, "project_id", ""),
-            "age_seconds": round(getattr(s, "age_seconds", 0), 1),
-            "idle_seconds": round(getattr(s, "idle_seconds", 0), 1),
-            "history_length": len(getattr(s, "compressed_history", getattr(s, "history", []))),
-            "active_files": getattr(s, "active_files", []),
-        })
+        sessions.append(
+            {
+                "id": getattr(s, "id", getattr(s, "session_id", "")),
+                "session_id": getattr(s, "session_id", getattr(s, "id", "")),
+                "project_id": getattr(s, "project_id", ""),
+                "age_seconds": round(getattr(s, "age_seconds", 0), 1),
+                "idle_seconds": round(getattr(s, "idle_seconds", 0), 1),
+                "history_length": len(getattr(s, "compressed_history", getattr(s, "history", []))),
+                "active_files": getattr(s, "active_files", []),
+            }
+        )
     return {"sessions": sessions}
 
 
@@ -108,10 +109,7 @@ async def list_mcp_servers():
     registry = get_mcp_registry()
     if isinstance(registry, dict):
         return {
-            "servers": [
-                {"name": name, **data}
-                for name, data in registry.items()
-            ],
+            "servers": [{"name": name, **data} for name, data in registry.items()],
         }
     servers = registry.list_servers(enabled_only=False)
     return {

@@ -12,6 +12,7 @@ logger = structlog.get_logger()
 
 class MCPTransport(str, Enum):
     """Transport protocol for MCP communication."""
+
     HTTP = "http"
     STDIO = "stdio"
     SSE = "sse"
@@ -61,8 +62,12 @@ class MCPRegistry:
     def register(self, spec: MCPServerSpec) -> None:
         """Register an MCP server."""
         self._servers[spec.name] = spec
-        logger.info("mcp_server_registered", name=spec.name,
-                     tools=spec.tools, transport=spec.transport.value)
+        logger.info(
+            "mcp_server_registered",
+            name=spec.name,
+            tools=spec.tools,
+            transport=spec.transport.value,
+        )
 
     def unregister(self, name: str) -> bool:
         """Unregister an MCP server by name."""
@@ -89,8 +94,7 @@ class MCPRegistry:
     def servers_for_tool(self, tool_name: str) -> list[MCPServerSpec]:
         """Find servers that provide a specific tool."""
         return sorted(
-            [s for s in self._servers.values()
-             if s.enabled and tool_name in s.tools],
+            [s for s in self._servers.values() if s.enabled and tool_name in s.tools],
             key=lambda s: s.priority,
         )
 

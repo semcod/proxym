@@ -6,22 +6,23 @@ Each adapter knows how to:
   3. Stream/capture output
   4. Report completion status
 """
+
 from __future__ import annotations
 
 from proxym.tools import ToolDefinition, ToolRegistry
-from proxym.tools.adapters._result import ToolResult
-from proxym.tools.adapters._base import BaseAdapter
 from proxym.tools.adapters._aider import AiderAdapter
+from proxym.tools.adapters._base import BaseAdapter
 from proxym.tools.adapters._claude_code import ClaudeCodeAdapter
 from proxym.tools.adapters._codex import CodexAdapter
 from proxym.tools.adapters._goose import GooseAdapter
+from proxym.tools.adapters._human import HumanAdapter
 from proxym.tools.adapters._interpreter import InterpreterAdapter
 from proxym.tools.adapters._llm_cli import LLMCliAdapter
-from proxym.tools.adapters._plandex import PlandexAdapter
-from proxym.tools.adapters._vscode import VSCodeAdapter
-from proxym.tools.adapters._shell import ShellAdapter
-from proxym.tools.adapters._human import HumanAdapter
 from proxym.tools.adapters._llm_fallback import _llm_fallback_execute
+from proxym.tools.adapters._plandex import PlandexAdapter
+from proxym.tools.adapters._result import ToolResult
+from proxym.tools.adapters._shell import ShellAdapter
+from proxym.tools.adapters._vscode import VSCodeAdapter
 
 # ── Adapter registry ─────────────────────────────────────
 

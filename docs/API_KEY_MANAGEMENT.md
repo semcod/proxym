@@ -2,26 +2,9 @@
 
 Proxym requires a local API key for dashboard features like Server-Sent Events (SSE) that provide real-time updates.
 
-## Quick Start
-
-```bash
-# Initialize development environment (ensures valid local key)
-make init
-# or
-proxym keys init
-
-# Or just ensure a valid key exists
-make key-ensure
-# or
-proxym keys ensure
-
-# Generate a new local key
-make key-generate
 # or
 proxym keys generate
 
-# Show current key
-make key-show
 # or
 proxym keys show
 ```
@@ -53,9 +36,6 @@ All key management is now available through the `proxym keys` command group:
 - `proxym keys show` - Show the current API key from .env
 - `proxym keys init` - Initialize development environment with valid key
 
-### Command Options
-
-```bash
 # Generate with custom .env file
 proxym keys generate --env-file /path/to/.env
 

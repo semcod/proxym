@@ -1,18 +1,15 @@
 """Tests for ToolExecutor — async job queue and dispatch."""
 
-import asyncio
-from unittest.mock import patch
-
 import pytest
 
 from proxym.dashboard._tickets_api import _tickets
-from proxym.dashboard.tickets import Ticket, TicketStatus, TicketType, TicketPriority
-from proxym.tools import ToolDefinition, ToolCategory, ToolCapability
-from proxym.tools.adapters import ToolResult, BaseAdapter, register_adapter, _ADAPTER_MAP
-from proxym.tools.executor import ToolExecutor, ToolJob, JobStatus
-
+from proxym.dashboard.tickets import Ticket, TicketPriority, TicketStatus, TicketType
+from proxym.tools import ToolCapability, ToolCategory, ToolDefinition
+from proxym.tools.adapters import _ADAPTER_MAP, BaseAdapter, ToolResult, register_adapter
+from proxym.tools.executor import JobStatus, ToolExecutor, ToolJob
 
 # ── Fake adapter for testing ─────────────────────────────
+
 
 class FakeAdapter(BaseAdapter):
     """Adapter that returns instantly without running a real process."""
@@ -20,8 +17,9 @@ class FakeAdapter(BaseAdapter):
     def build_args(self, prompt, project_dir, mode="", model="", files=None):
         return ["echo", "fake"]
 
-    async def run(self, prompt, project_dir, ticket_id="", mode="", model="",
-                  files=None, timeout=300):
+    async def run(
+        self, prompt, project_dir, ticket_id="", mode="", model="", files=None, timeout=300
+    ):
         return ToolResult(
             tool=self.tool.name,
             ticket_id=ticket_id,
@@ -37,8 +35,9 @@ class FakeFailAdapter(BaseAdapter):
     def build_args(self, prompt, project_dir, mode="", model="", files=None):
         return ["false"]
 
-    async def run(self, prompt, project_dir, ticket_id="", mode="", model="",
-                  files=None, timeout=300):
+    async def run(
+        self, prompt, project_dir, ticket_id="", mode="", model="", files=None, timeout=300
+    ):
         return ToolResult(
             tool=self.tool.name,
             ticket_id=ticket_id,
@@ -51,6 +50,7 @@ class FakeFailAdapter(BaseAdapter):
 @pytest.fixture
 def fake_tool():
     from proxym.tools import ToolRegistry
+
     ToolRegistry._instance = None
     reg = ToolRegistry.get()
     tool = ToolDefinition(
@@ -72,6 +72,7 @@ def fake_tool():
 @pytest.fixture
 def fail_tool():
     from proxym.tools import ToolRegistry
+
     ToolRegistry._instance = None
     reg = ToolRegistry.get()
     tool = ToolDefinition(
@@ -102,6 +103,7 @@ def sample_ticket():
 @pytest.fixture
 def executor():
     from proxym.storage import DEFAULT_SQLITE_PATH, SQLiteNamespaceStore
+
     # Clear persistent jobs before creating executor
     try:
         store = SQLiteNamespaceStore(DEFAULT_SQLITE_PATH)
@@ -224,6 +226,7 @@ class TestToolExecutor:
     async def test_execute_job_no_adapter(self, executor, sample_ticket):
         tool = ToolDefinition(name="no-adapter", category=ToolCategory.CUSTOM)
         from proxym.tools import ToolRegistry
+
         ToolRegistry.get().register(tool)
         job = executor.enqueue(sample_ticket, tool, "/tmp")
         await executor._execute_job(job)

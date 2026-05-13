@@ -14,13 +14,16 @@ router = APIRouter(tags=["tools"])
 
 class ToolProviderRequest(BaseModel):
     tool: str = Field(..., description="Tool name")
-    provider: str = Field(..., description="Provider name (openrouter, anthropic, openai, ollama, ...)")
+    provider: str = Field(
+        ..., description="Provider name (openrouter, anthropic, openai, ollama, ...)"
+    )
 
 
 @router.post("/provider")
 async def set_tool_provider(req: ToolProviderRequest) -> dict[str, Any]:
     """Assign an LLM provider to a specific tool."""
     from proxym.config import get_settings
+
     settings = get_settings()
 
     tool = ToolRegistry.get().get_tool(req.tool)
@@ -29,9 +32,10 @@ async def set_tool_provider(req: ToolProviderRequest) -> dict[str, Any]:
 
     configured = settings.available_providers()
     if req.provider not in configured and req.provider != "openrouter":
-        raise HTTPException(400,
-            f"Provider '{req.provider}' not configured. "
-            f"Available: {', '.join(configured.keys())}")
+        raise HTTPException(
+            400,
+            f"Provider '{req.provider}' not configured. Available: {', '.join(configured.keys())}",
+        )
 
     settings.tool_providers[req.tool] = req.provider
     logger.info("tool_provider_set", tool=req.tool, provider=req.provider)
@@ -47,6 +51,7 @@ async def set_tool_provider(req: ToolProviderRequest) -> dict[str, Any]:
 async def get_tool_providers() -> dict[str, Any]:
     """Get current tool → provider mappings."""
     from proxym.config import get_settings
+
     settings = get_settings()
     configured = settings.available_providers()
     return {

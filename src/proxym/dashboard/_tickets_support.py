@@ -7,8 +7,8 @@ from typing import Any
 
 import structlog
 
-from proxym.dashboard.tools._helpers import _job_snapshot
 from proxym.dashboard.tickets import JobExecution, Ticket, TicketManager, TicketStatus
+from proxym.dashboard.tools._helpers import _job_snapshot
 
 logger = structlog.get_logger()
 
@@ -65,7 +65,9 @@ def build_job_execution(job: Any, environment_snapshot: dict[str, object] | None
     )
 
 
-def build_ticket_detail(ticket_store: TicketManager, ticket: Ticket, tool_executor_get: Callable[[], ToolExecutor]) -> dict[str, Any]:
+def build_ticket_detail(
+    ticket_store: TicketManager, ticket: Ticket, tool_executor_get: Callable[[], ToolExecutor]
+) -> dict[str, Any]:
     result = ticket_store.ticket_detail(ticket)
     result["job_history"] = [
         _job_snapshot(job) for job in tool_executor_get().get_jobs_for_ticket(ticket.id)
@@ -96,6 +98,7 @@ def build_ticket_export_rows(
 
 def _ticket_has_active_job(ticket_id: str, tool_executor_get: Callable[[], Any]) -> bool:
     from proxym.tools.executor import JobStatus
+
     active_statuses = {JobStatus.QUEUED, JobStatus.RUNNING}
     return any(
         job.status in active_statuses for job in tool_executor_get().get_jobs_for_ticket(ticket_id)
@@ -115,7 +118,6 @@ async def enqueue_ticket_job(
     get_tool_environment_snapshot: Callable[[str], dict[str, object] | None],
     default_project_dir: Callable[[str | None], str],
 ) -> tuple[Any, JobExecution]:
-    from proxym.tools.executor import ToolExecutor
     environment_snapshot = _prepare_environment_snapshot(
         tool_def,
         instance,
@@ -152,17 +154,33 @@ async def maybe_auto_dispatch_ticket(
     get_tool_environment_snapshot: Callable[[str], dict[str, object] | None],
     default_project_dir: Callable[[str | None], str],
 ) -> bool:
-    from proxym.tools.executor import ToolExecutor
     ticket = ticket_store.get_ticket(ticket_id)
-    logger.info("auto_dispatch_check", ticket_id=ticket_id, ticket_exists=ticket is not None, status=ticket.status.value if ticket else None)
+    logger.info(
+        "auto_dispatch_check",
+        ticket_id=ticket_id,
+        ticket_exists=ticket is not None,
+        status=ticket.status.value if ticket else None,
+    )
     if not ticket or ticket.status != TicketStatus.IN_PROGRESS:
-        logger.warning("auto_dispatch_failed_status", ticket_id=ticket_id, status=ticket.status.value if ticket else None)
+        logger.warning(
+            "auto_dispatch_failed_status",
+            ticket_id=ticket_id,
+            status=ticket.status.value if ticket else None,
+        )
         return False
 
     assignment = ticket.assigned_tool
-    logger.info("auto_dispatch_assignment", ticket_id=ticket_id, assignment=assignment.tool if assignment else None)
+    logger.info(
+        "auto_dispatch_assignment",
+        ticket_id=ticket_id,
+        assignment=assignment.tool if assignment else None,
+    )
     if not assignment or assignment.tool == "human":
-        logger.warning("auto_dispatch_failed_assignment", ticket_id=ticket_id, has_assignment=assignment is not None)
+        logger.warning(
+            "auto_dispatch_failed_assignment",
+            ticket_id=ticket_id,
+            has_assignment=assignment is not None,
+        )
         return False
 
     has_active = _ticket_has_active_job(ticket_id, tool_executor_get)

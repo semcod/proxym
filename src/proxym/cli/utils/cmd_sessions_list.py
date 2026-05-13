@@ -3,7 +3,9 @@
 from proxym.cli._client import make_client, print_json_if_yaml, print_table
 
 
-def cmd_list_items(args, endpoint: str, item_name: str, columns: list[str], widths: list[int], empty_message: str):
+def cmd_list_items(
+    args, endpoint: str, item_name: str, columns: list[str], widths: list[int], empty_message: str
+):
     """Generic command to list items from an API endpoint."""
     with make_client() as c:
         r = c.get(endpoint)
@@ -30,7 +32,7 @@ def cmd_sessions_list(args):
         "sessions",
         ["id", "project_id", "age_seconds", "idle_seconds", "history_length"],
         [20, 25, 12, 12, 14],
-        "No active sessions."
+        "No active sessions.",
     )
 
 
@@ -42,5 +44,5 @@ def cmd_mcp_servers(args):
         "servers",
         ["name", "url", "transport", "enabled", "priority"],
         [20, 40, 10, 8, 8],
-        "No MCP servers registered."
+        "No MCP servers registered.",
     )

@@ -1,21 +1,23 @@
 """GUI tests for the Proxym Dashboard."""
 
-import pytest
-import httpx
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch
+
 from fastapi.testclient import TestClient
 
 # Patch settings before importing app
-with patch.dict("os.environ", {
-    "AI_PROXY_MASTER_KEY": "sk-test-e2e",
-    "ANTHROPIC_API_KEY": "sk-ant-test",
-    "OPENAI_API_KEY": "sk-test",
-    "DEEPSEEK_API_KEY": "sk-ds-test",
-    "GOOGLE_AI_KEY": "AI-test",
-    "OPENROUTER_API_KEY": "sk-or-test",
-    "GROQ_API_KEY": "gsk-test",
-    "REDIS_URL": "redis://localhost:6379/0",
-}):
+with patch.dict(
+    "os.environ",
+    {
+        "AI_PROXY_MASTER_KEY": "sk-test-e2e",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "OPENAI_API_KEY": "sk-test",
+        "DEEPSEEK_API_KEY": "sk-ds-test",
+        "GOOGLE_AI_KEY": "AI-test",
+        "OPENROUTER_API_KEY": "sk-or-test",
+        "GROQ_API_KEY": "gsk-test",
+        "REDIS_URL": "redis://localhost:6379/0",
+    },
+):
     from proxym.main import app
 
 
@@ -24,11 +26,14 @@ class TestDashboardGUI:
 
     def setup_method(self, tmp_path_factory=None):
         """Setup test client with isolated storage."""
-        import tempfile, pathlib
-        import proxym.dashboard._shared as dash_shared
+        import pathlib
+        import tempfile
+
         import proxym.dashboard._environments_api as env_api
+        import proxym.dashboard._shared as dash_shared
         from proxym.accounts import AccountManager
         from proxym.virt import VMOrchestrator
+
         td = pathlib.Path(tempfile.mkdtemp())
         mgr = AccountManager(config_path=str(td / "accounts.json"))
         orch = VMOrchestrator(
@@ -45,6 +50,7 @@ class TestDashboardGUI:
 
     def teardown_method(self):
         import proxym.dashboard._environments_api as env_api
+
         env_api._registry = None
         if hasattr(self, "_original_environment_sqlite_path"):
             env_api.DEFAULT_SQLITE_PATH = self._original_environment_sqlite_path
@@ -52,7 +58,7 @@ class TestDashboardGUI:
     def test_dashboard_ui_serves_html(self):
         """Test that dashboard UI serves proper HTML."""
         response = self.client.get("/dashboard-ui")
-        
+
         assert response.status_code == 200
         assert "text/html" in response.headers["content-type"]
         assert "<!DOCTYPE html>" in response.text
@@ -62,7 +68,7 @@ class TestDashboardGUI:
     def test_dashboard_jsx_serves_javascript(self):
         """Test that JSX file serves as JavaScript."""
         response = self.client.get("/proxym-dashboard.jsx")
-        
+
         assert response.status_code == 200
         assert "javascript" in response.headers["content-type"]
         assert "function Dashboard" in response.text
@@ -142,9 +148,9 @@ class TestDashboardGUI:
             "/dashboard/system",
             "/dashboard/accounts",
             "/dashboard/costs",
-            "/dashboard/vms"
+            "/dashboard/vms",
         ]
-        
+
         for endpoint in endpoints:
             response = self.client.get(endpoint)
             assert response.status_code == 200, f"Endpoint {endpoint} should be accessible"
@@ -154,17 +160,17 @@ class TestDashboardGUI:
         """Test system status response structure."""
         response = self.client.get("/dashboard/system")
         data = response.json()
-        
+
         required_keys = ["accounts", "vms", "libvirt"]
         for key in required_keys:
             assert key in data, f"Missing key: {key}"
-        
+
         # Check accounts structure
         accounts = data["accounts"]
         account_keys = ["daily_total_usd", "monthly_total_usd", "total_requests", "accounts_count"]
         for key in account_keys:
             assert key in accounts, f"Missing account key: {key}"
-        
+
         # Check VMs structure
         vms = data["vms"]
         vm_keys = ["total", "running"]
@@ -175,14 +181,14 @@ class TestDashboardGUI:
         """Test accounts endpoint when no accounts configured."""
         response = self.client.get("/dashboard/accounts")
         data = response.json()
-        
+
         assert data == {"accounts": []}
 
     def test_dashboard_costs_initial_state(self):
         """Test costs endpoint initial state."""
         response = self.client.get("/dashboard/costs")
         data = response.json()
-        
+
         assert data["daily_total_usd"] == 0
         assert data["monthly_total_usd"] == 0
         assert data["total_requests"] == 0
@@ -199,20 +205,26 @@ class TestDashboardGUI:
 
     def test_dashboard_environment_assignment_records_instance(self):
         """Test assigning a tool to an environment also stores the selected instance."""
-        created = self.client.post("/dashboard/environments", json={
-            "name": "Local dev",
-            "kind": "local_path",
-            "path": "/tmp/project",
-            "active": True,
-        })
+        created = self.client.post(
+            "/dashboard/environments",
+            json={
+                "name": "Local dev",
+                "kind": "local_path",
+                "path": "/tmp/project",
+                "active": True,
+            },
+        )
         assert created.status_code == 200
         environment = created.json()
 
-        assign = self.client.post("/dashboard/environments/assign", json={
-            "tool": "roo-code",
-            "environment_id": environment["id"],
-            "instance_name": "docker",
-        })
+        assign = self.client.post(
+            "/dashboard/environments/assign",
+            json={
+                "tool": "roo-code",
+                "environment_id": environment["id"],
+                "instance_name": "docker",
+            },
+        )
         assert assign.status_code == 200
         assign_data = assign.json()
         assert assign_data["environment_id"] == environment["id"]
@@ -240,7 +252,9 @@ class TestDashboardGUI:
         assert "revision" in data
         assert "event_count" in data
 
-        toggle = self.client.post("/dashboard/setup/steps/requirements/toggle", json={"completed": True})
+        toggle = self.client.post(
+            "/dashboard/setup/steps/requirements/toggle", json={"completed": True}
+        )
         assert toggle.status_code == 200
         toggled = toggle.json()
         assert toggled["completed_map"]["requirements"] is True
@@ -258,7 +272,7 @@ class TestDashboardGUI:
         """Test VMs endpoint returns correct structure."""
         response = self.client.get("/dashboard/vms")
         data = response.json()
-        
+
         assert "vms" in data
         assert isinstance(data["vms"], list)
 
@@ -267,7 +281,7 @@ class TestDashboardGUI:
         # panel.jsx uses components; API calls are in api.js
         jsx_response = self.client.get("/proxym-dashboard.jsx")
         assert "useDashboardData" in jsx_response.text
-        
+
         api_response = self.client.get("/dashboard-api.js")
         assert api_response.status_code == 200
         assert "fetch(" in api_response.text
@@ -277,7 +291,7 @@ class TestDashboardGUI:
         """Test that dashboard UI loads React dependencies."""
         response = self.client.get("/dashboard-ui")
         content = response.text
-        
+
         # Check for React CDN links
         assert "unpkg.com/react@18" in content
         assert "unpkg.com/react-dom@18" in content
@@ -288,14 +302,14 @@ class TestDashboardGUI:
         """Test that dashboard UI has root element for React."""
         response = self.client.get("/dashboard-ui")
         content = response.text
-        
+
         assert '<div id="root"></div>' in content
 
     def test_dashboard_ui_script_type_babel(self):
         """Test that JSX script has correct type for Babel transpilation."""
         response = self.client.get("/dashboard-ui")
         content = response.text
-        
+
         assert 'type="text/babel"' in content
         assert 'src="/proxym-dashboard.jsx"' in content
         assert 'src="/dashboard-setup.jsx"' in content
@@ -303,31 +317,33 @@ class TestDashboardGUI:
     def test_dashboard_performance_response_time(self):
         """Test dashboard endpoints response time."""
         import time
-        
+
         endpoints = ["/dashboard/", "/dashboard/system", "/dashboard/accounts"]
-        
+
         for endpoint in endpoints:
             start_time = time.time()
             response = self.client.get(endpoint)
             end_time = time.time()
-            
+
             assert response.status_code == 200
-            assert (end_time - start_time) < 1.0, f"Endpoint {endpoint} too slow: {end_time - start_time:.2f}s"
+            assert (end_time - start_time) < 1.0, (
+                f"Endpoint {endpoint} too slow: {end_time - start_time:.2f}s"
+            )
 
     def test_dashboard_concurrent_requests(self):
         """Test dashboard handles concurrent requests."""
         import threading
         import time
-        
+
         results = []
-        
+
         def make_request(endpoint):
             response = self.client.get(endpoint)
             results.append(response.status_code)
-        
+
         threads = []
         endpoints = ["/dashboard/", "/dashboard/system", "/dashboard/accounts"]
-        
+
         # Make concurrent requests
         start_time = time.time()
         for endpoint in endpoints:
@@ -335,13 +351,13 @@ class TestDashboardGUI:
                 thread = threading.Thread(target=make_request, args=(endpoint,))
                 threads.append(thread)
                 thread.start()
-        
+
         # Wait for all threads to complete
         for thread in threads:
             thread.join()
-        
+
         end_time = time.time()
-        
+
         # All requests should succeed
         assert all(status == 200 for status in results)
         # Should complete within reasonable time
@@ -352,7 +368,7 @@ class TestDashboardGUI:
         # Test non-existent endpoint
         response = self.client.get("/dashboard/nonexistent")
         assert response.status_code == 404
-        
+
         # Test invalid method
         response = self.client.post("/dashboard/")
         # Should either 405 (Method Not Allowed) or 404
@@ -362,10 +378,10 @@ class TestDashboardGUI:
         """Test proper content-type headers."""
         html_response = self.client.get("/dashboard-ui")
         assert "text/html" in html_response.headers["content-type"]
-        
+
         jsx_response = self.client.get("/proxym-dashboard.jsx")
         assert "text/javascript" in jsx_response.headers["content-type"]
-        
+
         api_response = self.client.get("/dashboard/system")
         assert "application/json" in api_response.headers["content-type"]
 
@@ -374,7 +390,7 @@ class TestDashboardGUI:
         # Test that dashboard can access main API endpoints
         response = self.client.get("/v1/models")
         assert response.status_code == 401  # Should require auth
-        
+
         # Test health endpoint
         response = self.client.get("/health")
         assert response.status_code == 200
@@ -384,7 +400,7 @@ class TestDashboardGUI:
         """Test that JSX contains React components."""
         response = self.client.get("/proxym-dashboard.jsx")
         jsx_content = response.text
-        
+
         # Check for React component patterns
         assert "function " in jsx_content or "const " in jsx_content
         assert "useState" in jsx_content
@@ -395,15 +411,15 @@ class TestDashboardGUI:
         """Test that dashboard UI is responsive."""
         response = self.client.get("/dashboard-ui")
         content = response.text
-        
+
         # Check for responsive meta tag
         assert 'name="viewport"' in content
-        assert 'width=device-width' in content
+        assert "width=device-width" in content
 
     def test_dashboard_security_headers(self):
         """Test security headers on dashboard endpoints."""
         response = self.client.get("/dashboard-ui")
-        
+
         # Should not expose sensitive information
         assert "password" not in response.text.lower()
         assert "secret" not in response.text.lower()
@@ -440,11 +456,10 @@ class TestDashboardGUI:
     def test_dashboard_tools_autofix_endpoint_exists(self):
         """Test autofix endpoint exists and accepts POST."""
         # Test with invalid action - should return error but endpoint exists
-        response = self.client.post("/dashboard/tools/autofix", json={
-            "tool_name": "test-tool",
-            "fix_action": "unknown_action",
-            "command": ""
-        })
+        response = self.client.post(
+            "/dashboard/tools/autofix",
+            json={"tool_name": "test-tool", "fix_action": "unknown_action", "command": ""},
+        )
         # Should either fail validation (422) or execute (200)
         assert response.status_code in [200, 422]
 

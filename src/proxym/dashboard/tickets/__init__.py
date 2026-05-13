@@ -5,6 +5,8 @@ aider, claude code, Windsurf, Cursor, etc.) via a REST API.
 
 Data is stored in-memory with optional JSON persistence.
 """
+
+from proxym.dashboard.tickets._manager import TicketManager
 from proxym.dashboard.tickets._models import (
     JobExecution,
     Milestone,
@@ -18,7 +20,6 @@ from proxym.dashboard.tickets._models import (
     TicketType,
     ToolAssignment,
 )
-from proxym.dashboard.tickets._manager import TicketManager
 
 __all__ = [
     "JobExecution",

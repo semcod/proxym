@@ -9,9 +9,8 @@ FLOW:
   4. Logi zbierane w real-time
   5. Wynik → komentarz w tickecie + status update
 """
-from __future__ import annotations
 
-import pytest
+from __future__ import annotations
 
 
 class TestToolDispatch:
@@ -29,10 +28,13 @@ class TestToolDispatch:
         - Dispatch na nieistniejące narzędzie → 400/404
         - Job bez promptu
         """
-        r = client.post("/dashboard/tools/dispatch", json={
-            "ticket_id": ticket_id,
-            "tool": "aider",
-        })
+        r = client.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": ticket_id,
+                "tool": "aider",
+            },
+        )
         assert r.status_code in (200, 201, 202)
         data = r.json()
         job = data.get("job", data)
@@ -46,18 +48,24 @@ class TestToolDispatch:
         - Zwrócić 200
         - Stworzyć job
         """
-        r = client.post("/dashboard/tools/dispatch", json={
-            "ticket_id": ticket_id,
-            "tool": "nieistniejace-narzedzie",
-        })
+        r = client.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": ticket_id,
+                "tool": "nieistniejace-narzedzie",
+            },
+        )
         assert r.status_code >= 400
 
     def test_dispatch_nonexistent_ticket_returns_error(self, client):
         """Nieistniejący ticket → error."""
-        r = client.post("/dashboard/tools/dispatch", json={
-            "ticket_id": "T-000000",
-            "tool": "aider",
-        })
+        r = client.post(
+            "/dashboard/tools/dispatch",
+            json={
+                "ticket_id": "T-000000",
+                "tool": "aider",
+            },
+        )
         assert r.status_code >= 400
 
 
@@ -76,10 +84,13 @@ class TestPromptGeneration:
         - Być pusty
         - Zawierać API keys
         """
-        r = client.post("/dashboard/tools/prompt/preview", json={
-            "ticket_id": ticket_id,
-            "tool": "aider",
-        })
+        r = client.post(
+            "/dashboard/tools/prompt/preview",
+            json={
+                "ticket_id": ticket_id,
+                "tool": "aider",
+            },
+        )
         assert r.status_code == 200
         prompt = r.json().get("prompt", "")
         assert len(prompt) > 20
@@ -88,10 +99,13 @@ class TestPromptGeneration:
 
     def test_preview_unknown_tool_returns_404(self, client, ticket_id):
         """Preview z nieznanym narzędziem → 404."""
-        r = client.post("/dashboard/tools/prompt/preview", json={
-            "ticket_id": ticket_id,
-            "tool": "fake-tool-xyz",
-        })
+        r = client.post(
+            "/dashboard/tools/prompt/preview",
+            json={
+                "ticket_id": ticket_id,
+                "tool": "fake-tool-xyz",
+            },
+        )
         assert r.status_code == 404
 
 

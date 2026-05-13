@@ -18,11 +18,13 @@ class ToggleSetupStepReq(BaseModel):
 
 def _cmd_bus():
     from proxym.domain.setup import get_command_bus
+
     return get_command_bus()
 
 
 def _qry_bus():
     from proxym.domain.setup import get_query_bus
+
     return get_query_bus()
 
 

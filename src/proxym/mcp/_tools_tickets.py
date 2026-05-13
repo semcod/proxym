@@ -1,4 +1,5 @@
 """MCP tools — Ticket and sprint management."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -14,6 +15,7 @@ logger = structlog.get_logger()
 
 
 # ── Request models ────────────────────────────────────────
+
 
 class TicketCreateRequest(BaseModel):
     title: str = Field(..., description="Ticket title")
@@ -36,6 +38,7 @@ class SprintCreateRequest(BaseModel):
 
 # ── Endpoints ─────────────────────────────────────────────
 
+
 @router.post("/tools/ticket_list")
 async def tool_ticket_list(
     sprint_id: str | None = Query(None),
@@ -46,6 +49,7 @@ async def tool_ticket_list(
     try:
         mgr = _get_tickets()
         from proxym.dashboard.tickets import TicketStatus
+
         st = TicketStatus(status) if status else None
         tickets = mgr.list_tickets(sprint_id=sprint_id, status=st, tool=tool)
         return {"tickets": [t.summary() for t in tickets]}
@@ -59,7 +63,8 @@ async def tool_ticket_create(req: TicketCreateRequest) -> dict[str, Any]:
     """Create a new ticket in the task management system."""
     try:
         mgr = _get_tickets()
-        from proxym.dashboard.tickets import Ticket, TicketType, TicketPriority
+        from proxym.dashboard.tickets import Ticket, TicketPriority, TicketType
+
         ticket = Ticket(
             title=req.title,
             description=req.description,
@@ -80,10 +85,14 @@ async def tool_ticket_assign(req: TicketAssignRequest) -> dict[str, Any]:
     try:
         mgr = _get_tickets()
         from proxym.dashboard.tickets import ToolAssignment
+
         assignment = ToolAssignment(tool=req.tool, instance="")
         if mgr.assign_tool(req.ticket_id, assignment):
             ticket = mgr.get_ticket(req.ticket_id)
-            return {"ticket": ticket.summary(), "message": f"Assigned {req.tool} to {req.ticket_id}"}
+            return {
+                "ticket": ticket.summary(),
+                "message": f"Assigned {req.tool} to {req.ticket_id}",
+            }
         return {"status": "error", "error": "Ticket not found"}
     except Exception as exc:
         return {"status": "error", "error": str(exc)}
@@ -107,6 +116,7 @@ async def tool_sprint_create(req: SprintCreateRequest) -> dict[str, Any]:
     try:
         mgr = _get_tickets()
         from proxym.dashboard.tickets import Sprint
+
         sprint = Sprint(name=req.name, goal=req.goal)
         created = mgr.create_sprint(sprint)
         return {"sprint": created.summary(), "message": f"Created sprint {created.id}"}
@@ -142,8 +152,16 @@ TOOL_SCHEMA_TICKETS: list[dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "title": {"type": "string", "description": "Ticket title"},
-                    "type": {"type": "string", "enum": ["task", "bug", "feature", "refactoring", "test"], "description": "Ticket type"},
-                    "priority": {"type": "string", "enum": ["critical", "high", "medium", "low"], "description": "Priority"},
+                    "type": {
+                        "type": "string",
+                        "enum": ["task", "bug", "feature", "refactoring", "test"],
+                        "description": "Ticket type",
+                    },
+                    "priority": {
+                        "type": "string",
+                        "enum": ["critical", "high", "medium", "low"],
+                        "description": "Priority",
+                    },
                     "tags": {"type": "array", "items": {"type": "string"}, "description": "Tags"},
                     "sprint_id": {"type": "string", "description": "Sprint ID"},
                 },

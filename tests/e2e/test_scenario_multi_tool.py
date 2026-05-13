@@ -10,9 +10,8 @@ FLOW:
   5. Board view shows progress
   6. Sprint stats aktualizowane
 """
-from __future__ import annotations
 
-import pytest
+from __future__ import annotations
 
 
 class TestMultiToolSprint:
@@ -31,10 +30,13 @@ class TestMultiToolSprint:
         - Dwa tickety z tym samym ID
         """
         # Create sprint
-        r = client.post("/dashboard/sprints", json={
-            "name": "Sprint 9 — multi-tool",
-            "goal": "Test mixed tool execution",
-        })
+        r = client.post(
+            "/dashboard/sprints",
+            json={
+                "name": "Sprint 9 — multi-tool",
+                "goal": "Test mixed tool execution",
+            },
+        )
         assert r.status_code == 200
         sprint_id = r.json()["id"]
 
@@ -42,13 +44,16 @@ class TestMultiToolSprint:
         tools = ["aider", "aider", "claude-code", "aider", "claude-code"]
         ticket_ids = []
         for i, tool in enumerate(tools):
-            r = client.post("/dashboard/tickets", json={
-                "task": f"Task {i+1}: {'refactor' if i % 2 == 0 else 'fix bug'} in module {i}",
-                "project_id": project_id,
-                "sprint_id": sprint_id,
-                "tool": tool,
-                "priority": "high" if i == 0 else "medium",
-            })
+            r = client.post(
+                "/dashboard/tickets",
+                json={
+                    "task": f"Task {i + 1}: {'refactor' if i % 2 == 0 else 'fix bug'} in module {i}",
+                    "project_id": project_id,
+                    "sprint_id": sprint_id,
+                    "tool": tool,
+                    "priority": "high" if i == 0 else "medium",
+                },
+            )
             assert r.status_code == 200
             ticket_ids.append(r.json()["id"])
 
@@ -59,10 +64,7 @@ class TestMultiToolSprint:
         assert r.status_code == 200
         board = r.json()
         # Should have tickets in columns
-        total = sum(
-            len(v) if isinstance(v, list) else 0
-            for v in board.values()
-        )
+        total = sum(len(v) if isinstance(v, list) else 0 for v in board.values())
         assert total >= 5
 
     def test_queue_processes_dispatched_jobs(self, client, sprint_ticket_ids):
@@ -73,10 +75,13 @@ class TestMultiToolSprint:
         - Status queue shows correct count
         """
         for tid in sprint_ticket_ids[:3]:
-            client.post("/dashboard/tools/dispatch", json={
-                "ticket_id": tid,
-                "tool": "aider",
-            })
+            client.post(
+                "/dashboard/tools/dispatch",
+                json={
+                    "ticket_id": tid,
+                    "tool": "aider",
+                },
+            )
 
         r = client.get("/dashboard/tools/queue")
         assert r.status_code == 200
@@ -92,17 +97,23 @@ class TestMultiToolSprint:
         - done + in_progress + todo = total
         """
         # Add tickets to sprint
-        client.post("/dashboard/tickets", json={
-            "task": "sprint stat test 1",
-            "project_id": project_id,
-            "sprint_id": sprint_id,
-        })
-        client.post("/dashboard/tickets", json={
-            "task": "sprint stat test 2",
-            "project_id": project_id,
-            "sprint_id": sprint_id,
-            "status": "done",
-        })
+        client.post(
+            "/dashboard/tickets",
+            json={
+                "task": "sprint stat test 1",
+                "project_id": project_id,
+                "sprint_id": sprint_id,
+            },
+        )
+        client.post(
+            "/dashboard/tickets",
+            json={
+                "task": "sprint stat test 2",
+                "project_id": project_id,
+                "sprint_id": sprint_id,
+                "status": "done",
+            },
+        )
 
         r = client.get(f"/dashboard/sprints/{sprint_id}")
         assert r.status_code == 200
@@ -130,18 +141,24 @@ class TestSprintLifecycle:
         - Get po delete → 404
         """
         # Create
-        r = client.post("/dashboard/sprints", json={
-            "name": "CRUD Sprint",
-            "goal": "Test CRUD",
-        })
+        r = client.post(
+            "/dashboard/sprints",
+            json={
+                "name": "CRUD Sprint",
+                "goal": "Test CRUD",
+            },
+        )
         assert r.status_code == 200
         sid = r.json()["id"]
 
         # Update
-        r2 = client.put(f"/dashboard/sprints/{sid}", json={
-            "name": "Updated Sprint",
-            "status": "active",
-        })
+        r2 = client.put(
+            f"/dashboard/sprints/{sid}",
+            json={
+                "name": "Updated Sprint",
+                "status": "active",
+            },
+        )
         assert r2.status_code == 200
         assert r2.json()["name"] == "Updated Sprint"
 

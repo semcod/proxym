@@ -26,6 +26,7 @@ logger = structlog.get_logger()
 @dataclass
 class CloneBoxResult:
     """Result of a clonebox CLI invocation."""
+
     success: bool
     stdout: str = ""
     stderr: str = ""
@@ -56,8 +57,12 @@ class CloneBoxAdapter:
 
     # ── VM Lifecycle ─────────────────────────────────────────
 
-    def create_vm(self, name: str, profile_path: str | Path | None = None,
-                  extra_args: dict[str, Any] | None = None) -> CloneBoxResult:
+    def create_vm(
+        self,
+        name: str,
+        profile_path: str | Path | None = None,
+        extra_args: dict[str, Any] | None = None,
+    ) -> CloneBoxResult:
         """Create a VM clone from a profile.
 
         Equivalent to: clonebox clone . --name {name} --user --no-run [--profile ...]
@@ -193,7 +198,10 @@ class CloneBoxAdapter:
         cmd = [binary] + args
         try:
             proc = subprocess.run(
-                cmd, capture_output=True, text=True, timeout=timeout,
+                cmd,
+                capture_output=True,
+                text=True,
+                timeout=timeout,
             )
             return CloneBoxResult(
                 success=proc.returncode == 0,

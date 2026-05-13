@@ -9,40 +9,28 @@ from __future__ import annotations
 import structlog
 
 from proxym.domain.bus import CommandBus, QueryBus
-from proxym.domain.events import EventStore
 from proxym.domain.commands.project_commands import (
     AddProjectCommand,
-    UpdateProjectCommand,
     RemoveProjectCommand,
     ScanDirectoryCommand,
+    UpdateProjectCommand,
 )
 from proxym.domain.commands.setup_commands import (
     ResetSetupChecklistCommand,
     ToggleSetupStepCommand,
 )
 from proxym.domain.commands.task_commands import (
-    CreateTaskCommand,
     AssignTaskCommand,
     CompleteTaskCommand,
+    CreateTaskCommand,
 )
 from proxym.domain.commands.user_commands import (
     CreateUserCommand,
-    UpdateUserCommand,
     DeleteUserCommand,
     SyncGitUsersCommand,
+    UpdateUserCommand,
 )
-from proxym.domain.queries.project_queries import (
-    ListProjectsQuery,
-    GetProjectQuery,
-    GetProjectTicketsQuery,
-)
-from proxym.domain.queries.setup_queries import GetSetupChecklistQuery
-from proxym.domain.queries.user_queries import (
-    ListUsersQuery,
-    GetUserQuery,
-    GetDefaultUserQuery,
-    GetGitSyncStatusQuery,
-)
+from proxym.domain.events import EventStore
 from proxym.domain.handlers.project_handler import (
     ProjectCommandHandler,
     ProjectQueryHandler,
@@ -57,6 +45,18 @@ from proxym.domain.handlers.task_handler import TaskCommandHandler
 from proxym.domain.handlers.user_handler import (
     UserCommandHandler,
     UserQueryHandler,
+)
+from proxym.domain.queries.project_queries import (
+    GetProjectQuery,
+    GetProjectTicketsQuery,
+    ListProjectsQuery,
+)
+from proxym.domain.queries.setup_queries import GetSetupChecklistQuery
+from proxym.domain.queries.user_queries import (
+    GetDefaultUserQuery,
+    GetGitSyncStatusQuery,
+    GetUserQuery,
+    ListUsersQuery,
 )
 
 logger = structlog.get_logger()
@@ -73,6 +73,7 @@ def get_event_store() -> EventStore:
     global _event_store
     if _event_store is None:
         from proxym.storage import DEFAULT_SQLITE_PATH
+
         _event_store = EventStore(persist_path=DEFAULT_SQLITE_PATH)
     return _event_store
 
@@ -86,6 +87,7 @@ def get_command_bus() -> CommandBus:
 
         # Get project registry (same lazy singleton pattern)
         from proxym.dashboard._projects_api import _get_registry
+
         registry = _get_registry()
 
         # Register project command handler
@@ -97,6 +99,7 @@ def get_command_bus() -> CommandBus:
 
         # Register task command handler
         from proxym.dashboard._tickets_api import _tickets
+
         task_handler = TaskCommandHandler(_tickets(), store)
         _command_bus.register(CreateTaskCommand, task_handler)
         _command_bus.register(AssignTaskCommand, task_handler)
@@ -109,6 +112,7 @@ def get_command_bus() -> CommandBus:
 
         # Register user command handler
         from proxym.dashboard.users._api import _users
+
         user_mgr = _users()
         user_handler = UserCommandHandler(user_mgr, store)
         _command_bus.register(CreateUserCommand, user_handler)
@@ -128,6 +132,7 @@ def get_query_bus() -> QueryBus:
         _query_bus = QueryBus()
 
         from proxym.dashboard._projects_api import _get_registry
+
         registry = _get_registry()
 
         handler = ProjectQueryHandler(registry)
@@ -140,6 +145,7 @@ def get_query_bus() -> QueryBus:
 
         # Register user query handler
         from proxym.dashboard.users._api import _users
+
         user_mgr = _users()
         user_query_handler = UserQueryHandler(user_mgr)
         _query_bus.register(ListUsersQuery, user_query_handler)

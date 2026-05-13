@@ -2,8 +2,6 @@
 
 import time
 
-import pytest
-
 from proxym.context.session import AgentSession, SessionStore
 
 

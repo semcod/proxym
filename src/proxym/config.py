@@ -41,30 +41,52 @@ class Settings(BaseSettings):
     ollama_secondary_url: str = Field("", alias="OLLAMA_SECONDARY_URL")
 
     # --- Configurable LLM Models per Provider ---
-    anthropic_cheap_model: str = Field("anthropic/claude-3-5-haiku-20241022", alias="PROXYM_ANTHROPIC_CHEAP_MODEL")
-    anthropic_balanced_model: str = Field("anthropic/claude-3-5-sonnet-20241022", alias="PROXYM_ANTHROPIC_BALANCED_MODEL")
-    anthropic_premium_model: str = Field("anthropic/claude-3-opus-20240229", alias="PROXYM_ANTHROPIC_PREMIUM_MODEL")
-    
-    openrouter_cheap_model: str = Field("openrouter/nvidia/nemotron-3-nano-30b-a3b:free", alias="PROXYM_OPENROUTER_CHEAP_MODEL")
-    openrouter_balanced_model: str = Field("openrouter/mistralai/mistral-7b-instruct-v0.1", alias="PROXYM_OPENROUTER_BALANCED_MODEL")
-    openrouter_premium_model: str = Field("openrouter/anthropic/claude-3.5-sonnet", alias="PROXYM_OPENROUTER_PREMIUM_MODEL")
-    
-    openai_cheap_model: str = Field("openai/gpt-4o-mini", alias="PROXYM_OPENAI_CHEAP_MODEL")
+    anthropic_cheap_model: str = Field(
+        "anthropic/claude-3-5-haiku-20241022", alias="PROXYM_ANTHROPIC_CHEAP_MODEL"
+    )
+    anthropic_balanced_model: str = Field(
+        "anthropic/claude-3-5-sonnet-20241022", alias="PROXYM_ANTHROPIC_BALANCED_MODEL"
+    )
+    anthropic_premium_model: str = Field(
+        "anthropic/claude-3-opus-20240229", alias="PROXYM_ANTHROPIC_PREMIUM_MODEL"
+    )
+
+    openrouter_cheap_model: str = Field(
+        "openrouter/nvidia/nemotron-3-nano-30b-a3b:free", alias="PROXYM_OPENROUTER_CHEAP_MODEL"
+    )
+    openrouter_balanced_model: str = Field(
+        "openrouter/mistralai/mistral-7b-instruct-v0.1", alias="PROXYM_OPENROUTER_BALANCED_MODEL"
+    )
+    openrouter_premium_model: str = Field(
+        "openrouter/anthropic/claude-3.5-sonnet", alias="PROXYM_OPENROUTER_PREMIUM_MODEL"
+    )
+
+    openai_cheap_model: str = Field("openai/gpt-5.4-mini", alias="PROXYM_OPENAI_CHEAP_MODEL")
     openai_balanced_model: str = Field("openai/gpt-4o", alias="PROXYM_OPENAI_BALANCED_MODEL")
     openai_premium_model: str = Field("openai/gpt-4-turbo", alias="PROXYM_OPENAI_PREMIUM_MODEL")
-    
+
     google_cheap_model: str = Field("google/gemini-2.5-flash", alias="PROXYM_GOOGLE_CHEAP_MODEL")
-    google_balanced_model: str = Field("google/gemini-1.5-pro", alias="PROXYM_GOOGLE_BALANCED_MODEL")
+    google_balanced_model: str = Field(
+        "google/gemini-1.5-pro", alias="PROXYM_GOOGLE_BALANCED_MODEL"
+    )
     google_premium_model: str = Field("google/gemini-2.5-pro", alias="PROXYM_GOOGLE_PREMIUM_MODEL")
-    
+
     deepseek_cheap_model: str = Field("deepseek/deepseek-chat", alias="PROXYM_DEEPSEEK_CHEAP_MODEL")
-    deepseek_balanced_model: str = Field("deepseek/deepseek-reasoning", alias="PROXYM_DEEPSEEK_BALANCED_MODEL")
-    
+    deepseek_balanced_model: str = Field(
+        "deepseek/deepseek-reasoning", alias="PROXYM_DEEPSEEK_BALANCED_MODEL"
+    )
+
     groq_cheap_model: str = Field("groq/llama-3.1-8b-instant", alias="PROXYM_GROQ_CHEAP_MODEL")
-    groq_balanced_model: str = Field("groq/llama-3.1-70b-versatile", alias="PROXYM_GROQ_BALANCED_MODEL")
-    
-    mistral_cheap_model: str = Field("mistral/mistral-7b-instruct-v0.1", alias="PROXYM_MISTRAL_CHEAP_MODEL")
-    mistral_balanced_model: str = Field("mistral/mistral-large-2402", alias="PROXYM_MISTRAL_BALANCED_MODEL")
+    groq_balanced_model: str = Field(
+        "groq/llama-3.1-70b-versatile", alias="PROXYM_GROQ_BALANCED_MODEL"
+    )
+
+    mistral_cheap_model: str = Field(
+        "mistral/mistral-7b-instruct-v0.1", alias="PROXYM_MISTRAL_CHEAP_MODEL"
+    )
+    mistral_balanced_model: str = Field(
+        "mistral/mistral-large-2402", alias="PROXYM_MISTRAL_BALANCED_MODEL"
+    )
 
     # --- Delta context buffer ---
     watch_dir: str = Field("./project", alias="WATCH_DIR")
@@ -171,7 +193,7 @@ class Settings(BaseSettings):
         """Validate if API key format is correct for provider."""
         if not api_key or not api_key.strip():
             return False
-            
+
         if provider == "anthropic":
             return api_key.startswith("sk-ant-api03-")
         elif provider == "openrouter":
@@ -191,7 +213,7 @@ class Settings(BaseSettings):
 
     def get_best_available_model(self, preferred_alias: str = "cheap") -> str:
         """Get the best available model with intelligent fallback.
-        
+
         Priority:
         1. User-defined alias from .env (if exists)
         2. llx model selection
@@ -201,15 +223,16 @@ class Settings(BaseSettings):
         user_alias = getattr(self, f"alias_{preferred_alias}", "")
         if user_alias:
             return user_alias
-        
+
         # Use llx for model selection
         try:
             from proxym.providers._bridge import get_best_available_model as llx_get_best
+
             return llx_get_best(preferred_alias)
         except Exception:
             # Fallback to default
             return "claude-sonnet-4-20250514"
-            
+
         # Fallback to configured providers based on availability and key validation
         # (This code is kept for backward compatibility but llx should handle model selection)
         if self.anthropic_api_key and self.validate_api_key("anthropic", self.anthropic_api_key):
@@ -219,7 +242,9 @@ class Settings(BaseSettings):
                 return self.anthropic_premium_model
             else:
                 return self.anthropic_balanced_model
-        elif self.openrouter_api_key and self.validate_api_key("openrouter", self.openrouter_api_key):
+        elif self.openrouter_api_key and self.validate_api_key(
+            "openrouter", self.openrouter_api_key
+        ):
             # Use cheaper OpenRouter models instead of expensive Anthropic
             if preferred_alias == "cheap":
                 return self.openrouter_cheap_model
@@ -271,6 +296,7 @@ class Settings(BaseSettings):
             The litellm_model string, or the original string if not found
         """
         from proxym.providers import resolve_model as _resolve
+
         # 1. Direct registry lookup
         spec = _resolve(model_str)
         if spec:
@@ -286,7 +312,7 @@ class Settings(BaseSettings):
     @property
     def model_aliases(self) -> dict[str, str]:
         """Backward-compatible alias dict with intelligent fallback.
-        
+
         Maps old alias names to actual models, prioritizing:
         1. User-defined aliases from .env
         2. Best available provider based on API keys
@@ -294,7 +320,7 @@ class Settings(BaseSettings):
         """
         return {
             "cheap": self.alias_cheap or self.get_best_available_model("cheap"),
-            "balanced": self.alias_balanced or self.get_best_available_model("balanced"), 
+            "balanced": self.alias_balanced or self.get_best_available_model("balanced"),
             "smart": self.alias_smart or self.get_best_available_model("balanced"),
             "premium": self.alias_premium or self.get_best_available_model("premium"),
             "free": self.alias_free or self.get_best_available_model("cheap"),

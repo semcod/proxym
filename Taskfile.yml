@@ -1,0 +1,396 @@
+version: '1'
+name: proxym
+description: Minimal Taskfile
+variables:
+  APP_NAME: proxym
+environments:
+  local:
+    container_runtime: docker
+    compose_command: docker compose
+pipeline:
+  python_version: "3.12"
+  runner_image: ubuntu-latest
+  branches: [main]
+  cache: [~/.cache/pip]
+  artifacts: [dist/]
+
+  stages:
+    - name: lint
+      tasks: [lint]
+
+    - name: test
+      tasks: [test]
+
+    - name: build
+      tasks: [build]
+      when: "branch:main"
+
+tasks:
+  install:
+    desc: Install Python dependencies (editable)
+    cmds:
+    - pip install -e .[dev]
+  test:
+    desc: Run pytest suite
+    cmds:
+    - pytest -q
+  lint:
+    desc: Run ruff lint check
+    cmds:
+    - ruff check .
+  fmt:
+    desc: Auto-format with ruff
+    cmds:
+    - ruff format .
+  build:
+    desc: Build wheel + sdist
+    cmds:
+    - python -m build
+  clean:
+    desc: Remove build artefacts
+    cmds:
+    - rm -rf build/ dist/ *.egg-info
+  up:
+    desc: Start services via docker compose
+    cmds:
+    - docker compose up -d
+  down:
+    desc: Stop services
+    cmds:
+    - docker compose down
+  logs:
+    desc: Tail compose logs
+    cmds:
+    - docker compose logs -f
+  ps:
+    desc: Show running compose services
+    cmds:
+    - docker compose ps
+  docker-build:
+    desc: Build docker image
+    cmds:
+    - docker build -t proxym:latest .
+  help:
+    desc: '[imported from Makefile] help'
+    cmds:
+    - echo "Proxym Makefile"
+    - echo ""
+    - echo "Docker commands:"
+    - echo "  up            - Start all Docker services (proxym + redis)"
+    - echo "  down          - Stop all Docker services"
+    - echo ""
+    - echo "Server commands:"
+    - echo "  serve         - Start the proxy server (default port 4000)"
+    - echo "  serve-port    - Start on specific port (PORT=4001)"
+    - echo "  dev           - Start development server with reload in Docker"
+    - echo "  stop          - Stop Docker services for proxym"
+    - echo "  stop-port     - Stop server on specific port (PORT=4001)"
+    - echo "  restart       - Restart the server"
+    - echo "  status        - Check running processes"
+    - echo ""
+    - echo "Key management:"
+    - echo "  key-generate  - Generate a new local API key"
+    - echo "  key-ensure    - Ensure a valid local API key exists"
+    - echo "  key-show      - Show the current API key"
+    - echo "  init          - Initialize development environment"
+    - echo ""
+    - echo "Test commands:"
+    - echo "  test          - Run all tests"
+    - echo "  test-unit     - Run unit tests only (fast)"
+    - echo "  test-int      - Run integration tests"
+    - echo "  test-e2e      - Run E2E tests"
+    - echo "  test-smoke    - Run smoke tests (tool health)"
+    - echo "  test-tickets  - Run ticket-related tests"
+    - echo "  test-all      - Run all tests with coverage"
+    - echo "  test-gui      - Run GUI tests only"
+    - echo "  check-dashboard - Run dashboard live checks + GUI tests"
+    - echo "  test-live     - Run live tests"
+    - echo "  test-watch    - Run tests in watch mode (TDD)"
+    - echo "  health-check  - Quick curl-based health check"
+    - echo "  coverage      - Generate coverage report"
+    - echo ""
+    - echo "Code quality:"
+    - echo "  lint          - Run ruff and mypy checks"
+    - echo "  format        - Format code with ruff"
+    - echo ""
+    - echo "VM commands:"
+    - echo "  vm-list       - List all VMs"
+    - echo "  vm-create     - Create new VM (interactive)"
+    - echo "  vm-start      - Start VM (VM=name)"
+    - echo "  vm-stop       - Stop VM (VM=name)"
+    - echo ""
+    - echo "VS Code Web commands:"
+    - echo "  vscode-up     - Start VS Code Web (http://localhost:8080)"
+    - echo "  vscode-down   - Stop VS Code Web"
+    - echo "  vscode-logs   - Show VS Code Web logs"
+    - echo "  vscode-build  - Rebuild VS Code Web image"
+    - echo "  vscode-open   - Open VS Code Web in browser"
+    - echo "  stack-up      - Start full stack (proxym + redis + vscode + open-webui)"
+    - echo "  stack-down    - Stop full stack"
+    - echo ""
+    - echo "Other commands:"
+    - echo "  install       - Install dependencies"
+    - echo "  setup         - Setup development environment"
+    - echo "  clean         - Clean cache and temp files"
+    - echo "  watch         - Start file watcher for context updates"
+    - echo "  metrics       - Generate code metrics"
+  serve:
+    desc: '[imported from Makefile] serve'
+    cmds:
+    - echo "Starting Proxym server..."
+    - .venv/bin/proxym serve
+  serve-port:
+    desc: '[imported from Makefile] serve-port'
+    cmds:
+    - 'if [ -z "$(PORT)" ]; then echo "Usage: make serve-port PORT=4001"; exit 1;
+      fi'
+    - echo "Starting Proxym server on port $(PORT)..."
+    - .venv/bin/proxym serve --port $(PORT)
+  dev:
+    desc: '[imported from Makefile] dev'
+    cmds:
+    - echo "Starting development server with reload in Docker..."
+    - DEV_PORT=$$(grep -m1 '^DEV_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . ||
+      echo 4001); \
+    - AI_PORT=$$(grep -m1 '^AI_PROXY_PORT=' .env 2>/dev/null | cut -d= -f2 | grep
+      . || echo 4000); \
+    - echo "DEV_PORT=$$DEV_PORT AI_PROXY_PORT=$$AI_PORT"; \
+    - docker compose --profile dev up -d redis proxy-dev; \
+    - "echo \"\u2705 Development service started on http://localhost:$$DEV_PORT\"\
+      ; \\"
+    - echo "   Use 'docker compose logs -f proxy-dev' to follow logs if needed"
+    - docker compose --profile dev logs -f --tail=100 proxy-dev
+  dev-serve:
+    desc: '[imported from Makefile] dev-serve'
+    deps:
+    - dev
+  stop:
+    desc: '[imported from Makefile] stop'
+    cmds:
+    - echo "Stopping Proxym Docker services..."
+    - docker compose --profile dev stop proxy proxy-dev redis || true
+    - docker compose --profile vscode stop vscode || true
+    - docker compose --profile webui stop open-webui || true
+    - docker compose ps
+  stop-port:
+    desc: '[imported from Makefile] stop-port'
+    cmds:
+    - 'if [ -z "$(PORT)" ]; then echo "Usage: make stop-port PORT=4001"; exit 1; fi'
+    - echo "Stopping server on port $(PORT)..."
+    - fuser -k $(PORT)/tcp 2>/dev/null || true
+    - lsof -ti:$(PORT) | xargs kill -9 2>/dev/null || true
+    - echo "Port $(PORT) cleared"
+  status:
+    desc: '[imported from Makefile] status'
+    cmds:
+    - echo "Checking running Proxym containers..."
+    - docker compose --profile dev --profile vscode --profile webui ps
+    - echo ""
+    - echo "Checking ports 4000-4002..."
+    - netstat -tlnp 2>/dev/null | grep ":400[0-2]" || echo "No servers on ports 4000-4002"
+  test-unit:
+    desc: '[imported from Makefile] test-unit'
+    cmds:
+    - echo "Running unit tests (fastest)..."
+    - .venv/bin/python -m pytest tests/ -m "not (slow or e2e or playwright)" -q --tb=line
+      -x
+  test-int:
+    desc: '[imported from Makefile] test-int'
+    cmds:
+    - echo "Running integration tests..."
+    - docker compose up -d redis 2>/dev/null || echo "Redis not available, continuing..."
+    - .venv/bin/python -m pytest tests/test_dashboard_integration.py \
+    - tests/test_api_completions.py \
+    - tests/test_api_system.py \
+    - tests/test_api_context.py \
+    - -v --tb=short
+  test-e2e:
+    desc: '[imported from Makefile] test-e2e'
+    cmds:
+    - echo "Running E2E tests..."
+    - .venv/bin/python -m pytest tests/test_e2e.py tests/test_dashboard_live.py -v
+      --timeout=300
+  test-watch:
+    desc: '[imported from Makefile] test-watch'
+    cmds:
+    - echo "Running tests in watch mode..."
+    - .venv/bin/python -m pytest_watch tests/ -- -q --tb=short
+  test-gui:
+    desc: '[imported from Makefile] test-gui'
+    cmds:
+    - echo "Running GUI tests..."
+    - .venv/bin/python -m pytest tests/gui/ -v
+  check-dashboard:
+    desc: '[imported from Makefile] check-dashboard'
+    cmds:
+    - echo "Checking dashboard UI and GUI tests..."
+    - bash scripts/check_dashboard.sh
+  test-live:
+    desc: '[imported from Makefile] test-live'
+    cmds:
+    - echo "Running live tests..."
+    - .venv/bin/python -m pytest tests/test_dashboard_live.py -v
+  test-smoke:
+    desc: '[imported from Makefile] test-smoke'
+    cmds:
+    - echo "Running smoke tests..."
+    - .venv/bin/python -m pytest tests/test_tool_health.py -v --timeout=60
+  health-check:
+    desc: '[imported from Makefile] health-check'
+    cmds:
+    - BASE=$$(grep -m1 'AI_PROXY_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . ||
+      echo 4000); \
+    - echo "Checking proxym on port $$BASE..."; \
+    - "curl -sf \"http://localhost:$$BASE/health\" | python -m json.tool && echo \"\
+      \u2705 Healthy\" || echo \"\u274C Not reachable\""
+  test-tickets:
+    desc: '[imported from Makefile] test-tickets'
+    cmds:
+    - echo "Running ticket tests..."
+    - .venv/bin/python -m pytest tests/test_tickets.py tests/test_project_e2e.py -v
+  test-all:
+    desc: '[imported from Makefile] test-all'
+    cmds:
+    - echo "Running ALL tests (including slow/e2e)..."
+    - .venv/bin/python -m pytest tests/ -v --timeout=60 --cov=src/proxym --cov-report=term-missing
+  coverage:
+    desc: '[imported from Makefile] coverage'
+    cmds:
+    - echo "Generating coverage report..."
+    - .venv/bin/python -m pytest tests/ \
+    - --ignore=tests/test_e2e.py \
+    - --ignore=tests/test_dashboard_live.py \
+    - --cov=src/proxym \
+    - --cov-report=html \
+    - --cov-report=term-missing
+    - 'echo "Coverage report: htmlcov/index.html"'
+  format:
+    desc: '[imported from Makefile] format'
+    cmds:
+    - echo "Formatting code..."
+    - .venv/bin/ruff format src/ tests/
+  vm-list:
+    desc: '[imported from Makefile] vm-list'
+    cmds:
+    - echo "Listing VMs..."
+    - .venv/bin/proxym vm list
+  vm-create:
+    desc: '[imported from Makefile] vm-create'
+    cmds:
+    - 'read -p "VM name: " name; \'
+    - 'read -p "Tool (windsurf/cursor/vscode): " tool; \'
+    - 'read -p "Account ID: " account; \'
+    - .venv/bin/proxym vm create --name $$name --tool $$tool --account $$account
+  vm-start:
+    desc: '[imported from Makefile] vm-start'
+    cmds:
+    - 'if [ -z "$(VM)" ]; then echo "Usage: make vm-start VM=windsurf-work"; exit
+      1; fi'
+    - .venv/bin/proxym vm start $(VM)
+  vm-stop:
+    desc: '[imported from Makefile] vm-stop'
+    cmds:
+    - 'if [ -z "$(VM)" ]; then echo "Usage: make vm-stop VM=windsurf-work"; exit 1;
+      fi'
+    - .venv/bin/proxym vm stop $(VM)
+  watch:
+    desc: '[imported from Makefile] watch'
+    cmds:
+    - echo "Starting file watcher..."
+    - .venv/bin/proxym watch $(PWD) --push-to http://localhost:4000
+  metrics:
+    desc: '[imported from Makefile] metrics'
+    cmds:
+    - echo "Generating code metrics..."
+    - which code2llm >/dev/null 2>&1 && code2llm ./ -f all -o ./project --no-chunk
+      || echo "code2llm not installed"
+    - echo "Metrics in ./project/"
+  restart:
+    desc: '[imported from Makefile] restart'
+    deps:
+    - down
+    - up
+  setup:
+    desc: '[imported from Makefile] setup'
+    cmds:
+    - echo "Setup complete. Use 'make up' or 'make dev' to start development server
+      in Docker."
+    deps:
+    - install
+  vscode-up:
+    desc: '[imported from Makefile] vscode-up'
+    cmds:
+    - echo "Starting VS Code Web..."
+    - docker compose --profile vscode up -d vscode
+    - "echo \"\u2705 VS Code Web \u2192 http://localhost:$$(grep -m1 VSCODE_PORT .env\
+      \ 2>/dev/null | cut -d= -f2 | grep . || echo 8080)\""
+  vscode-down:
+    desc: '[imported from Makefile] vscode-down'
+    cmds:
+    - docker compose --profile vscode stop vscode
+  vscode-logs:
+    desc: '[imported from Makefile] vscode-logs'
+    cmds:
+    - docker compose --profile vscode logs -f --tail=100 vscode
+  vscode-build:
+    desc: '[imported from Makefile] vscode-build'
+    cmds:
+    - docker compose --profile vscode build --no-cache vscode
+  vscode-open:
+    desc: '[imported from Makefile] vscode-open'
+    cmds:
+    - PORT=$$(grep -m1 VSCODE_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo
+      8080); \
+    - xdg-open "http://localhost:$$PORT" 2>/dev/null \
+    - '|| open "http://localhost:$$PORT" 2>/dev/null \'
+    - '|| echo "Open http://localhost:$$PORT in your browser"'
+  stack-up:
+    desc: '[imported from Makefile] stack-up'
+    cmds:
+    - docker compose --profile vscode --profile webui up -d
+    - "echo \"\u2705 Full stack started\""
+    - 'echo "   proxym:     http://localhost:$$(grep -m1 AI_PROXY_PORT .env 2>/dev/null
+      | cut -d= -f2 | grep . || echo 4000)"'
+    - 'echo "   VS Code:    http://localhost:$$(grep -m1 VSCODE_PORT .env 2>/dev/null
+      | cut -d= -f2 | grep . || echo 8080)"'
+    - 'echo "   Open WebUI: http://localhost:$$(grep -m1 OPEN_WEBUI_PORT .env 2>/dev/null
+      | cut -d= -f2 | grep . || echo 3000)"'
+  stack-down:
+    desc: '[imported from Makefile] stack-down'
+    cmds:
+    - docker compose --profile vscode --profile webui down
+  key-generate:
+    desc: '[imported from Makefile] key-generate'
+    cmds:
+    - echo "Generating new local API key..."
+    - .venv/bin/proxym keys generate
+  key-ensure:
+    desc: '[imported from Makefile] key-ensure'
+    cmds:
+    - echo "Ensuring valid local API key..."
+    - .venv/bin/proxym keys ensure
+  key-show:
+    desc: '[imported from Makefile] key-show'
+    cmds:
+    - echo "Showing current API key..."
+    - .venv/bin/proxym keys show
+  init:
+    desc: '[imported from Makefile] init'
+    cmds:
+    - echo "Initializing development environment..."
+    - .venv/bin/proxym keys init
+  health:
+    desc: '[from doql] workflow: health'
+    cmds:
+    - docker compose ps
+    - docker compose exec app echo "Health check passed"
+  import-makefile-hint:
+    desc: '[from doql] workflow: import-makefile-hint'
+    cmds:
+    - 'echo ''Run: taskfile import Makefile to import existing targets.'''
+  all:
+    desc: Run install, lint, test
+    cmds:
+    - taskfile run install
+    - taskfile run lint
+    - taskfile run test

@@ -1,11 +1,11 @@
 """Generic singleton utilities for lazy initialization."""
 
-from typing import TypeVar, Type
+from typing import TypeVar
 
-T = TypeVar('T')
+T = TypeVar("T")
 
 
-def get_singleton(instance_var: T | None, instance_class: Type[T]) -> T:
+def get_singleton(instance_var: T | None, instance_class: type[T]) -> T:
     """Generic singleton getter with lazy initialization."""
     if instance_var is None:
         instance_var = instance_class()
