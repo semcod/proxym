@@ -1,4 +1,5 @@
 """Click wrappers: accounts group — split from ctl.py."""
+
 from __future__ import annotations
 
 import click
@@ -30,11 +31,27 @@ def accounts_list(ctx: click.Context):
 @click.option("--monthly-budget", type=float, default=60.0, help="Monthly budget")
 @click.option("--tags", default="", help="Tags")
 @click.pass_context
-def accounts_add(ctx: click.Context, name: str, provider: str, api_key: str,
-                 email: str, daily_budget: float, monthly_budget: float, tags: str):
+def accounts_add(
+    ctx: click.Context,
+    name: str,
+    provider: str,
+    api_key: str,
+    email: str,
+    daily_budget: float,
+    monthly_budget: float,
+    tags: str,
+):
     """Add account."""
-    args = _make_args(ctx, name=name, provider=provider, api_key=api_key,
-                     email=email, daily_budget=daily_budget, monthly_budget=monthly_budget, tags=tags)
+    args = _make_args(
+        ctx,
+        name=name,
+        provider=provider,
+        api_key=api_key,
+        email=email,
+        daily_budget=daily_budget,
+        monthly_budget=monthly_budget,
+        tags=tags,
+    )
     accounts_cli.cmd_accounts_add(args)
 
 
@@ -73,10 +90,23 @@ def accounts_delete(ctx: click.Context, account_id: str):
 @click.option("--project-path", default="", help="Project path")
 @click.option("--browser-profile", default="", help="Browser profile name")
 @click.pass_context
-def accounts_bind_tool(ctx: click.Context, account_id: str, tool_type: str,
-                      tool_name: str, vm_id: str, project_path: str, browser_profile: str):
+def accounts_bind_tool(
+    ctx: click.Context,
+    account_id: str,
+    tool_type: str,
+    tool_name: str,
+    vm_id: str,
+    project_path: str,
+    browser_profile: str,
+):
     """Bind a tool to an account."""
-    args = _make_args(ctx, account_id=account_id, tool_type=tool_type,
-                     tool_name=tool_name, vm_id=vm_id, project_path=project_path,
-                     browser_profile=browser_profile)
+    args = _make_args(
+        ctx,
+        account_id=account_id,
+        tool_type=tool_type,
+        tool_name=tool_name,
+        vm_id=vm_id,
+        project_path=project_path,
+        browser_profile=browser_profile,
+    )
     accounts_cli.cmd_accounts_bind_tool(args)

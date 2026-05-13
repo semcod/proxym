@@ -1,4 +1,5 @@
 """MCP tools — System status, logs, and models."""
+
 from __future__ import annotations
 
 from typing import Annotated, Any
@@ -33,6 +34,7 @@ async def tool_logs(
     """Recent proxym logs."""
     try:
         from proxym.dashboard import _logs
+
         return {"logs": _logs(lines=lines, level=level)}
     except Exception as exc:
         return {"logs": [], "error": str(exc)}
@@ -43,6 +45,7 @@ async def tool_models() -> dict[str, Any]:
     """List available models with prices."""
     try:
         from proxym.providers import MODELS
+
         return {
             "models": [
                 {

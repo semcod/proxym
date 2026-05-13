@@ -1,4 +1,5 @@
 """Click wrappers: obs group — observability commands."""
+
 from __future__ import annotations
 
 import click
@@ -41,7 +42,9 @@ def obs_logs(ctx: click.Context, limit: int, level: str | None):
 
 @obs.command(name="repair")
 @click.option("--error", default="", help="Error text to diagnose")
-@click.option("--mode", default="suggest", type=click.Choice(["suggest", "apply"]), help="Repair mode")
+@click.option(
+    "--mode", default="suggest", type=click.Choice(["suggest", "apply"]), help="Repair mode"
+)
 @click.option("--from-logs", is_flag=True, help="Auto-diagnose from recent errors")
 @click.pass_context
 def obs_repair(ctx: click.Context, error: str, mode: str, from_logs: bool):

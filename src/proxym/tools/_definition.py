@@ -13,11 +13,12 @@ from proxym.tools._instance import ToolInstance
 @dataclass
 class ToolDefinition:
     """Describes a registered development tool."""
+
     name: str
     category: ToolCategory
-    binary: str = ""                                # e.g. "aider", "claude"
+    binary: str = ""  # e.g. "aider", "claude"
     capabilities: list[ToolCapability] = field(default_factory=list)
-    default_model: str = ""                         # alias like "smart" or full id
+    default_model: str = ""  # alias like "smart" or full id
     modes: list[str] = field(default_factory=list)  # e.g. ["code", "architect", "ask"]
     config: dict[str, Any] = field(default_factory=dict)
     instances: list[ToolInstance] = field(default_factory=list)

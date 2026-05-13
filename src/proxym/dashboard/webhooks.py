@@ -6,33 +6,33 @@ Listens to TicketStatusChanged events and syncs to external systems.
 from __future__ import annotations
 
 import asyncio
-from typing import Any, Dict
+from typing import Any
 
 import httpx
 import structlog
 
-from proxym.domain.events import TicketStatusChanged, TaskCommentAdded, TaskUpdated
-from proxym.domain.setup import get_event_store
 from proxym.dashboard._lifecycle import LifecycleMixin
+from proxym.domain.events import TaskCommentAdded, TaskUpdated, TicketStatusChanged
+from proxym.domain.setup import get_event_store
 
 logger = structlog.get_logger()
 
 
 class WebhookManager(LifecycleMixin):
     """Manages webhooks to external systems."""
-    
+
     _logger_name = "webhook_manager"
-    
+
     def __init__(self) -> None:
         super().__init__()
         self._event_store = get_event_store()
-        self._webhooks: Dict[str, str] = {}  # system -> webhook_url
-    
+        self._webhooks: dict[str, str] = {}  # system -> webhook_url
+
     def register_webhook(self, system: str, url: str) -> None:
         """Register a webhook URL for a system."""
         self._webhooks[system] = url
         logger.info("webhook_registered", system=system, url=url)
-    
+
     async def _event_loop(self) -> None:
         """Main event processing loop."""
         while self._running:
@@ -40,13 +40,15 @@ class WebhookManager(LifecycleMixin):
                 # Get events since last check
                 events = self._event_store.get_events(since="last_webhook_run")
                 for event in events:
-                    if isinstance(event, TicketStatusChanged):
-                        await self._handle_status_change(event)
-                    elif isinstance(event, TaskUpdated) and any(
-                        key in event.data for key in ("status", "current_status", "previous_status")
+                    if (
+                        isinstance(event, TicketStatusChanged)
+                        or isinstance(event, TaskUpdated)
+                        and any(
+                            key in event.data
+                            for key in ("status", "current_status", "previous_status")
+                        )
+                        or isinstance(event, TaskCommentAdded)
                     ):
-                        await self._handle_status_change(event)
-                    elif isinstance(event, TaskCommentAdded):
                         await self._handle_status_change(event)
                 # Mark events as processed
                 self._event_store.mark_processed("webhook", events)
@@ -56,15 +58,17 @@ class WebhookManager(LifecycleMixin):
             except Exception as exc:
                 logger.error("webhook_event_loop_error", error=str(exc))
                 await asyncio.sleep(10.0)
-    
-    async def _handle_status_change(self, event: TicketStatusChanged | TaskUpdated | TaskCommentAdded) -> None:
+
+    async def _handle_status_change(
+        self, event: TicketStatusChanged | TaskUpdated | TaskCommentAdded
+    ) -> None:
         """Handle ticket status/comment changes and sync them to webhooks."""
         data = event.data
         event_type = event.event_type
         ticket_id = data.get("ticket_id") or event.aggregate_id
 
         # Normalise a common payload shape first.
-        payload: Dict[str, Any] = {
+        payload: dict[str, Any] = {
             "event_type": event_type,
             "ticket_id": ticket_id,
             "ticket_event": data,
@@ -105,7 +109,7 @@ class WebhookManager(LifecycleMixin):
                 "job_id": data.get("trigger_job_id"),
                 "phase": data.get("phase", ""),
             }
-        
+
         # Build webhook payload
         # Send to all registered webhooks
         for system, url in self._webhooks.items():
@@ -113,8 +117,8 @@ class WebhookManager(LifecycleMixin):
                 await self._send_webhook(url, payload, system)
             except Exception as exc:
                 logger.error("webhook_send_failed", system=system, error=str(exc))
-    
-    async def _send_webhook(self, url: str, payload: Dict[str, Any], system: str) -> None:
+
+    async def _send_webhook(self, url: str, payload: dict[str, Any], system: str) -> None:
         """Send webhook to external system."""
         # System-specific payload transformations
         if system == "github":
@@ -123,7 +127,7 @@ class WebhookManager(LifecycleMixin):
             payload = self._transform_for_gitlab(payload)
         elif system == "jira":
             payload = self._transform_for_jira(payload)
-        
+
         async with httpx.AsyncClient(timeout=10.0) as client:
             response = await client.post(
                 url,
@@ -131,13 +135,13 @@ class WebhookManager(LifecycleMixin):
                 headers={
                     "Content-Type": "application/json",
                     "User-Agent": "proxym-webhook/1.0",
-                    "X-Proxym-Event": str(payload.get("event_type", "ticket.status_changed"))
-                }
+                    "X-Proxym-Event": str(payload.get("event_type", "ticket.status_changed")),
+                },
             )
             response.raise_for_status()
             logger.info("webhook_sent", system=system, url=url, status=response.status_code)
-    
-    def _transform_for_github(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+
+    def _transform_for_github(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Transform payload for GitHub."""
         status_map = {
             "todo": "open",
@@ -170,8 +174,8 @@ class WebhookManager(LifecycleMixin):
             },
             "proxym": payload,
         }
-    
-    def _transform_for_gitlab(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+
+    def _transform_for_gitlab(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Transform payload for GitLab."""
         status_map = {
             "todo": "opened",
@@ -194,7 +198,7 @@ class WebhookManager(LifecycleMixin):
                 },
                 "proxym": payload,
             }
-        
+
         return {
             "object_kind": "issue",
             "object_attributes": {
@@ -204,8 +208,8 @@ class WebhookManager(LifecycleMixin):
             },
             "proxym": payload,
         }
-    
-    def _transform_for_jira(self, payload: Dict[str, Any]) -> Dict[str, Any]:
+
+    def _transform_for_jira(self, payload: dict[str, Any]) -> dict[str, Any]:
         """Transform payload for Jira."""
         status_map = {
             "todo": "To Do",
@@ -229,7 +233,7 @@ class WebhookManager(LifecycleMixin):
                 },
                 "proxym": payload,
             }
-        
+
         return {
             "issue": {
                 "key": payload["ticket_id"],
@@ -243,7 +247,7 @@ class WebhookManager(LifecycleMixin):
             },
             "proxym": payload,
         }
-    
+
     def _extract_issue_number(self, ticket_id: str) -> int:
         """Extract numeric issue number from ticket ID like TKT-12345."""
         try:

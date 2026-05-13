@@ -19,7 +19,9 @@ class _InfraMixin:
     def _run(cmd: str, check: bool = True) -> subprocess.CompletedProcess:
         try:
             return subprocess.run(
-                cmd.split(), capture_output=True, text=True,
+                cmd.split(),
+                capture_output=True,
+                text=True,
                 timeout=30,
             )
         except subprocess.TimeoutExpired:

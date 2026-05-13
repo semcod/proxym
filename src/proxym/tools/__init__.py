@@ -12,10 +12,10 @@ Submodules
 - ``_registry``   – ToolRegistry singleton
 """
 
+from proxym.tools._builtins import BUILTINS
+from proxym.tools._definition import ToolDefinition
 from proxym.tools._enums import ToolCapability, ToolCategory
 from proxym.tools._instance import ToolInstance
-from proxym.tools._definition import ToolDefinition
-from proxym.tools._builtins import BUILTINS
 from proxym.tools._registry import ToolRegistry
 
 __all__ = [

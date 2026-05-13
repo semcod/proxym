@@ -1,4 +1,5 @@
 """Click wrappers: vm group — split from ctl.py."""
+
 from __future__ import annotations
 
 import click
@@ -6,6 +7,8 @@ import click
 from proxym.cli import vms as vms_cli
 from proxym.cli._groups._shared import (
     make_args as _make_args,
+)
+from proxym.cli._groups._shared import (
     passthrough,
     passthrough_arg,
 )
@@ -22,9 +25,9 @@ vm.add_command(passthrough("list", vms_cli.cmd_vm_list, "List VMs."))
 # ── Simple vm_id passthrough commands ────────────────────────
 
 for _name, _handler, _help in [
-    ("open",    vms_cli.cmd_vm_open,    "Open SPICE viewer."),
-    ("logs",    vms_cli.cmd_vm_logs,    "Show VM logs."),
-    ("delete",  vms_cli.cmd_vm_delete,  "Delete a VM."),
+    ("open", vms_cli.cmd_vm_open, "Open SPICE viewer."),
+    ("logs", vms_cli.cmd_vm_logs, "Show VM logs."),
+    ("delete", vms_cli.cmd_vm_delete, "Delete a VM."),
     ("console", vms_cli.cmd_vm_console, "Open web console for a VM (prints noVNC URL)."),
 ]:
     vm.add_command(passthrough_arg(_name, _handler, _help, arg_name="vm_id"))
@@ -32,13 +35,16 @@ for _name, _handler, _help in [
 # ── VM lifecycle actions (same handler, different action) ────
 
 for _name, _action, _help in [
-    ("start",  "start",  "Start a VM."),
-    ("pause",  "pause",  "Pause a VM."),
+    ("start", "start", "Start a VM."),
+    ("pause", "pause", "Pause a VM."),
     ("resume", "resume", "Resume a VM."),
 ]:
-    vm.add_command(passthrough_arg(_name, vms_cli.cmd_vm_action, _help, arg_name="vm_id", action=_action))
+    vm.add_command(
+        passthrough_arg(_name, vms_cli.cmd_vm_action, _help, arg_name="vm_id", action=_action)
+    )
 
 # ── Commands with extra options (kept explicit) ──────────────
+
 
 @vm.command(name="create")
 @click.option("--name", default="", help="VM name")
@@ -50,11 +56,29 @@ for _name, _action, _help in [
 @click.option("--memory", type=int, default=6144, help="Memory in MB")
 @click.option("--image", default="ubuntu-24.04", help="OS image")
 @click.pass_context
-def vm_create(ctx: click.Context, name: str, tool: str, account: str,
-              mount: str, project: str, cpus: int, memory: int, image: str):
+def vm_create(
+    ctx: click.Context,
+    name: str,
+    tool: str,
+    account: str,
+    mount: str,
+    project: str,
+    cpus: int,
+    memory: int,
+    image: str,
+):
     """Create VM."""
-    args = _make_args(ctx, name=name, tool=tool, account=account, mount=mount,
-                     project=project, cpus=cpus, memory=memory, image=image)
+    args = _make_args(
+        ctx,
+        name=name,
+        tool=tool,
+        account=account,
+        mount=mount,
+        project=project,
+        cpus=cpus,
+        memory=memory,
+        image=image,
+    )
     vms_cli.cmd_vm_create(args)
 
 

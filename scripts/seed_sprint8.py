@@ -4,8 +4,10 @@ seed_sprint8.py — Załaduj tickety Sprint 8 do platformy proxym.
 Uruchom: python scripts/seed_sprint8.py
 Lub:     python scripts/seed_sprint8.py --base http://localhost:4000
 """
+
 import argparse
 import sys
+
 import httpx
 
 BASE = "http://localhost:4000"
@@ -51,7 +53,6 @@ TICKETS = [
         "tags": ["architecture", "backend", "god-module"],
         "tool": "claude-code",
     },
-
     # P1 — High
     {
         "title": "Dodaj GET /dashboard/projects — lista projektów z folderu",
@@ -68,9 +69,7 @@ TICKETS = [
     },
     {
         "title": "Refaktor list_tickets (CC=17 → ≤10)",
-        "description": (
-            "Wydziel filtrowanie do _filter_tickets() i _sort_tickets()."
-        ),
+        "description": ("Wydziel filtrowanie do _filter_tickets() i _sort_tickets()."),
         "type": "refactoring",
         "priority": "high",
         "tags": ["backend", "complexity"],
@@ -118,7 +117,6 @@ TICKETS = [
         "tags": ["devops", "makefile", "ci"],
         "tool": "vscode",
     },
-
     # P2 — Medium
     {
         "title": "Usuń duplikat VoiceChat z TODO/ (CC=68)",
@@ -216,10 +214,12 @@ def main():
         else:
             tool_status = "—"
 
-        print(f"  ✅ {tid} [{t['priority']:8s}] {tool_status} {tool or 'unassigned':11s} {t['title']}")
+        print(
+            f"  ✅ {tid} [{t['priority']:8s}] {tool_status} {tool or 'unassigned':11s} {t['title']}"
+        )
         created += 1
 
-    print(f"\n{'='*60}")
+    print(f"\n{'=' * 60}")
     print(f"Sprint: {sprint_id}")
     print(f"Tickets: {created}/{len(TICKETS)} created")
     print(f"Board:   {base}/dashboard → tab Tickets")

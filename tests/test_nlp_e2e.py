@@ -5,12 +5,11 @@ Tests the complete flow: DSL parsing -> CLI generation -> Command execution.
 """
 
 import os
-import sys
-import pytest
 import subprocess
-import json
+import sys
 import time
-from typing import Optional
+
+import pytest
 
 
 class TestNLPCommandsE2E:
@@ -19,32 +18,33 @@ class TestNLPCommandsE2E:
     @staticmethod
     def run_nlp_command(prompt: str, timeout: int = 60) -> tuple[bool, str, float]:
         """Run NLP command and return (success, output, duration_ms)."""
-        import os
         import tempfile
         from pathlib import Path
+
         start = time.time()
         # Set up environment with mock API keys
         env = os.environ.copy()
-        env.update({
-            "OPENROUTER_API_KEY": "sk-or-test",
-            "OPENAI_API_KEY": "sk-openai-test",
-            "ANTHROPIC_API_KEY": "sk-ant-test",
-            "AI_PROXY_MASTER_KEY": "sk-test-nlp",
-            "GOOGLE_AI_KEY": "AI-test",
-            "DEEPSEEK_API_KEY": "sk-ds-test",
-            "GROQ_API_KEY": "gsk-test",
-            "AI_PROXY_PORT": "9999",  # Use different port to avoid real server
-        })
+        env.update(
+            {
+                "OPENROUTER_API_KEY": "sk-or-test",
+                "OPENAI_API_KEY": "sk-openai-test",
+                "ANTHROPIC_API_KEY": "sk-ant-test",
+                "AI_PROXY_MASTER_KEY": "sk-test-nlp",
+                "GOOGLE_AI_KEY": "AI-test",
+                "DEEPSEEK_API_KEY": "sk-ds-test",
+                "GROQ_API_KEY": "gsk-test",
+                "AI_PROXY_PORT": "9999",  # Use different port to avoid real server
+            }
+        )
         # Create temporary .env file for CLI validation
-        import tempfile
         temp_dir = tempfile.mkdtemp()
         env_path = Path(temp_dir) / ".env"
         env_path.write_text(
-            f"AI_PROXY_MASTER_KEY=sk-test-nlp\n"
-            f"OPENROUTER_API_KEY=sk-or-test\n"
-            f"OPENAI_API_KEY=sk-openai-test\n"
-            f"ANTHROPIC_API_KEY=sk-ant-test\n"
-            f"AI_PROXY_PORT=9999\n"
+            "AI_PROXY_MASTER_KEY=sk-test-nlp\n"
+            "OPENROUTER_API_KEY=sk-or-test\n"
+            "OPENAI_API_KEY=sk-openai-test\n"
+            "ANTHROPIC_API_KEY=sk-ant-test\n"
+            "AI_PROXY_PORT=9999\n"
         )
         try:
             result = subprocess.run(
@@ -53,7 +53,7 @@ class TestNLPCommandsE2E:
                 text=True,
                 timeout=timeout,
                 env=env,
-                cwd=str(temp_dir)  # Run from temp dir where .env exists
+                cwd=str(temp_dir),  # Run from temp dir where .env exists
             )
             duration = (time.time() - start) * 1000
             success = result.returncode == 0 and "proxym" in result.stdout
@@ -65,6 +65,7 @@ class TestNLPCommandsE2E:
         finally:
             # Cleanup temp dir
             import shutil
+
             try:
                 shutil.rmtree(temp_dir)
             except Exception:
@@ -140,7 +141,9 @@ class TestNLPCommandsE2E:
 
     def test_create_sprint_with_goal(self):
         """E2E: Create sprint with goal via NLP."""
-        success, output, _ = self.run_nlp_command("create sprint Release with goal to launch product")
+        success, output, _ = self.run_nlp_command(
+            "create sprint Release with goal to launch product"
+        )
         assert success
         self._assert_dsl_match(output, "sprint create")
 
@@ -293,11 +296,19 @@ class TestDSLSchemaCoverage:
         patterns = dsl.list_patterns()
 
         required_types = [
-            "ticket_create", "ticket_assign", "ticket_close",
-            "sprint_create", "sprint_start", "sprint_close",
-            "project_register", "project_remove",
-            "vm_create", "vm_start", "vm_stop",
-            "batch_tickets", "run_workflow"
+            "ticket_create",
+            "ticket_assign",
+            "ticket_close",
+            "sprint_create",
+            "sprint_start",
+            "sprint_close",
+            "project_register",
+            "project_remove",
+            "vm_create",
+            "vm_start",
+            "vm_stop",
+            "batch_tickets",
+            "run_workflow",
         ]
 
         pattern_names = [p["name"] for p in patterns]

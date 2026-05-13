@@ -112,7 +112,10 @@ def _get_git_remote(root: Path) -> str:
     try:
         result = subprocess.run(
             ["git", "remote", "get-url", "origin"],
-            cwd=root, capture_output=True, text=True, timeout=3,
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=3,
         )
         if result.returncode == 0:
             return result.stdout.strip()
@@ -182,7 +185,6 @@ def _find_common_root(paths: list[str]) -> str:
 
 
 from proxym.utils.messages import extract_system_text as _extract_system_text
-
 
 _PROJECT_NAME_RE = re.compile(
     r"(?:project|repo|repository|codebase)[:\s]+[\"']?(\w[\w.-]+)[\"']?",

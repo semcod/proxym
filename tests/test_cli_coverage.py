@@ -1,4 +1,5 @@
 """Test CLI coverage — verify all expected commands are registered."""
+
 import pytest
 from click.testing import CliRunner
 
@@ -6,6 +7,7 @@ from click.testing import CliRunner
 @pytest.fixture
 def runner():
     from proxym.ctl import cli
+
     return CliRunner(), cli
 
 
@@ -16,23 +18,40 @@ class TestCLIGroupsRegistered:
         r, cli = runner
         result = r.invoke(cli, ["--help"])
         assert result.exit_code == 0
-        for cmd in ["serve", "status", "models", "chat", "logs", "providers",
-                     "routing-test", "projects"]:
+        for cmd in [
+            "serve",
+            "status",
+            "models",
+            "chat",
+            "logs",
+            "providers",
+            "routing-test",
+            "projects",
+        ]:
             assert cmd in result.output, f"Missing top-level command: {cmd}"
 
     def test_groups_registered(self, runner):
         r, cli = runner
         result = r.invoke(cli, ["--help"])
-        for group in ["accounts", "vm", "browser", "vscode",
-                       "ticket", "sprint", "project", "diagnose", "context", "tests"]:
+        for group in [
+            "accounts",
+            "vm",
+            "browser",
+            "vscode",
+            "ticket",
+            "sprint",
+            "project",
+            "diagnose",
+            "context",
+            "tests",
+        ]:
             assert group in result.output, f"Missing CLI group: {group}"
 
     def test_ticket_subcommands(self, runner):
         r, cli = runner
         result = r.invoke(cli, ["ticket", "--help"])
         assert result.exit_code == 0
-        for sub in ["list", "create", "show", "update", "delete",
-                     "assign", "comment", "board"]:
+        for sub in ["list", "create", "show", "update", "delete", "assign", "comment", "board"]:
             assert sub in result.output, f"Missing ticket subcommand: {sub}"
 
     def test_sprint_subcommands(self, runner):
@@ -53,8 +72,7 @@ class TestCLIGroupsRegistered:
         r, cli = runner
         result = r.invoke(cli, ["tests", "--help"])
         assert result.exit_code == 0
-        for sub in ["status", "vscode", "proxy", "providers", "extensions",
-                     "agent-setup", "agent"]:
+        for sub in ["status", "vscode", "proxy", "providers", "extensions", "agent-setup", "agent"]:
             assert sub in result.output, f"Missing tests subcommand: {sub}"
 
     def test_context_subcommands(self, runner):
@@ -75,9 +93,22 @@ class TestCLIGroupsRegistered:
         r, cli = runner
         result = r.invoke(cli, ["vm", "--help"])
         assert result.exit_code == 0
-        for sub in ["list", "create", "start", "stop", "pause", "resume",
-                     "snapshot", "switch", "open", "ssh", "logs", "delete",
-                     "bulk-delete", "console"]:
+        for sub in [
+            "list",
+            "create",
+            "start",
+            "stop",
+            "pause",
+            "resume",
+            "snapshot",
+            "switch",
+            "open",
+            "ssh",
+            "logs",
+            "delete",
+            "bulk-delete",
+            "console",
+        ]:
             assert sub in result.output, f"Missing vm subcommand: {sub}"
 
     def test_vscode_subcommands(self, runner):

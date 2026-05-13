@@ -12,17 +12,14 @@ from dataclasses import dataclass, field
 
 import structlog
 
+from proxym.config import get_settings
+from proxym.observability import log_call
 from proxym.providers import (
-    Capability,
     ModelSpec,
     TaskTier,
-    cheapest_model,
-    get_model,
     models_for_tier,
 )
-from proxym.observability import log_call
 from proxym.router import AnalysisResult
-from proxym.config import get_settings
 
 logger = structlog.get_logger()
 
@@ -53,8 +50,8 @@ class CostLedger:
     """
 
     _KEY_PREFIX = "proxym:cost"
-    _DAY_TTL = 48 * 3600       # 48 hours
-    _MONTH_TTL = 35 * 86400    # 35 days
+    _DAY_TTL = 48 * 3600  # 48 hours
+    _MONTH_TTL = 35 * 86400  # 35 days
 
     def __init__(
         self,
@@ -79,6 +76,7 @@ class CostLedger:
             return None
         try:
             import redis as _redis
+
             client = _redis.Redis.from_url(url, decode_responses=True, socket_connect_timeout=2)
             client.ping()
             logger.info("cost_ledger_redis_connected", url=url)
@@ -197,7 +195,10 @@ class Router:
         return self._build_decision(affordable, analysis, t0)
 
     def _try_explicit(
-        self, model_str: str, analysis: AnalysisResult, t0: float,
+        self,
+        model_str: str,
+        analysis: AnalysisResult,
+        t0: float,
     ) -> RoutingDecision | None:
         """Try to resolve an explicit model request."""
         spec = _resolve_explicit(model_str)
@@ -211,7 +212,9 @@ class Router:
         return None
 
     def _filter_by_budget(
-        self, candidates: list[ModelSpec], estimated_output_tokens: int,
+        self,
+        candidates: list[ModelSpec],
+        estimated_output_tokens: int,
     ) -> list[tuple[ModelSpec, float]]:
         """Filter candidates by request cost cap and budget, with fallbacks."""
         affordable = []
@@ -284,9 +287,7 @@ def _find_candidates(analysis: AnalysisResult, available_providers: set[str]) ->
 
     if not candidates:
         for fallback_tier in [TaskTier.STANDARD, TaskTier.OPERATIONAL, TaskTier.TRIVIAL]:
-            candidates = models_for_tier(
-                fallback_tier, available_providers=available_providers
-            )
+            candidates = models_for_tier(fallback_tier, available_providers=available_providers)
             if candidates:
                 break
 
@@ -294,11 +295,13 @@ def _find_candidates(analysis: AnalysisResult, available_providers: set[str]) ->
         # Try to get local models via llx
         try:
             from proxym.providers._bridge import LLX_AVAILABLE
+
             if LLX_AVAILABLE:
                 local_models = filter_models(provider="ollama")
                 if local_models:
                     # Convert to ModelSpec objects
                     from proxym.providers._types import ModelSpec
+
                     return [
                         ModelSpec(
                             id=m["model_id"],
@@ -327,6 +330,7 @@ def _resolve_explicit(model_str: str) -> ModelSpec | None:
     Falls back to backward-compatible alias resolution.
     """
     from proxym.providers import resolve_model
+
     # Direct registry resolution (handles ID, litellm_model, partial match)
     spec = resolve_model(model_str)
     if spec:

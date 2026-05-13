@@ -12,20 +12,24 @@ Covers:
 
 from __future__ import annotations
 
-import pytest
 from unittest.mock import AsyncMock, MagicMock, patch
+
+import pytest
 from fastapi.testclient import TestClient
 
-with patch.dict("os.environ", {
-    "AI_PROXY_MASTER_KEY": "sk-test-project-e2e",
-    "ANTHROPIC_API_KEY": "sk-ant-test",
-    "OPENAI_API_KEY": "sk-test",
-    "DEEPSEEK_API_KEY": "sk-ds-test",
-    "GOOGLE_AI_KEY": "AI-test",
-    "OPENROUTER_API_KEY": "sk-or-test",
-    "GROQ_API_KEY": "gsk-test",
-    "REDIS_URL": "redis://localhost:6379/0",
-}):
+with patch.dict(
+    "os.environ",
+    {
+        "AI_PROXY_MASTER_KEY": "sk-test-project-e2e",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "OPENAI_API_KEY": "sk-test",
+        "DEEPSEEK_API_KEY": "sk-ds-test",
+        "GOOGLE_AI_KEY": "AI-test",
+        "OPENROUTER_API_KEY": "sk-or-test",
+        "GROQ_API_KEY": "gsk-test",
+        "REDIS_URL": "redis://localhost:6379/0",
+    },
+):
     from proxym.main import app
 
 # After settings cache clear, key falls back to env default
@@ -35,29 +39,34 @@ AUTH = {"Authorization": "Bearer sk-proxy-local-dev"}
 @pytest.fixture(autouse=True)
 def _reset_state():
     """Reset all global state between tests."""
-    import proxym.main as main_mod
-    import proxym.config as config_mod
     import proxym.api._state as state_mod
+    import proxym.config as config_mod
     import proxym.dashboard._tickets_api as tickets_mod
+    import proxym.main as main_mod
     from proxym.tools.executor import ToolExecutor
+
     main_mod._router = None
     main_mod._delta_buffer = None
     main_mod._context_payload = ""
     state_mod._router = None
     state_mod._delta_buffer = None
     from proxym.dashboard.tickets import TicketManager
+
     tickets_mod._ticket_mgr = TicketManager()
     ToolExecutor._instance = None  # Reset executor
-    with patch.dict("os.environ", {
-        "AI_PROXY_MASTER_KEY": "sk-test-project-e2e",
-        "ANTHROPIC_API_KEY": "sk-ant-test",
-        "OPENAI_API_KEY": "sk-test",
-        "DEEPSEEK_API_KEY": "sk-ds-test",
-        "GOOGLE_AI_KEY": "AI-test",
-        "OPENROUTER_API_KEY": "sk-or-test",
-        "GROQ_API_KEY": "gsk-test",
-        "REDIS_URL": "redis://localhost:6379/0",
-    }):
+    with patch.dict(
+        "os.environ",
+        {
+            "AI_PROXY_MASTER_KEY": "sk-test-project-e2e",
+            "ANTHROPIC_API_KEY": "sk-ant-test",
+            "OPENAI_API_KEY": "sk-test",
+            "DEEPSEEK_API_KEY": "sk-ds-test",
+            "GOOGLE_AI_KEY": "AI-test",
+            "OPENROUTER_API_KEY": "sk-or-test",
+            "GROQ_API_KEY": "gsk-test",
+            "REDIS_URL": "redis://localhost:6379/0",
+        },
+    ):
         config_mod._settings = None
         yield
     tickets_mod._ticket_mgr = None
@@ -94,11 +103,13 @@ def _mock_llm_response(content="OK", model="anthropic/claude-haiku-4-5-20251001"
         "id": "chatcmpl-e2e",
         "object": "chat.completion",
         "model": model,
-        "choices": [{
-            "index": 0,
-            "message": {"role": "assistant", "content": content},
-            "finish_reason": "stop",
-        }],
+        "choices": [
+            {
+                "index": 0,
+                "message": {"role": "assistant", "content": content},
+                "finish_reason": "stop",
+            }
+        ],
         "usage": {"prompt_tokens": 50, "completion_tokens": 20, "total_tokens": 70},
     }
     return mock
@@ -107,6 +118,7 @@ def _mock_llm_response(content="OK", model="anthropic/claude-haiku-4-5-20251001"
 # ══════════════════════════════════════════════════════════════
 # 1. PROJECT HEALTH
 # ══════════════════════════════════════════════════════════════
+
 
 class TestProjectHealth:
     """Verify the project boots correctly and all critical endpoints work."""
@@ -163,9 +175,15 @@ class TestProjectHealth:
         assert r.status_code == 200
 
     def test_auth_not_required_on_dashboard(self, client):
-        for endpoint in ["/dashboard/", "/dashboard/system", "/dashboard/accounts",
-                         "/dashboard/costs", "/dashboard/vms", "/dashboard/tickets",
-                         "/dashboard/sprints"]:
+        for endpoint in [
+            "/dashboard/",
+            "/dashboard/system",
+            "/dashboard/accounts",
+            "/dashboard/costs",
+            "/dashboard/vms",
+            "/dashboard/tickets",
+            "/dashboard/sprints",
+        ]:
             r = client.get(endpoint)
             assert r.status_code == 200, f"{endpoint} should be accessible without auth"
 
@@ -193,16 +211,21 @@ class TestProjectHealth:
         proj.mkdir()
         (proj / "README.md").write_text("# editable\n")
 
-        created = client.post("/dashboard/projects", json={"path": str(proj), "name": "editable-proj"})
+        created = client.post(
+            "/dashboard/projects", json={"path": str(proj), "name": "editable-proj"}
+        )
         assert created.status_code == 200
         project_id = created.json()["id"]
 
-        updated = client.put(f"/dashboard/projects/{project_id}", json={
-            "name": "editable-renamed",
-            "description": "updated description",
-            "default_tool": "aider",
-            "tool_names": ["aider", "vscode"],
-        })
+        updated = client.put(
+            f"/dashboard/projects/{project_id}",
+            json={
+                "name": "editable-renamed",
+                "description": "updated description",
+                "default_tool": "aider",
+                "tool_names": ["aider", "vscode"],
+            },
+        )
         assert updated.status_code == 200
         data = updated.json()
         assert data["name"] == "editable-renamed"
@@ -216,6 +239,7 @@ class TestProjectHealth:
 # 2. VSCODE CHAT — chat completions via proxy
 # ══════════════════════════════════════════════════════════════
 
+
 class TestVSCodeChat:
     """Test chat completions as VS Code / Roo Code would call them."""
 
@@ -223,10 +247,14 @@ class TestVSCodeChat:
     def test_simple_chat_message(self, mock_completion, client):
         mock_completion.return_value = _mock_llm_response("Hello! How can I help?")
 
-        r = client.post("/v1/chat/completions", json={
-            "model": "cheap",
-            "messages": [{"role": "user", "content": "Hello, can you help me?"}],
-        }, headers=AUTH)
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "model": "cheap",
+                "messages": [{"role": "user", "content": "Hello, can you help me?"}],
+            },
+            headers=AUTH,
+        )
 
         assert r.status_code == 200
         data = r.json()
@@ -237,30 +265,43 @@ class TestVSCodeChat:
     def test_chat_with_system_prompt(self, mock_completion, client):
         mock_completion.return_value = _mock_llm_response("The function adds two numbers.")
 
-        r = client.post("/v1/chat/completions", json={
-            "model": "balanced",
-            "messages": [
-                {"role": "system", "content": "You are a code assistant."},
-                {"role": "user", "content": "What does the add() function do?"},
-            ],
-        }, headers=AUTH)
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "model": "balanced",
+                "messages": [
+                    {"role": "system", "content": "You are a code assistant."},
+                    {"role": "user", "content": "What does the add() function do?"},
+                ],
+            },
+            headers=AUTH,
+        )
 
         assert r.status_code == 200
         assert "function" in r.json()["choices"][0]["message"]["content"].lower()
 
     @patch("proxym.api.completions.litellm.acompletion", new_callable=AsyncMock)
     def test_chat_multi_turn_conversation(self, mock_completion, client):
-        mock_completion.return_value = _mock_llm_response("Here's the updated code with error handling.")
+        mock_completion.return_value = _mock_llm_response(
+            "Here's the updated code with error handling."
+        )
 
-        r = client.post("/v1/chat/completions", json={
-            "model": "balanced",
-            "messages": [
-                {"role": "system", "content": "You are a Python developer."},
-                {"role": "user", "content": "Write a function to parse JSON"},
-                {"role": "assistant", "content": "```python\nimport json\ndef parse(s): return json.loads(s)\n```"},
-                {"role": "user", "content": "Add error handling"},
-            ],
-        }, headers=AUTH)
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "model": "balanced",
+                "messages": [
+                    {"role": "system", "content": "You are a Python developer."},
+                    {"role": "user", "content": "Write a function to parse JSON"},
+                    {
+                        "role": "assistant",
+                        "content": "```python\nimport json\ndef parse(s): return json.loads(s)\n```",
+                    },
+                    {"role": "user", "content": "Add error handling"},
+                ],
+            },
+            headers=AUTH,
+        )
 
         assert r.status_code == 200
 
@@ -268,12 +309,16 @@ class TestVSCodeChat:
     def test_chat_with_temperature(self, mock_completion, client):
         mock_completion.return_value = _mock_llm_response("Response")
 
-        r = client.post("/v1/chat/completions", json={
-            "model": "cheap",
-            "messages": [{"role": "user", "content": "Test"}],
-            "temperature": 0.0,
-            "max_tokens": 50,
-        }, headers=AUTH)
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "model": "cheap",
+                "messages": [{"role": "user", "content": "Test"}],
+                "temperature": 0.0,
+                "max_tokens": 50,
+            },
+            headers=AUTH,
+        )
 
         assert r.status_code == 200
         call_kwargs = mock_completion.call_args.kwargs
@@ -284,10 +329,14 @@ class TestVSCodeChat:
     def test_chat_cost_tracking(self, mock_completion, client):
         mock_completion.return_value = _mock_llm_response("Done")
 
-        r = client.post("/v1/chat/completions", json={
-            "model": "cheap",
-            "messages": [{"role": "user", "content": "Hello"}],
-        }, headers=AUTH)
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "model": "cheap",
+                "messages": [{"role": "user", "content": "Hello"}],
+            },
+            headers=AUTH,
+        )
 
         assert r.status_code == 200
         assert "X-Cost-Usd" in r.headers
@@ -299,6 +348,7 @@ class TestVSCodeChat:
 # 3. VSCODE REFACTORING — complex tasks route correctly
 # ══════════════════════════════════════════════════════════════
 
+
 class TestVSCodeRefactoring:
     """Test that refactoring requests route to appropriate model tiers."""
 
@@ -306,9 +356,13 @@ class TestVSCodeRefactoring:
     def test_simple_refactor_routes_standard(self, mock_completion, client):
         mock_completion.return_value = _mock_llm_response("Refactored function.")
 
-        r = client.post("/v1/chat/completions", json={
-            "messages": [{"role": "user", "content": "Rename this variable from x to count"}],
-        }, headers=AUTH)
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "messages": [{"role": "user", "content": "Rename this variable from x to count"}],
+            },
+            headers=AUTH,
+        )
 
         assert r.status_code == 200
         assert "X-Cost-Usd" in r.headers
@@ -319,13 +373,20 @@ class TestVSCodeRefactoring:
     def test_complex_refactor_routes_to_capable_model(self, mock_completion, client):
         mock_completion.return_value = _mock_llm_response("Architecture plan...")
 
-        r = client.post("/v1/chat/completions", json={
-            "messages": [{"role": "user", "content":
-                "Refactor the entire authentication system across 30+ files. "
-                "Move from session-based auth to JWT tokens. Update all middleware, "
-                "tests, and API endpoints. Ensure backward compatibility."
-            }],
-        }, headers=AUTH)
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Refactor the entire authentication system across 30+ files. "
+                        "Move from session-based auth to JWT tokens. Update all middleware, "
+                        "tests, and API endpoints. Ensure backward compatibility.",
+                    }
+                ],
+            },
+            headers=AUTH,
+        )
 
         assert r.status_code == 200
         # Verify the router selected a model and called LLM
@@ -338,16 +399,33 @@ class TestVSCodeRefactoring:
         mock_completion.return_value = _mock_llm_response("Refactored with context.")
 
         # Push context first
-        client.post("/v1/context/delta", json={
-            "version": 1, "files_changed": 1, "files_added": 0,
-            "files_removed": 0, "files_total": 1,
-            "is_full_refresh": True, "token_estimate": 100,
-            "payload": "<context>class Auth:\n  def login(self, user): pass\n</context>",
-        }, headers=AUTH)
+        client.post(
+            "/v1/context/delta",
+            json={
+                "version": 1,
+                "files_changed": 1,
+                "files_added": 0,
+                "files_removed": 0,
+                "files_total": 1,
+                "is_full_refresh": True,
+                "token_estimate": 100,
+                "payload": "<context>class Auth:\n  def login(self, user): pass\n</context>",
+            },
+            headers=AUTH,
+        )
 
-        r = client.post("/v1/chat/completions", json={
-            "messages": [{"role": "user", "content": "Refactor the Auth class to use dependency injection"}],
-        }, headers={**AUTH, "X-Inject-Context": "true"})
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "messages": [
+                    {
+                        "role": "user",
+                        "content": "Refactor the Auth class to use dependency injection",
+                    }
+                ],
+            },
+            headers={**AUTH, "X-Inject-Context": "true"},
+        )
 
         assert r.status_code == 200
 
@@ -355,9 +433,13 @@ class TestVSCodeRefactoring:
     def test_explicit_tier_override(self, mock_completion, client):
         mock_completion.return_value = _mock_llm_response("Done")
 
-        r = client.post("/v1/chat/completions", json={
-            "messages": [{"role": "user", "content": "Simple task"}],
-        }, headers={**AUTH, "X-Task-Tier": "trivial"})
+        r = client.post(
+            "/v1/chat/completions",
+            json={
+                "messages": [{"role": "user", "content": "Simple task"}],
+            },
+            headers={**AUTH, "X-Task-Tier": "trivial"},
+        )
 
         assert r.status_code == 200
         # Verify request succeeded with cost tracking
@@ -368,16 +450,20 @@ class TestVSCodeRefactoring:
 # 4. TASK EXECUTION — tickets + sprints + multi-tool
 # ══════════════════════════════════════════════════════════════
 
+
 class TestTaskExecution:
     """Test the full task execution flow: create sprint → create tickets → assign tools → complete."""
 
     def test_create_sprint_and_tickets(self, client):
-        sprint = client.post("/dashboard/sprints", json={
-            "name": "Sprint 1 — Core Features",
-            "goal": "Implement core platform features",
-            "start_date": "2026-03-23",
-            "end_date": "2026-04-06",
-        }).json()
+        sprint = client.post(
+            "/dashboard/sprints",
+            json={
+                "name": "Sprint 1 — Core Features",
+                "goal": "Implement core platform features",
+                "start_date": "2026-03-23",
+                "end_date": "2026-04-06",
+            },
+        ).json()
         assert sprint["id"].startswith("SPR-")
 
         tickets = []
@@ -387,12 +473,15 @@ class TestTaskExecution:
             ("Add unit tests", "test", "medium"),
             ("Update API docs", "docs", "low"),
         ]:
-            t = client.post("/dashboard/tickets", json={
-                "title": title,
-                "type": ttype,
-                "priority": priority,
-                "sprint_id": sprint["id"],
-            }).json()
+            t = client.post(
+                "/dashboard/tickets",
+                json={
+                    "title": title,
+                    "type": ttype,
+                    "priority": priority,
+                    "sprint_id": sprint["id"],
+                },
+            ).json()
             tickets.append(t)
 
         # Verify sprint has all tickets
@@ -415,9 +504,13 @@ class TestTaskExecution:
             (t4["id"], "cursor", "architect"),
         ]
         for tid, tool, mode in tools:
-            r = client.post(f"/dashboard/tickets/{tid}/assign", json={
-                "tool": tool, "agent_mode": mode,
-            })
+            r = client.post(
+                f"/dashboard/tickets/{tid}/assign",
+                json={
+                    "tool": tool,
+                    "agent_mode": mode,
+                },
+            )
             assert r.status_code == 200
 
         # Verify each tool has 1 ticket
@@ -431,53 +524,69 @@ class TestTaskExecution:
         """Full sprint lifecycle: create → assign → comment → complete."""
         # Setup mocks
         from types import SimpleNamespace
-        
+
         def get_tool(name):
             return SimpleNamespace(name=name)
-        
+
         registry = MagicMock()
         registry.get_tool = get_tool
         mock_registry_get.return_value = registry
-        
+
         executor = MagicMock()
         executor.start = MagicMock()
         executor.enqueue.return_value = SimpleNamespace(
-            id="job-sprint-123",
-            status="queued",
-            tool="aider",
-            ticket_id="TKT-test"
+            id="job-sprint-123", status="queued", tool="aider", ticket_id="TKT-test"
         )
         executor.get_jobs_for_ticket.return_value = []
         mock_executor_get.return_value = executor
-        
+
         sprint = client.post("/dashboard/sprints", json={"name": "Complete Sprint"}).json()
 
-        t = client.post("/dashboard/tickets", json={
-            "title": "Build REST API",
-            "sprint_id": sprint["id"],
-            "type": "feature",
-        }).json()
+        t = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Build REST API",
+                "sprint_id": sprint["id"],
+                "type": "feature",
+            },
+        ).json()
 
         # Activate sprint
         client.put(f"/dashboard/sprints/{sprint['id']}", json={"status": "active"})
 
         # Tool picks up ticket
-        client.post(f"/dashboard/tickets/{t['id']}/assign", json={
-            "tool": "aider", "model": "google/gemini-3-flash-preview",
-        })
+        client.post(
+            f"/dashboard/tickets/{t['id']}/assign",
+            json={
+                "tool": "aider",
+                "model": "google/gemini-3-flash-preview",
+            },
+        )
 
         # Tool adds progress
-        client.post(f"/dashboard/tickets/{t['id']}/comment", json={
-            "author": "aider", "content": "Created endpoints in api.py",
-        })
-        client.post(f"/dashboard/tickets/{t['id']}/comment", json={
-            "author": "aider", "content": "Added tests in test_api.py",
-        })
+        client.post(
+            f"/dashboard/tickets/{t['id']}/comment",
+            json={
+                "author": "aider",
+                "content": "Created endpoints in api.py",
+            },
+        )
+        client.post(
+            f"/dashboard/tickets/{t['id']}/comment",
+            json={
+                "author": "aider",
+                "content": "Added tests in test_api.py",
+            },
+        )
 
         # Complete ticket
-        client.put(f"/dashboard/tickets/{t['id']}", json={
-            "status": "done", "actual_hours": 1.5,
-        })
+        client.put(
+            f"/dashboard/tickets/{t['id']}",
+            json={
+                "status": "done",
+                "actual_hours": 1.5,
+            },
+        )
 
         # Complete sprint
         client.put(f"/dashboard/sprints/{sprint['id']}", json={"status": "completed"})
@@ -496,6 +605,7 @@ class TestTaskExecution:
 # ══════════════════════════════════════════════════════════════
 # 5. DASHBOARD — all tabs serve correctly
 # ══════════════════════════════════════════════════════════════
+
 
 class TestDashboardServing:
     """Verify all dashboard assets are served correctly."""
@@ -545,6 +655,7 @@ class TestDashboardServing:
 # 6. DIAGNOSTICS — test endpoints structure
 # ══════════════════════════════════════════════════════════════
 
+
 class TestDiagnostics:
     """Verify diagnostic test endpoints return proper structures."""
 
@@ -577,6 +688,7 @@ class TestDiagnostics:
 # 7. VOICE ACTIONS — /api/v1/* aliases
 # ══════════════════════════════════════════════════════════════
 
+
 class TestVoiceActions:
     """Verify voice action aliases map correctly to dashboard endpoints."""
 
@@ -605,6 +717,7 @@ class TestVoiceActions:
 # ══════════════════════════════════════════════════════════════
 # 8. VSCODE API — docker compose controls
 # ══════════════════════════════════════════════════════════════
+
 
 class TestVSCodeAPI:
     """Test VS Code Web API endpoints (mocked docker compose)."""

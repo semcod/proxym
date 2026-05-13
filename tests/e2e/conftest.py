@@ -1,26 +1,28 @@
 """Shared fixtures for E2E test scenarios."""
+
 from __future__ import annotations
 
-from pathlib import Path
 from unittest.mock import AsyncMock, patch
 
 import pytest
 from click.testing import CliRunner
 from fastapi.testclient import TestClient
 
-
 # ── Auth client fixture ──────────────────────────────────────
+
 
 @pytest.fixture
 def authed_client():
     """TestClient z auth headerem — potrzebny dla /observability/*."""
     from proxym.main import app
+
     with TestClient(app) as c:
         c.headers["Authorization"] = "Bearer sk-proxy-local-dev"
         yield c
 
 
 # ── Project fixtures ─────────────────────────────────────────
+
 
 @pytest.fixture
 def tmp_projects(tmp_path):
@@ -49,6 +51,7 @@ def project_id(client, tmp_path):
 
     from proxym.dashboard._projects_api import _get_registry
     from proxym.projects import Project, SourceType
+
     project = Project(
         name="test-proj",
         source_type=SourceType.local,
@@ -61,13 +64,17 @@ def project_id(client, tmp_path):
 
 # ── Ticket fixtures ──────────────────────────────────────────
 
+
 @pytest.fixture
 def ticket_id(client, project_id):
     """Ticket powiązany z projektem."""
-    r = client.post("/dashboard/tickets", json={
-        "task": "napraw test fixture bug",
-        "project_id": project_id,
-    })
+    r = client.post(
+        "/dashboard/tickets",
+        json={
+            "task": "napraw test fixture bug",
+            "project_id": project_id,
+        },
+    )
     assert r.status_code == 200, f"Failed to create ticket: {r.text}"
     return r.json()["id"]
 
@@ -75,38 +82,51 @@ def ticket_id(client, project_id):
 @pytest.fixture
 def failed_ticket_id(client, project_id):
     """Ticket ze statusem cancelled (brak 'failed' w TicketStatus enum)."""
-    r = client.post("/dashboard/tickets", json={
-        "task": "ticket that will fail",
-        "project_id": project_id,
-    })
+    r = client.post(
+        "/dashboard/tickets",
+        json={
+            "task": "ticket that will fail",
+            "project_id": project_id,
+        },
+    )
     assert r.status_code == 200, f"Failed to create ticket: {r.text}"
     tid = r.json()["id"]
     client.put(f"/dashboard/tickets/{tid}", json={"status": "cancelled"})
-    client.post(f"/dashboard/tickets/{tid}/comment", json={
-        "author": "aider",
-        "content": "aider ❌ failed — SyntaxError: unexpected indent line 42",
-    })
+    client.post(
+        f"/dashboard/tickets/{tid}/comment",
+        json={
+            "author": "aider",
+            "content": "aider ❌ failed — SyntaxError: unexpected indent line 42",
+        },
+    )
     return tid
 
 
 @pytest.fixture
 def repaired_ticket_id(client, project_id):
     """Ticket naprawiony przez repair-agent."""
-    r = client.post("/dashboard/tickets", json={
-        "task": "ticket repaired by agent",
-        "project_id": project_id,
-    })
+    r = client.post(
+        "/dashboard/tickets",
+        json={
+            "task": "ticket repaired by agent",
+            "project_id": project_id,
+        },
+    )
     assert r.status_code == 200, f"Failed to create ticket: {r.text}"
     tid = r.json()["id"]
     client.put(f"/dashboard/tickets/{tid}", json={"status": "done"})
-    client.post(f"/dashboard/tickets/{tid}/comment", json={
-        "author": "repair-agent",
-        "content": "Diagnosed: NoneType access. Applied null-check fix. Tests pass.",
-    })
+    client.post(
+        f"/dashboard/tickets/{tid}/comment",
+        json={
+            "author": "repair-agent",
+            "content": "Diagnosed: NoneType access. Applied null-check fix. Tests pass.",
+        },
+    )
     return tid
 
 
 # ── Sprint fixtures ──────────────────────────────────────────
+
 
 @pytest.fixture
 def sprint_id(client):
@@ -122,34 +142,43 @@ def sprint_ticket_ids(client, project_id, sprint_id):
     ids = []
     tools = ["aider", "aider", "claude-code", "aider", "claude-code"]
     for i, tool in enumerate(tools):
-        r = client.post("/dashboard/tickets", json={
-            "task": f"Sprint task {i+1}",
-            "project_id": project_id,
-            "sprint_id": sprint_id,
-            "tool": tool,
-        })
+        r = client.post(
+            "/dashboard/tickets",
+            json={
+                "task": f"Sprint task {i + 1}",
+                "project_id": project_id,
+                "sprint_id": sprint_id,
+                "tool": tool,
+            },
+        )
         ids.append(r.json()["id"])
     return ids
 
 
 # ── Mock adapter fixtures ────────────────────────────────────
 
+
 @pytest.fixture
 def mock_adapter_success():
     """Mock adapter zwracający sukces."""
     with patch("proxym.tools.adapters.get_adapter") as mock_get:
-        result = type("Result", (), {
-            "exit_code": 0,
-            "stdout": "3 files changed",
-            "stderr": "",
-            "duration_seconds": 12.5,
-            "files_changed": ["src/a.py", "src/b.py"],
-            "summary": lambda self: {
-                "exit_code": 0, "stdout": "3 files changed",
-                "files_changed": ["src/a.py", "src/b.py"],
+        result = type(
+            "Result",
+            (),
+            {
+                "exit_code": 0,
+                "stdout": "3 files changed",
+                "stderr": "",
                 "duration_seconds": 12.5,
+                "files_changed": ["src/a.py", "src/b.py"],
+                "summary": lambda self: {
+                    "exit_code": 0,
+                    "stdout": "3 files changed",
+                    "files_changed": ["src/a.py", "src/b.py"],
+                    "duration_seconds": 12.5,
+                },
             },
-        })()
+        )()
         adapter = AsyncMock()
         adapter.run.return_value = result
         mock_get.return_value = adapter
@@ -160,17 +189,23 @@ def mock_adapter_success():
 def mock_adapter_failure():
     """Mock adapter zwracający błąd."""
     with patch("proxym.tools.adapters.get_adapter") as mock_get:
-        result = type("Result", (), {
-            "exit_code": 1,
-            "stdout": "",
-            "stderr": "SyntaxError: unexpected indent line 42",
-            "duration_seconds": 3.0,
-            "files_changed": [],
-            "summary": lambda self: {
-                "exit_code": 1, "stderr": "SyntaxError: unexpected indent line 42",
-                "files_changed": [], "duration_seconds": 3.0,
+        result = type(
+            "Result",
+            (),
+            {
+                "exit_code": 1,
+                "stdout": "",
+                "stderr": "SyntaxError: unexpected indent line 42",
+                "duration_seconds": 3.0,
+                "files_changed": [],
+                "summary": lambda self: {
+                    "exit_code": 1,
+                    "stderr": "SyntaxError: unexpected indent line 42",
+                    "files_changed": [],
+                    "duration_seconds": 3.0,
+                },
             },
-        })()
+        )()
         adapter = AsyncMock()
         adapter.run.return_value = result
         mock_get.return_value = adapter
@@ -189,6 +224,7 @@ def mock_adapter_timeout():
 
 # ── CLI fixtures ─────────────────────────────────────────────
 
+
 @pytest.fixture
 def runner():
     """Click CliRunner (izolowany od systemu)."""
@@ -199,4 +235,5 @@ def runner():
 def cli():
     """Proxym CLI entry point."""
     from proxym.ctl import cli as proxym_cli
+
     return proxym_cli

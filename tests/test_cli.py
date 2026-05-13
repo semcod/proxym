@@ -2,9 +2,8 @@
 
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 from click.testing import CliRunner
+
 from proxym.ctl import main
 
 
@@ -32,12 +31,19 @@ class TestCLIAccounts:
         mock_make_client.return_value = mock_client
 
         runner = CliRunner()
-        result = runner.invoke(main, [
-            "accounts", "add",
-            "--name", "Test Account",
-            "--provider", "anthropic",
-            "--api-key", "sk-ant-test123",
-        ])
+        result = runner.invoke(
+            main,
+            [
+                "accounts",
+                "add",
+                "--name",
+                "Test Account",
+                "--provider",
+                "anthropic",
+                "--api-key",
+                "sk-ant-test123",
+            ],
+        )
 
         assert result.exit_code == 0
         mock_client.post.assert_called_once()
@@ -51,12 +57,19 @@ class TestCLIAccounts:
         mock_make_client.return_value = mock_client
 
         runner = CliRunner()
-        result = runner.invoke(main, [
-            "accounts", "add",
-            "--name", "Test",
-            "--provider", "invalid-provider",
-            "--api-key", "sk-test",
-        ])
+        result = runner.invoke(
+            main,
+            [
+                "accounts",
+                "add",
+                "--name",
+                "Test",
+                "--provider",
+                "invalid-provider",
+                "--api-key",
+                "sk-test",
+            ],
+        )
 
         assert result.exit_code != 0 or "error" in result.output.lower()
 
@@ -101,12 +114,19 @@ class TestCLIVMs:
         mock_make_client.return_value = mock_client
 
         runner = CliRunner()
-        result = runner.invoke(main, [
-            "vm", "create",
-            "--name", "test-vm",
-            "--tool", "windsurf",
-            "--account", "acc-123",
-        ])
+        result = runner.invoke(
+            main,
+            [
+                "vm",
+                "create",
+                "--name",
+                "test-vm",
+                "--tool",
+                "windsurf",
+                "--account",
+                "acc-123",
+            ],
+        )
 
         assert result.exit_code == 0
         mock_client.post.assert_called_once()
@@ -135,7 +155,9 @@ class TestCLIVMs:
         result = runner.invoke(main, ["vm", "stop", "vm-123"])
 
         assert result.exit_code == 0
-        mock_client.post.assert_called_with("/dashboard/vms/vm-123/stop", params={"force": False}, json={})
+        mock_client.post.assert_called_with(
+            "/dashboard/vms/vm-123/stop", params={"force": False}, json={}
+        )
 
     @patch("proxym.cli.vms.make_client")
     def test_vm_action_invalid(self, mock_make_client):
@@ -318,16 +340,28 @@ class TestCLIProjects:
         mock_make_client.return_value.__exit__ = MagicMock(return_value=False)
 
         runner = CliRunner()
-        result = runner.invoke(main, [
-            "project", "update", "demo",
-            "--name", "renamed",
-            "--description", "updated",
-            "--tool", "aider",
-            "--tool-name", "vscode",
-            "--env", "env-1",
-            "--llm", "gpt-4o",
-            "--user", "user-1",
-        ])
+        result = runner.invoke(
+            main,
+            [
+                "project",
+                "update",
+                "demo",
+                "--name",
+                "renamed",
+                "--description",
+                "updated",
+                "--tool",
+                "aider",
+                "--tool-name",
+                "vscode",
+                "--env",
+                "env-1",
+                "--llm",
+                "gpt-4o",
+                "--user",
+                "user-1",
+            ],
+        )
 
         assert result.exit_code == 0
         mock_client.get.assert_called_once_with("/dashboard/projects")

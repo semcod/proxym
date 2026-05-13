@@ -66,6 +66,7 @@ class TestGetGitConfig:
     def test_reads_git_user(self, mock_run, mixin, tmp_path):
         # Mock git config calls
         from types import SimpleNamespace
+
         mock_run.side_effect = [
             SimpleNamespace(returncode=0, stdout="Tom Dev\n"),
             SimpleNamespace(returncode=0, stdout="tom@dev.io\n"),
@@ -111,9 +112,9 @@ class TestResolveVmKeyAccount:
 
     def test_resolves_from_file(self, mixin):
         mapping_file = mixin.config_dir / "vm_key_mappings.json"
-        mapping_file.write_text(json.dumps({
-            "vm-key-file": {"vm_id": "v2", "account_id": "acct-file"}
-        }))
+        mapping_file.write_text(
+            json.dumps({"vm-key-file": {"vm_id": "v2", "account_id": "acct-file"}})
+        )
         assert mixin.resolve_vm_key_account("vm-key-file") == "acct-file"
 
     def test_returns_none_for_unknown_key(self, mixin):

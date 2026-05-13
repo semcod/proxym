@@ -1,4 +1,5 @@
 """VS Code Web / code-server adapter."""
+
 from __future__ import annotations
 
 import asyncio
@@ -17,7 +18,11 @@ class VSCodeAdapter(BaseAdapter):
     """Adapter for VS Code Web / code-server (starts container, sends task via API)."""
 
     def build_args(
-        self, prompt: str, project_dir: str, mode: str = "", model: str = "",
+        self,
+        prompt: str,
+        project_dir: str,
+        mode: str = "",
+        model: str = "",
         files: list[str] | None = None,
     ) -> list[str]:
         # VS Code Web is started via docker compose, not a direct CLI call
@@ -44,7 +49,8 @@ class VSCodeAdapter(BaseAdapter):
             duration = time.monotonic() - t0
             logger.warning("vscode_adapter_no_docker", ticket_id=ticket_id)
             return ToolResult(
-                tool=self.tool.name, ticket_id=ticket_id,
+                tool=self.tool.name,
+                ticket_id=ticket_id,
                 exit_code=127,
                 stderr=(
                     "docker not found on PATH. VS Code Web requires docker compose. "
@@ -65,7 +71,8 @@ class VSCodeAdapter(BaseAdapter):
                 stderr=asyncio.subprocess.PIPE,
             )
             stdout_b, stderr_b = await asyncio.wait_for(
-                proc.communicate(), timeout=timeout,
+                proc.communicate(),
+                timeout=timeout,
             )
             duration = time.monotonic() - t0
             stdout = stdout_b.decode(errors="replace")
@@ -76,20 +83,27 @@ class VSCodeAdapter(BaseAdapter):
                 stdout += f"\n[proxym] Prompt: {prompt[:200]}"
 
             return ToolResult(
-                tool=self.tool.name, ticket_id=ticket_id,
+                tool=self.tool.name,
+                ticket_id=ticket_id,
                 exit_code=proc.returncode or 0,
-                stdout=stdout, stderr=stderr, duration_s=duration,
+                stdout=stdout,
+                stderr=stderr,
+                duration_s=duration,
             )
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration = time.monotonic() - t0
             return ToolResult(
-                tool=self.tool.name, ticket_id=ticket_id,
-                exit_code=-1, stderr=f"Timeout after {timeout}s", duration_s=duration,
+                tool=self.tool.name,
+                ticket_id=ticket_id,
+                exit_code=-1,
+                stderr=f"Timeout after {timeout}s",
+                duration_s=duration,
             )
         except FileNotFoundError:
             duration = time.monotonic() - t0
             return ToolResult(
-                tool=self.tool.name, ticket_id=ticket_id,
+                tool=self.tool.name,
+                ticket_id=ticket_id,
                 exit_code=127,
                 stderr="docker binary not found. Run from host: docker compose --profile vscode up -d",
                 duration_s=duration,
@@ -97,8 +111,11 @@ class VSCodeAdapter(BaseAdapter):
         except Exception as exc:
             duration = time.monotonic() - t0
             return ToolResult(
-                tool=self.tool.name, ticket_id=ticket_id,
-                exit_code=-1, stderr=str(exc), duration_s=duration,
+                tool=self.tool.name,
+                ticket_id=ticket_id,
+                exit_code=-1,
+                stderr=str(exc),
+                duration_s=duration,
             )
 
     def _find_compose_dir(self, project_dir: str) -> str:

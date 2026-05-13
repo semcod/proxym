@@ -2,6 +2,7 @@
 
 SCENARIUSZ GUI: Tworzenie ticketów, board view, status badges.
 """
+
 from __future__ import annotations
 
 import pytest

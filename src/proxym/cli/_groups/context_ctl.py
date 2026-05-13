@@ -1,10 +1,12 @@
 """Click wrappers: context group — split from ctl.py."""
+
 from __future__ import annotations
 
 import click
 
 from proxym.cli import context as context_cli
-from proxym.cli._groups._shared import make_args as _make_args, passthrough_fmt
+from proxym.cli._groups._shared import make_args as _make_args
+from proxym.cli._groups._shared import passthrough_fmt
 
 
 @click.group(name="context")
@@ -22,8 +24,14 @@ def context():
 @click.pass_context
 def context_delta(ctx: click.Context, project_id, diff_text, file, version, token_estimate):
     """Push a context delta to the proxy."""
-    args = _make_args(ctx, project_id=project_id, diff_text=diff_text,
-                     file=file, version=version, token_estimate=token_estimate)
+    args = _make_args(
+        ctx,
+        project_id=project_id,
+        diff_text=diff_text,
+        file=file,
+        version=version,
+        token_estimate=token_estimate,
+    )
     context_cli.cmd_context_delta(args)
 
 
@@ -39,8 +47,8 @@ def context_detect(ctx: click.Context, message, system_prompt, paths):
 
 
 for _name, _handler, _help in [
-    ("stats",    context_cli.cmd_context_stats, "Show context store statistics."),
+    ("stats", context_cli.cmd_context_stats, "Show context store statistics."),
     ("sessions", context_cli.cmd_sessions_list, "List active agent sessions."),
-    ("mcp",      context_cli.cmd_mcp_servers,   "List registered MCP servers."),
+    ("mcp", context_cli.cmd_mcp_servers, "List registered MCP servers."),
 ]:
     context.add_command(passthrough_fmt(_name, _handler, _help))

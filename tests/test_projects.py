@@ -1,6 +1,6 @@
 import pytest
-from pathlib import Path
-from proxym.projects import ProjectRegistry, Project, SourceType, ProjectStatus
+
+from proxym.projects import Project, ProjectRegistry, SourceType
 
 
 @pytest.fixture
@@ -15,8 +15,12 @@ class TestProjectCRUD:
         (proj_dir / "pyproject.toml").write_text("[tool.poetry]\nname='my-app'")
         (proj_dir / ".git").mkdir()
 
-        p = Project(name="my-app", source_type=SourceType.local,
-                    source_path=str(proj_dir), local_path=str(proj_dir))
+        p = Project(
+            name="my-app",
+            source_type=SourceType.local,
+            source_path=str(proj_dir),
+            local_path=str(proj_dir),
+        )
         result = registry.add(p)
         assert result.name == "my-app"
         assert result.has_git is True

@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
-from proxym.tools._enums import ToolCapability, ToolCategory
 from proxym.tools._definition import ToolDefinition
+from proxym.tools._enums import ToolCapability, ToolCategory
 from proxym.tools._instance import ToolInstance
 
 
@@ -36,6 +36,7 @@ def _docker_instance(
         notes=notes,
     )
 
+
 def _kvm_instance(
     *,
     vm_name: str = "",
@@ -58,14 +59,17 @@ def _kvm_instance(
         notes=notes,
     )
 
+
 BUILTINS: list[ToolDefinition] = [
     ToolDefinition(
         name="aider",
         category=ToolCategory.AGENT_CLI,
         binary="aider",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
-            ToolCapability.TEST_RUN, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.REFACTOR,
+            ToolCapability.TEST_RUN,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code", "architect", "ask"],
@@ -87,9 +91,12 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.AGENT_CLI,
         binary="claude",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
-            ToolCapability.FILE_CREATE, ToolCapability.CHAT,
-            ToolCapability.DEBUG, ToolCapability.ARCHITECT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.REFACTOR,
+            ToolCapability.FILE_CREATE,
+            ToolCapability.CHAT,
+            ToolCapability.DEBUG,
+            ToolCapability.ARCHITECT,
         ],
         default_model="balanced",
         modes=["code", "architect", "debug", "ask"],
@@ -111,8 +118,10 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.IDE,
         binary="windsurf",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
-            ToolCapability.FILE_CREATE, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.REFACTOR,
+            ToolCapability.FILE_CREATE,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code", "architect"],
@@ -134,8 +143,10 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.IDE,
         binary="cursor",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
-            ToolCapability.FILE_CREATE, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.REFACTOR,
+            ToolCapability.FILE_CREATE,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code", "architect"],
@@ -157,7 +168,8 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.IDE,
         binary="code",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code"],
@@ -180,8 +192,10 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.IDE,
         binary="code",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
-            ToolCapability.CHAT, ToolCapability.DEBUG,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.REFACTOR,
+            ToolCapability.CHAT,
+            ToolCapability.DEBUG,
         ],
         default_model="balanced",
         modes=["code", "architect", "debug", "ask"],
@@ -204,7 +218,8 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.IDE,
         binary="code",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code"],
@@ -247,8 +262,10 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.AGENT_CLI,
         binary="codex",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.REFACTOR,
-            ToolCapability.FILE_CREATE, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.REFACTOR,
+            ToolCapability.FILE_CREATE,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code", "ask"],
@@ -262,8 +279,10 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.AGENT_CLI,
         binary="goose",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
-            ToolCapability.REFACTOR, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.FILE_CREATE,
+            ToolCapability.REFACTOR,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code", "ask"],
@@ -277,8 +296,10 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.AGENT_CLI,
         binary="interpreter",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
-            ToolCapability.TEST_RUN, ToolCapability.CHAT,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.FILE_CREATE,
+            ToolCapability.TEST_RUN,
+            ToolCapability.CHAT,
         ],
         default_model="balanced",
         modes=["code", "ask"],
@@ -292,8 +313,10 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.AGENT_CLI,
         binary="plandex",
         capabilities=[
-            ToolCapability.CODE_EDIT, ToolCapability.FILE_CREATE,
-            ToolCapability.ARCHITECT, ToolCapability.REFACTOR,
+            ToolCapability.CODE_EDIT,
+            ToolCapability.FILE_CREATE,
+            ToolCapability.ARCHITECT,
+            ToolCapability.REFACTOR,
         ],
         default_model="balanced",
         modes=["code", "architect"],
@@ -307,7 +330,8 @@ BUILTINS: list[ToolDefinition] = [
         category=ToolCategory.AGENT_CLI,
         binary="llm",
         capabilities=[
-            ToolCapability.CHAT, ToolCapability.CODE_REVIEW,
+            ToolCapability.CHAT,
+            ToolCapability.CODE_REVIEW,
         ],
         default_model="anthropic/haiku-4.5",
         modes=["ask"],

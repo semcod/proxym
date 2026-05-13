@@ -56,12 +56,14 @@ class AgentSession:
                 user_entry = entry
                 continue
             if entry.get("role") == "assistant" and user_entry is not None:
-                result.append({
-                    "user": user_entry.get("content", ""),
-                    "assistant": entry.get("content", ""),
-                    "metadata": entry.get("metadata", {}),
-                    "ts": entry.get("ts", user_entry.get("ts", time.time())),
-                })
+                result.append(
+                    {
+                        "user": user_entry.get("content", ""),
+                        "assistant": entry.get("content", ""),
+                        "metadata": entry.get("metadata", {}),
+                        "ts": entry.get("ts", user_entry.get("ts", time.time())),
+                    }
+                )
                 user_entry = None
         return result
 
@@ -82,17 +84,21 @@ class AgentSession:
         assistant_text = (
             assistant_message if assistant_message is not None else (assistant_msg or "")
         )
-        self.compressed_history.append({
-            "role": "user",
-            "content": user_text[:500],
-            "ts": time.time(),
-        })
-        self.compressed_history.append({
-            "role": "assistant",
-            "content": assistant_text[:500],
-            "metadata": metadata or {},
-            "ts": time.time(),
-        })
+        self.compressed_history.append(
+            {
+                "role": "user",
+                "content": user_text[:500],
+                "ts": time.time(),
+            }
+        )
+        self.compressed_history.append(
+            {
+                "role": "assistant",
+                "content": assistant_text[:500],
+                "metadata": metadata or {},
+                "ts": time.time(),
+            }
+        )
         self.touch()
 
         # Keep history bounded
@@ -154,8 +160,7 @@ class SessionStore:
         )
         self._sessions[session.session_id] = session
         self._persist_session(session)
-        logger.info("session_created", session_id=session.session_id,
-                     project_id=project_id)
+        logger.info("session_created", session_id=session.session_id, project_id=project_id)
         self._evict_expired()
         return session
 
@@ -190,8 +195,7 @@ class SessionStore:
     def _evict_expired(self) -> None:
         """Remove sessions that have been idle too long or exceed max count."""
         expired = [
-            sid for sid, s in self._sessions.items()
-            if s.idle_seconds > self.max_idle_seconds
+            sid for sid, s in self._sessions.items() if s.idle_seconds > self.max_idle_seconds
         ]
         for sid in expired:
             self.delete(sid)
@@ -199,7 +203,7 @@ class SessionStore:
         # If still over limit, remove oldest
         if len(self._sessions) > self.max_sessions:
             by_age = sorted(self._sessions.items(), key=lambda x: x[1].last_active)
-            for sid, _ in by_age[:len(self._sessions) - self.max_sessions]:
+            for sid, _ in by_age[: len(self._sessions) - self.max_sessions]:
                 self.delete(sid)
 
     def _session_path(self, session_id: str) -> Path | None:
@@ -211,18 +215,22 @@ class SessionStore:
         path = self._session_path(session.session_id)
         if path is None:
             return
-        path.write_text(json.dumps({
-            "session_id": session.session_id,
-            "project_id": session.project_id,
-            "metadata": session.metadata,
-            "created_at": session.created_at,
-            "last_active": session.last_active,
-            "compressed_history": session.compressed_history,
-            "active_files": session.active_files,
-            "pending_tasks": session.pending_tasks,
-            "total_tokens_sent": session.total_tokens_sent,
-            "total_tokens_received": session.total_tokens_received,
-        }))
+        path.write_text(
+            json.dumps(
+                {
+                    "session_id": session.session_id,
+                    "project_id": session.project_id,
+                    "metadata": session.metadata,
+                    "created_at": session.created_at,
+                    "last_active": session.last_active,
+                    "compressed_history": session.compressed_history,
+                    "active_files": session.active_files,
+                    "pending_tasks": session.pending_tasks,
+                    "total_tokens_sent": session.total_tokens_sent,
+                    "total_tokens_received": session.total_tokens_received,
+                }
+            )
+        )
 
     def _load_sessions(self) -> None:
         if self.base_dir is None or not self.base_dir.exists():

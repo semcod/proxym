@@ -4,9 +4,10 @@ test_tool_health.py — Smoke tests sprawdzające czy narzędzia i usługi dzia�
 Uruchom: pytest tests/test_tool_health.py -v
 Lub:     make test-smoke
 """
+
+import os
 import shutil
 import subprocess
-import os
 
 import pytest
 
@@ -14,8 +15,10 @@ import pytest
 # Helpers
 # ---------------------------------------------------------------------------
 
+
 def _is_port_open(host: str, port: int, timeout: float = 2.0) -> bool:
     import socket
+
     try:
         with socket.create_connection((host, port), timeout=timeout):
             return True
@@ -26,6 +29,7 @@ def _is_port_open(host: str, port: int, timeout: float = 2.0) -> bool:
 def _http_get(url: str, timeout: float = 3.0, auth: bool = False):
     """Simple GET — returns (status_code, json | None)."""
     import httpx
+
     try:
         headers = _auth_headers() if auth else None
         r = httpx.get(url, timeout=timeout, follow_redirects=True, headers=headers)
@@ -39,6 +43,7 @@ def _http_get(url: str, timeout: float = 3.0, auth: bool = False):
 
 PROXY_BASE = os.getenv("PROXYM_URL", "http://localhost:4000")
 VSCODE_BASE = os.getenv("VSCODE_URL", "http://localhost:8080")
+
 
 def _get_master_key() -> str:
     """Fetch the actual master key from /config, with env fallbacks."""
@@ -68,35 +73,32 @@ def _get_master_key() -> str:
 def _auth_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {_get_master_key()}"}
 
+
 # ===========================================================================
 # 1. Narzędzia lokalne — czy zainstalowane
 # ===========================================================================
+
 
 class TestLocalTools:
     """Sprawdź czy wymagane CLI narzędzia są w PATH."""
 
     def test_python_version(self):
-        result = subprocess.run(
-            ["python3", "--version"], capture_output=True, text=True
-        )
+        result = subprocess.run(["python3", "--version"], capture_output=True, text=True)
         assert result.returncode == 0
         version = result.stdout.strip()
         major, minor = version.split()[1].split(".")[:2]
-        assert int(major) >= 3 and int(minor) >= 11, (
-            f"Python >= 3.11 required, got {version}"
-        )
+        assert int(major) >= 3 and int(minor) >= 11, f"Python >= 3.11 required, got {version}"
 
     def test_docker_available(self):
         assert shutil.which("docker"), "docker not in PATH"
-        result = subprocess.run(
-            ["docker", "info"], capture_output=True, timeout=10
-        )
+        result = subprocess.run(["docker", "info"], capture_output=True, timeout=10)
         assert result.returncode == 0, "docker daemon not running"
 
     def test_docker_compose_available(self):
         result = subprocess.run(
             ["docker", "compose", "version"],
-            capture_output=True, timeout=10,
+            capture_output=True,
+            timeout=10,
         )
         assert result.returncode == 0, "docker compose not available"
 
@@ -106,40 +108,26 @@ class TestLocalTools:
     def test_ruff_available(self):
         assert shutil.which("ruff"), "ruff not in PATH — pip install ruff"
 
-    @pytest.mark.skipif(
-        not shutil.which("code2llm"),
-        reason="code2llm not installed (optional)"
-    )
+    @pytest.mark.skipif(not shutil.which("code2llm"), reason="code2llm not installed (optional)")
     def test_code2llm_version(self):
-        result = subprocess.run(
-            ["code2llm", "-h"], capture_output=True, text=True
-        )
+        result = subprocess.run(["code2llm", "-h"], capture_output=True, text=True)
         assert result.returncode == 0
 
-    @pytest.mark.skipif(
-        not shutil.which("aider"),
-        reason="aider not installed (optional)"
-    )
+    @pytest.mark.skipif(not shutil.which("aider"), reason="aider not installed (optional)")
     def test_aider_available(self):
-        result = subprocess.run(
-            ["aider", "--version"], capture_output=True, text=True, timeout=10
-        )
+        result = subprocess.run(["aider", "--version"], capture_output=True, text=True, timeout=10)
         assert result.returncode == 0
 
-    @pytest.mark.skipif(
-        not shutil.which("claude"),
-        reason="claude-code not installed (optional)"
-    )
+    @pytest.mark.skipif(not shutil.which("claude"), reason="claude-code not installed (optional)")
     def test_claude_code_available(self):
-        result = subprocess.run(
-            ["claude", "--version"], capture_output=True, text=True, timeout=10
-        )
+        result = subprocess.run(["claude", "--version"], capture_output=True, text=True, timeout=10)
         assert result.returncode == 0
 
 
 # ===========================================================================
 # 2. Proxy — czy nasłuchuje i odpowiada
 # ===========================================================================
+
 
 class TestProxyRunning:
     """Sprawdź czy proxym proxy działa."""
@@ -167,6 +155,7 @@ class TestProxyRunning:
 
     def test_dashboard_html_loads(self):
         import httpx
+
         r = httpx.get(f"{PROXY_BASE}/dashboard-ui", follow_redirects=True, timeout=5)
         assert r.status_code == 200
         assert "text/html" in r.headers.get("content-type", "")
@@ -195,6 +184,7 @@ class TestProxyRunning:
 # 3. VS Code Web — czy kontener działa
 # ===========================================================================
 
+
 class TestVSCodeWebRunning:
     """Sprawdź czy VS Code Web odpowiada."""
 
@@ -205,6 +195,7 @@ class TestVSCodeWebRunning:
 
     def test_login_page_loads(self):
         import httpx
+
         r = httpx.get(VSCODE_BASE, follow_redirects=True, timeout=10)
         assert r.status_code == 200
 
@@ -217,6 +208,7 @@ class TestVSCodeWebRunning:
 # ===========================================================================
 # 4. Providery — czy skonfigurowane
 # ===========================================================================
+
 
 class TestProviderConfig:
     """Sprawdź czy co najmniej jeden provider jest skonfigurowany."""
@@ -248,6 +240,7 @@ class TestProviderConfig:
 # 5. Docker containers — status
 # ===========================================================================
 
+
 class TestDockerContainers:
     """Sprawdź status kontenerów Docker."""
 
@@ -259,7 +252,9 @@ class TestDockerContainers:
     def _running_containers(self) -> list[str]:
         result = subprocess.run(
             ["docker", "ps", "--format", "{{.Names}}"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         return result.stdout.strip().split("\n") if result.stdout.strip() else []
 
@@ -280,6 +275,7 @@ class TestDockerContainers:
 # 6. Chat — czy LLM odpowiada
 # ===========================================================================
 
+
 class TestChatCompletion:
     """Sprawdź czy chat completion działa end-to-end."""
 
@@ -291,6 +287,7 @@ class TestChatCompletion:
     @pytest.mark.slow
     def test_simple_chat(self):
         import httpx
+
         code, data = _http_get(f"{PROXY_BASE}/v1/models", auth=True)
         assert code == 200
         models = data.get("data", []) if isinstance(data, dict) else []
@@ -326,6 +323,7 @@ class TestChatCompletion:
 # 7. Projekty — czy folder jest widoczny
 # ===========================================================================
 
+
 class TestProjectListing:
     """Sprawdź czy endpoint listowania projektów działa."""
 
@@ -358,6 +356,7 @@ class TestProjectListing:
 # 8. Tickets & Sprints — CRUD
 # ===========================================================================
 
+
 class TestTicketSystem:
     """Sprawdź system ticketów i sprintów."""
 
@@ -376,6 +375,7 @@ class TestTicketSystem:
 
     def test_create_and_get_ticket(self):
         import httpx
+
         # Create
         r = httpx.post(
             f"{PROXY_BASE}/dashboard/tickets",
@@ -399,6 +399,7 @@ class TestTicketSystem:
 
     def test_assign_tool_to_ticket(self):
         import httpx
+
         # Create ticket
         r = httpx.post(
             f"{PROXY_BASE}/dashboard/tickets",

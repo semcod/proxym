@@ -22,8 +22,8 @@ from typing import Any
 import httpx
 import structlog
 
+from proxym.cli.config_validate import validate_before_llm
 from proxym.cli.dsl import DSLParser
-from proxym.cli.config_validate import validate_before_llm, ConfigValidator
 from proxym.config import get_settings
 
 _ANSI_RE = re.compile(r"\033\[[0-9;]*m")
@@ -50,7 +50,7 @@ def _load_config() -> dict:
     if config_path.exists():
         try:
             return json.loads(config_path.read_text())
-        except (json.JSONDecodeError, IOError):
+        except (OSError, json.JSONDecodeError):
             pass
     return {}
 
@@ -82,8 +82,8 @@ def _interactive_api_key_setup(proxy_url: str) -> str | None:
     """
     print(f"\n{BOLD}🔑 API Key Setup{RESET}")
     print(f"{YELLOW}An API key is needed to use the LLM features.{RESET}")
-    print(f"You can get one from: https://aistudio.google.com/app/apikey")
-    print(f"Or from your OpenAI/Anthropic dashboard.\n")
+    print("You can get one from: https://aistudio.google.com/app/apikey")
+    print("Or from your OpenAI/Anthropic dashboard.\n")
 
     # Check if there's already a key in env/config
     config = _load_config()
@@ -91,8 +91,8 @@ def _interactive_api_key_setup(proxy_url: str) -> str | None:
 
     if existing_key and len(existing_key) > 10:
         print(f"Found existing API key in config ({len(existing_key)} chars)")
-        test = input(f"Test this key? [Y/n]: ").strip().lower()
-        if test != 'n':
+        test = input("Test this key? [Y/n]: ").strip().lower()
+        if test != "n":
             if _test_api_key(existing_key, proxy_url):
                 print(f"{GREEN}✓ Existing API key is valid!{RESET}\n")
                 return existing_key
@@ -100,7 +100,7 @@ def _interactive_api_key_setup(proxy_url: str) -> str | None:
                 print(f"{YELLOW}⚠ Existing key is invalid. Let's set a new one.{RESET}\n")
 
     # Prompt for new key
-    print(f"Enter your API key (starts with 'sk-', 'AIza', or similar):")
+    print("Enter your API key (starts with 'sk-', 'AIza', or similar):")
     api_key = input(f"{CYAN}API Key: {RESET}").strip()
 
     if not api_key:
@@ -112,13 +112,13 @@ def _interactive_api_key_setup(proxy_url: str) -> str | None:
         return None
 
     # Test the key
-    print(f"\nTesting API key...")
+    print("\nTesting API key...")
     if _test_api_key(api_key, proxy_url):
         print(f"{GREEN}✓ API key is valid!{RESET}")
 
         # Save to config
-        save = input(f"\nSave this key for future use? [Y/n]: ").strip().lower()
-        if save != 'n':
+        save = input("\nSave this key for future use? [Y/n]: ").strip().lower()
+        if save != "n":
             config["api_key"] = api_key
             _save_config(config)
             print(f"{GREEN}✓ Saved to {_get_config_path()}{RESET}\n")
@@ -127,9 +127,11 @@ def _interactive_api_key_setup(proxy_url: str) -> str | None:
 
         return api_key
     else:
-        print(f"{RED}✗ API key test failed. The key may be invalid or the server is unreachable.{RESET}\n")
-        retry = input(f"Try a different key? [y/N]: ").strip().lower()
-        if retry == 'y':
+        print(
+            f"{RED}✗ API key test failed. The key may be invalid or the server is unreachable.{RESET}\n"
+        )
+        retry = input("Try a different key? [y/N]: ").strip().lower()
+        if retry == "y":
             return _interactive_api_key_setup(proxy_url)
         return None
 
@@ -199,32 +201,36 @@ def _format_result(data: dict[str, Any], pattern_name: str) -> str:
 def _ask_proxym_llm(text: str, proxy_url: str, api_key: str, interactive: bool = True) -> str:
     """Forward a question to the LLM via llx client."""
     try:
-        from llx.routing.client import LlxClient, ChatMessage
         from llx.config import LlxConfig
+        from llx.routing.client import ChatMessage, LlxClient
     except ImportError:
         # Fallback to original implementation if llx not available
         return _ask_proxym_llm_fallback(text, proxy_url, api_key, interactive)
-    
+
     try:
         with LlxClient(LlxConfig.load()) as client:
-            response = client.chat([
-                ChatMessage(
-                    role="system", 
-                    content=(
-                        "Jesteś asystentem zarządzającym proxym — lokalnym proxy AI. "
-                        "Używaj dostępnych narzędzi aby odpowiadać na pytania. "
-                        "Odpowiadaj zwięźle po polsku."
-                    )
-                ),
-                ChatMessage(role="user", content=text)
-            ])
+            response = client.chat(
+                [
+                    ChatMessage(
+                        role="system",
+                        content=(
+                            "Jesteś asystentem zarządzającym proxym — lokalnym proxy AI. "
+                            "Używaj dostępnych narzędzi aby odpowiadać na pytania. "
+                            "Odpowiadaj zwięźle po polsku."
+                        ),
+                    ),
+                    ChatMessage(role="user", content=text),
+                ]
+            )
             return response.content
     except Exception as e:
         logger.error("llx_client_error", error=str(e))
         return f"\033[31m✗ Błąd komunikacji z LLM: {e}\033[0m"
 
 
-def _ask_proxym_llm_fallback(text: str, proxy_url: str, api_key: str, interactive: bool = True) -> str:
+def _ask_proxym_llm_fallback(
+    text: str, proxy_url: str, api_key: str, interactive: bool = True
+) -> str:
     """Fallback implementation using original proxym API."""
     from proxym.mcp.self_server import TOOL_SCHEMA
 
@@ -332,7 +338,9 @@ def _ask_proxym_llm_fallback(text: str, proxy_url: str, api_key: str, interactiv
         return f"\033[33m⚠ LLM error: {exc}\033[0m"
 
 
-def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, interactive: bool = True) -> dict[str, Any]:
+def _generate_cli_command(
+    user_request: str, proxy_url: str, api_key: str, interactive: bool = True
+) -> dict[str, Any]:
     """Generate CLI command from natural language request using DSL first, then LLM."""
     from proxym.cli._cli_schema import get_cli_schema_text
     from proxym.cli.dsl import DSLParser
@@ -354,36 +362,34 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "command": cmd_str,
                 "explanation": f"Creates a {priority} priority {ticket_type} ticket: {task}",
                 "confidence": "high",
-                "alternatives": [
-                    f'proxym ticket add "{task}" -p {project}',
-                    "proxym ticket list"
-                ],
-                "dangerous": False
+                "alternatives": [f'proxym ticket add "{task}" -p {project}', "proxym ticket list"],
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "project_register":
             name = dsl_cmd.params.get("name", "")
             path = dsl_cmd.params.get("path", "")
             tool = dsl_cmd.params.get("tool", "aider")
-            cmd_str = f'proxym project add {path} --name {name}'
+            cmd_str = f"proxym project add {path} --name {name}"
             if tool and tool != "aider":
-                cmd_str += f' --default-tool {tool}'
+                cmd_str += f" --default-tool {tool}"
             return {
                 "command": cmd_str,
-                "explanation": f"Registers project '{name}' at {path}" + (f" with tool {tool}" if tool else ""),
+                "explanation": f"Registers project '{name}' at {path}"
+                + (f" with tool {tool}" if tool else ""),
                 "confidence": "high",
                 "alternatives": ["proxym project list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "project_remove":
             name = dsl_cmd.params.get("project_name", "")
             return {
-                "command": f'proxym project remove {name}',
+                "command": f"proxym project remove {name}",
                 "explanation": f"Removes project '{name}'",
                 "confidence": "high",
                 "alternatives": ["proxym project list"],
-                "dangerous": True
+                "dangerous": True,
             }
 
         elif dsl_cmd.raw_pattern == "sprint_create":
@@ -397,7 +403,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": f"Creates sprint '{name}'" + (f" with goal: {goal}" if goal else ""),
                 "confidence": "high",
                 "alternatives": ["proxym sprint list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "sprint_start":
@@ -407,7 +413,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": f"Starts sprint '{name}'",
                 "confidence": "high",
                 "alternatives": ["proxym sprint list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "sprint_close":
@@ -417,7 +423,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": f"Closes sprint '{name}'",
                 "confidence": "high",
                 "alternatives": ["proxym sprint list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "sprint_add_ticket":
@@ -428,7 +434,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": f"Adds ticket {ticket_id} to sprint {sprint_name}",
                 "confidence": "high",
                 "alternatives": ["proxym sprint list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "ticket_assign":
@@ -441,50 +447,51 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                     "explanation": "Dispatch 'all' requires project context. Use 'dispatch all tickets for <project>' instead.",
                     "confidence": "low",
                     "alternatives": ["proxym tools dispatch --all -p <project>"],
-                    "dangerous": False
+                    "dangerous": False,
                 }
-            cmd_str = f'proxym dispatch {ticket_id}'
+            cmd_str = f"proxym dispatch {ticket_id}"
             if tool:
-                cmd_str += f' --tool {tool}'
+                cmd_str += f" --tool {tool}"
             if model and model != "smart":
-                cmd_str += f' --model {model}'
+                cmd_str += f" --model {model}"
             return {
                 "command": cmd_str,
-                "explanation": f"Dispatches ticket {ticket_id}" + (f" using {tool}" if tool else ""),
+                "explanation": f"Dispatches ticket {ticket_id}"
+                + (f" using {tool}" if tool else ""),
                 "confidence": "high",
                 "alternatives": ["proxym ticket list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "batch_tickets":
             project = dsl_cmd.params.get("project", "")
             return {
-                "command": f'proxym tools dispatch --all -p {project}',
+                "command": f"proxym tools dispatch --all -p {project}",
                 "explanation": f"Dispatches all tickets for project '{project}'",
                 "confidence": "high",
                 "alternatives": ["proxym ticket list -p {project}"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "ticket_close":
             ticket_id = dsl_cmd.params.get("ticket_id", "")
             return {
-                "command": f'proxym ticket close {ticket_id}',
+                "command": f"proxym ticket close {ticket_id}",
                 "explanation": f"Closes ticket {ticket_id}",
                 "confidence": "high",
                 "alternatives": ["proxym ticket list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "ticket_update":
             ticket_id = dsl_cmd.params.get("ticket_id", "")
             priority = dsl_cmd.params.get("priority", "")
             return {
-                "command": f'proxym ticket update {ticket_id} --priority {priority}',
+                "command": f"proxym ticket update {ticket_id} --priority {priority}",
                 "explanation": f"Updates ticket {ticket_id} priority to {priority}",
                 "confidence": "high",
                 "alternatives": ["proxym ticket show {ticket_id}"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "run_workflow":
@@ -495,43 +502,44 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": f"Runs task '{task}' on project '{project}'",
                 "confidence": "high",
                 "alternatives": ["proxym ticket list -p {project}"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "vm_create":
             tool = dsl_cmd.params.get("tool", "")
             project = dsl_cmd.params.get("project", "")
             return {
-                "command": f'proxym vm create --tool {tool} --project {project}',
+                "command": f"proxym vm create --tool {tool} --project {project}",
                 "explanation": f"Creates VM with {tool} for project {project}",
                 "confidence": "high",
                 "alternatives": ["proxym vm list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern in ("vm_start", "vm_stop", "vm_restart", "vm_delete"):
             vm_id = dsl_cmd.params.get("vm_id", "")
             action = dsl_cmd.raw_pattern.replace("vm_", "")
             return {
-                "command": f'proxym vm {action} {vm_id}',
+                "command": f"proxym vm {action} {vm_id}",
                 "explanation": f"{action.capitalize()}s VM {vm_id}",
                 "confidence": "high",
                 "alternatives": ["proxym vm list"],
-                "dangerous": action in ("delete", "stop")
+                "dangerous": action in ("delete", "stop"),
             }
 
         elif dsl_cmd.raw_pattern == "vm_snapshot":
             vm_id = dsl_cmd.params.get("vm_id", "")
             name = dsl_cmd.params.get("name", "")
-            cmd_str = f'proxym vm snapshot {vm_id}'
+            cmd_str = f"proxym vm snapshot {vm_id}"
             if name:
                 cmd_str += f' --name "{name}"'
             return {
                 "command": cmd_str,
-                "explanation": f"Creates snapshot of VM {vm_id}" + (f" named '{name}'" if name else ""),
+                "explanation": f"Creates snapshot of VM {vm_id}"
+                + (f" named '{name}'" if name else ""),
                 "confidence": "high",
                 "alternatives": ["proxym vm list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "vm_restore":
@@ -542,32 +550,32 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": f"Restores VM {vm_id} from snapshot '{name}'",
                 "confidence": "high",
                 "alternatives": ["proxym vm list"],
-                "dangerous": True
+                "dangerous": True,
             }
 
         elif dsl_cmd.raw_pattern == "switch_project":
             vm_id = dsl_cmd.params.get("vm_id", "")
             project = dsl_cmd.params.get("project", "")
             return {
-                "command": f'proxym vm switch-project {vm_id} --project {project}',
+                "command": f"proxym vm switch-project {vm_id} --project {project}",
                 "explanation": f"Switches VM {vm_id} to project {project}",
                 "confidence": "high",
                 "alternatives": ["proxym vm list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
         elif dsl_cmd.raw_pattern == "add_account":
             provider = dsl_cmd.params.get("provider", "")
             return {
-                "command": f'proxym accounts add --provider {provider}',
+                "command": f"proxym accounts add --provider {provider}",
                 "explanation": f"Adds {provider} account (interactive prompt for key)",
                 "confidence": "high",
                 "alternatives": ["proxym accounts list"],
-                "dangerous": False
+                "dangerous": False,
             }
 
     # ── STEP 1.5: Handle DSL queries (list tickets, show status, etc.) ────────────
-    
+
     if dsl_cmd and dsl_cmd.action_type == "query":
         # Handle common query patterns
         if dsl_cmd.raw_pattern == "tickets":
@@ -576,7 +584,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": "Lists all tickets",
                 "confidence": "high",
                 "alternatives": ["proxym board", "proxym status"],
-                "dangerous": False
+                "dangerous": False,
             }
         elif dsl_cmd.raw_pattern == "status":
             return {
@@ -584,7 +592,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": "Shows system status",
                 "confidence": "high",
                 "alternatives": ["proxym board", "proxym ticket list"],
-                "dangerous": False
+                "dangerous": False,
             }
         elif dsl_cmd.raw_pattern == "projects":
             return {
@@ -592,7 +600,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": "Lists all projects",
                 "confidence": "high",
                 "alternatives": ["proxym board", "proxym status"],
-                "dangerous": False
+                "dangerous": False,
             }
         elif dsl_cmd.raw_pattern == "vms":
             return {
@@ -600,7 +608,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": "Lists all VMs",
                 "confidence": "high",
                 "alternatives": ["proxym status"],
-                "dangerous": False
+                "dangerous": False,
             }
         elif dsl_cmd.raw_pattern == "tools":
             return {
@@ -608,7 +616,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": "Lists available tools",
                 "confidence": "high",
                 "alternatives": ["proxym status"],
-                "dangerous": False
+                "dangerous": False,
             }
         elif dsl_cmd.raw_pattern == "sprints":
             return {
@@ -616,7 +624,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": "Lists all sprints",
                 "confidence": "high",
                 "alternatives": ["proxym board", "proxym ticket list"],
-                "dangerous": False
+                "dangerous": False,
             }
         elif dsl_cmd.raw_pattern == "ticket_board":
             return {
@@ -624,7 +632,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "explanation": "Shows ticket board/kanban view",
                 "confidence": "high",
                 "alternatives": ["proxym ticket list", "proxym sprint list"],
-                "dangerous": False
+                "dangerous": False,
             }
         else:
             # Generic query - try to infer CLI command
@@ -634,7 +642,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                     "explanation": f"Lists tickets ({dsl_cmd.raw_pattern})",
                     "confidence": "high",
                     "alternatives": ["proxym board", "proxym status"],
-                    "dangerous": False
+                    "dangerous": False,
                 }
             elif "project" in dsl_cmd.raw_pattern:
                 return {
@@ -642,7 +650,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                     "explanation": f"Lists projects ({dsl_cmd.raw_pattern})",
                     "confidence": "high",
                     "alternatives": ["proxym board", "proxym status"],
-                    "dangerous": False
+                    "dangerous": False,
                 }
             else:
                 return {
@@ -650,7 +658,7 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                     "explanation": f"Query matched: {dsl_cmd.raw_pattern} (use dashboard to view)",
                     "confidence": "medium",
                     "alternatives": ["proxym board", "proxym status", "proxym ticket list"],
-                    "dangerous": False
+                    "dangerous": False,
                 }
 
     # ── STEP 2: Fall back to LLM if no DSL pattern matched ─────────────────────
@@ -673,10 +681,10 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                     "proxym ticket list",
                     "proxym project list",
                     "proxym board",
-                    "proxym status"
+                    "proxym status",
                 ],
                 "dangerous": False,
-                "error": "missing_api_key"
+                "error": "missing_api_key",
             }
 
     if not is_key_valid:
@@ -688,10 +696,10 @@ def _generate_cli_command(user_request: str, proxy_url: str, api_key: str, inter
                 "proxym ticket list",
                 "proxym project list",
                 "proxym board",
-                "proxym status"
+                "proxym status",
             ],
             "dangerous": False,
-            "error": "missing_api_key"
+            "error": "missing_api_key",
         }
 
     cli_schema_text = get_cli_schema_text()
@@ -723,9 +731,9 @@ Response:"""
                 "messages": [
                     {
                         "role": "system",
-                        "content": "You are a CLI command generator. Return ONLY valid JSON."
+                        "content": "You are a CLI command generator. Return ONLY valid JSON.",
                     },
-                    {"role": "user", "content": prompt}
+                    {"role": "user", "content": prompt},
                 ],
                 "temperature": 0.3,
             },
@@ -739,13 +747,13 @@ Response:"""
                 "explanation": "Cannot generate command: Invalid API key for LLM.",
                 "confidence": "low",
                 "alternatives": [
-                    "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                    'proxym ticket add "<description>" -p <project> -t <tool>',
                     "proxym ticket list",
                     "proxym project list",
-                    "proxym board"
+                    "proxym board",
                 ],
                 "dangerous": False,
-                "error": "auth_error"
+                "error": "auth_error",
             }
 
         if r.status_code >= 500:
@@ -754,13 +762,13 @@ Response:"""
                 "explanation": f"LLM service unavailable (status {r.status_code}). Try again later.",
                 "confidence": "low",
                 "alternatives": [
-                    "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                    'proxym ticket add "<description>" -p <project> -t <tool>',
                     "proxym ticket list",
                     "proxym project list",
-                    "proxym board"
+                    "proxym board",
                 ],
                 "dangerous": False,
-                "error": "service_error"
+                "error": "service_error",
             }
 
         data = r.json()
@@ -775,13 +783,13 @@ Response:"""
                     "explanation": f"LLM error: {message[:100]}",
                     "confidence": "low",
                     "alternatives": [
-                        "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                        'proxym ticket add "<description>" -p <project> -t <tool>',
                         "proxym ticket list",
                         "proxym project list",
-                        "proxym board"
+                        "proxym board",
                     ],
                     "dangerous": False,
-                    "error": "llm_error"
+                    "error": "llm_error",
                 }
 
         content = data.get("choices", [{}])[0].get("message", {}).get("content", "")
@@ -789,7 +797,7 @@ Response:"""
         # Extract JSON from response
         if content.strip():
             # Try to find JSON in the response
-            json_match = re.search(r'\{[\s\S]*?\}', content)
+            json_match = re.search(r"\{[\s\S]*?\}", content)
             if json_match:
                 try:
                     result = json.loads(json_match.group())
@@ -799,7 +807,7 @@ Response:"""
                         "explanation": result.get("explanation", ""),
                         "confidence": result.get("confidence", "low"),
                         "alternatives": result.get("alternatives", []),
-                        "dangerous": result.get("dangerous", False)
+                        "dangerous": result.get("dangerous", False),
                     }
                 except json.JSONDecodeError:
                     pass
@@ -810,7 +818,7 @@ Response:"""
             "explanation": content[:200] if content else "Could not parse LLM response",
             "confidence": "low",
             "alternatives": [],
-            "dangerous": False
+            "dangerous": False,
         }
 
     except httpx.TimeoutException:
@@ -819,13 +827,13 @@ Response:"""
             "explanation": "Request timed out. LLM service may be slow or unavailable.",
             "confidence": "low",
             "alternatives": [
-                "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                'proxym ticket add "<description>" -p <project> -t <tool>',
                 "proxym ticket list",
                 "proxym project list",
-                "proxym board"
+                "proxym board",
             ],
             "dangerous": False,
-            "error": "timeout"
+            "error": "timeout",
         }
 
     except Exception as exc:
@@ -834,13 +842,13 @@ Response:"""
             "explanation": f"Error generating command: {exc}",
             "confidence": "low",
             "alternatives": [
-                "proxym ticket add \"<description>\" -p <project> -t <tool>",
+                'proxym ticket add "<description>" -p <project> -t <tool>',
                 "proxym ticket list",
                 "proxym project list",
-                "proxym board"
+                "proxym board",
             ],
             "dangerous": False,
-            "error": "exception"
+            "error": "exception",
         }
 
 
@@ -852,10 +860,7 @@ def _execute_cli_command(command: str) -> tuple[bool, str]:
             command = command[7:]
 
         result = subprocess.run(
-            ["proxym"] + shlex.split(command),
-            capture_output=True,
-            text=True,
-            timeout=60
+            ["proxym"] + shlex.split(command), capture_output=True, text=True, timeout=60
         )
 
         if result.returncode == 0:
@@ -897,12 +902,12 @@ def _print_cli_generation_result(result: dict[str, Any]) -> None:
 
     # Danger warning
     if dangerous and command:
-        print(f"\n  \033[31m⚠ Warning: This command may modify or delete data!\033[0m")
+        print("\n  \033[31m⚠ Warning: This command may modify or delete data!\033[0m")
 
     # Alternatives
     alternatives = result.get("alternatives", [])
     if alternatives:
-        print(f"\n  \033[33mAlternative commands:\033[0m")
+        print("\n  \033[33mAlternative commands:\033[0m")
         for alt in alternatives[:3]:
             print(f"    • {alt}")
 
@@ -920,7 +925,9 @@ def _get_input(voice) -> str | None:
     return text or None
 
 
-def _process_input(text: str, dsl: DSLParser, proxy_url: str, api_key: str, interactive: bool = True) -> str:
+def _process_input(
+    text: str, dsl: DSLParser, proxy_url: str, api_key: str, interactive: bool = True
+) -> str:
     """Route text through DSL or LLM and return formatted response."""
     cmd = dsl.parse(text)
     if cmd:
@@ -935,6 +942,7 @@ def _init_voice(args):
         return None
     try:
         from proxym.cli.voice import VoiceListener
+
         return VoiceListener()
     except ImportError as exc:
         print(f"\033[31mVoice not available: {exc}\033[0m")
@@ -946,6 +954,7 @@ def _init_tts(args):
     if not getattr(args, "tts", False):
         return None
     from proxym.cli.tts import TTSEngine
+
     return TTSEngine()
 
 
@@ -985,19 +994,23 @@ def cmd_chat(args) -> None:
             if execute and result.get("command"):
                 if result.get("confidence") in ["high", "medium"]:
                     if result.get("dangerous"):
-                        confirm = input("\033[33mExecute this command? [y/N]: \033[0m").strip().lower()
-                        if confirm != 'y':
+                        confirm = (
+                            input("\033[33mExecute this command? [y/N]: \033[0m").strip().lower()
+                        )
+                        if confirm != "y":
                             print("Cancelled.")
                             return
 
                     print(f"\033[36mExecuting:\033[0m {result['command']}")
-                    success, output = _execute_cli_command(result['command'])
+                    success, output = _execute_cli_command(result["command"])
                     if success:
                         print(f"\033[32m✓ Output:\033[0m\n{output}")
                     else:
                         print(f"\033[31m✗ Error:\033[0m\n{output}")
                 else:
-                    print("\033[33mCommand not executed due to low confidence. Review and run manually.\033[0m")
+                    print(
+                        "\033[33mCommand not executed due to low confidence. Review and run manually.\033[0m"
+                    )
         else:
             # Regular chat mode - try DSL first, then validate LLM if needed
             dsl = DSLParser()
@@ -1010,7 +1023,9 @@ def cmd_chat(args) -> None:
             else:
                 # No DSL match - need LLM, validate first
                 if not validate_before_llm(interactive=True):
-                    print("\n\033[0;31mConfiguration errors must be fixed before using LLM features.\033[0m")
+                    print(
+                        "\n\033[0;31mConfiguration errors must be fixed before using LLM features.\033[0m"
+                    )
                     print("\nQuick fix options:")
                     print("  1. proxym keys init          # Initialize API keys")
                     print("  2. proxym doctor             # Full diagnostics")
@@ -1050,7 +1065,7 @@ def cmd_chat(args) -> None:
             # CLI generation shortcut in interactive mode
             if cli_mode and text.lower().startswith("cli:"):
                 request = text[4:].strip()
-                print(f"\033[36mGenerating CLI command...\033[0m")
+                print("\033[36mGenerating CLI command...\033[0m")
                 result = _generate_cli_command(request, proxy_url, api_key, interactive=True)
                 _print_cli_generation_result(result)
                 continue
@@ -1065,7 +1080,9 @@ def cmd_chat(args) -> None:
             else:
                 # No DSL match - need LLM
                 if not llm_error_shown and not validate_before_llm(interactive=True):
-                    print("\n\033[0;31mConfiguration errors must be fixed before using LLM features.\033[0m")
+                    print(
+                        "\n\033[0;31mConfiguration errors must be fixed before using LLM features.\033[0m"
+                    )
                     print("\nQuick fix options:")
                     print("  1. proxym keys init          # Initialize API keys")
                     print("  2. proxym doctor             # Full diagnostics")

@@ -1,4 +1,5 @@
 """Diagnostic checks: agent setup, copilot conflicts, completion test."""
+
 from __future__ import annotations
 
 import asyncio
@@ -9,8 +10,8 @@ from typing import Any
 import httpx
 
 from proxym.api._diag_common import INTERNAL_PORT
-from proxym.api._diag_proxy import check_llm_proxy
 from proxym.api._diag_providers import check_providers_config
+from proxym.api._diag_proxy import check_llm_proxy
 from proxym.api._diag_roo import check_roo_cline_config
 from proxym.api._diag_vscode import CONFLICTING_EXTENSIONS
 from proxym.config import get_settings
@@ -45,7 +46,9 @@ async def check_copilot_conflict() -> dict[str, Any]:
         proc = await asyncio.to_thread(
             subprocess.run,
             ["docker", "exec", "proxym-vscode", "code-server", "--list-extensions"],
-            capture_output=True, text=True, timeout=15,
+            capture_output=True,
+            text=True,
+            timeout=15,
         )
         if proc.returncode == 0:
             installed = [e.strip().lower() for e in proc.stdout.strip().splitlines()]
@@ -56,9 +59,16 @@ async def check_copilot_conflict() -> dict[str, Any]:
 
         settings_proc = await asyncio.to_thread(
             subprocess.run,
-            ["docker", "exec", "proxym-vscode",
-             "cat", "/home/coder/.local/share/code-server/User/settings.json"],
-            capture_output=True, text=True, timeout=10,
+            [
+                "docker",
+                "exec",
+                "proxym-vscode",
+                "cat",
+                "/home/coder/.local/share/code-server/User/settings.json",
+            ],
+            capture_output=True,
+            text=True,
+            timeout=10,
         )
         if settings_proc.returncode == 0:
             settings_text = settings_proc.stdout
@@ -78,7 +88,9 @@ async def check_copilot_conflict() -> dict[str, Any]:
             "Error: 'The extension GitHub.copilot-chat cannot be installed because it was not found.'"
         )
     else:
-        result["recommendation"] = "No Copilot conflicts detected. Roo Code is the primary AI assistant."
+        result["recommendation"] = (
+            "No Copilot conflicts detected. Roo Code is the primary AI assistant."
+        )
 
     return result
 
@@ -96,61 +108,77 @@ async def check_agent_setup(base_url: str) -> dict[str, Any]:
 
     # 1. Check settings.json exists and has Roo Code config
     roo_config = await check_roo_cline_config()
-    checks.append({
-        "name": "settings.json exists",
-        "pass": roo_config["settings_file_exists"],
-        "detail": "Roo Code settings file found" if roo_config["settings_file_exists"]
-                  else "settings.json not found — run entrypoint.sh or restart VS Code container",
-    })
-    checks.append({
-        "name": "Roo Code API configured",
-        "pass": roo_config["configured"],
-        "detail": f"Provider: {roo_config['api_provider']}, URL: {roo_config['base_url']}"
-                  if roo_config["configured"]
-                  else "Roo Code not configured — check roo-cline.apiProvider and roo-cline.openAiBaseUrl",
-    })
-    checks.append({
-        "name": "API key set",
-        "pass": roo_config.get("details", {}).get("has_api_key", False),
-        "detail": "API key present" if roo_config.get("details", {}).get("has_api_key")
-                  else "No API key — set PROXYM_API_KEY or AI_PROXY_MASTER_KEY in .env",
-    })
-    checks.append({
-        "name": "Mode configs present",
-        "pass": len(roo_config.get("details", {}).get("mode_configs", [])) >= 4,
-        "detail": f"Modes: {', '.join(roo_config.get('details', {}).get('mode_configs', []))}"
-                  if roo_config.get("details", {}).get("mode_configs")
-                  else "Missing mode configs (code, architect, debug, ask)",
-    })
+    checks.append(
+        {
+            "name": "settings.json exists",
+            "pass": roo_config["settings_file_exists"],
+            "detail": "Roo Code settings file found"
+            if roo_config["settings_file_exists"]
+            else "settings.json not found — run entrypoint.sh or restart VS Code container",
+        }
+    )
+    checks.append(
+        {
+            "name": "Roo Code API configured",
+            "pass": roo_config["configured"],
+            "detail": f"Provider: {roo_config['api_provider']}, URL: {roo_config['base_url']}"
+            if roo_config["configured"]
+            else "Roo Code not configured — check roo-cline.apiProvider and roo-cline.openAiBaseUrl",
+        }
+    )
+    checks.append(
+        {
+            "name": "API key set",
+            "pass": roo_config.get("details", {}).get("has_api_key", False),
+            "detail": "API key present"
+            if roo_config.get("details", {}).get("has_api_key")
+            else "No API key — set PROXYM_API_KEY or AI_PROXY_MASTER_KEY in .env",
+        }
+    )
+    checks.append(
+        {
+            "name": "Mode configs present",
+            "pass": len(roo_config.get("details", {}).get("mode_configs", [])) >= 4,
+            "detail": f"Modes: {', '.join(roo_config.get('details', {}).get('mode_configs', []))}"
+            if roo_config.get("details", {}).get("mode_configs")
+            else "Missing mode configs (code, architect, debug, ask)",
+        }
+    )
 
     # 2. Check proxy reachable
     proxy_status = await check_llm_proxy(base_url=base_url)
-    checks.append({
-        "name": "LLM proxy reachable",
-        "pass": proxy_status["reachable"],
-        "detail": f"{proxy_status['models_available']} models available"
-                  if proxy_status["reachable"]
-                  else f"Cannot reach proxy: {proxy_status.get('details', {}).get('error', 'unknown')}",
-    })
+    checks.append(
+        {
+            "name": "LLM proxy reachable",
+            "pass": proxy_status["reachable"],
+            "detail": f"{proxy_status['models_available']} models available"
+            if proxy_status["reachable"]
+            else f"Cannot reach proxy: {proxy_status.get('details', {}).get('error', 'unknown')}",
+        }
+    )
 
     # 3. Check at least one provider has a key
     providers = await check_providers_config()
     has_provider = any(p["has_key"] or p["is_local"] for p in providers["providers"])
-    checks.append({
-        "name": "LLM provider available",
-        "pass": has_provider,
-        "detail": f"{providers['total_providers']} providers configured"
-                  if has_provider
-                  else "No LLM providers configured — add API keys to .env",
-    })
+    checks.append(
+        {
+            "name": "LLM provider available",
+            "pass": has_provider,
+            "detail": f"{providers['total_providers']} providers configured"
+            if has_provider
+            else "No LLM providers configured — add API keys to .env",
+        }
+    )
 
     # 4. Check no Copilot conflict
     copilot = await check_copilot_conflict()
-    checks.append({
-        "name": "No Copilot conflicts",
-        "pass": not copilot["has_conflict"],
-        "detail": copilot["recommendation"],
-    })
+    checks.append(
+        {
+            "name": "No Copilot conflicts",
+            "pass": not copilot["has_conflict"],
+            "detail": copilot["recommendation"],
+        }
+    )
 
     result["checks"] = checks
     result["ready"] = all(c["pass"] for c in checks)
@@ -187,6 +215,7 @@ async def test_agent_completion() -> dict[str, Any]:
 
     try:
         import time
+
         start = time.time()
 
         async with httpx.AsyncClient(timeout=30.0) as client:
@@ -200,16 +229,17 @@ async def test_agent_completion() -> dict[str, Any]:
             payload = {
                 "model": test_model,
                 "messages": [
-                    {"role": "system", "content": "You are a helpful assistant. Reply with only: OK"},
-                    {"role": "user", "content": "Say OK"}
+                    {
+                        "role": "system",
+                        "content": "You are a helpful assistant. Reply with only: OK",
+                    },
+                    {"role": "user", "content": "Say OK"},
                 ],
                 "max_tokens": 10,
             }
 
             response = await client.post(
-                f"{proxy_url}/v1/chat/completions",
-                headers=headers,
-                json=payload
+                f"{proxy_url}/v1/chat/completions", headers=headers, json=payload
             )
 
             result["response_time_ms"] = round((time.time() - start) * 1000, 2)

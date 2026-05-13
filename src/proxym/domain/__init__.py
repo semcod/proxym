@@ -15,8 +15,8 @@ Public API:
 
 from __future__ import annotations
 
-from proxym.domain.events import DomainEvent, EventStore
 from proxym.domain.bus import CommandBus, QueryBus
+from proxym.domain.events import DomainEvent, EventStore
 
 __all__ = [
     "DomainEvent",

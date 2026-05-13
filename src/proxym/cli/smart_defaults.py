@@ -8,19 +8,33 @@ from __future__ import annotations
 import os
 from typing import Any
 
-
 # ── Ticket type detection ────────────────────────────────────
 
 _TYPE_KEYWORDS: dict[str, list[str]] = {
     "bug": ["napraw", "fix", "bug", "crash", "error", "błąd", "broken", "fail"],
     "refactor": [
-        "refactor", "podziel", "rozbij", "split", "wydziel", "uprość",
-        "simplify", "cleanup", "clean up", "reorganize",
+        "refactor",
+        "podziel",
+        "rozbij",
+        "split",
+        "wydziel",
+        "uprość",
+        "simplify",
+        "cleanup",
+        "clean up",
+        "reorganize",
     ],
     "test": ["test", "testy", "pokrycie", "coverage", "spec"],
     "feature": [
-        "dodaj", "add", "nowy", "new", "stwórz", "create", "implement",
-        "feature", "build",
+        "dodaj",
+        "add",
+        "nowy",
+        "new",
+        "stwórz",
+        "create",
+        "implement",
+        "feature",
+        "build",
     ],
 }
 
@@ -63,7 +77,7 @@ def resolve_tool(
     ticket_type: str,
     project: dict[str, Any] | None = None,
     explicit: str | None = None,
-    project_config: "ProjectConfig | None" = None,
+    project_config: ProjectConfig | None = None,
 ) -> str:
     """Pick the best tool: explicit > .proxym.yaml > project default > type hint."""
     if explicit:
@@ -78,7 +92,7 @@ def resolve_tool(
 def resolve_model(
     project: dict[str, Any] | None = None,
     explicit: str | None = None,
-    project_config: "ProjectConfig | None" = None,
+    project_config: ProjectConfig | None = None,
 ) -> str:
     """Pick model: explicit > .proxym.yaml > empty (let tool decide)."""
     if explicit:
@@ -88,17 +102,18 @@ def resolve_model(
     return ""
 
 
-def build_context_snippet(project_config: "ProjectConfig | None", project_dir: str = "") -> str:
+def build_context_snippet(project_config: ProjectConfig | None, project_dir: str = "") -> str:
     """Read context_files from .proxym.yaml and return a markdown snippet for the ticket."""
     if not project_config or not project_config.context_files or not project_dir:
         return ""
     import os
+
     parts: list[str] = []
     for relpath in project_config.context_files:
         full = os.path.join(project_dir, relpath)
         if os.path.isfile(full):
             try:
-                content = open(full, "r", encoding="utf-8", errors="ignore").read()
+                content = open(full, encoding="utf-8", errors="ignore").read()
                 if len(content) > 4000:
                     content = content[:4000] + "\n... (truncated)"
                 parts.append(f"### {relpath}\n```\n{content}\n```")
@@ -110,6 +125,7 @@ def build_context_snippet(project_config: "ProjectConfig | None", project_dir: s
 
 
 # ── Project resolution ───────────────────────────────────────
+
 
 def resolve_project(
     projects: list[dict[str, Any]],

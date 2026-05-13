@@ -12,9 +12,9 @@ Public API:
 
 from __future__ import annotations
 
+from proxym.mcp.client import MCPClient
 from proxym.mcp.registry import MCPRegistry, MCPServerSpec
 from proxym.mcp.router import MCPRouter
-from proxym.mcp.client import MCPClient
 
 __all__ = [
     "MCPServerSpec",

@@ -1,4 +1,24 @@
-.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e test-smoke test-tickets test-all health-check lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down check-dashboard init key-local key-ensure key-show key-generate
+.PHONY: help up down serve stop test clean install dev test-unit test-int test-e2e test-smoke test-tickets test-all health-check lint format watch vm-create vm-list coverage vscode-up vscode-down vscode-logs vscode-build vscode-open stack-up stack-down check-dashboard init key-local key-ensure key-show key-generate \
+        redeploy-status redeploy-dry redeploy-plan redeploy-detect redeploy-vps redeploy-local
+
+# ── Deploy (redeploy) ─────────────────────────────────────────────────────────
+redeploy-status:  ## Show deployment manifest + spec summary
+	redeploy status
+
+redeploy-dry:     ## Dry-run VPS deployment (no changes)
+	redeploy run --dry-run
+
+redeploy-plan:    ## Generate migration-plan.yaml (plan only)
+	redeploy run --plan-only --plan-out migration-plan.yaml
+
+redeploy-detect:  ## Probe live infra → infra.yaml (requires SSH access)
+	redeploy run --detect --plan-only
+
+redeploy-vps:     ## Full VPS deployment (detect → plan → apply)
+	redeploy run
+
+redeploy-local:   ## Local docker-compose refresh
+	redeploy run migration-local.yaml
 
 # Default target
 help:

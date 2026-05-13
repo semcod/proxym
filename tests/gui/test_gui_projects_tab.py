@@ -2,6 +2,7 @@
 
 SCENARIUSZ GUI: Tab Projects — lista, dodawanie, quick task.
 """
+
 from __future__ import annotations
 
 import pytest

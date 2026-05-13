@@ -6,9 +6,8 @@ from unittest.mock import AsyncMock, MagicMock, patch
 import pytest
 from fastapi.testclient import TestClient
 
-from proxym.config import Settings, get_settings, _settings
+from proxym.config import Settings
 from proxym.main import app
-from proxym.providers import MODELS
 from proxym.router.strategy import CostLedger, Router
 
 
@@ -19,7 +18,7 @@ def mock_litellm_in_tests():
     mock_resp.choices = [AsyncMock(message=AsyncMock(content="Mocked LLM response"))]
     mock_resp.usage = AsyncMock(prompt_tokens=10, completion_tokens=5)
     mock_resp.model = "openrouter/anthropic/claude-sonnet-4-20250514"
-    
+
     with patch("litellm.acompletion", new_callable=AsyncMock, return_value=mock_resp):
         yield
 
@@ -28,54 +27,57 @@ def mock_litellm_in_tests():
 def clear_settings_cache():
     """Clear settings cache and dashboard singletons - use explicitly where needed."""
     import proxym.config
-    import proxym.storage
-    import proxym.dashboard._tickets_api as tickets_mod
-    import proxym.dashboard._shared as shared_mod
     import proxym.dashboard._projects_api as projects_mod
+    import proxym.dashboard._shared as shared_mod
+    import proxym.dashboard._tickets_api as tickets_mod
     import proxym.dashboard.orchestrator as orchestrator_mod
     import proxym.dashboard.webhooks as webhooks_mod
-    from proxym.dashboard.tickets import TicketManager
+    import proxym.storage
     from proxym.accounts import AccountManager
+    from proxym.dashboard.tickets import TicketManager
     from proxym.projects import ProjectRegistry
     from proxym.virt import VMOrchestrator
-    
+
     proxym.config._settings = None
     proxym.storage.DEFAULT_SQLITE_PATH = ":memory:"
-    
+
     _empty_acct = AccountManager()
     tickets_mod._ticket_mgr = TicketManager()
     shared_mod._acct_mgr = _empty_acct
     shared_mod._vm_orch = VMOrchestrator()
     projects_mod._registry = ProjectRegistry()
-    
+
     if getattr(orchestrator_mod.TicketOrchestrator, "_instance", None):
         try:
             orchestrator_mod.TicketOrchestrator._instance.stop()
         except Exception:
             pass
     orchestrator_mod.TicketOrchestrator._instance = None
-    
+
     if getattr(webhooks_mod.WebhookManager, "_instance", None):
         try:
             webhooks_mod.WebhookManager._instance.stop()
         except Exception:
             pass
     webhooks_mod.WebhookManager._instance = None
-    
+
     # Reset CQRS domain buses
     try:
         from proxym.domain.setup import reset_buses
+
         reset_buses()
     except Exception:
         pass
     try:
         from proxym.domain.handlers.setup_handler import reset_setup_projection
+
         reset_setup_projection()
     except Exception:
         pass
-    
+
     # Reset ToolExecutor
-    from proxym.tools.executor import ToolExecutor, _JOBS_NAMESPACE
+    from proxym.tools.executor import _JOBS_NAMESPACE, ToolExecutor
+
     executor = ToolExecutor._instance
     if executor:
         executor._running = False
@@ -91,9 +93,9 @@ def clear_settings_cache():
         except Exception:
             pass
     ToolExecutor._instance = None
-    
+
     yield
-    
+
     # Cleanup
     if getattr(orchestrator_mod.TicketOrchestrator, "_instance", None):
         try:
@@ -120,15 +122,15 @@ def fast_test_isolation():
     import proxym.config
     import proxym.storage
     from proxym.tools.executor import ToolExecutor
-    
+
     proxym.config._settings = None
     proxym.storage.DEFAULT_SQLITE_PATH = ":memory:"
-    
+
     # Reset ToolExecutor to prevent job execution in tests
     ToolExecutor._instance = None
-    
+
     yield
-    
+
     # Cleanup after test
     proxym.config._settings = None
     ToolExecutor._instance = None
@@ -157,9 +159,17 @@ def settings():
 def all_providers():
     """All providers available for routing."""
     return {
-        "anthropic", "openai", "openrouter", "google",
-        "deepseek", "groq", "together", "mistral",
-        "fireworks", "cerebras", "ollama",
+        "anthropic",
+        "openai",
+        "openrouter",
+        "google",
+        "deepseek",
+        "groq",
+        "together",
+        "mistral",
+        "fireworks",
+        "cerebras",
+        "ollama",
     }
 
 
@@ -199,12 +209,13 @@ def tmp_project(tmp_path):
 
 # ─── App fixtures ───────────────────────────────────────────
 
+
 @pytest.fixture
 def client():
     """FastAPI TestClient with default settings."""
     # Clear settings cache to ensure fresh config from env
-    from proxym.config import _settings
     import proxym.config
+
     proxym.config._settings = None
     with TestClient(app) as c:
         yield c
@@ -214,6 +225,7 @@ def client():
 def authed_client():
     """Client with authorization header (separate instance)."""
     import proxym.config
+
     proxym.config._settings = None
     with TestClient(app) as c:
         c.headers["Authorization"] = "Bearer sk-proxy-local-dev"
@@ -222,17 +234,20 @@ def authed_client():
 
 # ─── Account fixtures ────────────────────────────────────────
 
+
 @pytest.fixture
 def empty_account_manager(tmp_path):
     """Empty account manager with temp config dir."""
     from proxym.accounts import AccountManager
+
     return AccountManager(config_dir=tmp_path)
 
 
 @pytest.fixture
 def account_manager_with_anthropic(empty_account_manager):
     """Account manager with test anthropic account."""
-    from proxym.accounts import Account, ProviderType, AccountCredentials, AccountLimits
+    from proxym.accounts import Account, AccountCredentials, AccountLimits, ProviderType
+
     acct = Account(
         name="Test Anthropic",
         provider=ProviderType.ANTHROPIC,
@@ -245,6 +260,7 @@ def account_manager_with_anthropic(empty_account_manager):
 
 
 # ─── Router fixtures ─────────────────────────────────────────
+
 
 @pytest.fixture
 def mock_litellm_response():
@@ -271,6 +287,7 @@ def router_with_mock_completion(mock_litellm_response):
 
 # ─── VM fixtures ─────────────────────────────────────────────
 
+
 @pytest.fixture
 def mock_clonebox():
     """Mock clonebox subprocess calls."""
@@ -289,6 +306,7 @@ def mock_libvirt():
 
 # ─── MCP fixtures ────────────────────────────────────────────
 
+
 @pytest.fixture
 def mock_mcp_registry():
     """Mock MCP server registry."""
@@ -299,6 +317,7 @@ def mock_mcp_registry():
 
 
 # ─── Delta fixtures ──────────────────────────────────────────
+
 
 @pytest.fixture
 def valid_delta_payload():
@@ -316,15 +335,18 @@ def valid_delta_payload():
 def delta_context():
     """Delta context buffer."""
     from proxym.context import DeltaContextBuffer
+
     return DeltaContextBuffer(max_tokens=100000)
 
 
 # ─── Context fixtures ─────────────────────────────────────────
 
+
 @pytest.fixture
 def empty_context_store():
     """Empty context store."""
     from proxym.context import ContextStore
+
     return ContextStore()
 
 
@@ -332,15 +354,18 @@ def empty_context_store():
 def session_store(tmp_path):
     """Session store with temp directory."""
     from proxym.context.session import SessionStore
+
     return SessionStore(base_dir=tmp_path / "sessions")
 
 
 # ─── Error fixtures ───────────────────────────────────────────
 
+
 @pytest.fixture
 def mock_429_response():
     """Mock rate limit (429) response."""
     from httpx import HTTPStatusError, Response
+
     response = MagicMock(spec=Response)
     response.status_code = 429
     response.text = "Rate limit exceeded"
@@ -351,6 +376,7 @@ def mock_429_response():
 def mock_500_response():
     """Mock server error (500) response."""
     from httpx import HTTPStatusError, Response
+
     response = MagicMock(spec=Response)
     response.status_code = 500
     response.text = "Internal server error"
@@ -359,19 +385,23 @@ def mock_500_response():
 
 # ─── Helpers ────────────────────────────────────────────────
 
+
 @pytest.fixture
 def assert_cost_header():
     """Helper to check cost header in response."""
+
     def _assert(response):
         assert "X-Proxym-Cost" in response.headers
         cost = float(response.headers["X-Proxym-Cost"])
         assert cost >= 0
+
     return _assert
 
 
 @pytest.fixture
 def assert_json_response():
     """Helper to check JSON response structure."""
+
     def _assert(response, expected_keys=None):
         assert response.status_code == 200
         data = response.json()
@@ -379,4 +409,5 @@ def assert_json_response():
             for key in expected_keys:
                 assert key in data
         return data
+
     return _assert

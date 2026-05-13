@@ -11,6 +11,7 @@ def _check_clonebox() -> bool:
     if _CLONEBOX_AVAILABLE is None:
         try:
             from proxym.virt.clonebox_adapter import CloneBoxAdapter
+
             _CLONEBOX_AVAILABLE = CloneBoxAdapter().is_available()
         except Exception:
             _CLONEBOX_AVAILABLE = False

@@ -1,4 +1,5 @@
 """Diagnostic checks: LLM proxy connectivity and models."""
+
 from __future__ import annotations
 
 from typing import Any

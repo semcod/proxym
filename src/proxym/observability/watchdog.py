@@ -1,8 +1,8 @@
 """Health watchdog — periodic system health checker."""
+
 from __future__ import annotations
 
 import asyncio
-import time
 from typing import Any
 
 import httpx
@@ -10,7 +10,9 @@ import structlog
 
 from proxym.config import get_settings
 from proxym.observability.health_events import (
-    HealthEventStore, Severity, get_health_store,
+    HealthEventStore,
+    Severity,
+    get_health_store,
 )
 
 log = structlog.get_logger()
@@ -74,8 +76,7 @@ class HealthWatchdog:
             try:
                 await check()
             except Exception as e:
-                log.warning("watchdog.check_error",
-                            check=check.__name__, error=str(e))
+                log.warning("watchdog.check_error", check=check.__name__, error=str(e))
 
     async def _check_proxy_health(self) -> None:
         source = "proxy"
@@ -87,12 +88,16 @@ class HealthWatchdog:
                 if r.status_code == 200:
                     self._resolve_if_active(source)
                 else:
-                    self._emit_if_new(source, Severity.critical,
-                                      "Proxy health check failed",
-                                      f"Status {r.status_code}: {r.text[:200]}")
+                    self._emit_if_new(
+                        source,
+                        Severity.critical,
+                        "Proxy health check failed",
+                        f"Status {r.status_code}: {r.text[:200]}",
+                    )
         except httpx.ConnectError:
-            self._emit_if_new(source, Severity.critical,
-                              "Proxy not reachable", f"Connection refused on :{port}")
+            self._emit_if_new(
+                source, Severity.critical, "Proxy not reachable", f"Connection refused on :{port}"
+            )
 
     async def _check_providers(self) -> None:
         settings = get_settings()
@@ -103,9 +108,12 @@ class HealthWatchdog:
         }
         configured = [k for k, v in providers.items() if v]
         if not configured:
-            self._emit_if_new("providers", Severity.warning,
-                              "No providers configured",
-                              "Add at least one API key to .env")
+            self._emit_if_new(
+                "providers",
+                Severity.warning,
+                "No providers configured",
+                "Add at least one API key to .env",
+            )
         else:
             self._resolve_if_active("providers")
 
@@ -122,8 +130,7 @@ class HealthWatchdog:
                     if r.status_code == 200:
                         self._resolve_if_active(source)
             except Exception as e:
-                self._emit_if_new(source, Severity.warning,
-                                  f"Provider {name} unreachable", str(e))
+                self._emit_if_new(source, Severity.warning, f"Provider {name} unreachable", str(e))
 
     async def _check_vscode(self) -> None:
         source = "vscode"
@@ -133,9 +140,9 @@ class HealthWatchdog:
                 if r.status_code == 200:
                     self._resolve_if_active(source)
                 else:
-                    self._emit_if_new(source, Severity.warning,
-                                      "VS Code Web unhealthy",
-                                      f"Status {r.status_code}")
+                    self._emit_if_new(
+                        source, Severity.warning, "VS Code Web unhealthy", f"Status {r.status_code}"
+                    )
         except httpx.ConnectError:
             # VS Code Web may not be running — info, not critical
             pass
@@ -152,13 +159,19 @@ class HealthWatchdog:
                     daily_remaining = data.get("daily_remaining", 999)
                     monthly_remaining = data.get("monthly_remaining", 999)
                     if daily_remaining <= 0 or monthly_remaining <= 0:
-                        self._emit_if_new(source, Severity.critical,
-                                          "Budget exhausted",
-                                          f"Daily: ${daily_remaining:.2f}, Monthly: ${monthly_remaining:.2f}")
+                        self._emit_if_new(
+                            source,
+                            Severity.critical,
+                            "Budget exhausted",
+                            f"Daily: ${daily_remaining:.2f}, Monthly: ${monthly_remaining:.2f}",
+                        )
                     elif daily_remaining < 1.0 or monthly_remaining < 5.0:
-                        self._emit_if_new(source, Severity.warning,
-                                          "Budget running low",
-                                          f"Daily: ${daily_remaining:.2f}, Monthly: ${monthly_remaining:.2f}")
+                        self._emit_if_new(
+                            source,
+                            Severity.warning,
+                            "Budget running low",
+                            f"Daily: ${daily_remaining:.2f}, Monthly: ${monthly_remaining:.2f}",
+                        )
                     else:
                         self._resolve_if_active(source)
         except Exception:
@@ -167,20 +180,24 @@ class HealthWatchdog:
     async def _check_error_rate(self) -> None:
         source = "error_rate"
         from proxym.observability import get_error_summary
+
         summary = get_error_summary()
         total = summary["total_logs"]
         errors = summary["total_errors"]
         if total > 20 and errors / total > 0.3:
             detail = f"{errors}/{total} logs are errors. Top sources: {summary['by_source']}"
-            self._emit_if_new(source, Severity.warning,
-                              "High error rate detected", detail)
+            self._emit_if_new(source, Severity.warning, "High error rate detected", detail)
         else:
             self._resolve_if_active(source)
 
     # --- Helpers ---
 
     def _emit_if_new(
-        self, source: str, severity: Severity, title: str, detail: str = "",
+        self,
+        source: str,
+        severity: Severity,
+        title: str,
+        detail: str = "",
     ) -> None:
         """Emituj event tylko jeśli jest nowy (nie duplikuj istniejącego active)."""
         prev = self._previous.get(source)

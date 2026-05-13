@@ -58,7 +58,8 @@ class MCPRouter:
         return result
 
     def get_tools_for_servers(
-        self, servers: list[MCPServerSpec],
+        self,
+        servers: list[MCPServerSpec],
     ) -> list[dict]:
         """Build OpenAI-compatible tool definitions from selected servers.
 
@@ -68,18 +69,21 @@ class MCPRouter:
         tools = []
         for server in servers:
             for tool_name in server.tools:
-                tools.append({
-                    "type": "function",
-                    "function": {
-                        "name": f"{server.name}__{tool_name}",
-                        "description": f"{tool_name} via {server.name} MCP server",
-                        "parameters": {"type": "object", "properties": {}},
-                    },
-                })
+                tools.append(
+                    {
+                        "type": "function",
+                        "function": {
+                            "name": f"{server.name}__{tool_name}",
+                            "description": f"{tool_name} via {server.name} MCP server",
+                            "parameters": {"type": "object", "properties": {}},
+                        },
+                    }
+                )
         return tools
 
     def resolve_tool_call(
-        self, tool_name: str,
+        self,
+        tool_name: str,
     ) -> tuple[MCPServerSpec | None, str]:
         """Resolve a tool call name to (server, actual_tool_name).
 

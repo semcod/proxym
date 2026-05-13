@@ -1,7 +1,5 @@
 """Tests for the content analyzer (task tier classification)."""
 
-import pytest
-
 from proxym.providers import Capability, TaskTier
 from proxym.router import analyze_request
 
@@ -38,15 +36,13 @@ class TestTierClassification:
         assert result.tier in (TaskTier.STANDARD, TaskTier.OPERATIONAL)
 
     def test_write_tests_is_standard(self):
-        result = analyze_request(self._msgs(
-            "Write unit tests for the authentication module"
-        ))
+        result = analyze_request(self._msgs("Write unit tests for the authentication module"))
         assert result.tier in (TaskTier.STANDARD, TaskTier.OPERATIONAL)
 
     def test_fix_bug_is_standard(self):
-        result = analyze_request(self._msgs(
-            "Fix the bug where users can't login with special characters"
-        ))
+        result = analyze_request(
+            self._msgs("Fix the bug where users can't login with special characters")
+        )
         assert result.tier in (TaskTier.STANDARD, TaskTier.OPERATIONAL)
 
     def test_code_review_is_standard(self):
@@ -56,54 +52,56 @@ class TestTierClassification:
     # ── Complex tasks ────────────────────────────────────────
 
     def test_refactor_entire_module_is_complex(self):
-        result = analyze_request(self._msgs(
-            "Refactor the entire authentication module to use the repository pattern"
-        ))
+        result = analyze_request(
+            self._msgs("Refactor the entire authentication module to use the repository pattern")
+        )
         assert result.tier in (TaskTier.COMPLEX, TaskTier.DEEP_REASONING)
 
     def test_multi_file_change_is_complex(self):
-        result = analyze_request(self._msgs(
-            "Multi-file refactor: move all database logic from services to repositories"
-        ))
+        result = analyze_request(
+            self._msgs("Multi-file refactor: move all database logic from services to repositories")
+        )
         assert result.tier in (TaskTier.COMPLEX, TaskTier.DEEP_REASONING)
 
     def test_architecture_design_is_complex(self):
-        result = analyze_request(self._msgs(
-            "Design a system architecture for a real-time notification service"
-        ))
+        result = analyze_request(
+            self._msgs("Design a system architecture for a real-time notification service")
+        )
         assert result.tier in (TaskTier.COMPLEX, TaskTier.DEEP_REASONING)
 
     def test_migration_is_complex(self):
-        result = analyze_request(self._msgs(
-            "Migrate from SQLAlchemy to Prisma across the entire project"
-        ))
+        result = analyze_request(
+            self._msgs("Migrate from SQLAlchemy to Prisma across the entire project")
+        )
         assert result.tier in (TaskTier.COMPLEX, TaskTier.DEEP_REASONING)
 
     def test_security_audit_is_complex(self):
-        result = analyze_request(self._msgs(
-            "Security audit the API endpoints for vulnerability"
-        ))
+        result = analyze_request(self._msgs("Security audit the API endpoints for vulnerability"))
         assert result.tier in (TaskTier.COMPLEX, TaskTier.DEEP_REASONING)
 
     # ── Deep reasoning tasks ─────────────────────────────────
 
     def test_thinking_keyword_triggers_deep(self):
-        result = analyze_request(self._msgs(
-            "Think step by step about why this race condition occurs in the connection pool"
-        ))
+        result = analyze_request(
+            self._msgs(
+                "Think step by step about why this race condition occurs in the connection pool"
+            )
+        )
         assert result.tier == TaskTier.DEEP_REASONING
         assert Capability.THINKING in result.capabilities
 
     def test_root_cause_analysis_is_deep(self):
-        result = analyze_request(self._msgs(
-            "What causes this intermittent deadlock? Analyze the root cause carefully."
-        ))
+        result = analyze_request(
+            self._msgs("What causes this intermittent deadlock? Analyze the root cause carefully.")
+        )
         assert Capability.THINKING in result.capabilities
 
     def test_tradeoffs_triggers_thinking(self):
-        result = analyze_request(self._msgs(
-            "Compare different approaches and evaluate trade-offs between event sourcing and CQRS"
-        ))
+        result = analyze_request(
+            self._msgs(
+                "Compare different approaches and evaluate trade-offs between event sourcing and CQRS"
+            )
+        )
         assert Capability.THINKING in result.capabilities
 
 
@@ -118,13 +116,15 @@ class TestCapabilityDetection:
         assert Capability.VISION in result.capabilities
 
     def test_vision_from_image_block(self):
-        msgs = [{
-            "role": "user",
-            "content": [
-                {"type": "image_url", "image_url": {"url": "data:image/png;base64,..."}},
-                {"type": "text", "text": "What's in this image?"},
-            ],
-        }]
+        msgs = [
+            {
+                "role": "user",
+                "content": [
+                    {"type": "image_url", "image_url": {"url": "data:image/png;base64,..."}},
+                    {"type": "text", "text": "What's in this image?"},
+                ],
+            }
+        ]
         result = analyze_request(msgs)
         assert Capability.VISION in result.capabilities
 

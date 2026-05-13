@@ -511,3 +511,20 @@ Apache License 2.0 - see [LICENSE](LICENSE) for details.
 ## Author
 
 Created by **Tom Sapletta** - [tom@sapletta.com](mailto:tom@sapletta.com)
+
+<!-- taskill:status:start -->
+
+## Status
+
+_Last updated by [taskill](https://github.com/oqlos/taskill) at 2026-04-25 13:44 UTC_
+
+| Metric | Value |
+|---|---|
+| HEAD | `8a04797` |
+| Coverage | — |
+| Failing tests | — |
+| Commits in last cycle | 50 |
+
+> 50 commit(s); 12 features, 0 fixes.
+
+<!-- taskill:status:end -->

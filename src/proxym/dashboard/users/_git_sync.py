@@ -2,15 +2,13 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
-
-import time
 
 import structlog
 
 from proxym.dashboard.users._models import User
-
 
 logger = structlog.get_logger()
 

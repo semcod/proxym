@@ -4,11 +4,11 @@ from __future__ import annotations
 
 import subprocess
 from pathlib import Path
-from unittest.mock import MagicMock, patch
+from unittest.mock import patch
 
 import pytest
 
-from proxym.virt.clonebox_adapter import CloneBoxAdapter, CloneBoxResult
+from proxym.virt.clonebox_adapter import CloneBoxAdapter
 
 
 @pytest.fixture
@@ -26,13 +26,12 @@ def adapter(tmp_path):
 def mock_run():
     """Patch subprocess.run to capture clonebox CLI calls."""
     with patch("proxym.virt.clonebox_adapter.subprocess.run") as m:
-        m.return_value = subprocess.CompletedProcess(
-            args=[], returncode=0, stdout="ok", stderr=""
-        )
+        m.return_value = subprocess.CompletedProcess(args=[], returncode=0, stdout="ok", stderr="")
         yield m
 
 
 # ── Availability ─────────────────────────────────────────────
+
 
 class TestAvailability:
     def test_is_available_when_binary_found(self, adapter):
@@ -55,13 +54,21 @@ class TestAvailability:
 
 # ── Create VM ────────────────────────────────────────────────
 
+
 class TestCreateVM:
     def test_create_vm_basic(self, adapter, mock_run):
         result = adapter.create_vm("windsurf-work")
         assert result.success
         args = mock_run.call_args[0][0]
-        assert args == ["/usr/bin/clonebox", "clone", ".", "--name", "windsurf-work",
-                        "--user", "--no-run"]
+        assert args == [
+            "/usr/bin/clonebox",
+            "clone",
+            ".",
+            "--name",
+            "windsurf-work",
+            "--user",
+            "--no-run",
+        ]
 
     def test_create_vm_with_profile(self, adapter, mock_run, tmp_path):
         profile = tmp_path / "windsurf.yaml"
@@ -90,6 +97,7 @@ class TestCreateVM:
 
 # ── Start / Stop / Snapshot ──────────────────────────────────
 
+
 class TestLifecycle:
     def test_start_vm(self, adapter, mock_run):
         result = adapter.start_vm("windsurf-work")
@@ -107,8 +115,15 @@ class TestLifecycle:
         result = adapter.snapshot("windsurf-work", "before-refactor")
         assert result.success
         args = mock_run.call_args[0][0]
-        assert args == ["/usr/bin/clonebox", "snapshot", "create", "windsurf-work",
-                        "--name", "before-refactor", "--user"]
+        assert args == [
+            "/usr/bin/clonebox",
+            "snapshot",
+            "create",
+            "windsurf-work",
+            "--name",
+            "before-refactor",
+            "--user",
+        ]
 
     def test_restore_snapshot(self, adapter, mock_run):
         result = adapter.restore_snapshot("windsurf-work", "before-refactor")
@@ -130,7 +145,7 @@ class TestLifecycle:
         assert "--force" in args
 
     def test_list_vms(self, adapter, mock_run):
-        mock_run.return_value.stdout = '[]'
+        mock_run.return_value.stdout = "[]"
         result = adapter.list_vms()
         assert result.success
         assert "--json" in mock_run.call_args[0][0]
@@ -138,17 +153,21 @@ class TestLifecycle:
 
 # ── Error Handling ───────────────────────────────────────────
 
+
 class TestErrorHandling:
     def test_timeout_returns_failure(self, adapter):
-        with patch("proxym.virt.clonebox_adapter.subprocess.run",
-                   side_effect=subprocess.TimeoutExpired(cmd="test", timeout=60)):
+        with patch(
+            "proxym.virt.clonebox_adapter.subprocess.run",
+            side_effect=subprocess.TimeoutExpired(cmd="test", timeout=60),
+        ):
             result = adapter.start_vm("test")
             assert not result.success
             assert "timeout" in result.stderr
 
     def test_generic_exception_returns_failure(self, adapter):
-        with patch("proxym.virt.clonebox_adapter.subprocess.run",
-                   side_effect=OSError("permission denied")):
+        with patch(
+            "proxym.virt.clonebox_adapter.subprocess.run", side_effect=OSError("permission denied")
+        ):
             result = adapter.start_vm("test")
             assert not result.success
             assert "permission denied" in result.stderr
@@ -163,6 +182,7 @@ class TestErrorHandling:
 
 
 # ── Profile Management ───────────────────────────────────────
+
 
 class TestProfiles:
     def test_get_profile_path_exists(self, adapter, tmp_path):

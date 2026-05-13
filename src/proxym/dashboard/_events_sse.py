@@ -6,6 +6,7 @@ uses EventSource to receive real-time updates without polling.
 
 Auth: token passed as query parameter (SSE doesn't support custom headers).
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -13,10 +14,9 @@ import json
 import time
 from typing import Any
 
+import structlog
 from fastapi import APIRouter, Query, Request
 from starlette.responses import StreamingResponse
-
-import structlog
 
 logger = structlog.get_logger()
 
@@ -29,6 +29,7 @@ def _check_token(token: str | None) -> bool:
         return False
     try:
         from proxym.config import get_settings
+
         settings = get_settings()
         expected = settings.master_key or settings.default_api_key or "sk-proxy-local-dev"
         return token == expected
@@ -48,7 +49,7 @@ async def events_stream(
     """
     if not _check_token(token):
         return StreamingResponse(
-            iter(["data: {\"error\": \"unauthorized\"}\n\n"]),
+            iter(['data: {"error": "unauthorized"}\n\n']),
             status_code=401,
             media_type="text/event-stream",
         )
@@ -78,7 +79,7 @@ async def events_stream(
                 try:
                     payload = await asyncio.wait_for(queue.get(), timeout=30.0)
                     yield f"data: {json.dumps(payload, default=str)}\n\n"
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     # Send keepalive every 30s to prevent proxy/browser timeout
                     yield f": keepalive {time.time()}\n\n"
         except asyncio.CancelledError:

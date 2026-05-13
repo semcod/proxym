@@ -20,25 +20,30 @@ def cmd_browser_list(args):
         return
     rows = []
     for p in profiles:
-        rows.append({
-            "browser": p.browser,
-            "name": p.name,
-            "path": str(p.path)[:50],
-            "size": f"{p.size_mb:.1f}MB",
-            "sessions": "✓" if p.has_sessions else "✗",
-            "accounts": ", ".join(p.accounts_detected[:3]) or "-",
-        })
+        rows.append(
+            {
+                "browser": p.browser,
+                "name": p.name,
+                "path": str(p.path)[:50],
+                "size": f"{p.size_mb:.1f}MB",
+                "sessions": "✓" if p.has_sessions else "✗",
+                "accounts": ", ".join(p.accounts_detected[:3]) or "-",
+            }
+        )
     print_table(rows, ["browser", "name", "path", "size", "sessions", "accounts"])
 
 
 def cmd_browser_assign(args):
     """Assign a browser profile to an account."""
     c = make_client(args.proxy, args.key)
-    result = c.post(f"/dashboard/accounts/{args.account}/bind-tool", json={
-        "tool_type": "browser",
-        "tool_name": f"browser-{args.profile}",
-        "browser_profile": args.profile,
-    }).json()
+    result = c.post(
+        f"/dashboard/accounts/{args.account}/bind-tool",
+        json={
+            "tool_type": "browser",
+            "tool_name": f"browser-{args.profile}",
+            "browser_profile": args.profile,
+        },
+    ).json()
     if result.get("ok"):
         print(f"\033[32mProfile '{args.profile}' assigned to account {args.account}\033[0m")
     else:
@@ -57,9 +62,13 @@ def _vm_browser_action(args, endpoint: str, ok_msg: str, fail_msg: str):
 
 def cmd_browser_sync(args):
     """Sync browser profile host ↔ VM."""
-    _vm_browser_action(args, "browser-sync", "Browser profile synced for VM", "Failed to sync browser profile")
+    _vm_browser_action(
+        args, "browser-sync", "Browser profile synced for VM", "Failed to sync browser profile"
+    )
 
 
 def cmd_browser_snapshot(args):
     """Save browser state from VM as snapshot."""
-    _vm_browser_action(args, "browser-snapshot", "Browser snapshot saved for VM", "Failed to snapshot browser")
+    _vm_browser_action(
+        args, "browser-snapshot", "Browser snapshot saved for VM", "Failed to snapshot browser"
+    )

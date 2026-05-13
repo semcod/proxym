@@ -8,6 +8,7 @@ from fastapi import HTTPException
 def _get_ticket(ticket_id: str):
     """Fetch a ticket by ID. Raises 404 if not found."""
     from proxym.dashboard._tickets_api import _tickets
+
     mgr = _tickets()
     ticket = mgr.get_ticket(ticket_id)
     if not ticket:

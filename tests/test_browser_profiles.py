@@ -9,11 +9,9 @@ from pathlib import Path
 import pytest
 
 from proxym.virt.browser_profiles import (
-    AppDataSync,
     BrowserProfile,
     detect_all_profiles,
     detect_chrome_profiles,
-    detect_chromium_profiles,
     detect_firefox_profiles,
     generate_app_data_sync,
 )
@@ -73,14 +71,18 @@ def chrome_home(tmp_path, monkeypatch):
 
     # Create Local State
     local_state = chrome_dir / "Local State"
-    local_state.write_text(json.dumps({
-        "profile": {
-            "info_cache": {
-                "Default": {"name": "Personal"},
-                "Profile 1": {"name": "Work"},
+    local_state.write_text(
+        json.dumps(
+            {
+                "profile": {
+                    "info_cache": {
+                        "Default": {"name": "Personal"},
+                        "Profile 1": {"name": "Work"},
+                    }
+                }
             }
-        }
-    }))
+        )
+    )
 
     # Create profile directories
     default_dir = chrome_dir / "Default"
@@ -89,9 +91,7 @@ def chrome_home(tmp_path, monkeypatch):
     # Create Cookies with test data
     cookies_file = default_dir / "Cookies"
     conn = sqlite3.connect(str(cookies_file))
-    conn.execute(
-        "CREATE TABLE cookies (host_key TEXT, name TEXT, value TEXT)"
-    )
+    conn.execute("CREATE TABLE cookies (host_key TEXT, name TEXT, value TEXT)")
     conn.execute("INSERT INTO cookies VALUES ('.openrouter.ai', 'session', 'abc')")
     conn.execute("INSERT INTO cookies VALUES ('.windsurf.ai', 'token', 'xyz')")
     conn.commit()
@@ -105,6 +105,7 @@ def chrome_home(tmp_path, monkeypatch):
 
 
 # ── Firefox Detection ────────────────────────────────────────
+
 
 class TestFirefoxDetection:
     def test_detects_profiles(self, firefox_home):
@@ -147,6 +148,7 @@ class TestFirefoxDetection:
 
 # ── Chrome Detection ─────────────────────────────────────────
 
+
 class TestChromeDetection:
     def test_detects_profiles(self, chrome_home):
         profiles = detect_chrome_profiles()
@@ -174,6 +176,7 @@ class TestChromeDetection:
 
 # ── detect_all_profiles ──────────────────────────────────────
 
+
 class TestDetectAll:
     def test_combines_firefox_and_chrome(self, firefox_home, chrome_home, monkeypatch):
         # Both fixtures use the same monkeypatch, but last one wins.
@@ -186,6 +189,7 @@ class TestDetectAll:
 
 
 # ── BrowserProfile Serialization ─────────────────────────────
+
 
 class TestBrowserProfileSerialization:
     def test_to_dict(self):
@@ -206,10 +210,12 @@ class TestBrowserProfileSerialization:
 
 # ── AppDataSync Generation ───────────────────────────────────
 
+
 class TestAppDataSync:
     def test_firefox_sync_without_passwords(self):
-        p = BrowserProfile(browser="firefox", name="default",
-                           path=Path("/home/user/.mozilla/firefox/abc"))
+        p = BrowserProfile(
+            browser="firefox", name="default", path=Path("/home/user/.mozilla/firefox/abc")
+        )
         sync = generate_app_data_sync(p, with_passwords=False)
         assert sync.browser == "firefox"
         assert "key4.db" not in sync.include
@@ -218,15 +224,17 @@ class TestAppDataSync:
         assert sync.target == "/home/dev/.mozilla/firefox/cloned-profile"
 
     def test_firefox_sync_with_passwords(self):
-        p = BrowserProfile(browser="firefox", name="default",
-                           path=Path("/home/user/.mozilla/firefox/abc"))
+        p = BrowserProfile(
+            browser="firefox", name="default", path=Path("/home/user/.mozilla/firefox/abc")
+        )
         sync = generate_app_data_sync(p, with_passwords=True)
         assert "key4.db" in sync.include
         assert "logins.json" in sync.include
 
     def test_chrome_sync_without_passwords(self):
-        p = BrowserProfile(browser="chrome", name="Default",
-                           path=Path("/home/user/.config/google-chrome/Default"))
+        p = BrowserProfile(
+            browser="chrome", name="Default", path=Path("/home/user/.config/google-chrome/Default")
+        )
         sync = generate_app_data_sync(p, with_passwords=False)
         assert sync.browser == "chrome"
         assert "Login Data" not in sync.include
@@ -234,13 +242,15 @@ class TestAppDataSync:
         assert "google-chrome" in sync.target
 
     def test_chrome_sync_with_passwords(self):
-        p = BrowserProfile(browser="chrome", name="Default",
-                           path=Path("/home/user/.config/google-chrome/Default"))
+        p = BrowserProfile(
+            browser="chrome", name="Default", path=Path("/home/user/.config/google-chrome/Default")
+        )
         sync = generate_app_data_sync(p, with_passwords=True)
         assert "Login Data" in sync.include
 
     def test_chromium_target_dir(self):
-        p = BrowserProfile(browser="chromium", name="Default",
-                           path=Path("/home/user/.config/chromium/Default"))
+        p = BrowserProfile(
+            browser="chromium", name="Default", path=Path("/home/user/.config/chromium/Default")
+        )
         sync = generate_app_data_sync(p, with_passwords=False)
         assert "chromium" in sync.target

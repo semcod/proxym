@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import structlog
-from fastapi import APIRouter, Body, HTTPException
+from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from proxym.storage import DEFAULT_SQLITE_PATH, SQLiteNamespaceStore
@@ -151,7 +151,9 @@ class ToolEnvironmentAssignRequest(BaseModel):
 class EnvironmentRegistry:
     def __init__(self, persist_path: Path | str | None = None) -> None:
         self._persist_path = Path(persist_path).expanduser() if persist_path is not None else None
-        self._store = SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
+        self._store = (
+            SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
+        )
         self.environments: dict[str, Environment] = {}
         self.tool_assignments: dict[str, str] = {}
         if self._persist_path and self._persist_path.exists():
@@ -162,8 +164,7 @@ class EnvironmentRegistry:
             return
         environment_payloads = self._store.load_namespace(_ENV_NAMESPACE)
         self.environments = {
-            env_id: Environment(**payload)
-            for env_id, payload in environment_payloads.items()
+            env_id: Environment(**payload) for env_id, payload in environment_payloads.items()
         }
         assignment_payloads = self._store.load_namespace(_ENV_ASSIGNMENT_NAMESPACE)
         self.tool_assignments = {
@@ -177,17 +178,18 @@ class EnvironmentRegistry:
             return
         if self._store is None:
             self._store = SQLiteNamespaceStore(self._persist_path)
-        self._store.save_namespaces({
-            _ENV_NAMESPACE: {
-                env_id: env.model_dump(mode="json")
-                for env_id, env in self.environments.items()
-            },
-            _ENV_ASSIGNMENT_NAMESPACE: {
-                tool_name: {"tool": tool_name, "environment_id": environment_id}
-                for tool_name, environment_id in self.tool_assignments.items()
-                if environment_id
-            },
-        })
+        self._store.save_namespaces(
+            {
+                _ENV_NAMESPACE: {
+                    env_id: env.model_dump(mode="json") for env_id, env in self.environments.items()
+                },
+                _ENV_ASSIGNMENT_NAMESPACE: {
+                    tool_name: {"tool": tool_name, "environment_id": environment_id}
+                    for tool_name, environment_id in self.tool_assignments.items()
+                    if environment_id
+                },
+            }
+        )
 
     def _tools_by_environment(self) -> dict[str, list[str]]:
         mapping: dict[str, list[str]] = {env_id: [] for env_id in self.environments}
@@ -198,7 +200,9 @@ class EnvironmentRegistry:
             tool_names.sort()
         return mapping
 
-    def _resolve_tool_instance_name(self, tool_name: str, requested_instance: str | None = None) -> str:
+    def _resolve_tool_instance_name(
+        self, tool_name: str, requested_instance: str | None = None
+    ) -> str:
         tool = ToolRegistry.get().get_tool(tool_name)
         if not tool:
             return (requested_instance or "").strip()
@@ -269,19 +273,27 @@ class EnvironmentRegistry:
         instance_name: str | None = None,
     ) -> Environment | None:
         current_environment_id = self.tool_assignments.get(tool_name, "")
-        current_environment = self.environments.get(current_environment_id) if current_environment_id else None
+        current_environment = (
+            self.environments.get(current_environment_id) if current_environment_id else None
+        )
 
         if environment_id:
             if environment_id not in self.environments:
                 return None
-            if current_environment_id and current_environment_id != environment_id and current_environment:
+            if (
+                current_environment_id
+                and current_environment_id != environment_id
+                and current_environment
+            ):
                 current_environment.tool_instance_assignments.pop(tool_name, None)
                 current_environment.updated_at = time.time()
 
             environment = self.environments[environment_id]
             resolved_instance_name = self._resolve_tool_instance_name(
                 tool_name,
-                instance_name if instance_name is not None and instance_name.strip() else environment.tool_instance_assignments.get(tool_name),
+                instance_name
+                if instance_name is not None and instance_name.strip()
+                else environment.tool_instance_assignments.get(tool_name),
             )
             self.tool_assignments[tool_name] = environment_id
             if resolved_instance_name:
@@ -380,11 +392,15 @@ async def list_environment_assignments() -> dict[str, Any]:
     assignments = []
     for tool_name, environment_id in sorted(registry.tool_assignments.items()):
         environment = registry.get(environment_id)
-        assignments.append({
-            "tool": tool_name,
-            "environment_id": environment_id,
-            "environment": environment.summary(tools_by_environment.get(environment.id, [])) if environment else None,
-        })
+        assignments.append(
+            {
+                "tool": tool_name,
+                "environment_id": environment_id,
+                "environment": environment.summary(tools_by_environment.get(environment.id, []))
+                if environment
+                else None,
+            }
+        )
     return {
         "tool_assignments": registry.tool_assignments,
         "assignments": assignments,
@@ -442,7 +458,9 @@ async def assign_tool_to_environment(req: ToolEnvironmentAssignRequest) -> dict[
     if req.environment_id and not registry.get(req.environment_id):
         raise HTTPException(404, f"Environment '{req.environment_id}' not found")
 
-    environment = registry.assign_tool_to_environment(req.tool, req.environment_id or None, req.instance_name or None)
+    environment = registry.assign_tool_to_environment(
+        req.tool, req.environment_id or None, req.instance_name or None
+    )
     logger.info(
         "tool_environment_assigned",
         tool=req.tool,
@@ -455,6 +473,8 @@ async def assign_tool_to_environment(req: ToolEnvironmentAssignRequest) -> dict[
         "tool": req.tool,
         "environment_id": req.environment_id or "",
         "instance_name": registry.get_tool_instance_name(req.tool),
-        "environment": environment.summary(tools_by_environment.get(environment.id, [])) if environment else None,
+        "environment": environment.summary(tools_by_environment.get(environment.id, []))
+        if environment
+        else None,
         "tool_assignments": registry.tool_assignments,
     }

@@ -5,6 +5,7 @@ injects ``OPENAI_API_BASE``, ``OPENAI_API_KEY``, ``ANTHROPIC_BASE_URL``, and
 ``ANTHROPIC_API_KEY`` into the subprocess environment so every tool routes
 requests through the proxy automatically.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -29,6 +30,7 @@ def _resolve_model_for_tool(model: str, tool_name: str) -> str:
     """
     try:
         from proxym.providers import resolve_model
+
         spec = resolve_model(model)
         if spec:
             return spec.litellm_model
@@ -52,8 +54,9 @@ def _build_proxy_env() -> dict[str, str]:
     env = dict(os.environ)
     try:
         from proxym.config import get_settings
+
         settings = get_settings()
-        proxy_url = f"http://localhost:5002"  # LiteLLM proxy port
+        proxy_url = "http://localhost:5002"  # LiteLLM proxy port
         api_key = settings.master_key or os.environ.get("PROXYM_API_KEY", "sk-proxym-master")
 
         # OpenAI-compatible (aider, goose, codex, open-interpreter, plandex, llm-cli)
@@ -80,7 +83,11 @@ class BaseAdapter(ABC):
 
     @abstractmethod
     def build_args(
-        self, prompt: str, project_dir: str, mode: str = "", model: str = "",
+        self,
+        prompt: str,
+        project_dir: str,
+        mode: str = "",
+        model: str = "",
         files: list[str] | None = None,
     ) -> list[str]:
         """Build CLI argument list."""
@@ -102,14 +109,25 @@ class BaseAdapter(ABC):
         for real execution via the proxy API.
         """
         import time
+
         from proxym.tools.adapters._llm_fallback import _llm_fallback_execute
 
         binary = shutil.which(self.tool.binary) if self.tool.binary else None
         if not binary:
-            logger.info("adapter_llm_fallback", tool=self.tool.name,
-                        binary=self.tool.binary, reason="binary not found")
+            logger.info(
+                "adapter_llm_fallback",
+                tool=self.tool.name,
+                binary=self.tool.binary,
+                reason="binary not found",
+            )
             return await _llm_fallback_execute(
-                self.tool.name, prompt, ticket_id, project_dir, mode, model, timeout,
+                self.tool.name,
+                prompt,
+                ticket_id,
+                project_dir,
+                mode,
+                model,
+                timeout,
             )
 
         # Resolve model aliases before passing to CLI
@@ -119,8 +137,13 @@ class BaseAdapter(ABC):
         # Inject LiteLLM proxy env vars into subprocess
         env = _build_proxy_env()
 
-        logger.info("tool_adapter_run", tool=self.tool.name, args=args[:5],
-                     cwd=project_dir, model=resolved_model)
+        logger.info(
+            "tool_adapter_run",
+            tool=self.tool.name,
+            args=args[:5],
+            cwd=project_dir,
+            model=resolved_model,
+        )
         t0 = time.monotonic()
         try:
             proc = await asyncio.create_subprocess_exec(
@@ -131,7 +154,8 @@ class BaseAdapter(ABC):
                 stderr=asyncio.subprocess.PIPE,
             )
             stdout_b, stderr_b = await asyncio.wait_for(
-                proc.communicate(), timeout=timeout,
+                proc.communicate(),
+                timeout=timeout,
             )
             duration = time.monotonic() - t0
             exit_code = proc.returncode if proc.returncode is not None else -1
@@ -155,8 +179,9 @@ class BaseAdapter(ABC):
                         exit_code = 1
                         if not stderr_str.strip():
                             stderr_str = f"Detected failure pattern in output: {pattern}"
-                        logger.warning("adapter_exit0_but_failed",
-                                       tool=self.tool.name, pattern=pattern)
+                        logger.warning(
+                            "adapter_exit0_but_failed", tool=self.tool.name, pattern=pattern
+                        )
                         break
 
             result = ToolResult(
@@ -167,29 +192,46 @@ class BaseAdapter(ABC):
                 stderr=stderr_str,
                 duration_s=duration,
                 execution_metadata={
-                    "adapter": self.tool.name, "binary": binary,
-                    "args": args[:5], "model": resolved_model,
+                    "adapter": self.tool.name,
+                    "binary": binary,
+                    "args": args[:5],
+                    "model": resolved_model,
                 },
             )
-            logger.info("tool_adapter_done", tool=self.tool.name,
-                        exit_code=result.exit_code, duration=f"{duration:.1f}s")
+            logger.info(
+                "tool_adapter_done",
+                tool=self.tool.name,
+                exit_code=result.exit_code,
+                duration=f"{duration:.1f}s",
+            )
             return result
-        except asyncio.TimeoutError:
+        except TimeoutError:
             duration = time.monotonic() - t0
             return ToolResult(
-                tool=self.tool.name, ticket_id=ticket_id,
-                exit_code=-1, stderr=f"Timeout after {timeout}s",
+                tool=self.tool.name,
+                ticket_id=ticket_id,
+                exit_code=-1,
+                stderr=f"Timeout after {timeout}s",
                 duration_s=duration,
             )
         except FileNotFoundError:
             duration = time.monotonic() - t0
             logger.info("adapter_binary_vanished", tool=self.tool.name)
             return await _llm_fallback_execute(
-                self.tool.name, prompt, ticket_id, project_dir, mode, model, timeout,
+                self.tool.name,
+                prompt,
+                ticket_id,
+                project_dir,
+                mode,
+                model,
+                timeout,
             )
         except Exception as exc:
             duration = time.monotonic() - t0
             return ToolResult(
-                tool=self.tool.name, ticket_id=ticket_id,
-                exit_code=-1, stderr=str(exc), duration_s=duration,
+                tool=self.tool.name,
+                ticket_id=ticket_id,
+                exit_code=-1,
+                stderr=str(exc),
+                duration_s=duration,
             )

@@ -3,6 +3,7 @@
 SCENARIUSZ GUI: Tworzenie milestone'ów, przypisywanie sprintów,
 grupowanie ticketów i eksport.
 """
+
 from __future__ import annotations
 
 import re
@@ -159,7 +160,9 @@ class TestMilestoneFilteringGUI:
 
         content = await page.content()
         # Should have way to clear filters
-        assert "show all" in content.lower() or "clear" in content.lower() or "all" in content.lower()
+        assert (
+            "show all" in content.lower() or "clear" in content.lower() or "all" in content.lower()
+        )
 
 
 class TestTicketExportGUI:
@@ -245,4 +248,8 @@ class TestTicketDetailExportGUI:
 
         content = await page.content()
         # Ticket detail should have group context
-        assert "sprint" in content.lower() or "milestone" in content.lower() or "ticket" in content.lower()
+        assert (
+            "sprint" in content.lower()
+            or "milestone" in content.lower()
+            or "ticket" in content.lower()
+        )

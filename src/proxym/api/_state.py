@@ -53,19 +53,31 @@ def get_mcp_router() -> MCPRouter:
         _mcp_registry = MCPRegistry()
         # Register builtin proxym-self MCP server
         from proxym.mcp.registry import MCPServerSpec, MCPTransport
+
         settings = get_settings()
-        _mcp_registry.register(MCPServerSpec(
-            name="proxym-self",
-            url=f"http://localhost:{settings.port}/mcp/self",
-            transport=MCPTransport.HTTP,
-            description="Proxym self-management: VMs, accounts, costs, logs",
-            tools=[
-                "vm_list", "vm_create", "vm_start", "vm_stop", "vm_snapshot",
-                "vm_switch_project", "account_list", "account_costs",
-                "account_add", "status", "logs", "models",
-            ],
-            priority=1,
-        ))
+        _mcp_registry.register(
+            MCPServerSpec(
+                name="proxym-self",
+                url=f"http://localhost:{settings.port}/mcp/self",
+                transport=MCPTransport.HTTP,
+                description="Proxym self-management: VMs, accounts, costs, logs",
+                tools=[
+                    "vm_list",
+                    "vm_create",
+                    "vm_start",
+                    "vm_stop",
+                    "vm_snapshot",
+                    "vm_switch_project",
+                    "account_list",
+                    "account_costs",
+                    "account_add",
+                    "status",
+                    "logs",
+                    "models",
+                ],
+                priority=1,
+            )
+        )
         _mcp_router = MCPRouter(_mcp_registry)
     return _mcp_router
 

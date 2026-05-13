@@ -11,16 +11,17 @@ from typing import Any
 @dataclass
 class ToolInstance:
     """Concrete runtime instance for a registered tool."""
+
     name: str
     kind: str  # "host", "docker", "kvm", "vm"
     command: list[str] = field(default_factory=list)
     service: str = ""
     profile: str = ""
     container_name: str = ""
-    vm_name: str = ""           # KVM/QEMU VM name
-    vm_host: str = ""           # VM host/IP for SSH
-    vm_user: str = ""           # SSH user for VM
-    vm_ssh_port: int = 22       # SSH port for VM
+    vm_name: str = ""  # KVM/QEMU VM name
+    vm_host: str = ""  # VM host/IP for SSH
+    vm_user: str = ""  # SSH user for VM
+    vm_ssh_port: int = 22  # SSH port for VM
     description: str = ""
     notes: str = ""
     force_available: bool | None = None
@@ -43,8 +44,16 @@ class ToolInstance:
         if self.vm_host and self.vm_user:
             try:
                 result = subprocess.run(
-                    ["ssh", "-o", "ConnectTimeout=2", "-o", "BatchMode=yes",
-                     f"{self.vm_user}@{self.vm_host}", "echo", "available"],
+                    [
+                        "ssh",
+                        "-o",
+                        "ConnectTimeout=2",
+                        "-o",
+                        "BatchMode=yes",
+                        f"{self.vm_user}@{self.vm_host}",
+                        "echo",
+                        "available",
+                    ],
                     capture_output=True,
                     timeout=5,
                 )

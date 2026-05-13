@@ -25,12 +25,6 @@ przez CLI `proxym`.
 
 ---
 
-## Wymagania
-
-```bash
-# Serwer musi działać w tle
-proxym serve &
-
 # Sprawdź status
 proxym status
 ```
@@ -52,13 +46,6 @@ W Dockerze ustaw `PROXYM_DATA_DIR=/app/data` aby dane trafiały na zamontowany w
 ## Diagnostyka systemu
 
 `proxym doctor` — kompleksowa diagnostyka konfiguracji i zdrowia systemu.
-
-### Jak używać
-
-```bash
-# Uruchom pełną diagnostykę
-proxym doctor
-```
 
 ### Co sprawdza
 
@@ -139,12 +126,6 @@ Quick actions:
 
 ---
 
-## 1. Uruchomienie serwera
-
-```bash
-# Standardowe uruchomienie
-proxym serve
-
 # Z hot-reloadem (development)
 proxym serve --reload
 
@@ -159,8 +140,6 @@ proxym models
 
 ---
 
-## 2. Projekty
-
 ### 2.1 Skanowanie katalogu z projektami
 
 Rejestruje wszystkie projekty z podanego katalogu (auto-detekcja stacku, git, itp.):
@@ -174,9 +153,6 @@ proxym project list
 proxym projects          # skrót
 ```
 
-### 2.2 Dodawanie pojedynczych projektów
-
-```bash
 # Projekt lokalny
 proxym project add /home/tom/github/wronai/proxy --name proxym --tool aider
 
@@ -187,9 +163,6 @@ proxym project add --git git@github.com:wronai/clonebox.git
 proxym project add --ssh tom@server:/opt/projects/myapp
 ```
 
-### 2.3 Szczegóły i usuwanie
-
-```bash
 # Pokaż szczegóły projektu
 proxym project show proxym
 
@@ -199,11 +172,6 @@ proxym project remove <project-id>
 
 ---
 
-## 3. Tickety i sprinty
-
-### 3.1 Tworzenie ticketów
-
-```bash
 # Szybkie tworzenie (preferowana forma)
 proxym ticket add "zaktualizuj README.md" -p proxym
 
@@ -220,18 +188,12 @@ proxym ticket add "wygeneruj API docs" -p code2llm --type docs
 proxym ticket add "dodaj testy dla MCP client" -p proxym --type test -t aider
 ```
 
-### 3.2 Ticket dla konkretnego projektu (skrót)
-
-```bash
 # project task <nazwa-projektu> <opis>
 proxym project task proxym "zaktualizuj CHANGELOG.md" --type docs
 proxym project task clonebox "dodaj testy integracyjne" --type test -t aider
 proxym project task stts "napraw crash w voice pipeline" --type bug
 ```
 
-### 3.3 Zarządzanie ticketami
-
-```bash
 # Listuj tickety
 proxym ticket list
 proxym ticket list --status todo
@@ -251,9 +213,6 @@ proxym ticket assign <ticket-id> --tool claude-code --mode architect
 # Dodaj komentarz
 proxym ticket comment <ticket-id> --content "Fix wdrożony, testy przechodzą"
 
-# Kanban board
-proxym ticket board
-
 # Analiza ticketu — sprawdź czy został poprawnie zrealizowany
 proxym ticket analyze <ticket-id>   # pokaż status, wynik joba, pliki, błędy
 proxym analyze <ticket-id>          # skrót — to samo co ticket analyze
@@ -263,14 +222,8 @@ proxym ticket dedup                 # dry run — tylko pokaż co by zostało us
 proxym ticket dedup --execute       # faktycznie usuń duplikaty
 ```
 
-### 3.4 Sprinty
-
-```bash
 # Utwórz sprint
 proxym sprint create --name "Sprint 9 — Observability" --goal "Wdrożyć monitoring i self-healing"
-
-# Listuj sprinty
-proxym sprint list
 
 # Szczegóły sprintu
 proxym sprint show <sprint-id>
@@ -284,14 +237,6 @@ proxym sprint board --sprint <sprint-id>
 
 ---
 
-## 4. Zlecanie zadań narzędziom AI
-
-### 4.1 Dostępne narzędzia
-
-```bash
-# Pokaż zarejestrowane narzędzia
-proxym tools list
-
 # Tylko te, które są dostępne na PATH
 proxym tools list --available
 
@@ -299,9 +244,6 @@ proxym tools list --available
 proxym tools show aider
 ```
 
-### 4.2 Ręczny dispatch
-
-```bash
 # Wyślij ticket do narzędzia (tool auto-resolved z ticketa/projektu)
 proxym tools dispatch <ticket-id>
 
@@ -313,9 +255,6 @@ proxym dispatch <ticket-id>
 proxym dispatch <ticket-id> --tool aider --model cheap
 ```
 
-### 4.3 Dashboard narzędzi
-
-```bash
 # Terminal dashboard: status, model, joby, pass rate
 proxym tools status
 ```
@@ -331,9 +270,6 @@ Przykładowy output:
   browser          ✗ down     balanced          —     —       —
 ```
 
-### 4.4 Kolejka zadań
-
-```bash
 # Status kolejki
 proxym tools queue
 proxym q                  # skrót
@@ -360,9 +296,6 @@ proxym tools stop
 `proxym do` automatycznie: rozpoznaje typ zadania → dobiera narzędzie → tworzy ticket
 → dispatchuje → śledzi wynik.
 
-### 5.1 Podstawowe użycie
-
-```bash
 # Najprostsze — auto-detect projektu, narzędzia, priorytetu
 proxym do "napraw crash w endpoincie /health"
 
@@ -382,9 +315,6 @@ proxym do "dodaj walidację" --on proxym --analyze
 proxym do "napraw crash" --on proxym --stream
 ```
 
-### 5.2 Skróty
-
-```bash
 # fix = proxym do "..." --type bug
 proxym fix "crash w /health" --on proxym
 
@@ -392,9 +322,6 @@ proxym fix "crash w /health" --on proxym
 proxym refactor "wydziel pipeline z completions.py" --on proxym
 ```
 
-### 5.3 Tryby pracy
-
-```bash
 # Utwórz ticket, ale nie uruchamiaj narzędzia
 proxym do "nowy feature X" --no-run
 
@@ -427,11 +354,6 @@ proxym run "dodaj CI/CD" --on my-project --no-wait
 
 ---
 
-## 7. Dispatch, retry, autofix
-
-### 7.1 Smart dispatch
-
-```bash
 # Auto-resolve tool i project-dir z ticketa
 proxym dispatch TKT-XXXXXX
 
@@ -442,9 +364,6 @@ proxym dispatch TKT-XXXXXX --tool claude-code
 proxym dispatch TKT-XXXXXX --dry-run
 ```
 
-### 7.2 Retry — ponów dispatch
-
-```bash
 # Re-dispatch ten sam ticket (optionalnie z innym tool/model)
 proxym retry TKT-XXXXXX
 proxym retry TKT-XXXXXX --tool aider --model cheap
@@ -453,17 +372,12 @@ proxym retry TKT-XXXXXX --tool aider --model cheap
 proxym retry TKT-XXXXXX --wait
 ```
 
-### 7.3 Autofix — naprawa po błędzie
-
-```bash
 # Utwórz nowy ticket z kontekstem błędu z failed joba i dispatch
 proxym autofix TKT-XXXXXX
 proxym autofix TKT-XXXXXX --tool claude-code --wait
 ```
 
 ---
-
-## 8. `proxym compare` i `proxym batch`
 
 ### 8.1 Compare — A/B test narzędzi
 
@@ -568,11 +482,6 @@ proxym run "dodaj testy" --on proxym --model balanced
 
 ---
 
-## 11. Observability
-
-### 6.1 Logi
-
-```bash
 # Ostatnie logi z ring buffera
 proxym obs logs
 proxym obs logs -n 100
@@ -583,23 +492,14 @@ proxym log
 proxym log -n 50
 ```
 
-### 6.2 Błędy
-
-```bash
 # Podsumowanie błędów
 proxym obs errors
 ```
 
-### 6.3 Health
-
-```bash
 # Podsumowanie zdrowia systemu
 proxym obs health
 ```
 
-### 6.4 Self-healing (repair agent)
-
-```bash
 # Diagnoza na podstawie tekstu błędu
 proxym obs repair --error "ImportError: cannot import name X from Y"
 
@@ -612,15 +512,6 @@ proxym obs repair --error "..." --mode apply
 
 ---
 
-## 12. Monitorowanie kolejki zadań
-
-```bash
-# Szybki podgląd kolejki
-proxym q
-
-# Pełny status
-proxym tools queue
-
 # Filtruj joby po statusie
 proxym tools jobs --status done
 proxym tools jobs --status failed
@@ -632,11 +523,6 @@ proxym logs --level error
 
 ---
 
-## 13. Scenariusze end-to-end
-
-### Scenariusz A: Aktualizacja dokumentacji wielu projektów
-
-```bash
 # 1. Zarejestruj projekty
 proxym project scan /home/tom/github/wronai
 
@@ -663,9 +549,6 @@ proxym q
 proxym tools jobs --status running
 ```
 
-### Scenariusz B: Bug fixing pipeline
-
-```bash
 # 1. Zgłoś buga
 proxym fix "endpoint /v1/chat/completions zwraca 500 dla pustych messages" --on proxym
 
@@ -682,9 +565,6 @@ proxym obs errors
 proxym obs health
 ```
 
-### Scenariusz C: Refactoring z claude-code
-
-```bash
 # 1. Zlecenie refaktoryzacji
 proxym refactor "wydziel _try_providers i _format_response z completions.py" --on proxym
 
@@ -697,9 +577,6 @@ proxym obs errors
 proxym obs repair --from-logs
 ```
 
-### Scenariusz D: Multi-tool workflow na wielu projektach
-
-```bash
 # Skanuj projekty
 proxym project scan /home/tom/github/wronai
 

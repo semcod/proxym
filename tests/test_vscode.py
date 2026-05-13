@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import subprocess
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -30,6 +29,7 @@ class TestFindComposeDir:
         result = _find_compose_dir()
         assert result != "."  # Should find the actual project root
         import os
+
         assert os.path.isfile(os.path.join(result, "docker-compose.yml"))
 
 

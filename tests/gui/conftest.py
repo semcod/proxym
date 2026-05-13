@@ -8,6 +8,7 @@ Run with:
   pytest tests/gui/ -m playwright --headed   # z przeglądarką
   pytest tests/gui/ -m playwright             # headless (CI)
 """
+
 from __future__ import annotations
 
 import pytest

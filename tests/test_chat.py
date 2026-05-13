@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import pytest
-
-from proxym.cli.chat import _format_result, _FORMATTERS
+from proxym.cli.chat import _FORMATTERS, _format_result
 
 
 class TestFormatResult:
@@ -32,7 +30,12 @@ class TestFormatResult:
     def test_vms_format_with_data(self):
         data = {
             "vms": [
-                {"id": "windsurf-work", "state": "running", "tool": "windsurf", "project": "proxym"},
+                {
+                    "id": "windsurf-work",
+                    "state": "running",
+                    "tool": "windsurf",
+                    "project": "proxym",
+                },
             ]
         }
         result = _format_result(data, "vms")

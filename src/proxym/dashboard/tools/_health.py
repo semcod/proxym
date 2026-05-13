@@ -1,6 +1,5 @@
 """Tool health-check endpoint and diagnostic helpers."""
 
-import sys
 import shutil
 from typing import Any
 
@@ -57,12 +56,14 @@ def _apply_provider_health(diag: dict[str, Any], configured_providers: dict[str,
         return
 
     diag["issues"].append(f"Provider '{provider_name}' not configured — no API key")
-    diag["fixes"].append({
-        "action": "config",
-        "label": f"Set {provider_name.upper()}_API_KEY",
-        "command": f"export {provider_name.upper()}_API_KEY=<your-key>",
-        "description": f"Add API key for {provider_name} in .env or environment",
-    })
+    diag["fixes"].append(
+        {
+            "action": "config",
+            "label": f"Set {provider_name.upper()}_API_KEY",
+            "command": f"export {provider_name.upper()}_API_KEY=<your-key>",
+            "description": f"Add API key for {provider_name} in .env or environment",
+        }
+    )
 
 
 # ── Tool-specific install fix registry ─────────────────────
@@ -82,7 +83,11 @@ _DESKTOP_IDE_TOOLS = {"windsurf", "cursor"}
 _DOCKER_REQUIRED_TOOLS: dict[str, tuple[str, str, str]] = {
     # tool_name -> (issue_msg, docker_profile, label)
     "vscode": ("Docker-backed VS Code container not running", "vscode", "Start VS Code container"),
-    "roo-code": ("Docker-backed VS Code container not running", "vscode", "Start VS Code container"),
+    "roo-code": (
+        "Docker-backed VS Code container not running",
+        "vscode",
+        "Start VS Code container",
+    ),
     "cline": ("Docker-backed VS Code container not running", "vscode", "Start VS Code container"),
     "browser": ("Open WebUI container not running", "webui", "Start Open WebUI"),
 }
@@ -99,12 +104,14 @@ def _apply_runtime_health(diag: dict[str, Any], tool) -> None:
             diag["fixes"].append(_BINARY_MISSING_FIXES[tool.name](tool))
         elif tool.name in _DESKTOP_IDE_TOOLS:
             diag["issues"].append(f"{tool.name} is a desktop IDE — not available in container")
-            diag["fixes"].append({
-                "action": "info",
-                "label": f"{tool.name} runs on host only",
-                "command": f"# Install from https://{tool.name}.com — dispatches via echo inside container",
-                "description": "Desktop IDE tool — dispatch works but actual execution requires host",
-            })
+            diag["fixes"].append(
+                {
+                    "action": "info",
+                    "label": f"{tool.name} runs on host only",
+                    "command": f"# Install from https://{tool.name}.com — dispatches via echo inside container",
+                    "description": "Desktop IDE tool — dispatch works but actual execution requires host",
+                }
+            )
 
     # Detect available instances by kind
     for inst in tool.instances:
@@ -120,31 +127,39 @@ def _apply_runtime_health(diag: dict[str, Any], tool) -> None:
         if vm_inst:
             if vm_inst.vm_name:
                 diag["issues"].append(f"KVM VM '{vm_inst.vm_name}' not running")
-                diag["fixes"].append({
-                    "action": "start_vm",
-                    "label": f"Start {vm_inst.vm_name} VM",
-                    "command": f"virsh start {vm_inst.vm_name}" if shutil.which("virsh") else f"# Start VM {vm_inst.vm_name} via your hypervisor",
-                    "description": f"Start the KVM virtual machine '{vm_inst.vm_name}' for {tool.name}",
-                })
+                diag["fixes"].append(
+                    {
+                        "action": "start_vm",
+                        "label": f"Start {vm_inst.vm_name} VM",
+                        "command": f"virsh start {vm_inst.vm_name}"
+                        if shutil.which("virsh")
+                        else f"# Start VM {vm_inst.vm_name} via your hypervisor",
+                        "description": f"Start the KVM virtual machine '{vm_inst.vm_name}' for {tool.name}",
+                    }
+                )
             elif vm_inst.vm_host:
                 diag["issues"].append(f"VM at {vm_inst.vm_host} not reachable via SSH")
-                diag["fixes"].append({
-                    "action": "info",
-                    "label": "Check VM SSH access",
-                    "command": f"# Ensure VM at {vm_inst.vm_host} is running and accessible via SSH",
-                    "description": f"VM host {vm_inst.vm_host} not reachable. Check VM status and SSH connectivity.",
-                })
+                diag["fixes"].append(
+                    {
+                        "action": "info",
+                        "label": "Check VM SSH access",
+                        "command": f"# Ensure VM at {vm_inst.vm_host} is running and accessible via SSH",
+                        "description": f"VM host {vm_inst.vm_host} not reachable. Check VM status and SSH connectivity.",
+                    }
+                )
 
     # Docker-required tools — registry-based
     if tool.name in _DOCKER_REQUIRED_TOOLS and not diag["docker_instance"]:
         issue_msg, profile, label = _DOCKER_REQUIRED_TOOLS[tool.name]
         diag["issues"].append(issue_msg)
-        diag["fixes"].append({
-            "action": "start_container",
-            "label": label,
-            "command": f"docker compose --profile {profile} up -d",
-            "description": f"Start the container (profile: {profile}) used by {tool.name}",
-        })
+        diag["fixes"].append(
+            {
+                "action": "start_container",
+                "label": label,
+                "command": f"docker compose --profile {profile} up -d",
+                "description": f"Start the container (profile: {profile}) used by {tool.name}",
+            }
+        )
 
 
 def _finalize_health_status(diag: dict[str, Any]) -> None:
@@ -157,6 +172,7 @@ def _finalize_health_status(diag: dict[str, Any]) -> None:
 
 
 # ── Endpoint ─────────────────────────────────────────────
+
 
 @router.get("/readiness")
 async def tools_readiness(request: Request) -> dict[str, Any]:
@@ -179,6 +195,7 @@ async def tools_healthcheck() -> dict[str, Any]:
     api key present, docker instance available, and actionable diagnosis.
     """
     from proxym.config import get_settings
+
     settings = get_settings()
     configured_providers = settings.available_providers()
     tool_providers = settings.tool_providers

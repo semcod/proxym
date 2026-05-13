@@ -1,6 +1,5 @@
 """GUI component tests — connection status, responsive design, VMs."""
 
-import asyncio
 import pytest
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
@@ -29,36 +28,40 @@ async def page(browser):
 @pytest.fixture
 async def server():
     """Start the test server."""
-    import threading
-    import uvicorn
     import socket
+    import threading
     import time
     from unittest.mock import patch
-    
-    with patch.dict("os.environ", {
-        "AI_PROXY_MASTER_KEY": "sk-test-e2e",
-        "ANTHROPIC_API_KEY": "sk-ant-test",
-        "REDIS_URL": "redis://localhost:6379/0",
-    }):
+
+    import uvicorn
+
+    with patch.dict(
+        "os.environ",
+        {
+            "AI_PROXY_MASTER_KEY": "sk-test-e2e",
+            "ANTHROPIC_API_KEY": "sk-ant-test",
+            "REDIS_URL": "redis://localhost:6379/0",
+        },
+    ):
         from proxym.main import app
-        
+
         # Find a free port
         sock = socket.socket()
         sock.bind(("", 0))
         port = sock.getsockname()[1]
         sock.close()
-        
+
         server_url = f"http://localhost:{port}"
-        
+
         def run_server():
             uvicorn.run(app, host="localhost", port=port, log_level="error")
-        
+
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
-        
+
         # Wait for server to be ready
         time.sleep(2)
-        
+
         yield server_url
 
 
@@ -119,16 +122,17 @@ class TestDashboardComponents:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Check initial disconnected status
         badge_text = await page.locator("#status-badge").inner_text()
         assert "Disconnected" in badge_text
@@ -136,13 +140,13 @@ class TestDashboardComponents:
         assert "bg-red-100" in badge_class
         connection_text = await page.locator("#connection-info").inner_text()
         assert "Not connected" in connection_text
-        
+
         # Click refresh to simulate connection
         await page.click("#refresh-btn")
-        
+
         # Wait for status update
         await page.wait_for_timeout(600)
-        
+
         # Check connected status
         badge_text = await page.locator("#status-badge").inner_text()
         assert "Connected" in badge_text
@@ -180,30 +184,31 @@ class TestDashboardComponents:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Test mobile view
         await page.set_viewport_size({"width": 375, "height": 667})
         cards = await page.locator(".grid > div").count()
         assert cards == 3
-        
+
         # Check that cards are stacked vertically on mobile
         first_card = await page.locator(".grid > div").first.bounding_box()
         second_card = await page.locator(".grid > div").nth(1).bounding_box()
         assert second_card["y"] > first_card["y"] + first_card["height"]
-        
+
         # Test desktop view
         await page.set_viewport_size({"width": 1200, "height": 800})
         await page.wait_for_load_state("networkidle")
-        
+
         # Check grid layout on desktop
         grid_width = await page.locator(".grid").evaluate("el => el.offsetWidth")
         assert grid_width > 800  # Should be wider on desktop
@@ -248,23 +253,24 @@ class TestDashboardComponents:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Check VMs are displayed
         vms_text = await page.locator("#vms-list").inner_text()
         assert "windsurf-work" in vms_text
         assert "running" in vms_text
         assert "cursor-dev" in vms_text
         assert "stopped" in vms_text
-        
+
         # Check action buttons
         assert await page.locator("button:has-text('Stop')").count() > 0
         assert await page.locator("button:has-text('Start')").count() > 0
@@ -315,16 +321,17 @@ class TestDashboardComponents:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Check models table is displayed
         models_text = await page.locator("#models-panel").inner_text()
         assert "claude-3-haiku" in models_text

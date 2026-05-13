@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from proxym.cli._client import make_client, print_json_if_yaml, print_table
+from proxym.cli._client import make_client, print_json_if_yaml
 
 
 def cmd_tests_status(args):
@@ -45,7 +45,7 @@ def cmd_test_vscode(args):
     print(f"  {color}{icon} VS Code Web: {'reachable' if reachable else 'NOT reachable'}\033[0m")
     print(f"    URL: {data.get('url', '?')}")
     if data.get("password_configured"):
-        print(f"    Password: configured")
+        print("    Password: configured")
 
 
 def cmd_test_proxy(args):

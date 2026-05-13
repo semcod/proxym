@@ -1,4 +1,5 @@
 """Diagnostic checks: Roo Code / Cline configuration."""
+
 from __future__ import annotations
 
 import asyncio
@@ -7,7 +8,6 @@ import shutil
 import subprocess
 from pathlib import Path
 from typing import Any
-
 
 _SETTINGS_CANDIDATES = [
     Path.home() / ".local" / "share" / "code-server" / "User" / "settings.json",
@@ -29,7 +29,9 @@ def _apply_roo_settings(result: dict[str, Any], data: dict[str, Any]) -> None:
     result["api_provider"] = data.get("roo-cline.apiProvider")
     result["base_url"] = data.get("roo-cline.openAiBaseUrl")
     result["configured"] = (
-        result["api_provider"] == "openai" and bool(result["base_url"]) and bool(data.get("roo-cline.openAiApiKey"))
+        result["api_provider"] == "openai"
+        and bool(result["base_url"])
+        and bool(data.get("roo-cline.openAiApiKey"))
     )
     result["details"]["model_id"] = data.get("roo-cline.openAiModelId")
     result["details"]["custom_modes_count"] = len(data.get("roo-cline.customModes", []))
@@ -38,7 +40,9 @@ def _apply_roo_settings(result: dict[str, Any], data: dict[str, Any]) -> None:
     result["details"]["mode_configs"] = list(modes.keys()) if modes else []
     mcp = data.get("roo-cline.mcpServers", {})
     result["details"]["mcp_servers"] = list(mcp.keys()) if mcp else []
-    result["details"]["workspace_trust_disabled"] = data.get("security.workspace.trust.enabled") is False
+    result["details"]["workspace_trust_disabled"] = (
+        data.get("security.workspace.trust.enabled") is False
+    )
     result["details"]["color_theme"] = data.get("workbench.colorTheme")
 
 
@@ -105,7 +109,11 @@ async def check_roo_cline_config() -> dict[str, Any]:
     if data is None:
         data = await _load_settings_from_docker(errors)
 
-    if data is None and not result["settings_file_exists"] and _SETTINGS_NOT_FOUND_DOCKER_MISSING in errors:
+    if (
+        data is None
+        and not result["settings_file_exists"]
+        and _SETTINGS_NOT_FOUND_DOCKER_MISSING in errors
+    ):
         result["status"] = "skipped"
         result["details"]["skipped"] = _SETTINGS_NOT_FOUND_DOCKER_MISSING
         return result
@@ -115,7 +123,9 @@ async def check_roo_cline_config() -> dict[str, Any]:
 
     if data is not None:
         if "settings_source" not in result["details"]:
-            result["details"]["settings_source"] = "docker://proxym-vscode:/home/coder/.local/share/code-server/User/settings.json"
+            result["details"]["settings_source"] = (
+                "docker://proxym-vscode:/home/coder/.local/share/code-server/User/settings.json"
+            )
         _apply_roo_settings(result, data)
 
     return result

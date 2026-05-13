@@ -9,7 +9,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Any
 
-from proxym.dashboard.tickets import Ticket, TicketType, TicketPriority
+from proxym.dashboard.tickets import Ticket, TicketPriority, TicketType
 from proxym.tools import ToolDefinition
 
 
@@ -195,14 +195,20 @@ def _tool_instructions(tool: ToolDefinition, mode: str) -> str:
         parts.append("\n## Tool: Codex CLI\nImplement the changes directly using full-auto mode.")
 
     elif tool.name == "goose":
-        parts.append("\n## Tool: Goose\nAnalyze the project, write files, and run commands as needed.")
+        parts.append(
+            "\n## Tool: Goose\nAnalyze the project, write files, and run commands as needed."
+        )
 
     elif tool.name == "open-interpreter":
-        parts.append("\n## Tool: Open Interpreter\nExecute code and shell commands to implement changes.")
+        parts.append(
+            "\n## Tool: Open Interpreter\nExecute code and shell commands to implement changes."
+        )
 
     elif tool.name == "plandex":
         if mode == "architect":
-            parts.append("\n## Mode: architect\nPlan the multi-file implementation before building.")
+            parts.append(
+                "\n## Mode: architect\nPlan the multi-file implementation before building."
+            )
         else:
             parts.append("\n## Tool: Plandex\nPlan and implement changes across multiple files.")
 

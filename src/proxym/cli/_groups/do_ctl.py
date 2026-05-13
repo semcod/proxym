@@ -18,7 +18,6 @@ from proxym.cli.smart_defaults import (
 )
 from proxym.project_config import ProjectConfig, load_project_config
 
-
 # ── helpers (each CC ≤ 6) ────────────────────────────────────
 
 
@@ -75,7 +74,9 @@ def _print_preflight(result: dict) -> None:
             click.echo(f"    - {warn}")
     ticket = result.get("ticket") or {}
     if ticket:
-        click.echo(f"  Ticket: {ticket.get('id', '?')} · {ticket.get('title', ticket.get('task', ''))}")
+        click.echo(
+            f"  Ticket: {ticket.get('id', '?')} · {ticket.get('title', ticket.get('task', ''))}"
+        )
     if result.get("project_dir"):
         click.echo(f"  Project dir: {result['project_dir']}")
 
@@ -215,11 +216,11 @@ def _run_analyze(client, ticket_id: str) -> bool:
         success = last_job.get("success")
         job_status = last_job.get("status", "?")
         if success and job_status == "done":
-            click.echo(f"\n  \033[32mResult: PASS\033[0m — ticket completed")
+            click.echo("\n  \033[32mResult: PASS\033[0m — ticket completed")
             return True
         elif success is False or job_status == "failed":
             err = last_job.get("error", "")
-            click.echo(f"\n  \033[31mResult: FAIL\033[0m")
+            click.echo("\n  \033[31mResult: FAIL\033[0m")
             if err:
                 click.echo(f"  Error: {err[:200]}")
             return False
@@ -236,16 +237,36 @@ def _run_analyze(client, ticket_id: str) -> bool:
 @click.option("--with", "tool_name", default=None, help="Tool to use (aider, claude-code, ...)")
 @click.option("--model", "model_name", default=None, help="Model alias or full name")
 @click.option("--priority", "-p", default=None, help="Priority (critical/high/medium/low)")
-@click.option("--type", "task_type", default=None, help="Task type (bug/feature/refactor/test/task)")
+@click.option(
+    "--type", "task_type", default=None, help="Task type (bug/feature/refactor/test/task)"
+)
 @click.option("--no-run", is_flag=True, help="Create ticket but don't dispatch")
 @click.option("--no-wait", is_flag=True, help="Dispatch but don't follow output")
 @click.option("--analyze", is_flag=True, help="Run analysis after job completes")
 @click.option("--stream", is_flag=True, help="Show incremental output from the running job")
-@click.option("--timeout", type=int, default=None, help="Wait timeout in seconds (default: from .proxym.yaml or 300)")
+@click.option(
+    "--timeout",
+    type=int,
+    default=None,
+    help="Wait timeout in seconds (default: from .proxym.yaml or 300)",
+)
 @click.option("--dry-run", is_flag=True, help="Show plan without executing")
 @click.pass_context
-def do_cmd(ctx, task, project_name, tool_name, model_name, priority, task_type,
-           no_run, no_wait, analyze, stream, timeout, dry_run):
+def do_cmd(
+    ctx,
+    task,
+    project_name,
+    tool_name,
+    model_name,
+    priority,
+    task_type,
+    no_run,
+    no_wait,
+    analyze,
+    stream,
+    timeout,
+    dry_run,
+):
     """One command to rule them all.
 
     \b
@@ -262,7 +283,13 @@ def do_cmd(ctx, task, project_name, tool_name, model_name, priority, task_type,
         task = click.prompt("  What to do?")
 
     project, task_type, tool, priority, model, pcfg = _resolve_all(
-        client, task, project_name, tool_name, task_type, priority, model_name,
+        client,
+        task,
+        project_name,
+        tool_name,
+        task_type,
+        priority,
+        model_name,
     )
     if project_name and not project:
         click.echo(f"  Project '{project_name}' not found.")
@@ -283,7 +310,9 @@ def do_cmd(ctx, task, project_name, tool_name, model_name, priority, task_type,
     _print_plan(task, project, tool, task_type, priority, model, pcfg)
 
     if project and not proj_dir:
-        click.echo("  [warn] Project has no local path; dispatch will fall back to ticket/project defaults.")
+        click.echo(
+            "  [warn] Project has no local path; dispatch will fall back to ticket/project defaults."
+        )
 
     if dry_run:
         click.echo("\n  [dry-run] Would create ticket and dispatch.")

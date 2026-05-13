@@ -6,9 +6,8 @@ Testujemy przez Click CliRunner. Komendy wymagają działającego proxy,
 więc akceptujemy exit_code 1 z ConnectionError w środowisku testowym.
 Test weryfikuje, że komenda jest rozpoznawana i invokable.
 """
-from __future__ import annotations
 
-import pytest
+from __future__ import annotations
 
 
 def _cli_ok_or_connection_error(result):
@@ -60,10 +59,20 @@ class TestCLITicketParity:
         assert _cli_ok_or_connection_error(result)
 
     def test_ticket_add_with_project_and_tool(self, runner, cli):
-        result = runner.invoke(cli, [
-            "ticket", "add", "zrefaktoryzuj panel",
-            "-p", "proxym", "-t", "aider", "--priority", "high",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "ticket",
+                "add",
+                "zrefaktoryzuj panel",
+                "-p",
+                "proxym",
+                "-t",
+                "aider",
+                "--priority",
+                "high",
+            ],
+        )
         assert _cli_ok_or_connection_error(result)
 
     def test_ticket_list_cli(self, runner, cli):
@@ -83,9 +92,17 @@ class TestCLIToolsParity:
         assert _cli_ok_or_connection_error(result)
 
     def test_tools_dispatch_cli(self, runner, cli):
-        result = runner.invoke(cli, [
-            "tools", "dispatch", "--ticket", "T-000001", "--tool", "aider",
-        ])
+        result = runner.invoke(
+            cli,
+            [
+                "tools",
+                "dispatch",
+                "--ticket",
+                "T-000001",
+                "--tool",
+                "aider",
+            ],
+        )
         assert _cli_ok_or_connection_error(result)
 
     def test_tools_queue_cli(self, runner, cli):

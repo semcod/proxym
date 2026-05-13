@@ -127,8 +127,7 @@ class TicketManager:
                 value = JobExecution(**value)
             if key == "comments" and isinstance(value, list):
                 value = [
-                    TicketComment(**item) if isinstance(item, dict) else item
-                    for item in value
+                    TicketComment(**item) if isinstance(item, dict) else item for item in value
                 ]
             if hasattr(ticket, key):
                 setattr(ticket, key, value)
@@ -413,7 +412,7 @@ class TicketManager:
         def _normalize(text: str) -> str:
             return re.sub(r"\s+", " ", text.strip().lower())
 
-        def _score(t: "Ticket") -> tuple:
+        def _score(t: Ticket) -> tuple:
             """Higher = better candidate to keep."""
             has_tool = 1 if t.assigned_tool else 0
             has_exec = 1 if t.last_execution else 0

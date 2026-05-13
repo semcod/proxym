@@ -7,8 +7,10 @@ import json
 from typing import Any
 
 import httpx
+
 try:
     import litellm
+
     LITELLM_AVAILABLE = True
 except ImportError:
     LITELLM_AVAILABLE = False
@@ -19,8 +21,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from proxym.api._pipeline import CompletionPipeline
 from proxym.api._state import get_router
 from proxym.config import get_settings
-from proxym.providers import TaskTier
 from proxym.observability import log_call
+from proxym.providers import TaskTier
 from proxym.router import analyze_request
 from proxym.router.strategy import CostLedger
 
@@ -47,6 +49,7 @@ def _inject_provider_key(kwargs: dict, provider: str) -> None:
         if key_value:
             kwargs[key_name] = key_value
 
+
 router = APIRouter()
 ledger = CostLedger()
 
@@ -67,6 +70,7 @@ def _find_model_spec(name: str):
     Delegates to ``providers.resolve_model()`` — the single canonical resolver.
     """
     from proxym.providers import resolve_model as _resolve
+
     return _resolve(name)
 
 
@@ -85,7 +89,9 @@ def _route_to_model(messages, model: str | None = None, x_task_tier: str | None 
             "deep": TaskTier.DEEP_REASONING,
             "standard": TaskTier.STANDARD,
         }
-        analysis = analyze_request(messages, explicit_tier=tier_map.get(analysis, TaskTier.STANDARD))
+        analysis = analyze_request(
+            messages, explicit_tier=tier_map.get(analysis, TaskTier.STANDARD)
+        )
     decision = get_router().route(analysis)
     return decision.model.litellm_model, decision.model.provider
 
@@ -94,16 +100,20 @@ async def completion(**kwargs):
     if kwargs.get("stream"):
         if LITELLM_AVAILABLE and litellm:
             from proxym.main import litellm as main_litellm
+
             return main_litellm.acompletion(**kwargs)
         else:
             # Use llx streaming via pipeline
             raise HTTPException(status_code=501, detail="Streaming not available without litellm")
     if LITELLM_AVAILABLE and litellm:
         from proxym.main import litellm as main_litellm
+
         return await main_litellm.acompletion(**kwargs)
     else:
         # Use llx via pipeline
-        raise HTTPException(status_code=501, detail="Non-streaming completion not available without litellm")
+        raise HTTPException(
+            status_code=501, detail="Non-streaming completion not available without litellm"
+        )
 
 
 def _usage_tokens(resp) -> tuple[int, int]:
@@ -181,7 +191,10 @@ async def chat_completions(
     if not body.get("messages"):
         raise HTTPException(status_code=422, detail="messages must not be empty")
 
-    if request.headers.get("x-enable-tools", "").lower() == "true" or request.headers.get("x-inject-context", "").lower() == "true":
+    if (
+        request.headers.get("x-enable-tools", "").lower() == "true"
+        or request.headers.get("x-inject-context", "").lower() == "true"
+    ):
         pipeline = CompletionPipeline(body, x_task_tier, headers=dict(request.headers))
         response = await pipeline.execute()
         if isinstance(response, JSONResponse) and "X-Cost-Usd" in response.headers:
@@ -203,11 +216,13 @@ async def chat_completions(
     try:
         resp = await _try_providers(kwargs, body, fallback_model, settings)
         if body.get("stream"):
+
             async def _stream():
                 async for chunk in resp:
                     payload = chunk.model_dump() if hasattr(chunk, "model_dump") else dict(chunk)
                     yield f"data: {json.dumps(payload)}\n\n"
                 yield "data: [DONE]\n\n"
+
             return StreamingResponse(_stream(), media_type="text/event-stream")
     except HTTPException:
         raise
@@ -227,14 +242,20 @@ async def _try_providers(kwargs: dict, body: dict, fallback_model: str, settings
         return await _handle_provider_error(exc, kwargs, body, fallback_model, settings)
 
 
-async def _handle_provider_error(exc: httpx.HTTPStatusError, kwargs: dict, body: dict, fallback_model: str, settings):
+async def _handle_provider_error(
+    exc: httpx.HTTPStatusError, kwargs: dict, body: dict, fallback_model: str, settings
+):
     """Handle provider error with fallback logic."""
     status_code = getattr(exc.response, "status_code", 500)
     if status_code not in (429, 500):
         raise HTTPException(status_code=502, detail=str(exc)) from exc
 
     model = kwargs.get("model", "")
-    fb = fallback_model if fallback_model != model else settings.resolve_model_alias(settings.default_model)
+    fb = (
+        fallback_model
+        if fallback_model != model
+        else settings.resolve_model_alias(settings.default_model)
+    )
     fb_spec = _find_model_spec(fb)
     kwargs["model"] = fb_spec.litellm_model if fb_spec else fb
     if fb_spec:
@@ -248,7 +269,11 @@ async def _handle_provider_error(exc: httpx.HTTPStatusError, kwargs: dict, body:
 def _format_response(resp, body: dict, model: str, analysis, ledger) -> JSONResponse:
     """Format completion response with metadata."""
     prompt_tokens, completion_tokens = _usage_tokens(resp)
-    cost = ((prompt_tokens + completion_tokens) / 1_000_000) if (prompt_tokens or completion_tokens) else 0.0
+    cost = (
+        ((prompt_tokens + completion_tokens) / 1_000_000)
+        if (prompt_tokens or completion_tokens)
+        else 0.0
+    )
     ledger.record(cost)
     data = _response_to_dict(resp)
     resolved_model = _resolve_model(body.get("model")) or model

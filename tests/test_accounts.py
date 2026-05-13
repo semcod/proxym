@@ -1,6 +1,5 @@
 """Tests for account manager — CRUD, usage, budget, serialization."""
 
-import json
 import pytest
 
 from proxym.accounts import (
@@ -11,7 +10,6 @@ from proxym.accounts import (
     ProviderType,
     ToolBinding,
     ToolType,
-    UsageMetrics,
 )
 
 
@@ -46,33 +44,39 @@ class TestAccountCRUD:
 
     def test_list_accounts(self, acct_mgr, sample_account):
         acct_mgr.add_account(sample_account)
-        acct_mgr.add_account(Account(
-            name="OpenAI Personal",
-            provider=ProviderType.OPENAI,
-            credentials=AccountCredentials(api_key="sk-openai-test"),
-            tags=["personal"],
-        ))
+        acct_mgr.add_account(
+            Account(
+                name="OpenAI Personal",
+                provider=ProviderType.OPENAI,
+                credentials=AccountCredentials(api_key="sk-openai-test"),
+                tags=["personal"],
+            )
+        )
         assert len(acct_mgr.list_accounts()) == 2
 
     def test_filter_by_provider(self, acct_mgr, sample_account):
         acct_mgr.add_account(sample_account)
-        acct_mgr.add_account(Account(
-            name="OpenAI",
-            provider=ProviderType.OPENAI,
-            credentials=AccountCredentials(api_key="sk-test"),
-        ))
+        acct_mgr.add_account(
+            Account(
+                name="OpenAI",
+                provider=ProviderType.OPENAI,
+                credentials=AccountCredentials(api_key="sk-test"),
+            )
+        )
         anthro = acct_mgr.list_accounts(provider=ProviderType.ANTHROPIC)
         assert len(anthro) == 1
         assert anthro[0].provider == ProviderType.ANTHROPIC
 
     def test_filter_by_tag(self, acct_mgr, sample_account):
         acct_mgr.add_account(sample_account)
-        acct_mgr.add_account(Account(
-            name="Personal",
-            provider=ProviderType.OPENAI,
-            credentials=AccountCredentials(api_key="sk-test"),
-            tags=["personal"],
-        ))
+        acct_mgr.add_account(
+            Account(
+                name="Personal",
+                provider=ProviderType.OPENAI,
+                credentials=AccountCredentials(api_key="sk-test"),
+                tags=["personal"],
+            )
+        )
         work = acct_mgr.list_accounts(tag="work")
         assert len(work) == 1
         assert work[0].name == "Anthropic Work"

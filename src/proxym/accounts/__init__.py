@@ -55,13 +55,14 @@ class ToolType(str, Enum):
     CONTINUE_DEV = "continue_dev"
     AIDER = "aider"
     CLAUDE_CODE = "claude_code"
-    BROWSER = "browser"          # generic browser-based tool
+    BROWSER = "browser"  # generic browser-based tool
     CUSTOM = "custom"
 
 
 @dataclass
 class AccountCredentials:
     """Credentials for a single provider account."""
+
     api_key: str = ""
     oauth_token: str = ""
     refresh_token: str = ""
@@ -72,7 +73,9 @@ class AccountCredentials:
         """Return dict with masked sensitive values."""
         d = {}
         if self.api_key:
-            d["api_key"] = self.api_key[:8] + "..." + self.api_key[-4:] if len(self.api_key) > 12 else "***"
+            d["api_key"] = (
+                self.api_key[:8] + "..." + self.api_key[-4:] if len(self.api_key) > 12 else "***"
+            )
         if self.oauth_token:
             d["oauth_token"] = "***set***"
         if self.session_cookie_path:
@@ -83,6 +86,7 @@ class AccountCredentials:
 @dataclass
 class UsageMetrics:
     """Tracked usage for a single account."""
+
     total_tokens_in: int = 0
     total_tokens_out: int = 0
     total_requests: int = 0
@@ -117,30 +121,38 @@ class UsageMetrics:
 @dataclass
 class AccountLimits:
     """Provider-imposed and user-defined limits."""
+
     # Provider limits (from subscription tier)
-    provider_daily_requests: int = 0       # 0 = unlimited
+    provider_daily_requests: int = 0  # 0 = unlimited
     provider_monthly_tokens: int = 0
-    provider_credits: float = 0.0          # e.g., Windsurf/Cursor credits
+    provider_credits: float = 0.0  # e.g., Windsurf/Cursor credits
     provider_credits_remaining: float = 0.0
 
     # User-defined budget caps
-    user_daily_budget_usd: float = 0.0     # 0 = unlimited
+    user_daily_budget_usd: float = 0.0  # 0 = unlimited
     user_monthly_budget_usd: float = 0.0
     user_max_request_cost: float = 0.0
 
     def is_over_budget(self, metrics: UsageMetrics) -> bool:
         if self.user_daily_budget_usd > 0 and metrics.daily_cost_usd >= self.user_daily_budget_usd:
             return True
-        if self.user_monthly_budget_usd > 0 and metrics.total_cost_usd >= self.user_monthly_budget_usd:
+        if (
+            self.user_monthly_budget_usd > 0
+            and metrics.total_cost_usd >= self.user_monthly_budget_usd
+        ):
             return True
         return False
 
     def budget_remaining(self, metrics: UsageMetrics) -> dict[str, float]:
         result = {}
         if self.user_daily_budget_usd > 0:
-            result["daily_remaining_usd"] = max(0, self.user_daily_budget_usd - metrics.daily_cost_usd)
+            result["daily_remaining_usd"] = max(
+                0, self.user_daily_budget_usd - metrics.daily_cost_usd
+            )
         if self.user_monthly_budget_usd > 0:
-            result["monthly_remaining_usd"] = max(0, self.user_monthly_budget_usd - metrics.total_cost_usd)
+            result["monthly_remaining_usd"] = max(
+                0, self.user_monthly_budget_usd - metrics.total_cost_usd
+            )
         if self.provider_credits > 0:
             result["credits_remaining"] = self.provider_credits_remaining
         return result
@@ -149,11 +161,12 @@ class AccountLimits:
 @dataclass
 class ToolBinding:
     """Binds an account to a specific tool/IDE instance."""
+
     tool_type: ToolType
-    tool_name: str              # user-friendly name, e.g. "Windsurf Main"
-    vm_id: str = ""             # libvirt VM identifier (empty = host)
-    project_path: str = ""      # project directory on host
-    browser_profile: str = ""   # chromium/firefox profile directory
+    tool_name: str  # user-friendly name, e.g. "Windsurf Main"
+    vm_id: str = ""  # libvirt VM identifier (empty = host)
+    project_path: str = ""  # project directory on host
+    browser_profile: str = ""  # chromium/firefox profile directory
     active: bool = True
     extra_config: dict[str, Any] = field(default_factory=dict)
 
@@ -161,19 +174,20 @@ class ToolBinding:
 @dataclass
 class Account:
     """Single provider account with all associated data."""
+
     id: str = field(default_factory=lambda: str(uuid.uuid4())[:8])
-    name: str = ""              # user-friendly name
+    name: str = ""  # user-friendly name
     provider: ProviderType = ProviderType.CUSTOM
     email: str = ""
-    plan_tier: str = ""         # "free", "pro", "team", "enterprise"
+    plan_tier: str = ""  # "free", "pro", "team", "enterprise"
 
     credentials: AccountCredentials = field(default_factory=AccountCredentials)
     usage: UsageMetrics = field(default_factory=UsageMetrics)
     limits: AccountLimits = field(default_factory=AccountLimits)
     tools: list[ToolBinding] = field(default_factory=list)
 
-    browser_profile_id: str = ""    # maps to a specific host browser profile
-    tags: list[str] = field(default_factory=list)   # e.g., ["work", "personal"]
+    browser_profile_id: str = ""  # maps to a specific host browser profile
+    tags: list[str] = field(default_factory=list)  # e.g., ["work", "personal"]
     created_at: float = field(default_factory=time.time)
     notes: str = ""
 
@@ -203,8 +217,12 @@ class Account:
             },
             "budget": self.limits.budget_remaining(self.usage),
             "tools": [
-                {"type": t.tool_type.value, "name": t.tool_name,
-                 "vm": t.vm_id or "host", "active": t.active}
+                {
+                    "type": t.tool_type.value,
+                    "name": t.tool_name,
+                    "vm": t.vm_id or "host",
+                    "active": t.active,
+                }
                 for t in self.tools
             ],
             "tags": self.tags,
@@ -302,8 +320,9 @@ class AccountManager:
     def get_account(self, account_id: str) -> Account | None:
         return self.accounts.get(account_id)
 
-    def list_accounts(self, provider: ProviderType | None = None,
-                      tag: str | None = None) -> list[Account]:
+    def list_accounts(
+        self, provider: ProviderType | None = None, tag: str | None = None
+    ) -> list[Account]:
         results = list(self.accounts.values())
         if provider:
             results = [a for a in results if a.provider == provider]
@@ -314,19 +333,22 @@ class AccountManager:
     def find_cheapest_active(self, provider: ProviderType) -> Account | None:
         """Find the cheapest active account for a provider (not over budget)."""
         candidates = [
-            a for a in self.accounts.values()
+            a
+            for a in self.accounts.values()
             if a.provider == provider and a.is_active and not a.is_over_budget
         ]
         if not candidates:
             return None
         # Prefer accounts with most remaining budget
-        return max(candidates, key=lambda a: (
-            a.limits.budget_remaining(a.usage).get("daily_remaining_usd", 999)
-        ))
+        return max(
+            candidates,
+            key=lambda a: a.limits.budget_remaining(a.usage).get("daily_remaining_usd", 999),
+        )
 
     @log_call()
-    def record_usage(self, account_id: str, tokens_in: int, tokens_out: int,
-                     cost_usd: float) -> None:
+    def record_usage(
+        self, account_id: str, tokens_in: int, tokens_out: int, cost_usd: float
+    ) -> None:
         acct = self.accounts.get(account_id)
         if acct:
             acct.usage.record(tokens_in, tokens_out, cost_usd)
@@ -368,10 +390,7 @@ class AccountManager:
     def _account_to_dict(acct: Account) -> dict:
         d = asdict(acct)
         d["provider"] = acct.provider.value
-        d["tools"] = [
-            {**asdict(t), "tool_type": t.tool_type.value}
-            for t in acct.tools
-        ]
+        d["tools"] = [{**asdict(t), "tool_type": t.tool_type.value} for t in acct.tools]
         return d
 
     @staticmethod

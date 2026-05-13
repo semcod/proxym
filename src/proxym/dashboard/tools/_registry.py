@@ -4,7 +4,10 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query
 
-from proxym.dashboard._environments_api import get_environment_registry, get_tool_environment_snapshot
+from proxym.dashboard._environments_api import (
+    get_environment_registry,
+    get_tool_environment_snapshot,
+)
 from proxym.tools import ToolCategory, ToolRegistry
 
 router = APIRouter(tags=["tools"])
@@ -21,7 +24,9 @@ def _tool_payload(tool, registry) -> dict[str, Any]:
 @router.get("/")
 async def list_tools(
     category: str | None = Query(None, description="Filter by category: ide, agent_cli, browser"),
-    available_only: bool = Query(False, description="Only show tools with an available host or docker-backed instance"),
+    available_only: bool = Query(
+        False, description="Only show tools with an available host or docker-backed instance"
+    ),
 ) -> dict[str, Any]:
     """List all registered tools."""
     reg = ToolRegistry.get()

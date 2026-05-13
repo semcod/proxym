@@ -6,9 +6,9 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from proxym.dashboard._environments_api import get_tool_environment_snapshot
-from proxym.tools import ToolRegistry
-from proxym.dashboard.tools._helpers import _get_ticket, _default_project_dir
+from proxym.dashboard.tools._helpers import _default_project_dir, _get_ticket
 from proxym.domain.events import JobDispatched, TaskAssigned
+from proxym.tools import ToolRegistry
 
 router = APIRouter(tags=["tools"])
 
@@ -44,6 +44,7 @@ async def preview_prompt(req: PreviewPromptRequest) -> dict[str, Any]:
         raise HTTPException(404, f"Tool '{req.tool}' not found")
 
     from proxym.tools.prompt_builder import build_prompt_dict
+
     ticket = _get_ticket(req.ticket_id)
     project_dir = _default_project_dir(ticket.project_id)
     return build_prompt_dict(ticket, tool, req.mode, project_dir=project_dir)
@@ -87,6 +88,7 @@ async def dispatch_dry_run(req: DryRunRequest) -> dict[str, Any]:
     blocking_deps = []
     if ticket.depends_on:
         from proxym.dashboard._tickets_api import _tickets
+
         mgr = _tickets()
         for dep_id in ticket.depends_on:
             dep = mgr.get_ticket(dep_id)
@@ -101,6 +103,7 @@ async def dispatch_dry_run(req: DryRunRequest) -> dict[str, Any]:
     if tool and ticket:
         try:
             from proxym.tools.prompt_builder import build_prompt_dict
+
             prompt_preview = build_prompt_dict(ticket, tool, req.mode, project_dir=project_dir)
             # Auto-read context files and attach content
             if ticket.context_files:
@@ -124,9 +127,13 @@ async def dispatch_dry_run(req: DryRunRequest) -> dict[str, Any]:
         "blocking_dependencies": blocking_deps,
         "prompt_preview": prompt_preview,
         "next_steps": (
-            ["Fix errors above, then dispatch"] if errors else
-            (["Review warnings, then dispatch"] if warnings else
-             ["Ready to dispatch: POST /dashboard/tools/dispatch"])
+            ["Fix errors above, then dispatch"]
+            if errors
+            else (
+                ["Review warnings, then dispatch"]
+                if warnings
+                else ["Ready to dispatch: POST /dashboard/tools/dispatch"]
+            )
         ),
     }
 
@@ -148,7 +155,7 @@ def _read_context_files(context_files: list[str], project_dir: str) -> dict[str,
         full_path = os.path.join(project_dir, filepath)
         try:
             if os.path.exists(full_path) and os.path.isfile(full_path):
-                with open(full_path, 'r', encoding='utf-8', errors='ignore') as f:
+                with open(full_path, encoding="utf-8", errors="ignore") as f:
                     contents[filepath] = f.read()
             else:
                 contents[filepath] = f"[File not found: {filepath}]"
@@ -171,7 +178,12 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
 
         mgr = _tickets()
         instance_name = req.instance or ""
-        mgr.assign_tool(ticket.id, ToolAssignment(tool=tool.name, agent_mode=req.mode, model=req.model, instance=instance_name))
+        mgr.assign_tool(
+            ticket.id,
+            ToolAssignment(
+                tool=tool.name, agent_mode=req.mode, model=req.model, instance=instance_name
+            ),
+        )
         updated = mgr.get_ticket(ticket.id)
         return {
             "job": None,
@@ -181,15 +193,23 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
 
     # Idempotency: skip if ticket already has a queued or running job
     from proxym.tools.executor import ToolExecutor
+
     executor = ToolExecutor.get()
     existing_jobs = executor.get_jobs_for_ticket(req.ticket_id)
     for ej in existing_jobs:
         if ej.status.value in ("queued", "running"):
-            return {"job": ej.summary(), "message": f"Job {ej.id} already active for ticket {req.ticket_id}"}
+            return {
+                "job": ej.summary(),
+                "message": f"Job {ej.id} already active for ticket {req.ticket_id}",
+            }
 
     environment = get_tool_environment_snapshot(req.tool)
     # Priority: explicit request > ticket's project > tool's environment > fallback
-    project_dir = req.project_dir or _default_project_dir(ticket.project_id) or (environment.get("path") if environment else "")
+    project_dir = (
+        req.project_dir
+        or _default_project_dir(ticket.project_id)
+        or (environment.get("path") if environment else "")
+    )
 
     # Get instance from request or environment, and update environment if request specifies one
     if req.instance and environment:
@@ -201,22 +221,35 @@ async def dispatch_job(req: DispatchRequest) -> dict[str, Any]:
     executor.start()
     # Resolve model alias before enqueueing
     from proxym.tools.adapters._base import _resolve_model_for_tool
+
     resolved_model = _resolve_model_for_tool(req.model or tool.default_model, tool.name)
-    job = executor.enqueue(ticket, tool, project_dir, req.mode, resolved_model, environment=environment)
+    job = executor.enqueue(
+        ticket, tool, project_dir, req.mode, resolved_model, environment=environment
+    )
 
     try:
         from proxym.domain.setup import get_event_store
+
         store = get_event_store()
-        store.append(JobDispatched(
-            aggregate_id=job.id,
-            actor="api",
-            data={"ticket_id": req.ticket_id, "tool": tool.name, "mode": req.mode, "model": req.model},
-        ))
-        store.append(TaskAssigned(
-            aggregate_id=req.ticket_id,
-            actor="api",
-            data={"tool": tool.name, "job_id": job.id},
-        ))
+        store.append(
+            JobDispatched(
+                aggregate_id=job.id,
+                actor="api",
+                data={
+                    "ticket_id": req.ticket_id,
+                    "tool": tool.name,
+                    "mode": req.mode,
+                    "model": req.model,
+                },
+            )
+        )
+        store.append(
+            TaskAssigned(
+                aggregate_id=req.ticket_id,
+                actor="api",
+                data={"tool": tool.name, "job_id": job.id},
+            )
+        )
     except Exception:
         pass
 

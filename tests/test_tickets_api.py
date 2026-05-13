@@ -11,18 +11,22 @@ Tests the full HTTP API surface for ticket/sprint management:
 
 from __future__ import annotations
 
-import pytest
 from unittest.mock import MagicMock, patch
+
+import pytest
 from fastapi.testclient import TestClient
 
 from proxym.tools.adapters import ToolResult
-from proxym.tools.executor import JobStatus, ToolExecutor, ToolJob
+from proxym.tools.executor import JobStatus, ToolJob
 
-with patch.dict("os.environ", {
-    "AI_PROXY_MASTER_KEY": "sk-test-tickets",
-    "ANTHROPIC_API_KEY": "sk-ant-test",
-    "REDIS_URL": "redis://localhost:6379/0",
-}):
+with patch.dict(
+    "os.environ",
+    {
+        "AI_PROXY_MASTER_KEY": "sk-test-tickets",
+        "ANTHROPIC_API_KEY": "sk-ant-test",
+        "REDIS_URL": "redis://localhost:6379/0",
+    },
+):
     from proxym.main import app
 
 AUTH = {"Authorization": "Bearer sk-test-tickets"}
@@ -33,6 +37,7 @@ def _reset_ticket_state():
     """Reset ticket manager between tests."""
     import proxym.dashboard._tickets_api as tickets_mod
     from proxym.dashboard.tickets import TicketManager
+
     tickets_mod._ticket_mgr = TicketManager()  # in-memory, no persistence
     yield
     tickets_mod._ticket_mgr = None
@@ -45,6 +50,7 @@ def client():
 
 # ── Ticket CRUD via API ──────────────────────────────────────
 
+
 class TestTicketAPI:
     def test_list_tickets_empty(self, client):
         r = client.get("/dashboard/tickets")
@@ -52,15 +58,18 @@ class TestTicketAPI:
         assert r.json()["tickets"] == []
 
     def test_create_ticket(self, client):
-        r = client.post("/dashboard/tickets", json={
-            "title": "Fix auth bug",
-            "description": "OAuth redirect broken",
-            "priority": "high",
-            "type": "bug",
-            "tags": ["auth", "urgent"],
-            "files": ["src/auth/login.py"],
-            "estimated_hours": 2.0,
-        })
+        r = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Fix auth bug",
+                "description": "OAuth redirect broken",
+                "priority": "high",
+                "type": "bug",
+                "tags": ["auth", "urgent"],
+                "files": ["src/auth/login.py"],
+                "estimated_hours": 2.0,
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["title"] == "Fix auth bug"
@@ -71,11 +80,14 @@ class TestTicketAPI:
 
     @patch("proxym.dashboard._tickets_api.ToolExecutor.get")
     def test_create_ticket_with_human_tool_skips_executor(self, mock_executor_get, client):
-        r = client.post("/dashboard/tickets", json={
-            "title": "Need API token",
-            "description": "Collect the API token from the human owner",
-            "tool": "human",
-        })
+        r = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Need API token",
+                "description": "Collect the API token from the human owner",
+                "tool": "human",
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["assigned_tool"]["tool"] == "human"
@@ -151,7 +163,9 @@ class TestTicketAPI:
         assert len(data["job_history"]) == 2
         assert data["job_history"][0]["id"] == newer_job.id
         assert data["job_history"][0]["project_dir"] == "/projects/history-new"
-        assert data["job_history"][0]["prompt_excerpt"].startswith("Improve the ticket transparency")
+        assert data["job_history"][0]["prompt_excerpt"].startswith(
+            "Improve the ticket transparency"
+        )
         assert data["job_history"][0]["result"]["stdout"] == "step 3\nstep 4"
         assert data["job_history"][0]["result"]["files_changed"] == ["src/service.py"]
         assert data["job_history"][0]["result"]["execution"]["adapter"] == "llm_fallback"
@@ -169,11 +183,14 @@ class TestTicketAPI:
         create_r = client.post("/dashboard/tickets", json={"title": "Original"})
         ticket_id = create_r.json()["id"]
 
-        r = client.put(f"/dashboard/tickets/{ticket_id}", json={
-            "title": "Updated",
-            "status": "in_progress",
-            "priority": "critical",
-        })
+        r = client.put(
+            f"/dashboard/tickets/{ticket_id}",
+            json={
+                "title": "Updated",
+                "status": "in_progress",
+                "priority": "critical",
+            },
+        )
         assert r.status_code == 200
         assert r.json()["title"] == "Updated"
         assert r.json()["status"] == "in_progress"
@@ -201,16 +218,20 @@ class TestTicketAPI:
 
 # ── Tool Assignment via API ───────────────────────────────────
 
+
 class TestToolAssignmentAPI:
     def test_assign_tool(self, client):
         create_r = client.post("/dashboard/tickets", json={"title": "Assign me"})
         ticket_id = create_r.json()["id"]
 
-        r = client.post(f"/dashboard/tickets/{ticket_id}/assign", json={
-            "tool": "aider",
-            "agent_mode": "code",
-            "model": "google/gemini-3-flash-preview",
-        })
+        r = client.post(
+            f"/dashboard/tickets/{ticket_id}/assign",
+            json={
+                "tool": "aider",
+                "agent_mode": "code",
+                "model": "google/gemini-3-flash-preview",
+            },
+        )
         assert r.status_code == 200
         assert r.json()["ok"] is True
         ticket = r.json()["ticket"]
@@ -221,10 +242,13 @@ class TestToolAssignmentAPI:
         create_r = client.post("/dashboard/tickets", json={"title": "Human follow-up"})
         ticket_id = create_r.json()["id"]
 
-        r = client.post(f"/dashboard/tickets/{ticket_id}/assign", json={
-            "tool": "human",
-            "agent_mode": "manual",
-        })
+        r = client.post(
+            f"/dashboard/tickets/{ticket_id}/assign",
+            json={
+                "tool": "human",
+                "agent_mode": "manual",
+            },
+        )
         assert r.status_code == 200
         ticket = r.json()["ticket"]
         assert ticket["assigned_tool"]["tool"] == "human"
@@ -234,10 +258,13 @@ class TestToolAssignmentAPI:
         create_r = client.post("/dashboard/tickets", json={"title": "VS Code task"})
         ticket_id = create_r.json()["id"]
 
-        r = client.post(f"/dashboard/tickets/{ticket_id}/assign", json={
-            "tool": "vscode",
-            "agent_mode": "debug",
-        })
+        r = client.post(
+            f"/dashboard/tickets/{ticket_id}/assign",
+            json={
+                "tool": "vscode",
+                "agent_mode": "debug",
+            },
+        )
         assert r.status_code == 200
         assert r.json()["ticket"]["assigned_tool"]["tool"] == "vscode"
 
@@ -245,10 +272,13 @@ class TestToolAssignmentAPI:
         create_r = client.post("/dashboard/tickets", json={"title": "Claude Code task"})
         ticket_id = create_r.json()["id"]
 
-        r = client.post(f"/dashboard/tickets/{ticket_id}/assign", json={
-            "tool": "claude-code",
-            "model": "claude-opus-4-6",
-        })
+        r = client.post(
+            f"/dashboard/tickets/{ticket_id}/assign",
+            json={
+                "tool": "claude-code",
+                "model": "claude-opus-4-6",
+            },
+        )
         assert r.status_code == 200
         assert r.json()["ticket"]["assigned_tool"]["tool"] == "claude-code"
 
@@ -259,15 +289,19 @@ class TestToolAssignmentAPI:
 
 # ── Comments via API ──────────────────────────────────────────
 
+
 class TestCommentsAPI:
     def test_add_comment(self, client):
         create_r = client.post("/dashboard/tickets", json={"title": "With comments"})
         ticket_id = create_r.json()["id"]
 
-        r = client.post(f"/dashboard/tickets/{ticket_id}/comment", json={
-            "author": "aider",
-            "content": "Fixed the bug in login.py",
-        })
+        r = client.post(
+            f"/dashboard/tickets/{ticket_id}/comment",
+            json={
+                "author": "aider",
+                "content": "Fixed the bug in login.py",
+            },
+        )
         assert r.status_code == 200
         assert r.json()["ok"] is True
 
@@ -276,26 +310,51 @@ class TestCommentsAPI:
         assert detail["comments"][0]["author"] == "aider"
 
     def test_add_comment_not_found(self, client):
-        r = client.post("/dashboard/tickets/TKT-FAKE00/comment", json={
-            "author": "test",
-            "content": "test",
-        })
+        r = client.post(
+            "/dashboard/tickets/TKT-FAKE00/comment",
+            json={
+                "author": "test",
+                "content": "test",
+            },
+        )
         assert r.status_code == 404
 
 
 # ── Filtering via API ─────────────────────────────────────────
 
+
 class TestFilteringAPI:
     def _seed_tickets(self, client):
-        client.post("/dashboard/tickets", json={
-            "title": "Bug A", "status": "todo", "priority": "high", "type": "bug", "tags": ["auth"],
-        })
-        client.post("/dashboard/tickets", json={
-            "title": "Feature B", "status": "in_progress", "priority": "medium", "type": "feature", "tags": ["ui"],
-        })
-        client.post("/dashboard/tickets", json={
-            "title": "Task C", "status": "done", "priority": "low", "type": "task", "tags": ["auth"],
-        })
+        client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Bug A",
+                "status": "todo",
+                "priority": "high",
+                "type": "bug",
+                "tags": ["auth"],
+            },
+        )
+        client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Feature B",
+                "status": "in_progress",
+                "priority": "medium",
+                "type": "feature",
+                "tags": ["ui"],
+            },
+        )
+        client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Task C",
+                "status": "done",
+                "priority": "low",
+                "type": "task",
+                "tags": ["auth"],
+            },
+        )
 
     def test_filter_by_status(self, client):
         self._seed_tickets(client)
@@ -314,9 +373,15 @@ class TestFilteringAPI:
         assert len(r.json()["tickets"]) == 2
 
     def test_filter_by_milestone(self, client):
-        milestone = client.post("/dashboard/milestones", json={"name": "M1", "goal": "Release"}).json()
-        sprint = client.post("/dashboard/sprints", json={"name": "Sprint 1", "milestone_id": milestone["id"]}).json()
-        client.post("/dashboard/tickets", json={"title": "Inside milestone", "sprint_id": sprint["id"]})
+        milestone = client.post(
+            "/dashboard/milestones", json={"name": "M1", "goal": "Release"}
+        ).json()
+        sprint = client.post(
+            "/dashboard/sprints", json={"name": "Sprint 1", "milestone_id": milestone["id"]}
+        ).json()
+        client.post(
+            "/dashboard/tickets", json={"title": "Inside milestone", "sprint_id": sprint["id"]}
+        )
         client.post("/dashboard/tickets", json={"title": "Outside milestone"})
 
         r = client.get(f"/dashboard/tickets?milestone_id={milestone['id']}")
@@ -327,6 +392,7 @@ class TestFilteringAPI:
 
 # ── Milestones via API ────────────────────────────────────────
 
+
 class TestMilestoneAPI:
     def test_list_milestones_empty(self, client):
         r = client.get("/dashboard/milestones")
@@ -334,12 +400,15 @@ class TestMilestoneAPI:
         assert r.json()["milestones"] == []
 
     def test_create_get_update_delete_milestone(self, client):
-        r = client.post("/dashboard/milestones", json={
-            "name": "Release 1",
-            "goal": "Ship the grouped browsing flow",
-            "start_date": "2026-03-23",
-            "end_date": "2026-04-30",
-        })
+        r = client.post(
+            "/dashboard/milestones",
+            json={
+                "name": "Release 1",
+                "goal": "Ship the grouped browsing flow",
+                "start_date": "2026-03-23",
+                "end_date": "2026-04-30",
+            },
+        )
         assert r.status_code == 200
         milestone_id = r.json()["id"]
 
@@ -348,10 +417,13 @@ class TestMilestoneAPI:
         assert get_r.json()["name"] == "Release 1"
         assert get_r.json()["stats"]["total_tickets"] == 0
 
-        update_r = client.put(f"/dashboard/milestones/{milestone_id}", json={
-            "status": "active",
-            "goal": "Updated release goal",
-        })
+        update_r = client.put(
+            f"/dashboard/milestones/{milestone_id}",
+            json={
+                "status": "active",
+                "goal": "Updated release goal",
+            },
+        )
         assert update_r.status_code == 200
         assert update_r.json()["status"] == "active"
         assert update_r.json()["goal"] == "Updated release goal"
@@ -362,9 +434,17 @@ class TestMilestoneAPI:
 
     def test_milestone_groups_sprints_and_tickets(self, client):
         milestone = client.post("/dashboard/milestones", json={"name": "M2"}).json()
-        sprint = client.post("/dashboard/sprints", json={"name": "Sprint for milestone", "milestone_id": milestone["id"]}).json()
-        ticket = client.post("/dashboard/tickets", json={"title": "Grouped ticket", "sprint_id": sprint["id"]}).json()
-        client.post(f"/dashboard/tickets/{ticket['id']}/comment", json={"author": "aider", "content": "Working on it"})
+        sprint = client.post(
+            "/dashboard/sprints",
+            json={"name": "Sprint for milestone", "milestone_id": milestone["id"]},
+        ).json()
+        ticket = client.post(
+            "/dashboard/tickets", json={"title": "Grouped ticket", "sprint_id": sprint["id"]}
+        ).json()
+        client.post(
+            f"/dashboard/tickets/{ticket['id']}/comment",
+            json={"author": "aider", "content": "Working on it"},
+        )
 
         r = client.get(f"/dashboard/milestones/{milestone['id']}")
         data = r.json()
@@ -376,14 +456,25 @@ class TestMilestoneAPI:
 
 # ── Ticket Export via API ─────────────────────────────────────
 
+
 class TestTicketExportAPI:
     def test_export_full_ticket_details(self, client):
         milestone = client.post("/dashboard/milestones", json={"name": "Export milestone"}).json()
-        sprint = client.post("/dashboard/sprints", json={"name": "Export sprint", "milestone_id": milestone["id"]}).json()
-        ticket = client.post("/dashboard/tickets", json={"title": "Export ticket", "sprint_id": sprint["id"], "tags": ["export"]}).json()
-        client.post(f"/dashboard/tickets/{ticket['id']}/comment", json={"author": "user", "content": "Need the full export"})
+        sprint = client.post(
+            "/dashboard/sprints", json={"name": "Export sprint", "milestone_id": milestone["id"]}
+        ).json()
+        ticket = client.post(
+            "/dashboard/tickets",
+            json={"title": "Export ticket", "sprint_id": sprint["id"], "tags": ["export"]},
+        ).json()
+        client.post(
+            f"/dashboard/tickets/{ticket['id']}/comment",
+            json={"author": "user", "content": "Need the full export"},
+        )
 
-        r = client.get(f"/dashboard/tickets/export?milestone_id={milestone['id']}&view=board&detail=true")
+        r = client.get(
+            f"/dashboard/tickets/export?milestone_id={milestone['id']}&view=board&detail=true"
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["count"] == 1
@@ -398,6 +489,7 @@ class TestTicketExportAPI:
 
 
 # ── Board View via API ────────────────────────────────────────
+
 
 class TestBoardAPI:
     def test_board_view_empty(self, client):
@@ -422,6 +514,7 @@ class TestBoardAPI:
 
 # ── Sprint CRUD via API ──────────────────────────────────────
 
+
 class TestSprintAPI:
     def test_list_sprints_empty(self, client):
         r = client.get("/dashboard/sprints")
@@ -429,12 +522,15 @@ class TestSprintAPI:
         assert r.json()["sprints"] == []
 
     def test_create_sprint(self, client):
-        r = client.post("/dashboard/sprints", json={
-            "name": "Sprint 1",
-            "goal": "Fix auth module",
-            "start_date": "2026-03-23",
-            "end_date": "2026-04-06",
-        })
+        r = client.post(
+            "/dashboard/sprints",
+            json={
+                "name": "Sprint 1",
+                "goal": "Fix auth module",
+                "start_date": "2026-03-23",
+                "end_date": "2026-04-06",
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["name"] == "Sprint 1"
@@ -446,7 +542,9 @@ class TestSprintAPI:
         sprint_id = sprint_r.json()["id"]
 
         client.post("/dashboard/tickets", json={"title": "A", "sprint_id": sprint_id})
-        client.post("/dashboard/tickets", json={"title": "B", "sprint_id": sprint_id, "status": "done"})
+        client.post(
+            "/dashboard/tickets", json={"title": "B", "sprint_id": sprint_id, "status": "done"}
+        )
 
         r = client.get(f"/dashboard/sprints/{sprint_id}")
         assert r.status_code == 200
@@ -464,10 +562,13 @@ class TestSprintAPI:
         sprint_r = client.post("/dashboard/sprints", json={"name": "Old Name"})
         sprint_id = sprint_r.json()["id"]
 
-        r = client.put(f"/dashboard/sprints/{sprint_id}", json={
-            "name": "New Name",
-            "status": "active",
-        })
+        r = client.put(
+            f"/dashboard/sprints/{sprint_id}",
+            json={
+                "name": "New Name",
+                "status": "active",
+            },
+        )
         assert r.status_code == 200
         assert r.json()["name"] == "New Name"
         assert r.json()["status"] == "active"
@@ -483,43 +584,73 @@ class TestSprintAPI:
 
 # ── Multi-Tool Workflow Integration via API ───────────────────
 
+
 class TestMultiToolWorkflowAPI:
     """End-to-end API tests simulating multi-tool collaboration."""
 
     def test_full_workflow_aider_and_vscode(self, client):
         """Sprint with tasks assigned to aider and vscode."""
         # Create sprint
-        sprint_r = client.post("/dashboard/sprints", json={
-            "name": "Auth Sprint",
-            "goal": "Fix all auth issues",
-        })
+        sprint_r = client.post(
+            "/dashboard/sprints",
+            json={
+                "name": "Auth Sprint",
+                "goal": "Fix all auth issues",
+            },
+        )
         sprint_id = sprint_r.json()["id"]
 
         # Create tickets
-        t1 = client.post("/dashboard/tickets", json={
-            "title": "Refactor login", "sprint_id": sprint_id,
-            "type": "refactor", "tags": ["auth"],
-        }).json()
-        t2 = client.post("/dashboard/tickets", json={
-            "title": "Add OAuth tests", "sprint_id": sprint_id,
-            "type": "test", "tags": ["auth", "test"],
-        }).json()
+        t1 = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Refactor login",
+                "sprint_id": sprint_id,
+                "type": "refactor",
+                "tags": ["auth"],
+            },
+        ).json()
+        t2 = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Add OAuth tests",
+                "sprint_id": sprint_id,
+                "type": "test",
+                "tags": ["auth", "test"],
+            },
+        ).json()
 
         # Assign tools
-        client.post(f"/dashboard/tickets/{t1['id']}/assign", json={
-            "tool": "aider", "model": "google/gemini-3-flash-preview",
-        })
-        client.post(f"/dashboard/tickets/{t2['id']}/assign", json={
-            "tool": "vscode", "agent_mode": "code",
-        })
+        client.post(
+            f"/dashboard/tickets/{t1['id']}/assign",
+            json={
+                "tool": "aider",
+                "model": "google/gemini-3-flash-preview",
+            },
+        )
+        client.post(
+            f"/dashboard/tickets/{t2['id']}/assign",
+            json={
+                "tool": "vscode",
+                "agent_mode": "code",
+            },
+        )
 
         # Add progress comments
-        client.post(f"/dashboard/tickets/{t1['id']}/comment", json={
-            "author": "aider", "content": "Refactoring login.py",
-        })
-        client.post(f"/dashboard/tickets/{t2['id']}/comment", json={
-            "author": "vscode", "content": "Writing test_oauth.py",
-        })
+        client.post(
+            f"/dashboard/tickets/{t1['id']}/comment",
+            json={
+                "author": "aider",
+                "content": "Refactoring login.py",
+            },
+        )
+        client.post(
+            f"/dashboard/tickets/{t2['id']}/comment",
+            json={
+                "author": "vscode",
+                "content": "Writing test_oauth.py",
+            },
+        )
 
         # Complete tickets
         client.put(f"/dashboard/tickets/{t1['id']}", json={"status": "done", "actual_hours": 1.0})
@@ -537,27 +668,39 @@ class TestMultiToolWorkflowAPI:
 
     def test_claude_code_picks_up_ticket(self, client):
         """Simulate claude-code reading a ticket and completing it."""
-        t = client.post("/dashboard/tickets", json={
-            "title": "Implement API pagination",
-            "description": "Add limit/offset to all list endpoints",
-            "type": "feature",
-            "priority": "high",
-            "files": ["src/proxym/api/completions.py", "src/proxym/dashboard/__init__.py"],
-        }).json()
+        t = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Implement API pagination",
+                "description": "Add limit/offset to all list endpoints",
+                "type": "feature",
+                "priority": "high",
+                "files": ["src/proxym/api/completions.py", "src/proxym/dashboard/__init__.py"],
+            },
+        ).json()
 
-        client.post(f"/dashboard/tickets/{t['id']}/assign", json={
-            "tool": "claude-code",
-            "model": "claude-opus-4-6",
-        })
+        client.post(
+            f"/dashboard/tickets/{t['id']}/assign",
+            json={
+                "tool": "claude-code",
+                "model": "claude-opus-4-6",
+            },
+        )
 
-        client.post(f"/dashboard/tickets/{t['id']}/comment", json={
-            "author": "claude-code",
-            "content": "Added pagination to completions.py and dashboard __init__.py",
-        })
+        client.post(
+            f"/dashboard/tickets/{t['id']}/comment",
+            json={
+                "author": "claude-code",
+                "content": "Added pagination to completions.py and dashboard __init__.py",
+            },
+        )
 
-        client.put(f"/dashboard/tickets/{t['id']}", json={
-            "status": "in_review",
-        })
+        client.put(
+            f"/dashboard/tickets/{t['id']}",
+            json={
+                "status": "in_review",
+            },
+        )
 
         ticket = client.get(f"/dashboard/tickets/{t['id']}").json()
         assert ticket["status"] == "in_review"
@@ -566,12 +709,20 @@ class TestMultiToolWorkflowAPI:
 
     def test_windsurf_and_cursor_parallel(self, client):
         """Two different tools working in parallel on different tickets."""
-        t1 = client.post("/dashboard/tickets", json={
-            "title": "Fix CSS layout", "type": "bug",
-        }).json()
-        t2 = client.post("/dashboard/tickets", json={
-            "title": "Add dark mode", "type": "feature",
-        }).json()
+        t1 = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Fix CSS layout",
+                "type": "bug",
+            },
+        ).json()
+        t2 = client.post(
+            "/dashboard/tickets",
+            json={
+                "title": "Add dark mode",
+                "type": "feature",
+            },
+        ).json()
 
         client.post(f"/dashboard/tickets/{t1['id']}/assign", json={"tool": "windsurf"})
         client.post(f"/dashboard/tickets/{t2['id']}/assign", json={"tool": "cursor"})

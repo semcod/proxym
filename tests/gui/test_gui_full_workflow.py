@@ -3,6 +3,7 @@
 SCENARIUSZ GUI: Kompletny cykl project → ticket → dispatch → done,
                oraz fail → repair.
 """
+
 from __future__ import annotations
 
 import pytest
@@ -79,10 +80,9 @@ class TestFullWorkflowGUI:
 
         # No critical JS errors (filter out known non-critical ones)
         critical_errors = [
-            e for e in js_errors
-            if "react" not in e.lower()
-            and "chunk" not in e.lower()
-            and "network" not in e.lower()
+            e
+            for e in js_errors
+            if "react" not in e.lower() and "chunk" not in e.lower() and "network" not in e.lower()
         ]
         # Log but don't fail on non-critical errors
         for err in critical_errors:

@@ -2,20 +2,17 @@
 
 from __future__ import annotations
 
-from collections import deque
 import configparser
-from pathlib import Path
-from typing import Any
-
 import shutil
 import subprocess
 import time
 import zlib
+from collections import deque
+from pathlib import Path
 
 import structlog
 
 from proxym.dashboard.users._models import User
-
 
 logger = structlog.get_logger()
 
@@ -399,23 +396,18 @@ class GitUserIdentityMixin:
 
         offset = 8
         fanout = [
-            int.from_bytes(data[offset + i * 4 : offset + (i + 1) * 4], "big")
-            for i in range(256)
+            int.from_bytes(data[offset + i * 4 : offset + (i + 1) * 4], "big") for i in range(256)
         ]
         offset += 256 * 4
         count = fanout[-1]
 
-        object_ids = [
-            data[offset + i * 20 : offset + (i + 1) * 20].hex()
-            for i in range(count)
-        ]
+        object_ids = [data[offset + i * 20 : offset + (i + 1) * 20].hex() for i in range(count)]
         offset += count * 20
 
         offset += count * 4  # CRC32 table
 
         offsets_32 = [
-            int.from_bytes(data[offset + i * 4 : offset + (i + 1) * 4], "big")
-            for i in range(count)
+            int.from_bytes(data[offset + i * 4 : offset + (i + 1) * 4], "big") for i in range(count)
         ]
         offset += count * 4
 
@@ -436,6 +428,7 @@ class GitUserIdentityMixin:
 
     def _apply_pack_delta(self, base: bytes, delta: bytes) -> bytes:
         """Apply a Git pack delta to a base object body."""
+
         def read_varint(buf: bytes, idx: int) -> tuple[int, int]:
             result = 0
             shift = 0

@@ -10,7 +10,6 @@ import click
 from proxym.cli._client import make_client
 from proxym.cli._groups.do_ctl import _follow_job, _resolve_all, _run_analyze
 
-
 # ── Helpers ──────────────────────────────────────────────────
 
 
@@ -32,7 +31,9 @@ def _dispatch_one(client, ticket_id: str, tool: str, model: str = "") -> str | N
         return None
 
 
-def _wait_for_jobs(client, job_ids: list[str], timeout: int = 600, poll: int = 5) -> dict[str, dict]:
+def _wait_for_jobs(
+    client, job_ids: list[str], timeout: int = 600, poll: int = 5
+) -> dict[str, dict]:
     """Poll multiple jobs until all finish or timeout. Returns {job_id: job_dict}."""
     results: dict[str, dict] = {}
     pending = set(job_ids)
@@ -70,7 +71,12 @@ def _wait_for_jobs(client, job_ids: list[str], timeout: int = 600, poll: int = 5
 @click.command("compare")
 @click.argument("task")
 @click.option("--on", "project_name", default=None, help="Project name or id")
-@click.option("--tools", "tools_csv", required=True, help="Comma-separated tool names (e.g. aider,claude-code)")
+@click.option(
+    "--tools",
+    "tools_csv",
+    required=True,
+    help="Comma-separated tool names (e.g. aider,claude-code)",
+)
 @click.option("--model", "model_name", default=None, help="Model alias (same for all tools)")
 @click.option("--timeout", type=int, default=600, help="Wait timeout in seconds")
 @click.option("--type", "task_type", default=None, help="Task type")
@@ -94,14 +100,20 @@ def compare_cmd(ctx, task, project_name, tools_csv, model_name, timeout, task_ty
 
     # Resolve project/type/priority (use first tool as default, overridden per dispatch)
     project, task_type, _, priority, model, _pcfg = _resolve_all(
-        client, task, project_name, None, task_type, None, model_name,
+        client,
+        task,
+        project_name,
+        None,
+        task_type,
+        None,
+        model_name,
     )
     if project_name and not project:
         click.echo(f"  Project '{project_name}' not found.")
         ctx.exit(1)
         return
 
-    click.echo(f"\n  Compare: \"{task[:60]}\"")
+    click.echo(f'\n  Compare: "{task[:60]}"')
     click.echo(f"  Tools:   {', '.join(tool_names)}")
     if project:
         click.echo(f"  Project: {project['name']}")
@@ -173,9 +185,7 @@ def compare_cmd(ctx, task, project_name, tools_csv, model_name, timeout, task_ty
         else:
             st_str = f"  {status:<6s}"
 
-        click.echo(
-            f"  {tool_name:<16s} {st_str} {dur:6.0f}s {len(files):>6d} {lines_added:>7d}"
-        )
+        click.echo(f"  {tool_name:<16s} {st_str} {dur:6.0f}s {len(files):>6d} {lines_added:>7d}")
 
     # Show follow-up hints
     click.echo()
@@ -221,7 +231,7 @@ def batch_cmd(ctx, yaml_file, wait, analyze, parallel, timeout):
     client = make_client(obj.get("proxy"), obj.get("key"))
 
     try:
-        with open(yaml_file, "r", encoding="utf-8") as f:
+        with open(yaml_file, encoding="utf-8") as f:
             items = yaml.safe_load(f)
     except Exception as exc:
         click.echo(f"  Error reading {yaml_file}: {exc}")
@@ -252,7 +262,13 @@ def batch_cmd(ctx, yaml_file, wait, analyze, parallel, timeout):
         model_name = item.get("model")
 
         project, resolved_type, tool, resolved_prio, model, _pcfg = _resolve_all(
-            client, task, proj_name, tool_name, task_type, priority, model_name,
+            client,
+            task,
+            proj_name,
+            tool_name,
+            task_type,
+            priority,
+            model_name,
         )
 
         # Create ticket
@@ -275,7 +291,13 @@ def batch_cmd(ctx, yaml_file, wait, analyze, parallel, timeout):
 
         # Dispatch
         job_id = _dispatch_one(client, ticket_id, tool, model)
-        entry = {"index": i, "task": task[:50], "tool": tool, "ticket_id": ticket_id, "job_id": job_id}
+        entry = {
+            "index": i,
+            "task": task[:50],
+            "tool": tool,
+            "ticket_id": ticket_id,
+            "job_id": job_id,
+        }
         dispatched.append(entry)
 
         status = f"→ job {job_id}" if job_id else "→ dispatch failed"

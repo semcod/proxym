@@ -1,10 +1,11 @@
 """Click wrappers: project group — manage projects from CLI."""
+
 from __future__ import annotations
 
 import click
 
-from proxym.cli._groups._shared import make_args as _make_args
 from proxym.cli._client import print_json_if_yaml
+from proxym.cli._groups._shared import make_args as _make_args
 
 PROJECTS_ENDPOINT = "/dashboard/projects"
 
@@ -23,7 +24,9 @@ def _resolve_project_id(client, project_ref):
     return None
 
 
-def _build_project_update_payload(name, description, default_tool, environment_ids, tool_names, llm_names, user_ids):
+def _build_project_update_payload(
+    name, description, default_tool, environment_ids, tool_names, llm_names, user_ids
+):
     payload: dict[str, object] = {}
     if name is not None:
         payload["name"] = name
@@ -50,6 +53,7 @@ def _build_project_update_payload(name, description, default_tool, environment_i
 
 # ── Project group ─────────────────────────────────────────────
 
+
 @click.group(name="project")
 def project():
     """Manage projects (local, git, SSH, FTP)."""
@@ -57,12 +61,15 @@ def project():
 
 
 @project.command(name="list")
-@click.option("--type", "source_type", default=None, help="Filter by source type (local, git, ssh, ftp)")
+@click.option(
+    "--type", "source_type", default=None, help="Filter by source type (local, git, ssh, ftp)"
+)
 @click.option("--status", default=None, help="Filter by status (active, archived, error)")
 @click.pass_context
 def project_list(ctx: click.Context, source_type, status):
     """List registered projects."""
     from proxym.cli._client import make_client, print_table
+
     args = _make_args(ctx)
     params = {}
     if source_type:
@@ -101,6 +108,7 @@ def project_list(ctx: click.Context, source_type, status):
 def project_add(ctx: click.Context, path_or_url, git, ssh, name, tool):
     """Add a project. Accepts local path, --git URL, or --ssh user@host:/path."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
     payload = {}
     if name:
@@ -130,7 +138,9 @@ def project_add(ctx: click.Context, path_or_url, git, ssh, name, tool):
         data = r.json()
 
     stack = ", ".join(data.get("stack", []))
-    click.echo(f"  \u2705 Added: {data['name']} ({data['source_type']}){' [' + stack + ']' if stack else ''}")
+    click.echo(
+        f"  \u2705 Added: {data['name']} ({data['source_type']}){' [' + stack + ']' if stack else ''}"
+    )
 
 
 @project.command(name="scan")
@@ -139,6 +149,7 @@ def project_add(ctx: click.Context, path_or_url, git, ssh, name, tool):
 def project_scan(ctx: click.Context, directory):
     """Scan a directory for projects and register them."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
 
     with make_client(args.proxy, args.key) as c:
@@ -158,7 +169,8 @@ def project_scan(ctx: click.Context, directory):
 @click.pass_context
 def project_show(ctx: click.Context, project_id):
     """Show project details."""
-    from proxym.cli._client import make_client, print_json
+    from proxym.cli._client import make_client
+
     args = _make_args(ctx)
 
     with make_client(args.proxy, args.key) as c:
@@ -189,14 +201,27 @@ def project_show(ctx: click.Context, project_id):
 @click.option("--name", default=None, help="New project name")
 @click.option("--description", default=None, help="New project description")
 @click.option("--tool", "default_tool", default=None, help="Primary tool")
-@click.option("--env", "environment_ids", multiple=True, help="Attach an environment ID (repeatable)")
+@click.option(
+    "--env", "environment_ids", multiple=True, help="Attach an environment ID (repeatable)"
+)
 @click.option("--tool-name", "tool_names", multiple=True, help="Attach a tool name (repeatable)")
 @click.option("--llm", "llm_names", multiple=True, help="Attach an LLM name (repeatable)")
 @click.option("--user", "user_ids", multiple=True, help="Attach a user ID (repeatable)")
 @click.pass_context
-def project_update(ctx: click.Context, project_ref, name, description, default_tool, environment_ids, tool_names, llm_names, user_ids):
+def project_update(
+    ctx: click.Context,
+    project_ref,
+    name,
+    description,
+    default_tool,
+    environment_ids,
+    tool_names,
+    llm_names,
+    user_ids,
+):
     """Update a project by id or name."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
 
     with make_client(args.proxy, args.key) as c:
@@ -239,6 +264,7 @@ def project_update(ctx: click.Context, project_ref, name, description, default_t
 def project_remove(ctx: click.Context, project_id):
     """Remove a project from the registry."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
 
     with make_client(args.proxy, args.key) as c:
@@ -255,11 +281,14 @@ def project_remove(ctx: click.Context, project_id):
 @click.argument("task_text")
 @click.option("-t", "--tool", default=None, help="Tool to assign (aider, claude-code, ...)")
 @click.option("--priority", default="medium", help="Priority: critical, high, medium, low")
-@click.option("--type", "ticket_type", default="task", help="Type: task, bug, feature, refactor, test, docs")
+@click.option(
+    "--type", "ticket_type", default="task", help="Type: task, bug, feature, refactor, test, docs"
+)
 @click.pass_context
 def project_task(ctx: click.Context, project_name, task_text, tool, priority, ticket_type):
     """Create a ticket for a project (shortcut for 'ticket add --project')."""
     from proxym.cli._client import make_client
+
     args = _make_args(ctx)
 
     # Resolve project by name or id

@@ -10,6 +10,7 @@ from fastapi.testclient import TestClient
 def client():
     """Test client with only the self-MCP router mounted."""
     from fastapi import FastAPI
+
     from proxym.mcp.self_server import router
 
     app = FastAPI()
@@ -56,11 +57,13 @@ class TestToolSchema:
 
     def test_schema_is_list(self):
         from proxym.mcp.self_server import TOOL_SCHEMA
+
         assert isinstance(TOOL_SCHEMA, list)
         assert len(TOOL_SCHEMA) > 0
 
     def test_each_tool_has_required_fields(self):
         from proxym.mcp.self_server import TOOL_SCHEMA
+
         for tool in TOOL_SCHEMA:
             assert tool["type"] == "function"
             func = tool["function"]
@@ -70,6 +73,7 @@ class TestToolSchema:
 
     def test_vm_create_has_required_params(self):
         from proxym.mcp.self_server import TOOL_SCHEMA
+
         vm_create = next(t for t in TOOL_SCHEMA if t["function"]["name"] == "vm_create")
         params = vm_create["function"]["parameters"]
         assert "tool" in params["properties"]

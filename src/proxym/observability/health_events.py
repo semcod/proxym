@@ -1,4 +1,5 @@
 """Health events — structured events from watchdog and diagnostics."""
+
 from __future__ import annotations
 
 import enum
@@ -19,15 +20,16 @@ class Severity(str, enum.Enum):
 
 class HealthEvent(BaseModel):
     """Jedno zdarzenie zdrowia systemu."""
+
     id: str = Field(default_factory=lambda: f"evt-{uuid.uuid4().hex[:8]}")
     timestamp: float = Field(default_factory=time.time)
     severity: Severity
-    source: str                # "proxy", "vscode", "provider:anthropic", "budget"
-    title: str                 # krótki opis
-    detail: str = ""           # traceback, error message
+    source: str  # "proxy", "vscode", "provider:anthropic", "budget"
+    title: str  # krótki opis
+    detail: str = ""  # traceback, error message
     resolved: bool = False
     resolved_at: float | None = None
-    resolved_by: str | None = None    # "watchdog", "repair-agent", "manual"
+    resolved_by: str | None = None  # "watchdog", "repair-agent", "manual"
     repair_attempted: bool = False
     repair_result: str | None = None  # "success", "failed", "skipped"
 
@@ -40,10 +42,17 @@ class HealthEventStore:
         self._active: dict[str, HealthEvent] = {}  # source → last unresolved
 
     def emit(
-        self, severity: Severity, source: str, title: str, detail: str = "",
+        self,
+        severity: Severity,
+        source: str,
+        title: str,
+        detail: str = "",
     ) -> HealthEvent:
         event = HealthEvent(
-            severity=severity, source=source, title=title, detail=detail,
+            severity=severity,
+            source=source,
+            title=title,
+            detail=detail,
         )
         self._events.append(event)
 

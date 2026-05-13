@@ -1,12 +1,8 @@
 """Tests for ToolRegistry, ToolDefinition, and builtins."""
 
-import os
-
-import pytest
-
 from proxym.tools import (
-    ToolCategory,
     ToolCapability,
+    ToolCategory,
     ToolDefinition,
     ToolInstance,
     ToolRegistry,
@@ -18,9 +14,16 @@ class TestToolDefinition:
         t = ToolDefinition(name="test-tool", category=ToolCategory.IDE, binary="nonexistent-xyz")
         s = t.summary()
         assert set(s.keys()) == {
-            "name", "category", "binary", "available",
-            "capabilities", "modes", "default_model", "default_instance",
-            "instances", "description",
+            "name",
+            "category",
+            "binary",
+            "available",
+            "capabilities",
+            "modes",
+            "default_model",
+            "default_instance",
+            "instances",
+            "description",
         }
 
     def test_instance_summary(self):
@@ -48,17 +51,22 @@ class TestToolDefinition:
         assert t.is_available is False
 
     def test_force_available_true(self):
-        t = ToolDefinition(name="x", category=ToolCategory.IDE, binary="nonexistent-xyz", force_available=True)
+        t = ToolDefinition(
+            name="x", category=ToolCategory.IDE, binary="nonexistent-xyz", force_available=True
+        )
         assert t.is_available is True
 
     def test_force_available_false(self):
         """force_available=False overrides even if binary exists on PATH."""
-        t = ToolDefinition(name="x", category=ToolCategory.IDE, binary="python3", force_available=False)
+        t = ToolDefinition(
+            name="x", category=ToolCategory.IDE, binary="python3", force_available=False
+        )
         assert t.is_available is False
 
     def test_capabilities_in_summary(self):
         t = ToolDefinition(
-            name="x", category=ToolCategory.AGENT_CLI,
+            name="x",
+            category=ToolCategory.AGENT_CLI,
             capabilities=[ToolCapability.CODE_EDIT, ToolCapability.CHAT],
         )
         s = t.summary()
@@ -83,7 +91,22 @@ class TestToolRegistry:
     def test_builtin_names(self):
         r = ToolRegistry.get()
         names = {t.name for t in r.list_tools()}
-        expected = {"aider", "claude-code", "windsurf", "cursor", "vscode", "roo-code", "cline", "browser", "human", "codex", "goose", "open-interpreter", "plandex", "llm-cli"}
+        expected = {
+            "aider",
+            "claude-code",
+            "windsurf",
+            "cursor",
+            "vscode",
+            "roo-code",
+            "cline",
+            "browser",
+            "human",
+            "codex",
+            "goose",
+            "open-interpreter",
+            "plandex",
+            "llm-cli",
+        }
         assert names == expected
 
     def test_get_tool(self):
@@ -138,8 +161,14 @@ class TestToolRegistry:
         assert any(i.kind == "docker" for i in vscode.instances)
 
     def test_docker_backed_tool_can_be_available_without_binary(self, monkeypatch):
-        monkeypatch.setattr("proxym.tools._instance.shutil.which", lambda cmd: "/usr/bin/docker" if cmd == "docker" else None)
-        monkeypatch.setattr("proxym.tools._definition.shutil.which", lambda cmd: "/usr/bin/docker" if cmd == "docker" else None)
+        monkeypatch.setattr(
+            "proxym.tools._instance.shutil.which",
+            lambda cmd: "/usr/bin/docker" if cmd == "docker" else None,
+        )
+        monkeypatch.setattr(
+            "proxym.tools._definition.shutil.which",
+            lambda cmd: "/usr/bin/docker" if cmd == "docker" else None,
+        )
         ToolRegistry._instance = None
         r = ToolRegistry.get()
         assert r.get_tool("browser").is_available is True

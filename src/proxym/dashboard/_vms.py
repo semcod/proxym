@@ -1,16 +1,18 @@
 """VM endpoints for dashboard API."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from proxym.virt import VMConfig, VMOrchestrator
 from proxym.dashboard._shared import shared_vms as _vms
+from proxym.virt import VMConfig, VMOrchestrator
 
 router = APIRouter(prefix="/vms", tags=["vms"])
 
 
 # ── Pydantic models ──────────────────────────────────────────
+
 
 class CreateVMReq(BaseModel):
     name: str
@@ -29,22 +31,29 @@ class SwitchProjectReq(BaseModel):
 
 # ── Endpoints ─────────────────────────────────────────────────
 
+
 @router.get("")
 async def list_vms():
-    return {"vms": [
-        {
-            "id": s.id, "name": s.name, "state": s.state.value,
-            "account_id": s.account_id, "tool": s.tool,
-            "uptime": s.uptime_seconds, "ip": s.ip_address,
-            "code_mount": s.code_mount,
-            "memory_mb": s.memory_mb,
-            "vcpus": s.vcpus,
-            "disk_gb": s.disk_gb,
-            "last_started_at": s.last_started_at,
-            "created_at": s.created_at,
-        }
-        for s in _vms().list_vms()
-    ]}
+    return {
+        "vms": [
+            {
+                "id": s.id,
+                "name": s.name,
+                "state": s.state.value,
+                "account_id": s.account_id,
+                "tool": s.tool,
+                "uptime": s.uptime_seconds,
+                "ip": s.ip_address,
+                "code_mount": s.code_mount,
+                "memory_mb": s.memory_mb,
+                "vcpus": s.vcpus,
+                "disk_gb": s.disk_gb,
+                "last_started_at": s.last_started_at,
+                "created_at": s.created_at,
+            }
+            for s in _vms().list_vms()
+        ]
+    }
 
 
 @router.post("")
@@ -138,6 +147,7 @@ async def switch_project(vm_id: str, req: SwitchProjectReq):
 @router.delete("/{vm_id}")
 async def delete_vm(vm_id: str):
     from proxym.dashboard.utils.delete_milestone import delete_vm
+
     return delete_vm(_vms().delete_vm, vm_id)
 
 
@@ -145,6 +155,7 @@ async def delete_vm(vm_id: str):
 async def delete_vm_post(vm_id: str):
     """POST variant for single VM deletion (matches frontend convention)."""
     from proxym.dashboard.utils.delete_milestone import delete_vm
+
     return delete_vm(_vms().delete_vm, vm_id)
 
 
@@ -181,8 +192,11 @@ async def assign_tool_to_vm(vm_id: str, req: AssignToolReq):
 
     # Auto-create or update a vm_local environment linked to this VM
     from proxym.dashboard._environments_api import (
-        Environment, EnvironmentKind, get_environment_registry,
+        Environment,
+        EnvironmentKind,
+        get_environment_registry,
     )
+
     registry = get_environment_registry()
 
     # Find existing environment for this VM
@@ -222,7 +236,11 @@ async def assign_tool_to_vm(vm_id: str, req: AssignToolReq):
         "vm_id": vm_id,
         "tool": req.tool,
         "vm": {
-            "id": status.id, "name": status.name, "state": status.state.value,
+            "id": status.id,
+            "name": status.name,
+            "state": status.state.value,
             "tool": status.tool,
-        } if status else None,
+        }
+        if status
+        else None,
     }

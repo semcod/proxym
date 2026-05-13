@@ -1,4 +1,5 @@
 """Account endpoints for dashboard API."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, HTTPException
@@ -8,7 +9,6 @@ from proxym.accounts import (
     Account,
     AccountCredentials,
     AccountLimits,
-    AccountManager,
     ProviderType,
     ToolBinding,
     ToolType,
@@ -19,6 +19,7 @@ router = APIRouter(prefix="/accounts", tags=["accounts"])
 
 
 # ── Pydantic models ──────────────────────────────────────────
+
 
 class CreateAccountReq(BaseModel):
     name: str
@@ -40,6 +41,7 @@ class BindToolReq(BaseModel):
 
 
 # ── Endpoints ─────────────────────────────────────────────────
+
 
 @router.get("")
 async def list_accounts(provider: str | None = None, tag: str | None = None):

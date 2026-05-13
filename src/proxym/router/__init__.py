@@ -15,14 +15,15 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from proxym.providers import Capability, TaskTier
 from proxym.observability import log_call
+from proxym.providers import Capability, TaskTier
 
 # ── Signal patterns ──────────────────────────────────────────
 
 # Patterns that indicate DEEP reasoning / complex multi-file work
 _COMPLEX_PATTERNS: list[re.Pattern] = [
-    re.compile(p, re.IGNORECASE) for p in [
+    re.compile(p, re.IGNORECASE)
+    for p in [
         r"refactor\s+(the\s+)?(entire|whole|complete|full)\s+",
         r"re-?architect",
         r"migrat(e|ion)\s+(from|to)\s+",
@@ -39,7 +40,8 @@ _COMPLEX_PATTERNS: list[re.Pattern] = [
 
 # Patterns for standard implementation tasks
 _STANDARD_PATTERNS: list[re.Pattern] = [
-    re.compile(p, re.IGNORECASE) for p in [
+    re.compile(p, re.IGNORECASE)
+    for p in [
         r"(implement|write|create|add)\s+(a\s+)?(function|class|module|endpoint|test|component)",
         r"(fix|resolve|debug)\s+(this|the|a)\s+",
         r"(update|modify|change|edit)\s+",
@@ -52,7 +54,8 @@ _STANDARD_PATTERNS: list[re.Pattern] = [
 
 # Patterns for trivial/operational tasks
 _TRIVIAL_PATTERNS: list[re.Pattern] = [
-    re.compile(p, re.IGNORECASE) for p in [
+    re.compile(p, re.IGNORECASE)
+    for p in [
         r"^(what|how|why|when|where|who|which)\s+",
         r"(show|list|print|display|get)\s+",
         r"(rename|format|lint|prettify)",
@@ -65,7 +68,8 @@ _TRIVIAL_PATTERNS: list[re.Pattern] = [
 
 # Thinking/reasoning signals
 _THINKING_PATTERNS: list[re.Pattern] = [
-    re.compile(p, re.IGNORECASE) for p in [
+    re.compile(p, re.IGNORECASE)
+    for p in [
         r"(think|reason|analyze|consider)\s+(about|through|carefully)",
         r"(step[- ]by[- ]step|chain[- ]of[- ]thought)",
         r"(why\s+does|what\s+causes|root\s+cause)",
@@ -77,7 +81,8 @@ _THINKING_PATTERNS: list[re.Pattern] = [
 
 # Vision signals
 _VISION_PATTERNS: list[re.Pattern] = [
-    re.compile(p, re.IGNORECASE) for p in [
+    re.compile(p, re.IGNORECASE)
+    for p in [
         r"(image|screenshot|picture|photo|diagram|ui|mockup)",
         r"(look at|see|view|analyze)\s+(this|the)\s+(image|screenshot)",
     ]
@@ -128,7 +133,9 @@ def analyze_request(
 
     # 1. Explicit overrides — short-circuit
     if explicit_tier:
-        return _handle_explicit_tier(explicit_tier.value if isinstance(explicit_tier, TaskTier) else explicit_tier)
+        return _handle_explicit_tier(
+            explicit_tier.value if isinstance(explicit_tier, TaskTier) else explicit_tier
+        )
     if explicit_model:
         return _handle_explicit_model(explicit_model)
 
@@ -143,8 +150,7 @@ def analyze_request(
 
     _match_patterns(user_text, all_text, tier_scores, caps, signals)
     _detect_image_blocks(messages, caps, signals)
-    _apply_heuristics(user_text, all_text, file_count, context_tokens,
-                      tier_scores, caps, signals)
+    _apply_heuristics(user_text, all_text, file_count, context_tokens, tier_scores, caps, signals)
 
     tier = _select_tier(tier_scores, signals, len(user_text))
 
@@ -159,6 +165,7 @@ def analyze_request(
 
 
 # ── Explicit override handlers ───────────────────────────────
+
 
 def _handle_explicit_tier(explicit_tier: str) -> AnalysisResult:
     """Handle X-Task-Tier header override."""
@@ -187,10 +194,10 @@ def _handle_explicit_model(explicit_model: str) -> AnalysisResult:
 # ── Pattern matching ─────────────────────────────────────────
 
 _PATTERN_GROUPS: list[tuple[list[re.Pattern], TaskTier, float, str | None]] = [
-    (_COMPLEX_PATTERNS,  TaskTier.COMPLEX,        2.0, None),
-    (_STANDARD_PATTERNS, TaskTier.STANDARD,        1.5, None),
-    (_TRIVIAL_PATTERNS,  TaskTier.TRIVIAL,         1.5, None),
-    (_THINKING_PATTERNS, TaskTier.DEEP_REASONING,  2.5, "THINKING"),
+    (_COMPLEX_PATTERNS, TaskTier.COMPLEX, 2.0, None),
+    (_STANDARD_PATTERNS, TaskTier.STANDARD, 1.5, None),
+    (_TRIVIAL_PATTERNS, TaskTier.TRIVIAL, 1.5, None),
+    (_THINKING_PATTERNS, TaskTier.DEEP_REASONING, 2.5, "THINKING"),
 ]
 
 
@@ -234,6 +241,7 @@ def _detect_image_blocks(
 
 # ── Heuristics ───────────────────────────────────────────────
 
+
 def _length_signals(text_len: int, tier_scores: dict, signals: list) -> None:
     """Score based on prompt length."""
     if text_len > 3000:
@@ -262,12 +270,27 @@ def _context_signals(context_tokens: int, tier_scores: dict, caps: set, signals:
 
 
 _TOOL_KEYWORDS = ("function call", "tool_use", "tool_call", "mcp")
-_CODE_KEYWORDS = ("code", "function", "class", "module", "api", "endpoint", "test",
-                  "bug", "error", "refactor", "implement", "variable", "method")
+_CODE_KEYWORDS = (
+    "code",
+    "function",
+    "class",
+    "module",
+    "api",
+    "endpoint",
+    "test",
+    "bug",
+    "error",
+    "refactor",
+    "implement",
+    "variable",
+    "method",
+)
 _REASONING_KEYWORDS = ("step by step", "reason", "reasoning", "think", "thinking", "explain")
 
 
-def _keyword_signals(user_text: str, all_text: str, tier_scores: dict, caps: set, signals: list) -> None:
+def _keyword_signals(
+    user_text: str, all_text: str, tier_scores: dict, caps: set, signals: list
+) -> None:
     """Detect code blocks, tool-use, and programming keywords."""
     code_blocks = len(re.findall(r"```", user_text))
     if code_blocks >= 4:
@@ -307,6 +330,7 @@ def _apply_heuristics(
 
 # ── Tier selection ───────────────────────────────────────────
 
+
 def _select_tier(
     tier_scores: dict[TaskTier, float],
     signals: list[str],
@@ -314,7 +338,11 @@ def _select_tier(
 ) -> TaskTier:
     """Pick winning tier from accumulated scores."""
     if not signals:
-        return TaskTier.TRIVIAL if text_len < 50 else (TaskTier.OPERATIONAL if text_len < 500 else TaskTier.STANDARD)
+        return (
+            TaskTier.TRIVIAL
+            if text_len < 50
+            else (TaskTier.OPERATIONAL if text_len < 500 else TaskTier.STANDARD)
+        )
 
     tier = max(tier_scores, key=lambda t: tier_scores[t])
     # If scores are close, prefer cheaper tier

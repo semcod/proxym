@@ -63,11 +63,13 @@ class TaskCommandHandler:
         created = self._tickets.create_ticket(ticket)
         result = created.summary()
 
-        self._event_store.append(TaskCreated(
-            aggregate_id=created.id,
-            actor=cmd.actor,
-            data={"task": cmd.task, "project_id": cmd.project_id, "priority": cmd.priority},
-        ))
+        self._event_store.append(
+            TaskCreated(
+                aggregate_id=created.id,
+                actor=cmd.actor,
+                data={"task": cmd.task, "project_id": cmd.project_id, "priority": cmd.priority},
+            )
+        )
 
         return result
 
@@ -83,11 +85,13 @@ class TaskCommandHandler:
         ticket = self._tickets.get_ticket(cmd.ticket_id)
         result = ticket.summary() if ticket else {"id": cmd.ticket_id}
 
-        self._event_store.append(TaskAssigned(
-            aggregate_id=cmd.ticket_id,
-            actor=cmd.actor,
-            data={"tool": cmd.tool, "assignee_type": cmd.assignee_type},
-        ))
+        self._event_store.append(
+            TaskAssigned(
+                aggregate_id=cmd.ticket_id,
+                actor=cmd.actor,
+                data={"tool": cmd.tool, "assignee_type": cmd.assignee_type},
+            )
+        )
 
         return result
 
@@ -103,14 +107,16 @@ class TaskCommandHandler:
         result = ticket.summary()
 
         event_cls = TaskCompleted if success else TaskFailed
-        self._event_store.append(event_cls(
-            aggregate_id=cmd.ticket_id,
-            actor=cmd.actor,
-            data={
-                "result": cmd.result[:500] if cmd.result else "",
-                "exit_code": cmd.exit_code,
-                "status": status,
-            },
-        ))
+        self._event_store.append(
+            event_cls(
+                aggregate_id=cmd.ticket_id,
+                actor=cmd.actor,
+                data={
+                    "result": cmd.result[:500] if cmd.result else "",
+                    "exit_code": cmd.exit_code,
+                    "status": status,
+                },
+            )
+        )
 
         return result

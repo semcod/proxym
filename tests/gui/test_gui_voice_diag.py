@@ -2,7 +2,6 @@
 
 import pytest
 from fastapi.testclient import TestClient
-from unittest.mock import patch
 
 # Patch settings before importing app
 from proxym.main import app
@@ -11,10 +10,11 @@ from proxym.main import app
 def _get_master_key() -> str:
     """Extract the actual master_key from the app's AuthMiddleware."""
     for mw in app.user_middleware:
-        if hasattr(mw, 'kwargs') and 'master_key' in mw.kwargs:
-            return mw.kwargs['master_key']
+        if hasattr(mw, "kwargs") and "master_key" in mw.kwargs:
+            return mw.kwargs["master_key"]
     # Fallback to settings
     from proxym.config import get_settings
+
     return get_settings().master_key
 
 
@@ -176,8 +176,16 @@ class TestDiagnosticsBackend:
         response = client.get("/tests/status", timeout=10)
         data = response.json()
         services = {t.get("service") for t in data["tests"]}
-        expected = {"vscode", "llm_proxy", "roo_cline", "extensions",
-                    "providers", "copilot_conflict", "agent_setup", "agent_test"}
+        expected = {
+            "vscode",
+            "llm_proxy",
+            "roo_cline",
+            "extensions",
+            "providers",
+            "copilot_conflict",
+            "agent_setup",
+            "agent_test",
+        }
         assert expected == services, f"Missing services: {expected - services}"
 
     def test_tests_proxy_endpoint(self, client):
@@ -301,13 +309,43 @@ class TestDashboardHTMLIntegrity:
     def test_layout_jsx_has_all_tabs(self, client):
         """layout.jsx should define all tab IDs."""
         content = client.get("/dashboard-layout.jsx").text
-        for tab_id in ["home", "overview", "projects", "tasks", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "diagnostics", "system"]:
+        for tab_id in [
+            "home",
+            "overview",
+            "projects",
+            "tasks",
+            "voice",
+            "accounts",
+            "models",
+            "vms",
+            "tools",
+            "environments",
+            "users",
+            "setup",
+            "diagnostics",
+            "system",
+        ]:
             assert tab_id in content, f"Tab '{tab_id}' missing from layout.jsx"
 
     def test_hook_js_valid_tabs_complete(self, client):
         """useDashboardData hook should include all tabs in validTabs."""
         content = client.get("/dashboard-hook.js").text
-        for tab_id in ["home", "overview", "projects", "tasks", "voice", "accounts", "models", "vms", "tools", "environments", "users", "setup", "diagnostics", "system"]:
+        for tab_id in [
+            "home",
+            "overview",
+            "projects",
+            "tasks",
+            "voice",
+            "accounts",
+            "models",
+            "vms",
+            "tools",
+            "environments",
+            "users",
+            "setup",
+            "diagnostics",
+            "system",
+        ]:
             assert tab_id in content, f"Tab '{tab_id}' missing from validTabs in hook"
 
 
@@ -318,22 +356,25 @@ class TestAllComponentEndpoints:
     def client(self):
         return TestClient(app)
 
-    @pytest.mark.parametrize("path", [
-        "/dashboard-api.js",
-        "/dashboard-formatters.js",
-        "/dashboard-hook.js",
-        "/dashboard-ui-components.jsx",
-        "/dashboard-models.jsx",
-        "/dashboard-accounts.jsx",
-        "/dashboard-users.jsx",
-        "/dashboard-layout.jsx",
-        "/dashboard-overview.jsx",
-        "/dashboard-vms.jsx",
-        "/dashboard-logs.jsx",
-        "/dashboard-voice.jsx",
-        "/dashboard-diagnostics.jsx",
-        "/proxym-dashboard.jsx",
-    ])
+    @pytest.mark.parametrize(
+        "path",
+        [
+            "/dashboard-api.js",
+            "/dashboard-formatters.js",
+            "/dashboard-hook.js",
+            "/dashboard-ui-components.jsx",
+            "/dashboard-models.jsx",
+            "/dashboard-accounts.jsx",
+            "/dashboard-users.jsx",
+            "/dashboard-layout.jsx",
+            "/dashboard-overview.jsx",
+            "/dashboard-vms.jsx",
+            "/dashboard-logs.jsx",
+            "/dashboard-voice.jsx",
+            "/dashboard-diagnostics.jsx",
+            "/proxym-dashboard.jsx",
+        ],
+    )
     def test_component_endpoint_returns_200(self, client, path):
         """Each component endpoint should serve content successfully."""
         response = client.get(path)

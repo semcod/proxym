@@ -2,8 +2,6 @@
 
 from unittest.mock import MagicMock, patch
 
-import pytest
-
 
 class TestReceiveDelta:
     """Tests for POST /v1/context/delta endpoint."""
@@ -42,11 +40,13 @@ class TestReceiveDelta:
         with patch("proxym.api.context_api.get_context_store") as mock_store:
             mock_store.return_value = MagicMock(
                 update_project=MagicMock(return_value=True),
-                get_stats=MagicMock(return_value={
-                    "files_tracked": 1,
-                    "tokens_total": 150,
-                    "version": 2,
-                }),
+                get_stats=MagicMock(
+                    return_value={
+                        "files_tracked": 1,
+                        "tokens_total": 150,
+                        "version": 2,
+                    }
+                ),
             )
 
             response = authed_client.post(
@@ -123,14 +123,18 @@ class TestListSessions:
         """Session is created after completion request."""
         with patch("proxym.api.context_api.get_session_store") as mock_store:
             mock_store.return_value = MagicMock(
-                get_or_create=MagicMock(return_value=MagicMock(
-                    id="sess-test-123",
-                    history=[],
-                    created_at="2024-01-01T00:00:00",
-                )),
-                list_sessions=MagicMock(return_value=[
-                    {"id": "sess-test-123", "message_count": 1},
-                ]),
+                get_or_create=MagicMock(
+                    return_value=MagicMock(
+                        id="sess-test-123",
+                        history=[],
+                        created_at="2024-01-01T00:00:00",
+                    )
+                ),
+                list_sessions=MagicMock(
+                    return_value=[
+                        {"id": "sess-test-123", "message_count": 1},
+                    ]
+                ),
             )
 
             response = authed_client.get("/v1/sessions")
@@ -175,12 +179,14 @@ class TestContextStats:
         """Returns context buffer statistics."""
         with patch("proxym.api.context_api.get_context_store") as mock_store:
             mock_store.return_value = MagicMock(
-                get_stats=MagicMock(return_value={
-                    "projects_tracked": 3,
-                    "files_tracked": 42,
-                    "tokens_total": 15000,
-                    "version": 123,
-                }),
+                get_stats=MagicMock(
+                    return_value={
+                        "projects_tracked": 3,
+                        "files_tracked": 42,
+                        "tokens_total": 15000,
+                        "version": 123,
+                    }
+                ),
             )
 
             response = authed_client.get("/v1/context/stats")

@@ -5,14 +5,13 @@ import pytest
 from proxym.providers import (
     MODELS,
     Capability,
-    ModelSpec,
     TaskTier,
     cheapest_model,
     get_model,
     models_for_tier,
 )
 from proxym.router import AnalysisResult, analyze_request
-from proxym.router.strategy import CostLedger, Router
+from proxym.router.strategy import CostLedger
 
 
 class TestModelRegistry:
@@ -111,7 +110,7 @@ class TestCostLedger:
         ledger = CostLedger(daily_limit=1.0, monthly_limit=60.0)
         ledger.record(0.8)
         assert ledger.can_spend(0.3) is False  # 0.8 + 0.3 > 1.0
-        assert ledger.can_spend(0.1) is True   # 0.8 + 0.1 < 1.0
+        assert ledger.can_spend(0.1) is True  # 0.8 + 0.1 < 1.0
 
     def test_monthly_limit_enforcement(self):
         ledger = CostLedger(daily_limit=100.0, monthly_limit=2.0)
@@ -139,6 +138,7 @@ class TestCostLedgerRedis:
     def redis_url(self):
         """Skip if Redis is not running locally."""
         import socket
+
         try:
             with socket.create_connection(("localhost", 6379), timeout=2):
                 pass
@@ -150,12 +150,14 @@ class TestCostLedgerRedis:
     def unique_prefix(self):
         """Unique key prefix to avoid xdist worker collisions."""
         import uuid
+
         return f"proxym:cost:test:{uuid.uuid4().hex[:8]}"
 
     @pytest.fixture
     def patched_ledger(self, redis_url, unique_prefix):
         """Create a CostLedger with unique key prefix and cleanup."""
         import redis as _redis
+
         client = _redis.Redis.from_url(redis_url, decode_responses=True)
 
         def _make(daily=10.0, monthly=100.0):
@@ -196,14 +198,16 @@ class TestCostLedgerRedis:
 
         ledger2 = patched_ledger(daily=2.0, monthly=100.0)
         assert ledger2.can_spend(0.3) is False  # 1.8 + 0.3 > 2.0
-        assert ledger2.can_spend(0.1) is True   # 1.8 + 0.1 < 2.0
+        assert ledger2.can_spend(0.1) is True  # 1.8 + 0.1 < 2.0
 
     def test_redis_keys_have_ttl(self, patched_ledger, unique_prefix, redis_url):
         ledger = patched_ledger(daily=10.0, monthly=100.0)
         ledger.record(1.0)
 
         import time
+
         import redis as _redis
+
         client = _redis.Redis.from_url(redis_url, decode_responses=True)
         day_key = f"{unique_prefix}:day:{time.strftime('%Y-%m-%d')}"
         month_key = f"{unique_prefix}:month:{time.strftime('%Y-%m')}"
@@ -325,10 +329,13 @@ class TestAnalyzeRequestHeuristics:
     def test_image_block_adds_vision_capability(self):
         """Image blocks in request add VISION capability."""
         messages = [
-            {"role": "user", "content": [
-                {"type": "text", "text": "What's in this image?"},
-                {"type": "image_url", "image_url": {"url": "https://example.com/image.png"}},
-            ]},
+            {
+                "role": "user",
+                "content": [
+                    {"type": "text", "text": "What's in this image?"},
+                    {"type": "image_url", "image_url": {"url": "https://example.com/image.png"}},
+                ],
+            },
         ]
         result = analyze_request(messages)
         assert Capability.VISION in result.capabilities
@@ -372,4 +379,3 @@ class TestAnalyzeRequestHeuristics:
         tool_prompt = "Use the calculator tool to compute 123 * 456"
         result = analyze_request(tool_prompt)
         assert Capability.TOOLS in result.capabilities
-

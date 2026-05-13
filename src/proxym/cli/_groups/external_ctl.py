@@ -2,6 +2,7 @@
 
 Provides one-way sync capabilities without webhooks.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -10,11 +11,11 @@ import os
 import click
 
 from proxym.cli._groups._shared import make_args as _make_args
-from proxym.external.config import get_config_manager, ProviderConfig
-from proxym.external.providers import get_provider, ExternalProject, ExternalIssue
-
+from proxym.external.config import ProviderConfig, get_config_manager
+from proxym.external.providers import get_provider
 
 # ── External provider group ───────────────────────────────────
+
 
 @click.group(name="external")
 def external_group():
@@ -23,6 +24,7 @@ def external_group():
 
 
 # ── Provider configuration commands ──────────────────────────
+
 
 @external_group.command(name="configure")
 @click.argument("provider", type=click.Choice(["github", "gitlab", "jira"]))
@@ -61,6 +63,7 @@ def external_configure(
     # Test the configuration
     async def _test():
         return await manager.test_provider(provider, name)
+
     success, message = asyncio.run(_test())
     if success:
         click.echo("  ✓ Credentials valid")
@@ -103,8 +106,10 @@ def external_test(ctx: click.Context, provider: str, name: str):
         return
 
     click.echo(f"  Testing {provider}:{name}...")
+
     async def _test():
         return await manager.test_provider(provider, name)
+
     success, message = asyncio.run(_test())
 
     if success:
@@ -131,6 +136,7 @@ def external_remove(ctx: click.Context, provider: str, name: str):
 
 
 # ── Project management commands ──────────────────────────────
+
 
 @external_group.group(name="project")
 def external_project():
@@ -279,6 +285,7 @@ def external_project_link(
 
 # ── Issue sync commands ───────────────────────────────────────
 
+
 @external_group.group(name="issue")
 def external_issue():
     """Manage issues/tickets in external providers."""
@@ -372,9 +379,7 @@ def external_issue_create(
             config.email,
         )
         async with provider_instance:
-            issue = await provider_instance.create_issue(
-                project_id, title, description, label_list
-            )
+            issue = await provider_instance.create_issue(project_id, title, description, label_list)
             return issue
 
     try:
@@ -442,7 +447,9 @@ def external_issue_sync(
 
         if not external_project:
             click.echo(f"  ✗ No linked {provider} project found")
-            click.echo(f"  Link it first: proxym external project link {proj_id} {provider} <external_id>")
+            click.echo(
+                f"  Link it first: proxym external project link {proj_id} {provider} <external_id>"
+            )
             ctx.exit(1)
             return
 
@@ -479,10 +486,13 @@ def external_issue_sync(
             return
 
         # Store sync reference in ticket
-        c.put(f"/dashboard/tickets/{ticket_id}", json={
-            f"{provider}_issue_url": issue.url,
-            f"{provider}_issue_number": issue.number,
-        })
+        c.put(
+            f"/dashboard/tickets/{ticket_id}",
+            json={
+                f"{provider}_issue_url": issue.url,
+                f"{provider}_issue_number": issue.number,
+            },
+        )
 
     click.echo(f"  ✓ Synced ticket {ticket_id} to {provider}")
     click.echo(f"    Issue: #{issue.number} - {issue.title}")
@@ -490,6 +500,7 @@ def external_issue_sync(
 
 
 # ── GitLab Shell integration ─────────────────────────────────
+
 
 @external_group.group(name="gitlab-shell")
 def external_gitlab_shell():
@@ -519,7 +530,7 @@ def gitlab_shell_exec(
     config = manager.get_provider("gitlab", config_name)
 
     if not config:
-        click.echo(f"  ✗ No GitLab configuration found")
+        click.echo("  ✗ No GitLab configuration found")
         ctx.exit(1)
         return
 
@@ -563,17 +574,25 @@ def gitlab_shell_auth(ctx: click.Context, config_name: str):
     config = manager.get_provider("gitlab", config_name)
 
     if not config:
-        click.echo(f"  ✗ No GitLab configuration found")
+        click.echo("  ✗ No GitLab configuration found")
         ctx.exit(1)
         return
 
     # Build glab auth command
-    hostname = config.base_url.replace("https://", "").replace("/api/v4", "") if config.base_url else "gitlab.com"
+    hostname = (
+        config.base_url.replace("https://", "").replace("/api/v4", "")
+        if config.base_url
+        else "gitlab.com"
+    )
 
     cmd = [
-        "glab", "auth", "login",
-        "--hostname", hostname,
-        "--token", config.api_key,
+        "glab",
+        "auth",
+        "login",
+        "--hostname",
+        hostname,
+        "--token",
+        config.api_key,
     ]
 
     try:

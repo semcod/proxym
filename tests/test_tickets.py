@@ -14,7 +14,6 @@ Covers:
 from __future__ import annotations
 
 import pytest
-from pathlib import Path
 
 from proxym.dashboard.tickets import (
     Milestone,
@@ -77,6 +76,7 @@ def sample_milestone():
 
 
 # ── Ticket Model Tests ───────────────────────────────────────
+
 
 class TestTicketModel:
     def test_ticket_has_auto_id(self):
@@ -173,6 +173,7 @@ class TestMilestoneModel:
 
 # ── TicketManager CRUD Tests ─────────────────────────────────
 
+
 class TestTicketCRUD:
     def test_create_ticket(self, mgr, sample_ticket):
         created = mgr.create_ticket(sample_ticket)
@@ -197,7 +198,9 @@ class TestTicketCRUD:
 
     def test_update_ticket(self, mgr, sample_ticket):
         mgr.create_ticket(sample_ticket)
-        updated = mgr.update_ticket(sample_ticket.id, {"title": "Updated title", "status": "in_progress"})
+        updated = mgr.update_ticket(
+            sample_ticket.id, {"title": "Updated title", "status": "in_progress"}
+        )
         assert updated.title == "Updated title"
         assert updated.status == TicketStatus.IN_PROGRESS
 
@@ -219,6 +222,7 @@ class TestTicketCRUD:
 
 
 # ── Filtering Tests ───────────────────────────────────────────
+
 
 class TestTicketFiltering:
     def test_filter_by_status(self, mgr):
@@ -266,10 +270,13 @@ class TestTicketFiltering:
 
 # ── Tool Assignment Tests ─────────────────────────────────────
 
+
 class TestToolAssignment:
     def test_assign_tool(self, mgr, sample_ticket):
         mgr.create_ticket(sample_ticket)
-        assignment = ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview")
+        assignment = ToolAssignment(
+            tool="aider", agent_mode="code", model="google/gemini-3-flash-preview"
+        )
         result = mgr.assign_tool(sample_ticket.id, assignment)
         assert result is True
         ticket = mgr.get_ticket(sample_ticket.id)
@@ -297,6 +304,7 @@ class TestToolAssignment:
 
 
 # ── Comment Tests ─────────────────────────────────────────────
+
 
 class TestComments:
     def test_add_comment(self, mgr, sample_ticket):
@@ -329,9 +337,13 @@ class TestComments:
 
     def test_add_multiple_comments(self, mgr, sample_ticket):
         mgr.create_ticket(sample_ticket)
-        mgr.add_comment(sample_ticket.id, TicketComment(author="vscode", content="Started analysis"))
+        mgr.add_comment(
+            sample_ticket.id, TicketComment(author="vscode", content="Started analysis")
+        )
         mgr.add_comment(sample_ticket.id, TicketComment(author="aider", content="Proposed fix"))
-        mgr.add_comment(sample_ticket.id, TicketComment(author="claude-code", content="Review complete"))
+        mgr.add_comment(
+            sample_ticket.id, TicketComment(author="claude-code", content="Review complete")
+        )
         ticket = mgr.get_ticket(sample_ticket.id)
         assert len(ticket.comments) == 3
 
@@ -340,6 +352,7 @@ class TestComments:
 
 
 # ── Sprint CRUD Tests ─────────────────────────────────────────
+
 
 class TestSprintCRUD:
     def test_create_sprint(self, mgr, sample_sprint):
@@ -390,7 +403,9 @@ class TestMilestoneCRUD:
 
     def test_update_milestone(self, mgr, sample_milestone):
         mgr.create_milestone(sample_milestone)
-        updated = mgr.update_milestone(sample_milestone.id, {"status": "active", "goal": "New goal"})
+        updated = mgr.update_milestone(
+            sample_milestone.id, {"status": "active", "goal": "New goal"}
+        )
         assert updated.status == MilestoneStatus.ACTIVE
         assert updated.goal == "New goal"
 
@@ -432,6 +447,7 @@ class TestMilestoneCRUD:
 
 # ── Sprint Stats Tests ────────────────────────────────────────
 
+
 class TestSprintStats:
     def test_sprint_tickets(self, mgr, sample_sprint):
         mgr.create_sprint(sample_sprint)
@@ -444,7 +460,9 @@ class TestSprintStats:
     def test_sprint_stats(self, mgr, sample_sprint):
         mgr.create_sprint(sample_sprint)
         sid = sample_sprint.id
-        t1 = Ticket(title="A", sprint_id=sid, status=TicketStatus.DONE, estimated_hours=2, actual_hours=1.5)
+        t1 = Ticket(
+            title="A", sprint_id=sid, status=TicketStatus.DONE, estimated_hours=2, actual_hours=1.5
+        )
         t1.assigned_tool = ToolAssignment(tool="aider")
         t2 = Ticket(title="B", sprint_id=sid, status=TicketStatus.IN_PROGRESS, estimated_hours=3)
         t2.assigned_tool = ToolAssignment(tool="vscode")
@@ -465,6 +483,7 @@ class TestSprintStats:
 
 
 # ── Board View Tests ──────────────────────────────────────────
+
 
 class TestBoardView:
     def test_board_empty(self, mgr):
@@ -491,6 +510,7 @@ class TestBoardView:
 
 
 # ── Persistence Tests ─────────────────────────────────────────
+
 
 class TestPersistence:
     def test_save_and_load(self, tmp_path):
@@ -520,6 +540,7 @@ class TestPersistence:
 
 # ── Multi-Tool Workflow Tests ─────────────────────────────────
 
+
 class TestMultiToolWorkflow:
     """Test realistic multi-tool workflows — the core use case."""
 
@@ -533,10 +554,17 @@ class TestMultiToolWorkflow:
         )
         mgr.create_ticket(ticket)
 
-        mgr.assign_tool(ticket.id, ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview"))
-        mgr.add_comment(ticket.id, TicketComment(author="aider", content="Starting refactor of auth module"))
+        mgr.assign_tool(
+            ticket.id,
+            ToolAssignment(tool="aider", agent_mode="code", model="google/gemini-3-flash-preview"),
+        )
+        mgr.add_comment(
+            ticket.id, TicketComment(author="aider", content="Starting refactor of auth module")
+        )
         mgr.update_ticket(ticket.id, {"status": "in_review"})
-        mgr.add_comment(ticket.id, TicketComment(author="aider", content="Refactor complete, 2 files changed"))
+        mgr.add_comment(
+            ticket.id, TicketComment(author="aider", content="Refactor complete, 2 files changed")
+        )
         mgr.update_ticket(ticket.id, {"status": "done", "actual_hours": 0.5})
 
         t = mgr.get_ticket(ticket.id)
@@ -598,7 +626,9 @@ class TestMultiToolWorkflow:
         mgr.add_comment(ticket.id, TicketComment(author="cursor", content="Architecture designed"))
 
         mgr.assign_tool(ticket.id, ToolAssignment(tool="roo-code", agent_mode="code"))
-        mgr.add_comment(ticket.id, TicketComment(author="roo-code", content="Implementation complete"))
+        mgr.add_comment(
+            ticket.id, TicketComment(author="roo-code", content="Implementation complete")
+        )
 
         t = mgr.get_ticket(ticket.id)
         assert t.assigned_tool.tool == "roo-code"

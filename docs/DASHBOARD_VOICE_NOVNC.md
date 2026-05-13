@@ -1,5 +1,3 @@
-# Dashboard: Voice + Routing Test + noVNC (MVP)
-
 ## Dashboard URL
 
 Open:
@@ -22,8 +20,6 @@ Quick verification:
 ```bash
 .venv/bin/python -c "from proxym.config import get_settings; s=get_settings(); print('dev_port=',s.dev_port,'port=',s.port,'dashboard_api_url=',s.dashboard_api_url,'default_proxy_url=',s.default_proxy_url)"
 ```
-
-## Voice (Web Speech API)
 
 ### Requirements
 
@@ -55,8 +51,6 @@ Example:
 curl -s http://localhost:4000/api/v1/routing/test | jq
 ```
 
-## noVNC console endpoint (MVP)
-
 ### Endpoint
 
 - `GET http://localhost:4000/api/v1/vms/{vm_id}/console`
@@ -77,7 +71,6 @@ Example:
 ```bash
 pip install websockify
 
-# from repo root:
 # git clone https://github.com/novnc/noVNC static/novnc
 
 websockify --web static/novnc 6900 localhost:5900

@@ -5,8 +5,8 @@ from typing import Any
 import structlog
 from fastapi import APIRouter, HTTPException, Query
 
-from proxym.tools import ToolRegistry
 from proxym.dashboard.tools._helpers import _get_ticket, _job_snapshot
+from proxym.tools import ToolRegistry
 
 logger = structlog.get_logger()
 router = APIRouter(prefix="/queue", tags=["tools"])
@@ -16,6 +16,7 @@ router = APIRouter(prefix="/queue", tags=["tools"])
 async def queue_status() -> dict[str, Any]:
     """Get queue summary and recent jobs."""
     from proxym.tools.executor import ToolExecutor
+
     executor = ToolExecutor.get()
     summary = executor.queue_summary()
     recent = executor.list_jobs(limit=20)
@@ -25,11 +26,14 @@ async def queue_status() -> dict[str, Any]:
 
 @router.get("/jobs")
 async def list_jobs(
-    status: str | None = Query(None, description="Filter: queued, running, done, failed, cancelled"),
+    status: str | None = Query(
+        None, description="Filter: queued, running, done, failed, cancelled"
+    ),
     limit: int = Query(50, ge=1, le=200),
 ) -> dict[str, Any]:
     """List jobs with optional status filter."""
     from proxym.tools.executor import JobStatus, ToolExecutor
+
     executor = ToolExecutor.get()
     st = JobStatus(status) if status else None
     jobs = executor.list_jobs(status=st, limit=limit)
@@ -40,6 +44,7 @@ async def list_jobs(
 async def get_job(job_id: str) -> dict[str, Any]:
     """Get details for a specific job."""
     from proxym.tools.executor import ToolExecutor
+
     job = ToolExecutor.get().get_job(job_id)
     if not job:
         raise HTTPException(404, f"Job '{job_id}' not found")
@@ -50,6 +55,7 @@ async def get_job(job_id: str) -> dict[str, Any]:
 async def cancel_job(job_id: str) -> dict[str, Any]:
     """Cancel a queued job."""
     from proxym.tools.executor import ToolExecutor
+
     if ToolExecutor.get().cancel_job(job_id):
         return {"ok": True, "job_id": job_id}
     raise HTTPException(400, "Job not found or not in queued state")
@@ -59,6 +65,7 @@ async def cancel_job(job_id: str) -> dict[str, Any]:
 async def retry_job(job_id: str) -> dict[str, Any]:
     """Retry a failed job — re-enqueue with same parameters."""
     from proxym.tools.executor import JobStatus, ToolExecutor
+
     executor = ToolExecutor.get()
     old_job = executor.get_job(job_id)
     if not old_job:
@@ -72,7 +79,14 @@ async def retry_job(job_id: str) -> dict[str, Any]:
         raise HTTPException(404, f"Tool '{old_job.tool_name}' no longer registered")
 
     await executor.start()
-    new_job = executor.enqueue(ticket, tool, old_job.project_dir, old_job.mode, old_job.model, environment=old_job.environment)
+    new_job = executor.enqueue(
+        ticket,
+        tool,
+        old_job.project_dir,
+        old_job.mode,
+        old_job.model,
+        environment=old_job.environment,
+    )
     return {"ok": True, "old_job_id": job_id, "new_job": new_job.summary()}
 
 
@@ -80,6 +94,7 @@ async def retry_job(job_id: str) -> dict[str, Any]:
 async def repair_job(job_id: str) -> dict[str, Any]:
     """Run auto-diagnosis on a failed job and suggest/apply fixes."""
     from proxym.tools.executor import JobStatus, ToolExecutor
+
     executor = ToolExecutor.get()
     job = executor.get_job(job_id)
     if not job:
@@ -90,6 +105,7 @@ async def repair_job(job_id: str) -> dict[str, Any]:
     quick_fixes = _suggest_quick_fixes(job)
     try:
         from proxym.observability.repair_agent import RepairAgent
+
         agent = RepairAgent(mode="suggest")
         diagnosis = await agent.diagnose_and_repair(
             error_text=job.error,
@@ -116,65 +132,81 @@ def _suggest_quick_fixes(job) -> list[dict[str, str]]:
         if tool == "aider":
             fixes.append(_aider_install_fix())
         elif tool == "vscode":
-            fixes.append({
-                "action": "start_container",
-                "label": "Start VS Code container",
-                "command": "docker compose --profile vscode up -d",
-                "description": "Start VS Code Web via Docker Compose",
-            })
+            fixes.append(
+                {
+                    "action": "start_container",
+                    "label": "Start VS Code container",
+                    "command": "docker compose --profile vscode up -d",
+                    "description": "Start VS Code Web via Docker Compose",
+                }
+            )
         elif tool in ("windsurf", "cursor"):
-            fixes.append({
-                "action": "info",
-                "label": f"Install {tool}",
-                "command": f"# {tool} is a desktop IDE — install from https://{tool}.com",
-                "description": f"{tool} is not available as CLI inside containers. Use from host machine.",
-            })
+            fixes.append(
+                {
+                    "action": "info",
+                    "label": f"Install {tool}",
+                    "command": f"# {tool} is a desktop IDE — install from https://{tool}.com",
+                    "description": f"{tool} is not available as CLI inside containers. Use from host machine.",
+                }
+            )
         elif tool == "claude-code":
-            fixes.append({
-                "action": "install",
-                "label": "Install Claude Code",
-                "command": "npm install -g @anthropic-ai/claude-code",
-                "description": "Install Claude Code CLI via npm",
-            })
+            fixes.append(
+                {
+                    "action": "install",
+                    "label": "Install Claude Code",
+                    "command": "npm install -g @anthropic-ai/claude-code",
+                    "description": "Install Claude Code CLI via npm",
+                }
+            )
         else:
-            fixes.append({
-                "action": "info",
-                "label": f"Install {tool}",
-                "command": f"# Install {tool} binary and ensure it's on PATH",
-                "description": f"Binary for {tool} not found in container",
-            })
+            fixes.append(
+                {
+                    "action": "info",
+                    "label": f"Install {tool}",
+                    "command": f"# Install {tool} binary and ensure it's on PATH",
+                    "description": f"Binary for {tool} not found in container",
+                }
+            )
 
     if "docker" in error:
-        fixes.append({
-            "action": "info",
-            "label": "Docker not available",
-            "command": "# Docker socket not mounted in container. Run from host.",
-            "description": "This tool requires Docker, which is not available inside the proxym container.",
-        })
+        fixes.append(
+            {
+                "action": "info",
+                "label": "Docker not available",
+                "command": "# Docker socket not mounted in container. Run from host.",
+                "description": "This tool requires Docker, which is not available inside the proxym container.",
+            }
+        )
 
     if "timeout" in error:
-        fixes.append({
-            "action": "retry",
-            "label": "Retry with longer timeout",
-            "command": "",
-            "description": "The tool timed out. Try dispatching again — the service may have been starting up.",
-        })
+        fixes.append(
+            {
+                "action": "retry",
+                "label": "Retry with longer timeout",
+                "command": "",
+                "description": "The tool timed out. Try dispatching again — the service may have been starting up.",
+            }
+        )
 
     if "queue full" in error:
-        fixes.append({
-            "action": "retry",
-            "label": "Retry later",
-            "command": "",
-            "description": "Job queue was full. Wait for current jobs to finish and retry.",
-        })
+        fixes.append(
+            {
+                "action": "retry",
+                "label": "Retry later",
+                "command": "",
+                "description": "Job queue was full. Wait for current jobs to finish and retry.",
+            }
+        )
 
     if not fixes:
-        fixes.append({
-            "action": "diagnose",
-            "label": "Run LLM diagnosis",
-            "command": "",
-            "description": "No known quick fix. Click to run AI-powered diagnosis.",
-        })
+        fixes.append(
+            {
+                "action": "diagnose",
+                "label": "Run LLM diagnosis",
+                "command": "",
+                "description": "No known quick fix. Click to run AI-powered diagnosis.",
+            }
+        )
 
     return fixes
 
@@ -192,11 +224,17 @@ def _finalize_repair_diagnosis(
 
     if not normalized.get("diagnosis") and not normalized.get("suggestion"):
         if quick_fixes:
-            normalized["diagnosis"] = f"Detected a likely environment issue from the job error: {job.error}"
-            normalized["suggestion"] = quick_fixes[0].get("description", quick_fixes[0].get("label", ""))
+            normalized["diagnosis"] = (
+                f"Detected a likely environment issue from the job error: {job.error}"
+            )
+            normalized["suggestion"] = quick_fixes[0].get(
+                "description", quick_fixes[0].get("label", "")
+            )
         else:
             normalized["diagnosis"] = f"No known fix found for job error: {job.error}"
-            normalized["suggestion"] = "Run a manual diagnosis or retry the job after checking the environment."
+            normalized["suggestion"] = (
+                "Run a manual diagnosis or retry the job after checking the environment."
+            )
 
     normalized["quick_fixes"] = quick_fixes
     normalized["job_id"] = job_id

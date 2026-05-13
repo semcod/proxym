@@ -76,7 +76,7 @@ class DeltaPayload:
     files_removed: int
     files_total: int
     diff_text: str
-    full_context: str   # fallback: full context if delta too large
+    full_context: str  # fallback: full context if delta too large
     token_estimate: int
     is_full_refresh: bool = False
     timestamp: float = field(default_factory=time.time)
@@ -95,8 +95,8 @@ class DeltaPayload:
             f'files_added="{self.files_added}" '
             f'files_removed="{self.files_removed}" '
             f'files_total="{self.files_total}">\n'
-            f'{self.diff_text}\n'
-            f'</context_delta>'
+            f"{self.diff_text}\n"
+            f"</context_delta>"
         )
 
 
@@ -128,9 +128,24 @@ class DeltaBuffer:
         self.max_context_tokens = max_context_tokens
         self.delta_threshold = delta_threshold
         self.extensions = extensions or {
-            ".py", ".ts", ".js", ".tsx", ".jsx", ".rs", ".go",
-            ".java", ".yaml", ".yml", ".json", ".md", ".toml",
-            ".sql", ".sh", ".css", ".html", ".xml",
+            ".py",
+            ".ts",
+            ".js",
+            ".tsx",
+            ".jsx",
+            ".rs",
+            ".go",
+            ".java",
+            ".yaml",
+            ".yml",
+            ".json",
+            ".md",
+            ".toml",
+            ".sql",
+            ".sh",
+            ".css",
+            ".html",
+            ".xml",
         }
         self._snapshots: dict[str, FileSnapshot] = {}
         self._version: int = 0
@@ -149,7 +164,10 @@ class DeltaBuffer:
                 continue
             # Skip hidden dirs and common noise
             parts = path.relative_to(self.watch_dir).parts
-            if any(p.startswith(".") or p in ("node_modules", "__pycache__", ".git", "venv") for p in parts):
+            if any(
+                p.startswith(".") or p in ("node_modules", "__pycache__", ".git", "venv")
+                for p in parts
+            ):
                 continue
 
             snap = FileSnapshot.from_path(path)
@@ -179,8 +197,7 @@ class DeltaBuffer:
             return self._make_full_payload(current, len(modified), len(added), len(removed))
 
         # Build compact diff
-        diff_output = self._build_diff_text(added, removed, modified,
-                                            self._snapshots, current)
+        diff_output = self._build_diff_text(added, removed, modified, self._snapshots, current)
 
         # Token overflow → fall back to full refresh
         diff_tokens = self._estimate_tokens(diff_output)
@@ -274,11 +291,15 @@ class DeltaBuffer:
         for path in modified:
             prev_lines = previous[path].content.splitlines(keepends=True)
             curr_lines = current[path].content.splitlines(keepends=True)
-            diff = list(unified_diff(
-                prev_lines, curr_lines,
-                fromfile=f"a/{path}", tofile=f"b/{path}",
-                n=3,
-            ))
+            diff = list(
+                unified_diff(
+                    prev_lines,
+                    curr_lines,
+                    fromfile=f"a/{path}",
+                    tofile=f"b/{path}",
+                    n=3,
+                )
+            )
             if diff:
                 diff_text = "".join(diff)
                 if len(diff_text) > 5000:

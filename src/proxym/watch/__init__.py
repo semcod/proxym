@@ -11,14 +11,14 @@ Or programmatically:
 
 from __future__ import annotations
 
-import asyncio
 import argparse
+import asyncio
 import sys
 import time
 
 import httpx
 import structlog
-from watchfiles import awatch, Change
+from watchfiles import Change, awatch
 
 from proxym.cache import DeltaBuffer
 from proxym.config import get_settings
@@ -38,7 +38,7 @@ class DeltaWatchClient:
         max_context_tokens: int = None,
     ):
         settings = get_settings()
-        
+
         self.watch_dir = watch_dir or settings.watch_dir
         self.proxy_url = (proxy_url or settings.default_proxy_url).rstrip("/")
         self.api_key = api_key or settings.default_api_key
@@ -101,11 +101,15 @@ class DeltaWatchClient:
             relevant = False
             for change_type, path in changes:
                 from pathlib import Path
+
                 p = Path(path)
                 if p.suffix in self.buffer.extensions:
                     relevant = True
-                    change_name = {Change.added: "added", Change.modified: "modified",
-                                   Change.deleted: "deleted"}.get(change_type, "unknown")
+                    change_name = {
+                        Change.added: "added",
+                        Change.modified: "modified",
+                        Change.deleted: "deleted",
+                    }.get(change_type, "unknown")
                     logger.debug("file_changed", path=str(p.name), type=change_name)
 
             if relevant:
@@ -118,13 +122,15 @@ class DeltaWatchClient:
 def cli():
     """CLI entry point for proxym-client."""
     settings = get_settings()
-    
+
     parser = argparse.ArgumentParser(description="Watch code2llm output and push deltas")
     parser.add_argument("--watch", "-w", default=settings.watch_dir, help="Directory to watch")
     parser.add_argument("--proxy", "-p", default=settings.default_proxy_url, help="Proxy URL")
     parser.add_argument("--key", "-k", default=settings.default_api_key, help="API key")
     parser.add_argument("--debounce", type=int, default=1000, help="Debounce ms")
-    parser.add_argument("--max-tokens", type=int, default=settings.max_context_tokens, help="Max context tokens")
+    parser.add_argument(
+        "--max-tokens", type=int, default=settings.max_context_tokens, help="Max context tokens"
+    )
     args = parser.parse_args()
 
     client = DeltaWatchClient(

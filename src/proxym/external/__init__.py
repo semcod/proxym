@@ -1,19 +1,20 @@
 """External integrations module for GitHub, GitLab, and Jira."""
+
 from __future__ import annotations
 
 from proxym.external.config import (
-    get_config_manager,
-    ProviderConfig,
     ExternalConfigManager,
+    ProviderConfig,
+    get_config_manager,
 )
 from proxym.external.providers import (
-    get_provider,
     BaseExternalProvider,
+    ExternalIssue,
+    ExternalProject,
     GitHubProvider,
     GitLabProvider,
     JiraProvider,
-    ExternalProject,
-    ExternalIssue,
+    get_provider,
 )
 
 __all__ = [

@@ -1,7 +1,7 @@
 """Tests for RepairAgent — context building, circuit breaker, budget, blacklist."""
 
 import time
-from unittest.mock import patch, AsyncMock, MagicMock
+from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 
@@ -25,6 +25,7 @@ def sample_event():
 
 
 # ── Context building ──────────────────────────────────────
+
 
 class TestBuildContext:
     def test_context_from_event(self, agent, sample_event):
@@ -77,14 +78,19 @@ class TestBuildPrompt:
 
 # ── Circuit breaker ───────────────────────────────────────
 
+
 class TestCircuitBreaker:
     @pytest.mark.asyncio
     async def test_blocks_after_3_attempts(self, agent, sample_event):
         # Mock _call_llm to return empty result
         agent._call_llm = AsyncMock(return_value={"diagnosis": "test", "suggestion": ""})
 
-        with patch.object(agent, '_call_llm', new_callable=AsyncMock,
-                          return_value={"diagnosis": "x", "suggestion": "y"}):
+        with patch.object(
+            agent,
+            "_call_llm",
+            new_callable=AsyncMock,
+            return_value={"diagnosis": "x", "suggestion": "y"},
+        ):
             with patch("proxym.config.get_settings") as mock_settings:
                 s = MagicMock()
                 s.repair_model = "test-model"
@@ -103,6 +109,7 @@ class TestCircuitBreaker:
 
 
 # ── Budget guard ──────────────────────────────────────────
+
 
 class TestBudgetGuard:
     @pytest.mark.asyncio
@@ -129,6 +136,7 @@ class TestBudgetGuard:
 
 # ── Blacklist ─────────────────────────────────────────────
 
+
 class TestBlacklist:
     def test_config_py_is_blacklisted(self):
         assert "src/proxym/config.py" in RepairAgent.BLACKLISTED_FILES
@@ -142,14 +150,19 @@ class TestBlacklist:
 
 # ── History ───────────────────────────────────────────────
 
+
 class TestHistory:
     def test_empty_history(self, agent):
         assert agent.get_history() == []
 
     @pytest.mark.asyncio
     async def test_history_populated_after_diagnosis(self, agent, sample_event):
-        with patch.object(agent, '_call_llm', new_callable=AsyncMock,
-                          return_value={"diagnosis": "test bug", "suggestion": "fix it"}):
+        with patch.object(
+            agent,
+            "_call_llm",
+            new_callable=AsyncMock,
+            return_value={"diagnosis": "test bug", "suggestion": "fix it"},
+        ):
             with patch("proxym.config.get_settings") as mock_settings:
                 s = MagicMock()
                 s.repair_model = "test"
@@ -165,6 +178,7 @@ class TestHistory:
 
 
 # ── No API key ────────────────────────────────────────────
+
 
 class TestNoApiKey:
     @pytest.mark.asyncio

@@ -6,13 +6,14 @@ Supports multiple schema generation methods:
 3. From API endpoint (when server is running)
 4. Shell-based generation (subprocess proxym --help)
 """
+
 from __future__ import annotations
 
 import json
 import re
 import subprocess
 import time
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
 
@@ -25,12 +26,13 @@ SCHEMA_CACHE_PATH = Path.home() / ".config" / "proxym" / "cli_schema.json"
 @dataclass
 class CLICommand:
     """Represents a CLI command."""
+
     name: str
     description: str
     arguments: list[dict[str, Any]]
     options: list[dict[str, Any]]
     is_group: bool = False
-    subcommands: list["CLICommand"] | None = None
+    subcommands: list[CLICommand] | None = None
 
 
 def extract_click_params(func) -> tuple[list[dict], list[dict]]:
@@ -38,20 +40,20 @@ def extract_click_params(func) -> tuple[list[dict], list[dict]]:
     args = []
     opts = []
 
-    if not hasattr(func, '__click_params__'):
+    if not hasattr(func, "__click_params__"):
         return args, opts
 
-    for param in getattr(func, '__click_params__', []):
+    for param in getattr(func, "__click_params__", []):
         param_info = {
             "name": param.name,
-            "type": str(param.type).replace('click.types.', ''),
+            "type": str(param.type).replace("click.types.", ""),
             "required": param.required,
-            "help": getattr(param, 'help', None),
+            "help": getattr(param, "help", None),
             "default": param.default,
-            "is_flag": getattr(param, 'is_flag', False),
+            "is_flag": getattr(param, "is_flag", False),
         }
 
-        if hasattr(param, 'opts') and param.opts:
+        if hasattr(param, "opts") and param.opts:
             opts.append(param_info)
         else:
             args.append(param_info)
@@ -63,33 +65,41 @@ def scan_command_group(group, parent_name: str = "") -> list[CLICommand]:
     """Recursively scan click command group and extract schema."""
     commands = []
 
-    for name, cmd in getattr(group, 'commands', {}).items():
+    for name, cmd in getattr(group, "commands", {}).items():
         full_name = f"{parent_name} {name}" if parent_name else name
 
-        if isinstance(cmd, type) and hasattr(cmd, 'commands'):
+        if isinstance(cmd, type) and hasattr(cmd, "commands"):
             # It's a command group
             subcommands = scan_command_group(cmd, full_name)
-            args, opts = extract_click_params(cmd.callback) if hasattr(cmd, 'callback') else ([], [])
+            args, opts = (
+                extract_click_params(cmd.callback) if hasattr(cmd, "callback") else ([], [])
+            )
 
-            commands.append(CLICommand(
-                name=full_name,
-                description=cmd.help or cmd.short_help or "",
-                arguments=args,
-                options=opts,
-                is_group=True,
-                subcommands=subcommands
-            ))
+            commands.append(
+                CLICommand(
+                    name=full_name,
+                    description=cmd.help or cmd.short_help or "",
+                    arguments=args,
+                    options=opts,
+                    is_group=True,
+                    subcommands=subcommands,
+                )
+            )
         else:
             # It's a command
-            args, opts = extract_click_params(cmd.callback) if hasattr(cmd, 'callback') else ([], [])
+            args, opts = (
+                extract_click_params(cmd.callback) if hasattr(cmd, "callback") else ([], [])
+            )
 
-            commands.append(CLICommand(
-                name=full_name,
-                description=cmd.help or cmd.short_help or "",
-                arguments=args,
-                options=opts,
-                is_group=False
-            ))
+            commands.append(
+                CLICommand(
+                    name=full_name,
+                    description=cmd.help or cmd.short_help or "",
+                    arguments=args,
+                    options=opts,
+                    is_group=False,
+                )
+            )
 
     return commands
 
@@ -119,11 +129,13 @@ def generate_usage_patterns(commands: list[CLICommand]) -> list[dict[str, str]]:
                 if sub.options:
                     pattern += " " + " ".join([f"[{o['name']}]" for o in sub.options])
 
-                patterns.append({
-                    "pattern": pattern,
-                    "description": sub.description,
-                    "example": generate_example(sub)
-                })
+                patterns.append(
+                    {
+                        "pattern": pattern,
+                        "description": sub.description,
+                        "example": generate_example(sub),
+                    }
+                )
         elif not cmd.is_group:
             pattern = f"proxym {cmd.name}"
             if cmd.arguments:
@@ -131,11 +143,13 @@ def generate_usage_patterns(commands: list[CLICommand]) -> list[dict[str, str]]:
             if cmd.options:
                 pattern += " " + " ".join([f"[{o['name']}]" for o in cmd.options])
 
-            patterns.append({
-                "pattern": pattern,
-                "description": cmd.description,
-                "example": generate_example(cmd)
-            })
+            patterns.append(
+                {
+                    "pattern": pattern,
+                    "description": cmd.description,
+                    "example": generate_example(cmd),
+                }
+            )
 
     return patterns
 
@@ -145,15 +159,15 @@ def generate_example(cmd: CLICommand) -> str:
     example = f"proxym {cmd.name}"
 
     for arg in cmd.arguments:
-        if arg['name'] in ['project', 'ticket', 'vm', 'tool']:
+        if arg["name"] in ["project", "ticket", "vm", "tool"]:
             example += f" <{arg['name']}_id>"
-        elif arg['type'] == 'STRING':
+        elif arg["type"] == "STRING":
             example += ' "text"'
         else:
             example += f" {arg['name']}"
 
     for opt in cmd.options[:2]:  # Show first 2 options
-        if opt['is_flag']:
+        if opt["is_flag"]:
             example += f" --{opt['name']}"
 
     return example
@@ -162,29 +176,24 @@ def generate_example(cmd: CLICommand) -> str:
 def _get_schema_via_shell() -> dict[str, Any] | None:
     """Generate schema by running 'proxym --help' and parsing output."""
     try:
-        result = subprocess.run(
-            ["proxym", "--help"],
-            capture_output=True,
-            text=True,
-            timeout=5
-        )
+        result = subprocess.run(["proxym", "--help"], capture_output=True, text=True, timeout=5)
         if result.returncode != 0:
             return None
 
-        lines = result.stdout.split('\n')
+        lines = result.stdout.split("\n")
         commands = []
         usage_patterns = []
 
         # Parse help output for commands
-        cmd_pattern = re.compile(r'^\s+([a-z-]+)\s+(.+)$')
+        cmd_pattern = re.compile(r"^\s+([a-z-]+)\s+(.+)$")
         in_commands = False
 
         for line in lines:
-            if 'Commands:' in line:
+            if "Commands:" in line:
                 in_commands = True
                 continue
             if in_commands:
-                if line.strip() == '' or line.startswith('  --'):
+                if line.strip() == "" or line.startswith("  --"):
                     in_commands = False
                     continue
                 match = cmd_pattern.match(line)
@@ -192,26 +201,30 @@ def _get_schema_via_shell() -> dict[str, Any] | None:
                     cmd_name, desc = match.groups()
                     cmd_name = cmd_name.strip()
                     desc = desc.strip()
-                    commands.append({
-                        "name": cmd_name,
-                        "description": desc,
-                        "arguments": [],
-                        "options": [],
-                        "is_group": False,
-                        "subcommands": None
-                    })
-                    usage_patterns.append({
-                        "pattern": f"proxym {cmd_name}",
-                        "description": desc,
-                        "example": f"proxym {cmd_name}"
-                    })
+                    commands.append(
+                        {
+                            "name": cmd_name,
+                            "description": desc,
+                            "arguments": [],
+                            "options": [],
+                            "is_group": False,
+                            "subcommands": None,
+                        }
+                    )
+                    usage_patterns.append(
+                        {
+                            "pattern": f"proxym {cmd_name}",
+                            "description": desc,
+                            "example": f"proxym {cmd_name}",
+                        }
+                    )
 
         return {
             "schema_version": "1.0",
             "cli_name": "proxym",
             "commands": commands,
             "usage_patterns": usage_patterns,
-            "_source": "shell"
+            "_source": "shell",
         }
     except Exception:
         return None
@@ -250,18 +263,17 @@ def _save_cached_schema(schema: dict[str, Any]) -> None:
     """Save schema to cache file."""
     try:
         SCHEMA_CACHE_PATH.parent.mkdir(parents=True, exist_ok=True)
-        with open(SCHEMA_CACHE_PATH, 'w') as f:
+        with open(SCHEMA_CACHE_PATH, "w") as f:
             json.dump(schema, f, indent=2, ensure_ascii=False)
     except Exception:
         pass
 
 
 def generate_schema_multi_method(
-    proxy_url: str = "http://localhost:8080",
-    prefer_cache: bool = True
+    proxy_url: str = "http://localhost:8080", prefer_cache: bool = True
 ) -> dict[str, Any]:
     """Generate CLI schema using multiple methods, falling back as needed.
-    
+
     Priority:
     1. Cache (if fresh and prefer_cache=True)
     2. API endpoint (if server running)
@@ -284,6 +296,7 @@ def generate_schema_multi_method(
     # Try dynamic from code
     try:
         from proxym.ctl import cli
+
         schema = generate_cli_schema(cli)
         schema["_source"] = "dynamic"
         _save_cached_schema(schema)
@@ -308,25 +321,61 @@ def _get_minimal_fallback_schema() -> dict[str, Any]:
         "cli_name": "proxym",
         "commands": [],
         "usage_patterns": [
-            {"pattern": "proxym status", "description": "Check server status", "example": "proxym status"},
-            {"pattern": "proxym ticket list", "description": "List all tickets", "example": "proxym ticket list"},
-            {"pattern": "proxym ticket add <description> -p <project> -t <tool>", "description": "Create ticket", "example": "proxym ticket add 'fix bug' -p myproject -t aider"},
-            {"pattern": "proxym project list", "description": "List projects", "example": "proxym project list"},
-            {"pattern": "proxym project add <path> --name <name>", "description": "Register project", "example": "proxym project add /path/to/project --name myproject"},
-            {"pattern": "proxym board", "description": "Show kanban board", "example": "proxym board"},
+            {
+                "pattern": "proxym status",
+                "description": "Check server status",
+                "example": "proxym status",
+            },
+            {
+                "pattern": "proxym ticket list",
+                "description": "List all tickets",
+                "example": "proxym ticket list",
+            },
+            {
+                "pattern": "proxym ticket add <description> -p <project> -t <tool>",
+                "description": "Create ticket",
+                "example": "proxym ticket add 'fix bug' -p myproject -t aider",
+            },
+            {
+                "pattern": "proxym project list",
+                "description": "List projects",
+                "example": "proxym project list",
+            },
+            {
+                "pattern": "proxym project add <path> --name <name>",
+                "description": "Register project",
+                "example": "proxym project add /path/to/project --name myproject",
+            },
+            {
+                "pattern": "proxym board",
+                "description": "Show kanban board",
+                "example": "proxym board",
+            },
             {"pattern": "proxym vm list", "description": "List VMs", "example": "proxym vm list"},
-            {"pattern": "proxym sprint list", "description": "List sprints", "example": "proxym sprint list"},
-            {"pattern": "proxym dispatch <ticket_id>", "description": "Dispatch ticket", "example": "proxym dispatch TKT-123"},
-            {"pattern": "proxym analyze <ticket_id>", "description": "Analyze ticket", "example": "proxym analyze TKT-123"},
+            {
+                "pattern": "proxym sprint list",
+                "description": "List sprints",
+                "example": "proxym sprint list",
+            },
+            {
+                "pattern": "proxym dispatch <ticket_id>",
+                "description": "Dispatch ticket",
+                "example": "proxym dispatch TKT-123",
+            },
+            {
+                "pattern": "proxym analyze <ticket_id>",
+                "description": "Analyze ticket",
+                "example": "proxym analyze TKT-123",
+            },
             {"pattern": "proxym q", "description": "Show job queue", "example": "proxym q"},
         ],
-        "_source": "fallback"
+        "_source": "fallback",
     }
 
 
 def save_schema_to_file(schema: dict[str, Any], path: Path) -> None:
     """Save CLI schema to JSON file."""
-    with open(path, 'w') as f:
+    with open(path, "w") as f:
         json.dump(schema, f, indent=2, ensure_ascii=False)
 
 
@@ -363,19 +412,15 @@ def format_schema_for_llm(schema: dict[str, Any]) -> str:
         f"<!-- source: {schema.get('_source', 'unknown')} -->",
         "",
         "Available commands:",
-        ""
+        "",
     ]
 
-    for cmd_data in schema.get('commands', []):
+    for cmd_data in schema.get("commands", []):
         _format_command(lines, cmd_data, 0)
 
-    lines.extend([
-        "",
-        "## Common Usage Patterns",
-        ""
-    ])
+    lines.extend(["", "## Common Usage Patterns", ""])
 
-    for pattern in schema.get('usage_patterns', [])[:20]:  # Limit to 20 patterns
+    for pattern in schema.get("usage_patterns", [])[:20]:  # Limit to 20 patterns
         lines.append(f"- `{pattern['pattern']}`")
         lines.append(f"  Example: {pattern['example']}")
         lines.append(f"  {pattern['description']}")
@@ -387,24 +432,24 @@ def format_schema_for_llm(schema: dict[str, Any]) -> str:
 def _format_command(lines: list, cmd_data: dict, indent: int) -> None:
     """Helper to format command data."""
     prefix = "  " * indent
-    name = cmd_data.get('name', '')
-    desc = cmd_data.get('description', '').split('\n')[0]  # First line only
+    name = cmd_data.get("name", "")
+    desc = cmd_data.get("description", "").split("\n")[0]  # First line only
 
-    if cmd_data.get('is_group'):
+    if cmd_data.get("is_group"):
         lines.append(f"{prefix}## {name} group")
         lines.append(f"{prefix}  {desc}")
-        for sub in cmd_data.get('subcommands', []):
+        for sub in cmd_data.get("subcommands", []):
             _format_command(lines, sub, indent + 1)
     else:
         lines.append(f"{prefix}- `{name}`: {desc}")
 
-        args = cmd_data.get('arguments', [])
+        args = cmd_data.get("arguments", [])
         if args:
             lines.append(f"{prefix}  Arguments: {', '.join([a['name'] for a in args])}")
 
-        opts = cmd_data.get('options', [])
+        opts = cmd_data.get("options", [])
         if opts:
-            opt_names = [o['name'] for o in opts if not o.get('is_flag', False)][:3]
+            opt_names = [o["name"] for o in opts if not o.get("is_flag", False)][:3]
             if opt_names:
                 lines.append(f"{prefix}  Options: {', '.join([f'--{o}' for o in opt_names])}")
 
@@ -414,12 +459,10 @@ _cli_schema_cache: dict[str, Any] | None = None
 
 
 def get_cli_schema(
-    force_refresh: bool = False,
-    proxy_url: str = "http://localhost:8080",
-    prefer_cache: bool = True
+    force_refresh: bool = False, proxy_url: str = "http://localhost:8080", prefer_cache: bool = True
 ) -> dict[str, Any]:
     """Get CLI schema using multiple generation methods with caching.
-    
+
     Args:
         force_refresh: Ignore cache and regenerate
         proxy_url: URL for API-based schema generation
@@ -438,11 +481,11 @@ def get_cli_schema(
 def refresh_cli_schema(proxy_url: str = "http://localhost:8080") -> dict[str, Any]:
     """Force refresh the CLI schema cache."""
     global _cli_schema_cache
-    
+
     # Clear cache file
     if SCHEMA_CACHE_PATH.exists():
         SCHEMA_CACHE_PATH.unlink()
-    
+
     _cli_schema_cache = None
     return get_cli_schema(force_refresh=True, proxy_url=proxy_url)
 
@@ -452,7 +495,7 @@ def get_cli_schema_text() -> str:
     try:
         schema = get_cli_schema()
         return format_schema_for_llm(schema)
-    except Exception as exc:
+    except Exception:
         # Fallback to hardcoded schema
         return """# Proxym CLI Schema (Fallback)
 

@@ -76,7 +76,9 @@ class TTSEngine:
         )
 
     def _speak_piper(self, text: str) -> None:
-        model = f"{self.language}_PL-darkman-medium" if self.language == "pl" else "en_US-lessac-medium"
+        model = (
+            f"{self.language}_PL-darkman-medium" if self.language == "pl" else "en_US-lessac-medium"
+        )
         subprocess.run(
             ["piper", "--model", model, "--output-raw"],
             input=text.encode(),

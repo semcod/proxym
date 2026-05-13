@@ -1,7 +1,7 @@
 """Aider installation fix utilities."""
 
-import sys
 import shutil
+import sys
 
 
 def _aider_install_fix() -> dict[str, str]:

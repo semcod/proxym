@@ -5,12 +5,12 @@ from __future__ import annotations
 import pytest
 
 from proxym.context._context import ProjectContext
+from proxym.mcp.client import MCPClient, MCPToolResult
 from proxym.mcp.registry import MCPRegistry, MCPServerSpec, MCPTransport
 from proxym.mcp.router import MCPRouter
-from proxym.mcp.client import MCPClient, MCPToolResult
-
 
 # ── MCPServerSpec ─────────────────────────────────────────────
+
 
 class TestMCPServerSpec:
     def test_defaults(self):
@@ -36,6 +36,7 @@ class TestMCPServerSpec:
 
 
 # ── MCPRegistry ──────────────────────────────────────────────
+
 
 class TestMCPRegistry:
     def test_register_and_get(self):
@@ -94,8 +95,18 @@ class TestMCPRegistry:
     def test_load_from_config(self):
         reg = MCPRegistry()
         config = [
-            {"name": "github", "url": "http://localhost:3001", "tools": ["search"], "transport": "http"},
-            {"name": "fs", "url": "http://localhost:3002", "tools": ["read", "write"], "priority": 5},
+            {
+                "name": "github",
+                "url": "http://localhost:3001",
+                "tools": ["search"],
+                "transport": "http",
+            },
+            {
+                "name": "fs",
+                "url": "http://localhost:3002",
+                "tools": ["read", "write"],
+                "priority": 5,
+            },
         ]
         reg.load_from_config(config)
         assert reg.get("github") is not None
@@ -112,6 +123,7 @@ class TestMCPRegistry:
 
 
 # ── MCPRouter ────────────────────────────────────────────────
+
 
 class TestMCPRouter:
     def _make_registry(self) -> MCPRegistry:
@@ -168,6 +180,7 @@ class TestMCPRouter:
 
 # ── MCPClient ────────────────────────────────────────────────
 
+
 class TestMCPClient:
     def test_parse_response_dict_content(self):
         data = {
@@ -208,7 +221,8 @@ class TestMCPClient:
     async def test_connection_failure(self):
         client = MCPClient(timeout=1.0, max_retries=0)
         server = MCPServerSpec(
-            name="dead", url="http://127.0.0.1:19999",
+            name="dead",
+            url="http://127.0.0.1:19999",
             transport=MCPTransport.HTTP,
         )
         result = await client.invoke_tool(server, "test")

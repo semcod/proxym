@@ -1,0 +1,82 @@
+name: proxym-vps
+description: "Deploy proxym AI proxy to VPS — Podman Quadlet (rootless systemd)"
+
+# ── Source: obecny stan lokalny (Docker Compose dev) ─────────────────────────
+source:
+  strategy: docker_full
+  host: local
+  app: proxym
+  version: "0.1.123"
+  compose_files:
+    - docker-compose.yml
+
+# ── Target: produkcja VPS (Podman Quadlet rootless) ──────────────────────────
+target:
+  strategy: podman_quadlet
+  host: local          # zmień na "user@VPS_IP"
+  app: proxym
+  version: "0.1.123"
+  remote_dir: "~/.config/proxym"
+  domain: proxym.semcod.com
+  verify_url: http://localhost:4000/health
+  verify_version: "0.1"
+
+# ── Kroki dodatkowe ───────────────────────────────────────────────────────────
+extra_steps:
+  - id: build_proxym_image
+    action: ssh_cmd
+    description: "Build proxym image from source"
+    command: "cd ~/proxym && podman build -t localhost/proxym:latest ."
+    risk: low
+
+  - id: install_quadlet_files
+    action: ssh_cmd
+    description: "Install Quadlet unit files to ~/.config/containers/systemd/"
+    command: >
+      mkdir -p ~/.config/containers/systemd
+      && cp ~/proxym/quadlet/*.container
+             ~/proxym/quadlet/*.network
+             ~/.config/containers/systemd/
+    risk: low
+    rollback_command: "systemctl --user stop proxym redis || true"
+
+  - id: copy_env
+    action: scp
+    description: "Copy .env to ~/.config/proxym/.env"
+    src: ".env"
+    dst: "~/.config/proxym/.env"
+    risk: medium
+
+  - id: systemd_user_daemon_reload
+    action: ssh_cmd
+    description: "Reload systemd user session for Quadlet"
+    command: "systemctl --user daemon-reload"
+    risk: low
+    insert_before: http_health_check
+
+  - id: start_proxym_network
+    action: ssh_cmd
+    description: "Start proxym network"
+    command: "systemctl --user start proxym-network.service"
+    risk: low
+    insert_before: http_health_check
+
+  - id: start_redis
+    action: ssh_cmd
+    description: "Start Redis service"
+    command: "systemctl --user start redis.service"
+    risk: low
+    insert_before: http_health_check
+
+  - id: start_proxym
+    action: ssh_cmd
+    description: "Start proxym AI proxy"
+    command: "systemctl --user start proxym.service"
+    risk: low
+    insert_before: http_health_check
+
+notes:
+  - "Przed uruchomieniem: ustaw host na 'user@VPS_IP' (source.host i target.host)"
+  - "Rootless Podman — nie wymaga sudo. Upewnij się że 'loginctl enable-linger $USER' jest aktywne"
+  - "Repo musi być sklonowane na VPS: git clone ... ~/proxym"
+  - "Klucze API (ANTHROPIC_API_KEY, OPENROUTER_API_KEY itp.) muszą być w .env przed deplojem"

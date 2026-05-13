@@ -8,9 +8,10 @@ These tests verify:
   - JSX files are loadable and contain expected functions
 """
 
-import pytest
 import asyncio
 from unittest.mock import patch
+
+import pytest
 from fastapi.testclient import TestClient
 from playwright.async_api import async_playwright
 
@@ -21,6 +22,7 @@ from proxym.main import app
 def _get_master_key() -> str:
     """Extract the actual master_key from current settings."""
     from proxym.config import get_settings
+
     return get_settings().master_key
 
 
@@ -31,19 +33,24 @@ def _auth_headers() -> dict:
 @pytest.fixture(autouse=True)
 def _clear_settings_cache():
     """Clear settings cache before each test and set up mock providers."""
-    import proxym.config
     import os
+
+    import proxym.config
 
     # Clear settings cache
     proxym.config._settings = None
 
     # Set mock provider keys for testing
-    with patch.dict(os.environ, {
-        "OPENROUTER_API_KEY": "sk-or-test",
-        "OPENAI_API_KEY": "sk-openai-test",
-        "ANTHROPIC_API_KEY": "sk-ant-test",
-        "AI_PROXY_MASTER_KEY": "sk-test-dashboard-integration",
-    }, clear=False):
+    with patch.dict(
+        os.environ,
+        {
+            "OPENROUTER_API_KEY": "sk-or-test",
+            "OPENAI_API_KEY": "sk-openai-test",
+            "ANTHROPIC_API_KEY": "sk-ant-test",
+            "AI_PROXY_MASTER_KEY": "sk-test-dashboard-integration",
+        },
+        clear=False,
+    ):
         yield
 
     # Cleanup
@@ -87,28 +94,28 @@ def test_client():
 @pytest.fixture
 async def server(test_client):
     """Start the test server."""
-    import threading
-    import uvicorn
     import socket
-    import time
-    
+    import threading
+
+    import uvicorn
+
     # Find a free port
     sock = socket.socket()
     sock.bind(("", 0))
     port = sock.getsockname()[1]
     sock.close()
-    
+
     server_url = f"http://localhost:{port}"
-    
+
     def run_server():
         uvicorn.run(app, host="localhost", port=port, log_level="error")
-    
+
     thread = threading.Thread(target=run_server, daemon=True)
     thread.start()
-    
+
     # Wait for server to be ready
     await asyncio.sleep(2)
-    
+
     yield server_url
 
 
@@ -251,34 +258,35 @@ class TestDashboardIntegration:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Test health check
         await page.click("#health-btn")
         await page.wait_for_timeout(1000)
         health_result = await page.locator("#health-result").inner_text()
         assert "OK" in health_result or "Error" in health_result  # Allow for routing issues
-        
+
         # Test models loading
         await page.click("#models-btn")
         await page.wait_for_timeout(1000)
         models_result = await page.locator("#models-result").inner_text()
         assert "Found" in models_result or "Error" in models_result
-        
+
         # Test budget loading
         await page.click("#budget-btn")
         await page.wait_for_timeout(1000)
         budget_result = await page.locator("#budget-result").inner_text()
         assert "Daily:" in budget_result or "Error" in budget_result
-        
+
         # Test account creation
         await page.fill("#account-name", "Integration Test Account")
         await page.fill("#api-key", "sk-integration-test-123")
@@ -350,16 +358,17 @@ class TestDashboardIntegration:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Test invalid endpoint
         await page.click("#invalid-btn")
         await page.wait_for_timeout(1000)
@@ -427,22 +436,23 @@ class TestDashboardIntegration:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Test without auth
         await page.click("#no-auth-btn")
         await page.wait_for_timeout(1000)
         no_auth_result = await page.locator("#no-auth-result").inner_text()
         assert "Correctly rejected" in no_auth_result
-        
+
         # Test with invalid auth
         await page.click("#bad-auth-btn")
         await page.wait_for_timeout(1000)
@@ -556,62 +566,66 @@ class TestDashboardRealEndpoints:
 
     def test_dashboard_layout_no_duplicate_tabs(self, client):
         """/dashboard-layout.jsx should have unique tab IDs and unified tasks view.
-        
+
         This prevents recurrence of duplicate tabs (human, tickets) that were
         consolidated into the unified Tasks tab with agent filtering.
         """
         response = client.get("/dashboard-layout.jsx")
         assert response.status_code == 200
         content = response.text
-        
+
         # Extract MAIN_TABS array using regex
         import re
-        tabs_match = re.search(r'const MAIN_TABS = \[(.*?)\];', content, re.DOTALL)
+
+        tabs_match = re.search(r"const MAIN_TABS = \[(.*?)\];", content, re.DOTALL)
         assert tabs_match, "MAIN_TABS not found in layout.jsx"
         tabs_content = tabs_match.group(1)
-        
+
         # Extract all tab IDs
         tab_ids = re.findall(r'id:\s*"([^"]+)"', tabs_content)
-        
+
         # Check no duplicates
         assert len(tab_ids) == len(set(tab_ids)), f"Duplicate tab IDs found: {tab_ids}"
-        
+
         # Check unified tasks view: human and tickets should NOT be separate tabs
         # (they are accessed via filter in TasksPanel or old URLs redirect via alias)
         assert "human" not in tab_ids, "human tab should not exist (use Tasks with filter)"
         assert "tickets" not in tab_ids, "tickets tab should not exist (unified with Tasks)"
-        
+
         # system tab is allowed (separate panel, not a duplicate)
         assert "system" in tab_ids, "system tab should exist"
-        
+
         # tasks tab must exist
         assert "tasks" in tab_ids, "tasks tab must exist (unified view)"
 
     def test_dashboard_layout_tabs_match_valid_set(self, client):
         """MAIN_TABS IDs should match DASHBOARD_VALID_TABS in useDashboardData."""
         import re
-        
+
         # Get layout tabs
         layout_resp = client.get("/dashboard-layout.jsx")
         assert layout_resp.status_code == 200
         layout_content = layout_resp.text
-        tabs_match = re.search(r'const MAIN_TABS = \[(.*?)\];', layout_content, re.DOTALL)
+        tabs_match = re.search(r"const MAIN_TABS = \[(.*?)\];", layout_content, re.DOTALL)
         assert tabs_match
         tab_ids = set(re.findall(r'id:\s*"([^"]+)"', tabs_match.group(1)))
-        
+
         # Get valid tabs from useDashboardData
         hook_resp = client.get("/dashboard-hook.js")
         assert hook_resp.status_code == 200
         hook_content = hook_resp.text
-        
+
         # Extract DASHBOARD_VALID_TABS
-        valid_match = re.search(r'DASHBOARD_VALID_TABS = new Set\(\[(.*?)\]\)', hook_content, re.DOTALL)
+        valid_match = re.search(
+            r"DASHBOARD_VALID_TABS = new Set\(\[(.*?)\]\)", hook_content, re.DOTALL
+        )
         assert valid_match, "DASHBOARD_VALID_TABS not found"
         valid_ids = set(re.findall(r'"([^"]+)"', valid_match.group(1)))
-        
+
         # Layout tabs should be subset of valid tabs
         assert tab_ids.issubset(valid_ids), f"Layout has invalid tabs: {tab_ids - valid_ids}"
-        
+
         # Check aliases exist for removed tabs (human, tickets -> tasks)
-        assert 'human: "tasks"' in hook_content or 'tickets: "tasks"' in hook_content, \
+        assert 'human: "tasks"' in hook_content or 'tickets: "tasks"' in hook_content, (
             "Aliases for human/tickets should exist to redirect old URLs"
+        )

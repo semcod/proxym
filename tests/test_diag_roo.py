@@ -60,7 +60,9 @@ def _write_valid_settings(path: Path) -> None:
 @pytest.mark.asyncio
 async def test_check_roo_cline_config_prefers_existing_settings_candidate(monkeypatch, tmp_path):
     """The diagnostics should read the mounted settings.json fallback when present."""
-    missing_candidate = tmp_path / "home" / ".local" / "share" / "code-server" / "User" / "settings.json"
+    missing_candidate = (
+        tmp_path / "home" / ".local" / "share" / "code-server" / "User" / "settings.json"
+    )
     mounted_candidate = tmp_path / "app" / "vscode-user-data" / "settings.json"
     _write_valid_settings(mounted_candidate)
 

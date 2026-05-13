@@ -1,9 +1,11 @@
 """Click wrappers: keys group — API key management CLI."""
+
 from __future__ import annotations
 
-import click
 import secrets
 from pathlib import Path
+
+import click
 
 
 def generate_key() -> str:
@@ -19,21 +21,21 @@ def update_env_file(env_path: Path, new_key: str) -> bool:
         return False
 
     content = env_path.read_text()
-    lines = content.split('\n')
+    lines = content.split("\n")
 
     # Update or add the master key
     updated = False
     for i, line in enumerate(lines):
-        if line.startswith('AI_PROXY_MASTER_KEY='):
-            lines[i] = f'AI_PROXY_MASTER_KEY={new_key}'
+        if line.startswith("AI_PROXY_MASTER_KEY="):
+            lines[i] = f"AI_PROXY_MASTER_KEY={new_key}"
             updated = True
             break
 
     if not updated:
-        lines.append(f'AI_PROXY_MASTER_KEY={new_key}')
+        lines.append(f"AI_PROXY_MASTER_KEY={new_key}")
 
     # Write back
-    env_path.write_text('\n'.join(lines))
+    env_path.write_text("\n".join(lines))
     return True
 
 
@@ -48,13 +50,9 @@ def keys():
     "--env-file",
     type=click.Path(path_type=Path, exists=False),
     default=Path(".env"),
-    help="Path to .env file to update (default: .env)"
+    help="Path to .env file to update (default: .env)",
 )
-@click.option(
-    "--print-only",
-    is_flag=True,
-    help="Print the key without updating .env file"
-)
+@click.option("--print-only", is_flag=True, help="Print the key without updating .env file")
 def generate_cmd(env_file: Path, print_only: bool):
     """Generate a new local API key."""
     new_key = generate_key()
@@ -64,7 +62,7 @@ def generate_cmd(env_file: Path, print_only: bool):
         return
 
     if update_env_file(env_file, new_key):
-        click.echo(f"✓ Generated new local API key")
+        click.echo("✓ Generated new local API key")
         click.echo(f"  Key: {new_key}")
         click.echo(f"  Updated: {env_file}")
         click.echo()
@@ -79,7 +77,7 @@ def generate_cmd(env_file: Path, print_only: bool):
     "--env-file",
     type=click.Path(path_type=Path, exists=False),
     default=Path(".env"),
-    help="Path to .env file to check/update (default: .env)"
+    help="Path to .env file to check/update (default: .env)",
 )
 def ensure_cmd(env_file: Path):
     """Ensure a valid local API key exists in .env file."""
@@ -90,13 +88,13 @@ def ensure_cmd(env_file: Path):
     content = env_file.read_text()
     current_key = None
 
-    for line in content.split('\n'):
-        if line.startswith('AI_PROXY_MASTER_KEY='):
-            current_key = line.split('=', 1)[1].strip()
+    for line in content.split("\n"):
+        if line.startswith("AI_PROXY_MASTER_KEY="):
+            current_key = line.split("=", 1)[1].strip()
             break
 
     # Check if key is valid
-    if current_key and current_key.startswith('sk-proxy-'):
+    if current_key and current_key.startswith("sk-proxy-"):
         click.echo(f"✓ Local API key is valid: {current_key[:20]}...")
         return
 
@@ -104,7 +102,7 @@ def ensure_cmd(env_file: Path):
     new_key = generate_key()
 
     if update_env_file(env_file, new_key):
-        click.echo(f"✓ Generated new local API key")
+        click.echo("✓ Generated new local API key")
         click.echo(f"  Key: {new_key}")
         click.echo(f"  Updated: {env_file}")
         click.echo()
@@ -119,13 +117,9 @@ def ensure_cmd(env_file: Path):
     "--env-file",
     type=click.Path(path_type=Path, exists=False),
     default=Path(".env"),
-    help="Path to .env file to read (default: .env)"
+    help="Path to .env file to read (default: .env)",
 )
-@click.option(
-    "--full",
-    is_flag=True,
-    help="Show the full key (default: truncated)"
-)
+@click.option("--full", is_flag=True, help="Show the full key (default: truncated)")
 def show_cmd(env_file: Path, full: bool):
     """Show the current local API key from .env file."""
     if not env_file.exists():
@@ -135,9 +129,9 @@ def show_cmd(env_file: Path, full: bool):
     content = env_file.read_text()
     current_key = None
 
-    for line in content.split('\n'):
-        if line.startswith('AI_PROXY_MASTER_KEY='):
-            current_key = line.split('=', 1)[1].strip()
+    for line in content.split("\n"):
+        if line.startswith("AI_PROXY_MASTER_KEY="):
+            current_key = line.split("=", 1)[1].strip()
             break
 
     if not current_key:
@@ -145,10 +139,10 @@ def show_cmd(env_file: Path, full: bool):
         raise click.Abort()
 
     # Determine key type
-    if current_key.startswith('sk-proxy-'):
+    if current_key.startswith("sk-proxy-"):
         key_type = "local"
         status_icon = "✓"
-    elif current_key.startswith('sk-or-'):
+    elif current_key.startswith("sk-or-"):
         key_type = "OpenRouter (external)"
         status_icon = "⚠"
     else:
@@ -171,7 +165,7 @@ def show_cmd(env_file: Path, full: bool):
     "--env-file",
     type=click.Path(path_type=Path, exists=False),
     default=Path(".env"),
-    help="Path to .env file (default: .env)"
+    help="Path to .env file (default: .env)",
 )
 def init_cmd(env_file: Path):
     """Initialize development environment with valid local API key."""
@@ -186,13 +180,13 @@ def init_cmd(env_file: Path):
     content = env_file.read_text()
     current_key = None
 
-    for line in content.split('\n'):
-        if line.startswith('AI_PROXY_MASTER_KEY='):
-            current_key = line.split('=', 1)[1].strip()
+    for line in content.split("\n"):
+        if line.startswith("AI_PROXY_MASTER_KEY="):
+            current_key = line.split("=", 1)[1].strip()
             break
 
     # Ensure valid key
-    if current_key and current_key.startswith('sk-proxy-'):
+    if current_key and current_key.startswith("sk-proxy-"):
         click.echo(f"✓ Local API key is valid: {current_key[:20]}...")
     else:
         new_key = generate_key()

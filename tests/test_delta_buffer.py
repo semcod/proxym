@@ -1,8 +1,6 @@
 """Tests for the delta context buffer."""
 
-import pytest
-
-from proxym.cache import DeltaBuffer, DeltaPayload, FileSnapshot
+from proxym.cache import DeltaBuffer, FileSnapshot
 
 
 class TestFileSnapshot:
@@ -72,9 +70,7 @@ class TestDeltaBuffer:
         buf.compute_delta()  # initial
 
         # Add new file
-        (tmp_project / "src" / "new_module.py").write_text(
-            "class NewModule:\n    pass\n"
-        )
+        (tmp_project / "src" / "new_module.py").write_text("class NewModule:\n    pass\n")
 
         delta = buf.compute_delta()
         assert delta.files_added == 1

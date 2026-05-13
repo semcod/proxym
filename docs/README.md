@@ -9,8 +9,6 @@
 **License:** Apache-2.0  
 **Repository:** [https://github.com/wronai/proxy](https://github.com/wronai/proxy)
 
-## Installation
-
 ### From PyPI
 
 ```bash
@@ -36,14 +34,6 @@ pip install proxy[tts]    # tts features
 pip install proxy[test]    # testing tools
 pip install proxy[dev]    # development tools
 ```
-
-## Quick Start
-
-### CLI Usage
-
-```bash
-# Generate full documentation for your project
-proxy ./my-project
 
 # Only regenerate README
 proxy ./my-project --readme-only
@@ -153,8 +143,6 @@ Content outside the markers is preserved when regenerating. Enable this with `sy
 ```
 proxy/
             ├── hello    ├── fix_corrupted_db        ├── quickstart            ├── calculator        ├── advanced_usage    ├── proxym-voice-chat    ├── seed_sprint8    ├── proxym/        ├── __main__        ├── ctl        ├── project_config        ├── storage            ├── webhooks            ├── _tickets_support        ├── config            ├── _events_sse        ├── dashboard/            ├── _projects_api            ├── _system            ├── _costs            ├── integrations_api            ├── orchestrator            ├── _setup_api            ├── _shared            ├── _lifecycle            ├── _environments_api            ├── _accounts            ├── _tickets_api            ├── _tickets_models            ├── _enrichment        ├── projects/        ├── cache/            ├── _definition            ├── _enums            ├── startup        ├── tools/            ├── _builtins        ├── middleware/            ├── _instance            ├── _registry            ├── browser_profiles            ├── _infra            ├── _enums        ├── virt/            ├── _snapshot            ├── _vm_config            ├── _check            ├── executor            ├── _project            ├── clonebox_adapter            ├── _vms            ├── _orchestrator            ├── _state            ├── _lifecycle            ├── _config            ├── system            ├── browser            ├── observability            ├── diagnostics        ├── cli/            ├── _cli_schema            ├── vms            ├── config_validate            ├── context            ├── _client            ├── voice            ├── smart_defaults            ├── tickets            ├── tts            ├── dsl            ├── vscode        ├── providers/            ├── accounts            ├── _bridge            ├── chat        ├── planfile/            ├── importer            ├── _types            ├── tracker            ├── bus        ├── domain/            ├── setup        ├── utils/            ├── get_settings            ├── messages            ├── _helpers            ├── registry        ├── mcp/            ├── events            ├── client            ├── _tools_accounts            ├── router            ├── _tools_system            ├── self_server            ├── _tools_tickets        ├── accounts/            ├── _tools_vm            ├── _tools_vallm            ├── health_events        ├── observability/            ├── watchdog        ├── context/            ├── repair_agent            ├── detector            ├── _context            ├── tool_selector        ├── external/            ├── config            ├── session        ├── router/            ├── providers            ├── _diag_proxy            ├── _diag_common            ├── voice_actions            ├── strategy            ├── system            ├── _diag_roo            ├── completions            ├── observability_api            ├── vscode_api        ├── api/            ├── planfile_api            ├── _diag_agent            ├── diagnostics            ├── _diag_vscode            ├── console            ├── _diag_providers            ├── frontend            ├── external_api            ├── _pipeline            ├── _state            ├── client            ├── context_api        ├── watch/                ├── setup_commands            ├── commands/                ├── user_commands                ├── task_commands                ├── project_commands            ├── handlers/                ├── task_handler                ├── user_handler            ├── queries/                ├── setup_handler                ├── user_queries                ├── setup_queries                ├── project_queries                ├── cmd_sessions_list                ├── planfile_ctl                ├── project_handler                ├── tickets_ctl            ├── _groups/                ├── accounts_ctl                ├── projects_ctl                ├── context_ctl                ├── diagnostics_ctl                ├── tools_ctl                ├── observability_ctl                ├── _shared                ├── vms_ctl                ├── vscode_ctl                ├── external_ctl                ├── keys_ctl                ├── browser_ctl                ├── detect_chrome_profiles            ├── profiles/                ├── do_ctl                ├── _claude_code                ├── _llm_fallback                ├── _llm_cli                ├── _plandex                ├── _human                ├── _result                ├── _codex                ├── _vscode            ├── adapters/                ├── _aider                ├── _goose                ├── _shell                ├── _interpreter                ├── _base            ├── tickets/                ├── TicketManagerRefactored                ├── _manager                ├── _helpers                ├── _providers            ├── tools/                ├── HealthCheckerRefactored                ├── _queue                ├── _health                ├── _dispatch                ├── _lifecycle                ├── _registry                ├── _autofix            ├── utils/                ├── delete_milestone                ├── multi_ctl                ├── _delete_item                ├── _emit_event                ├── delete_ticket                ├── _api            ├── users/                ├── _permissions                ├── _models                ├── _git_sync                ├── _git_support                ├── _api_models                ├── utils/                    ├── _aider_install_fix                    ├── start_executor                    ├── delete_ticket        ├── benchmark                    ├── calculator                    ├── greeter                        ├── greeter        ├── proxym_tools            ├── types            ├── commands        ├── templates/            ├── format            ├── store                ├── Panel    ├── dashboard-sse-service            ├── api                ├── _models                ├── formatters                        ├── jobFormatters    ├── proxym-dashboard                ├── useDashboardData            ├── panel                ├── diagnostics                ├── voice                ├── voice_engine                ├── logs                ├── human                ├── vms                ├── ui                ├── tools                ├── tasks                ├── overview                ├── models                ├── tickets                ├── home                ├── voice_schemas                ├── environments                ├── projects                ├── system                ├── layout                ├── accounts                ├── users                ├── setup                    ├── TicketFilters                    ├── BulkOperations                    ├── TicketList                ├── integrations                    ├── TicketStats                    ├── DiagConfig                    ├── DiagExtensions                    ├── helpers                    ├── DiagInfrastructure                    ├── DiagAgent                    ├── ToolCard                    ├── TicketsPanelRefactored                    ├── JobRow                    ├── PredictiveAlerts                    ├── DiagnosticActions                    ├── DispatchTableHeader                    ├── ProjectInfoResolver                    ├── ToolsJobQueue                    ├── TicketDispatchTableRefactored                    ├── ToolsPanelRefactored                    ├── HealthTrends                    ├── TicketStatusBadges                    ├── DispatchTableRow                    ├── ToolsDispatch                    ├── ToolHealthCard                    ├── ProviderConfigPanel                    ├── ToolsRegistry                    ├── QueueSummary                    ├── JobDetailsPanel                    ├── BulkAutoFix                    ├── DispatchActions                    ├── ToolAvailabilityAlert                ├── _manager                    ├── ToolHealthDisplay                    ├── TasksBoard                    ├── TasksList                    ├── TasksTable                    ├── TasksViewControls                    ├── TasksRecentJobs                    ├── ToolHealthPanelRefactored                    ├── HumanTaskTable                    ├── HumanTaskBoard                    ├── HumanTaskList                    ├── HumanJobsList                    ├── HumanViewControls                    ├── HumanTaskStats                    ├── HumanTaskPanelRefactored                    ├── TasksPanelRefactored                    ├── TicketConstants                    ├── RecentJobsList                    ├── TableExport                    ├── ViewControls                        ├── JobRow                    ├── ProjectExport                        ├── JobStatusBadge├── project    ├── dry-run-commands    ├── dry-run-all-examples    ├── cli_shell_scenario    ├── jetson-entrypoint    ├── setup    ├── evaluate_llm_work    ├── check_dashboard    ├── proxym-voice-server                    ├── EditableTicketTable    ├── validate_system        ├── entrypoint        ├── run        ├── run        ├── run        ├── run        ├── verify        ├── main```
-
-## API Overview
 
 ### Classes
 
@@ -2257,19 +2245,12 @@ proxy/
 
 We welcome contributions! Please see [CONTRIBUTING.md](./CONTRIBUTING.md) for guidelines.
 
-### Development Setup
-
-```bash
 # Clone the repository
 git clone https://github.com/wronai/proxy
 cd proxy
 
 # Install in development mode
 pip install -e ".[dev]"
-
-# Run tests
-pytest
-```
 
 ## Documentation
 
@@ -2284,14 +2265,14 @@ pytest
 | Output | Description | Link |
 |--------|-------------|------|
 | `README.md` | Project overview (this file) | — |
-| `docs/api.md` | Consolidated API reference | [View](./docs/api.md) |
-| `docs/modules.md` | Module reference with metrics | [View](./docs/modules.md) |
-| `docs/architecture.md` | Architecture with diagrams | [View](./docs/architecture.md) |
-| `docs/dependency-graph.md` | Dependency graphs | [View](./docs/dependency-graph.md) |
-| `docs/coverage.md` | Docstring coverage report | [View](./docs/coverage.md) |
-| `docs/getting-started.md` | Getting started guide | [View](./docs/getting-started.md) |
-| `docs/configuration.md` | Configuration reference | [View](./docs/configuration.md) |
-| `docs/api-changelog.md` | API change tracking | [View](./docs/api-changelog.md) |
+| `docs/api.md` | Consolidated API reference | [View](https://github.com/wronai/proxym/blob/main/docs/api.md) |
+| `docs/modules.md` | Module reference with metrics | [View](https://github.com/wronai/proxym/blob/main/docs/modules.md) |
+| `docs/architecture.md` | Architecture with diagrams | [View](https://github.com/wronai/proxym/blob/main/docs/architecture.md) |
+| `docs/dependency-graph.md` | Dependency graphs | [View](https://github.com/wronai/proxym/blob/main/docs/dependency-graph.md) |
+| `docs/coverage.md` | Docstring coverage report | [View](https://github.com/wronai/proxym/blob/main/docs/coverage.md) |
+| `docs/getting-started.md` | Getting started guide | [View](https://github.com/wronai/proxym/blob/main/docs/getting-started.md) |
+| `docs/configuration.md` | Configuration reference | [View](https://github.com/wronai/proxym/blob/main/docs/configuration.md) |
+| `docs/api-changelog.md` | API change tracking | [View](https://github.com/wronai/proxym/blob/main/docs/api-changelog.md) |
 | `CONTRIBUTING.md` | Contribution guidelines | [View](./CONTRIBUTING.md) |
 | `examples/` | Usage examples | [Browse](./examples) |
 | `mkdocs.yml` | MkDocs configuration | — |

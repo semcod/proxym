@@ -1,4 +1,5 @@
 """Tests for the CQRS + Event Sourcing domain layer and MCP vallm integration."""
+
 from __future__ import annotations
 
 from types import SimpleNamespace
@@ -26,6 +27,7 @@ def authed_client():
 # ---------------------------------------------------------------------------
 # Domain Events
 # ---------------------------------------------------------------------------
+
 
 class TestDomainEvents:
     """Test domain event store and observability endpoint."""
@@ -126,6 +128,7 @@ class TestDomainEvents:
 # CQRS Command/Query Bus
 # ---------------------------------------------------------------------------
 
+
 class TestCQRSBus:
     """Test that commands and queries go through the bus."""
 
@@ -150,11 +153,12 @@ class TestCQRSBus:
 
     def test_list_projects_seeds_active_workspace(self, monkeypatch, tmp_path):
         """GET /dashboard/projects should include the active workspace even when registry is empty."""
-        from proxym.dashboard import _projects_api as projects_api
-        from proxym.projects import ProjectRegistry
-        from proxym.main import app
+
         from starlette.testclient import TestClient
-        from pathlib import Path
+
+        from proxym.dashboard import _projects_api as projects_api
+        from proxym.main import app
+        from proxym.projects import ProjectRegistry
 
         workspace_root = tmp_path / "reduplikacja"
         workspace_root.mkdir()
@@ -236,6 +240,7 @@ class TestCQRSBus:
 # MCP Vallm Integration
 # ---------------------------------------------------------------------------
 
+
 @pytest.fixture(autouse=True, scope="class")
 def _skip_if_no_vallm():
     """Skip MCP vallm tests if vallm is not installed."""
@@ -250,10 +255,13 @@ class TestMCPVallmIntegration:
 
     def test_validate_syntax_endpoint(self, client):
         """Syntax validation via MCP tool."""
-        r = client.post("/mcp/self/tools/validate_syntax", json={
-            "code": "x = 1\nprint(x)",
-            "language": "python",
-        })
+        r = client.post(
+            "/mcp/self/tools/validate_syntax",
+            json={
+                "code": "x = 1\nprint(x)",
+                "language": "python",
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["validator"] == "syntax"
@@ -263,20 +271,26 @@ class TestMCPVallmIntegration:
 
     def test_validate_syntax_bad_code(self, client):
         """Syntax validation detects errors."""
-        r = client.post("/mcp/self/tools/validate_syntax", json={
-            "code": "def foo(\n  x = ",
-            "language": "python",
-        })
+        r = client.post(
+            "/mcp/self/tools/validate_syntax",
+            json={
+                "code": "def foo(\n  x = ",
+                "language": "python",
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["validator"] == "syntax"
 
     def test_validate_security_endpoint(self, client):
         """Security validation via MCP tool."""
-        r = client.post("/mcp/self/tools/validate_security", json={
-            "code": "eval(input())",
-            "language": "python",
-        })
+        r = client.post(
+            "/mcp/self/tools/validate_security",
+            json={
+                "code": "eval(input())",
+                "language": "python",
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert data["validator"] == "security"
@@ -286,11 +300,14 @@ class TestMCPVallmIntegration:
 
     def test_validate_code_pipeline(self, client):
         """Full validation pipeline via MCP tool."""
-        r = client.post("/mcp/self/tools/validate_code", json={
-            "code": "def hello():\n    return 'world'",
-            "language": "python",
-            "validators": ["syntax"],
-        })
+        r = client.post(
+            "/mcp/self/tools/validate_code",
+            json={
+                "code": "def hello():\n    return 'world'",
+                "language": "python",
+                "validators": ["syntax"],
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         assert "results" in data
@@ -299,6 +316,7 @@ class TestMCPVallmIntegration:
     def test_mcp_tools_schema_includes_vallm(self, client):
         """The MCP tool schema should include vallm tools."""
         from proxym.mcp.self_server import TOOL_SCHEMA
+
         tool_names = [t["function"]["name"] for t in TOOL_SCHEMA]
         assert "validate_syntax" in tool_names
         assert "validate_security" in tool_names

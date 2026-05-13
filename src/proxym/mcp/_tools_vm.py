@@ -1,4 +1,5 @@
 """MCP tools — VM management."""
+
 from __future__ import annotations
 
 from typing import Any
@@ -16,6 +17,7 @@ _VM_ID_DESC = "VM identifier"
 
 
 # ── Request models ────────────────────────────────────────
+
 
 class VMCreateRequest(BaseModel):
     tool: str = Field(..., description="AI tool: windsurf | cursor | vscode | roocode")
@@ -39,6 +41,7 @@ class VMSwitchRequest(BaseModel):
 
 # ── Endpoints ─────────────────────────────────────────────
 
+
 @router.post("/tools/vm_list")
 async def tool_vm_list() -> dict[str, Any]:
     """List all VMs with their status."""
@@ -58,7 +61,9 @@ async def tool_vm_create(req: VMCreateRequest) -> dict[str, Any]:
         orch_cls = _get_orchestrator()
         orch = orch_cls()
         result = orch.create_vm(
-            tool=req.tool, account=req.account, project=req.project,
+            tool=req.tool,
+            account=req.account,
+            project=req.project,
         )
         logger.info("self_mcp_vm_created", tool=req.tool, project=req.project)
         return {"status": "created", "vm": result}

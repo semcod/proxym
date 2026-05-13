@@ -4,14 +4,14 @@ from __future__ import annotations
 
 import time
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Any
 
 from pydantic import BaseModel, Field
 
-
 # ── Enums ─────────────────────────────────────────────────────
+
 
 class TicketStatus(str, Enum):
     BACKLOG = "backlog"
@@ -54,8 +54,10 @@ class MilestoneStatus(str, Enum):
 
 # ── Models ────────────────────────────────────────────────────
 
+
 class ToolAssignment(BaseModel):
     """Which tool is assigned to work on a ticket."""
+
     tool: str  # vscode, aider, claude-code, windsurf, cursor, etc.
     agent_mode: str = ""  # code, architect, debug, ask
     model: str = ""  # model alias or full name
@@ -66,6 +68,7 @@ class ToolAssignment(BaseModel):
 
 class JobExecution(BaseModel):
     """Snapshot of the latest job execution for a ticket."""
+
     job_id: str = ""
     tool: str = ""
     mode: str = ""
@@ -113,17 +116,23 @@ class Milestone(BaseModel):
 
     def summary(
         self,
-        sprints: list["Sprint"] | None = None,
-        tickets: list["Ticket"] | None = None,
+        sprints: list[Sprint] | None = None,
+        tickets: list[Ticket] | None = None,
     ) -> dict[str, Any]:
         milestone_sprints = sprints or []
         milestone_tickets = tickets or []
         total_sprints = len(milestone_sprints)
-        completed_sprints = sum(1 for sprint in milestone_sprints if sprint.status == SprintStatus.COMPLETED)
-        active_sprints = sum(1 for sprint in milestone_sprints if sprint.status == SprintStatus.ACTIVE)
+        completed_sprints = sum(
+            1 for sprint in milestone_sprints if sprint.status == SprintStatus.COMPLETED
+        )
+        active_sprints = sum(
+            1 for sprint in milestone_sprints if sprint.status == SprintStatus.ACTIVE
+        )
         total_tickets = len(milestone_tickets)
         tickets_done = sum(1 for ticket in milestone_tickets if ticket.status == TicketStatus.DONE)
-        tickets_in_progress = sum(1 for ticket in milestone_tickets if ticket.status == TicketStatus.IN_PROGRESS)
+        tickets_in_progress = sum(
+            1 for ticket in milestone_tickets if ticket.status == TicketStatus.IN_PROGRESS
+        )
         return {
             "id": self.id,
             "name": self.name,
@@ -137,7 +146,9 @@ class Milestone(BaseModel):
             "tickets_total": total_tickets,
             "tickets_done": tickets_done,
             "tickets_in_progress": tickets_in_progress,
-            "progress_pct": round(completed_sprints / total_sprints * 100, 1) if total_sprints else 0,
+            "progress_pct": round(completed_sprints / total_sprints * 100, 1)
+            if total_sprints
+            else 0,
             "created_at": self.created_at,
             "updated_at": self.updated_at,
         }
@@ -145,9 +156,9 @@ class Milestone(BaseModel):
 
 class Ticket(BaseModel):
     id: str = Field(default_factory=lambda: f"TKT-{uuid.uuid4().hex[:6].upper()}")
-    task: str = ""                                 # "co zrobić" — główne pole
-    title: str = ""                                # auto-generated z task[:60] jeśli puste
-    project_id: str | None = None                  # powiązanie z projektem
+    task: str = ""  # "co zrobić" — główne pole
+    title: str = ""  # auto-generated z task[:60] jeśli puste
+    project_id: str | None = None  # powiązanie z projektem
     description: str = ""
     status: TicketStatus = TicketStatus.TODO
     priority: TicketPriority = TicketPriority.MEDIUM
@@ -178,9 +189,9 @@ class Ticket(BaseModel):
         if not data.get("project_id"):
             created = data.get("created_at")
             if created and isinstance(created, (int, float)) and created > 0:
-                dt = datetime.fromtimestamp(created, tz=timezone.utc)
+                dt = datetime.fromtimestamp(created, tz=UTC)
             else:
-                dt = datetime.now(tz=timezone.utc)
+                dt = datetime.now(tz=UTC)
             data["project_id"] = dt.strftime("%d%m%Y")
         super().__init__(**data)
         # Auto-generate title from task if not provided

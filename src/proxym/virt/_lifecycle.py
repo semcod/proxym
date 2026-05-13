@@ -58,7 +58,9 @@ class _LifecycleMixin:
         logger.info("vm_created", id=config.id, name=config.name, backend=backend.value)
         return config
 
-    def _prepare_clonebox_args(self, config: VMConfig, cb: Any) -> tuple[Path | None, dict[str, Any]]:
+    def _prepare_clonebox_args(
+        self, config: VMConfig, cb: Any
+    ) -> tuple[Path | None, dict[str, Any]]:
         """Build profile path and extra args for clonebox create."""
         profile_path = cb.get_profile_path(config.tool) if config.tool else None
         extra: dict[str, Any] = {}
@@ -71,9 +73,11 @@ class _LifecycleMixin:
     def _write_cloud_init_file(self, cloud_init_config: dict[str, Any]) -> Path | None:
         """Write cloud-init config to a temp YAML file; return path or None on failure."""
         import tempfile
+
         user_data_path = Path(tempfile.mktemp(suffix="-cloud-init.yaml"))
         try:
             import yaml
+
             user_data = {
                 "write_files": cloud_init_config.get("write_files", []),
                 "runcmd": cloud_init_config.get("runcmd", []),
@@ -104,8 +108,12 @@ class _LifecycleMixin:
         try:
             result = cb.create_vm(config.id, profile_path=profile_path, extra_args=extra)
             if result.success:
-                logger.info("clonebox_vm_created", vm_id=config.id, tool=config.tool,
-                            has_cloud_init=user_data_path is not None)
+                logger.info(
+                    "clonebox_vm_created",
+                    vm_id=config.id,
+                    tool=config.tool,
+                    has_cloud_init=user_data_path is not None,
+                )
             else:
                 logger.error("clonebox_create_failed", error=result.stderr)
         finally:
@@ -123,8 +131,11 @@ class _LifecycleMixin:
                 raise RuntimeError(f"Failed to create overlay: {result.stderr}")
             config.overlay_path = str(overlay)
         else:
-            logger.warning("base_image_missing", image=config.base_image,
-                          hint=f"Place {config.base_image}.qcow2 in {self.images_dir}")
+            logger.warning(
+                "base_image_missing",
+                image=config.base_image,
+                hint=f"Place {config.base_image}.qcow2 in {self.images_dir}",
+            )
             # Create empty overlay
             result = self._run(f"qemu-img create -f qcow2 {overlay} 10G")
             if result.returncode != 0:
@@ -147,8 +158,11 @@ class _LifecycleMixin:
         # Pre-flight: check if domain is defined in libvirt
         check = self._run(f"virsh dominfo {vm.id}", check=False)
         if check.returncode != 0:
-            logger.error("vm_not_defined_in_libvirt", id=vm_id,
-                         hint="Domain not defined. Re-create the VM or define it manually.")
+            logger.error(
+                "vm_not_defined_in_libvirt",
+                id=vm_id,
+                hint="Domain not defined. Re-create the VM or define it manually.",
+            )
             raise RuntimeError(
                 f"VM '{vm_id}' has no libvirt domain defined. "
                 f"The VM config exists but was never fully provisioned. "

@@ -1,4 +1,5 @@
 """Human/manual task adapter."""
+
 from __future__ import annotations
 
 import structlog
@@ -13,7 +14,11 @@ class HumanAdapter(BaseAdapter):
     """Adapter for human/manual tasks — returns a result indicating manual action required."""
 
     def build_args(
-        self, prompt: str, project_dir: str, mode: str = "", model: str = "",
+        self,
+        prompt: str,
+        project_dir: str,
+        mode: str = "",
+        model: str = "",
         files: list[str] | None = None,
     ) -> list[str]:
         """Human tasks don't have CLI args."""
@@ -31,6 +36,7 @@ class HumanAdapter(BaseAdapter):
     ) -> ToolResult:
         """Return a result indicating this is a manual task."""
         import time
+
         t0 = time.monotonic()
         logger.info("human_adapter_run", tool=self.tool.name, ticket_id=ticket_id)
         duration = time.monotonic() - t0

@@ -10,9 +10,8 @@ FLOW:
   5. If fix works → ticket marked done with repair comment
   6. If fix fails → ticket marked failed, circuit breaker incremented
 """
-from __future__ import annotations
 
-import pytest
+from __future__ import annotations
 
 
 class TestErrorDetection:
@@ -98,11 +97,14 @@ class TestAutoRepair:
         - Stosować patch
         - Commitować do git
         """
-        r = authed_client.post("/observability/repair", json={
-            "error_text": "AttributeError: 'NoneType' has no attribute 'model_dump'",
-            "file_path": "src/proxym/dashboard/_tickets_api.py",
-            "mode": "suggest",
-        })
+        r = authed_client.post(
+            "/observability/repair",
+            json={
+                "error_text": "AttributeError: 'NoneType' has no attribute 'model_dump'",
+                "file_path": "src/proxym/dashboard/_tickets_api.py",
+                "mode": "suggest",
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         if "error" not in data:  # repair enabled
@@ -123,11 +125,14 @@ class TestAutoRepair:
         - Modyfikować config.py
         - Modyfikować .env
         """
-        r = authed_client.post("/observability/repair", json={
-            "error_text": "some error",
-            "file_path": "src/proxym/config.py",
-            "mode": "apply",
-        })
+        r = authed_client.post(
+            "/observability/repair",
+            json={
+                "error_text": "some error",
+                "file_path": "src/proxym/config.py",
+                "mode": "apply",
+            },
+        )
         assert r.status_code == 200
         data = r.json()
         # Either repair disabled or blacklist hit — must NOT apply
@@ -144,10 +149,13 @@ class TestAutoRepair:
         - Nieskończone próby naprawy
         """
         for i in range(5):
-            r = authed_client.post("/observability/repair", json={
-                "error_text": "same error repeated",
-                "mode": "suggest",
-            })
+            r = authed_client.post(
+                "/observability/repair",
+                json={
+                    "error_text": "same error repeated",
+                    "mode": "suggest",
+                },
+            )
             assert r.status_code == 200
             data = r.json()
             if i >= 3 and "error" not in data:

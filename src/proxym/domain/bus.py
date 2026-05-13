@@ -16,8 +16,8 @@ Usage:
 from __future__ import annotations
 
 import inspect
-from dataclasses import dataclass, field
-from typing import Any, Callable, Awaitable
+from dataclasses import dataclass
+from typing import Any
 
 import structlog
 
@@ -29,6 +29,7 @@ logger = structlog.get_logger()
 # ---------------------------------------------------------------------------
 # Base command / query
 # ---------------------------------------------------------------------------
+
 
 @dataclass
 class Command:
@@ -55,6 +56,7 @@ class Query:
 # ---------------------------------------------------------------------------
 # Command Bus
 # ---------------------------------------------------------------------------
+
 
 class CommandBus:
     """Dispatches commands to registered handlers.
@@ -111,6 +113,7 @@ class CommandBus:
 # ---------------------------------------------------------------------------
 # Query Bus
 # ---------------------------------------------------------------------------
+
 
 class QueryBus:
     """Dispatches queries to registered handlers.

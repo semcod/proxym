@@ -2,19 +2,17 @@
 
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Any
 
-import time
-
 import structlog
 
-from proxym.storage import SQLiteNamespaceStore
-from proxym.dashboard.users._models import User, UserRole
 from proxym.dashboard.users._git_support import GitUserIdentityMixin
 from proxym.dashboard.users._git_sync import GitSyncMixin
+from proxym.dashboard.users._models import User
 from proxym.dashboard.users._permissions import ensure_single_default, resolve_default_user
-
+from proxym.storage import SQLiteNamespaceStore
 
 logger = structlog.get_logger()
 
@@ -40,9 +38,13 @@ class UserManager(GitSyncMixin, GitUserIdentityMixin):
         self.users: dict[str, User] = {}
         self._git_sync_meta: dict[str, Any] = {}
         self._persist_path = persist_path
-        self._store = SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
+        self._store = (
+            SQLiteNamespaceStore(self._persist_path) if self._persist_path is not None else None
+        )
         # Handle both Path objects and string paths (e.g., ":memory:")
-        if persist_path and (persist_path.exists() if hasattr(persist_path, 'exists') else persist_path != ":memory:"):
+        if persist_path and (
+            persist_path.exists() if hasattr(persist_path, "exists") else persist_path != ":memory:"
+        ):
             self._load()
         if not self.users and not self._git_sync_meta.get("last_sync_at"):
             # First-ever run with empty DB: seed from git config (cheap)
@@ -121,10 +123,12 @@ class UserManager(GitSyncMixin, GitUserIdentityMixin):
             return
         if self._store is None:
             self._store = SQLiteNamespaceStore(self._persist_path)
-        self._store.save_namespaces({
-            "users": {uid: u.model_dump() for uid, u in self.users.items()},
-            "users_meta": {"git_sync": self._git_sync_meta} if self._git_sync_meta else {},
-        })
+        self._store.save_namespaces(
+            {
+                "users": {uid: u.model_dump() for uid, u in self.users.items()},
+                "users_meta": {"git_sync": self._git_sync_meta} if self._git_sync_meta else {},
+            }
+        )
 
     def _load(self):
         if not self._persist_path or not self._persist_path.exists():

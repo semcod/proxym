@@ -3,23 +3,24 @@
 API keys are stored in ~/.config/proxym/external_credentials.json
 with restricted permissions (0o600).
 """
+
 from __future__ import annotations
 
 import json
 import os
-from dataclasses import dataclass, asdict
+from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
 class ProviderConfig:
     """Configuration for an external provider."""
+
     provider: str  # github, gitlab, jira
     api_key: str
-    base_url: Optional[str] = None  # For self-hosted GitLab or Jira
-    email: Optional[str] = None  # Required for Jira
-    name: Optional[str] = None  # Friendly name for this account
+    base_url: str | None = None  # For self-hosted GitLab or Jira
+    email: str | None = None  # Required for Jira
+    name: str | None = None  # Friendly name for this account
     enabled: bool = True
 
 
@@ -38,7 +39,7 @@ class ExternalConfigManager:
         if self.CONFIG_FILE.exists():
             try:
                 self._config = json.loads(self.CONFIG_FILE.read_text())
-            except (json.JSONDecodeError, IOError):
+            except (OSError, json.JSONDecodeError):
                 self._config = {}
         else:
             self._config = {}
@@ -59,7 +60,7 @@ class ExternalConfigManager:
         self._config["providers"][key] = asdict(config)
         self._save()
 
-    def remove_provider(self, provider: str, name: Optional[str] = None) -> bool:
+    def remove_provider(self, provider: str, name: str | None = None) -> bool:
         """Remove a provider configuration."""
         if "providers" not in self._config:
             return False
@@ -71,7 +72,7 @@ class ExternalConfigManager:
             return True
         return False
 
-    def get_provider(self, provider: str, name: Optional[str] = None) -> Optional[ProviderConfig]:
+    def get_provider(self, provider: str, name: str | None = None) -> ProviderConfig | None:
         """Get a provider configuration."""
         if "providers" not in self._config:
             return None
@@ -83,7 +84,7 @@ class ExternalConfigManager:
 
         return ProviderConfig(**data)
 
-    def list_providers(self, provider: Optional[str] = None) -> list[ProviderConfig]:
+    def list_providers(self, provider: str | None = None) -> list[ProviderConfig]:
         """List all provider configurations."""
         if "providers" not in self._config:
             return []
@@ -95,7 +96,7 @@ class ExternalConfigManager:
 
         return configs
 
-    async def test_provider(self, provider: str, name: Optional[str] = None) -> tuple[bool, str]:
+    async def test_provider(self, provider: str, name: str | None = None) -> tuple[bool, str]:
         """Test provider credentials by making a simple API call."""
         config = self.get_provider(provider, name)
         if not config:
@@ -118,7 +119,7 @@ class ExternalConfigManager:
 
 
 # Global instance
-_config_manager: Optional[ExternalConfigManager] = None
+_config_manager: ExternalConfigManager | None = None
 
 
 def get_config_manager() -> ExternalConfigManager:

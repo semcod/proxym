@@ -1,0 +1,24 @@
+name: proxym-local-refresh
+description: "Lokalny redeploy proxym — rebuild + restart Docker Compose"
+
+source:
+  strategy: docker_full
+  host: local
+  app: proxym
+  compose_files:
+    - docker-compose.yml
+
+target:
+  strategy: docker_full
+  host: local
+  app: proxym
+  version: "0.1.123"
+  remote_dir: "."
+  compose_files:
+    - docker-compose.yml
+  env_file: .env
+  verify_url: http://localhost:4000/health
+
+notes:
+  - "Użyj: redeploy run migration-local.yaml --dry-run  (podgląd)"
+  - "Użyj: redeploy run migration-local.yaml            (wykonaj)"

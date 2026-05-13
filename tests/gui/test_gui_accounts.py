@@ -1,6 +1,5 @@
 """GUI accounts tests — account creation form, list, management."""
 
-import asyncio
 import pytest
 from playwright.async_api import Error as PlaywrightError
 from playwright.async_api import async_playwright
@@ -29,36 +28,40 @@ async def page(browser):
 @pytest.fixture
 async def server():
     """Start the test server."""
-    import threading
-    import uvicorn
     import socket
+    import threading
     import time
     from unittest.mock import patch
-    
-    with patch.dict("os.environ", {
-        "AI_PROXY_MASTER_KEY": "sk-test-e2e",
-        "ANTHROPIC_API_KEY": "sk-ant-test",
-        "REDIS_URL": "redis://localhost:6379/0",
-    }):
+
+    import uvicorn
+
+    with patch.dict(
+        "os.environ",
+        {
+            "AI_PROXY_MASTER_KEY": "sk-test-e2e",
+            "ANTHROPIC_API_KEY": "sk-ant-test",
+            "REDIS_URL": "redis://localhost:6379/0",
+        },
+    ):
         from proxym.main import app
-        
+
         # Find a free port
         sock = socket.socket()
         sock.bind(("", 0))
         port = sock.getsockname()[1]
         sock.close()
-        
+
         server_url = f"http://localhost:{port}"
-        
+
         def run_server():
             uvicorn.run(app, host="localhost", port=port, log_level="error")
-        
+
         thread = threading.Thread(target=run_server, daemon=True)
         thread.start()
-        
+
         # Wait for server to be ready
         time.sleep(2)
-        
+
         yield server_url
 
 
@@ -145,37 +148,38 @@ class TestDashboardAccounts:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Click add account button
         await page.click("#add-account-btn")
         form_visible = await page.locator("#account-form").is_visible()
         assert form_visible is True
-        
+
         # Fill form
         await page.fill("#account-name", "Test Account")
         await page.select_option("#account-provider", "anthropic")
         await page.fill("#api-key", "sk-ant-test123")
-        
+
         # Create account
         await page.click("#create-account-btn")
-        
+
         # Wait a moment for the form to hide and account to be added
         await page.wait_for_timeout(500)
-        
+
         # Verify account appears in list
         accounts_text = await page.locator("#accounts-list").inner_text()
         assert "Test Account" in accounts_text
         assert "anthropic" in accounts_text
-        
+
         # Check if form has the 'hidden' class
         form_class = await page.locator("#account-form").get_attribute("class")
         assert "hidden" in form_class
@@ -223,16 +227,17 @@ class TestDashboardAccounts:
         </body>
         </html>
         """
-        
-        await page.route("**/*", lambda route: route.fulfill(
-            status=200,
-            body=dashboard_html,
-            headers={"Content-Type": "text/html"}
-        ))
-        
+
+        await page.route(
+            "**/*",
+            lambda route: route.fulfill(
+                status=200, body=dashboard_html, headers={"Content-Type": "text/html"}
+            ),
+        )
+
         await page.goto(server)
         await page.wait_for_load_state("networkidle")
-        
+
         # Check accounts are displayed
         accounts_text = await page.locator("#accounts-list").inner_text()
         assert "Work Anthropic" in accounts_text

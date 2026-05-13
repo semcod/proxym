@@ -1,4 +1,5 @@
 """Observability decorators — structured logging for all proxym functions."""
+
 from __future__ import annotations
 
 import asyncio
@@ -7,7 +8,8 @@ import time
 import traceback
 import typing
 from collections import deque
-from typing import Any, Callable
+from collections.abc import Callable
+from typing import Any
 
 import structlog
 
@@ -60,6 +62,7 @@ def _emit(level: str, source: str, **kwargs: Any) -> None:
 # @log_call — uniwersalny dekorator dla dowolnej funkcji
 # ---------------------------------------------------------------------------
 
+
 def log_call(
     *,
     level: str = "debug",
@@ -91,7 +94,8 @@ def log_call(
                 result = await fn(*args, **kwargs)
                 duration_ms = (time.monotonic() - start) * 1000
                 result_kwargs: dict[str, Any] = {
-                    "event": "return", "duration_ms": round(duration_ms, 1),
+                    "event": "return",
+                    "duration_ms": round(duration_ms, 1),
                 }
                 if include_result:
                     result_kwargs["result"] = _truncate(result)
@@ -103,11 +107,15 @@ def log_call(
                 return result
             except Exception as exc:
                 duration_ms = (time.monotonic() - start) * 1000
-                _emit(error_level, source,
-                      event="error", error=str(exc),
-                      error_type=type(exc).__name__,
-                      duration_ms=round(duration_ms, 1),
-                      traceback=traceback.format_exc()[-800:])
+                _emit(
+                    error_level,
+                    source,
+                    event="error",
+                    error=str(exc),
+                    error_type=type(exc).__name__,
+                    duration_ms=round(duration_ms, 1),
+                    traceback=traceback.format_exc()[-800:],
+                )
                 raise
 
         @functools.wraps(fn)
@@ -119,7 +127,8 @@ def log_call(
                 result = fn(*args, **kwargs)
                 duration_ms = (time.monotonic() - start) * 1000
                 result_kwargs: dict[str, Any] = {
-                    "event": "return", "duration_ms": round(duration_ms, 1),
+                    "event": "return",
+                    "duration_ms": round(duration_ms, 1),
                 }
                 if include_result:
                     result_kwargs["result"] = _truncate(result)
@@ -131,11 +140,15 @@ def log_call(
                 return result
             except Exception as exc:
                 duration_ms = (time.monotonic() - start) * 1000
-                _emit(error_level, source,
-                      event="error", error=str(exc),
-                      error_type=type(exc).__name__,
-                      duration_ms=round(duration_ms, 1),
-                      traceback=traceback.format_exc()[-800:])
+                _emit(
+                    error_level,
+                    source,
+                    event="error",
+                    error=str(exc),
+                    error_type=type(exc).__name__,
+                    duration_ms=round(duration_ms, 1),
+                    traceback=traceback.format_exc()[-800:],
+                )
                 raise
 
         wrapper = async_wrapper if is_async else sync_wrapper
@@ -145,6 +158,7 @@ def log_call(
         # not the original function's module, breaking type resolution.
         try:
             import inspect
+
             hints = typing.get_type_hints(fn, include_extras=True)
             wrapper.__annotations__ = hints
             sig = inspect.signature(fn)
@@ -154,7 +168,8 @@ def log_call(
                 resolved.append(p.replace(annotation=ann))
             ret = hints.get("return", sig.return_annotation)
             wrapper.__signature__ = sig.replace(
-                parameters=resolved, return_annotation=ret,
+                parameters=resolved,
+                return_annotation=ret,
             )
         except Exception:
             pass  # keep string annotations as fallback
@@ -166,6 +181,7 @@ def log_call(
 # ---------------------------------------------------------------------------
 # @log_endpoint — dekorator dla FastAPI route handlers
 # ---------------------------------------------------------------------------
+
 
 def log_endpoint(
     *,
@@ -186,21 +202,40 @@ def log_endpoint(
         @functools.wraps(fn)
         async def wrapper(*args: Any, **kwargs: Any) -> Any:
             start = time.monotonic()
-            _emit("info", source, event="request",
-                  method=kwargs.get("request", {}).method if hasattr(kwargs.get("request"), "method") else "?")
+            _emit(
+                "info",
+                source,
+                event="request",
+                method=kwargs.get("request", {}).method
+                if hasattr(kwargs.get("request"), "method")
+                else "?",
+            )
             try:
-                result = await fn(*args, **kwargs) if asyncio.iscoroutinefunction(fn) else fn(*args, **kwargs)
+                result = (
+                    await fn(*args, **kwargs)
+                    if asyncio.iscoroutinefunction(fn)
+                    else fn(*args, **kwargs)
+                )
                 duration_ms = (time.monotonic() - start) * 1000
                 lvl = "warning" if duration_ms > slow_threshold_ms else "info"
-                _emit(lvl, source, event="response",
-                      duration_ms=round(duration_ms, 1),
-                      slow=duration_ms > slow_threshold_ms)
+                _emit(
+                    lvl,
+                    source,
+                    event="response",
+                    duration_ms=round(duration_ms, 1),
+                    slow=duration_ms > slow_threshold_ms,
+                )
                 return result
             except Exception as exc:
-                _emit("error", source, event="endpoint_error",
-                      error=str(exc), error_type=type(exc).__name__,
-                      duration_ms=round((time.monotonic() - start) * 1000, 1),
-                      traceback=traceback.format_exc()[-500:])
+                _emit(
+                    "error",
+                    source,
+                    event="endpoint_error",
+                    error=str(exc),
+                    error_type=type(exc).__name__,
+                    duration_ms=round((time.monotonic() - start) * 1000, 1),
+                    traceback=traceback.format_exc()[-500:],
+                )
                 raise
 
         return wrapper
@@ -211,6 +246,7 @@ def log_endpoint(
 # ---------------------------------------------------------------------------
 # @retry_with_log — retry z backoff + logowanie prób
 # ---------------------------------------------------------------------------
+
 
 def retry_with_log(
     max_retries: int = 3,
@@ -237,14 +273,23 @@ def retry_with_log(
                 except retryable as exc:
                     last_exc = exc
                     wait = backoff_base * (2 ** (attempt - 1))
-                    _emit("warning", source,
-                          event="retry", attempt=attempt,
-                          max_retries=max_retries,
-                          error=str(exc), wait_s=round(wait, 1))
+                    _emit(
+                        "warning",
+                        source,
+                        event="retry",
+                        attempt=attempt,
+                        max_retries=max_retries,
+                        error=str(exc),
+                        wait_s=round(wait, 1),
+                    )
                     await asyncio.sleep(wait)
-            _emit("error", source,
-                  event="retries_exhausted",
-                  max_retries=max_retries, error=str(last_exc))
+            _emit(
+                "error",
+                source,
+                event="retries_exhausted",
+                max_retries=max_retries,
+                error=str(last_exc),
+            )
             raise last_exc  # type: ignore[misc]
 
         @functools.wraps(fn)
@@ -256,14 +301,23 @@ def retry_with_log(
                 except retryable as exc:
                     last_exc = exc
                     wait = backoff_base * (2 ** (attempt - 1))
-                    _emit("warning", source,
-                          event="retry", attempt=attempt,
-                          max_retries=max_retries,
-                          error=str(exc), wait_s=round(wait, 1))
+                    _emit(
+                        "warning",
+                        source,
+                        event="retry",
+                        attempt=attempt,
+                        max_retries=max_retries,
+                        error=str(exc),
+                        wait_s=round(wait, 1),
+                    )
                     time.sleep(wait)
-            _emit("error", source,
-                  event="retries_exhausted",
-                  max_retries=max_retries, error=str(last_exc))
+            _emit(
+                "error",
+                source,
+                event="retries_exhausted",
+                max_retries=max_retries,
+                error=str(last_exc),
+            )
             raise last_exc  # type: ignore[misc]
 
         return async_wrapper if is_async else sync_wrapper
@@ -274,6 +328,7 @@ def retry_with_log(
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
+
 
 def _safe_args(args: tuple, kwargs: dict, include: bool) -> dict[str, Any]:
     """Bezpiecznie sformatuj argumenty (bez secrets)."""

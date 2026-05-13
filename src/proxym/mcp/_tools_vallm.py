@@ -11,9 +11,9 @@ Available tools:
     validate_code     — Full pipeline validation (syntax + imports + complexity + security)
     validate_regression — Run tests against proposed code changes
 """
+
 from __future__ import annotations
 
-import traceback
 from typing import Any
 
 import structlog
@@ -26,8 +26,10 @@ logger = structlog.get_logger()
 
 # --- Request models ---
 
+
 class ValidateCodeReq(BaseModel):
     """Request to validate code."""
+
     code: str = ""
     language: str = "python"
     filename: str | None = None
@@ -53,18 +55,23 @@ class ValidateSecurityReq(BaseModel):
 
 # --- Helpers ---
 
+
 def _try_import_vallm():
     """Try to import vallm; return None if not available."""
     try:
         import vallm
+
         return vallm
     except ImportError:
         return None
 
 
-def _make_proposal(code: str, language: str, filename: str | None = None, metadata: dict | None = None):
+def _make_proposal(
+    code: str, language: str, filename: str | None = None, metadata: dict | None = None
+):
     """Create a vallm Proposal object."""
     from vallm.core.proposal import Proposal
+
     return Proposal(
         code=code,
         language=language,
@@ -77,11 +84,15 @@ def _result_to_dict(result) -> dict[str, Any]:
     """Convert a vallm ValidationResult to a dict."""
     return {
         "score": result.score,
-        "verdict": result.verdict.value if hasattr(result.verdict, "value") else str(result.verdict),
+        "verdict": result.verdict.value
+        if hasattr(result.verdict, "value")
+        else str(result.verdict),
         "issues": [
             {
                 "message": issue.message,
-                "severity": issue.severity.value if hasattr(issue.severity, "value") else str(issue.severity),
+                "severity": issue.severity.value
+                if hasattr(issue.severity, "value")
+                else str(issue.severity),
                 "line": getattr(issue, "line", None),
                 "validator": getattr(issue, "validator", ""),
             }
@@ -91,6 +102,7 @@ def _result_to_dict(result) -> dict[str, Any]:
 
 
 # --- Shared validation helper ---
+
 
 def _validate_single(
     validator_name: str,
@@ -104,6 +116,7 @@ def _validate_single(
 
     try:
         import importlib
+
         mod = importlib.import_module(validator_import_path)
         validator_cls = getattr(mod, validator_class_name)
         validator = validator_cls()
@@ -123,6 +136,7 @@ def _validate_single(
 
 
 # --- Endpoints ---
+
 
 @router.post("/tools/validate_syntax")
 async def tool_validate_syntax(req: ValidateSyntaxReq) -> dict[str, Any]:
@@ -196,45 +210,69 @@ async def tool_validate_code(req: ValidateCodeReq) -> dict[str, Any]:
 def _get_validator_map(req: ValidateCodeReq) -> dict:
     """Build a map of validator name → instance."""
     validators = {}
-    
+
     # Clean environment to prevent VallmSettings validation errors
     # vallm loads all env vars and proxym's vars cause "extra_forbidden" errors
     import os
-    proxym_prefixes = ('proxym_', 'ai_proxy_', 'redis_', 'azure_', 'github_',
-                       'jira_', 'ollama_', 'watch_dir', 'max_context_', 'delta_',
-                       'monthly_budget_', 'daily_budget_', 'max_request_cost_',
-                       'dashboard_api_', 'default_proxy_', 'default_api_',
-                       'vscode_', 'open_webui_', 'dev_port', 'debug', 'hot_reload')
-    
+
+    proxym_prefixes = (
+        "proxym_",
+        "ai_proxy_",
+        "redis_",
+        "azure_",
+        "github_",
+        "jira_",
+        "ollama_",
+        "watch_dir",
+        "max_context_",
+        "delta_",
+        "monthly_budget_",
+        "daily_budget_",
+        "max_request_cost_",
+        "dashboard_api_",
+        "default_proxy_",
+        "default_api_",
+        "vscode_",
+        "open_webui_",
+        "dev_port",
+        "debug",
+        "hot_reload",
+    )
+
     # Store original env vars to restore later
     original_env = {}
     for key in list(os.environ.keys()):
-        if key.lower().startswith(proxym_prefixes) or key.startswith('PROXYM_'):
+        if key.lower().startswith(proxym_prefixes) or key.startswith("PROXYM_"):
             original_env[key] = os.environ.pop(key)
-    
+
     try:
         try:
             from vallm.validators.syntax import SyntaxValidator
+
             validators["syntax"] = SyntaxValidator()
         except ImportError:
             pass
         try:
             from vallm.validators.imports import ImportValidator
+
             validators["imports"] = ImportValidator()
         except ImportError:
             pass
         try:
             from vallm.validators.security import SecurityValidator
+
             validators["security"] = SecurityValidator()
         except ImportError:
             pass
         try:
             from vallm.validators.complexity import ComplexityValidator
+
             validators["complexity"] = ComplexityValidator()
         except ImportError:
             pass
         try:
             from vallm.validators.regression import RegressionValidator
+
             kwargs = {}
             if req.test_dir:
                 kwargs["test_dir"] = req.test_dir
@@ -244,25 +282,30 @@ def _get_validator_map(req: ValidateCodeReq) -> dict:
     finally:
         # Restore original environment
         os.environ.update(original_env)
-    
+
     return validators
 
 
-def _emit_validation_event(validator_name: str, language: str, result: Any = None, score: float | None = None) -> None:
+def _emit_validation_event(
+    validator_name: str, language: str, result: Any = None, score: float | None = None
+) -> None:
     """Emit a ValidationCompleted domain event."""
     try:
-        from proxym.domain.setup import get_event_store
         from proxym.domain.events import ValidationCompleted
+        from proxym.domain.setup import get_event_store
+
         store = get_event_store()
-        store.append(ValidationCompleted(
-            aggregate_id=f"validation-{validator_name}",
-            data={
-                "validator": validator_name,
-                "language": language,
-                "score": score if score is not None else (result.score if result else 0.0),
-            },
-            actor="mcp",
-        ))
+        store.append(
+            ValidationCompleted(
+                aggregate_id=f"validation-{validator_name}",
+                data={
+                    "validator": validator_name,
+                    "language": language,
+                    "score": score if score is not None else (result.score if result else 0.0),
+                },
+                actor="mcp",
+            )
+        )
     except Exception:
         pass  # Don't fail validation because of event store issues
 
@@ -279,7 +322,11 @@ TOOL_SCHEMA_VALLM: list[dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "code": {"type": "string", "description": "Source code to validate"},
-                    "language": {"type": "string", "description": "Programming language", "default": "python"},
+                    "language": {
+                        "type": "string",
+                        "description": "Programming language",
+                        "default": "python",
+                    },
                 },
                 "required": ["code"],
             },
@@ -294,7 +341,11 @@ TOOL_SCHEMA_VALLM: list[dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "code": {"type": "string", "description": "Source code to validate"},
-                    "language": {"type": "string", "description": "Programming language", "default": "python"},
+                    "language": {
+                        "type": "string",
+                        "description": "Programming language",
+                        "default": "python",
+                    },
                 },
                 "required": ["code"],
             },
@@ -309,7 +360,11 @@ TOOL_SCHEMA_VALLM: list[dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "code": {"type": "string", "description": "Source code to check"},
-                    "language": {"type": "string", "description": "Programming language", "default": "python"},
+                    "language": {
+                        "type": "string",
+                        "description": "Programming language",
+                        "default": "python",
+                    },
                 },
                 "required": ["code"],
             },
@@ -324,7 +379,11 @@ TOOL_SCHEMA_VALLM: list[dict[str, Any]] = [
                 "type": "object",
                 "properties": {
                     "code": {"type": "string", "description": "Source code to validate"},
-                    "language": {"type": "string", "description": "Programming language", "default": "python"},
+                    "language": {
+                        "type": "string",
+                        "description": "Programming language",
+                        "default": "python",
+                    },
                     "validators": {
                         "type": "array",
                         "items": {"type": "string"},

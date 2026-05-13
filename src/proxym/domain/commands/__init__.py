@@ -2,24 +2,24 @@
 
 from proxym.domain.commands.project_commands import (
     AddProjectCommand,
-    UpdateProjectCommand,
     RemoveProjectCommand,
     ScanDirectoryCommand,
+    UpdateProjectCommand,
 )
 from proxym.domain.commands.setup_commands import (
     ResetSetupChecklistCommand,
     ToggleSetupStepCommand,
 )
 from proxym.domain.commands.task_commands import (
-    CreateTaskCommand,
     AssignTaskCommand,
     CompleteTaskCommand,
+    CreateTaskCommand,
 )
 from proxym.domain.commands.user_commands import (
     CreateUserCommand,
-    UpdateUserCommand,
     DeleteUserCommand,
     SyncGitUsersCommand,
+    UpdateUserCommand,
 )
 
 __all__ = [

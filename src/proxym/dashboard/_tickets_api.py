@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import structlog
-
 from fastapi import APIRouter, Body, HTTPException
 
 from proxym.dashboard._environments_api import get_tool_environment_snapshot
@@ -19,8 +18,14 @@ from proxym.dashboard._tickets_models import (
 )
 from proxym.dashboard._tickets_support import (
     build_ticket_detail as _build_ticket_detail_impl,
+)
+from proxym.dashboard._tickets_support import (
     build_ticket_export_rows as _build_ticket_export_rows_impl,
+)
+from proxym.dashboard._tickets_support import (
     enqueue_ticket_job as _enqueue_ticket_job_impl,
+)
+from proxym.dashboard._tickets_support import (
     maybe_auto_dispatch_ticket as _maybe_auto_dispatch_ticket_impl,
 )
 from proxym.dashboard.tickets import (
@@ -105,7 +110,12 @@ async def list_tickets(
         parts = [p.strip() for p in project_id.split(",") if p.strip()]
         resolved_pid = set(parts) if len(parts) > 1 else (parts[0] if parts else None)
     tickets = mgr.list_tickets(
-        sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag,
+        sprint_id=sprint_id,
+        milestone_id=milestone_id,
+        status=st,
+        priority=pr,
+        tool=tool,
+        tag=tag,
         project_id=resolved_pid,
     )
     return {"tickets": [mgr.ticket_overview(t) for t in tickets]}
@@ -133,14 +143,24 @@ async def export_tickets(
     if not resolved_project_id and project_name:
         try:
             from proxym.dashboard._projects_api import _get_registry
+
             registry = _get_registry()
-            matching_ids = {p.id for p in registry.list() if p.name == project_name or p.id == project_name}
+            matching_ids = {
+                p.id for p in registry.list() if p.name == project_name or p.id == project_name
+            }
             if matching_ids:
-                resolved_project_id = matching_ids if len(matching_ids) > 1 else next(iter(matching_ids))
+                resolved_project_id = (
+                    matching_ids if len(matching_ids) > 1 else next(iter(matching_ids))
+                )
         except Exception:
             pass
     tickets = mgr.list_tickets(
-        sprint_id=sprint_id, milestone_id=milestone_id, status=st, priority=pr, tool=tool, tag=tag,
+        sprint_id=sprint_id,
+        milestone_id=milestone_id,
+        status=st,
+        priority=pr,
+        tool=tool,
+        tag=tag,
         project_id=resolved_project_id,
     )
     rows = _build_ticket_export_rows_impl(
@@ -238,11 +258,13 @@ async def create_ticket(
         try:
             if tool_def:
                 logger = structlog.get_logger()
-                logger.info("auto_dispatch_debug", 
-                           enqueue_impl=_enqueue_ticket_job_impl,
-                           is_none=_enqueue_ticket_job_impl is None,
-                           tool_def=tool_def,
-                           tool_executor_get=ToolExecutor.get)
+                logger.info(
+                    "auto_dispatch_debug",
+                    enqueue_impl=_enqueue_ticket_job_impl,
+                    is_none=_enqueue_ticket_job_impl is None,
+                    tool_def=tool_def,
+                    tool_executor_get=ToolExecutor.get,
+                )
                 _, execution = await _enqueue_ticket_job_impl(
                     created,
                     tool_def,
@@ -383,6 +405,7 @@ async def assign_ticket_tool(
 ):
     """Assign a tool (vscode, aider, claude-code, etc.) to work on a ticket."""
     import structlog
+
     logger = structlog.get_logger()
     logger.info("assign_tool_endpoint", ticket_id=ticket_id, tool=tool)
     assignment = ToolAssignment(tool=tool, agent_mode=agent_mode, model=model, instance=instance)
@@ -390,7 +413,11 @@ async def assign_ticket_tool(
     if not existing:
         raise HTTPException(404, TICKET_NOT_FOUND)
     if _tickets().assign_tool(ticket_id, assignment):
-        logger.info("assign_tool_success", ticket_id=ticket_id, new_status=existing.status.value if existing else None)
+        logger.info(
+            "assign_tool_success",
+            ticket_id=ticket_id,
+            new_status=existing.status.value if existing else None,
+        )
         _emit_event(
             TaskAssigned(
                 aggregate_id=ticket_id,
