@@ -1,0 +1,518 @@
+// LESS format — define @variables here as needed
+
+app {
+  name: proxym;
+  version: 0.1.123;
+  description: "Intelligent AI proxy with multi-provider routing, semantic caching, and delta context buffers";
+  license: Apache-2.0;
+  authors: "Tom Sapletta <tom@sapletta.com>";
+}
+
+dependencies {
+  runtime: "fastapi>=0.115.0, uvicorn[standard]>=0.30.0, httpx>=0.27.0, llx>=0.1.36, planfile>=0.1.32, redis>=5.0.0, pydantic>=2.9.0, pydantic-settings>=2.5.0, python-dotenv>=1.0.0, tiktoken>=0.8.0, watchfiles>=0.24.0, xxhash>=3.5.0, rich>=13.9.0, structlog>=24.4.0, pyyaml>=6.0, click>=8.1.0";
+  gpu: "torch>=2.4.0, sentence-transformers>=3.3.0";
+  jetson: onnxruntime-gpu;
+  vm: clonebox>=1.1.2;
+  voice: "faster-whisper>=1.0.0, sounddevice>=0.4.0, numpy>=1.26.0";
+  tts: piper-tts>=1.2.0;
+  test: "pytest>=8.3.0, pytest-asyncio>=0.24.0, pytest-httpx>=0.32.0, pytest-cov>=5.0.0, pytest-timeout>=2.3.0, pytest-xdist>=3.5.0, respx>=0.21.0, fakeredis>=2.25.0, playwright>=1.48.0";
+  dev: "ruff>=0.7.0, mypy>=1.12.0, pre-commit>=4.0.0";
+}
+
+database[name="redis"] {
+  type: redis;
+  url: env.REDIS_URL;
+}
+
+interface[type="api"] {
+  type: rest;
+  framework: fastapi;
+}
+
+interface[type="cli"] {
+  framework: click;
+}
+interface[type="cli"] page[name="proxym"] {
+  entry: proxym.ctl:main;
+}
+interface[type="cli"] page[name="proxym-watch"] {
+  entry: proxym.watch.client:cli;
+}
+
+integration[name="email"] {
+  type: smtp;
+}
+
+integration[name="github"] {
+  type: scm;
+}
+
+workflow[name="redeploy-status"] {
+  trigger: manual;
+  step-1: run cmd=redeploy status;
+}
+
+workflow[name="redeploy-dry"] {
+  trigger: manual;
+  step-1: run cmd=redeploy run --dry-run;
+}
+
+workflow[name="redeploy-plan"] {
+  trigger: manual;
+  step-1: run cmd=redeploy run --plan-only --plan-out migration-plan.yaml;
+}
+
+workflow[name="redeploy-detect"] {
+  trigger: manual;
+  step-1: run cmd=redeploy run --detect --plan-only;
+}
+
+workflow[name="redeploy-vps"] {
+  trigger: manual;
+  step-1: run cmd=redeploy run;
+}
+
+workflow[name="redeploy-local"] {
+  trigger: manual;
+  step-1: run cmd=redeploy run migration-local.yaml;
+}
+
+workflow[name="serve"] {
+  trigger: manual;
+  step-1: run cmd=echo "Starting Proxym server...";
+  step-2: run cmd=.venv/bin/proxym serve;
+}
+
+workflow[name="serve-port"] {
+  trigger: manual;
+  step-1: run cmd=if [ -z "$(PORT)" ]; then echo "Usage: make serve-port PORT=4001"; exit 1; fi;
+  step-2: run cmd=echo "Starting Proxym server on port $(PORT)...";
+  step-3: run cmd=.venv/bin/proxym serve --port $(PORT);
+}
+
+workflow[name="dev"] {
+  trigger: manual;
+  step-1: run cmd=echo "Starting development server with reload in Docker...";
+  step-2: run cmd=DEV_PORT=$$(grep -m1 '^DEV_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . || echo 4001); \;
+  step-3: run cmd=AI_PORT=$$(grep -m1 '^AI_PROXY_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . || echo 4000); \;
+  step-4: run cmd=echo "DEV_PORT=$$DEV_PORT AI_PROXY_PORT=$$AI_PORT"; \;
+  step-5: run cmd=docker compose --profile dev up -d redis proxy-dev; \;
+  step-6: run cmd=echo "✅ Development service started on http://localhost:$$DEV_PORT"; \;
+  step-7: run cmd=echo "   Use 'docker compose logs -f proxy-dev' to follow logs if needed";
+  step-8: run cmd=docker compose --profile dev logs -f --tail=100 proxy-dev;
+}
+
+workflow[name="dev-serve"] {
+  trigger: manual;
+  step-1: depend target=dev;
+}
+
+workflow[name="stop"] {
+  trigger: manual;
+  step-1: run cmd=echo "Stopping Proxym Docker services...";
+  step-2: run cmd=docker compose --profile dev stop proxy proxy-dev redis || true;
+  step-3: run cmd=docker compose --profile vscode stop vscode || true;
+  step-4: run cmd=docker compose --profile webui stop open-webui || true;
+  step-5: run cmd=docker compose ps;
+}
+
+workflow[name="stop-port"] {
+  trigger: manual;
+  step-1: run cmd=if [ -z "$(PORT)" ]; then echo "Usage: make stop-port PORT=4001"; exit 1; fi;
+  step-2: run cmd=echo "Stopping server on port $(PORT)...";
+  step-3: run cmd=fuser -k $(PORT)/tcp 2>/dev/null || true;
+  step-4: run cmd=lsof -ti:$(PORT) | xargs kill -9 2>/dev/null || true;
+  step-5: run cmd=echo "Port $(PORT) cleared";
+}
+
+workflow[name="status"] {
+  trigger: manual;
+  step-1: run cmd=echo "Checking running Proxym containers...";
+  step-2: run cmd=docker compose --profile dev --profile vscode --profile webui ps;
+  step-3: run cmd=echo "";
+  step-4: run cmd=echo "Checking ports 4000-4002...";
+  step-5: run cmd=netstat -tlnp 2>/dev/null | grep ":400[0-2]" || echo "No servers on ports 4000-4002";
+}
+
+workflow[name="test"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running tests (fast - excludes slow/e2e/playwright)...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/ -v --tb=short;
+}
+
+workflow[name="test-unit"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running unit tests (fastest)...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/ -m "not (slow or e2e or playwright)" -q --tb=line -x;
+}
+
+workflow[name="test-int"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running integration tests...";
+  step-2: run cmd=docker compose up -d redis 2>/dev/null || echo "Redis not available, continuing...";
+  step-3: run cmd=.venv/bin/python -m pytest tests/test_dashboard_integration.py \;
+  step-4: run cmd=tests/test_api_completions.py \;
+  step-5: run cmd=tests/test_api_system.py \;
+  step-6: run cmd=tests/test_api_context.py \;
+  step-7: run cmd=-v --tb=short;
+}
+
+workflow[name="test-e2e"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running E2E tests...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/test_e2e.py tests/test_dashboard_live.py -v --timeout=300;
+}
+
+workflow[name="test-watch"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running tests in watch mode...";
+  step-2: run cmd=.venv/bin/python -m pytest_watch tests/ -- -q --tb=short;
+}
+
+workflow[name="test-gui"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running GUI tests...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/gui/ -v;
+}
+
+workflow[name="check-dashboard"] {
+  trigger: manual;
+  step-1: run cmd=echo "Checking dashboard UI and GUI tests...";
+  step-2: run cmd=bash scripts/check_dashboard.sh;
+}
+
+workflow[name="test-live"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running live tests...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/test_dashboard_live.py -v;
+}
+
+workflow[name="test-smoke"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running smoke tests...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/test_tool_health.py -v --timeout=60;
+}
+
+workflow[name="health-check"] {
+  trigger: manual;
+  step-1: run cmd=BASE=$$(grep -m1 'AI_PROXY_PORT=' .env 2>/dev/null | cut -d= -f2 | grep . || echo 4000); \;
+  step-2: run cmd=echo "Checking proxym on port $$BASE..."; \;
+  step-3: run cmd=curl -sf "http://localhost:$$BASE/health" | python -m json.tool && echo "✅ Healthy" || echo "❌ Not reachable";
+}
+
+workflow[name="test-tickets"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running ticket tests...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/test_tickets.py tests/test_project_e2e.py -v;
+}
+
+workflow[name="test-all"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running ALL tests (including slow/e2e)...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/ -v --timeout=60 --cov=src/proxym --cov-report=term-missing;
+}
+
+workflow[name="coverage"] {
+  trigger: manual;
+  step-1: run cmd=echo "Generating coverage report...";
+  step-2: run cmd=.venv/bin/python -m pytest tests/ \;
+  step-3: run cmd=--ignore=tests/test_e2e.py \;
+  step-4: run cmd=--ignore=tests/test_dashboard_live.py \;
+  step-5: run cmd=--cov=src/proxym \;
+  step-6: run cmd=--cov-report=html \;
+  step-7: run cmd=--cov-report=term-missing;
+  step-8: run cmd=echo "Coverage report: htmlcov/index.html";
+}
+
+workflow[name="lint"] {
+  trigger: manual;
+  step-1: run cmd=echo "Running linters...";
+  step-2: run cmd=.venv/bin/ruff check src/ tests/;
+  step-3: run cmd=.venv/bin/mypy src/proxym --ignore-missing-imports;
+}
+
+workflow[name="format"] {
+  trigger: manual;
+  step-1: run cmd=echo "Formatting code...";
+  step-2: run cmd=.venv/bin/ruff format src/ tests/;
+}
+
+workflow[name="vm-list"] {
+  trigger: manual;
+  step-1: run cmd=echo "Listing VMs...";
+  step-2: run cmd=.venv/bin/proxym vm list;
+}
+
+workflow[name="vm-create"] {
+  trigger: manual;
+  step-1: run cmd=read -p "VM name: " name; \;
+  step-2: run cmd=read -p "Tool (windsurf/cursor/vscode): " tool; \;
+  step-3: run cmd=read -p "Account ID: " account; \;
+  step-4: run cmd=.venv/bin/proxym vm create --name $$name --tool $$tool --account $$account;
+}
+
+workflow[name="vm-start"] {
+  trigger: manual;
+  step-1: run cmd=if [ -z "$(VM)" ]; then echo "Usage: make vm-start VM=windsurf-work"; exit 1; fi;
+  step-2: run cmd=.venv/bin/proxym vm start $(VM);
+}
+
+workflow[name="vm-stop"] {
+  trigger: manual;
+  step-1: run cmd=if [ -z "$(VM)" ]; then echo "Usage: make vm-stop VM=windsurf-work"; exit 1; fi;
+  step-2: run cmd=.venv/bin/proxym vm stop $(VM);
+}
+
+workflow[name="watch"] {
+  trigger: manual;
+  step-1: run cmd=echo "Starting file watcher...";
+  step-2: run cmd=.venv/bin/proxym watch $(PWD) --push-to http://localhost:4000;
+}
+
+workflow[name="metrics"] {
+  trigger: manual;
+  step-1: run cmd=echo "Generating code metrics...";
+  step-2: run cmd=which code2llm >/dev/null 2>&1 && code2llm ./ -f all -o ./project --no-chunk || echo "code2llm not installed";
+  step-3: run cmd=echo "Metrics in ./project/";
+}
+
+workflow[name="install"] {
+  trigger: manual;
+  step-1: run cmd=echo "Installing dependencies...";
+  step-2: run cmd=python -m venv .venv || true;
+  step-3: run cmd=.venv/bin/pip install -e ".[dev]";
+  step-4: run cmd=.venv/bin/playwright install || true;
+}
+
+workflow[name="clean"] {
+  trigger: manual;
+  step-1: run cmd=echo "Cleaning cache...";
+  step-2: run cmd=find . -type d -name "__pycache__" -exec rm -rf {} + 2>/dev/null || true;
+  step-3: run cmd=find . -type f -name "*.pyc" -delete 2>/dev/null || true;
+  step-4: run cmd=rm -rf .pytest_cache 2>/dev/null || true;
+  step-5: run cmd=rm -rf .coverage 2>/dev/null || true;
+  step-6: run cmd=rm -rf htmlcov 2>/dev/null || true;
+  step-7: run cmd=echo "Cache cleaned";
+}
+
+workflow[name="up"] {
+  trigger: manual;
+  step-1: run cmd=docker compose up -d;
+  step-2: run cmd=echo "✅ Services started";
+  step-3: run cmd=echo "   proxym: http://localhost:$$(grep -m1 AI_PROXY_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo 4000)";
+}
+
+workflow[name="down"] {
+  trigger: manual;
+  step-1: run cmd=docker compose --profile dev --profile vscode --profile webui down --remove-orphans;
+}
+
+workflow[name="restart"] {
+  trigger: manual;
+  step-1: depend target=down;
+  step-2: depend target=up;
+}
+
+workflow[name="setup"] {
+  trigger: manual;
+  step-1: run cmd=echo "Setup complete. Use 'make up' or 'make dev' to start development server in Docker.";
+}
+
+workflow[name="vscode-up"] {
+  trigger: manual;
+  step-1: run cmd=echo "Starting VS Code Web...";
+  step-2: run cmd=docker compose --profile vscode up -d vscode;
+  step-3: run cmd=echo "✅ VS Code Web → http://localhost:$$(grep -m1 VSCODE_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo 8080)";
+}
+
+workflow[name="vscode-down"] {
+  trigger: manual;
+  step-1: run cmd=docker compose --profile vscode stop vscode;
+}
+
+workflow[name="vscode-logs"] {
+  trigger: manual;
+  step-1: run cmd=docker compose --profile vscode logs -f --tail=100 vscode;
+}
+
+workflow[name="vscode-build"] {
+  trigger: manual;
+  step-1: run cmd=docker compose --profile vscode build --no-cache vscode;
+}
+
+workflow[name="vscode-open"] {
+  trigger: manual;
+  step-1: run cmd=PORT=$$(grep -m1 VSCODE_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo 8080); \;
+  step-2: run cmd=xdg-open "http://localhost:$$PORT" 2>/dev/null \;
+  step-3: run cmd=|| open "http://localhost:$$PORT" 2>/dev/null \;
+  step-4: run cmd=|| echo "Open http://localhost:$$PORT in your browser";
+}
+
+workflow[name="stack-up"] {
+  trigger: manual;
+  step-1: run cmd=docker compose --profile vscode --profile webui up -d;
+  step-2: run cmd=echo "✅ Full stack started";
+  step-3: run cmd=echo "   proxym:     http://localhost:$$(grep -m1 AI_PROXY_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo 4000)";
+  step-4: run cmd=echo "   VS Code:    http://localhost:$$(grep -m1 VSCODE_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo 8080)";
+  step-5: run cmd=echo "   Open WebUI: http://localhost:$$(grep -m1 OPEN_WEBUI_PORT .env 2>/dev/null | cut -d= -f2 | grep . || echo 3000)";
+}
+
+workflow[name="stack-down"] {
+  trigger: manual;
+  step-1: run cmd=docker compose --profile vscode --profile webui down;
+}
+
+workflow[name="key-generate"] {
+  trigger: manual;
+  step-1: run cmd=echo "Generating new local API key...";
+  step-2: run cmd=.venv/bin/proxym keys generate;
+}
+
+workflow[name="key-ensure"] {
+  trigger: manual;
+  step-1: run cmd=echo "Ensuring valid local API key...";
+  step-2: run cmd=.venv/bin/proxym keys ensure;
+}
+
+workflow[name="key-show"] {
+  trigger: manual;
+  step-1: run cmd=echo "Showing current API key...";
+  step-2: run cmd=.venv/bin/proxym keys show;
+}
+
+workflow[name="init"] {
+  trigger: manual;
+  step-1: run cmd=echo "Initializing development environment...";
+  step-2: run cmd=.venv/bin/proxym keys init;
+}
+
+workflow[name="fmt"] {
+  trigger: manual;
+  step-1: run cmd=ruff format .;
+}
+
+workflow[name="build"] {
+  trigger: manual;
+  step-1: run cmd=python -m build;
+}
+
+workflow[name="logs"] {
+  trigger: manual;
+  step-1: run cmd=docker compose logs -f;
+}
+
+workflow[name="ps"] {
+  trigger: manual;
+  step-1: run cmd=docker compose ps;
+}
+
+workflow[name="docker-build"] {
+  trigger: manual;
+  step-1: run cmd=docker build -t proxym:latest .;
+}
+
+workflow[name="help"] {
+  trigger: manual;
+  step-1: run cmd=echo "Proxym Makefile";
+  step-2: run cmd=echo "";
+  step-3: run cmd=echo "Docker commands:";
+  step-4: run cmd=echo "  up            - Start all Docker services (proxym + redis)";
+  step-5: run cmd=echo "  down          - Stop all Docker services";
+  step-6: run cmd=echo "";
+  step-7: run cmd=echo "Server commands:";
+  step-8: run cmd=echo "  serve         - Start the proxy server (default port 4000)";
+  step-9: run cmd=echo "  serve-port    - Start on specific port (PORT=4001)";
+  step-10: run cmd=echo "  dev           - Start development server with reload in Docker";
+  step-11: run cmd=echo "  stop          - Stop Docker services for proxym";
+  step-12: run cmd=echo "  stop-port     - Stop server on specific port (PORT=4001)";
+  step-13: run cmd=echo "  restart       - Restart the server";
+  step-14: run cmd=echo "  status        - Check running processes";
+  step-15: run cmd=echo "";
+  step-16: run cmd=echo "Key management:";
+  step-17: run cmd=echo "  key-generate  - Generate a new local API key";
+  step-18: run cmd=echo "  key-ensure    - Ensure a valid local API key exists";
+  step-19: run cmd=echo "  key-show      - Show the current API key";
+  step-20: run cmd=echo "  init          - Initialize development environment";
+  step-21: run cmd=echo "";
+  step-22: run cmd=echo "Test commands:";
+  step-23: run cmd=echo "  test          - Run all tests";
+  step-24: run cmd=echo "  test-unit     - Run unit tests only (fast)";
+  step-25: run cmd=echo "  test-int      - Run integration tests";
+  step-26: run cmd=echo "  test-e2e      - Run E2E tests";
+  step-27: run cmd=echo "  test-smoke    - Run smoke tests (tool health)";
+  step-28: run cmd=echo "  test-tickets  - Run ticket-related tests";
+  step-29: run cmd=echo "  test-all      - Run all tests with coverage";
+  step-30: run cmd=echo "  test-gui      - Run GUI tests only";
+  step-31: run cmd=echo "  check-dashboard - Run dashboard live checks + GUI tests";
+  step-32: run cmd=echo "  test-live     - Run live tests";
+  step-33: run cmd=echo "  test-watch    - Run tests in watch mode (TDD)";
+  step-34: run cmd=echo "  health-check  - Quick curl-based health check";
+  step-35: run cmd=echo "  coverage      - Generate coverage report";
+  step-36: run cmd=echo "";
+  step-37: run cmd=echo "Code quality:";
+  step-38: run cmd=echo "  lint          - Run ruff and mypy checks";
+  step-39: run cmd=echo "  format        - Format code with ruff";
+  step-40: run cmd=echo "";
+  step-41: run cmd=echo "VM commands:";
+  step-42: run cmd=echo "  vm-list       - List all VMs";
+  step-43: run cmd=echo "  vm-create     - Create new VM (interactive)";
+  step-44: run cmd=echo "  vm-start      - Start VM (VM=name)";
+  step-45: run cmd=echo "  vm-stop       - Stop VM (VM=name)";
+  step-46: run cmd=echo "";
+  step-47: run cmd=echo "VS Code Web commands:";
+  step-48: run cmd=echo "  vscode-up     - Start VS Code Web (http://localhost:8080)";
+  step-49: run cmd=echo "  vscode-down   - Stop VS Code Web";
+  step-50: run cmd=echo "  vscode-logs   - Show VS Code Web logs";
+  step-51: run cmd=echo "  vscode-build  - Rebuild VS Code Web image";
+  step-52: run cmd=echo "  vscode-open   - Open VS Code Web in browser";
+  step-53: run cmd=echo "  stack-up      - Start full stack (proxym + redis + vscode + open-webui)";
+  step-54: run cmd=echo "  stack-down    - Stop full stack";
+  step-55: run cmd=echo "";
+  step-56: run cmd=echo "Other commands:";
+  step-57: run cmd=echo "  install       - Install dependencies";
+  step-58: run cmd=echo "  setup         - Setup development environment";
+  step-59: run cmd=echo "  clean         - Clean cache and temp files";
+  step-60: run cmd=echo "  watch         - Start file watcher for context updates";
+  step-61: run cmd=echo "  metrics       - Generate code metrics";
+}
+
+workflow[name="health"] {
+  trigger: manual;
+  step-1: run cmd=docker compose ps;
+  step-2: run cmd=docker compose exec app echo "Health check passed";
+}
+
+workflow[name="import-makefile-hint"] {
+  trigger: manual;
+  step-1: run cmd=echo 'Run: taskfile import Makefile to import existing targets.';
+}
+
+workflow[name="all"] {
+  trigger: manual;
+  step-1: run cmd=taskfile run install;
+  step-2: run cmd=taskfile run lint;
+  step-3: run cmd=taskfile run test;
+}
+
+env_vars {
+  keys: PROXYM_ALIAS_CHEAP, PROXYM_ALIAS_BALANCED, PROXYM_ALIAS_PREMIUM, PROXYM_ALIAS_FREE, AI_PROXY_HOST, AI_PROXY_PORT, AI_PROXY_MASTER_KEY, AI_PROXY_LOG_LEVEL, REDIS_URL, ANTHROPIC_API_KEY, OPENAI_API_KEY, OPENROUTER_API_KEY, GOOGLE_AI_KEY, DEEPSEEK_API_KEY, GROQ_API_KEY, TOGETHER_API_KEY, MISTRAL_API_KEY, FIREWORKS_API_KEY, CEREBRAS_API_KEY, AZURE_OPENAI_API_KEY, AZURE_OPENAI_ENDPOINT, AZURE_OPENAI_API_VERSION, GITHUB_API_KEY, GITLAB_API_KEY, GITLAB_BASE_URL, JIRA_API_KEY, JIRA_EMAIL, JIRA_BASE_URL, OLLAMA_BASE_URL, OLLAMA_SECONDARY_URL, WATCH_DIR, MAX_CONTEXT_TOKENS, DELTA_THRESHOLD, MONTHLY_BUDGET_USD, DAILY_BUDGET_USD, MAX_REQUEST_COST_USD, DASHBOARD_API_URL, DEFAULT_PROXY_URL, DEFAULT_API_KEY, VSCODE_PORT, VSCODE_PASSWORD, VSCODE_PROJECT_PATH, VSCODE_WORKSPACE_NAME, VSCODE_MODEL_CODE, VSCODE_MODEL_ARCHITECT, VSCODE_MODEL_DEBUG, VSCODE_MODEL_ASK, VSCODE_MODEL_OPUS, OPEN_WEBUI_PORT, PROXYM_WATCHDOG_ENABLED, PROXYM_WATCHDOG_INTERVAL, PROXYM_REPAIR_ENABLED, PROXYM_REPAIR_MODE, PROXYM_REPAIR_API_KEY, PROXYM_REPAIR_MODEL, PROXYM_REPAIR_BUDGET_DAILY, DEV_PORT, DEBUG, HOT_RELOAD, PROXYM_DIAGNOSTICS_PROXY_URL, PROXYM_TEST_MODEL_OPENROUTER, PROXYM_TEST_MODEL_ANTHROPIC, PROXYM_TEST_MODEL_OPENAI, PROXYM_TEST_MODEL_GOOGLE, PROXYM_TEST_MODEL_DEEPSEEK, PROXYM_TEST_MODEL_GROQ, PROXYM_TEST_MODEL_MISTRAL, PROXYM_ANTHROPIC_CHEAP_MODEL, PROXYM_ANTHROPIC_BALANCED_MODEL, PROXYM_ANTHROPIC_PREMIUM_MODEL, PROXYM_OPENROUTER_CHEAP_MODEL, PROXYM_OPENROUTER_BALANCED_MODEL, PROXYM_OPENROUTER_PREMIUM_MODEL, PROXYM_OPENAI_CHEAP_MODEL, PROXYM_OPENAI_BALANCED_MODEL, PROXYM_OPENAI_PREMIUM_MODEL, PROXYM_GOOGLE_CHEAP_MODEL, PROXYM_GOOGLE_BALANCED_MODEL, PROXYM_GOOGLE_PREMIUM_MODEL, PROXYM_DEEPSEEK_CHEAP_MODEL, PROXYM_DEEPSEEK_BALANCED_MODEL, PROXYM_GROQ_CHEAP_MODEL, PROXYM_GROQ_BALANCED_MODEL, PROXYM_MISTRAL_CHEAP_MODEL, PROXYM_MISTRAL_BALANCED_MODEL, PROXYM_TOOLS_AVAILABLE, PYTEST_CURRENT_TEST, PROXYM_DATA_DIR, GITHUB_TOKEN, GITLAB_TOKEN, JIRA_TOKEN, PROXYM_API_KEY;
+}
+
+deploy {
+  target: docker-compose;
+  compose_file: docker-compose.yml;
+}
+
+environment[name="local"] {
+  runtime: docker-compose;
+  env_file: .env;
+  template_file: .env.example;
+  python_version: >=3.11;
+  vars: AI_PROXY_HOST, AI_PROXY_LOG_LEVEL, AI_PROXY_MASTER_KEY, AI_PROXY_PORT, ANTHROPIC_API_KEY, AZURE_OPENAI_API_KEY, AZURE_OPENAI_API_VERSION, AZURE_OPENAI_ENDPOINT, CEREBRAS_API_KEY, DAILY_BUDGET_USD, DASHBOARD_API_URL, DEBUG, DEEPSEEK_API_KEY, DEFAULT_API_KEY, DEFAULT_PROXY_URL, DELTA_THRESHOLD, DEV_PORT, FIREWORKS_API_KEY, GITHUB_API_KEY, GITLAB_API_KEY, GITLAB_BASE_URL, GOOGLE_AI_KEY, GROQ_API_KEY, HOT_RELOAD, JIRA_API_KEY, JIRA_BASE_URL, JIRA_EMAIL, MAX_CONTEXT_TOKENS, MAX_REQUEST_COST_USD, MISTRAL_API_KEY, MONTHLY_BUDGET_USD, OLLAMA_BASE_URL, OLLAMA_SECONDARY_URL, OPENAI_API_KEY, OPENROUTER_API_KEY, OPEN_WEBUI_PORT, PROXYM_ALIAS_BALANCED, PROXYM_ALIAS_CHEAP, PROXYM_ALIAS_FREE, PROXYM_ALIAS_PREMIUM, PROXYM_ANTHROPIC_BALANCED_MODEL, PROXYM_ANTHROPIC_CHEAP_MODEL, PROXYM_ANTHROPIC_PREMIUM_MODEL, PROXYM_DEEPSEEK_BALANCED_MODEL, PROXYM_DEEPSEEK_CHEAP_MODEL, PROXYM_DIAGNOSTICS_PROXY_URL, PROXYM_GOOGLE_BALANCED_MODEL, PROXYM_GOOGLE_CHEAP_MODEL, PROXYM_GOOGLE_PREMIUM_MODEL, PROXYM_GROQ_BALANCED_MODEL, PROXYM_GROQ_CHEAP_MODEL, PROXYM_MISTRAL_BALANCED_MODEL, PROXYM_MISTRAL_CHEAP_MODEL, PROXYM_OPENAI_BALANCED_MODEL, PROXYM_OPENAI_CHEAP_MODEL, PROXYM_OPENAI_PREMIUM_MODEL, PROXYM_OPENROUTER_BALANCED_MODEL, PROXYM_OPENROUTER_CHEAP_MODEL, PROXYM_OPENROUTER_PREMIUM_MODEL, PROXYM_REPAIR_API_KEY, PROXYM_REPAIR_BUDGET_DAILY, PROXYM_REPAIR_ENABLED, PROXYM_REPAIR_MODE, PROXYM_REPAIR_MODEL, PROXYM_TEST_MODEL_ANTHROPIC, PROXYM_TEST_MODEL_DEEPSEEK, PROXYM_TEST_MODEL_GOOGLE, PROXYM_TEST_MODEL_GROQ, PROXYM_TEST_MODEL_MISTRAL, PROXYM_TEST_MODEL_OPENAI, PROXYM_TEST_MODEL_OPENROUTER, PROXYM_TOOLS_AVAILABLE, PROXYM_WATCHDOG_ENABLED, PROXYM_WATCHDOG_INTERVAL, REDIS_URL, TOGETHER_API_KEY, VSCODE_MODEL_ARCHITECT, VSCODE_MODEL_ASK, VSCODE_MODEL_CODE, VSCODE_MODEL_DEBUG, VSCODE_MODEL_OPUS, VSCODE_PASSWORD, VSCODE_PORT, VSCODE_PROJECT_PATH, VSCODE_WORKSPACE_NAME, WATCH_DIR;
+  runtime_llm: OPENROUTER_API_KEY;
+  runtime_ollama: OLLAMA_BASE_URL, OLLAMA_SECONDARY_URL;
+}
+
+environment[name="prod"] {
+  runtime: docker-compose;
+}
