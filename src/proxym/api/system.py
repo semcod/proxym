@@ -96,15 +96,17 @@ async def list_models():
         from proxym.providers._bridge import LLX_AVAILABLE
 
         if LLX_AVAILABLE:
-            # Use llx models
-            all_models = filter_models()
+            # Use llx models, restricted to providers we have keys for
+            all_models = filter_models(
+                available_providers=set(settings.available_providers().keys())
+            )
             for model in all_models:
                 models_list.append(
                     {
-                        "id": model["model_id"],
+                        "id": model.id,
                         "object": "model",
-                        "owned_by": model["provider"],
-                        "display_name": model["model_id"],
+                        "owned_by": model.provider,
+                        "display_name": model.id,
                         "input_cost_per_1m": 0,  # llx handles cost internally
                         "output_cost_per_1m": 0,
                         "context_window": 0,  # llx handles this internally
@@ -119,13 +121,18 @@ async def list_models():
         # Fallback - no models available
         pass
 
-    # Add model aliases from settings
+    # Add model aliases from settings, owned by the resolved model's provider.
+    # Skip aliases that resolve to a provider we have no key for.
+    available = set(settings.available_providers().keys())
     for alias, resolved in settings.model_aliases.items():
+        provider = resolved.split("/", 1)[0] if "/" in resolved else ""
+        if provider not in available:
+            continue
         models_list.append(
             {
                 "id": alias,
                 "object": "model",
-                "owned_by": "alias",
+                "owned_by": provider,
                 "display_name": f"{alias} → {resolved}",
                 "input_cost_per_1m": 0,
                 "output_cost_per_1m": 0,

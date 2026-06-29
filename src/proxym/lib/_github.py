@@ -26,7 +26,7 @@ import os
 from dataclasses import dataclass
 from typing import Any
 
-from planfile.integrations.base import TicketRef, TicketStatus
+from planfile.integrations.base import TicketRef, TicketState as TicketStatus
 
 # Planfile integration
 from planfile.integrations.github import GitHubBackend

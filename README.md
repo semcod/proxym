@@ -10,7 +10,19 @@ Widok na liście projektów
 
 # Proxym — Intelligent Multi-Provider LLM Gateway
 
-![Version](https://img.shields.io/badge/version-0.1.123-blue)
+## AI Cost Tracking
+
+![AI Cost](https://img.shields.io/badge/AI%20Cost-$236.18-red) ![AI Model](https://img.shields.io/badge/AI%20Model-openrouter%2Fqwen%2Fqwen3-coder-next-lightgrey)
+
+This project uses AI-generated code. Total cost: **$236.1830** with **156** AI commits.
+
+Generated on 2026-06-29 using [openrouter/qwen/qwen3-coder-next](https://openrouter.ai/models/openrouter/qwen/qwen3-coder-next)
+
+---
+
+
+
+![Version](https://img.shields.io/badge/version-0.1.125-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Docker](https://img.shields.io/badge/docker-ready-blue)
@@ -506,14 +518,10 @@ proxym/
 
 ## License
 
-Apache License 2.0 - see [LICENSE](LICENSE) for details.
-
+Licensed under Apache-2.0.
 ## Author
 
-Created by **Tom Sapletta** - [tom@sapletta.com](mailto:tom@sapletta.com)
-
-<!-- taskill:status:start -->
-
+Tom Sapletta
 ## Status
 
 _Last updated by [taskill](https://github.com/oqlos/taskill) at 2026-04-25 13:44 UTC_

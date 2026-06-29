@@ -56,8 +56,8 @@ async def routing_test():
         if LLX_AVAILABLE:
             all_models = filter_models()
             for model in all_models:
-                model_id = model["model_id"]
-                provider = model["provider"]
+                model_id = model.id
+                provider = model.provider
                 has_key = (
                     provider in providers
                     if provider not in ("unknown", "ollama")

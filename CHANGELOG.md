@@ -117,6 +117,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - draft (8693e94)
 - draft (94ee8df)
 
+## [0.1.125] - 2026-06-29
+
+### Docs
+- Update README.md
+
+### Test
+- Update tests/test_domain_cqrs.py
+- Update tests/test_nlp_e2e.py
+- Update tests/test_tool_health.py
+
+### Other
+- Update VERSION
+- Update uv.lock
+
 ## [0.1.123] - 2026-03-26
 
 ## [0.1.122] - 2026-03-26
