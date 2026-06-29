@@ -11,6 +11,13 @@ import subprocess
 
 import pytest
 
+# These are deployment smoke tests: they probe live proxym + VS Code Web
+# services over the network. They require running services and are therefore
+# end-to-end. Mark the whole module `e2e` so the default gated test run
+# (which excludes `e2e`) skips them; they still run when e2e is selected
+# explicitly (`pytest -m e2e`).
+pytestmark = pytest.mark.e2e
+
 # ---------------------------------------------------------------------------
 # Helpers
 # ---------------------------------------------------------------------------
@@ -74,6 +81,28 @@ def _auth_headers() -> dict[str, str]:
     return {"Authorization": f"Bearer {_get_master_key()}"}
 
 
+def _is_proxym_up() -> bool:
+    """True only if a real proxym server answers on :4000.
+
+    Guards against a *foreign* server happening to listen on the port: a bare
+    port-open check would let unrelated services (e.g. a 404 from some other
+    app) fall through into the assertions. We require the proxym /health
+    contract (`200` + `{"status": "ok"}`) before treating the proxy as up.
+    """
+    if not _is_port_open("localhost", 4000):
+        return False
+    code, data = _http_get(f"{PROXY_BASE}/health")
+    return code == 200 and isinstance(data, dict) and data.get("status") == "ok"
+
+
+def _is_vscode_up() -> bool:
+    """True only if code-server (VS Code Web) answers its /healthz on :8080."""
+    if not _is_port_open("localhost", 8080):
+        return False
+    code, _ = _http_get(f"{VSCODE_BASE}/healthz")
+    return code == 200
+
+
 # ===========================================================================
 # 1. Narzędzia lokalne — czy zainstalowane
 # ===========================================================================
@@ -134,7 +163,7 @@ class TestProxyRunning:
 
     @pytest.fixture(autouse=True)
     def _require_proxy(self):
-        if not _is_port_open("localhost", 4000):
+        if not _is_proxym_up():
             pytest.skip("Proxy not running on :4000 — start with: make up")
 
     def test_health_ok(self):
@@ -190,7 +219,7 @@ class TestVSCodeWebRunning:
 
     @pytest.fixture(autouse=True)
     def _require_vscode(self):
-        if not _is_port_open("localhost", 8080):
+        if not _is_vscode_up():
             pytest.skip("VS Code Web not running on :8080")
 
     def test_login_page_loads(self):
@@ -215,7 +244,7 @@ class TestProviderConfig:
 
     @pytest.fixture(autouse=True)
     def _require_proxy(self):
-        if not _is_port_open("localhost", 4000):
+        if not _is_proxym_up():
             pytest.skip("Proxy not running")
 
     def test_at_least_one_provider(self):
@@ -281,7 +310,7 @@ class TestChatCompletion:
 
     @pytest.fixture(autouse=True)
     def _require_proxy(self):
-        if not _is_port_open("localhost", 4000):
+        if not _is_proxym_up():
             pytest.skip("Proxy not running")
 
     @pytest.mark.slow
@@ -329,7 +358,7 @@ class TestProjectListing:
 
     @pytest.fixture(autouse=True)
     def _require_proxy(self):
-        if not _is_port_open("localhost", 4000):
+        if not _is_proxym_up():
             pytest.skip("Proxy not running")
 
     def test_projects_endpoint_exists(self):
@@ -362,7 +391,7 @@ class TestTicketSystem:
 
     @pytest.fixture(autouse=True)
     def _require_proxy(self):
-        if not _is_port_open("localhost", 4000):
+        if not _is_proxym_up():
             pytest.skip("Proxy not running")
 
     def test_list_tickets(self):

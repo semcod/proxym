@@ -110,7 +110,7 @@ class BaseAdapter(ABC):
         """
         import time
 
-        from proxym.tools.adapters._llm_fallback import _llm_fallback_execute
+        from proxym.tools.adapters import _llm_fallback_execute
 
         binary = shutil.which(self.tool.binary) if self.tool.binary else None
         if not binary:

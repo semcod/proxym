@@ -52,7 +52,7 @@ class ShellAdapter(BaseAdapter):
         """Run tool binary or delegate to LLM fallback."""
         import time
 
-        from proxym.tools.adapters._llm_fallback import _llm_fallback_execute
+        from proxym.tools.adapters import _llm_fallback_execute
 
         logger.info(
             "shell_adapter_run", tool=self.tool.name, ticket_id=ticket_id, project_dir=project_dir

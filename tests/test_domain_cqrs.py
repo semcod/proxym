@@ -157,6 +157,7 @@ class TestCQRSBus:
         from starlette.testclient import TestClient
 
         from proxym.dashboard import _projects_api as projects_api
+        from proxym.domain.setup import reset_buses
         from proxym.main import app
         from proxym.projects import ProjectRegistry
 
@@ -189,13 +190,26 @@ class TestCQRSBus:
         # Reset registry again after patching
         projects_api._registry = None
 
-        # Use fresh TestClient to ensure proper isolation
-        with TestClient(app) as client:
-            r = client.get("/dashboard/projects")
-            assert r.status_code == 200
-            projects = r.json()
-            assert isinstance(projects, list)
-            assert any(p["name"] == workspace_root.name for p in projects)
+        # CRITICAL for xdist isolation: the CQRS query bus is a module-level
+        # singleton that binds ProjectQueryHandler to the *registry instance
+        # that existed when the bus was first built. If an earlier test in this
+        # worker already created the bus, our freshly-patched registry would be
+        # ignored and the workspace would never be seeded. Reset the buses so
+        # they rebind to the patched registry; reset again afterwards so the
+        # stale per-test registry/sqlite path does not leak into later tests.
+        reset_buses()
+        try:
+            # Use fresh TestClient to ensure proper isolation
+            with TestClient(app) as client:
+                r = client.get("/dashboard/projects")
+                assert r.status_code == 200
+                projects = r.json()
+                assert isinstance(projects, list)
+                assert any(p["name"] == workspace_root.name for p in projects)
+        finally:
+            ProjectRegistry._instance = None
+            projects_api._registry = None
+            reset_buses()
 
     def test_get_project_through_bus(self, client):
         """GET /dashboard/projects/{id} delegates to QueryBus."""
