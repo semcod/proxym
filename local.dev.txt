@@ -1,0 +1,14 @@
+# local.dev.txt — locally developed dependencies of this project (generated 2026-07-04)
+# by ~/github/local.dev.sh — DO NOT EDIT; see ~/github/local.dev.md
+# project: proxym 0.1.125 (python) at /home/tom/github/semcod/proxym
+# deps declared: 39 | with local source: 6
+
+## LOCAL DEPS  (dep | required | local source (version) | installed | status)
+clonebox | >=1.1.2 | /home/tom/github/wronai/clonebox (1.1.46) | - | NOT-INSTALLED  [pyproject.toml[vm]]
+costs | >=0.1.20 | /home/tom/github/semcod/costs (0.1.53) | 0.1.52 non-editable | STALE-INSTALL (local 0.1.53) -> fix: pip install -e /home/tom/github/semcod/costs  [pyproject.toml]
+goal | >=2.1.0 | /home/tom/github/semcod/goal (2.1.266) | 2.1.262 non-editable | STALE-INSTALL (local 2.1.266) -> fix: pip install -e /home/tom/github/semcod/goal  [pyproject.toml]
+llx | >=0.1.36 | /home/tom/github/semcod/llx (0.1.85) | 0.1.84 non-editable | STALE-INSTALL (local 0.1.85) -> fix: pip install -e /home/tom/github/semcod/llx  [pyproject.toml]
+pfix | >=0.1.60 | /home/tom/github/semcod/pfix (0.1.76) | 0.1.74 non-editable | STALE-INSTALL (local 0.1.76) -> fix: pip install -e /home/tom/github/semcod/pfix  [pyproject.toml]
+planfile | >=0.1.32 | /home/tom/github/semcod/planfile (0.1.106) | 0.1.103 non-editable | STALE-INSTALL (local 0.1.106) -> fix: pip install -e /home/tom/github/semcod/planfile  [pyproject.toml]
+
+## EXTERNAL DEPS (no local source, 33): click, fakeredis, fastapi, faster-whisper, httpx, mypy, numpy, onnxruntime-gpu, piper-tts, playwright, pre-commit, pydantic, pydantic-settings, pytest, pytest-asyncio, pytest-cov, pytest-httpx, pytest-timeout, pytest-xdist, python-dotenv, pyyaml, redis, respx, rich, ruff, sentence-transformers, sounddevice, structlog, tiktoken, torch, uvicorn, watchfiles, xxhash

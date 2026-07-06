@@ -53,7 +53,7 @@ class TestLogCallDecorator:
         async def fetch():
             return 42
 
-        result = asyncio.get_event_loop().run_until_complete(fetch())
+        result = asyncio.run(fetch())
         assert result == 42
         assert len(get_log_buffer()) >= 2
 
