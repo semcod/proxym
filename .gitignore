@@ -221,3 +221,9 @@ marimo/_static/
 marimo/_lsp/
 __marimo__/
 .aider*
+.aider.tags.cache.v4/
+.benchmarks/
+.code2llm_cache/
+.github/
+.planfile_analysis/
+.taskill/
