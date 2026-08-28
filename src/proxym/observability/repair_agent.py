@@ -7,6 +7,7 @@ applies suggested fixes if auto_apply is enabled.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import time
 from collections import defaultdict
@@ -244,6 +245,10 @@ class RepairAgent:
                     headers={
                         "Authorization": f"Bearer {api_key}",
                         "Content-Type": "application/json",
+                        "HTTP-Referer": os.getenv(
+                            "OPENROUTER_APP_URL", "https://github.com/semcod/proxym"
+                        ),
+                        "X-OpenRouter-Title": os.getenv("OPENROUTER_APP_NAME", "proxym"),
                     },
                     json={
                         "model": model,
