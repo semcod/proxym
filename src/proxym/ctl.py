@@ -43,6 +43,12 @@ def _make_args(ctx: click.Context, **kwargs) -> SimpleNamespace:
 @click.pass_context
 def cli(ctx: click.Context, proxy: str | None, key: str | None, fmt: str):
     """Proxym — intelligent AI proxy with VM isolation."""
+    try:
+        from proxym.autoupdate import check_for_updates
+        check_for_updates("proxym")
+    except Exception:
+        pass
+
     if ctx.invoked_subcommand is None:
         click.echo(ctx.get_help())
         ctx.exit(0)
