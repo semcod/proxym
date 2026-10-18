@@ -12,7 +12,7 @@ Widok na liście projektów
 
 ## AI Cost Tracking
 
-![PyPI](https://img.shields.io/badge/pypi-costs-blue) ![Version](https://img.shields.io/badge/version-0.1.125-blue) ![Python](https://img.shields.io/badge/python-3.9+-blue) ![License](https://img.shields.io/badge/license-Apache--2.0-green)
+![PyPI](https://img.shields.io/badge/pypi-costs-blue) ![Version](https://img.shields.io/badge/version-0.1.126-blue) ![Python](https://img.shields.io/badge/python-3.9+-blue) ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 ![AI Cost](https://img.shields.io/badge/AI%20Cost-$37.94-orange) ![Human Time](https://img.shields.io/badge/Human%20Time-60.5h-blue) ![Model](https://img.shields.io/badge/Model-openrouter%2Fqwen%2Fqwen3--coder--next-lightgrey)
 
 - 🤖 **LLM usage:** $37.9379 (157 commits)
@@ -22,7 +22,7 @@ Generated on 2026-07-06 using [openrouter/qwen/qwen3-coder-next](https://openrou
 
 ---
 
-![Version](https://img.shields.io/badge/version-0.1.125-blue)
+![Version](https://img.shields.io/badge/version-0.1.126-blue)
 ![License](https://img.shields.io/badge/license-Apache%202.0-green)
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Docker](https://img.shields.io/badge/docker-ready-blue)
