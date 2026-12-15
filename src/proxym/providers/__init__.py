@@ -518,14 +518,14 @@ _r(
 
 _r(
     ModelSpec(
-        id="ollama/qwen2.5-coder-3b",
+        id="ollama/qwen3.5-4b",
         provider="ollama",
-        litellm_model="ollama/qwen2.5-coder:3b",
-        display_name="Qwen2.5-Coder 3B (local)",
+        litellm_model="ollama/qwen3.5:4b",
+        display_name="Qwen3.5 4B (local)",
         input_cost=0.0,
         output_cost=0.0,
         context_window=32_768,
-        params_b=3.0,
+        params_b=4.0,
         is_local=True,
         is_free=True,
         capabilities=frozenset({Capability.CODE, Capability.FAST}),

@@ -31,9 +31,9 @@ ollama list 2>/dev/null | grep -q "qwen2.5-coder:1.5b" || {
     echo "Pulling qwen2.5-coder:1.5b..."
     ollama pull qwen2.5-coder:1.5b
 }
-ollama list 2>/dev/null | grep -q "qwen2.5-coder:3b" || {
-    echo "Pulling qwen2.5-coder:3b..."
-    ollama pull qwen2.5-coder:3b
+ollama list 2>/dev/null | grep -q "qwen3.5:4b" || {
+    echo "Pulling qwen3.5:4b..."
+    ollama pull qwen3.5:4b
 }
 
 echo "Starting AI Proxy on :4000..."
