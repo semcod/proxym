@@ -43,7 +43,7 @@ _TIER_ALIASES: dict[str, str] = {
     "balanced": "openrouter/step-3.5-flash:free",
     "premium": "anthropic/opus-4.6",
     "free": "openrouter/step-3.5-flash:free",
-    "local": "ollama/qwen2.5-coder-3b",
+    "local": "ollama/qwen3.5-4b",
 }
 
 _PASSTHROUGH_PARAMS = (
