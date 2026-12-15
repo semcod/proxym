@@ -228,7 +228,7 @@ class LlxClient:
                 "balanced": ("openrouter/step-3.5-flash:free", "openrouter"),
                 "cheap": ("openrouter/step-3.5-flash:free", "openrouter"),
                 "free": ("openrouter/step-3.5-flash:free", "openrouter"),
-                "local": ("ollama/qwen2.5-coder-3b", "ollama"),
+                "local": ("ollama/qwen3.5-4b", "ollama"),
             }
             model_id, provider = tier_map.get(preferred_tier, tier_map["balanced"])
             return ModelSelectionResult(

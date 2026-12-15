@@ -37,7 +37,7 @@ const REGISTRY_MODELS = [
   { id: "openrouter/gpt-oss-120b", label: "GPT-OSS 120B ($0.04/$0.19)" },
   { id: "openrouter/qwen3-235b-a22b-2507", label: "Qwen3 235B ($0.07/$0.10)" },
   { id: "ollama/qwen2.5-coder-7b", label: "Qwen 7B (local, free)" },
-  { id: "ollama/qwen2.5-coder-3b", label: "Qwen 3B (local, free)" },
+  { id: "ollama/qwen3.5-4b", label: "Qwen3.5 4B (local, free)" },
 ];
 const REGISTRY_MODEL_IDS = REGISTRY_MODELS.map(m => m.id);
 
