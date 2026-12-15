@@ -277,7 +277,7 @@ docker run --runtime nvidia --gpus all \
 
 Models available on Jetson Orin 8GB:
 - `qwen2.5-coder:1.5b` — autocomplete (~1GB, ~30 tok/s)
-- `qwen2.5-coder:3b` — code generation (~2GB, ~18 tok/s)
+- `qwen3.5:4b` — code generation (~3.3GB, think=false)
 - `phi3:3.8b` — general tasks (~2.5GB, ~15 tok/s)
 
 ## API Reference
