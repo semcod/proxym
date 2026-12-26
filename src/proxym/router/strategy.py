@@ -294,7 +294,7 @@ def _find_candidates(analysis: AnalysisResult, available_providers: set[str]) ->
     if not candidates:
         # Try to get local models via llx
         try:
-            from proxym.providers._bridge import LLX_AVAILABLE
+            from proxym.providers._bridge import LLX_AVAILABLE, filter_models
 
             if LLX_AVAILABLE:
                 local_models = filter_models(provider="ollama")
